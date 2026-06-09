@@ -1,0 +1,132 @@
+/**
+ * <forgo-button> — text button primitive.
+ *
+ * Wraps a native <button> and exposes its visual surface entirely through
+ * CSS custom properties. Skin it by setting --forgo-button-* on the host
+ * (or any ancestor) — or load forgo-theme.css for the starter theme's
+ * data-* shortcuts (data-variant / data-size).
+ *
+ * Three slots let any icon, svg, or emoji drop in with zero coupling:
+ *   left    — leading adornment (e.g. <forgo-icon slot="left" fit>)
+ *   default — the label
+ *   right   — trailing adornment
+ *
+ * Public CSS custom-property surface (all have inline fallbacks — the
+ * bare-primitive baseline you get with no theme loaded):
+ *   --forgo-button-h            — control height (28px).
+ *   --forgo-button-pad-x        — horizontal padding (14px).
+ *   --forgo-button-gap          — gap between slots and label (8px).
+ *   --forgo-button-radius       — border radius (6px).
+ *   --forgo-button-font-size    — label font size.
+ *   --forgo-button-font-weight  — label weight (550).
+ *   --forgo-button-bg           — background.
+ *   --forgo-button-bg-hover     — background on hover.
+ *   --forgo-button-fg           — foreground/text color.
+ *   --forgo-button-border       — border color.
+ *   --forgo-button-shadow       — box-shadow.
+ *   --forgo-button-focus-ring   — focus-visible ring.
+ *   --forgo-button-transition   — transition timing.
+ *
+ * Attributes:
+ *   data-variant — starter-theme shortcut: primary | success | warn | danger | ghost.
+ *   data-size    — starter-theme shortcut: sm | lg.
+ *   justify      — left | right (default: centered). Aligns slot/label row.
+ *   full-width   — boolean. Button fills its container's inline size.
+ *   disabled     — boolean. Propagates to the inner <button>.
+ *
+ * Events: forwards native click from the inner button (it bubbles out of
+ * the shadow root). The inner button is type="submit" so it participates
+ * in an enclosing light-DOM <form> when present.
+ */
+import { ForgoBase, css } from '../base.js';
+
+const styles = css`
+  :host {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  :host([full-width]) {
+    display: flex;
+    width: 100%;
+  }
+  :host([full-width]) button {
+    width: 100%;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--forgo-button-gap, 8px);
+    width: auto;
+    min-height: var(--forgo-button-h, 28px);
+    padding: 0 var(--forgo-button-pad-x, 14px);
+    border: 1px solid var(--forgo-button-border, var(--forgo-color-border, #27272a));
+    border-radius: var(--forgo-button-radius, 6px);
+    background: var(--forgo-button-bg, var(--forgo-color-bg-2, #1a1a1f));
+    color: var(--forgo-button-fg, var(--forgo-color-fg, #fafafa));
+    box-shadow: var(--forgo-button-shadow, none);
+    font-family: inherit;
+    font-size: var(--forgo-button-font-size, var(--forgo-text-sm, 0.8125rem));
+    font-weight: var(--forgo-button-font-weight, 550);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--forgo-button-transition, 150ms ease),
+                border-color var(--forgo-button-transition, 150ms ease),
+                color var(--forgo-button-transition, 150ms ease),
+                box-shadow var(--forgo-button-transition, 150ms ease);
+  }
+  button:hover {
+    background: var(--forgo-button-bg-hover, var(--forgo-color-bg-3, #232329));
+  }
+  button:focus-visible {
+    outline: none;
+    box-shadow: var(--forgo-button-focus-ring,
+      var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+  }
+  :host([justify="left"]) button { justify-content: flex-start; }
+  :host([justify="right"]) button { justify-content: flex-end; }
+  :host([disabled]) button {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
+  ::slotted([slot="left"]),
+  ::slotted([slot="right"]) {
+    display: inline-flex;
+    align-items: center;
+    pointer-events: none;
+  }
+`;
+
+export class ForgoButton extends ForgoBase {
+  static observedAttributes = ['disabled'];
+
+  constructor() {
+    super();
+    const root = this.createShadow(styles);
+    root.innerHTML =
+      '<button type="submit">' +
+      '<slot name="left"></slot>' +
+      '<slot></slot>' +
+      '<slot name="right"></slot>' +
+      '</button>';
+    this._btn = root.querySelector('button');
+  }
+
+  connectedCallback() {
+    this._syncDisabled();
+  }
+
+  attributeChangedCallback(name) {
+    if (name === 'disabled') this._syncDisabled();
+  }
+
+  _syncDisabled() {
+    if (this._btn) this._btn.disabled = this.hasAttribute('disabled');
+  }
+
+  get button() { return this._btn; }
+}
+
+customElements.define('forgo-button', ForgoButton);

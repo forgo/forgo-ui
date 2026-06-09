@@ -1,0 +1,40 @@
+/**
+ * forgo-ui — barrel entry point.
+ *
+ * Side-effect-imports every component (registering its custom element) and
+ * re-exports the non-element APIs (modal/toast helpers, icon + utility
+ * functions). Unlike the host app's shim, this module sets NO globals on
+ * `window` — the library stays clean; legacy globals are the consumer's
+ * concern.
+ *
+ * Per-component consumption stays free: importing a single component file
+ * (e.g. `forgo-ui/components/button/button.js`) never pulls this barrel or
+ * the shared positioning engine unless that component needs it.
+ */
+
+/* ── element registrations (side effects) ────────────────────────── */
+import './components/icon/icon.js';
+import './components/icon-button/icon-button.js';
+import './components/button/button.js';
+import './components/tabs/tab.js';
+import './components/tabs/tabs-line.js';
+import './components/tabs/tabs-box.js';
+import './components/tabs/tabs-folder.js';
+import './components/checkbox/checkbox.js';
+import './components/segmented/segmented.js';
+import './components/tooltip/tooltip.js';
+import './components/popover/popover.js';
+import './components/menu/menu.js';
+import './components/input/input.js';
+import './components/select/select.js';
+import './components/multiselect/multiselect.js';
+import './components/tags/tags.js';
+import './components/creatable/creatable.js';
+
+/* ── non-element APIs ─────────────────────────────────────────────── */
+export { ForgoModal, ForgoConfirm, ForgoPrompt } from './components/modal/modal.js';
+export { ForgoToast } from './components/toast/toast.js';
+export { renderIcon } from './components/icon/registry.js';
+export { esc } from './shared/escape.js';
+export { position, autoUpdate, floatingParent, scrollParents } from './shared/positioning.js';
+export { trapFocus } from './shared/focus-trap.js';

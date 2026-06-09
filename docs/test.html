@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component Test</title>
+<link rel="stylesheet" href="../theme/forgo-theme.css">
+<link rel="stylesheet" href="../theme/forgo-components.css">
+<link rel="stylesheet" href="./style.css">
+<script src="./theme.js"></script>
+</head>
+<body style="padding: 40px">
+<h1>Shadow DOM Component Test</h1>
+
+<h2>forgo-icon</h2>
+<div style="display:flex;gap:16px;align-items:center">
+  <forgo-icon name="check"></forgo-icon>
+  <forgo-icon name="trash" data-size="sm"></forgo-icon>
+  <forgo-icon name="shield" data-size="lg"></forgo-icon>
+  <forgo-icon name="help-circle"></forgo-icon>
+</div>
+
+<h2 style="margin-top:24px">forgo-icon-button</h2>
+<div style="display:flex;gap:8px;align-items:center">
+  <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-icon-button icon="trash" data-variant="danger" label="Delete"></forgo-icon-button>
+  <forgo-icon-button icon="dots-vertical" label="More" data-size="sm"></forgo-icon-button>
+  <forgo-icon-button icon="plus" label="Add" disabled></forgo-icon-button>
+</div>
+
+<h2 style="margin-top:24px">forgo-checkbox</h2>
+<div style="display:flex;flex-direction:column;gap:12px">
+  <forgo-checkbox label="Basic checkbox"></forgo-checkbox>
+  <forgo-checkbox checked label="Checked"></forgo-checkbox>
+  <forgo-checkbox indeterminate label="Indeterminate"></forgo-checkbox>
+  <forgo-checkbox label="With description" description="This explains what the checkbox does"></forgo-checkbox>
+  <forgo-checkbox label-position="left" label="Label on left"></forgo-checkbox>
+  <forgo-checkbox disabled label="Disabled"></forgo-checkbox>
+  <forgo-checkbox checked disabled label="Checked + disabled"></forgo-checkbox>
+</div>
+
+<h2 style="margin-top:24px">forgo-segmented</h2>
+<div style="display:flex;flex-direction:column;gap:12px">
+  <forgo-segmented values="Public,Confidential" value="Public"></forgo-segmented>
+  <forgo-segmented values="OR,AND" value="OR"></forgo-segmented>
+  <forgo-segmented values="Small,Medium,Large" value="Medium"></forgo-segmented>
+</div>
+
+<script type="module">
+  import '../src/components/icon/icon.js';
+  import '../src/components/icon-button/icon-button.js';
+  import '../src/components/checkbox/checkbox.js';
+  import '../src/components/segmented/segmented.js';
+</script>
+</body>
+</html>

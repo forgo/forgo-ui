@@ -1,0 +1,549 @@
+/* components_showcase.js — demo page logic (CSP-safe) */
+
+/* Hash router — single-page nav: only the section matching window.location.hash
+   is visible at a time. Updates active link in the sidebar and the mobile
+   select. Defaults to the first nav link if no hash (or unknown hash). */
+(function () {
+  var nav = document.querySelector(".showcase-nav");
+  var mobile = document.getElementById("showcase-nav-select");
+  var sections = document.querySelectorAll(".showcase-main .section");
+  if (!nav || !sections.length) return;
+
+  /* Build the mobile select to mirror the sidebar nav. */
+  if (mobile) {
+    var groups = nav.querySelectorAll(".showcase-nav-group");
+    groups.forEach(function (g) {
+      var heading = g.querySelector(".showcase-nav-heading");
+      var optgroup = document.createElement("optgroup");
+      optgroup.label = heading ? heading.textContent.trim() : "";
+      g.querySelectorAll(".showcase-nav-link").forEach(function (link) {
+        var opt = document.createElement("option");
+        opt.value = link.getAttribute("href").replace(/^#/, "");
+        opt.textContent = link.textContent.trim();
+        optgroup.appendChild(opt);
+      });
+      mobile.appendChild(optgroup);
+    });
+    mobile.addEventListener("change", function () {
+      window.location.hash = "#" + mobile.value;
+    });
+  }
+
+  function firstNavId() {
+    var first = nav.querySelector(".showcase-nav-link");
+    return first ? first.getAttribute("href").replace(/^#/, "") : null;
+  }
+
+  function activate(id) {
+    /* Validate id matches an actual section; fall back to first. */
+    var target = id ? document.getElementById(id) : null;
+    if (!target || !target.classList.contains("section")) {
+      id = firstNavId();
+      target = id ? document.getElementById(id) : null;
+    }
+    sections.forEach(function (s) {
+      if (s === target) s.setAttribute("data-active", "");
+      else s.removeAttribute("data-active");
+    });
+    nav.querySelectorAll(".showcase-nav-link").forEach(function (link) {
+      var match = link.getAttribute("href") === "#" + id;
+      link.classList.toggle("active", match);
+    });
+    if (mobile && mobile.value !== id) mobile.value = id;
+    /* Reset scroll on section change so users don't land halfway down. */
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function fromHash() {
+    var raw = window.location.hash || "";
+    return raw.replace(/^#/, "");
+  }
+
+  window.addEventListener("hashchange", function () { activate(fromHash()); });
+  activate(fromHash());
+})();
+
+/* Theme toggle — disable/enable the forgo-theme.css link tag so the
+   user can see what every component looks like with only its built-in
+   defaults (the portability proof). */
+(function () {
+  var ctl = document.getElementById("showcase-theme-toggle");
+  var hint = document.getElementById("showcase-theme-hint");
+  if (!ctl) return;
+  /* Find the theme link by href substring — robust to relative/absolute paths. */
+  var themeLink = null;
+  var links = document.querySelectorAll('link[rel="stylesheet"]');
+  for (var i = 0; i < links.length; i++) {
+    if (links[i].href.indexOf("forgo-theme.css") !== -1) {
+      themeLink = links[i];
+      break;
+    }
+  }
+  function apply() {
+    var off = ctl.value === "Off";
+    if (themeLink) themeLink.disabled = off;
+    if (hint) {
+      hint.textContent = off
+        ? "Disabled — components use only their hard-coded fallback values."
+        : "Loaded — components are skinned by forgo-theme.css.";
+    }
+    document.documentElement.toggleAttribute("data-theme-off", off);
+  }
+  ctl.addEventListener("change", apply);
+  customElements.whenDefined("forgo-segmented").then(apply);
+})();
+
+/* Spacing slider — step through the --space-* scale and update the grid gap */
+(function () {
+  var STEPS = [
+    { n: 1, px: 4 },
+    { n: 2, px: 8 },
+    { n: 3, px: 12 },
+    { n: 4, px: 16 },
+    { n: 5, px: 20 },
+    { n: 6, px: 24 },
+    { n: 8, px: 32 },
+    { n: 10, px: 40 },
+    { n: 12, px: 48 },
+  ];
+  var slider = document.getElementById("space-slider");
+  var grid = document.getElementById("space-grid");
+  var tokenEl = document.getElementById("space-token");
+  var valueEl = document.getElementById("space-value");
+  if (!slider || !grid || !tokenEl || !valueEl) return;
+
+  function render() {
+    var step = STEPS[parseInt(slider.value, 10)] || STEPS[0];
+    grid.style.setProperty("--space-grid-gap", step.px + "px");
+    tokenEl.textContent = "--space-" + step.n;
+    valueEl.textContent = step.px + "px";
+  }
+
+  slider.addEventListener("input", render);
+  render();
+})();
+
+/* Button demo — segmented controls drive every forgo-button axis */
+(function () {
+  var stage = document.getElementById("btn-demo-stage");
+  if (!stage) return;
+  var ctls = {
+    variant: document.getElementById("btn-demo-variant"),
+    size: document.getElementById("btn-demo-size"),
+    state: document.getElementById("btn-demo-state"),
+    width: document.getElementById("btn-demo-width"),
+    justify: document.getElementById("btn-demo-justify"),
+    left: document.getElementById("btn-demo-left"),
+    right: document.getElementById("btn-demo-right"),
+  };
+  for (var k in ctls) if (!ctls[k]) return;
+
+  var VARIANT_ATTR = {
+    "Default": "",
+    "Primary": "primary",
+    "Success": "success",
+    "Warning": "warn",
+    "Danger": "danger",
+    "Ghost": "ghost",
+  };
+  var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
+  var JUSTIFY_ATTR = { "Left": "left", "Center": "", "Right": "right" };
+
+  function render() {
+    stage.innerHTML = "";
+    var btn = document.createElement("forgo-button");
+    var variant = VARIANT_ATTR[ctls.variant.value];
+    var size = SIZE_ATTR[ctls.size.value];
+    var justify = JUSTIFY_ATTR[ctls.justify.value];
+    if (variant) btn.setAttribute("data-variant", variant);
+    if (size) btn.setAttribute("data-size", size);
+    if (justify) btn.setAttribute("justify", justify);
+    if (ctls.state.value === "Disabled") btn.setAttribute("disabled", "");
+    if (ctls.width.value === "Full") btn.setAttribute("full-width", "");
+
+    if (ctls.left.value === "Icon") {
+      var l = document.createElement("forgo-icon");
+      l.setAttribute("name", "pencil");
+      l.setAttribute("slot", "left");
+      l.setAttribute("fit", "cover");
+      btn.appendChild(l);
+    }
+    btn.appendChild(document.createTextNode(
+      ctls.variant.value === "Default" ? "Click me" : ctls.variant.value
+    ));
+    if (ctls.right.value === "Icon") {
+      var r = document.createElement("forgo-icon");
+      r.setAttribute("name", "chevron-down");
+      r.setAttribute("slot", "right");
+      r.setAttribute("fit", "cover");
+      btn.appendChild(r);
+    }
+
+    stage.appendChild(btn);
+  }
+
+  Object.keys(ctls).forEach(function (k) {
+    ctls[k].addEventListener("change", render);
+  });
+
+  Promise.all([
+    customElements.whenDefined("forgo-segmented"),
+    customElements.whenDefined("forgo-button"),
+    customElements.whenDefined("forgo-icon"),
+  ]).then(render);
+})();
+
+/* Tabs demo — segmented controls drive variant / color / size / overflow,
+   plus orientation and a dynamic tab-position whose options swap between
+   Top/Bottom (horizontal) and Left/Right (vertical). */
+(function () {
+  var stage = document.getElementById("tabs-demo-stage");
+  var readout = document.getElementById("tabs-demo-readout");
+  if (!stage || !readout) return;
+  var ctls = {
+    variant: document.getElementById("tabs-demo-variant"),
+    color: document.getElementById("tabs-demo-color"),
+    size: document.getElementById("tabs-demo-size"),
+    orientation: document.getElementById("tabs-demo-orientation"),
+    span: document.getElementById("tabs-demo-span"),
+    justify: document.getElementById("tabs-demo-justify"),
+    slots: document.getElementById("tabs-demo-slots"),
+    overflow: document.getElementById("tabs-demo-overflow"),
+    width: document.getElementById("tabs-demo-width"),
+  };
+  var wraps = {
+    orientation: document.getElementById("tabs-demo-orientation-wrap"),
+    tabPosition: document.getElementById("tabs-demo-tab-position-wrap"),
+    span: document.getElementById("tabs-demo-span-wrap"),
+  };
+  for (var k in ctls) if (!ctls[k]) return;
+  for (var w in wraps) if (!wraps[w]) return;
+
+  /* A representative set of tabs — 9 entries to make overflow easy to demo.
+     `leftIcon` / `rightIcon` are conditionally slotted based on the Slots
+     control below; the demo also exercises `justify` cascade from the
+     container. */
+  var TABS = [
+    { value: "overview",     label: "Overview",            leftIcon: "shield",   rightIcon: "chevron-down" },
+    { value: "members",      label: "Members",             leftIcon: "user",     rightIcon: "chevron-down" },
+    { value: "billing",      label: "Billing & invoices",  leftIcon: "key",      rightIcon: "chevron-down" },
+    { value: "integrations", label: "Integrations",        leftIcon: "plus",     rightIcon: "chevron-down" },
+    { value: "audit",        label: "Audit log",           leftIcon: "filter",   rightIcon: "chevron-down" },
+    { value: "security",     label: "Security policies",   leftIcon: "shield",   rightIcon: "chevron-down" },
+    { value: "tokens",       label: "API tokens",          leftIcon: "key",      rightIcon: "chevron-down" },
+    { value: "webhooks",     label: "Webhooks",            leftIcon: "mail",     rightIcon: "chevron-down" },
+    { value: "danger",       label: "Danger zone",         leftIcon: "trash",    rightIcon: "chevron-down", disabled: true },
+  ];
+
+  var TAG = { Line: "forgo-tabs-line", Box: "forgo-tabs-box", Folder: "forgo-tabs-folder" };
+  var COLOR_ATTR = {
+    "Clear": "clear",
+    "Accent": "accent",
+    "Success": "success",
+    "Warning": "warn",
+    "Danger": "danger",
+    "Confidential": "confidential",
+  };
+  var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
+  var SPAN_ATTR = { "Fill": "fill", "Fit": "fit-content" };
+  var JUSTIFY_ATTR = { "Left": "left", "Center": "", "Right": "right" };
+  var TAB_POSITION_ATTR = {
+    "Top": "top", "Bottom": "bottom", "Left": "left", "Right": "right",
+  };
+
+  /* Tab Position is rebuilt when variant or orientation changes — its
+     options depend on orientation, and box variant has no use for it. */
+  var tabPositionEl = null;
+  var tabPositionValue = "Bottom"; /* current selection (label form) */
+
+  function rebuildTabPosition() {
+    var variant = ctls.variant.value;
+    var orient = ctls.orientation.value === "Vertical" ? "vertical" : "horizontal";
+    /* Box has no asymmetric edge — hide the control entirely. */
+    if (variant === "Box") {
+      wraps.tabPosition.hidden = true;
+      if (tabPositionEl) {
+        tabPositionEl.remove();
+        tabPositionEl = null;
+      }
+      return;
+    }
+    wraps.tabPosition.hidden = false;
+
+    var values, defaultVal;
+    if (orient === "vertical") {
+      /* Folder default = Left (rounded left edge); Line default = Right. */
+      values = "Left,Right";
+      defaultVal = variant === "Folder" ? "Left" : "Right";
+    } else {
+      /* Folder default = Top; Line default = Bottom. */
+      values = "Top,Bottom";
+      defaultVal = variant === "Folder" ? "Top" : "Bottom";
+    }
+
+    /* Preserve the current selection if it's still valid. */
+    var preserved =
+      values.split(",").indexOf(tabPositionValue) >= 0
+        ? tabPositionValue
+        : defaultVal;
+    tabPositionValue = preserved;
+
+    /* Replace the segmented element so its option set reflects the
+       current orientation. */
+    if (tabPositionEl) tabPositionEl.remove();
+    tabPositionEl = document.createElement("forgo-segmented");
+    tabPositionEl.setAttribute("values", values);
+    tabPositionEl.setAttribute("value", preserved);
+    tabPositionEl.addEventListener("change", function () {
+      tabPositionValue = tabPositionEl.value;
+      render();
+    });
+    wraps.tabPosition.appendChild(tabPositionEl);
+  }
+
+  function syncControlVisibility() {
+    /* Span is meaningless for folder (always fit-content). */
+    wraps.span.hidden = ctls.variant.value === "Folder";
+  }
+
+  function render() {
+    stage.innerHTML = "";
+    var orient = ctls.orientation.value === "Vertical" ? "vertical" : "horizontal";
+    stage.classList.toggle("is-vertical", orient === "vertical");
+    /* Stage width — narrow forces overflow with the long labels above.
+       For vertical, max-width has no effect on the strip's width but
+       still bounds the overall stage container. */
+    stage.style.maxWidth = ctls.width.value === "Narrow" ? "560px" : "";
+
+    var tag = TAG[ctls.variant.value] || "forgo-tabs-line";
+    var el = document.createElement(tag);
+    var color = COLOR_ATTR[ctls.color.value];
+    var size = SIZE_ATTR[ctls.size.value];
+
+    if (color && color !== "clear") el.setAttribute("data-color", color);
+    if (size) el.setAttribute("data-size", size);
+    if (orient === "vertical") el.setAttribute("orientation", "vertical");
+    if (ctls.overflow.value === "On") el.setAttribute("overflow", "");
+
+    /* Justify cascade — set on the container; <forgo-tab> children inherit
+       via --forgo-tab-justify unless they have their own `justify` attr. */
+    var justify = JUSTIFY_ATTR[ctls.justify.value];
+    if (justify) el.setAttribute("justify", justify);
+
+    /* Tab Position — only meaningful for line + folder. */
+    if (ctls.variant.value !== "Box" && tabPositionEl) {
+      var tp = TAB_POSITION_ATTR[tabPositionEl.value];
+      if (tp) el.setAttribute("tab-position", tp);
+    }
+
+    /* Span only applies to line / box. Folder is always fit-content. */
+    if (tag !== "forgo-tabs-folder") {
+      var span = SPAN_ATTR[ctls.span.value];
+      if (span) el.setAttribute("span", span);
+    }
+
+    /* Folder gets the separator by default in this demo so vertical
+       folder mode has a visible "rail" the tabs hang from. */
+    if (tag === "forgo-tabs-folder") el.setAttribute("separator", "");
+
+    /* Initial selection — default to first non-disabled. */
+    el.setAttribute("value", "overview");
+
+    var slotsMode = ctls.slots.value;  /* "None" | "Left" | "Right" | "Both" */
+    var wantLeft  = slotsMode === "Left"  || slotsMode === "Both";
+    var wantRight = slotsMode === "Right" || slotsMode === "Both";
+
+    TABS.forEach(function (t) {
+      var tab = document.createElement("forgo-tab");
+      tab.setAttribute("value", t.value);
+      if (t.disabled) tab.setAttribute("disabled", "");
+
+      if (wantLeft && t.leftIcon) {
+        var l = document.createElement("forgo-icon");
+        l.setAttribute("name", t.leftIcon);
+        l.setAttribute("slot", "left");
+        l.setAttribute("fit", "cover");
+        tab.appendChild(l);
+      }
+      tab.appendChild(document.createTextNode(t.label));
+      if (wantRight && t.rightIcon) {
+        var r = document.createElement("forgo-icon");
+        r.setAttribute("name", t.rightIcon);
+        r.setAttribute("slot", "right");
+        r.setAttribute("fit", "cover");
+        tab.appendChild(r);
+      }
+
+      el.appendChild(tab);
+    });
+
+    el.addEventListener("change", function (e) {
+      readout.textContent = e.detail && e.detail.value ? e.detail.value : "—";
+    });
+
+    stage.appendChild(el);
+    readout.textContent = "overview";
+  }
+
+  /* Variant change → rebuild Tab Position options + sync span visibility. */
+  ctls.variant.addEventListener("change", function () {
+    syncControlVisibility();
+    rebuildTabPosition();
+    render();
+  });
+  /* Orientation change → rebuild Tab Position options for the new axis. */
+  ctls.orientation.addEventListener("change", function () {
+    rebuildTabPosition();
+    render();
+  });
+  /* All other controls just re-render. */
+  ["color", "size", "span", "justify", "slots", "overflow", "width"].forEach(function (k) {
+    ctls[k].addEventListener("change", render);
+  });
+
+  Promise.all([
+    customElements.whenDefined("forgo-segmented"),
+    customElements.whenDefined("forgo-tab"),
+    customElements.whenDefined("forgo-tabs-line"),
+    customElements.whenDefined("forgo-tabs-box"),
+    customElements.whenDefined("forgo-tabs-folder"),
+    customElements.whenDefined("forgo-icon"),
+  ]).then(function () {
+    syncControlVisibility();
+    rebuildTabPosition();
+    render();
+  });
+})();
+
+/* Icon demo — segmented controls drive component / size / color */
+(function () {
+  var stage = document.getElementById("icon-demo-stage");
+  var kindCtl = document.getElementById("icon-demo-kind");
+  var sizeCtl = document.getElementById("icon-demo-size");
+  var colorCtl = document.getElementById("icon-demo-color");
+  if (!stage || !kindCtl || !sizeCtl || !colorCtl) return;
+
+  var names = Object.keys(window._ICONS || {});
+  if (!names.length) {
+    names = [
+      "dots-vertical", "pencil", "trash", "check", "x", "plus",
+      "user", "shield", "mail", "key", "chevron-down", "filter",
+    ];
+  }
+
+  var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
+  var COLOR_VAR = {
+    "Default": null,
+    "Accent": "var(--forgo-color-accent)",
+    "Success": "var(--forgo-color-success)",
+    "Warning": "var(--forgo-color-warn)",
+    "Danger": "var(--forgo-color-danger)",
+  };
+
+  function render() {
+    var kind = kindCtl.value;
+    var sizeAttr = SIZE_ATTR[sizeCtl.value] || "";
+    var color = COLOR_VAR[colorCtl.value];
+
+    stage.innerHTML = "";
+    var tag = kind === "Icon Button" ? "forgo-icon-button" : "forgo-icon";
+    var iconAttr = kind === "Icon Button" ? "icon" : "name";
+
+    names.forEach(function (name) {
+      var cell = document.createElement("div");
+      cell.className = "icon-demo-cell";
+
+      var el = document.createElement(tag);
+      el.setAttribute(iconAttr, name);
+      if (sizeAttr) el.setAttribute("data-size", sizeAttr);
+      if (kind === "Icon Button") el.setAttribute("label", name);
+
+      if (color) {
+        /* Custom properties cascade through shadow DOM, so this recolors
+           both forgo-icon (currentColor) and forgo-icon-button. */
+        el.style.color = color;
+        el.style.setProperty("--forgo-icon-button-fg", color);
+        el.style.setProperty("--forgo-icon-button-fg-hover", color);
+      }
+
+      var label = document.createElement("span");
+      label.className = "icon-demo-name";
+      label.textContent = name;
+
+      cell.appendChild(el);
+      cell.appendChild(label);
+      stage.appendChild(cell);
+    });
+  }
+
+  kindCtl.addEventListener("change", render);
+  sizeCtl.addEventListener("change", render);
+  colorCtl.addEventListener("change", render);
+
+  /* forgo-segmented parses children/attrs in connectedCallback — defer until ready */
+  if (customElements.get("forgo-segmented")) {
+    render();
+  } else {
+    customElements.whenDefined("forgo-segmented").then(render);
+  }
+})();
+
+/* Event delegation for demo actions */
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.dataset.action;
+  var id = el.dataset.id;
+
+  switch (action) {
+    case "demo-toast-ok":
+      ForgoToast.ok(id);
+      break;
+    case "demo-toast-err":
+      ForgoToast.err(id);
+      break;
+    case "demo-load-options":
+      var sel = document.getElementById("demo-dynamic");
+      sel.setOptions([
+        { value: "opt-1", label: "Dynamically loaded A" },
+        { value: "opt-2", label: "Dynamically loaded B" },
+        { value: "opt-3", label: "Dynamically loaded C" },
+        { value: "opt-4", label: "Dynamically loaded D" },
+      ]);
+      ForgoToast.ok("Options loaded");
+      break;
+    case "demo-confirm":
+      ForgoConfirm.show("Are you sure you want to proceed with this action?", {
+        title: "Confirm Action",
+      }).then(function (ok) {
+        document.getElementById("confirm-result").textContent =
+          "Result: " + (ok ? "confirmed" : "cancelled");
+      });
+      break;
+    case "demo-confirm-danger":
+      ForgoConfirm.show(
+        "This will permanently delete the resource. This cannot be undone.",
+        { title: "Delete Resource", danger: true },
+      ).then(function (ok) {
+        document.getElementById("confirm-result").textContent =
+          "Result: " + (ok ? "confirmed" : "cancelled");
+      });
+      break;
+    case "demo-prompt":
+      ForgoPrompt.show("Enter a new name for this resource:", {
+        title: "Rename",
+        placeholder: "New name...",
+        value: "my-resource",
+      }).then(function (val) {
+        document.getElementById("prompt-result").textContent =
+          val !== null ? "Entered: " + val : "Cancelled";
+      });
+      break;
+    case "demo-modal":
+      document.getElementById("demo-modal").open().then(function (ok) {
+        document.getElementById("modal-result").textContent =
+          "Result: " + (ok ? "confirmed" : "cancelled");
+      });
+      break;
+  }
+});

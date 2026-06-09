@@ -1,0 +1,123 @@
+/**
+ * <forgo-tab> — a single tab, shared by all three tab containers
+ * (<forgo-tabs-line>, <forgo-tabs-box>, <forgo-tabs-folder>).
+ *
+ * A tab is a presentation primitive: it owns no selection logic of its
+ * own. Its parent container manages selection, roving tabindex, keyboard
+ * navigation and ARIA wiring, and cascades the container's look into the
+ * tab through the shared --forgo-tab-* custom properties (which inherit
+ * across the light-DOM boundary from the container host).
+ *
+ * Three slots — left / default (label) / right — mirror <forgo-button>.
+ *
+ * Public CSS custom-property surface (set by the container, overridable):
+ *   --forgo-tab-h            — min height.
+ *   --forgo-tab-pad-x        — horizontal padding.
+ *   --forgo-tab-gap          — gap between slots and label.
+ *   --forgo-tab-radius       — corner radius.
+ *   --forgo-tab-font-size    — label font size.
+ *   --forgo-tab-font-weight  — label weight.
+ *   --forgo-tab-justify      — content alignment (flex-start|center|flex-end).
+ *   --forgo-tab-fg / -fg-hover / -fg-selected   — text colors.
+ *   --forgo-tab-bg / -bg-hover / -bg-selected   — backgrounds.
+ *   --forgo-tab-focus-ring   — focus-visible ring.
+ *   --forgo-tab-transition   — transition timing.
+ *
+ * Attributes:
+ *   value     — required identifier emitted in the container's change event.
+ *   disabled  — boolean. Not selectable; skipped by keyboard nav.
+ *   justify   — left | center | right. Per-tab override of the container's
+ *               justify cascade.
+ *
+ * State attributes (managed by the container — do not set by hand):
+ *   selected  — reflects the active tab.
+ */
+import { ForgoBase, css } from '../base.js';
+
+const styles = css`
+  :host {
+    display: inline-flex;
+    flex: var(--forgo-tab-flex, 0 0 auto);
+    min-width: 0;
+  }
+  :host([hidden]) {
+    display: none !important;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: var(--forgo-tab-justify, center);
+    gap: var(--forgo-tab-gap, 8px);
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--forgo-tab-h, 32px);
+    padding: 0 var(--forgo-tab-pad-x, 14px);
+    box-sizing: border-box;
+    border: none;
+    border-radius: var(--forgo-tab-radius, 0);
+    background: var(--forgo-tab-bg, transparent);
+    color: var(--forgo-tab-fg, var(--forgo-color-fg-2, #a1a1aa));
+    font-size: var(--forgo-tab-font-size, var(--forgo-text-sm, 0.8125rem));
+    font-weight: var(--forgo-tab-font-weight, 550);
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: color var(--forgo-tab-transition, 150ms ease),
+                background var(--forgo-tab-transition, 150ms ease);
+  }
+  :host([justify="left"]) .tab { justify-content: flex-start; }
+  :host([justify="center"]) .tab { justify-content: center; }
+  :host([justify="right"]) .tab { justify-content: flex-end; }
+  .tab:hover {
+    color: var(--forgo-tab-fg-hover, var(--forgo-color-fg, #fafafa));
+    background: var(--forgo-tab-bg-hover, transparent);
+  }
+  :host([selected]) .tab {
+    color: var(--forgo-tab-fg-selected, var(--forgo-color-fg, #fafafa));
+    background: var(--forgo-tab-bg-selected, transparent);
+  }
+  :host(:focus-visible) {
+    outline: none;
+  }
+  :host(:focus-visible) .tab {
+    box-shadow: var(--forgo-tab-focus-ring,
+      var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-radius: var(--forgo-tab-radius, 4px);
+  }
+  :host([disabled]) {
+    pointer-events: none;
+  }
+  :host([disabled]) .tab {
+    opacity: 0.4;
+    cursor: default;
+  }
+  ::slotted([slot="left"]),
+  ::slotted([slot="right"]) {
+    display: inline-flex;
+    align-items: center;
+    pointer-events: none;
+  }
+`;
+
+export class ForgoTab extends ForgoBase {
+  constructor() {
+    super();
+    const root = this.createShadow(styles);
+    root.innerHTML =
+      '<div class="tab" part="tab">' +
+      '<slot name="left"></slot>' +
+      '<slot></slot>' +
+      '<slot name="right"></slot>' +
+      '</div>';
+  }
+
+  connectedCallback() {
+    if (!this.hasAttribute('role')) this.setAttribute('role', 'tab');
+  }
+
+  get value() { return this.getAttribute('value') || ''; }
+}
+
+customElements.define('forgo-tab', ForgoTab);
