@@ -1,0 +1,510 @@
+/**
+ * <forgo-creatable> -- accessible free-form multi-value pill input.
+ *
+ * Enter commits text as a pill. Configurable delimiter character
+ * (default ",") also commits on keystroke. Paste splits on delimiter
+ * + newlines. Arrow keys navigate pills; Backspace/Delete removes.
+ *
+ * Usage:
+ *   <forgo-creatable name="emails" placeholder="Add email" delimiter=","></forgo-creatable>
+ *
+ * Attributes: placeholder, delimiter, value, name, width, aria-label
+ * Properties: value (delimiter-separated), selectedValues (array)
+ * Methods: setValidate(fn, opts), clear()
+ * Events: change (bubbles: true)
+ *
+ * Light DOM -- form-integrated via hidden input. Phase 4 Shadow DOM candidate.
+ */
+import { esc } from '../../shared/escape.js';
+import { position, autoUpdate, floatingParent } from '../../shared/positioning.js';
+import { _comboMkPill, _comboChevron } from '../select/combo-helpers.js';
+
+export class ForgoCreatable extends HTMLElement {
+  connectedCallback() {
+    this._values = [];
+    this._focusIdx = -1;
+    this._validateFn = null;
+    this._validateDebounce = 0;
+    this._validateTimer = null;
+    this._validateSeq = 0;
+    this._isOpen = false;
+    var ph = this.getAttribute('placeholder') || '';
+    this._delim = this.getAttribute('delimiter') || '';
+
+    /* -- Trigger: pills + placeholder, looks like forgo-combo ---------- */
+    var wrap = document.createElement('div');
+    wrap.className = 'forgo-combo';
+    this._trigger = document.createElement('div');
+    this._trigger.className = 'forgo-combo-trigger';
+    this._trigger.tabIndex = 0;
+    this._trigger.setAttribute('role', 'combobox');
+    this._trigger.setAttribute('aria-expanded', 'false');
+    this._trigger.setAttribute('aria-haspopup', 'dialog');
+
+    this._pillArea = document.createElement('div');
+    this._pillArea.className = 'forgo-combo-pills';
+    this._pillArea.setAttribute('role', 'grid');
+    this._pillArea.setAttribute('aria-label', this.getAttribute('aria-label') || 'Selected values');
+    this._trigger.appendChild(this._pillArea);
+
+    /* Ghost pill -- live preview of what the user is typing */
+    this._ghost = document.createElement('span');
+    this._ghost.className = 'forgo-combo-pill forgo-creatable-ghost';
+    this._ghost.style.display = 'none';
+    this._ghost.setAttribute('aria-hidden', 'true');
+    this._pillArea.appendChild(this._ghost);
+
+    this._phEl = document.createElement('span');
+    this._phEl.className = 'forgo-combo-value forgo-combo-placeholder';
+    this._phEl.textContent = ph;
+    this._trigger.appendChild(this._phEl);
+    this._trigger.appendChild(_comboChevron());
+    wrap.appendChild(this._trigger);
+
+    /* Hidden input for form submission */
+    this._hidden = document.createElement('input');
+    this._hidden.type = 'hidden';
+    this._hidden.name = this.getAttribute('name') || '';
+    wrap.appendChild(this._hidden);
+
+    /* Screen reader live region */
+    this._live = document.createElement('div');
+    this._live.setAttribute('aria-live', 'polite');
+    this._live.setAttribute('aria-atomic', 'true');
+    this._live.className = 'forgo-sr-only';
+    wrap.appendChild(this._live);
+
+    if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
+    this.appendChild(wrap);
+    this._wrap = wrap;
+    this._ph = ph;
+
+    /* -- Dropdown panel (appended to body like ForgoListbox) ----------- */
+    this._dropdown = document.createElement('div');
+    this._dropdown.className = 'forgo-combo-dropdown forgo-creatable-dropdown';
+    var inputWrap = document.createElement('div');
+    inputWrap.className = 'forgo-combo-search';
+    this._input = document.createElement('input');
+    this._input.type = 'text';
+    this._input.placeholder = ph;
+    this._input.setAttribute('aria-label', 'Add value');
+    inputWrap.appendChild(this._input);
+    this._dropdown.appendChild(inputWrap);
+
+    this._feedbackEl = document.createElement('div');
+    this._feedbackEl.className = 'forgo-creatable-feedback';
+    this._feedbackEl.setAttribute('role', 'status');
+    this._feedbackEl.setAttribute('aria-live', 'polite');
+    this._dropdown.appendChild(this._feedbackEl);
+
+    floatingParent(this).appendChild(this._dropdown);
+    this._posCleanup = null;
+
+    /* -- Open/close logic ------------------------------------------ */
+    this._trigger.addEventListener('click', () => this._isOpen ? this._close() : this._open());
+    this._trigger.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!this._isOpen) this._open();
+      } else if (e.key === 'Escape') {
+        this._close();
+      } else if (!this._isOpen && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        /* Type-ahead: printable character opens dropdown and seeds input */
+        e.preventDefault();
+        this._open();
+        this._input.value = e.key;
+        this._input.dispatchEvent(new Event('input', { bubbles: true }));
+      } else if (!this._isOpen && e.key === 'v' && (e.ctrlKey || e.metaKey)) {
+        /* Ctrl/Cmd+V on trigger: open dropdown and let paste land in input */
+        e.preventDefault();
+        this._open();
+        navigator.clipboard.readText().then(text => {
+          if (text) this._commitMulti(text);
+        }).catch(() => {});
+      }
+    });
+
+    /* Paste on trigger element (fallback for browsers that block clipboard API) */
+    this._trigger.addEventListener('paste', e => {
+      if (this._isOpen) return;
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData('text');
+      if (text) {
+        this._open();
+        this._commitMulti(text);
+      }
+    });
+
+    this._outsideClick = e => {
+      if (!this.contains(e.target) && !this._dropdown.contains(e.target))
+        this._close();
+    };
+    document.addEventListener('click', this._outsideClick);
+
+    /* -- Keyboard: input ------------------------------------------- */
+    /* stopPropagation on every handled key so nothing leaks to parent */
+    this._input.addEventListener('keydown', e => {
+      var val = this._input.value;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        var trimmed = val.trim();
+        if (trimmed) this._commit(trimmed);
+        else this._close();
+        return;
+      }
+      if (this._delim && e.key === this._delim) {
+        e.preventDefault();
+        e.stopPropagation();
+        var before = val.trim();
+        if (before) this._commit(before);
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        e.stopPropagation();
+        /* Commit leftover, close, move focus to next element after trigger */
+        var tab_text = val.trim();
+        if (tab_text) this._commit(tab_text);
+        this._input.value = '';
+        this._closeQuiet();
+        this._focusNext(e.shiftKey);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this._close();
+        return;
+      }
+      if (e.key === 'Backspace' && !val && this._values.length) {
+        e.preventDefault();
+        e.stopPropagation();
+        this._remove(this._values[this._values.length - 1]);
+      }
+    });
+
+    this._input.addEventListener('input', () => {
+      /* Strip leading whitespace so "alice, bob" feels natural */
+      if (this._input.value !== this._input.value.trimStart()) {
+        this._input.value = this._input.value.trimStart();
+      }
+      var v = this._input.value;
+      if (this._delim && v.indexOf(this._delim) !== -1) { this._commitMulti(v); return; }
+      /* Update ghost text but clear invalid state until validation resolves */
+      var text = v.trim();
+      this._ghost.textContent = text;
+      this._ghost.style.display = this._isOpen ? '' : 'none';
+      this._ghost.classList.remove('invalid');
+      if (this._validateDebounce > 0) {
+        clearTimeout(this._validateTimer);
+        this._validateTimer = setTimeout(() => this._syncFeedback(), this._validateDebounce);
+      } else {
+        this._syncFeedback();
+      }
+    });
+
+    this._input.addEventListener('paste', e => {
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData('text');
+      if (text) this._commitMulti(text);
+    });
+
+    /* Pre-populate */
+    var init = this.getAttribute('value');
+    if (init) this._commitMulti(init);
+    this._syncPlaceholder();
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('click', this._outsideClick);
+    if (this._posCleanup) this._posCleanup();
+    if (this._dropdown.parentNode) this._dropdown.remove();
+  }
+
+  /* -- Open/close -------------------------------------------------- */
+
+  _open() {
+    if (this._isOpen) return;
+    this._isOpen = true;
+    this._trigger.setAttribute('aria-expanded', 'true');
+    this._wrap.classList.add('forgo-combo-open');
+    this._phEl.style.display = 'none';
+    this._pillArea.style.display = '';
+    this._ghost.style.display = '';
+    this._ghost.textContent = '';
+    this._dropdown.style.visibility = 'hidden';
+    this._dropdown.classList.add('open');
+    this._updatePosition();
+    this._dropdown.style.visibility = '';
+    this._posCleanup = autoUpdate(this._wrap, this._dropdown, () => this._updatePosition());
+    this._syncFeedback();
+    requestAnimationFrame(() => this._input.focus());
+  }
+
+  _close() {
+    if (!this._isOpen) return;
+    this._closeQuiet();
+    this._trigger.focus();
+  }
+
+  /* Move focus to the next (or previous if shift) focusable element after this component */
+  _focusNext(reverse) {
+    var all = Array.from(document.querySelectorAll(
+      'a[href],button:not([disabled]),input:not([type="hidden"]):not([disabled]),' +
+      'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+    )).filter(function(el) { return el.offsetParent !== null; }); /* visible only */
+    var idx = all.indexOf(this._trigger);
+    if (idx === -1) idx = 0;
+    var next = reverse ? idx - 1 : idx + 1;
+    if (next >= 0 && next < all.length) all[next].focus();
+  }
+
+  /* Close without stealing focus -- used by Tab to let browser handle focus order */
+  _closeQuiet() {
+    if (!this._isOpen) return;
+    this._isOpen = false;
+    this._trigger.setAttribute('aria-expanded', 'false');
+    this._wrap.classList.remove('forgo-combo-open');
+    this._dropdown.classList.remove('open');
+    this._ghost.style.display = 'none';
+    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
+    this._syncPlaceholder();
+  }
+
+  _updatePosition() {
+    var pos = position(this._wrap, this._dropdown, { placement: 'bottom-start', offset: 2 });
+    this._dropdown.style.left = pos.x + 'px';
+    this._dropdown.style.top = pos.y + 'px';
+    this._dropdown.style.width = this._wrap.offsetWidth + 'px';
+  }
+
+  /* -- Add/remove logic -------------------------------------------- */
+
+  _commit(text) {
+    text = text.trim();
+    if (!text) return;
+    this._clearError();
+    if (this._values.includes(text)) {
+      this._showError('\u201c' + text + '\u201d is already added.');
+      this._input.value = '';
+      this._syncGhost();
+      return;
+    }
+    if (this._validateFn) {
+      var result = this._validateFn(text);
+      if (result && typeof result.then === 'function') {
+        /* Async validator -- await before adding */
+        var self = this;
+        result.then(function(err) {
+          if (err) {
+            self._showError('\u201c' + text + '\u201d \u2014 ' + err);
+            self._input.value = '';
+            self._syncGhost();
+          } else {
+            self._addPill(text);
+          }
+        });
+        return;
+      }
+      if (result) {
+        this._showError('\u201c' + text + '\u201d \u2014 ' + result);
+        this._input.value = '';
+        this._syncGhost();
+        return;
+      }
+    }
+    this._addPill(text);
+  }
+
+  _addPill(text) {
+    if (this._values.includes(text)) return;
+    this._values.push(text);
+    this._pillArea.insertBefore(this._mkPill(text), this._ghost);
+    this._input.value = '';
+    this._syncGhost();
+    this._syncFeedback();
+    this._syncPlaceholder();
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+    this._announce(text + ' added. ' + this._values.length + ' total.');
+  }
+
+  _commitMulti(text) {
+    this._clearError();
+    var re = this._delim
+      ? new RegExp('[' + this._escRegex(this._delim) + '\\n\\r]+')
+      : /[\n\r]+/;
+    var parts = text.split(re).map(function(s) { return s.trim(); }).filter(Boolean);
+    var self = this;
+
+    /* Validate all parts (some may be async) then add valid ones */
+    var validations = parts.map(function(part) {
+      if (self._values.includes(part)) return { part: part, err: '' }; /* skip duplicates silently */
+      if (!self._validateFn) return { part: part, err: '' };
+      var result = self._validateFn(part);
+      if (result && typeof result.then === 'function') {
+        return result.then(function(err) { return { part: part, err: err || '' }; });
+      }
+      return { part: part, err: result || '' };
+    });
+
+    Promise.all(validations).then(function(results) {
+      var added = 0, errors = [];
+      for (var i = 0; i < results.length; i++) {
+        if (results[i].err) {
+          errors.push('\u201c' + results[i].part + '\u201d \u2014 ' + results[i].err);
+        } else if (!self._values.includes(results[i].part)) {
+          self._values.push(results[i].part);
+          self._pillArea.insertBefore(self._mkPill(results[i].part), self._ghost);
+          added++;
+        }
+      }
+      self._input.value = '';
+      self._syncGhost();
+      self._syncFeedback();
+      self._syncPlaceholder();
+      if (added) self.dispatchEvent(new Event('change', { bubbles: true }));
+      if (errors.length) self._showError(errors.join('; '));
+      if (added) self._announce(added + ' added. ' + self._values.length + ' total.');
+    });
+  }
+
+  _remove(val) {
+    var idx = this._values.indexOf(val);
+    if (idx === -1) return;
+    this._values.splice(idx, 1);
+    var pill = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
+    if (pill) pill.remove();
+    this._syncPlaceholder();
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+    this._announce(val + ' removed. ' + this._values.length + ' remaining.');
+    this._input.focus();
+  }
+
+  /* -- Pill DOM ---------------------------------------------------- */
+
+  _mkPill(val) {
+    return _comboMkPill(val, v => this._remove(v));
+  }
+
+  /* -- Helpers ----------------------------------------------------- */
+
+  _syncPlaceholder() {
+    this._hidden.value = this.value;
+    var hasPills = this._values.length > 0;
+    this._pillArea.style.display = hasPills ? '' : 'none';
+    if (!this._isOpen) {
+      this._phEl.textContent = hasPills ? '' : this._ph;
+      this._phEl.style.display = hasPills ? 'none' : '';
+    }
+  }
+
+  _announce(text) {
+    if (!this._live) return;
+    this._live.textContent = '';
+    requestAnimationFrame(function() { this._live.textContent = text; }.bind(this));
+  }
+
+  _syncGhost() {
+    var text = this._input.value.trim();
+    this._ghost.textContent = text;
+    this._ghost.style.display = this._isOpen ? '' : 'none';
+    /* Ghost reflects invalid state from the feedback area (which handles
+       both sync and async validation) plus the local duplicate check */
+    var invalid = false;
+    if (text) {
+      if (this._values.includes(text)) invalid = true;
+      else invalid = this._feedbackEl.classList.contains('has-error');
+    }
+    this._ghost.classList.toggle('invalid', invalid);
+  }
+
+  _escRegex(c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  _hintKeys() {
+    if (!this._delim) return '<kbd>Enter</kbd>';
+    var labels = { ',': ',', ' ': 'Space', '|': '|', '/': '/' };
+    return '<kbd>' + esc(labels[this._delim] || this._delim) + '</kbd> or <kbd>Enter</kbd>';
+  }
+
+  _syncFeedback() {
+    var text = this._input.value.trim();
+    var keys = this._hintKeys();
+    if (!text) {
+      this._feedbackEl.innerHTML = '';
+      this._feedbackEl.className = 'forgo-creatable-feedback';
+      return;
+    }
+    if (this._values.includes(text)) {
+      this._feedbackEl.innerHTML = '<span class="forgo-creatable-err">\u201c' +
+        esc(text) + '\u201d is already added</span>';
+      this._feedbackEl.className = 'forgo-creatable-feedback has-error';
+      this._syncGhost();
+      return;
+    }
+    if (!this._validateFn) {
+      this._showValidationResult(text, '', keys);
+      this._syncGhost();
+      return;
+    }
+    var result = this._validateFn(text);
+    if (result && typeof result.then === 'function') {
+      /* Async validator -- show loading, resolve with stale guard */
+      var seq = ++this._validateSeq;
+      this._feedbackEl.innerHTML = '<span class="forgo-creatable-hint">Checking\u2026</span>';
+      this._feedbackEl.className = 'forgo-creatable-feedback';
+      var self = this;
+      result.then(function(err) {
+        if (self._validateSeq !== seq) return;
+        self._showValidationResult(text, err || '', keys);
+        self._syncGhost();
+      });
+    } else {
+      /* Sync validator */
+      this._showValidationResult(text, result || '', keys);
+      this._syncGhost();
+    }
+  }
+
+  _showValidationResult(text, err, keys) {
+    if (err) {
+      this._feedbackEl.innerHTML = '<span class="forgo-creatable-err">' + esc(err) + '</span>';
+      this._feedbackEl.className = 'forgo-creatable-feedback has-error';
+    } else {
+      this._feedbackEl.innerHTML = '<span class="forgo-creatable-hint">Press ' + keys +
+        ' to add <strong>' + esc(text) + '</strong></span>';
+      this._feedbackEl.className = 'forgo-creatable-feedback';
+    }
+  }
+
+  _showError(text) {
+    if (!this._feedbackEl) return;
+    this._feedbackEl.innerHTML = '<span class="forgo-creatable-err">' + esc(text) + '</span>';
+    this._feedbackEl.className = 'forgo-creatable-feedback has-error';
+    this._announce(text);
+  }
+
+  _clearError() {
+    this._syncFeedback();
+  }
+
+  /* -- Public API -------------------------------------------------- */
+
+  get value() { return this._values.join(this._delim || ','); }
+  get selectedValues() { return this._values.slice(); }
+
+  setValidate(fn, opts) {
+    this._validateFn = fn;
+    this._validateDebounce = (opts && opts.debounce) || 0;
+  }
+
+  clear() {
+    this._values = [];
+    this._pillArea.querySelectorAll('.forgo-combo-pill:not(.forgo-creatable-ghost)').forEach(function(p) { p.remove(); });
+    this._input.value = '';
+    this._clearError();
+    this._syncPlaceholder();
+  }
+}
+
+customElements.define('forgo-creatable', ForgoCreatable);

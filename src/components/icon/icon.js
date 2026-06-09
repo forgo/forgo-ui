@@ -1,0 +1,95 @@
+/**
+ * <forgo-icon> — SVG icon primitive.
+ *
+ * This component has zero dependencies on the rest of the library and
+ * exposes its visual surface entirely through CSS custom properties.
+ * Skin it by setting --forgo-icon-* on the host (or any ancestor) — or
+ * load forgo-theme.css for the starter theme's data-* shortcuts.
+ *
+ * Two sizing modes:
+ *   - Fixed:   the host's width/height resolve to --forgo-icon-size.
+ *              Default 20px, override via CSS variable or wrap in any
+ *              styled parent.
+ *   - Fit:     `fit="cover | contain | fill"` makes the icon respond to
+ *              its parent's font-size — host is 1em square by default and
+ *              the SVG scales to fill it (preserveAspectRatio honors fit).
+ *              Use this when slotting into another component, e.g.
+ *              <forgo-button>, so it inherits the parent's text scale.
+ *
+ * Public CSS custom-property surface:
+ *   --forgo-icon-size   — 20px default. Square dimension when not in fit mode.
+ *
+ * Attributes:
+ *   name        — required, name of the registered icon.
+ *   fit         — cover (default if present) | contain | fill.
+ *
+ * No vocabulary attributes — sizes are a styling concern, set via CSS
+ * variables or a theme stylesheet.
+ *
+ * Usage:
+ *   <forgo-icon name="check"></forgo-icon>
+ *   <forgo-icon name="pencil" fit></forgo-icon>
+ *   <forgo-icon name="trash" style="--forgo-icon-size: 24px"></forgo-icon>
+ */
+import { ForgoBase, css } from '../base.js';
+import { renderIcon } from './registry.js';
+
+const styles = css`
+  :host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 0;
+    flex-shrink: 0;
+  }
+  svg {
+    display: block;
+    width: var(--forgo-icon-size, 20px);
+    height: var(--forgo-icon-size, 20px);
+  }
+  /* Responsive fit — host follows parent's text scale, svg fills host.
+     1em fallback gives a sensible standalone default while still letting
+     external CSS (e.g. forgo-button's slotted rules) override the host
+     size and the SVG follow. */
+  :host([fit]) {
+    width: 1em;
+    height: 1em;
+  }
+  :host([fit]) svg {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
+const PRESERVE_ASPECT = {
+  cover: 'xMidYMid slice',
+  contain: 'xMidYMid meet',
+  fill: 'none',
+};
+
+export class ForgoIcon extends ForgoBase {
+  static observedAttributes = ['name', 'fit'];
+
+  constructor() {
+    super();
+    this.createShadow(styles);
+  }
+
+  connectedCallback() { this._render(); }
+  attributeChangedCallback() { if (this.isConnected) this._render(); }
+
+  _render() {
+    this.shadowRoot.innerHTML = renderIcon(this.getAttribute('name') || '');
+    if (this.hasAttribute('fit')) {
+      const svg = this.shadowRoot.querySelector('svg');
+      if (svg) {
+        const mode = this.getAttribute('fit') || 'cover';
+        const par = PRESERVE_ASPECT[mode] || PRESERVE_ASPECT.cover;
+        svg.setAttribute('preserveAspectRatio', par);
+      }
+    }
+  }
+}
+
+customElements.define('forgo-icon', ForgoIcon);

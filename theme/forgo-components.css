@@ -1,0 +1,985 @@
+/* forgo-components.css — structural CSS for the light-DOM components
+   (input, select, multiselect, tags, creatable, menu, modal, toast,
+   tooltip, popover, checkbox). Extracted verbatim from the host app's
+   style.css. These components are not yet Shadow-DOM encapsulated, so
+   consumers must load this alongside forgo-theme.css. Phase 3 folds these
+   into per-component shadow stylesheets, at which point this file goes away. */
+
+forgo-input.has-error {
+  border-color: var(--forgo-color-danger, #ef4444);
+}
+
+forgo-input.has-error:focus-within {
+  box-shadow: var(--forgo-focus-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444);
+}
+
+forgo-creatable {
+  display: block;
+  width: 100%;
+}
+
+.forgo-creatable-ghost {
+  background: transparent;
+  border: 1px dashed var(--forgo-color-accent, #6d9cff);
+  color: var(--forgo-color-accent, #6d9cff);
+  opacity: 0.7;
+  animation: forgo-ghost-pulse 1.5s ease-in-out infinite;
+}
+
+.forgo-creatable-ghost:empty {
+  min-width: 32px;
+}
+
+.forgo-creatable-ghost.invalid {
+  border-color: var(--forgo-color-danger, #ef4444);
+  color: var(--forgo-color-danger, #ef4444);
+  text-decoration: line-through;
+  animation-name: forgo-ghost-pulse-err;
+}
+
+.forgo-creatable-feedback {
+  padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  border-top: 1px solid var(--forgo-color-border, #27272a);
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.forgo-creatable-feedback:empty {
+  display: none;
+}
+
+.forgo-creatable-hint {
+  color: var(--forgo-color-fg-3, #71717a);
+}
+
+.forgo-creatable-hint strong {
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  font-weight: 600;
+}
+
+.forgo-creatable-err {
+  color: var(--forgo-color-danger, #ef4444);
+}
+
+.forgo-creatable-feedback kbd {
+  display: inline-block;
+  padding: 0 4px;
+  min-width: 18px;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
+  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
+  font-size: var(--forgo-text-2xs, 0.65rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  background: var(--forgo-color-bg-3, #232329);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--forgo-color-border, #27272a);
+  vertical-align: middle;
+  margin: 0 1px;
+}
+
+.forgo-dialog forgo-creatable input,
+.forgo-dialog .forgo-combo-search input {
+  margin-bottom: 0;
+}
+
+.forgo-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.form-inline input,
+.form-inline select,
+.form-inline forgo-input,
+.form-inline forgo-select,
+.form-inline forgo-multiselect,
+.form-inline forgo-tags {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+forgo-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--forgo-space-2, 8px);
+  cursor: pointer;
+  vertical-align: middle;
+  user-select: none;
+  line-height: 1;
+}
+
+forgo-checkbox[label-position="left"] {
+  flex-direction: row-reverse;
+}
+
+forgo-checkbox[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.forgo-checkbox-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  min-height: auto;
+  margin-top: 1px;
+  padding: 0;
+  border: 1.5px solid var(--forgo-color-fg-3, #71717a);
+  border-radius: 3px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color var(--forgo-transition, 150ms ease),
+    background var(--forgo-transition, 150ms ease),
+    box-shadow var(--forgo-transition, 150ms ease);
+}
+
+.forgo-checkbox-control:focus-visible {
+  box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+  border-color: var(--forgo-color-accent, #6d9cff);
+  outline: none;
+}
+
+.forgo-checkbox-control:hover {
+  border-color: var(--forgo-color-fg-2, #a1a1aa);
+}
+
+.forgo-checkbox-check,
+.forgo-checkbox-dash {
+  width: 12px;
+  height: 12px;
+  display: none;
+}
+
+forgo-checkbox[checked] .forgo-checkbox-control {
+  background: var(--forgo-color-accent, #6d9cff);
+  border-color: var(--forgo-color-accent, #6d9cff);
+}
+
+forgo-checkbox[checked] .forgo-checkbox-control:hover {
+  background: var(--forgo-color-accent-hover, #5586f0);
+  border-color: var(--forgo-color-accent-hover, #5586f0);
+}
+
+forgo-checkbox[checked] .forgo-checkbox-check {
+  display: block;
+}
+
+forgo-checkbox[indeterminate] .forgo-checkbox-control {
+  background: var(--forgo-color-accent, #6d9cff);
+  border-color: var(--forgo-color-accent, #6d9cff);
+}
+
+forgo-checkbox[indeterminate] .forgo-checkbox-control:hover {
+  background: var(--forgo-color-accent-hover, #5586f0);
+  border-color: var(--forgo-color-accent-hover, #5586f0);
+}
+
+forgo-checkbox[indeterminate] .forgo-checkbox-dash {
+  display: block;
+}
+
+forgo-checkbox[indeterminate] .forgo-checkbox-check {
+  display: none;
+}
+
+.forgo-checkbox-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.forgo-checkbox-label {
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg, #fafafa);
+  line-height: 1.2;
+}
+
+.forgo-checkbox-desc {
+  font-size: var(--forgo-text-xs, 0.7rem);
+  color: var(--forgo-color-fg-3, #71717a);
+  line-height: 1.4;
+}
+
+forgo-checkbox:hover .forgo-checkbox-label {
+  color: var(--forgo-color-fg, #fafafa);
+}
+
+forgo-input,
+forgo-select,
+forgo-multiselect,
+forgo-tags {
+  display: block;
+  width: 100%;
+}
+
+forgo-input[width],
+forgo-select[width],
+forgo-multiselect[width],
+forgo-tags[width] {
+  width: auto;
+}
+
+.forgo-combo,
+forgo-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  background: var(--forgo-color-bg, #09090b);
+  min-height: var(--forgo-control-h, 28px);
+  cursor: text;
+  transition:
+    border-color var(--forgo-transition, 150ms ease),
+    box-shadow var(--forgo-transition, 150ms ease);
+}
+
+.forgo-combo:focus-within,
+forgo-input:focus-within {
+  border-color: var(--forgo-color-accent, #6d9cff);
+  box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+}
+
+.forgo-combo[disabled],
+forgo-input[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.forgo-combo[error],
+forgo-input[error],
+.forgo-combo.input-error,
+forgo-input.input-error {
+  border-color: var(--forgo-color-danger, #ef4444);
+}
+
+.forgo-combo[error]:focus-within,
+forgo-input[error]:focus-within,
+.forgo-combo.input-error:focus-within,
+forgo-input.input-error:focus-within {
+  box-shadow: var(--forgo-focus-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444);
+}
+
+forgo-input .forgo-input-field {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--forgo-color-fg, #fafafa);
+  font-size: var(--forgo-text-sm, 0.8rem);
+  font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+  flex: 1;
+  padding: 0 var(--forgo-space-2, 8px);
+  min-height: auto;
+  min-width: 0;
+  width: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+forgo-input .forgo-input-field::placeholder {
+  color: var(--forgo-color-fg-3, #71717a);
+}
+
+forgo-input .forgo-input-field[type="password"] {
+  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
+  letter-spacing: 0.05em;
+}
+
+forgo-input .forgo-input-prefix {
+  padding-left: var(--forgo-space-2, 8px);
+  color: var(--forgo-color-fg-3, #71717a);
+  font-size: var(--forgo-text-sm, 0.8rem);
+  flex-shrink: 0;
+  user-select: none;
+  line-height: 1;
+}
+
+forgo-input .forgo-input-toggle {
+  all: unset;
+  padding: 0 var(--forgo-space-2, 8px);
+  color: var(--forgo-color-fg-3, #71717a);
+  cursor: pointer;
+  font-size: var(--forgo-text-xs, 0.7rem);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+forgo-input .forgo-input-toggle:hover {
+  color: var(--forgo-color-fg, #fafafa);
+}
+
+forgo-input .forgo-input-toggle.active {
+  color: var(--forgo-color-accent, #6d9cff);
+}
+
+.forgo-combo-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--forgo-space-1, 4px);
+  min-height: var(--forgo-control-h, 28px);
+  padding: 0 var(--forgo-space-2, 8px);
+  cursor: pointer;
+  width: 100%;
+  user-select: none;
+  font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+  font-size: var(--forgo-text-sm, 0.8rem);
+}
+
+.forgo-combo-trigger:focus {
+  outline: none;
+}
+
+.forgo-combo-value {
+  flex: 1;
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg, #fafafa);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.forgo-combo-placeholder {
+  color: var(--forgo-color-fg-3, #71717a);
+}
+
+.forgo-combo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.forgo-combo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px;
+  height: 18px;
+  background: var(--forgo-color-accent-bg, #6d9cff18);
+  color: var(--forgo-color-accent, #6d9cff);
+  border-radius: 3px;
+  font-size: var(--forgo-text-xs, 0.7rem);
+  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.forgo-combo-pill-x {
+  cursor: pointer;
+  font-weight: 700;
+  opacity: 0.6;
+  flex-shrink: 0;
+  margin-left: 1px;
+  line-height: 1;
+}
+
+.forgo-combo-pill-x:hover {
+  opacity: 1;
+}
+
+.forgo-combo-chevron {
+  flex-shrink: 0;
+  color: var(--forgo-color-fg-3, #71717a);
+  line-height: 0;
+  transition: transform var(--forgo-transition, 150ms ease);
+  margin-left: auto;
+}
+
+.forgo-combo-chevron svg {
+  display: block;
+}
+
+.forgo-combo-open .forgo-combo-chevron {
+  transform: rotate(180deg);
+}
+
+.forgo-combo-dropdown {
+  display: none;
+  position: fixed;
+  background: var(--forgo-color-bg-1, #111113);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  z-index: var(--forgo-z-dropdown, 10000);
+  box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5));
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.forgo-combo-dropdown.open {
+  display: flex;
+}
+
+.forgo-combo-search {
+  padding: var(--forgo-space-1, 4px);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--forgo-color-border, #27272a);
+}
+
+.forgo-combo-search input {
+  width: 100%;
+  min-height: var(--forgo-control-h-sm, 24px);
+  padding: 0 var(--forgo-space-2, 8px);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  background: var(--forgo-color-bg, #09090b);
+  color: var(--forgo-color-fg, #fafafa);
+  font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+  font-size: var(--forgo-text-sm, 0.8rem);
+  outline: none;
+  box-shadow: none;
+}
+
+.forgo-combo-search input:focus {
+  border-color: var(--forgo-color-accent, #6d9cff);
+}
+
+.forgo-combo-search input::placeholder {
+  color: var(--forgo-color-fg-3, #71717a);
+}
+
+.forgo-combo-header,
+.forgo-combo-footer {
+  padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  color: var(--forgo-color-fg-3, #71717a);
+  flex-shrink: 0;
+}
+
+.forgo-combo-header {
+  border-bottom: 1px solid var(--forgo-color-border, #27272a);
+}
+
+.forgo-combo-footer {
+  border-top: 1px solid var(--forgo-color-border, #27272a);
+}
+
+.forgo-combo-viewport {
+  overflow-y: auto;
+  max-height: 192px;
+  flex: 1;
+  min-height: 0;
+}
+
+.forgo-combo-option {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--forgo-space-2, 8px);
+  height: 26px;
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.forgo-combo-option:hover,
+.forgo-combo-option.active {
+  background: var(--forgo-color-bg-3, #232329);
+  color: var(--forgo-color-fg, #fafafa);
+}
+
+.forgo-combo-option-selected {
+  color: var(--forgo-color-accent, #6d9cff);
+}
+
+.forgo-combo-option[aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.forgo-combo-group {
+  padding: 4px var(--forgo-space-2, 8px) 2px;
+  font-size: var(--forgo-text-xs, 0.7rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg-3, #71717a);
+  letter-spacing: 0.04em;
+  position: sticky;
+  top: 0;
+  background: var(--forgo-color-bg-1, #111113);
+}
+
+.forgo-combo-empty {
+  padding: var(--forgo-space-2, 8px);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  color: var(--forgo-color-fg-3, #71717a);
+  text-align: center;
+}
+
+.forgo-combo-tag-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--forgo-color-fg, #fafafa);
+  font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+  font-size: var(--forgo-text-sm, 0.8rem);
+  min-width: 40px;
+  flex: 1;
+  padding: 0;
+  height: 20px;
+  line-height: 20px;
+  min-height: auto;
+  width: 0;
+}
+
+.forgo-combo-tag-input::placeholder {
+  color: var(--forgo-color-fg-3, #71717a);
+}
+
+forgo-segmented {
+  display: inline-flex;
+}
+
+.forgo-segmented {
+  display: inline-flex;
+  background: var(--forgo-color-bg-3, #232329);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  padding: 1px;
+  gap: 1px;
+}
+
+.forgo-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--forgo-space-2, 8px);
+  min-height: 20px;
+  font-size: var(--forgo-text-xs, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--forgo-color-fg-3, #71717a);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all var(--forgo-transition, 150ms ease);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.forgo-segmented-btn:hover {
+  color: var(--forgo-color-fg-2, #a1a1aa);
+}
+
+.forgo-segmented-btn.active {
+  background: var(--forgo-color-bg-1, #111113);
+  color: var(--forgo-color-fg, #fafafa);
+  box-shadow: 0 1px 2px rgba(5, 5, 5, 0.3);
+}
+
+forgo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+forgo-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+forgo-icon[size="sm"] svg {
+  width: 16px;
+  height: 16px;
+}
+
+forgo-icon[size="lg"] svg {
+  width: 24px;
+  height: 24px;
+}
+
+forgo-icon-button {
+  display: inline-flex;
+}
+
+.forgo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--forgo-control-h, 28px);
+  height: var(--forgo-control-h, 28px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--forgo-radius-sm, 4px);
+  background: transparent;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  cursor: pointer;
+  transition: all var(--forgo-transition, 150ms ease);
+  line-height: 0;
+}
+
+.forgo-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.forgo-icon-btn:hover {
+  background: var(--forgo-color-bg-2, #1a1a1f);
+  color: var(--forgo-color-fg, #fafafa);
+}
+
+.forgo-icon-btn:focus-visible {
+  box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+  outline: none;
+}
+
+.forgo-icon-btn-danger {
+  color: var(--forgo-color-danger, #ef4444);
+}
+
+.forgo-icon-btn-danger:hover {
+  background: var(--forgo-color-danger-bg, #ef444418);
+  color: var(--forgo-color-danger, #ef4444);
+}
+
+.forgo-icon-btn-sm {
+  width: var(--forgo-control-h-sm, 24px);
+  height: var(--forgo-control-h-sm, 24px);
+}
+
+.forgo-icon-btn-sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+forgo-popover {
+  display: inline-block;
+}
+
+.forgo-popover-panel {
+  display: none;
+  position: fixed;
+  z-index: var(--forgo-z-dropdown, 10000);
+  background: var(--forgo-color-bg-1, #111113);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5));
+  padding: var(--forgo-space-2, 8px);
+}
+
+.forgo-popover-panel.open {
+  display: block;
+}
+
+forgo-tooltip {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.forgo-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  color: var(--forgo-color-fg-3, #71717a);
+  cursor: help;
+  line-height: 0;
+  outline: none;
+}
+
+.forgo-tooltip-trigger:hover,
+.forgo-tooltip-trigger:focus-visible {
+  color: var(--forgo-color-fg-2, #a1a1aa);
+}
+
+.forgo-tooltip-trigger svg {
+  width: 14px;
+  height: 14px;
+}
+
+.forgo-tooltip-panel {
+  display: none;
+  position: fixed;
+  z-index: var(--forgo-z-dropdown, 10000);
+  max-width: 280px;
+  padding: var(--forgo-space-2, 8px) var(--forgo-space-3, 12px);
+  background: var(--forgo-color-bg-1, #111113);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5));
+  font-size: var(--forgo-text-xs, 0.7rem);
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.forgo-tooltip-panel.open {
+  display: block;
+}
+
+.forgo-menu-panel {
+  display: none;
+  position: fixed;
+  min-width: 160px;
+  background: var(--forgo-color-bg-1, #111113);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  z-index: var(--forgo-z-dropdown, 10000);
+  box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5));
+  padding: var(--forgo-space-1, 4px) 0;
+  flex-direction: column;
+}
+
+.forgo-menu-panel.open {
+  display: flex;
+}
+
+.forgo-menu-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--forgo-space-2, 8px);
+  padding: 0 var(--forgo-space-3, 12px);
+  height: 28px;
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  cursor: pointer;
+  white-space: nowrap;
+  outline: none;
+}
+
+.forgo-menu-entry:hover,
+.forgo-menu-entry.active {
+  background: var(--forgo-color-bg-3, #232329);
+  color: var(--forgo-color-fg, #fafafa);
+}
+
+.forgo-menu-entry-icon {
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.forgo-menu-entry-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.forgo-menu-entry-danger {
+  color: var(--forgo-color-danger, #ef4444);
+}
+
+.forgo-menu-entry-danger:hover,
+.forgo-menu-entry-danger.active {
+  background: var(--forgo-color-danger-bg, #ef444418);
+  color: var(--forgo-color-danger, #ef4444);
+}
+
+.forgo-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: var(--forgo-z-overlay, 9999);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.forgo-dialog {
+  max-width: 400px;
+  width: 90%;
+  margin: 0;
+  animation: toast-in 150ms ease;
+}
+
+.forgo-dialog-wide {
+  max-width: 520px;
+}
+
+.forgo-dialog h3 {
+  margin-bottom: var(--forgo-space-3, 12px);
+}
+
+.forgo-dialog-body {
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  font-size: var(--forgo-text-base, 0.875rem);
+  margin-bottom: var(--forgo-space-5, 20px);
+}
+
+.forgo-dialog-body p {
+  margin: 0;
+}
+
+.forgo-dialog-actions {
+  display: flex;
+  gap: var(--forgo-space-2, 8px);
+  justify-content: flex-end;
+}
+
+#forgo-toasts {
+  position: fixed;
+  top: var(--forgo-space-5, 20px);
+  right: var(--forgo-space-5, 20px);
+  z-index: var(--forgo-z-toast, 10001);
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-2, 8px);
+}
+
+.forgo-toast {
+  padding: var(--forgo-space-3, 12px) var(--forgo-space-5, 20px);
+  border-radius: var(--forgo-radius, 8px);
+  font-size: var(--forgo-text-base, 0.875rem);
+  font-weight: 500;
+  box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5));
+  animation: toast-in 200ms ease;
+  cursor: pointer;
+}
+
+/* ── Host utility classes referenced by light-DOM components ───────
+   forgo-modal/confirm/prompt render action buttons with .btn*; 
+   forgo-toast uses .msg-ok/.msg-err; forgo-input error state uses
+   .input-error-msg. Included verbatim so the library is usable
+   standalone. These dissolve into shadow stylesheets in Phase 3. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--forgo-space-1, 4px);
+  font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+  font-size: var(--forgo-text-sm, 0.8rem);
+  font-weight: 500;
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  min-height: var(--forgo-control-h, 28px);
+  padding: 0 var(--forgo-space-3, 12px);
+  cursor: pointer;
+  transition: all var(--forgo-transition, 150ms ease);
+  background: var(--forgo-color-bg-2, #1a1a1f);
+  color: var(--forgo-color-fg, #fafafa);
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button:hover,
+.btn:hover {
+  background: var(--forgo-color-bg-3, #232329);
+  border-color: var(--forgo-color-border-hover, #3f3f46);
+}
+button:active {
+  transform: scale(0.98);
+}
+button:disabled,
+.btn:disabled,
+button[disabled],
+.btn[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+button:focus-visible,
+.btn:focus-visible {
+  box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+  outline: none;
+}
+
+.btn-primary {
+  background: var(--forgo-color-accent, #6d9cff);
+  color: var(--forgo-color-bg, #09090b);
+  border-color: var(--forgo-color-accent, #6d9cff);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--forgo-color-accent-hover, #5586f0);
+  border-color: var(--forgo-color-accent-hover, #5586f0);
+}
+
+.btn-danger {
+  color: var(--forgo-color-danger, #ef4444);
+  border-color: transparent;
+  background: var(--forgo-color-danger-bg, #ef444418);
+}
+.btn-danger:hover {
+  background: var(--forgo-color-danger, #ef4444);
+  color: #fff;
+  border-color: var(--forgo-color-danger, #ef4444);
+}
+
+.btn-sm {
+  min-height: var(--forgo-control-h-sm, 24px);
+  padding: 0 var(--forgo-space-2, 8px);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  border-radius: var(--forgo-radius-sm, 4px);
+}
+
+.btn-lg {
+  min-height: var(--forgo-control-h-lg, 36px);
+  padding: 0 var(--forgo-space-8, 32px);
+  font-size: var(--forgo-text-lg, 1.1rem);
+}
+
+.btn-success {
+  background: var(--forgo-color-success, #22c55e);
+  color: var(--forgo-color-bg, #09090b);
+  border-color: var(--forgo-color-success, #22c55e);
+  font-weight: 600;
+}
+.btn-success:hover {
+  background: var(--forgo-color-success-hover, #16a34e);
+  border-color: var(--forgo-color-success-hover, #16a34e);
+}
+
+.btn-warn {
+  color: var(--forgo-color-warn, #f59e0b);
+  border-color: transparent;
+  background: var(--forgo-color-warn-bg, #f59e0b18);
+}
+.btn-warn:hover {
+  background: var(--forgo-color-warn, #f59e0b);
+  color: var(--forgo-color-bg, #09090b);
+  border-color: var(--forgo-color-warn, #f59e0b);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  padding: 0 var(--forgo-space-2, 8px);
+}
+.btn-ghost:hover {
+  color: var(--forgo-color-fg, #fafafa);
+  background: var(--forgo-color-bg-2, #1a1a1f);
+}
+
+.input-error-msg {
+  color: var(--forgo-color-danger, #ef4444);
+  font-size: 0.85em;
+  margin-top: 4px;
+  display: block;
+}
+
+.msg-ok {
+  background: var(--forgo-color-bg-1, #111113);
+  color: var(--forgo-color-success, #22c55e);
+  border: 1px solid var(--forgo-color-success-border, #22c55e30);
+}
+
+.msg-err {
+  background: var(--forgo-color-bg-1, #111113);
+  color: var(--forgo-color-danger, #ef4444);
+  border: 1px solid var(--forgo-color-danger-border, #ef444430);
+}
