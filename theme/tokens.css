@@ -1,0 +1,125 @@
+/* ============================================================================
+ * tokens.css — forgo-ui design tokens.
+ *   tier-1 primitives (palette + scales) + tier-2 semantic aliases, plus the
+ *   [data-theme="light"] remap. Components consume these via var() with literal
+ *   fallbacks, so this file is optional but is the one place to retheme.
+ * ========================================================================== */
+
+:root {
+  /* ── color: surfaces ─────────────────────────────────────────────── */
+  --forgo-color-bg: #09090b;
+  --forgo-color-bg-1: #111113;
+  --forgo-color-bg-2: #1a1a1f;
+  --forgo-color-bg-3: #232329;
+  --forgo-color-border: #27272a;
+  --forgo-color-border-hover: #3f3f46;
+
+  /* ── color: text ─────────────────────────────────────────────────── */
+  --forgo-color-fg: #fafafa;
+  --forgo-color-fg-2: #a1a1aa;
+  --forgo-color-fg-3: #71717a;
+
+  /* ── color: accents (semantic) ───────────────────────────────────── */
+  --forgo-color-accent: #6d9cff;
+  --forgo-color-accent-hover: #5586f0;
+  --forgo-color-accent-bg: #6d9cff18;
+  --forgo-color-accent-border: #6d9cff40;
+  --forgo-color-success: #22c55e;
+  --forgo-color-success-hover: #16a34e;
+  --forgo-color-success-bg: #22c55e18;
+  --forgo-color-success-border: #22c55e30;
+  --forgo-color-warn: #f59e0b;
+  --forgo-color-warn-bg: #f59e0b18;
+  --forgo-color-warn-border: #f59e0b30;
+  --forgo-color-danger: #ef4444;
+  --forgo-color-danger-hover: #dc2626;
+  --forgo-color-danger-bg: #ef444418;
+  --forgo-color-danger-border: #ef444430;
+  --forgo-color-confidential: #a78bfa;
+  --forgo-color-confidential-bg: #a78bfa18;
+  --forgo-color-confidential-border: #a78bfa40;
+
+  /* ── typography ──────────────────────────────────────────────────── */
+  --forgo-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --forgo-font-mono: "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
+  --forgo-text-2xs: 0.65rem;
+  --forgo-text-xs: 0.6875rem;
+  --forgo-text-sm: 0.8125rem;
+  --forgo-text-base: 0.875rem;
+  --forgo-text-lg: 1.1rem;
+  --forgo-text-xl: 1.5rem;
+
+  /* ── spacing ─────────────────────────────────────────────────────── */
+  --forgo-space-1: 4px;
+  --forgo-space-2: 8px;
+  --forgo-space-3: 12px;
+  --forgo-space-4: 16px;
+  --forgo-space-5: 20px;
+  --forgo-space-6: 24px;
+  --forgo-space-8: 32px;
+
+  /* ── control sizing ──────────────────────────────────────────────── */
+  --forgo-control-h-sm: 24px;
+  --forgo-control-h: 28px;
+  --forgo-control-h-lg: 36px;
+
+  /* ── radius / shadow / motion ────────────────────────────────────── */
+  --forgo-radius: 8px;
+  --forgo-radius-sm: 4px;
+  --forgo-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --forgo-transition: 150ms ease;
+  --forgo-focus-ring: 0 0 0 1px #09090b, 0 0 0 3px #6d9cff;
+  --forgo-focus-ring-danger: 0 0 0 1px #09090b, 0 0 0 3px #ef4444;
+
+  /* ── stacking ────────────────────────────────────────────────────── */
+  --forgo-z-overlay: 9999;
+  --forgo-z-dropdown: 10000;
+  --forgo-z-toast: 10001;
+
+  /* ── tier-2: semantic aliases ─────────────────────────────────────── */
+  /* The vocabulary components actually consume. Each maps a tier-1 primitive,
+     so light mode (which remaps tier-1) flows through with no extra work.
+     Component CSS chains tier-3 → tier-2 → literal, e.g.
+       background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f)); */
+  --forgo-bg:             var(--forgo-color-bg, #09090b);
+  --forgo-surface:        var(--forgo-color-bg-2, #1a1a1f);   /* control rest */
+  --forgo-surface-2:      var(--forgo-color-bg-3, #232329);   /* hover / raised */
+  --forgo-surface-sunken: var(--forgo-color-bg-1, #111113);   /* panels / dialogs */
+  --forgo-text:           var(--forgo-color-fg, #fafafa);
+  --forgo-text-2:         var(--forgo-color-fg-2, #a1a1aa);
+  --forgo-text-muted:     var(--forgo-color-fg-3, #71717a);
+  --forgo-border:         var(--forgo-color-border, #27272a);
+  --forgo-border-hover:   var(--forgo-color-border-hover, #3f3f46);
+  --forgo-accent:         var(--forgo-color-accent, #6d9cff);
+  --forgo-accent-fg:      #ffffff;                            /* text on accent */
+  --forgo-danger:         var(--forgo-color-danger, #ef4444);
+  --forgo-success:        var(--forgo-color-success, #22c55e);
+  --forgo-warn:           var(--forgo-color-warn, #f59e0b);
+  --forgo-ring:           var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+  --forgo-ring-danger:    var(--forgo-focus-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444);
+  --forgo-radius-control: var(--forgo-radius-sm, 4px);
+}
+
+/* ============================================================================
+ * Light theme — remap tokens only. Toggled by theme.js via [data-theme].
+ * ========================================================================== */
+[data-theme="light"] {
+  --forgo-color-bg: #ffffff;
+  --forgo-color-bg-1: #f9f9fb;
+  --forgo-color-bg-2: #f1f1f4;
+  --forgo-color-bg-3: #e7e7ea;
+  --forgo-color-border: #e0e0e4;
+  --forgo-color-border-hover: #c7c7cd;
+  --forgo-color-fg: #18181b;
+  --forgo-color-fg-2: #52525b;
+  --forgo-color-fg-3: #8a8a93;
+  --forgo-color-accent: #2563eb;
+  --forgo-color-accent-hover: #1d4ed8;
+  --forgo-color-accent-bg: #2563eb14;
+  --forgo-color-accent-border: #2563eb33;
+  --forgo-color-success-hover: #15803d;
+  --forgo-color-danger-hover: #b91c1c;
+  --forgo-shadow-lg: 0 4px 12px rgba(24, 24, 27, 0.14);
+  --forgo-focus-ring: 0 0 0 1px #ffffff, 0 0 0 3px #2563eb;
+  --forgo-focus-ring-danger: 0 0 0 1px #ffffff, 0 0 0 3px #ef4444;
+}

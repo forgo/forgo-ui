@@ -1,0 +1,7 @@
+/* ============================================================================
+ * default-theme.css — the batteries-included theme: tokens + vocabulary.
+ *   <link rel="stylesheet" href="theme/default-theme.css">
+ * Take tokens.css alone if you want to supply your own vocabulary.
+ * ========================================================================== */
+@import "./tokens.css";
+@import "./vocabulary.css";
