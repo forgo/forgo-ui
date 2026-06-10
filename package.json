@@ -14,7 +14,6 @@
   "exports": {
     ".": "./src/index.js",
     "./theme.css": "./theme/forgo-theme.css",
-    "./components.css": "./theme/forgo-components.css",
     "./components/*": "./src/components/*",
     "./shared/*": "./src/shared/*"
   },

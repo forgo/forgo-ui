@@ -17,12 +17,16 @@ forgo-multiselect  forgo-tags  forgo-creatable
 src/
   index.js              barrel: registers every element, re-exports the JS APIs
   components/<name>/     one folder per component (raw ES modules)
-  shared/                positioning, focus-trap, escape (pulled in only when needed)
+  shared/                positioning, controllers, focus-trap, escape (pulled in only when needed)
 theme/
   forgo-theme.css        :root design tokens + data-* vocabulary + light remap
-  forgo-components.css   structural CSS for the not-yet-shadow-DOM components
-docs/                    the interactive component showcase
+docs/                    the interactive component showcase + forms-test.html
 ```
+
+Every component is Shadow-DOM encapsulated; form controls (input, select,
+multiselect, tags, creatable, checkbox) are form-associated via
+`ElementInternals`, so they participate in `<form>` submission and native
+validation with no hidden inputs. There is no global component stylesheet.
 
 ## Use it
 
@@ -30,7 +34,6 @@ docs/                    the interactive component showcase
 
 ```html
 <link rel="stylesheet" href="theme/forgo-theme.css">
-<link rel="stylesheet" href="theme/forgo-components.css">
 <script type="module" src="src/index.js"></script>
 
 <forgo-button data-variant="primary">Save</forgo-button>
@@ -75,9 +78,10 @@ toggle live. Override any token on `:root` (or any subtree) to retheme.
 
 ## Status
 
-Buildless and dependency-free by design. The combo/overlay components
-(input, select, multiselect, tags, creatable, menu, modal, toast, tooltip,
-popover) are still light-DOM and need `forgo-components.css`; migrating them to
-Shadow DOM + `ElementInternals` (dropping that file) is in progress.
+Buildless and dependency-free by design. Every component is Shadow-DOM
+encapsulated and self-styled; floating panels (menu, popover, tooltip, combo
+dropdowns) share a small controller layer (`shared/floating-controller`,
+`dismiss-controller`, `roving-focus`) over the positioning engine. Form
+controls are form-associated via `ElementInternals`.
 
 MIT licensed.
