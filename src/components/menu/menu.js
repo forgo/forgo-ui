@@ -14,12 +14,45 @@
  * Light DOM -- the menu panel is appended to document.body
  * to escape stacking contexts.
  */
+import { css, panelHost } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
 
 const _NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+
+const panelStyles = css`
+  :host {
+    position: fixed; display: none; flex-direction: column;
+    min-width: var(--forgo-menu-min-width, 160px);
+    padding: var(--forgo-menu-pad, 4px) 0;
+    background: var(--forgo-menu-bg, var(--forgo-surface-sunken, #111113));
+    border: 1px solid var(--forgo-menu-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-menu-radius, var(--forgo-radius-control, 4px));
+    box-shadow: var(--forgo-menu-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
+    z-index: var(--forgo-z-dropdown, 10000);
+  }
+  :host(.open) { display: flex; }
+  .forgo-menu-entry {
+    display: flex; align-items: center; gap: var(--forgo-space-2, 8px);
+    padding: 0 var(--forgo-space-3, 12px); height: 28px;
+    font-size: var(--forgo-menu-text, var(--forgo-text-sm, 0.8125rem));
+    color: var(--forgo-menu-fg, var(--forgo-text-2, #a1a1aa));
+    cursor: pointer; white-space: nowrap; outline: none;
+  }
+  .forgo-menu-entry:hover, .forgo-menu-entry.active {
+    background: var(--forgo-menu-bg-hover, var(--forgo-surface-2, #232329));
+    color: var(--forgo-menu-fg-hover, var(--forgo-text, #fafafa));
+  }
+  .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
+  .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
+  .forgo-menu-entry-danger { color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444)); }
+  .forgo-menu-entry-danger:hover, .forgo-menu-entry-danger.active {
+    background: var(--forgo-menu-bg-danger, var(--forgo-color-danger-bg, #ef444418));
+    color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444));
+  }
+`;
 
 /* ── <forgo-menu-item> -- hidden data holder ─────────────────────────── */
 export class ForgoMenuItem extends HTMLElement {
@@ -39,9 +72,8 @@ export class ForgoMenu extends HTMLElement {
     }
     if (!this._trigger) return;
 
-    /* Build panel */
-    this._panel = document.createElement('div');
-    this._panel.className = 'forgo-menu-panel';
+    /* Build self-shadowed panel (appended to body to escape stacking contexts) */
+    this._panel = panelHost(panelStyles);
     this._panel.setAttribute('role', 'menu');
     document.body.appendChild(this._panel);
 
@@ -94,7 +126,7 @@ export class ForgoMenu extends HTMLElement {
   }
 
   _open() {
-    this._panel.innerHTML = '';
+    this._panel.shadowRoot.innerHTML = '';
     this._entries = [];
 
     /* Build entries from <forgo-menu-item> children */
@@ -124,7 +156,7 @@ export class ForgoMenu extends HTMLElement {
         item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       });
       entry.addEventListener('mouseenter', () => this._roving.setIndex(i));
-      this._panel.appendChild(entry);
+      this._panel.shadowRoot.appendChild(entry);
       this._entries.push(entry);
     });
 

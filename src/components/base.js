@@ -55,3 +55,18 @@ export class ForgoBase extends HTMLElement {
     return this.shadowRoot;
   }
 }
+
+/* ── Self-shadowed floating panel host ───────────────────────────────
+   Floating panels (menus, popovers, tooltips, combo dropdowns) are
+   appended to document.body to escape stacking contexts. Giving each its
+   own shadow root keeps it self-styled (no global CSS) while still
+   inheriting the page's --forgo-* tokens across the shadow boundary.
+
+   Returns the host element; render panel content into host.shadowRoot.
+   Style the host with `:host` / `:host(.open)` in the supplied sheet. */
+export function panelHost(...componentStyles) {
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  root.adoptedStyleSheets = [tokens, ...componentStyles];
+  return host;
+}
