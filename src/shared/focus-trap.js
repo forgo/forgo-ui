@@ -31,6 +31,11 @@ export function trapFocus(overlay, dialog, initialFocus) {
     }
   });
 
+  /* Active element relative to the overlay's root (handles shadow DOM:
+     when the overlay lives in a shadow root, focus tracks there). */
+  var root = overlay.getRootNode();
+  function active() { return (root && root.activeElement) || document.activeElement; }
+
   /* Tab trap handler */
   function onKeydown(e) {
     if (e.key !== 'Tab') return;
@@ -40,12 +45,12 @@ export function trapFocus(overlay, dialog, initialFocus) {
     var first = focusable[0];
     var last = focusable[focusable.length - 1];
     if (e.shiftKey) {
-      if (document.activeElement === first || !overlay.contains(document.activeElement)) {
+      if (active() === first || !overlay.contains(active())) {
         e.preventDefault();
         last.focus();
       }
     } else {
-      if (document.activeElement === last || !overlay.contains(document.activeElement)) {
+      if (active() === last || !overlay.contains(active())) {
         e.preventDefault();
         first.focus();
       }

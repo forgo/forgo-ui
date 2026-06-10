@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forgo-ui — form participation test</title>
+  <link rel="stylesheet" href="../theme/forgo-theme.css">
+  <script type="module" src="../src/index.js"></script>
+  <style>
+    body { font-family: var(--forgo-font-sans); background: var(--forgo-color-bg); color: var(--forgo-color-fg); padding: 32px; max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 1.1rem; }
+    form { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+    label { display: block; font-size: 0.8rem; color: var(--forgo-color-fg-2); margin-bottom: 4px; }
+    .row { display: flex; gap: 8px; }
+    button[type=submit] { align-self: flex-start; }
+    pre { background: var(--forgo-color-bg-1); border: 1px solid var(--forgo-color-border); border-radius: 6px; padding: 12px; font-family: var(--forgo-font-mono); font-size: 0.75rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Form participation (ElementInternals)</h1>
+  <p style="font-size:.8rem;color:var(--forgo-color-fg-3)">
+    Every control below is Shadow-DOM and form-associated. Submit to see the
+    <code>FormData</code> the form produces — no hidden inputs involved.
+  </p>
+
+  <form id="f">
+    <div>
+      <label for="email">Email (required)</label>
+      <forgo-input id="email" name="email" type="email" required placeholder="you@example.com"></forgo-input>
+    </div>
+    <div>
+      <label for="pw">Password</label>
+      <forgo-input id="pw" name="password" type="password" placeholder="secret"></forgo-input>
+    </div>
+    <div>
+      <label for="role">Role (select)</label>
+      <forgo-select id="role" name="role" placeholder="Choose role">
+        <option value="admin">Admin</option>
+        <option value="editor">Editor</option>
+        <option value="viewer">Viewer</option>
+      </forgo-select>
+    </div>
+    <div>
+      <label for="scopes">Scopes (multiselect → multi-value)</label>
+      <forgo-multiselect id="scopes" name="scopes" placeholder="Pick scopes">
+        <option value="read">read</option>
+        <option value="write">write</option>
+        <option value="delete">delete</option>
+      </forgo-multiselect>
+    </div>
+    <div>
+      <label for="labels">Labels (tags → multi-value)</label>
+      <forgo-tags id="labels" name="labels" placeholder="Add label">
+        <option value="bug">bug</option>
+        <option value="feature">feature</option>
+      </forgo-tags>
+    </div>
+    <div>
+      <label for="emails">Emails (creatable)</label>
+      <forgo-creatable id="emails" name="emails" placeholder="Add email" delimiter=","></forgo-creatable>
+    </div>
+    <forgo-checkbox name="tos" value="yes">I accept the terms</forgo-checkbox>
+
+    <forgo-button id="submit" data-variant="primary">Submit</forgo-button>
+  </form>
+
+  <h2 style="font-size:.9rem;margin-top:24px">FormData on submit</h2>
+  <pre id="out">(submit the form…)</pre>
+
+  <script type="module">
+    const form = document.getElementById('f');
+    const out = document.getElementById('out');
+    /* forgo-button is a display primitive (not form-associated), so wire its
+       click to submit the form — the controls themselves are form-associated. */
+    document.getElementById('submit').addEventListener('click', () => form.requestSubmit());
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!form.reportValidity()) { out.textContent = 'Form invalid (native validation blocked submit).'; return; }
+      const fd = new FormData(form);
+      const lines = [];
+      for (const [k, v] of fd.entries()) lines.push(k + ' = ' + v);
+      out.textContent = lines.length ? lines.join('\n') : '(empty)';
+    });
+  </script>
+</body>
+</html>
