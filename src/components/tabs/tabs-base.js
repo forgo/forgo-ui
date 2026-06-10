@@ -24,7 +24,9 @@
  *   data-color, data-size.
  */
 import { css, tokens } from '../base.js';
-import { position, autoUpdate } from '../../shared/positioning.js';
+import { FloatingController } from '../../shared/floating-controller.js';
+import { DismissController } from '../../shared/dismiss-controller.js';
+import { RovingFocus } from '../../shared/roving-focus.js';
 
 /* Structural styles shared by every variant. Variant subclasses layer their
    skin on top via the `styleSheet` they pass to the constructor. */
@@ -137,7 +139,24 @@ export class ForgoTabsBase extends HTMLElement {
     this._value = null;
     this._panelOpen = false;
     this._panelIdx = -1;
-    this._posCleanup = null;
+    this._panelItems = [];
+
+    this._floating = new FloatingController(this._overflowBtn, this._panel, {
+      placement: 'bottom-end', offset: 4,
+      onHide: () => this._closeOverflow(),
+    });
+    this._dismiss = new DismissController({
+      isInside: t => this.contains(t) || this._panel.contains(t),
+      onDismiss: () => this._closeOverflow(),
+      escape: false,
+    });
+    this._roving = new RovingFocus({
+      getItems: () => this._panelItems,
+      onHighlight: idx => { this._panelIdx = idx; this._highlightPanel(); },
+      onActivate: item => item.click(),
+      onEscape: () => { this._closeOverflow(); this._overflowBtn.focus(); },
+      onTab: () => this._closeOverflow(),
+    });
   }
 
   static get observedAttributes() {
@@ -152,12 +171,6 @@ export class ForgoTabsBase extends HTMLElement {
       e.stopPropagation();
       this._toggleOverflow();
     });
-    this._outsideClick = (e) => {
-      if (this._panelOpen && !this.contains(e.target) && !this._panel.contains(e.target)) {
-        this._closeOverflow();
-      }
-    };
-    document.addEventListener('click', this._outsideClick);
 
     if (typeof ResizeObserver !== 'undefined') {
       this._ro = new ResizeObserver(() => this._recomputeOverflow());
@@ -168,9 +181,10 @@ export class ForgoTabsBase extends HTMLElement {
   }
 
   disconnectedCallback() {
-    document.removeEventListener('click', this._outsideClick);
+    if (this._dismiss) this._dismiss.destroy();
+    if (this._floating) this._floating.destroy();
+    if (this._panelKey) { document.removeEventListener('keydown', this._panelKey); this._panelKey = null; }
     if (this._ro) this._ro.disconnect();
-    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
   }
 
   attributeChangedCallback(name) {
@@ -344,7 +358,7 @@ export class ForgoTabsBase extends HTMLElement {
         this._closeOverflow();
         this._select(tab, { focus: true, emit: true });
       });
-      item.addEventListener('mouseenter', () => { this._panelIdx = i; this._highlightPanel(); });
+      item.addEventListener('mouseenter', () => this._roving.setIndex(i));
       this._panel.appendChild(item);
       this._panelItems.push(item);
     });
@@ -358,65 +372,25 @@ export class ForgoTabsBase extends HTMLElement {
   _openOverflow() {
     this._buildPanel();
     if (!this._panelItems.length) return;
-    this._panel.classList.add('open');
-    this._panel.style.visibility = 'hidden';
-    this._updatePanelPosition();
-    this._panel.style.visibility = '';
+    this._floating.open();
+    this._dismiss.enable();
     this._panelOpen = true;
-    this._panelIdx = 0;
-    this._highlightPanel();
+    this._roving.setIndex(0);
     this._overflowBtn.setAttribute('aria-expanded', 'true');
-    this._posCleanup = autoUpdate(this._overflowBtn, this._panel,
-      () => this._updatePanelPosition(), { onHide: () => this._closeOverflow() });
-    this._panelKey = (e) => this._onPanelKey(e);
+    this._panelKey = (e) => this._roving.handleKey(e);
     document.addEventListener('keydown', this._panelKey);
   }
 
   _closeOverflow() {
     if (!this._panelOpen) return;
-    this._panel.classList.remove('open');
+    this._floating.close();
+    this._dismiss.disable();
     this._panelOpen = false;
     this._overflowBtn.setAttribute('aria-expanded', 'false');
-    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
     if (this._panelKey) { document.removeEventListener('keydown', this._panelKey); this._panelKey = null; }
-  }
-
-  _updatePanelPosition() {
-    const pos = position(this._overflowBtn, this._panel, { placement: 'bottom-end', offset: 4 });
-    this._panel.style.left = pos.x + 'px';
-    this._panel.style.top = pos.y + 'px';
   }
 
   _highlightPanel() {
     (this._panelItems || []).forEach((el, i) => el.classList.toggle('active', i === this._panelIdx));
-  }
-
-  _onPanelKey(e) {
-    const items = this._panelItems || [];
-    if (!items.length) return;
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        this._panelIdx = (this._panelIdx + 1) % items.length;
-        this._highlightPanel();
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        this._panelIdx = (this._panelIdx - 1 + items.length) % items.length;
-        this._highlightPanel();
-        break;
-      case 'Enter': case ' ':
-        e.preventDefault();
-        if (items[this._panelIdx]) items[this._panelIdx].click();
-        break;
-      case 'Escape':
-        e.preventDefault();
-        this._closeOverflow();
-        this._overflowBtn.focus();
-        break;
-      case 'Tab':
-        this._closeOverflow();
-        break;
-    }
   }
 }

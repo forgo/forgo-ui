@@ -10,7 +10,7 @@
  * the help-circle trigger icon. Panel is appended to document.body.
  */
 import { renderIcon } from '../icon/registry.js';
-import { position, autoUpdate } from '../../shared/positioning.js';
+import { FloatingController } from '../../shared/floating-controller.js';
 
 export class ForgoTooltip extends HTMLElement {
   connectedCallback() {
@@ -29,42 +29,27 @@ export class ForgoTooltip extends HTMLElement {
     this._panel.textContent = this.getAttribute('text') || '';
     document.body.appendChild(this._panel);
 
-    this._isOpen = false;
-    this._cleanup = null;
+    this._floating = new FloatingController(this._trigger, this._panel, {
+      placement: this.getAttribute('placement') || 'top',
+      offset: parseInt(this.getAttribute('offset')) || 6,
+      onHide: () => this._hide(),
+    });
+
     var self = this;
     var timer;
 
     function show() {
       clearTimeout(timer);
-      if (self._isOpen) return;
-      self._isOpen = true;
-      self._panel.style.visibility = 'hidden';
-      self._panel.classList.add('open');
-      var pos = position(self._trigger, self._panel, {
-        placement: self.getAttribute('placement') || 'top',
-        offset: parseInt(self.getAttribute('offset')) || 6,
-      });
-      self._panel.style.left = pos.x + 'px';
-      self._panel.style.top = pos.y + 'px';
-      self._panel.style.visibility = '';
+      if (self._floating.isOpen) return;
+      self._floating.open();
       self._panel.setAttribute('aria-hidden', 'false');
-      self._cleanup = autoUpdate(self._trigger, self._panel, function () {
-        var p = position(self._trigger, self._panel, {
-          placement: self.getAttribute('placement') || 'top',
-          offset: parseInt(self.getAttribute('offset')) || 6,
-        });
-        self._panel.style.left = p.x + 'px';
-        self._panel.style.top = p.y + 'px';
-      }, { onHide: hide });
     }
 
     function hide() {
       clearTimeout(timer);
-      if (!self._isOpen) return;
-      self._isOpen = false;
-      self._panel.classList.remove('open');
+      if (!self._floating.isOpen) return;
+      self._floating.close();
       self._panel.setAttribute('aria-hidden', 'true');
-      if (self._cleanup) { self._cleanup(); self._cleanup = null; }
     }
 
     this.addEventListener('mouseenter', show);
@@ -76,7 +61,7 @@ export class ForgoTooltip extends HTMLElement {
   }
 
   disconnectedCallback() {
-    if (this._cleanup) this._cleanup();
+    if (this._floating) this._floating.destroy();
     if (this._panel) this._panel.remove();
   }
 }

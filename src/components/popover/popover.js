@@ -12,7 +12,8 @@
  * Light DOM component -- the panel is appended to document.body
  * to escape stacking contexts.
  */
-import { position, autoUpdate } from '../../shared/positioning.js';
+import { FloatingController } from '../../shared/floating-controller.js';
+import { DismissController } from '../../shared/dismiss-controller.js';
 
 export class ForgoPopover extends HTMLElement {
   connectedCallback() {
@@ -28,8 +29,15 @@ export class ForgoPopover extends HTMLElement {
       this._panel.appendChild(this._trigger.nextSibling);
     document.body.appendChild(this._panel);
 
-    this._isOpen = false;
-    this._cleanup = null;
+    this._floating = new FloatingController(this._trigger, this._panel, {
+      placement: this.getAttribute('placement') || 'bottom',
+      offset: parseInt(this.getAttribute('offset')) || 4,
+      onHide: () => this.hide(),
+    });
+    this._dismiss = new DismissController({
+      isInside: t => this.contains(t) || this._panel.contains(t),
+      onDismiss: () => this.hide(),
+    });
 
     /* Trigger behaviour */
     const mode = this.getAttribute('trigger') || 'click';
@@ -48,46 +56,32 @@ export class ForgoPopover extends HTMLElement {
         timer = setTimeout(() => this.hide(), closeDelay);
       });
     }
-
-    /* Outside click + escape */
-    this._outsideClick = e => { if (this._isOpen && !this.contains(e.target) && !this._panel.contains(e.target)) this.hide(); };
-    this._keydown = e => { if (this._isOpen && e.key === 'Escape') { e.preventDefault(); this.hide(); } };
-    document.addEventListener('click', this._outsideClick);
-    document.addEventListener('keydown', this._keydown);
   }
 
   disconnectedCallback() {
-    document.removeEventListener('click', this._outsideClick);
-    document.removeEventListener('keydown', this._keydown);
-    if (this._cleanup) this._cleanup();
+    if (this._dismiss) this._dismiss.destroy();
+    if (this._floating) this._floating.destroy();
     if (this._panel) this._panel.remove();
   }
 
   show() {
-    if (this._isOpen) return;
-    this._isOpen = true;
+    if (this._floating.isOpen) return;
     /* Remember the element that had focus so we can restore it on close */
     this._triggerEl = document.activeElement;
-    /* Show hidden for measurement, position, then reveal */
-    this._panel.style.visibility = 'hidden';
-    this._panel.classList.add('open');
-    this._updatePosition();
-    this._panel.style.visibility = '';
+    this._floating.open();
     this._panel.setAttribute('aria-hidden', 'false');
     const btn = this._trigger.querySelector('button') || this._trigger;
     btn.setAttribute('aria-expanded', 'true');
-    this._cleanup = autoUpdate(this._trigger, this._panel,
-      () => this._updatePosition(), { onHide: () => this.hide() });
+    this._dismiss.enable();
   }
 
   hide() {
-    if (!this._isOpen) return;
-    this._isOpen = false;
-    this._panel.classList.remove('open');
+    if (!this._floating.isOpen) return;
+    this._floating.close();
+    this._dismiss.disable();
     this._panel.setAttribute('aria-hidden', 'true');
     const btn = this._trigger.querySelector('button') || this._trigger;
     btn.setAttribute('aria-expanded', 'false');
-    if (this._cleanup) { this._cleanup(); this._cleanup = null; }
     /* Return focus to the element that triggered the popover */
     if (this._triggerEl && this._triggerEl.focus) {
       this._triggerEl.focus();
@@ -95,18 +89,8 @@ export class ForgoPopover extends HTMLElement {
     }
   }
 
-  toggle() { this._isOpen ? this.hide() : this.show(); }
-  get isOpen() { return this._isOpen; }
-
-  _updatePosition() {
-    const pos = position(this._trigger, this._panel, {
-      placement: this.getAttribute('placement') || 'bottom',
-      offset: parseInt(this.getAttribute('offset')) || 4,
-    });
-    this._panel.style.left = pos.x + 'px';
-    this._panel.style.top = pos.y + 'px';
-    this._panel.dataset.placement = pos.placement;
-  }
+  toggle() { this._floating.isOpen ? this.hide() : this.show(); }
+  get isOpen() { return this._floating.isOpen; }
 }
 
 customElements.define('forgo-popover', ForgoPopover);
