@@ -1,10 +1,157 @@
 /**
  * Shared helpers for combo-style components (select, multiselect, tags, creatable).
  *
+ * comboTriggerStyles  -- shadow CSS for a combo host (box + trigger + pills + chevron)
+ * comboDropdownStyles -- shadow CSS for the listbox dropdown panel
  * _comboReadOpts  -- read <option> children into { value, label } array
  * _comboMkPill    -- create a removable pill element
  * _comboChevron   -- create an <forgo-icon> chevron-down element
  */
+import { css } from '../base.js';
+
+/* Box + trigger surface, adopted into each combo host's shadow root.
+   The host carries `.forgo-combo-open` (set by ForgoListbox on its owner). */
+export const comboTriggerStyles = css`
+  :host { display: block; width: 100%; box-sizing: border-box; }
+  :host([width]) { width: auto; }
+  :host([disabled]) { opacity: 0.5; pointer-events: none; }
+  .forgo-combo {
+    position: relative; display: flex; align-items: center; box-sizing: border-box;
+    min-height: var(--forgo-combo-h, var(--forgo-control-h, 28px));
+    border: 1px solid var(--forgo-combo-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-combo-radius, var(--forgo-radius-control, 4px));
+    background: var(--forgo-combo-bg, var(--forgo-bg, #09090b));
+    cursor: pointer;
+    transition: border-color var(--forgo-transition, 150ms ease),
+                box-shadow var(--forgo-transition, 150ms ease);
+  }
+  .forgo-combo:focus-within {
+    border-color: var(--forgo-combo-border-focus, var(--forgo-accent, #6d9cff));
+    box-shadow: var(--forgo-combo-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+  }
+  :host(.forgo-combo-open) .forgo-combo {
+    border-color: var(--forgo-combo-border-focus, var(--forgo-accent, #6d9cff));
+  }
+  .forgo-combo-trigger {
+    display: flex; align-items: center; gap: var(--forgo-space-1, 4px);
+    min-height: var(--forgo-combo-h, var(--forgo-control-h, 28px));
+    padding: 0 var(--forgo-space-2, 8px); width: 100%; box-sizing: border-box;
+    cursor: pointer; user-select: none;
+    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-size: var(--forgo-combo-text, var(--forgo-text-sm, 0.8125rem));
+  }
+  .forgo-combo-trigger:focus { outline: none; }
+  .forgo-combo-value {
+    flex: 1; font-size: var(--forgo-combo-text, var(--forgo-text-sm, 0.8125rem));
+    color: var(--forgo-combo-fg, var(--forgo-text, #fafafa));
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .forgo-combo-placeholder { color: var(--forgo-combo-placeholder, var(--forgo-text-muted, #71717a)); }
+  .forgo-combo-pills {
+    display: flex; flex-wrap: wrap; gap: 3px; flex: 1; min-width: 0;
+    align-items: center; padding: 2px 0;
+  }
+  .forgo-combo-pill {
+    display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; height: 18px;
+    background: var(--forgo-combo-pill-bg, var(--forgo-color-accent-bg, #6d9cff18));
+    color: var(--forgo-combo-pill-fg, var(--forgo-accent, #6d9cff));
+    border-radius: 3px; font-size: var(--forgo-text-xs, 0.7rem);
+    font-family: var(--forgo-font-mono, ui-monospace, monospace);
+    line-height: 1; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .forgo-combo-pill-x { cursor: pointer; font-weight: 700; opacity: 0.6; flex-shrink: 0; margin-left: 1px; line-height: 1; }
+  .forgo-combo-pill-x:hover { opacity: 1; }
+  .forgo-combo-chevron {
+    flex-shrink: 0; color: var(--forgo-combo-placeholder, var(--forgo-text-muted, #71717a));
+    line-height: 0; margin-left: auto; transition: transform var(--forgo-transition, 150ms ease);
+  }
+  :host(.forgo-combo-open) .forgo-combo-chevron { transform: rotate(180deg); }
+  .forgo-combo-tag-input {
+    border: none; outline: none; background: transparent;
+    color: var(--forgo-combo-fg, var(--forgo-text, #fafafa));
+    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-size: var(--forgo-text-sm, 0.8125rem);
+    min-width: 40px; flex: 1; padding: 0; height: 20px; line-height: 20px; width: 0;
+  }
+  .forgo-combo-tag-input::placeholder { color: var(--forgo-combo-placeholder, var(--forgo-text-muted, #71717a)); }
+  .forgo-creatable-ghost {
+    background: transparent; opacity: 0.7;
+    border: 1px dashed var(--forgo-accent, #6d9cff);
+    color: var(--forgo-accent, #6d9cff);
+  }
+  .forgo-creatable-ghost:empty { min-width: 32px; }
+  .forgo-creatable-ghost.invalid {
+    border-color: var(--forgo-danger, #ef4444);
+    color: var(--forgo-danger, #ef4444);
+    text-decoration: line-through;
+  }
+  .forgo-sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+`;
+
+/* Dropdown panel, adopted into the ForgoListbox panel host's shadow root. */
+export const comboDropdownStyles = css`
+  :host {
+    position: fixed; display: none; flex-direction: column; overflow: hidden;
+    background: var(--forgo-combo-dropdown-bg, var(--forgo-surface-sunken, #111113));
+    border: 1px solid var(--forgo-combo-dropdown-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-combo-dropdown-radius, var(--forgo-radius-control, 4px));
+    box-shadow: var(--forgo-combo-dropdown-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
+    z-index: var(--forgo-z-dropdown, 10000);
+  }
+  :host(.open) { display: flex; }
+  .forgo-combo-search { padding: var(--forgo-space-1, 4px); flex-shrink: 0; border-bottom: 1px solid var(--forgo-border, #27272a); }
+  .forgo-combo-search input {
+    width: 100%; box-sizing: border-box; min-height: var(--forgo-control-h-sm, 24px);
+    padding: 0 var(--forgo-space-2, 8px);
+    border: 1px solid var(--forgo-border, #27272a); border-radius: var(--forgo-radius-control, 4px);
+    background: var(--forgo-bg, #09090b); color: var(--forgo-text, #fafafa);
+    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-size: var(--forgo-text-sm, 0.8125rem); outline: none;
+  }
+  .forgo-combo-search input:focus { border-color: var(--forgo-accent, #6d9cff); }
+  .forgo-combo-search input::placeholder { color: var(--forgo-text-muted, #71717a); }
+  .forgo-combo-header, .forgo-combo-footer {
+    padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px);
+    font-size: var(--forgo-text-xs, 0.7rem); color: var(--forgo-text-muted, #71717a); flex-shrink: 0;
+  }
+  .forgo-combo-header { border-bottom: 1px solid var(--forgo-border, #27272a); }
+  .forgo-combo-footer { border-top: 1px solid var(--forgo-border, #27272a); }
+  .forgo-combo-viewport { overflow-y: auto; max-height: 192px; flex: 1; min-height: 0; }
+  .forgo-combo-option {
+    display: flex; align-items: center; padding: 0 var(--forgo-space-2, 8px); height: 26px;
+    font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa);
+    cursor: pointer; flex-shrink: 0;
+  }
+  .forgo-combo-option:hover, .forgo-combo-option.active {
+    background: var(--forgo-surface-2, #232329); color: var(--forgo-text, #fafafa);
+  }
+  .forgo-combo-option-selected { color: var(--forgo-accent, #6d9cff); }
+  .forgo-combo-option[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+  .forgo-combo-group {
+    padding: 4px var(--forgo-space-2, 8px) 2px; font-size: var(--forgo-text-xs, 0.7rem);
+    font-weight: 600; color: var(--forgo-text-muted, #71717a); letter-spacing: 0.04em;
+    position: sticky; top: 0; background: var(--forgo-surface-sunken, #111113);
+  }
+  .forgo-combo-empty { padding: var(--forgo-space-2, 8px); font-size: var(--forgo-text-xs, 0.7rem); color: var(--forgo-text-muted, #71717a); text-align: center; }
+  .forgo-creatable-feedback {
+    padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px); font-size: var(--forgo-text-xs, 0.7rem);
+    border-top: 1px solid var(--forgo-border, #27272a); min-height: 24px; display: flex; align-items: center;
+  }
+  .forgo-creatable-feedback:empty { display: none; }
+  .forgo-creatable-hint { color: var(--forgo-text-muted, #71717a); }
+  .forgo-creatable-hint strong { color: var(--forgo-text-2, #a1a1aa); font-weight: 600; }
+  .forgo-creatable-err { color: var(--forgo-danger, #ef4444); }
+  .forgo-creatable-feedback kbd {
+    display: inline-block; padding: 0 4px; min-width: 18px; height: 16px; line-height: 16px;
+    text-align: center; font-family: var(--forgo-font-mono, ui-monospace, monospace);
+    font-size: var(--forgo-text-2xs, 0.65rem); font-weight: 600; color: var(--forgo-text-2, #a1a1aa);
+    background: var(--forgo-surface-2, #232329); border: 1px solid var(--forgo-border, #27272a);
+    border-radius: 3px; vertical-align: middle; margin: 0 1px;
+  }
+`;
 
 /** Read <option> children from an element into a flat array */
 export function _comboReadOpts(el) {

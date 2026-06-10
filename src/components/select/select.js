@@ -12,30 +12,34 @@
  * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms)
  * Events: change (bubbles: true), search (for async mode)
  *
- * Light DOM -- form-integrated via hidden input. Phase 4 Shadow DOM candidate.
+ * Shadow DOM + form-associated (ElementInternals) -- submits its value with the
+ * form, no hidden input. The trigger lives in the shadow root; the dropdown is
+ * a self-shadowed panel managed by ForgoListbox.
  */
+import { ForgoBase } from '../base.js';
 import { ForgoListbox } from './listbox.js';
-import { _comboReadOpts, _comboChevron } from './combo-helpers.js';
+import { _comboReadOpts, _comboChevron, comboTriggerStyles } from './combo-helpers.js';
 
-export class ForgoSelect extends HTMLElement {
+export class ForgoSelect extends ForgoBase {
+  static formAssociated = true;
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    this.createShadow(comboTriggerStyles);
+  }
+
   connectedCallback() {
+    if (this._built) return;
+    this._built = true;
     this._value = this.getAttribute('value') || '';
     const opts = _comboReadOpts(this);
-    this.innerHTML = '';
-
-    const name = this.getAttribute('name') || '';
-    const ph = this.getAttribute('placeholder') || 'Select\u2026';
-
-    this._hidden = document.createElement('input');
-    this._hidden.type = 'hidden';
-    this._hidden.name = name;
-    this._hidden.value = this._value;
-    this.appendChild(this._hidden);
+    const ph = this.getAttribute('placeholder') || 'Select…';
+    const root = this.shadowRoot;
 
     const wrap = document.createElement('div');
     wrap.className = 'forgo-combo';
 
-    /* Trigger: value text + chevron */
     this._trigger = document.createElement('div');
     this._trigger.className = 'forgo-combo-trigger';
     this._trigger.tabIndex = 0;
@@ -47,22 +51,21 @@ export class ForgoSelect extends HTMLElement {
     this._trigger.appendChild(this._valueEl);
     this._trigger.appendChild(_comboChevron());
     wrap.appendChild(this._trigger);
+    root.appendChild(wrap);
+    this._wrap = wrap;
+    this._ph = ph;
 
     var searchable = this.getAttribute('search') !== 'false';
-    this._listbox = new ForgoListbox(wrap, (v, l) => this._pick(v, l), {
+    this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
       searchable: searchable,
       onClose: () => this._close(false),
     });
     if (opts.length) this._listbox.setOptions(opts);
     this._listbox.dropdown.setAttribute('aria-label', ph);
 
-    if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
-    this.appendChild(wrap);
-    this._wrap = wrap;
-    this._ph = ph;
     this._renderValue();
+    this._internals.setFormValue(this._value);
 
-    /* Trigger click toggles dropdown */
     this._trigger.onclick = () => {
       if (this._listbox.isOpen) { this._close(); return; }
       this._trigger.setAttribute('aria-expanded', 'true');
@@ -75,7 +78,6 @@ export class ForgoSelect extends HTMLElement {
           this._trigger.setAttribute('aria-expanded', 'true');
           this._listbox.open();
         } else if (!this._listbox.searchInput) {
-          /* No search input -- forward arrow/enter to listbox for keyboard nav */
           this._listbox._onKey(e);
         }
       } else if (e.key === 'Escape') {
@@ -84,14 +86,14 @@ export class ForgoSelect extends HTMLElement {
         this._close();
       }
     };
-
   }
 
-  disconnectedCallback() { this._listbox.destroy(); }
+  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
   get value() { return this._value; }
-  set value(v) { this._value = v; this._hidden.value = v; this._renderValue(); }
+  set value(v) { this._value = v; this._internals.setFormValue(v); this._renderValue(); }
 
+  focus() { if (this._trigger) this._trigger.focus(); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderValue(); }
   setHeader(t) { this._listbox.setHeader(t); }
   setFooter(t) { this._listbox.setFooter(t); }
@@ -99,7 +101,7 @@ export class ForgoSelect extends HTMLElement {
 
   _pick(val) {
     this._value = val;
-    this._hidden.value = val;
+    this._internals.setFormValue(val);
     this._renderValue();
     this._close(true);
     this.dispatchEvent(new Event('change', { bubbles: true }));

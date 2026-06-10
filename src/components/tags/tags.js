@@ -12,24 +12,30 @@
  * Methods: setOptions(opts), clear()
  * Events: change (bubbles: true)
  *
- * Light DOM -- form-integrated via hidden input. Phase 4 Shadow DOM candidate.
+ * Shadow DOM + form-associated. Each value submits as its own entry under
+ * `name` (FormData), no hidden input.
  */
+import { ForgoBase } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill } from '../select/combo-helpers.js';
+import { _comboReadOpts, _comboMkPill, comboTriggerStyles } from '../select/combo-helpers.js';
 
-export class ForgoTags extends HTMLElement {
+export class ForgoTags extends ForgoBase {
+  static formAssociated = true;
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    this.createShadow(comboTriggerStyles);
+  }
+
   connectedCallback() {
+    if (this._built) return;
+    this._built = true;
     this._values = [];
+    this._name = this.getAttribute('name') || '';
     const opts = _comboReadOpts(this);
-    this.innerHTML = '';
-
-    const name = this.getAttribute('name') || '';
-    const ph = this.getAttribute('placeholder') || 'Add\u2026';
-
-    this._hidden = document.createElement('input');
-    this._hidden.type = 'hidden';
-    this._hidden.name = name;
-    this.appendChild(this._hidden);
+    const ph = this.getAttribute('placeholder') || 'Add…';
+    const root = this.shadowRoot;
 
     const wrap = document.createElement('div');
     wrap.className = 'forgo-combo';
@@ -44,7 +50,6 @@ export class ForgoTags extends HTMLElement {
     this._pillArea.className = 'forgo-combo-pills';
     this._inner.appendChild(this._pillArea);
 
-    /* Tags keeps inline input (different from select/multiselect) */
     this._input = document.createElement('input');
     this._input.type = 'text';
     this._input.className = 'forgo-combo-tag-input';
@@ -52,16 +57,15 @@ export class ForgoTags extends HTMLElement {
     this._pillArea.appendChild(this._input);
 
     wrap.appendChild(this._inner);
+    root.appendChild(wrap);
+    this._wrap = wrap;
+    this._ph = ph;
 
-    this._listbox = new ForgoListbox(wrap, (v) => this._add(v), {
+    this._listbox = new ForgoListbox(this, (v) => this._add(v), {
       onClose: () => this._listbox.close(),
     });
     if (opts.length) this._listbox.setOptions(opts);
-
-    if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
-    this.appendChild(wrap);
-    this._wrap = wrap;
-    this._ph = ph;
+    this._sync();
 
     this._input.oninput = () => {
       const exclude = new Set(this._values);
@@ -76,7 +80,6 @@ export class ForgoTags extends HTMLElement {
       if (this._listbox.flat.length) this._listbox.open(new Set(this._values));
     };
     this._input.onkeydown = e => {
-      /* Let listbox handle arrow/enter for suggestion selection */
       if (this._listbox.isOpen && this._listbox.idx >= 0 && e.key === 'Enter') {
         this._listbox._onKey(e);
         return;
@@ -94,13 +97,13 @@ export class ForgoTags extends HTMLElement {
         if (this._values.length) this._remove(this._values[this._values.length - 1]);
       }
     };
-
   }
 
-  disconnectedCallback() { this._listbox.destroy(); }
+  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
   get value() { return this._values.join(','); }
   get selectedValues() { return [...this._values]; }
+  focus() { if (this._input) this._input.focus(); }
   setOptions(opts) { this._listbox.setOptions(opts); }
 
   clear() {
@@ -128,7 +131,9 @@ export class ForgoTags extends HTMLElement {
   }
 
   _sync() {
-    this._hidden.value = this.value;
+    const fd = new FormData();
+    this._values.forEach(v => fd.append(this._name, v));
+    this._internals.setFormValue(fd);
     this._input.placeholder = this._values.length ? '' : this._ph;
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }
