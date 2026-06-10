@@ -9,22 +9,39 @@
  *
  * Attributes: trigger (click|hover), placement, offset, hover-close-delay
  *
- * Light DOM component -- the panel is appended to document.body
- * to escape stacking contexts.
+ * The trigger stays a light-DOM child. Panel content is projected through a
+ * <slot> in a self-shadowed panel host appended to document.body, so author
+ * content keeps its page styling while the panel box is shadow-encapsulated.
  */
+import { css, panelHost } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 
+const panelStyles = css`
+  :host {
+    position: fixed; display: none;
+    z-index: var(--forgo-z-dropdown, 10000);
+    background: var(--forgo-popover-bg, var(--forgo-surface-sunken, #111113));
+    border: 1px solid var(--forgo-popover-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-popover-radius, var(--forgo-radius-control, 4px));
+    box-shadow: var(--forgo-popover-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
+    padding: var(--forgo-popover-pad, 8px);
+  }
+  :host(.open) { display: block; }
+`;
+
 export class ForgoPopover extends HTMLElement {
   connectedCallback() {
-    /* Trigger: first element child */
+    this.style.display = 'inline-block';
+
+    /* Trigger: first element child (stays in light DOM) */
     this._trigger = this.firstElementChild;
     if (!this._trigger) return;
 
-    /* Panel: wrap remaining children */
-    this._panel = document.createElement('div');
-    this._panel.className = 'forgo-popover-panel';
+    /* Panel: self-shadowed host with a slot; author content projected through */
+    this._panel = panelHost(panelStyles);
     this._panel.setAttribute('aria-hidden', 'true');
+    this._panel.shadowRoot.innerHTML = '<slot></slot>';
     while (this._trigger.nextSibling)
       this._panel.appendChild(this._trigger.nextSibling);
     document.body.appendChild(this._panel);
@@ -39,13 +56,9 @@ export class ForgoPopover extends HTMLElement {
       onDismiss: () => this.hide(),
     });
 
-    /* Trigger behaviour */
     const mode = this.getAttribute('trigger') || 'click';
     if (mode.includes('click')) {
-      this._trigger.addEventListener('click', e => {
-        e.stopPropagation();
-        this.toggle();
-      });
+      this._trigger.addEventListener('click', e => { e.stopPropagation(); this.toggle(); });
     }
     if (mode.includes('hover')) {
       let timer;
@@ -66,7 +79,6 @@ export class ForgoPopover extends HTMLElement {
 
   show() {
     if (this._floating.isOpen) return;
-    /* Remember the element that had focus so we can restore it on close */
     this._triggerEl = document.activeElement;
     this._floating.open();
     this._panel.setAttribute('aria-hidden', 'false');
@@ -82,11 +94,7 @@ export class ForgoPopover extends HTMLElement {
     this._panel.setAttribute('aria-hidden', 'true');
     const btn = this._trigger.querySelector('button') || this._trigger;
     btn.setAttribute('aria-expanded', 'false');
-    /* Return focus to the element that triggered the popover */
-    if (this._triggerEl && this._triggerEl.focus) {
-      this._triggerEl.focus();
-      this._triggerEl = null;
-    }
+    if (this._triggerEl && this._triggerEl.focus) { this._triggerEl.focus(); this._triggerEl = null; }
   }
 
   toggle() { this._floating.isOpen ? this.hide() : this.show(); }
