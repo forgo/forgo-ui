@@ -478,3 +478,132 @@
   min-width: 100px;
   flex-shrink: 0;
 }
+.type-xl   { font-size: var(--forgo-text-xl, 1.5rem); font-weight: 700; }
+.type-lg   { font-size: var(--forgo-text-lg, 1.1rem); font-weight: 600; }
+.type-base { font-size: var(--forgo-text-base, 0.875rem); }
+.type-sm   { font-size: var(--forgo-text-sm, 0.8125rem); }
+.type-xs   { font-size: var(--forgo-text-xs, 0.7rem); }
+.type-2xs  { font-size: var(--forgo-text-2xs, 0.65rem); }
+
+/* ── Top bar ───────────────────────────────────────────────────────── */
+.showcase-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forgo-space-4, 16px);
+  margin-bottom: var(--forgo-space-3, 12px);
+  flex-wrap: wrap;
+}
+.showcase-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--forgo-space-2, 8px);
+  text-decoration: none;
+}
+.showcase-brand-name {
+  font-size: var(--forgo-text-xl, 1.5rem);
+  font-weight: 700;
+  color: var(--forgo-color-fg, #fafafa);
+  letter-spacing: -0.01em;
+}
+.showcase-brand-ui { color: var(--forgo-color-accent, #6d9cff); }
+.showcase-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--forgo-space-3, 12px);
+}
+.showcase-toplink {
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  text-decoration: none;
+}
+.showcase-toplink:hover { color: var(--forgo-color-fg, #fafafa); }
+
+.theme-toggle-btn {
+  font: inherit;
+  font-size: var(--forgo-text-xs, 0.7rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  background: var(--forgo-color-bg-2, #1a1a1f);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  padding: var(--forgo-space-1, 4px) var(--forgo-space-3, 12px);
+  min-height: var(--forgo-control-h-sm, 24px);
+  cursor: pointer;
+  transition: all var(--forgo-transition, 150ms ease);
+}
+.theme-toggle-btn:hover {
+  color: var(--forgo-color-fg, #fafafa);
+  border-color: var(--forgo-color-border-hover, #3f3f46);
+}
+
+/* ── Live examples with copyable code ──────────────────────────────── */
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-3, 12px);
+}
+.example-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-2, 8px);
+  align-items: flex-start;
+}
+.example-code {
+  position: relative;
+  background: var(--forgo-color-bg, #09090b);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+}
+.example-code pre {
+  margin: 0;
+  padding: var(--forgo-space-3, 12px);
+  overflow-x: auto;
+}
+.example-code code,
+.api-snippet code {
+  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  line-height: 1.6;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  white-space: pre;
+}
+.copy-btn {
+  position: absolute;
+  top: var(--forgo-space-1, 4px);
+  right: var(--forgo-space-1, 4px);
+  font: inherit;
+  font-size: var(--forgo-text-2xs, 0.65rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg-3, #71717a);
+  background: var(--forgo-color-bg-2, #1a1a1f);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all var(--forgo-transition, 150ms ease);
+}
+.copy-btn:hover {
+  color: var(--forgo-color-fg, #fafafa);
+  border-color: var(--forgo-color-border-hover, #3f3f46);
+}
+
+.api-snippet {
+  margin: 0;
+  padding: var(--forgo-space-3, 12px);
+  background: var(--forgo-color-bg, #09090b);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  overflow-x: auto;
+}
+
+/* Popover demo body — author content kept in the light tree via the slot. */
+.popover-body {
+  padding: var(--forgo-space-2, 8px);
+  max-width: 220px;
+}
+.popover-body p {
+  margin: 0;
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg-2, #a1a1aa);
+}

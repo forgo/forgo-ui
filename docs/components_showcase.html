@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>forgo &middot; Components</title>
-  <link rel="stylesheet" href="../theme/forgo-theme.css">
+  <title>forgo/ui &middot; Components</title>
+  <link rel="stylesheet" href="../theme/default-theme.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./components_showcase.css">
   <script src="./theme.js"></script>
@@ -14,35 +14,28 @@
 <body>
   <div class="showcase">
     <div class="showcase-header">
-      <div class="flex items-baseline gap-2 mb-2">
-        <h1>forgo</h1>
-        <span class="brand">components</span>
+      <div class="showcase-topbar">
+        <a class="showcase-brand" href="./index.html">
+          <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
+          <span class="brand">components</span>
+        </a>
+        <div class="showcase-topbar-actions">
+          <a class="showcase-toplink" href="./index.html">Overview</a>
+          <a class="showcase-toplink" href="./forms-test.html">Forms</a>
+          <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">Light</button>
+        </div>
       </div>
       <p>
-        Each <code>&lt;forgo-*&gt;</code> component is fully self-contained
-        and exposes its visual surface entirely through CSS custom
-        properties. The <strong>theme</strong> is a separate, swappable
-        layer (<code>../theme/forgo-theme.css</code>) that maps
-        semantic <code>data-*</code> vocabulary onto each component's
-        primitive surface — toggle it off to see what every component
-        looks like with only its built-in defaults.
+        Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
+        exposes its surface entirely through CSS custom properties. Each example
+        below ships copyable markup. Flip the dark/light toggle above, or the
+        <strong>Starter theme</strong> switch under
+        <a class="showcase-toplink" href="#tokens-colors">Tokens</a> to see the
+        bare-primitive baseline (components with no theme loaded).
       </p>
-
-      <div class="showcase-theme-toggle">
-        <span class="demo-label">Starter theme</span>
-        <forgo-segmented
-          id="showcase-theme-toggle"
-          values="On,Off"
-          value="On"
-        ></forgo-segmented>
-        <span class="showcase-theme-hint" id="showcase-theme-hint">
-          Loaded — components are skinned by forgo-theme.css.
-        </span>
-      </div>
     </div>
 
-    <!-- Mobile/narrow nav: a select that mirrors the sidebar. JS keeps
-         it in sync with the active section. -->
+    <!-- Mobile/narrow nav: a select that mirrors the sidebar. -->
     <div class="showcase-nav-mobile">
       <label for="showcase-nav-select" class="demo-label">Component</label>
       <select id="showcase-nav-select" aria-label="Component navigation"></select>
@@ -57,1062 +50,696 @@
           <a class="showcase-nav-link" href="#tokens-spacing">Spacing</a>
         </div>
         <div class="showcase-nav-group">
-          <div class="showcase-nav-heading">Display</div>
-          <a class="showcase-nav-link" href="#icon">forgo-icon</a>
-        </div>
-        <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Form</div>
           <a class="showcase-nav-link" href="#button">forgo-button</a>
           <a class="showcase-nav-link" href="#input">forgo-input</a>
+          <a class="showcase-nav-link" href="#checkbox">forgo-checkbox</a>
           <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
           <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
-          <a class="showcase-nav-link" href="#form-patterns">Form patterns</a>
+        </div>
+        <div class="showcase-nav-group">
+          <div class="showcase-nav-heading">Display</div>
+          <a class="showcase-nav-link" href="#icon">forgo-icon / icon-button</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Navigation</div>
           <a class="showcase-nav-link" href="#tabs">forgo-tabs (line / box / folder)</a>
-          <a class="showcase-nav-link" href="#popover-menu">forgo-popover &amp; menu</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Overlays</div>
-          <a class="showcase-nav-link" href="#modal">Modals &amp; dialogs</a>
-        </div>
-        <div class="showcase-nav-group">
-          <div class="showcase-nav-heading">Page chrome</div>
-          <a class="showcase-nav-link" href="#badges">Badges</a>
-          <a class="showcase-nav-link" href="#cards-tables">Cards &amp; tables</a>
-          <a class="showcase-nav-link" href="#scope-pills">Scope pills</a>
-          <a class="showcase-nav-link" href="#banners">Messages &amp; banners</a>
-          <a class="showcase-nav-link" href="#links">Links</a>
-          <a class="showcase-nav-link" href="#empty-states">Empty states</a>
+          <a class="showcase-nav-link" href="#tooltip">forgo-tooltip</a>
+          <a class="showcase-nav-link" href="#popover-menu">forgo-popover &amp; menu</a>
+          <a class="showcase-nav-link" href="#modal">modal / confirm / prompt / toast</a>
         </div>
       </nav>
 
       <main class="showcase-main">
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Design Tokens                                                      -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- Colors -->
+        <div class="section" id="tokens-colors">
+          <h2>Colors</h2>
+          <p class="section-desc">
+            Core palette defined as CSS custom properties. The starter theme is a
+            swappable layer; switch it off to see components fall back to their
+            baked-in primitives.
+          </p>
 
-    <div class="section" id="tokens-colors">
-      <h2>Colors</h2>
-      <p class="section-desc">
-        Core palette defined as CSS custom properties.
-      </p>
+          <div class="showcase-theme-toggle">
+            <span class="demo-label">Starter theme</span>
+            <forgo-segmented id="showcase-theme-toggle" values="On,Off" value="On"></forgo-segmented>
+            <span class="showcase-theme-hint" id="showcase-theme-hint">
+              Loaded — components are skinned by the starter theme.
+            </span>
+          </div>
 
-      <div class="demo-box demo-box-wide">
-        <div class="demo-label">Backgrounds</div>
-        <div class="swatch-grid">
-          <div><div class="swatch swatch-bg">--forgo-color-bg</div></div>
-          <div><div class="swatch swatch-bg-1">--forgo-color-bg-1</div></div>
-          <div><div class="swatch swatch-bg-2">--forgo-color-bg-2</div></div>
-          <div><div class="swatch swatch-bg-3">--forgo-color-bg-3</div></div>
-        </div>
-
-        <div class="demo-label mt-3">Foregrounds</div>
-        <div class="swatch-grid">
-          <div><div class="swatch swatch-fg">--forgo-color-fg</div></div>
-          <div><div class="swatch swatch-fg-2">--forgo-color-fg-2</div></div>
-          <div><div class="swatch swatch-fg-3">--forgo-color-fg-3</div></div>
-        </div>
-
-        <div class="demo-label mt-3">Semantic</div>
-        <div class="swatch-grid">
-          <div><div class="swatch swatch-accent">--forgo-color-accent</div></div>
-          <div><div class="swatch swatch-success">--forgo-color-success</div></div>
-          <div><div class="swatch swatch-warn">--forgo-color-warn</div></div>
-          <div><div class="swatch swatch-danger">--forgo-color-danger</div></div>
-          <div><div class="swatch swatch-confidential">--forgo-color-confidential</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section" id="tokens-typography">
-      <h2>Typography</h2>
-      <div class="demo-box demo-box-wide">
-        <div class="type-sample">
-          <span class="type-meta">--forgo-text-xl</span>
-          <span style="font-size: var(--forgo-text-xl); font-weight: 700">The quick brown fox</span>
-        </div>
-        <div class="type-sample">
-          <span class="type-meta">--forgo-text-lg</span>
-          <span style="font-size: var(--forgo-text-lg); font-weight: 600">The quick brown fox</span>
-        </div>
-        <div class="type-sample">
-          <span class="type-meta">--forgo-text-base</span>
-          <span style="font-size: var(--forgo-text-base)">The quick brown fox jumps over the lazy dog</span>
-        </div>
-        <div class="type-sample">
-          <span class="type-meta">--forgo-text-sm</span>
-          <span style="font-size: var(--forgo-text-sm)">The quick brown fox jumps over the lazy dog</span>
-        </div>
-        <div class="type-sample">
-          <span class="type-meta">--forgo-text-xs</span>
-          <span style="font-size: var(--forgo-text-xs)">The quick brown fox jumps over the lazy dog</span>
-        </div>
-        <div class="type-sample">
-          <span class="type-meta">--forgo-text-2xs</span>
-          <span style="font-size: var(--forgo-text-2xs)">The quick brown fox jumps over the lazy dog</span>
-        </div>
-        <hr class="demo-divider" />
-        <div class="type-sample">
-          <span class="type-meta">mono</span>
-          <code>font-family: var(--forgo-font-mono)</code>
-        </div>
-      </div>
-    </div>
-
-    <div class="section" id="tokens-spacing">
-      <h2>Spacing</h2>
-      <p class="section-desc">
-        Drag the slider to step through the spacing scale. The gap between
-        the squares below uses the selected <code>--space-*</code> token.
-      </p>
-
-      <div class="demo-box demo-box-wide">
-        <div class="space-demo">
-          <div class="space-demo-control">
-            <input
-              id="space-slider"
-              type="range"
-              min="0"
-              max="8"
-              step="1"
-              value="3"
-              aria-label="Spacing scale step"
-            />
-            <div class="space-demo-readout">
-              <span id="space-token" class="space-demo-token">--forgo-space-4</span>
-              <span id="space-value" class="space-demo-value">16px</span>
+          <div class="demo-box demo-box-wide">
+            <div class="demo-label">Backgrounds</div>
+            <div class="swatch-grid">
+              <div><div class="swatch swatch-bg">--forgo-color-bg</div></div>
+              <div><div class="swatch swatch-bg-1">--forgo-color-bg-1</div></div>
+              <div><div class="swatch swatch-bg-2">--forgo-color-bg-2</div></div>
+              <div><div class="swatch swatch-bg-3">--forgo-color-bg-3</div></div>
             </div>
-          </div>
 
-          <div class="space-demo-stage">
-            <div id="space-grid" class="space-grid">
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
-              <div class="space-cell"></div>
+            <div class="demo-label mt-3">Foregrounds</div>
+            <div class="swatch-grid">
+              <div><div class="swatch swatch-fg">--forgo-color-fg</div></div>
+              <div><div class="swatch swatch-fg-2">--forgo-color-fg-2</div></div>
+              <div><div class="swatch swatch-fg-3">--forgo-color-fg-3</div></div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Buttons                                                            -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="button">
-      <h2>Buttons</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-button&gt;</code> wraps a native <code>button</code>
-        and exposes its visual surface via <code>--forgo-button-*</code>
-        custom properties. Three slots — <code>left</code>, default
-        (label), <code>right</code> — let any icon, svg, or emoji drop
-        in with zero coupling. The starter theme adds
-        <code>data-variant</code> (primary, success, warn, danger, ghost)
-        and <code>data-size</code> (sm, lg) shortcuts; toggle the theme
-        off above to see the bare-primitive baseline.
-      </p>
-
-      <div class="demo-box demo-box-wide">
-        <div class="btn-demo-controls">
-          <div class="btn-demo-control">
-            <span class="demo-label">Variant</span>
-            <forgo-segmented
-              id="btn-demo-variant"
-              values="Default,Primary,Success,Warning,Danger,Ghost"
-              value="Primary"
-            ></forgo-segmented>
-          </div>
-          <div class="btn-demo-control">
-            <span class="demo-label">Size</span>
-            <forgo-segmented
-              id="btn-demo-size"
-              values="Small,Default,Large"
-              value="Default"
-            ></forgo-segmented>
-          </div>
-          <div class="btn-demo-control">
-            <span class="demo-label">State</span>
-            <forgo-segmented
-              id="btn-demo-state"
-              values="Enabled,Disabled"
-              value="Enabled"
-            ></forgo-segmented>
-          </div>
-          <div class="btn-demo-control">
-            <span class="demo-label">Width</span>
-            <forgo-segmented
-              id="btn-demo-width"
-              values="Auto,Full"
-              value="Auto"
-            ></forgo-segmented>
-          </div>
-          <div class="btn-demo-control">
-            <span class="demo-label">Justify</span>
-            <forgo-segmented
-              id="btn-demo-justify"
-              values="Left,Center,Right"
-              value="Center"
-            ></forgo-segmented>
-          </div>
-          <div class="btn-demo-control">
-            <span class="demo-label">Left slot</span>
-            <forgo-segmented
-              id="btn-demo-left"
-              values="None,Icon"
-              value="None"
-            ></forgo-segmented>
-          </div>
-          <div class="btn-demo-control">
-            <span class="demo-label">Right slot</span>
-            <forgo-segmented
-              id="btn-demo-right"
-              values="None,Icon"
-              value="None"
-            ></forgo-segmented>
-          </div>
-        </div>
-
-        <div id="btn-demo-stage" class="btn-demo-stage"></div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Tabs                                                               -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="tabs">
-      <h2>Tabs</h2>
-      <p class="section-desc">
-        Three sibling containers — <code>&lt;forgo-tabs-line&gt;</code>,
-        <code>&lt;forgo-tabs-box&gt;</code>, <code>&lt;forgo-tabs-folder&gt;</code>
-        — share a single <code>&lt;forgo-tab&gt;</code> child. Each
-        container is independent (no compile-time dependency on the
-        others), and visual differences cascade into
-        <code>&lt;forgo-tab&gt;</code> through the shared
-        <code>--forgo-tab-*</code> custom properties. The starter theme
-        provides <code>data-color</code> (accent, success, warn, danger,
-        confidential) and <code>data-size</code> shortcuts. Includes
-        WAI-ARIA tablist semantics with roving tabindex, arrow-key
-        navigation, and an auto-detecting overflow menu.
-      </p>
-
-      <div class="demo-box demo-box-wide">
-        <div class="tabs-demo-controls">
-          <div class="tabs-demo-control">
-            <span class="demo-label">Variant</span>
-            <forgo-segmented
-              id="tabs-demo-variant"
-              values="Line,Box,Folder"
-              value="Line"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control">
-            <span class="demo-label">Color</span>
-            <forgo-segmented
-              id="tabs-demo-color"
-              values="Clear,Accent,Success,Warning,Danger,Confidential"
-              value="Accent"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control">
-            <span class="demo-label">Size</span>
-            <forgo-segmented
-              id="tabs-demo-size"
-              values="Small,Default,Large"
-              value="Default"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control" id="tabs-demo-orientation-wrap">
-            <span class="demo-label">Orientation</span>
-            <forgo-segmented
-              id="tabs-demo-orientation"
-              values="Horizontal,Vertical"
-              value="Horizontal"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control" id="tabs-demo-tab-position-wrap">
-            <span class="demo-label">Tab position</span>
-            <!-- Re-built by the showcase JS when variant or orientation changes
-                 (options swap between Top/Bottom and Left/Right). -->
-          </div>
-          <div class="tabs-demo-control" id="tabs-demo-span-wrap">
-            <span class="demo-label">Span</span>
-            <forgo-segmented
-              id="tabs-demo-span"
-              values="Fill,Fit"
-              value="Fit"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control">
-            <span class="demo-label">Justify</span>
-            <forgo-segmented
-              id="tabs-demo-justify"
-              values="Left,Center,Right"
-              value="Center"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control">
-            <span class="demo-label">Slots</span>
-            <forgo-segmented
-              id="tabs-demo-slots"
-              values="None,Left,Right,Both"
-              value="Left"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control">
-            <span class="demo-label">Overflow</span>
-            <forgo-segmented
-              id="tabs-demo-overflow"
-              values="Off,On"
-              value="On"
-            ></forgo-segmented>
-          </div>
-          <div class="tabs-demo-control">
-            <span class="demo-label">Stage width</span>
-            <forgo-segmented
-              id="tabs-demo-width"
-              values="Narrow,Wide"
-              value="Narrow"
-            ></forgo-segmented>
-          </div>
-        </div>
-
-        <div id="tabs-demo-stage" class="tabs-demo-stage"></div>
-        <div class="tabs-demo-readout">
-          Selected: <code id="tabs-demo-readout">—</code>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Icons                                                              -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="icon">
-      <h2>Icons</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-icon&gt;</code> renders SVG icons from the built-in
-        registry. <code>&lt;forgo-icon-button&gt;</code> wraps an icon in an
-        accessible button. Use the controls below to preview the full
-        registry in any combination of component, size, and color.
-      </p>
-
-      <div class="demo-box demo-box-wide">
-        <div class="icon-demo-controls">
-          <div class="icon-demo-control">
-            <span class="demo-label">Component</span>
-            <forgo-segmented
-              id="icon-demo-kind"
-              values="Icon,Icon Button"
-              value="Icon"
-            ></forgo-segmented>
-          </div>
-          <div class="icon-demo-control">
-            <span class="demo-label">Size</span>
-            <forgo-segmented
-              id="icon-demo-size"
-              values="Small,Default,Large"
-              value="Default"
-            ></forgo-segmented>
-          </div>
-          <div class="icon-demo-control">
-            <span class="demo-label">Color</span>
-            <forgo-segmented
-              id="icon-demo-color"
-              values="Default,Accent,Success,Warning,Danger"
-              value="Default"
-            ></forgo-segmented>
-          </div>
-        </div>
-
-        <div id="icon-demo-stage" class="icon-demo-stage"></div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Inputs                                                             -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="input">
-      <h2>Inputs</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-input&gt;</code> wraps a native input with consistent
-        styling, prefix support, and password toggle.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Text Input</div>
-          <div class="demo-col">
-            <forgo-input placeholder="Default input"></forgo-input>
-            <forgo-input placeholder="With a value" value="hello world"></forgo-input>
-            <forgo-input placeholder="Disabled" disabled value="can't touch this"></forgo-input>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Variants</div>
-          <div class="demo-col">
-            <forgo-input type="password" placeholder="Password input"></forgo-input>
-            <forgo-input type="email" placeholder="Email address"></forgo-input>
-            <forgo-input prefix="@" placeholder="username"></forgo-input>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Validation States</div>
-          <div class="demo-col">
-            <forgo-input placeholder="Default state"></forgo-input>
-            <forgo-input error placeholder="Error state" value="bad input"></forgo-input>
-            <span class="field-error">This field is required</span>
-            <span class="field-hint field-hint-ok">Username is available</span>
-            <span class="field-hint field-hint-err">Username is taken</span>
-            <span class="field-hint field-hint-muted">3-20 characters, letters and numbers only</span>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Width Control</div>
-          <div class="demo-col">
-            <forgo-input width="120px" placeholder="120px"></forgo-input>
-            <forgo-input width="200px" placeholder="200px"></forgo-input>
-            <forgo-input placeholder="Full width (default)"></forgo-input>
-          </div>
-        </div>
-
-        <div class="demo-box demo-box-wide">
-          <div class="demo-label">Native Inputs</div>
-          <div class="demo-grid" style="gap: var(--forgo-space-2)">
-            <div class="demo-col">
-              <input placeholder="Native text input" />
-              <textarea placeholder="Native textarea"></textarea>
-            </div>
-            <div class="demo-col">
-              <input type="password" placeholder="Native password" />
-              <input class="code-input" placeholder="000000" maxlength="6" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Form Patterns                                                      -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="form-patterns">
-      <h2>Form Patterns</h2>
-      <p class="section-desc">
-        Common form layouts using <code>.form-row</code>,
-        <code>.form-inline</code>, and <code>.form-actions</code>.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Standard Form</div>
-          <div class="form-row">
-            <label>Username</label>
-            <forgo-input placeholder="elliott"></forgo-input>
-          </div>
-          <div class="form-row">
-            <label>Email</label>
-            <forgo-input type="email" placeholder="user@example.com"></forgo-input>
-          </div>
-          <div class="form-actions">
-            <button class="btn-primary">Save</button>
-            <button>Cancel</button>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Inline Form</div>
-          <div class="form-row">
-            <label>Search &amp; Action</label>
-            <div class="form-inline">
-              <forgo-input placeholder="Search..."></forgo-input>
-              <button class="btn-primary btn-sm">Go</button>
-            </div>
-          </div>
-          <div class="form-row">
-            <label>Input + Multiple Buttons</label>
-            <div class="form-inline">
-              <forgo-input placeholder="value"></forgo-input>
-              <button class="btn-ghost btn-sm">Generate</button>
-              <button class="btn-ghost btn-sm">Clear</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Select / Multiselect / Tags                                        -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="select">
-      <h2>Select &amp; Multiselect</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-select&gt;</code>, <code>&lt;forgo-multiselect&gt;</code>,
-        and <code>&lt;forgo-tags&gt;</code> provide searchable dropdown inputs.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Single Select</div>
-          <div class="demo-col">
-            <forgo-select id="demo-select" placeholder="Choose a role...">
-              <option value="admin">Admin</option>
-              <option value="editor">Editor</option>
-              <option value="viewer">Viewer</option>
-              <option value="guest">Guest</option>
-              <option value="moderator">Moderator</option>
-            </forgo-select>
-            <forgo-select placeholder="With preselected value" value="active">
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="disabled">Disabled</option>
-            </forgo-select>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Multiselect</div>
-          <div class="demo-col">
-            <forgo-multiselect id="demo-multi" placeholder="Choose scopes...">
-              <option value="api:read">api:read</option>
-              <option value="api:write">api:write</option>
-              <option value="users:read">users:read</option>
-              <option value="users:write">users:write</option>
-              <option value="admin:full">admin:full</option>
-              <option value="billing:read">billing:read</option>
-            </forgo-multiselect>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Tags (Free-form Input)</div>
-          <div class="demo-col">
-            <forgo-tags id="demo-tags" placeholder="Type and press Enter...">
-              <option value="react">react</option>
-              <option value="vue">vue</option>
-              <option value="svelte">svelte</option>
-              <option value="angular">angular</option>
-            </forgo-tags>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Programmatic Options</div>
-          <div class="demo-col">
-            <forgo-select id="demo-dynamic" placeholder="Dynamic options..."></forgo-select>
-            <button class="btn-sm" data-action="demo-load-options">
-              Load Options
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Segmented Control                                                  -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="segmented">
-      <h2>Segmented Control</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-segmented&gt;</code> for choosing between 2+ mutually
-        exclusive options. Use for filter modes, view toggles, etc.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Two Options</div>
-          <div class="demo-col">
-            <div class="demo-row">
-              <forgo-segmented values="OR,AND" value="OR"></forgo-segmented>
-              <span class="text-xs text-muted">Filter match mode</span>
-            </div>
-            <div class="demo-row">
-              <forgo-segmented values="Grid,List" value="Grid"></forgo-segmented>
-              <span class="text-xs text-muted">View mode</span>
+            <div class="demo-label mt-3">Semantic</div>
+            <div class="swatch-grid">
+              <div><div class="swatch swatch-accent">--forgo-color-accent</div></div>
+              <div><div class="swatch swatch-success">--forgo-color-success</div></div>
+              <div><div class="swatch swatch-warn">--forgo-color-warn</div></div>
+              <div><div class="swatch swatch-danger">--forgo-color-danger</div></div>
+              <div><div class="swatch swatch-confidential">--forgo-color-confidential</div></div>
             </div>
           </div>
         </div>
 
-        <div class="demo-box">
-          <div class="demo-label">Multiple Options</div>
-          <div class="demo-col">
-            <div class="demo-row">
-              <forgo-segmented values="Day,Week,Month,Year" value="Week"></forgo-segmented>
+        <!-- Typography -->
+        <div class="section" id="tokens-typography">
+          <h2>Typography</h2>
+          <div class="demo-box demo-box-wide">
+            <div class="type-sample">
+              <span class="type-meta">--forgo-text-xl</span>
+              <span class="type-xl">The quick brown fox</span>
             </div>
-            <div class="demo-row">
-              <forgo-segmented>
-                <option value="sm">S</option>
-                <option value="md">M</option>
-                <option value="lg">L</option>
-                <option value="xl">XL</option>
-              </forgo-segmented>
-              <span class="text-xs text-muted">With &lt;option&gt; children</span>
+            <div class="type-sample">
+              <span class="type-meta">--forgo-text-lg</span>
+              <span class="type-lg">The quick brown fox</span>
+            </div>
+            <div class="type-sample">
+              <span class="type-meta">--forgo-text-base</span>
+              <span class="type-base">The quick brown fox jumps over the lazy dog</span>
+            </div>
+            <div class="type-sample">
+              <span class="type-meta">--forgo-text-sm</span>
+              <span class="type-sm">The quick brown fox jumps over the lazy dog</span>
+            </div>
+            <div class="type-sample">
+              <span class="type-meta">--forgo-text-xs</span>
+              <span class="type-xs">The quick brown fox jumps over the lazy dog</span>
+            </div>
+            <div class="type-sample">
+              <span class="type-meta">--forgo-text-2xs</span>
+              <span class="type-2xs">The quick brown fox jumps over the lazy dog</span>
+            </div>
+            <hr class="demo-divider" />
+            <div class="type-sample">
+              <span class="type-meta">mono</span>
+              <code>font-family: var(--forgo-font-mono)</code>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Creatable Multi-Value Input                                        -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+        <!-- Spacing -->
+        <div class="section" id="tokens-spacing">
+          <h2>Spacing</h2>
+          <p class="section-desc">
+            Drag the slider to step through the spacing scale. The gap between
+            the squares below uses the selected <code>--space-*</code> token.
+          </p>
 
-    <div class="section" id="creatable">
-      <h2>Creatable Input</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-creatable&gt;</code> for free-form multi-value entry.
-        Press <kbd>Enter</kbd> to create pills. Paste newline-separated
-        text. Set <code>delimiter</code> for character-based splitting.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Enter to add (default)</div>
-          <forgo-creatable placeholder="Enter values\u2026"></forgo-creatable>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Comma delimiter</div>
-          <forgo-creatable delimiter="," placeholder="alice, bob, carol..."></forgo-creatable>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Space delimiter</div>
-          <forgo-creatable delimiter=" " placeholder="Words separated by spaces..."></forgo-creatable>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Pre-populated</div>
-          <forgo-creatable value="admin,root,system" placeholder="Add more\u2026"></forgo-creatable>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Popover & Menu                                                     -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="popover-menu">
-      <h2>Popover &amp; Menu</h2>
-      <p class="section-desc">
-        <code>&lt;forgo-popover&gt;</code> for floating content,
-        <code>&lt;forgo-menu&gt;</code> for dropdown action menus.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Popover (Click)</div>
-          <div class="demo-row">
-            <forgo-popover placement="bottom">
-              <button>Click me</button>
-              <div style="padding: 8px; max-width: 200px">
-                <p class="text-sm" style="margin: 0">
-                  This is a popover panel with arbitrary content.
-                </p>
+          <div class="demo-box demo-box-wide">
+            <div class="space-demo">
+              <div class="space-demo-control">
+                <input id="space-slider" type="range" min="0" max="8" step="1" value="3"
+                       aria-label="Spacing scale step" />
+                <div class="space-demo-readout">
+                  <span id="space-token" class="space-demo-token">--forgo-space-4</span>
+                  <span id="space-value" class="space-demo-value">16px</span>
+                </div>
               </div>
-            </forgo-popover>
-
-            <forgo-popover placement="right">
-              <button>Right</button>
-              <div style="padding: 8px">
-                <p class="text-sm" style="margin: 0">Placed to the right.</p>
+              <div class="space-demo-stage">
+                <div id="space-grid" class="space-grid">
+                  <div class="space-cell"></div><div class="space-cell"></div><div class="space-cell"></div>
+                  <div class="space-cell"></div><div class="space-cell"></div><div class="space-cell"></div>
+                  <div class="space-cell"></div><div class="space-cell"></div><div class="space-cell"></div>
+                </div>
               </div>
-            </forgo-popover>
-
-            <forgo-popover placement="top">
-              <button>Top</button>
-              <div style="padding: 8px">
-                <p class="text-sm" style="margin: 0">Placed on top.</p>
-              </div>
-            </forgo-popover>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Popover (Hover)</div>
-          <div class="demo-row">
-            <forgo-popover trigger="hover" placement="bottom">
-              <button class="btn-ghost btn-sm">Hover tooltip</button>
-              <div style="padding: 4px 8px">
-                <p class="text-xs" style="margin: 0; white-space: nowrap">
-                  Tooltip-style popover on hover
-                </p>
-              </div>
-            </forgo-popover>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Action Menu</div>
-          <div class="demo-row">
-            <forgo-menu>
-              <forgo-menu-item icon="pencil" data-action="demo-toast-ok" data-id="Edit clicked">Edit</forgo-menu-item>
-              <forgo-menu-item icon="user" data-action="demo-toast-ok" data-id="Profile clicked">Profile</forgo-menu-item>
-              <forgo-menu-item icon="key" data-action="demo-toast-ok" data-id="Permissions clicked">Permissions</forgo-menu-item>
-              <forgo-menu-item icon="trash" data-variant="danger" data-action="demo-toast-err" data-id="Delete clicked">Delete</forgo-menu-item>
-              <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
-            </forgo-menu>
-
-            <forgo-menu placement="bottom-start">
-              <forgo-menu-item icon="check" data-action="demo-toast-ok" data-id="Approve clicked">Approve</forgo-menu-item>
-              <forgo-menu-item icon="x" data-variant="danger" data-action="demo-toast-err" data-id="Reject clicked">Reject</forgo-menu-item>
-              <button class="btn-sm">Review</button>
-            </forgo-menu>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Menu in Context</div>
-          <div class="demo-row items-center justify-between w-full">
-            <span class="text-sm">User: elliott</span>
-            <forgo-menu>
-              <forgo-menu-item icon="pencil" data-action="demo-toast-ok" data-id="Edit user">Edit</forgo-menu-item>
-              <forgo-menu-item icon="shield" data-action="demo-toast-ok" data-id="Change role">Change Role</forgo-menu-item>
-              <forgo-menu-item icon="mail" data-action="demo-toast-ok" data-id="Send email">Send Email</forgo-menu-item>
-              <forgo-menu-item icon="trash" data-variant="danger" data-action="demo-toast-err" data-id="Delete user">Delete</forgo-menu-item>
-              <forgo-icon-button icon="dots-vertical" label="User actions" data-size="sm"></forgo-icon-button>
-            </forgo-menu>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Modals & Dialogs                                                   -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="modal">
-      <h2>Modals &amp; Dialogs</h2>
-      <p class="section-desc">
-        <code>ForgoConfirm</code>, <code>ForgoPrompt</code>, and
-        <code>ForgoToast</code> for user interaction feedback.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Confirmation Dialog</div>
-          <div class="demo-col">
-            <button class="btn-primary btn-sm" data-action="demo-confirm">
-              Confirm Action
-            </button>
-            <button class="btn-danger btn-sm" data-action="demo-confirm-danger">
-              Danger Confirm
-            </button>
-            <div class="text-xs text-muted" id="confirm-result"></div>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Prompt Dialog</div>
-          <div class="demo-col">
-            <button class="btn-sm" data-action="demo-prompt">Open Prompt</button>
-            <div class="text-xs text-muted" id="prompt-result"></div>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Toast Notifications</div>
-          <div class="demo-row">
-            <button class="btn-sm" style="color: var(--forgo-color-success); border-color: var(--forgo-color-success)"
-              data-action="demo-toast-ok" data-id="Operation completed successfully">
-              Success
-            </button>
-            <button class="btn-sm" style="color: var(--forgo-color-danger); border-color: var(--forgo-color-danger)"
-              data-action="demo-toast-err" data-id="Something went wrong">
-              Error
-            </button>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Custom Modal</div>
-          <div class="demo-col">
-            <forgo-modal id="demo-modal" title="Custom Modal">
-              <p>
-                This is a custom modal with arbitrary HTML content. It returns
-                a promise that resolves to <code>true</code> (confirm) or
-                <code>false</code> (cancel).
-              </p>
-            </forgo-modal>
-            <button class="btn-sm" data-action="demo-modal">Open Modal</button>
-            <div class="text-xs text-muted" id="modal-result"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Badges                                                             -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="badges">
-      <h2>Badges</h2>
-      <p class="section-desc">
-        Status indicators and labels used throughout the UI.
-      </p>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Status Badges</div>
-          <div class="demo-row">
-            <span class="badge badge-active">Active</span>
-            <span class="badge badge-pending">Pending</span>
-            <span class="badge badge-disabled">Disabled</span>
-            <span class="badge badge-info">Info</span>
-            <span class="badge badge-muted">Muted</span>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Semantic Badges</div>
-          <div class="demo-row">
-            <span class="badge badge-ok">OK</span>
-            <span class="badge badge-err">Error</span>
-            <span class="badge badge-warn">Warning</span>
-            <span class="badge badge-public">Public</span>
-            <span class="badge badge-confidential">Confidential</span>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Role Badges</div>
-          <div class="demo-row">
-            <span class="badge badge-admin">Admin</span>
-            <span class="badge badge-user">User</span>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Grant / Scope Badges</div>
-          <div class="demo-row">
-            <span class="badge badge-grant">api:read</span>
-            <span class="badge badge-grant">api:write</span>
-            <span class="badge badge-grant">users:manage</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Cards & Tables                                                     -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="cards-tables">
-      <h2>Cards &amp; Tables</h2>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Card</div>
-          <div class="card">
-            <div class="card-title">Card Title</div>
-            <p class="text-sm">
-              Cards are the primary container for grouped content. They have a
-              subtle hover effect on the border.
-            </p>
-          </div>
-        </div>
-
-        <div class="demo-box">
-          <div class="demo-label">Stat Cards</div>
-          <div class="stat-grid">
-            <div class="stat-card">
-              <div class="stat-value">42</div>
-              <div class="stat-label">Users</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value">7</div>
-              <div class="stat-label">Clients</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value">156</div>
-              <div class="stat-label">Sessions</div>
             </div>
           </div>
         </div>
 
-        <div class="demo-box demo-box-wide">
-          <div class="demo-label">Table</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Status</th>
-                  <th>Role</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Elliott</td>
-                  <td>elliott@example.com</td>
-                  <td><span class="badge badge-active">Active</span></td>
-                  <td><span class="badge badge-admin">Admin</span></td>
-                  <td style="text-align: right">
-                    <forgo-menu>
-                      <forgo-menu-item icon="pencil" data-action="demo-toast-ok" data-id="Edit">Edit</forgo-menu-item>
-                      <forgo-menu-item icon="trash" data-variant="danger" data-action="demo-toast-err" data-id="Delete">Delete</forgo-menu-item>
-                      <forgo-icon-button icon="dots-vertical" label="Actions" data-size="sm"></forgo-icon-button>
-                    </forgo-menu>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Alice</td>
-                  <td>alice@example.com</td>
-                  <td><span class="badge badge-active">Active</span></td>
-                  <td><span class="badge badge-user">User</span></td>
-                  <td style="text-align: right">
-                    <forgo-menu>
-                      <forgo-menu-item icon="pencil" data-action="demo-toast-ok" data-id="Edit">Edit</forgo-menu-item>
-                      <forgo-menu-item icon="trash" data-variant="danger" data-action="demo-toast-err" data-id="Delete">Delete</forgo-menu-item>
-                      <forgo-icon-button icon="dots-vertical" label="Actions" data-size="sm"></forgo-icon-button>
-                    </forgo-menu>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Bob</td>
-                  <td>bob@example.com</td>
-                  <td><span class="badge badge-pending">Pending</span></td>
-                  <td><span class="badge badge-user">User</span></td>
-                  <td style="text-align: right">
-                    <forgo-menu>
-                      <forgo-menu-item icon="pencil" data-action="demo-toast-ok" data-id="Edit">Edit</forgo-menu-item>
-                      <forgo-menu-item icon="trash" data-variant="danger" data-action="demo-toast-err" data-id="Delete">Delete</forgo-menu-item>
-                      <forgo-icon-button icon="dots-vertical" label="Actions" data-size="sm"></forgo-icon-button>
-                    </forgo-menu>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+        <!-- Button (interactive playground) -->
+        <div class="section" id="button">
+          <h2>Buttons</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-button&gt;</code> wraps a native <code>button</code> and exposes
+            its surface via <code>--forgo-button-*</code> properties. Three slots —
+            <code>left</code>, default (label), <code>right</code> — accept any icon or
+            content. The starter theme adds <code>data-variant</code> and
+            <code>data-size</code> shortcuts.
+          </p>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Scope Pills & Log Events                                           -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="scope-pills">
-      <h2>Scope Pills &amp; Log Events</h2>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Scope Pills</div>
-          <div class="scope-pills">
-            <span class="scope-pill">api:read</span>
-            <span class="scope-pill">api:write</span>
-            <span class="scope-pill">users:manage</span>
-            <span class="scope-pill">billing:read</span>
+          <div class="demo-box demo-box-wide">
+            <div class="btn-demo-controls">
+              <div class="btn-demo-control">
+                <span class="demo-label">Variant</span>
+                <forgo-segmented id="btn-demo-variant" values="Default,Primary,Success,Warning,Danger,Ghost" value="Primary"></forgo-segmented>
+              </div>
+              <div class="btn-demo-control">
+                <span class="demo-label">Size</span>
+                <forgo-segmented id="btn-demo-size" values="Small,Default,Large" value="Default"></forgo-segmented>
+              </div>
+              <div class="btn-demo-control">
+                <span class="demo-label">State</span>
+                <forgo-segmented id="btn-demo-state" values="Enabled,Disabled" value="Enabled"></forgo-segmented>
+              </div>
+              <div class="btn-demo-control">
+                <span class="demo-label">Width</span>
+                <forgo-segmented id="btn-demo-width" values="Auto,Full" value="Auto"></forgo-segmented>
+              </div>
+              <div class="btn-demo-control">
+                <span class="demo-label">Justify</span>
+                <forgo-segmented id="btn-demo-justify" values="Left,Center,Right" value="Center"></forgo-segmented>
+              </div>
+              <div class="btn-demo-control">
+                <span class="demo-label">Left slot</span>
+                <forgo-segmented id="btn-demo-left" values="None,Icon" value="None"></forgo-segmented>
+              </div>
+              <div class="btn-demo-control">
+                <span class="demo-label">Right slot</span>
+                <forgo-segmented id="btn-demo-right" values="None,Icon" value="None"></forgo-segmented>
+              </div>
+            </div>
+            <div id="btn-demo-stage" class="btn-demo-stage"></div>
           </div>
         </div>
 
-        <div class="demo-box">
-          <div class="demo-label">Log Event Severity</div>
-          <div class="demo-row">
-            <span class="log-event">user.login</span>
-            <span class="log-event sev-1">oauth.token</span>
-            <span class="log-event sev-2">admin.delete</span>
-          </div>
-        </div>
-      </div>
-    </div>
+        <!-- Input -->
+        <div class="section" id="input">
+          <h2>Input</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-input&gt;</code> is a Shadow-DOM, form-associated text input
+            (<code>ElementInternals</code>) with prefix and password-toggle support —
+            it submits with the form and validates natively, no hidden input.
+          </p>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Messages & Banners                                                 -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Text</div>
+              <div class="example">
+                <template class="src">
+<forgo-input placeholder="Default input"></forgo-input>
+<forgo-input value="hello world" placeholder="With a value"></forgo-input>
+<forgo-input disabled value="can't touch this" placeholder="Disabled"></forgo-input>
+                </template>
+              </div>
+            </div>
 
-    <div class="section" id="banners">
-      <h2>Messages &amp; Banners</h2>
+            <div class="demo-box">
+              <div class="demo-label">Types &amp; prefix</div>
+              <div class="example">
+                <template class="src">
+<forgo-input type="password" placeholder="Password"></forgo-input>
+<forgo-input type="email" placeholder="Email address"></forgo-input>
+<forgo-input prefix="@" placeholder="username"></forgo-input>
+                </template>
+              </div>
+            </div>
 
-      <div class="demo-box demo-box-wide">
-        <div class="demo-label">Inline Messages</div>
-        <div class="msg ok">Operation completed successfully.</div>
-        <div class="msg err">An error occurred. Please try again.</div>
+            <div class="demo-box">
+              <div class="demo-label">Required (native validation)</div>
+              <div class="example">
+                <template class="src">
+<forgo-input name="email" type="email" required placeholder="you@example.com"></forgo-input>
+                </template>
+              </div>
+            </div>
 
-        <div class="demo-label mt-3">Invite Banners</div>
-        <div class="invite-banner warn">
-          This invite will expire in 24 hours.
-        </div>
-        <div class="invite-banner err">
-          This invite has already been used.
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Links                                                              -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="links">
-      <h2>Links</h2>
-
-      <div class="demo-box demo-box-wide">
-        <div class="demo-row">
-          <a href="javascript:void(0)">Default Link</a>
-          <a href="javascript:void(0)" class="link-muted">Muted Link</a>
-          <a href="javascript:void(0)" class="link-danger">Danger Link</a>
-          <a href="javascript:void(0)" class="back-link">&larr; Back Link</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- Empty & Loading States                                             -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-
-    <div class="section" id="empty-states">
-      <h2>Empty States</h2>
-
-      <div class="demo-grid">
-        <div class="demo-box">
-          <div class="demo-label">Empty Table</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-            <div class="empty">No items found.</div>
+            <div class="demo-box">
+              <div class="demo-label">Width</div>
+              <div class="example">
+                <template class="src">
+<forgo-input width="120px" placeholder="120px"></forgo-input>
+<forgo-input width="200px" placeholder="200px"></forgo-input>
+<forgo-input placeholder="Full width (default)"></forgo-input>
+                </template>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="demo-box">
-          <div class="demo-label">Divider</div>
-          <p class="text-sm">Content above the divider.</p>
-          <hr class="divider" />
-          <p class="text-sm">Content below the divider.</p>
+        <!-- Checkbox -->
+        <div class="section" id="checkbox">
+          <h2>Checkbox</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-checkbox&gt;</code> supports <code>label</code>,
+            <code>description</code>, <code>checked</code>, <code>indeterminate</code>,
+            <code>disabled</code>, and <code>label-position</code>. Click or press
+            <kbd>Space</kbd>/<kbd>Enter</kbd> to toggle.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">States</div>
+              <div class="example">
+                <template class="src">
+<forgo-checkbox label="Unchecked"></forgo-checkbox>
+<forgo-checkbox checked label="Checked"></forgo-checkbox>
+<forgo-checkbox indeterminate label="Indeterminate"></forgo-checkbox>
+<forgo-checkbox disabled label="Disabled"></forgo-checkbox>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Label &amp; description</div>
+              <div class="example">
+                <template class="src">
+<forgo-checkbox checked
+  label="Email notifications"
+  description="Get notified when something changes."></forgo-checkbox>
+<forgo-checkbox label-position="left" label="Label on the left"></forgo-checkbox>
+                </template>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <!-- Select / Multiselect / Tags -->
+        <div class="section" id="select">
+          <h2>Select, Multiselect &amp; Tags</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-select&gt;</code>, <code>&lt;forgo-multiselect&gt;</code> and
+            <code>&lt;forgo-tags&gt;</code> are searchable, form-associated dropdowns sharing
+            one listbox engine. Multiselect &amp; tags submit one entry per value.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Single select</div>
+              <div class="example">
+                <template class="src">
+<forgo-select name="role" placeholder="Choose a role…">
+  <option value="admin">Admin</option>
+  <option value="editor">Editor</option>
+  <option value="viewer">Viewer</option>
+  <option value="guest">Guest</option>
+</forgo-select>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Multiselect</div>
+              <div class="example">
+                <template class="src">
+<forgo-multiselect name="scopes" placeholder="Choose scopes…">
+  <option value="api:read">api:read</option>
+  <option value="api:write">api:write</option>
+  <option value="users:read">users:read</option>
+  <option value="admin:full">admin:full</option>
+</forgo-multiselect>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Tags (free-form + suggestions)</div>
+              <div class="example">
+                <template class="src">
+<forgo-tags name="labels" placeholder="Type and press Enter…">
+  <option value="react">react</option>
+  <option value="vue">vue</option>
+  <option value="svelte">svelte</option>
+</forgo-tags>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Programmatic options</div>
+              <div class="demo-col">
+                <forgo-select id="demo-dynamic" placeholder="Dynamic options…"></forgo-select>
+                <forgo-button data-size="sm" data-action="demo-load-options">Load options</forgo-button>
+              </div>
+              <div class="example">
+                <template class="src">
+<forgo-select id="sel"></forgo-select>
+<script type="module">
+  import "./src/index.js";
+  document.getElementById("sel").setOptions([
+    { value: "a", label: "Option A" },
+    { value: "b", label: "Option B" },
+  ]);
+</script>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Segmented -->
+        <div class="section" id="segmented">
+          <h2>Segmented control</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-segmented&gt;</code> picks between 2+ mutually-exclusive
+            options — from a <code>values</code> attribute or <code>&lt;option&gt;</code>
+            children. Emits a <code>change</code> event; read <code>.value</code>.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">values attribute</div>
+              <div class="example">
+                <template class="src">
+<forgo-segmented values="OR,AND" value="OR"></forgo-segmented>
+<forgo-segmented values="Day,Week,Month,Year" value="Week"></forgo-segmented>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">&lt;option&gt; children</div>
+              <div class="example">
+                <template class="src">
+<forgo-segmented>
+  <option value="sm">S</option>
+  <option value="md">M</option>
+  <option value="lg">L</option>
+  <option value="xl">XL</option>
+</forgo-segmented>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Creatable -->
+        <div class="section" id="creatable">
+          <h2>Creatable input</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-creatable&gt;</code> is a form-associated free-form multi-value
+            input. Press <kbd>Enter</kbd> to create pills; set <code>delimiter</code> for
+            character-based splitting; paste splits on newlines.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Enter to add (default)</div>
+              <div class="example">
+                <template class="src">
+<forgo-creatable name="values" placeholder="Enter values…"></forgo-creatable>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Comma delimiter</div>
+              <div class="example">
+                <template class="src">
+<forgo-creatable delimiter="," placeholder="alice, bob, carol…"></forgo-creatable>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Space delimiter</div>
+              <div class="example">
+                <template class="src">
+<forgo-creatable delimiter=" " placeholder="space separated…"></forgo-creatable>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Pre-populated</div>
+              <div class="example">
+                <template class="src">
+<forgo-creatable value="admin,root,system" placeholder="Add more…"></forgo-creatable>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs (interactive playground) -->
+        <div class="section" id="tabs">
+          <h2>Tabs</h2>
+          <p class="section-desc">
+            Three sibling containers — <code>&lt;forgo-tabs-line&gt;</code>,
+            <code>&lt;forgo-tabs-box&gt;</code>, <code>&lt;forgo-tabs-folder&gt;</code> —
+            share a single <code>&lt;forgo-tab&gt;</code> child. WAI-ARIA tablist
+            semantics, roving tabindex, arrow-key nav, and an auto-detecting overflow
+            menu. The starter theme adds <code>data-color</code> and <code>data-size</code>.
+          </p>
+
+          <div class="demo-box demo-box-wide">
+            <div class="tabs-demo-controls">
+              <div class="tabs-demo-control">
+                <span class="demo-label">Variant</span>
+                <forgo-segmented id="tabs-demo-variant" values="Line,Box,Folder" value="Line"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control">
+                <span class="demo-label">Color</span>
+                <forgo-segmented id="tabs-demo-color" values="Clear,Accent,Success,Warning,Danger,Confidential" value="Accent"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control">
+                <span class="demo-label">Size</span>
+                <forgo-segmented id="tabs-demo-size" values="Small,Default,Large" value="Default"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control" id="tabs-demo-orientation-wrap">
+                <span class="demo-label">Orientation</span>
+                <forgo-segmented id="tabs-demo-orientation" values="Horizontal,Vertical" value="Horizontal"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control" id="tabs-demo-tab-position-wrap">
+                <span class="demo-label">Tab position</span>
+                <!-- Re-built by the showcase JS when variant or orientation changes. -->
+              </div>
+              <div class="tabs-demo-control" id="tabs-demo-span-wrap">
+                <span class="demo-label">Span</span>
+                <forgo-segmented id="tabs-demo-span" values="Fill,Fit" value="Fit"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control">
+                <span class="demo-label">Justify</span>
+                <forgo-segmented id="tabs-demo-justify" values="Left,Center,Right" value="Center"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control">
+                <span class="demo-label">Slots</span>
+                <forgo-segmented id="tabs-demo-slots" values="None,Left,Right,Both" value="Left"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control">
+                <span class="demo-label">Overflow</span>
+                <forgo-segmented id="tabs-demo-overflow" values="Off,On" value="On"></forgo-segmented>
+              </div>
+              <div class="tabs-demo-control">
+                <span class="demo-label">Stage width</span>
+                <forgo-segmented id="tabs-demo-width" values="Narrow,Wide" value="Narrow"></forgo-segmented>
+              </div>
+            </div>
+
+            <div id="tabs-demo-stage" class="tabs-demo-stage"></div>
+            <div class="tabs-demo-readout">
+              Selected: <code id="tabs-demo-readout">—</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Icons (interactive playground) -->
+        <div class="section" id="icon">
+          <h2>Icons</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-icon&gt;</code> renders SVG icons from the built-in registry;
+            <code>&lt;forgo-icon-button&gt;</code> wraps one in an accessible button. Preview
+            the full registry in any combination of component, size, and color.
+          </p>
+
+          <div class="demo-box demo-box-wide">
+            <div class="icon-demo-controls">
+              <div class="icon-demo-control">
+                <span class="demo-label">Component</span>
+                <forgo-segmented id="icon-demo-kind" values="Icon,Icon Button" value="Icon"></forgo-segmented>
+              </div>
+              <div class="icon-demo-control">
+                <span class="demo-label">Size</span>
+                <forgo-segmented id="icon-demo-size" values="Small,Default,Large" value="Default"></forgo-segmented>
+              </div>
+              <div class="icon-demo-control">
+                <span class="demo-label">Color</span>
+                <forgo-segmented id="icon-demo-color" values="Default,Accent,Success,Warning,Danger" value="Default"></forgo-segmented>
+              </div>
+            </div>
+            <div id="icon-demo-stage" class="icon-demo-stage"></div>
+          </div>
+        </div>
+
+        <!-- Tooltip -->
+        <div class="section" id="tooltip">
+          <h2>Tooltip</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-tooltip&gt;</code> shows a help-circle trigger with a
+            self-shadowed floating panel that opens on hover and keyboard focus.
+            Attributes: <code>text</code>, <code>placement</code>
+            (top/bottom/left/right), <code>offset</code>.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Placements (hover or focus)</div>
+              <div class="example">
+                <template class="src">
+<span class="demo-row">
+  <forgo-tooltip text="Tooltip on top" placement="top"></forgo-tooltip>
+  <forgo-tooltip text="Tooltip on the right" placement="right"></forgo-tooltip>
+  <forgo-tooltip text="Tooltip on the bottom" placement="bottom"></forgo-tooltip>
+  <forgo-tooltip text="Tooltip on the left" placement="left"></forgo-tooltip>
+</span>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Inline with a label</div>
+              <div class="example">
+                <template class="src">
+<span class="demo-row">
+  <span>API key</span>
+  <forgo-tooltip text="Used to authenticate requests. Keep it secret." placement="top"></forgo-tooltip>
+</span>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popover & Menu -->
+        <div class="section" id="popover-menu">
+          <h2>Popover &amp; Menu</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-popover&gt;</code> floats arbitrary content (kept in the light
+            tree via a slot); <code>&lt;forgo-menu&gt;</code> builds a keyboard-navigable
+            action menu. Both escape stacking contexts and dismiss on outside-click /
+            <kbd>Esc</kbd>.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Popover (click)</div>
+              <div class="example">
+                <template class="src">
+<forgo-popover placement="bottom">
+  <forgo-button>Open popover</forgo-button>
+  <div class="popover-body">
+    <p>Any markup can go here — it keeps its page styling.</p>
+  </div>
+</forgo-popover>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Popover (hover)</div>
+              <div class="example">
+                <template class="src">
+<forgo-popover trigger="hover" placement="top">
+  <forgo-button data-variant="ghost" data-size="sm">Hover me</forgo-button>
+  <div class="popover-body"><p>Opens on hover.</p></div>
+</forgo-popover>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Action menu</div>
+              <div class="example">
+                <template class="src">
+<forgo-menu>
+  <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
+  <forgo-menu-item icon="pencil">Edit</forgo-menu-item>
+  <forgo-menu-item icon="user">Profile</forgo-menu-item>
+  <forgo-menu-item icon="key">Permissions</forgo-menu-item>
+  <forgo-menu-item icon="trash" data-variant="danger">Delete</forgo-menu-item>
+</forgo-menu>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Menu placement</div>
+              <div class="example">
+                <template class="src">
+<forgo-menu placement="bottom-start">
+  <forgo-button data-size="sm">Review</forgo-button>
+  <forgo-menu-item icon="check">Approve</forgo-menu-item>
+  <forgo-menu-item icon="x" data-variant="danger">Reject</forgo-menu-item>
+</forgo-menu>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal / Confirm / Prompt / Toast -->
+        <div class="section" id="modal">
+          <h2>Modal, Confirm, Prompt &amp; Toast</h2>
+          <p class="section-desc">
+            <code>ForgoConfirm</code>, <code>ForgoPrompt</code>, <code>ForgoToast</code> and
+            <code>&lt;forgo-modal&gt;</code> are imported from the barrel
+            (<code>import { ForgoConfirm } from "forgo-ui"</code>). Each overlay is a
+            self-shadowed host with a shadow-aware focus trap.
+          </p>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Confirm</div>
+              <div class="demo-col">
+                <forgo-button data-variant="primary" data-size="sm" data-action="demo-confirm">Confirm action</forgo-button>
+                <forgo-button data-variant="danger" data-size="sm" data-action="demo-confirm-danger">Danger confirm</forgo-button>
+                <div class="text-xs text-muted" id="confirm-result"></div>
+              </div>
+              <pre class="api-snippet"><code>const ok = await ForgoConfirm.show(
+  "Delete this resource?",
+  { title: "Delete", danger: true }
+);</code></pre>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Prompt</div>
+              <div class="demo-col">
+                <forgo-button data-size="sm" data-action="demo-prompt">Open prompt</forgo-button>
+                <div class="text-xs text-muted" id="prompt-result"></div>
+              </div>
+              <pre class="api-snippet"><code>const name = await ForgoPrompt.show(
+  "Enter a new name:",
+  { title: "Rename", value: "my-resource" }
+);</code></pre>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Toast</div>
+              <div class="demo-row">
+                <forgo-button data-variant="success" data-size="sm" data-action="demo-toast-ok" data-id="Saved successfully">Success</forgo-button>
+                <forgo-button data-variant="danger" data-size="sm" data-action="demo-toast-err" data-id="Something went wrong">Error</forgo-button>
+              </div>
+              <pre class="api-snippet"><code>ForgoToast.ok("Saved successfully");
+ForgoToast.err("Something went wrong");</code></pre>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Custom modal</div>
+              <div class="demo-col">
+                <forgo-modal id="demo-modal" title="Custom modal">
+                  <p>
+                    Arbitrary HTML content. <code>open()</code> returns a promise
+                    resolving to <code>true</code> (confirm) or <code>false</code> (cancel).
+                  </p>
+                </forgo-modal>
+                <forgo-button data-size="sm" data-action="demo-modal">Open modal</forgo-button>
+                <div class="text-xs text-muted" id="modal-result"></div>
+              </div>
+            </div>
+          </div>
+        </div>
 
       </main>
-      <!-- .showcase-main -->
     </div>
-    <!-- .showcase-body -->
   </div>
-  <!-- .showcase -->
 
   <script type="module" src="../src/index.js"></script>
   <script type="module" src="./components_showcase.js"></script>

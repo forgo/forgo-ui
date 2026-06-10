@@ -37,6 +37,21 @@
   /* Apply immediately — blocks render so no FOUC */
   apply(stored() || system());
 
+  /* Wire any #theme-toggle-btn once the DOM is ready (button lives in <body>). */
+  function wire() {
+    var btn = document.getElementById("theme-toggle-btn");
+    if (btn && !btn._forgoWired) {
+      btn._forgoWired = true;
+      btn.addEventListener("click", toggle);
+      apply(); /* sync label to current state */
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wire);
+  } else {
+    wire();
+  }
+
   /* Live-track OS preference changes (only when no stored override) */
   if (window.matchMedia) {
     try {

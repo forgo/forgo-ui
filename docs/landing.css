@@ -1,0 +1,209 @@
+/* landing.css — the forgo/ui overview page. Tokens only, so it tracks the theme. */
+
+.lp {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 var(--forgo-space-4, 16px) var(--forgo-space-12, 48px);
+}
+
+/* ── Top bar ───────────────────────────────────────────────────────── */
+.lp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forgo-space-4, 16px);
+  padding: var(--forgo-space-4, 16px) 0;
+  flex-wrap: wrap;
+}
+.lp-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--forgo-space-4, 16px);
+  flex-wrap: wrap;
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+.lp-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--forgo-space-8, 32px);
+  align-items: center;
+  padding: var(--forgo-space-12, 48px) 0;
+}
+@media (max-width: 820px) {
+  .lp-hero { grid-template-columns: 1fr; gap: var(--forgo-space-6, 24px); }
+}
+
+.lp-eyebrow {
+  display: inline-block;
+  font-family: var(--forgo-font-mono, ui-monospace, monospace);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--forgo-color-accent, #6d9cff);
+  margin-bottom: var(--forgo-space-3, 12px);
+}
+.lp-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--forgo-color-fg, #fafafa);
+  margin: 0 0 var(--forgo-space-4, 16px);
+}
+.lp-accent { color: var(--forgo-color-accent, #6d9cff); }
+.lp-lede {
+  font-size: var(--forgo-text-lg, 1.1rem);
+  line-height: 1.6;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  max-width: 52ch;
+  margin: 0 0 var(--forgo-space-6, 24px);
+}
+.lp-cta {
+  display: flex;
+  gap: var(--forgo-space-3, 12px);
+  flex-wrap: wrap;
+  margin-bottom: var(--forgo-space-4, 16px);
+}
+.lp-meta {
+  font-size: var(--forgo-text-xs, 0.7rem);
+  color: var(--forgo-color-fg-3, #71717a);
+}
+
+/* Hero live-component card */
+.lp-hero-demo { display: flex; justify-content: center; }
+.lp-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-4, 16px);
+  padding: var(--forgo-space-6, 24px);
+  background: var(--forgo-color-bg-1, #111113);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: calc(var(--forgo-radius, 8px) * 1.5);
+  box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5));
+}
+.lp-card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--forgo-space-3, 12px);
+  flex-wrap: wrap;
+}
+
+/* ── Sections ──────────────────────────────────────────────────────── */
+.lp-section { padding: var(--forgo-space-10, 40px) 0; border-top: 1px solid var(--forgo-color-border, #27272a); }
+.lp-h2 {
+  font-size: var(--forgo-text-xl, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--forgo-color-fg, #fafafa);
+  margin: 0 0 var(--forgo-space-2, 8px);
+}
+.lp-section-lede {
+  color: var(--forgo-color-fg-3, #71717a);
+  font-size: var(--forgo-text-sm, 0.8rem);
+  margin: 0 0 var(--forgo-space-6, 24px);
+}
+
+/* ── Feature grid ──────────────────────────────────────────────────── */
+.lp-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--forgo-space-4, 16px);
+  margin-top: var(--forgo-space-6, 24px);
+}
+@media (max-width: 820px) { .lp-features { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .lp-features { grid-template-columns: 1fr; } }
+
+.lp-feature {
+  padding: var(--forgo-space-5, 20px);
+  background: var(--forgo-color-bg-1, #111113);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius, 8px);
+  transition: border-color var(--forgo-transition, 150ms ease);
+}
+.lp-feature:hover { border-color: var(--forgo-color-border-hover, #3f3f46); }
+.lp-feature forgo-icon {
+  color: var(--forgo-color-accent, #6d9cff);
+  --forgo-icon-size: 22px;
+  margin-bottom: var(--forgo-space-3, 12px);
+}
+.lp-feature h3 {
+  font-size: var(--forgo-text-base, 0.875rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg, #fafafa);
+  margin: 0 0 var(--forgo-space-1, 4px);
+}
+.lp-feature p {
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg-3, #71717a);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── Install snippets ──────────────────────────────────────────────── */
+.lp-install {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--forgo-space-4, 16px);
+}
+@media (max-width: 720px) { .lp-install { grid-template-columns: 1fr; } }
+
+.lp-snippet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-2, 8px);
+}
+.lp-snippet-head {
+  font-size: var(--forgo-text-xs, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--forgo-color-fg-3, #71717a);
+}
+.lp-code {
+  position: relative;
+  margin: 0;
+  padding: var(--forgo-space-4, 16px);
+  background: var(--forgo-color-bg, #09090b);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  overflow-x: auto;
+  font-family: var(--forgo-font-mono, ui-monospace, monospace);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  line-height: 1.6;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+}
+.lp-code code { font: inherit; color: inherit; background: none; padding: 0; }
+/* Re-uses .copy-btn from components_showcase.css when present; provide a
+   fallback so the landing works even if only landing.css is loaded. */
+.lp-snippet .copy-btn {
+  position: absolute;
+  top: var(--forgo-space-1, 4px);
+  right: var(--forgo-space-1, 4px);
+  font: inherit;
+  font-family: var(--forgo-font-sans, system-ui, sans-serif);
+  font-size: var(--forgo-text-2xs, 0.65rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg-3, #71717a);
+  background: var(--forgo-color-bg-2, #1a1a1f);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.lp-snippet .copy-btn:hover { color: var(--forgo-color-fg, #fafafa); }
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+.lp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forgo-space-4, 16px);
+  margin-top: var(--forgo-space-10, 40px);
+  padding-top: var(--forgo-space-5, 20px);
+  border-top: 1px solid var(--forgo-color-border, #27272a);
+  font-size: var(--forgo-text-xs, 0.7rem);
+  color: var(--forgo-color-fg-3, #71717a);
+}
+.lp-footer-links { display: inline-flex; gap: var(--forgo-space-4, 16px); }

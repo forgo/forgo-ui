@@ -11,6 +11,28 @@ forgo-menu  forgo-modal/confirm/prompt  forgo-toast  forgo-input  forgo-select
 forgo-multiselect  forgo-tags  forgo-creatable
 ```
 
+## Preview the demo locally
+
+The interactive demo lives in `docs/` and is plain static files — **no build
+step.** Serve the repo root with any static server and open the pages:
+
+```bash
+npm run dev          # python3 -m http.server 8000
+# or, without npm:
+python3 -m http.server 8000
+```
+
+Then open:
+
+- **http://localhost:8000/docs/** — overview / landing page
+- **http://localhost:8000/docs/components_showcase.html** — the component gallery
+  (every component, with copyable markup and a dark/light toggle)
+- **http://localhost:8000/docs/forms-test.html** — form participation
+  (`ElementInternals`): submit and watch the `FormData`
+
+Serve from the repo root so the docs' `../src` and `../theme` paths resolve. The
+same files work unchanged from any host or the CDN.
+
 ## Layout
 
 ```
@@ -19,8 +41,11 @@ src/
   components/<name>/     one folder per component (raw ES modules)
   shared/                positioning, controllers, focus-trap, escape (pulled in only when needed)
 theme/
-  forgo-theme.css        :root design tokens + data-* vocabulary + light remap
-docs/                    the interactive component showcase + forms-test.html
+  tokens.css             tier-1 primitives + tier-2 semantic aliases + light remap
+  vocabulary.css         data-variant / data-size / data-color mappings
+  default-theme.css      @imports tokens + vocabulary (the batteries-included theme)
+  forgo-theme.css        back-compat alias for default-theme.css
+docs/                    landing page + component gallery + forms-test.html
 ```
 
 Every component is Shadow-DOM encapsulated; form controls (input, select,
@@ -33,7 +58,7 @@ validation with no hidden inputs. There is no global component stylesheet.
 **Raw `<script type="module">` — no tooling:**
 
 ```html
-<link rel="stylesheet" href="theme/forgo-theme.css">
+<link rel="stylesheet" href="theme/default-theme.css">
 <script type="module" src="src/index.js"></script>
 
 <forgo-button data-variant="primary">Save</forgo-button>
@@ -52,9 +77,9 @@ positioning engine):
 
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.1.0/theme/forgo-theme.css">
+  href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.2.0/theme/default-theme.css">
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.1.0/src/index.js"></script>
+  src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.2.0/src/index.js"></script>
 ```
 
 **From JS** (the barrel also re-exports the non-element APIs):
@@ -72,9 +97,10 @@ reproducible, stamped vendor step.
 
 Components read their surface through `var(--forgo-x, <fallback>)`, so they
 render a modern dark baseline with **no stylesheet at all**. Load
-`theme/forgo-theme.css` for the central token layer plus the `data-variant` /
+`theme/default-theme.css` for the central token layer plus the `data-variant` /
 `data-color` / `data-size` vocabulary, and to make the `[data-theme="light"]`
-toggle live. Override any token on `:root` (or any subtree) to retheme.
+toggle live (take `theme/tokens.css` alone to supply your own vocabulary).
+Override any token on `:root` (or any subtree) to retheme.
 
 ## Status
 
