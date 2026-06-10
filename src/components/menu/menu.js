@@ -15,7 +15,11 @@
  * to escape stacking contexts.
  */
 import { renderIcon } from '../icon/registry.js';
-import { position, autoUpdate } from '../../shared/positioning.js';
+import { FloatingController } from '../../shared/floating-controller.js';
+import { DismissController } from '../../shared/dismiss-controller.js';
+import { RovingFocus } from '../../shared/roving-focus.js';
+
+const _NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 /* ── <forgo-menu-item> -- hidden data holder ─────────────────────────── */
 export class ForgoMenuItem extends HTMLElement {
@@ -28,10 +32,10 @@ export class ForgoMenu extends HTMLElement {
   connectedCallback() {
     this.style.display = 'inline-block';
 
-    /* Find trigger (first child that isn't forgo-menu-item) */
+    /* Find trigger (first child that isn't a menu item) */
     this._trigger = null;
     for (const ch of this.children) {
-      if (ch.tagName !== 'FG-MENU-ITEM') { this._trigger = ch; break; }
+      if (!(ch instanceof ForgoMenuItem)) { this._trigger = ch; break; }
     }
     if (!this._trigger) return;
 
@@ -43,8 +47,27 @@ export class ForgoMenu extends HTMLElement {
 
     this._isOpen = false;
     this._entries = [];
-    this._idx = -1;
-    this._posCleanup = null;
+
+    this._floating = new FloatingController(this._trigger, this._panel, {
+      placement: this.getAttribute('placement') || 'bottom-end',
+      offset: 4,
+      onHide: () => this._close(),
+    });
+    /* Outside-click dismissal + "only one menu open" via group; Escape is
+       handled by RovingFocus so it isn't bound here. */
+    this._dismiss = new DismissController({
+      isInside: t => this.contains(t) || this._panel.contains(t),
+      onDismiss: () => this._close(),
+      escape: false,
+      group: 'menu',
+    });
+    this._roving = new RovingFocus({
+      getItems: () => this._entries,
+      onHighlight: idx => this._highlight(idx),
+      onActivate: entry => entry.click(),
+      onEscape: () => this._close(),
+      onTab: () => this._close(),
+    });
 
     /* Trigger click */
     this._trigger.addEventListener('click', e => {
@@ -53,30 +76,26 @@ export class ForgoMenu extends HTMLElement {
       else this._open();
     });
 
-    /* Outside click */
-    this._outsideClick = e => { if (this._isOpen && !this.contains(e.target) && !this._panel.contains(e.target)) this._close(); };
-    document.addEventListener('click', this._outsideClick);
+    /* Keyboard (active only while open) */
+    this._keyHandler = e => {
+      this._roving.handleKey(e);
+      if (_NAV_KEYS.includes(e.key)) {
+        const el = this._entries[this._roving.index];
+        if (el) el.focus();
+      }
+    };
   }
 
   disconnectedCallback() {
-    document.removeEventListener('click', this._outsideClick);
-    if (this._keyHandler) {
-      document.removeEventListener('keydown', this._keyHandler);
-      this._keyHandler = null;
-    }
-    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
+    if (this._dismiss) this._dismiss.destroy();
+    if (this._floating) this._floating.destroy();
+    if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
     if (this._panel) this._panel.remove();
   }
 
   _open() {
-    /* Close any other open menus */
-    document.querySelectorAll('forgo-menu').forEach(m => {
-      if (m !== this && m._isOpen) m._close();
-    });
-
     this._panel.innerHTML = '';
     this._entries = [];
-    this._idx = -1;
 
     /* Build entries from <forgo-menu-item> children */
     const items = this.querySelectorAll('forgo-menu-item');
@@ -104,24 +123,15 @@ export class ForgoMenu extends HTMLElement {
         /* Dispatch click on the original item so data-action delegation works */
         item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       });
-      entry.addEventListener('mouseenter', () => {
-        this._idx = i;
-        this._highlight();
-      });
+      entry.addEventListener('mouseenter', () => this._roving.setIndex(i));
       this._panel.appendChild(entry);
       this._entries.push(entry);
     });
 
-    /* Show hidden for measurement, position, then reveal */
-    this._panel.style.visibility = 'hidden';
-    this._panel.classList.add('open');
-    this._updatePosition();
-    this._panel.style.visibility = '';
+    /* Measure, position, reveal, start auto-update */
+    this._floating.open();
     this._isOpen = true;
-
-    /* Start auto-updating position on scroll/resize */
-    this._posCleanup = autoUpdate(this._trigger, this._panel,
-      () => this._updatePosition(), { onHide: () => this._close() });
+    this._dismiss.enable();
 
     /* Set aria on trigger button */
     const btn = this._trigger.querySelector('button') || this._trigger;
@@ -129,83 +139,28 @@ export class ForgoMenu extends HTMLElement {
     btn.setAttribute('aria-expanded', 'true');
 
     /* Keyboard */
-    this._keyHandler = e => this._onKey(e);
     document.addEventListener('keydown', this._keyHandler);
 
     /* Focus first entry */
     if (this._entries.length) {
-      this._idx = 0;
-      this._highlight();
+      this._roving.setIndex(0);
       this._entries[0].focus();
     }
   }
 
   _close() {
-    this._panel.classList.remove('open');
+    if (!this._isOpen) return;
+    this._floating.close();
+    this._dismiss.disable();
     this._isOpen = false;
-    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
     const btn = this._trigger.querySelector('button') || this._trigger;
     btn.setAttribute('aria-expanded', 'false');
-    if (this._keyHandler) {
-      document.removeEventListener('keydown', this._keyHandler);
-      this._keyHandler = null;
-    }
+    document.removeEventListener('keydown', this._keyHandler);
     btn.focus();
   }
 
-  _updatePosition() {
-    const pos = position(this._trigger, this._panel, {
-      placement: this.getAttribute('placement') || 'bottom-end',
-      offset: 4,
-    });
-    this._panel.style.left = pos.x + 'px';
-    this._panel.style.top = pos.y + 'px';
-  }
-
-  _onKey(e) {
-    const len = this._entries.length;
-    if (!len) return;
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        this._idx = (this._idx + 1) % len;
-        this._highlight();
-        this._entries[this._idx].focus();
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        this._idx = (this._idx - 1 + len) % len;
-        this._highlight();
-        this._entries[this._idx].focus();
-        break;
-      case 'Home':
-        e.preventDefault();
-        this._idx = 0;
-        this._highlight();
-        this._entries[this._idx].focus();
-        break;
-      case 'End':
-        e.preventDefault();
-        this._idx = len - 1;
-        this._highlight();
-        this._entries[this._idx].focus();
-        break;
-      case 'Enter': case ' ':
-        e.preventDefault();
-        if (this._idx >= 0 && this._idx < len) this._entries[this._idx].click();
-        break;
-      case 'Escape':
-        e.preventDefault();
-        this._close();
-        break;
-      case 'Tab':
-        this._close();
-        break;
-    }
-  }
-
-  _highlight() {
-    this._entries.forEach((el, i) => el.classList.toggle('active', i === this._idx));
+  _highlight(idx) {
+    this._entries.forEach((el, i) => el.classList.toggle('active', i === idx));
   }
 }
 

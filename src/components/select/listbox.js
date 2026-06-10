@@ -7,7 +7,10 @@
  *
  * Not a custom element -- used as a class by forgo-select, forgo-multiselect, forgo-tags.
  */
-import { position, autoUpdate, floatingParent } from '../../shared/positioning.js';
+import { floatingParent } from '../../shared/positioning.js';
+import { FloatingController } from '../../shared/floating-controller.js';
+import { DismissController } from '../../shared/dismiss-controller.js';
+import { RovingFocus } from '../../shared/roving-focus.js';
 
 const _OPT_H = 26;
 const _VIRT = 200;
@@ -18,11 +21,12 @@ export class ForgoListbox {
   /**
    * @param {HTMLElement} owner - The component element that owns this listbox
    * @param {Function} onPick - Callback(value, label) when an option is selected
-   * @param {{ searchable?: boolean }} [opts]
+   * @param {{ searchable?: boolean, onClose?: () => void }} [opts]
    */
   constructor(owner, onPick, opts) {
     this.owner = owner;
     this.onPick = onPick;
+    this._onClose = opts && opts.onClose;
     this.uid = 'forgo-lb-' + (++_forgoId);
     this.allOpts = [];
     this.flat = [];
@@ -61,7 +65,25 @@ export class ForgoListbox {
     floatingParent(owner).appendChild(this.dropdown);
 
     this._virt = false;
-    this._posCleanup = null;
+    this._floating = new FloatingController(owner, this.dropdown, {
+      placement: 'bottom-start', offset: 2, matchWidth: true,
+    });
+    /* Outside-click dismissal, centralised here so every combo shares it.
+       Escape is handled per-component on the trigger/search keydown. */
+    this._dismiss = new DismissController({
+      isInside: t => this.owner.contains(t) || this.dropdown.contains(t),
+      onDismiss: () => { if (this._onClose) this._onClose(); else this.close(); },
+      escape: false,
+    });
+    this._roving = new RovingFocus({
+      getItems: () => this.filtered,
+      isDisabled: o => o.disabled,
+      activateOnSpace: false,
+      onHighlight: idx => { this.idx = idx; this._applyHighlight(); },
+      onActivate: o => { if (!o.disabled) this.onPick(o.value, o.label); },
+      onEscape: () => this.close(),
+      onTab: () => this.close(),
+    });
     this.viewport.addEventListener('scroll', () => { if (this._virt) this._renderVirtual(); });
   }
 
@@ -109,7 +131,7 @@ export class ForgoListbox {
       if (this._async) return true;
       return !q || o.value.toLowerCase().includes(q) || o.label.toLowerCase().includes(q);
     });
-    this.idx = -1;
+    this._roving.setIndex(-1);
     this._virt = this.filtered.length > _VIRT;
     this._render();
     if (this._async) {
@@ -125,14 +147,11 @@ export class ForgoListbox {
     this.isOpen = true;
     this._excludeSet = excludeSet;
     if (this.searchInput) this.searchInput.value = '';
-    /* Show hidden for measurement, position, then reveal */
-    this.dropdown.style.visibility = 'hidden';
-    this.dropdown.classList.add('open');
     this.owner.classList.add('forgo-combo-open');
+    /* Populate before measuring so the panel has its real height. */
     this.filter('', excludeSet);
-    this._updatePosition();
-    this.dropdown.style.visibility = '';
-    this._posCleanup = autoUpdate(this.owner, this.dropdown, () => this._updatePosition());
+    this._floating.open();
+    this._dismiss.enable();
     /* Focus search input after paint so dropdown is visible */
     if (this.searchInput) requestAnimationFrame(() => this.searchInput.focus());
   }
@@ -140,75 +159,20 @@ export class ForgoListbox {
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
-    this.dropdown.classList.remove('open');
     this.owner.classList.remove('forgo-combo-open');
-    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
+    this._floating.close();
+    this._dismiss.disable();
     this.idx = -1;
   }
 
-  _updatePosition() {
-    var pos = position(this.owner, this.dropdown, { placement: 'bottom-start', offset: 2 });
-    this.dropdown.style.left = pos.x + 'px';
-    this.dropdown.style.top = pos.y + 'px';
-    this.dropdown.style.width = this.owner.offsetWidth + 'px';
-  }
-
   destroy() {
-    if (this._posCleanup) this._posCleanup();
+    if (this._dismiss) this._dismiss.destroy();
+    if (this._floating) this._floating.destroy();
     if (this.dropdown.parentNode) this.dropdown.remove();
   }
 
-  _onKey(e) {
-    const len = this.filtered.length;
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        this.idx = this.idx < len - 1 ? this.idx + 1 : 0;
-        this._skipDisabled(1);
-        this._highlight();
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        this.idx = this.idx > 0 ? this.idx - 1 : len - 1;
-        this._skipDisabled(-1);
-        this._highlight();
-        break;
-      case 'Home':
-        e.preventDefault();
-        this.idx = 0;
-        this._skipDisabled(1);
-        this._highlight();
-        break;
-      case 'End':
-        e.preventDefault();
-        this.idx = len - 1;
-        this._skipDisabled(-1);
-        this._highlight();
-        break;
-      case 'Enter':
-        e.preventDefault();
-        if (this.idx >= 0 && this.idx < len) {
-          const o = this.filtered[this.idx];
-          if (!o.disabled) this.onPick(o.value, o.label);
-        }
-        break;
-      case 'Escape':
-        e.preventDefault();
-        this.close();
-        break;
-      case 'Tab':
-        this.close();
-        break;
-    }
-  }
-
-  _skipDisabled(dir) {
-    const len = this.filtered.length;
-    for (let i = 0; i < len; i++) {
-      if (!this.filtered[this.idx].disabled) return;
-      this.idx = (this.idx + dir + len) % len;
-    }
-  }
+  /** Delegates keyboard navigation to the shared RovingFocus controller. */
+  _onKey(e) { return this._roving.handleKey(e); }
 
   _render() {
     this.viewport.innerHTML = '';
@@ -245,7 +209,7 @@ export class ForgoListbox {
     el.id = this.uid + '-' + i;
     el.textContent = o.label;
     el.dataset.value = o.value;
-    el.onmouseenter = () => { this.idx = i; this._highlight(); };
+    el.onmouseenter = () => this._roving.setIndex(i);
     el.onmousedown = e => e.preventDefault();
     el.onclick = () => { if (!o.disabled) this.onPick(o.value, o.label); };
     return el;
@@ -277,7 +241,7 @@ export class ForgoListbox {
     }
   }
 
-  _highlight() {
+  _applyHighlight() {
     this.viewport.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
     if (this.idx < 0) return;
     const el = this.viewport.querySelector('#' + CSS.escape(this.uid + '-' + this.idx));

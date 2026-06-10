@@ -49,7 +49,10 @@ export class ForgoSelect extends HTMLElement {
     wrap.appendChild(this._trigger);
 
     var searchable = this.getAttribute('search') !== 'false';
-    this._listbox = new ForgoListbox(wrap, (v, l) => this._pick(v, l), { searchable: searchable });
+    this._listbox = new ForgoListbox(wrap, (v, l) => this._pick(v, l), {
+      searchable: searchable,
+      onClose: () => this._close(false),
+    });
     if (opts.length) this._listbox.setOptions(opts);
     this._listbox.dropdown.setAttribute('aria-label', ph);
 
@@ -82,11 +85,9 @@ export class ForgoSelect extends HTMLElement {
       }
     };
 
-    this._outsideClick = e => { if (!this.contains(e.target) && !this._listbox.dropdown.contains(e.target)) this._close(false); };
-    document.addEventListener('click', this._outsideClick);
   }
 
-  disconnectedCallback() { document.removeEventListener('click', this._outsideClick); this._listbox.destroy(); }
+  disconnectedCallback() { this._listbox.destroy(); }
 
   get value() { return this._value; }
   set value(v) { this._value = v; this._hidden.value = v; this._renderValue(); }

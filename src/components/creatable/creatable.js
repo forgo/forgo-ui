@@ -16,7 +16,9 @@
  * Light DOM -- form-integrated via hidden input. Phase 4 Shadow DOM candidate.
  */
 import { esc } from '../../shared/escape.js';
-import { position, autoUpdate, floatingParent } from '../../shared/positioning.js';
+import { floatingParent } from '../../shared/positioning.js';
+import { FloatingController } from '../../shared/floating-controller.js';
+import { DismissController } from '../../shared/dismiss-controller.js';
 import { _comboMkPill, _comboChevron } from '../select/combo-helpers.js';
 
 export class ForgoCreatable extends HTMLElement {
@@ -98,7 +100,14 @@ export class ForgoCreatable extends HTMLElement {
     this._dropdown.appendChild(this._feedbackEl);
 
     floatingParent(this).appendChild(this._dropdown);
-    this._posCleanup = null;
+    this._floating = new FloatingController(this._wrap, this._dropdown, {
+      placement: 'bottom-start', offset: 2, matchWidth: true,
+    });
+    this._dismiss = new DismissController({
+      isInside: t => this.contains(t) || this._dropdown.contains(t),
+      onDismiss: () => this._close(),
+      escape: false,
+    });
 
     /* -- Open/close logic ------------------------------------------ */
     this._trigger.addEventListener('click', () => this._isOpen ? this._close() : this._open());
@@ -134,12 +143,6 @@ export class ForgoCreatable extends HTMLElement {
         this._commitMulti(text);
       }
     });
-
-    this._outsideClick = e => {
-      if (!this.contains(e.target) && !this._dropdown.contains(e.target))
-        this._close();
-    };
-    document.addEventListener('click', this._outsideClick);
 
     /* -- Keyboard: input ------------------------------------------- */
     /* stopPropagation on every handled key so nothing leaks to parent */
@@ -217,8 +220,8 @@ export class ForgoCreatable extends HTMLElement {
   }
 
   disconnectedCallback() {
-    document.removeEventListener('click', this._outsideClick);
-    if (this._posCleanup) this._posCleanup();
+    if (this._dismiss) this._dismiss.destroy();
+    if (this._floating) this._floating.destroy();
     if (this._dropdown.parentNode) this._dropdown.remove();
   }
 
@@ -233,11 +236,8 @@ export class ForgoCreatable extends HTMLElement {
     this._pillArea.style.display = '';
     this._ghost.style.display = '';
     this._ghost.textContent = '';
-    this._dropdown.style.visibility = 'hidden';
-    this._dropdown.classList.add('open');
-    this._updatePosition();
-    this._dropdown.style.visibility = '';
-    this._posCleanup = autoUpdate(this._wrap, this._dropdown, () => this._updatePosition());
+    this._floating.open();
+    this._dismiss.enable();
     this._syncFeedback();
     requestAnimationFrame(() => this._input.focus());
   }
@@ -266,17 +266,10 @@ export class ForgoCreatable extends HTMLElement {
     this._isOpen = false;
     this._trigger.setAttribute('aria-expanded', 'false');
     this._wrap.classList.remove('forgo-combo-open');
-    this._dropdown.classList.remove('open');
+    this._floating.close();
+    this._dismiss.disable();
     this._ghost.style.display = 'none';
-    if (this._posCleanup) { this._posCleanup(); this._posCleanup = null; }
     this._syncPlaceholder();
-  }
-
-  _updatePosition() {
-    var pos = position(this._wrap, this._dropdown, { placement: 'bottom-start', offset: 2 });
-    this._dropdown.style.left = pos.x + 'px';
-    this._dropdown.style.top = pos.y + 'px';
-    this._dropdown.style.width = this._wrap.offsetWidth + 'px';
   }
 
   /* -- Add/remove logic -------------------------------------------- */

@@ -12,26 +12,19 @@
 const _FOCUSABLE = 'a[href],button:not([disabled]),input:not([type="hidden"]):not([disabled]),' +
   'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-/* Floating element classes that should NOT be inersted when a modal opens */
-const _FLOATING_CLASSES = [
-  'forgo-combo-dropdown', 'forgo-menu-panel', 'forgo-popover-panel',
-  'forgo-tooltip-panel', 'dt-col-filter-panel',
-];
-
 export function trapFocus(overlay, dialog, initialFocus) {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
 
   /* Inert siblings — prevents screen readers from accessing background content.
-     Skip floating elements (dropdowns, menus, popovers, tooltips) that are
-     appended to document.body and must remain interactive above the modal. */
+     Skip floating panels (dropdowns, menus, popovers, tooltips) that are
+     appended to document.body and must remain interactive above the modal.
+     Every controller-managed floating panel carries [data-forgo-floating]. */
   var inerted = [];
   Array.from(document.body.children).forEach(function(el) {
     if (el === overlay || el.contains(overlay)) return;
     if (el.nodeType !== 1) return;
-    for (var i = 0; i < _FLOATING_CLASSES.length; i++) {
-      if (el.classList.contains(_FLOATING_CLASSES[i])) return;
-    }
+    if (el.hasAttribute('data-forgo-floating')) return;
     if (!el.hasAttribute('inert')) {
       el.setAttribute('inert', '');
       inerted.push(el);

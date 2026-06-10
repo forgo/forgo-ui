@@ -52,7 +52,9 @@ export class ForgoMultiselect extends HTMLElement {
     this._trigger.appendChild(_comboChevron());
     wrap.appendChild(this._trigger);
 
-    this._listbox = new ForgoListbox(wrap, (v) => this._add(v));
+    this._listbox = new ForgoListbox(wrap, (v) => this._add(v), {
+      onClose: () => this._close(false),
+    });
     if (opts.length) this._listbox.setOptions(opts);
 
     if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
@@ -82,11 +84,9 @@ export class ForgoMultiselect extends HTMLElement {
       }
     };
 
-    this._outsideClick = e => { if (!this.contains(e.target) && !this._listbox.dropdown.contains(e.target)) this._close(false); };
-    document.addEventListener('click', this._outsideClick);
   }
 
-  disconnectedCallback() { document.removeEventListener('click', this._outsideClick); this._listbox.destroy(); }
+  disconnectedCallback() { this._listbox.destroy(); }
 
   get value() { return [...this._selected].join(','); }
   get selectedValues() { return [...this._selected]; }

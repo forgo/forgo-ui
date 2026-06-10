@@ -53,7 +53,9 @@ export class ForgoTags extends HTMLElement {
 
     wrap.appendChild(this._inner);
 
-    this._listbox = new ForgoListbox(wrap, (v) => this._add(v));
+    this._listbox = new ForgoListbox(wrap, (v) => this._add(v), {
+      onClose: () => this._listbox.close(),
+    });
     if (opts.length) this._listbox.setOptions(opts);
 
     if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
@@ -93,11 +95,9 @@ export class ForgoTags extends HTMLElement {
       }
     };
 
-    this._outsideClick = e => { if (!this.contains(e.target) && !this._listbox.dropdown.contains(e.target)) this._listbox.close(); };
-    document.addEventListener('click', this._outsideClick);
   }
 
-  disconnectedCallback() { document.removeEventListener('click', this._outsideClick); this._listbox.destroy(); }
+  disconnectedCallback() { this._listbox.destroy(); }
 
   get value() { return this._values.join(','); }
   get selectedValues() { return [...this._values]; }
