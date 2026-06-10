@@ -13,46 +13,114 @@
  * Properties: value, focus()
  * Methods: setError(msg), clearError()
  *
- * Light DOM -- form-integrated. The inner <input> must be accessible
- * for form submission and label association. Phase 4 Shadow DOM candidate.
+ * Shadow DOM + form-associated (ElementInternals): participates in <form>
+ * submission and native validation without a hidden input. <label for> on the
+ * host focuses the inner field.
  */
+import { ForgoBase, css } from '../base.js';
 
-export class ForgoInput extends HTMLElement {
+const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
+  'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
+
+const styles = css`
+  :host {
+    position: relative; display: flex; align-items: center; width: 100%;
+    box-sizing: border-box;
+    min-height: var(--forgo-input-h, var(--forgo-control-h, 28px));
+    border: 1px solid var(--forgo-input-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-input-radius, var(--forgo-radius-control, 4px));
+    background: var(--forgo-input-bg, var(--forgo-bg, #09090b));
+    cursor: text;
+    transition: border-color var(--forgo-transition, 150ms ease),
+                box-shadow var(--forgo-transition, 150ms ease);
+  }
+  :host([width]) { width: auto; }
+  :host(:focus-within) {
+    border-color: var(--forgo-input-border-focus, var(--forgo-accent, #6d9cff));
+    box-shadow: var(--forgo-input-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+  }
+  :host([disabled]) { opacity: 0.5; pointer-events: none; }
+  :host(.has-error) { border-color: var(--forgo-danger, #ef4444); }
+  :host(.has-error:focus-within) {
+    box-shadow: var(--forgo-input-focus-ring-danger, var(--forgo-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444));
+  }
+  .field {
+    border: none; outline: none; background: transparent;
+    color: var(--forgo-input-fg, var(--forgo-text, #fafafa));
+    font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
+    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    flex: 1; padding: 0 var(--forgo-space-2, 8px);
+    min-width: 0; width: 0; box-shadow: none;
+  }
+  .field::placeholder { color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a)); }
+  .field[type="password"] {
+    font-family: var(--forgo-font-mono, ui-monospace, monospace);
+    letter-spacing: 0.05em;
+  }
+  .prefix {
+    padding-left: var(--forgo-space-2, 8px);
+    color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
+    font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
+    flex-shrink: 0; user-select: none; line-height: 1;
+  }
+  .toggle {
+    all: unset; padding: 0 var(--forgo-space-2, 8px);
+    color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
+    cursor: pointer; font-size: var(--forgo-text-xs, 0.7rem); flex-shrink: 0; line-height: 1;
+  }
+  .toggle:hover { color: var(--forgo-input-fg, var(--forgo-text, #fafafa)); }
+  .toggle.active { color: var(--forgo-accent, #6d9cff); }
+  .error {
+    position: absolute; top: 100%; left: 0; margin-top: 4px;
+    color: var(--forgo-danger, #ef4444); font-size: 0.85em; display: none;
+  }
+  :host(.has-error) .error { display: block; }
+`;
+
+export class ForgoInput extends ForgoBase {
+  static formAssociated = true;
+  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly']; }
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    this.createShadow(styles);
+  }
+
   connectedCallback() {
+    if (this._built) { this._sync(); return; }
+    this._built = true;
     const type = this.getAttribute('type') || 'text';
     const prefix = this.getAttribute('prefix');
-
-    /* Forward native attributes to inner input (autofocus handled separately) */
-    const fwd = ['name','placeholder','value','required','pattern','maxlength',
-      'minlength','readonly','autocomplete','inputmode','min','max',
-      'step','title'];
-    const wantsAutofocus = this.hasAttribute('autofocus');
-    this.removeAttribute('autofocus');
+    const root = this.shadowRoot;
 
     if (prefix) {
       const pre = document.createElement('span');
-      pre.className = 'forgo-input-prefix';
+      pre.className = 'prefix';
       pre.textContent = prefix;
-      this.appendChild(pre);
+      root.appendChild(pre);
     }
 
     this._input = document.createElement('input');
     this._input.type = type;
-    this._input.className = 'forgo-input-field';
-    for (const a of fwd) {
-      if (this.hasAttribute(a)) {
-        this._input.setAttribute(a, this.getAttribute(a));
-        if (a !== 'id') this.removeAttribute(a);
-      }
-    }
-    this.appendChild(this._input);
+    this._input.className = 'field';
+    for (const a of FWD) if (this.hasAttribute(a)) this._input.setAttribute(a, this.getAttribute(a));
+    root.appendChild(this._input);
 
-    if (wantsAutofocus) requestAnimationFrame(() => this._input.focus());
+    this._error = document.createElement('span');
+    this._error.className = 'error';
+    this._error.setAttribute('role', 'alert');
+    root.appendChild(this._error);
+
+    this._input.addEventListener('input', () => this._sync());
+    this._input.addEventListener('change', () => this.dispatchEvent(new Event('change', { bubbles: true })));
+
+    if (this.hasAttribute('autofocus')) requestAnimationFrame(() => this._input.focus());
 
     if (type === 'password') {
       const tog = document.createElement('button');
       tog.type = 'button';
-      tog.className = 'forgo-input-toggle';
+      tog.className = 'toggle';
       tog.textContent = 'Show';
       tog.setAttribute('aria-label', 'Toggle password visibility');
       tog.tabIndex = -1;
@@ -62,72 +130,50 @@ export class ForgoInput extends HTMLElement {
         tog.textContent = vis ? 'Show' : 'Hide';
         tog.classList.toggle('active', !vis);
       };
-      this.appendChild(tog);
+      root.appendChild(tog);
     }
 
-    /* Optional fixed width via attribute */
-    if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
-
-    /* Clicking wrapper or linked <label for> focuses the inner input */
+    /* Clicking the host (or a linked <label for>) focuses the inner field. */
     this.addEventListener('click', () => this._input.focus());
+    this._sync();
   }
 
-  get value() { return this._input ? this._input.value : ''; }
-  set value(v) { if (this._input) this._input.value = v; }
-  focus() { if (this._input) this._input.focus(); }
-
-  /**
-   * Show an accessible error message on this input.
-   * Sets aria-invalid, aria-describedby, and appends a role="alert" span.
-   * @param {string} msg - The error message to display.
-   */
-  setError(msg) {
+  attributeChangedCallback(name, _old, val) {
     if (!this._input) return;
-    /* Ensure the error span has a stable id */
-    var id = this.id || this.getAttribute('name') || ('forgo-input-' + Date.now());
-    var errId = id + '-error';
-
-    this._input.setAttribute('aria-invalid', 'true');
-    this._input.setAttribute('aria-describedby', errId);
-    this.classList.add('has-error');
-
-    /* Create or update the error span (inserted after the host element, not inside) */
-    var existing = this.parentElement
-      ? this.parentElement.querySelector('#' + CSS.escape(errId))
-      : null;
-    if (existing) {
-      existing.textContent = msg;
-    } else {
-      var span = document.createElement('span');
-      span.id = errId;
-      span.className = 'input-error-msg';
-      span.setAttribute('role', 'alert');
-      span.textContent = msg;
-      /* Insert right after this element */
-      if (this.nextSibling) {
-        this.parentElement.insertBefore(span, this.nextSibling);
-      } else {
-        this.parentElement.appendChild(span);
-      }
+    if (name === 'value') { if (this._input.value !== val) this._input.value = val || ''; this._sync(); }
+    else if (name === 'placeholder' || name === 'required' || name === 'readonly') {
+      if (val == null) this._input.removeAttribute(name); else this._input.setAttribute(name, val);
     }
   }
 
-  /**
-   * Clear any error state from this input.
-   * Removes aria-invalid, aria-describedby, the error span, and .has-error.
-   */
-  clearError() {
+  _sync() {
     if (!this._input) return;
-    this._input.removeAttribute('aria-invalid');
-    this._input.removeAttribute('aria-describedby');
-    this.classList.remove('has-error');
+    this._internals.setFormValue(this._input.value);
+    this._internals.setValidity(
+      this._input.validity, this._input.validationMessage, this._input);
+  }
 
-    var id = this.id || this.getAttribute('name') || '';
-    var errId = id + '-error';
-    var existing = this.parentElement
-      ? this.parentElement.querySelector('#' + CSS.escape(errId))
-      : null;
-    if (existing) existing.remove();
+  get value() { return this._input ? this._input.value : (this.getAttribute('value') || ''); }
+  set value(v) { if (this._input) { this._input.value = v; this._sync(); } else this.setAttribute('value', v); }
+  focus() { if (this._input) this._input.focus(); }
+  get validity() { return this._internals.validity; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
+
+  setError(msg) {
+    if (!this._error) return;
+    this._error.textContent = msg;
+    this.classList.add('has-error');
+    this._input.setAttribute('aria-invalid', 'true');
+    this._internals.setValidity({ customError: true }, msg, this._input);
+  }
+
+  clearError() {
+    if (!this._error) return;
+    this._error.textContent = '';
+    this.classList.remove('has-error');
+    this._input.removeAttribute('aria-invalid');
+    this._sync();
   }
 }
 
