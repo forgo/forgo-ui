@@ -107,10 +107,12 @@ const styles = css`
 `;
 
 export class ForgoCheckbox extends ForgoBase {
-  static observedAttributes = ['checked', 'indeterminate', 'disabled', 'label', 'description'];
+  static formAssociated = true;
+  static observedAttributes = ['checked', 'indeterminate', 'disabled', 'label', 'description', 'value'];
 
   constructor() {
     super();
+    this._internals = this.attachInternals();
     this.createShadow(styles);
     this._toggle = this._toggle.bind(this);
     this._onKey = this._onKey.bind(this);
@@ -118,8 +120,16 @@ export class ForgoCheckbox extends ForgoBase {
 
   connectedCallback() {
     this._render();
+    this._sync();
     this.addEventListener('click', this._toggle);
     this.addEventListener('keydown', this._onKey);
+  }
+
+  /* Mirror checked-state into the form value (ElementInternals submits under
+     the host's `name`). Disabled or unchecked submits nothing, like native. */
+  _sync() {
+    const on = this.checked && !this.indeterminate && !this.disabled;
+    this._internals.setFormValue(on ? (this.getAttribute('value') || 'on') : null);
   }
 
   disconnectedCallback() {
@@ -130,7 +140,6 @@ export class ForgoCheckbox extends ForgoBase {
   _render() {
     const label = this.getAttribute('label');
     const desc = this.getAttribute('description');
-    const name = this.getAttribute('name') || '';
     const ariaChecked = this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false';
 
     this.shadowRoot.innerHTML = html`
@@ -150,8 +159,6 @@ export class ForgoCheckbox extends ForgoBase {
           ${desc ? html`<span class="desc">${esc(desc)}</span>` : ''}
         </span>
       ` : ''}
-      <input type="hidden" name="${esc(name)}"
-             value="${this.checked ? esc(this.getAttribute('value') || 'on') : ''}">
     `;
   }
 
@@ -171,22 +178,26 @@ export class ForgoCheckbox extends ForgoBase {
   }
 
   get checked() { return this.hasAttribute('checked'); }
-  set checked(v) { this.toggleAttribute('checked', !!v); this._render(); }
+  set checked(v) { this.toggleAttribute('checked', !!v); this._render(); this._sync(); }
 
   get indeterminate() { return this.hasAttribute('indeterminate'); }
-  set indeterminate(v) { this.toggleAttribute('indeterminate', !!v); this._render(); }
+  set indeterminate(v) { this.toggleAttribute('indeterminate', !!v); this._render(); this._sync(); }
 
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) {
     this.toggleAttribute('disabled', !!v);
     const btn = this.shadowRoot?.querySelector('.control');
     if (btn) btn.disabled = !!v;
+    this._sync();
   }
 
   get value() { return this.getAttribute('value') || 'on'; }
-  set value(v) { this.setAttribute('value', v); }
+  set value(v) { this.setAttribute('value', v); this._sync(); }
 
-  attributeChangedCallback() { if (this.shadowRoot?.innerHTML) this._render(); }
+  attributeChangedCallback() {
+    if (this.shadowRoot?.innerHTML) this._render();
+    if (this._internals) this._sync();
+  }
   focus() { this.shadowRoot?.querySelector('.control')?.focus(); }
 }
 
