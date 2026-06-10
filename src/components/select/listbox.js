@@ -8,6 +8,8 @@
  * Not a custom element -- used as a class by forgo-select, forgo-multiselect, forgo-tags.
  */
 import { floatingParent } from '../../shared/positioning.js';
+import { panelHost } from '../base.js';
+import { comboDropdownStyles } from './combo-helpers.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
@@ -38,11 +40,11 @@ export class ForgoListbox {
     this._debounceTimer = null;
     this._searchable = !(opts && opts.searchable === false);
 
-    /* Build dropdown */
-    this.dropdown = document.createElement('div');
-    this.dropdown.className = 'forgo-combo-dropdown';
+    /* Build self-shadowed dropdown panel (escapes stacking contexts, no global CSS) */
+    this.dropdown = panelHost(comboDropdownStyles);
     this.dropdown.id = this.uid;
     this.dropdown.setAttribute('role', 'listbox');
+    this._root = this.dropdown.shadowRoot;
 
     /* Search input at top of dropdown (optional) */
     if (this._searchable) {
@@ -55,12 +57,12 @@ export class ForgoListbox {
       this.searchInput.oninput = () => this.filter(this.searchInput.value, this._excludeSet);
       this.searchInput.onkeydown = e => this._onKey(e);
       searchWrap.appendChild(this.searchInput);
-      this.dropdown.appendChild(searchWrap);
+      this._root.appendChild(searchWrap);
     }
 
     this.viewport = document.createElement('div');
     this.viewport.className = 'forgo-combo-viewport';
-    this.dropdown.appendChild(this.viewport);
+    this._root.appendChild(this.viewport);
 
     floatingParent(owner).appendChild(this.dropdown);
 
@@ -101,13 +103,13 @@ export class ForgoListbox {
 
   _setSlot(which, text) {
     const cls = 'forgo-combo-' + which;
-    let el = this.dropdown.querySelector('.' + cls);
+    let el = this._root.querySelector('.' + cls);
     if (!text) { if (el) el.remove(); return; }
     if (!el) {
       el = document.createElement('div');
       el.className = cls;
-      if (which === 'header') this.dropdown.insertBefore(el, this.viewport);
-      else this.dropdown.appendChild(el);
+      if (which === 'header') this._root.insertBefore(el, this.viewport);
+      else this._root.appendChild(el);
     }
     el.textContent = text;
   }

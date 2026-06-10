@@ -12,29 +12,34 @@
  * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms), clear()
  * Events: change (bubbles: true), search (for async mode)
  *
- * Light DOM -- form-integrated via hidden input. Phase 4 Shadow DOM candidate.
+ * Shadow DOM + form-associated. Each selected value submits as its own entry
+ * under `name` (FormData), no hidden input.
  */
+import { ForgoBase } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill, _comboChevron } from '../select/combo-helpers.js';
+import { _comboReadOpts, _comboMkPill, _comboChevron, comboTriggerStyles } from '../select/combo-helpers.js';
 
-export class ForgoMultiselect extends HTMLElement {
+export class ForgoMultiselect extends ForgoBase {
+  static formAssociated = true;
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    this.createShadow(comboTriggerStyles);
+  }
+
   connectedCallback() {
+    if (this._built) return;
+    this._built = true;
     this._selected = new Set();
+    this._name = this.getAttribute('name') || '';
     const opts = _comboReadOpts(this);
-    this.innerHTML = '';
-
-    const name = this.getAttribute('name') || '';
-    const ph = this.getAttribute('placeholder') || 'Select\u2026';
-
-    this._hidden = document.createElement('input');
-    this._hidden.type = 'hidden';
-    this._hidden.name = name;
-    this.appendChild(this._hidden);
+    const ph = this.getAttribute('placeholder') || 'Select…';
+    const root = this.shadowRoot;
 
     const wrap = document.createElement('div');
     wrap.className = 'forgo-combo';
 
-    /* Trigger: pills + chevron */
     this._trigger = document.createElement('div');
     this._trigger.className = 'forgo-combo-trigger';
     this._trigger.tabIndex = 0;
@@ -51,20 +56,18 @@ export class ForgoMultiselect extends HTMLElement {
     this._trigger.appendChild(this._pillArea);
     this._trigger.appendChild(_comboChevron());
     wrap.appendChild(this._trigger);
-
-    this._listbox = new ForgoListbox(wrap, (v) => this._add(v), {
-      onClose: () => this._close(false),
-    });
-    if (opts.length) this._listbox.setOptions(opts);
-
-    if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
-    this.appendChild(wrap);
+    root.appendChild(wrap);
     this._wrap = wrap;
     this._ph = ph;
 
-    /* Trigger click toggles dropdown */
+    this._listbox = new ForgoListbox(this, (v) => this._add(v), {
+      onClose: () => this._close(false),
+    });
+    if (opts.length) this._listbox.setOptions(opts);
+    this._sync();
+
     this._trigger.onclick = e => {
-      if (e.target.closest('.forgo-combo-pill-x')) return; /* pill remove click */
+      if (e.target.closest('.forgo-combo-pill-x')) return;
       if (this._listbox.isOpen) { this._close(); return; }
       this._trigger.setAttribute('aria-expanded', 'true');
       this._listbox.open(this._selected);
@@ -83,14 +86,14 @@ export class ForgoMultiselect extends HTMLElement {
         if (pills.length) this._remove(pills[pills.length - 1].dataset.value);
       }
     };
-
   }
 
-  disconnectedCallback() { this._listbox.destroy(); }
+  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
   get value() { return [...this._selected].join(','); }
   get selectedValues() { return [...this._selected]; }
 
+  focus() { if (this._trigger) this._trigger.focus(); }
   setOptions(opts) { this._listbox.setOptions(opts); }
   setHeader(t) { this._listbox.setHeader(t); }
   setFooter(t) { this._listbox.setFooter(t); }
@@ -107,7 +110,6 @@ export class ForgoMultiselect extends HTMLElement {
     this._selected.add(val);
     this._pillArea.insertBefore(_comboMkPill(val, v => this._remove(v)), this._phEl);
     this._sync();
-    /* Keep dropdown open for additional selections, re-filter */
     this._listbox.filter(this._listbox.searchInput.value, this._selected);
     this._listbox.searchInput.focus();
   }
@@ -117,9 +119,7 @@ export class ForgoMultiselect extends HTMLElement {
     const p = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
     if (p) p.remove();
     this._sync();
-    if (this._listbox.isOpen) {
-      this._listbox.filter(this._listbox.searchInput.value, this._selected);
-    }
+    if (this._listbox.isOpen) this._listbox.filter(this._listbox.searchInput.value, this._selected);
   }
 
   _close(returnFocus) {
@@ -130,7 +130,9 @@ export class ForgoMultiselect extends HTMLElement {
   }
 
   _sync() {
-    this._hidden.value = this.value;
+    const fd = new FormData();
+    this._selected.forEach(v => fd.append(this._name, v));
+    this._internals.setFormValue(fd);
     this._phEl.style.display = this._selected.size ? 'none' : '';
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }

@@ -13,16 +13,28 @@
  * Methods: setValidate(fn, opts), clear()
  * Events: change (bubbles: true)
  *
- * Light DOM -- form-integrated via hidden input. Phase 4 Shadow DOM candidate.
+ * Shadow DOM + form-associated. Values submit as one delimiter-joined entry
+ * under `name` (ElementInternals), no hidden input.
  */
 import { esc } from '../../shared/escape.js';
+import { ForgoBase, panelHost } from '../base.js';
 import { floatingParent } from '../../shared/positioning.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
-import { _comboMkPill, _comboChevron } from '../select/combo-helpers.js';
+import { _comboMkPill, _comboChevron, comboTriggerStyles, comboDropdownStyles } from '../select/combo-helpers.js';
 
-export class ForgoCreatable extends HTMLElement {
+export class ForgoCreatable extends ForgoBase {
+  static formAssociated = true;
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    this.createShadow(comboTriggerStyles);
+  }
+
   connectedCallback() {
+    if (this._built) return;
+    this._built = true;
     this._values = [];
     this._focusIdx = -1;
     this._validateFn = null;
@@ -63,12 +75,6 @@ export class ForgoCreatable extends HTMLElement {
     this._trigger.appendChild(_comboChevron());
     wrap.appendChild(this._trigger);
 
-    /* Hidden input for form submission */
-    this._hidden = document.createElement('input');
-    this._hidden.type = 'hidden';
-    this._hidden.name = this.getAttribute('name') || '';
-    wrap.appendChild(this._hidden);
-
     /* Screen reader live region */
     this._live = document.createElement('div');
     this._live.setAttribute('aria-live', 'polite');
@@ -76,14 +82,15 @@ export class ForgoCreatable extends HTMLElement {
     this._live.className = 'forgo-sr-only';
     wrap.appendChild(this._live);
 
+    this._name = this.getAttribute('name') || '';
     if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
-    this.appendChild(wrap);
+    this.shadowRoot.appendChild(wrap);
     this._wrap = wrap;
     this._ph = ph;
 
-    /* -- Dropdown panel (appended to body like ForgoListbox) ----------- */
-    this._dropdown = document.createElement('div');
-    this._dropdown.className = 'forgo-combo-dropdown forgo-creatable-dropdown';
+    /* -- Self-shadowed dropdown panel (appended to body) --------------- */
+    this._dropdown = panelHost(comboDropdownStyles);
+    var dr = this._dropdown.shadowRoot;
     var inputWrap = document.createElement('div');
     inputWrap.className = 'forgo-combo-search';
     this._input = document.createElement('input');
@@ -91,13 +98,13 @@ export class ForgoCreatable extends HTMLElement {
     this._input.placeholder = ph;
     this._input.setAttribute('aria-label', 'Add value');
     inputWrap.appendChild(this._input);
-    this._dropdown.appendChild(inputWrap);
+    dr.appendChild(inputWrap);
 
     this._feedbackEl = document.createElement('div');
     this._feedbackEl.className = 'forgo-creatable-feedback';
     this._feedbackEl.setAttribute('role', 'status');
     this._feedbackEl.setAttribute('aria-live', 'polite');
-    this._dropdown.appendChild(this._feedbackEl);
+    dr.appendChild(this._feedbackEl);
 
     floatingParent(this).appendChild(this._dropdown);
     this._floating = new FloatingController(this._wrap, this._dropdown, {
@@ -383,7 +390,7 @@ export class ForgoCreatable extends HTMLElement {
   /* -- Helpers ----------------------------------------------------- */
 
   _syncPlaceholder() {
-    this._hidden.value = this.value;
+    this._internals.setFormValue(this.value);
     var hasPills = this._values.length > 0;
     this._pillArea.style.display = hasPills ? '' : 'none';
     if (!this._isOpen) {
@@ -485,6 +492,7 @@ export class ForgoCreatable extends HTMLElement {
 
   get value() { return this._values.join(this._delim || ','); }
   get selectedValues() { return this._values.slice(); }
+  focus() { if (this._trigger) this._trigger.focus(); }
 
   setValidate(fn, opts) {
     this._validateFn = fn;
