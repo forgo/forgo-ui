@@ -21,7 +21,7 @@ const SRC = path.join(ROOT, 'src');
    NOT a component name. Everything else is a tier-3 component variable. */
 const RESERVED = new Set([
   'color', 'space', 'text', 'font', 'control', 'radius', 'shadow', 'transition',
-  'focus', 'z', 'bg', 'surface', 'border', 'accent', 'danger', 'success', 'warn', 'ring',
+  'focus', 'z', 'bg', 'surface', 'border', 'accent', 'danger', 'success', 'warn', 'ring', 'disabled',
 ]);
 
 /* Recommended role vocabulary (warn-only; not enforced hard). */

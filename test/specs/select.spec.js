@@ -1,0 +1,130 @@
+import '../../src/components/select/select.js';
+import '../../src/components/icon/icon.js';
+import { suite } from '../harness/core.js';
+import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { deepQuery } from '../harness/dom.js';
+
+const OPTIONS = '<option value="a">Alpha</option><option value="b">Beta</option><option value="c">Gamma</option>';
+const markup = attrs => `<forgo-select ${attrs}>${OPTIONS}</forgo-select>`;
+const trigger = host => host.shadowRoot.querySelector('.forgo-combo-trigger');
+const option = value => () => deepQuery(`[role=option][data-value="${value}"]`);
+const search = () => deepQuery('.forgo-combo-search input');
+const panelOpen = () => !!deepQuery('[role=listbox]')?.getRootNode().host.classList.contains('open');
+
+async function pick({ user }, host, value) {
+  await user.click(trigger(host));
+  await user.click(option(value));
+}
+
+suite('forgo-select', api => {
+  const { test } = api;
+
+  disabledContract(api, {
+    markup: a => markup(`aria-label="Fruit" ${a}`), part: trigger, state: h => h.value,
+    form: { name: 's', valueAttrs: 'value="a"' },
+  });
+
+  formControlContract(api, {
+    markup, name: 's',
+    initial: { attrs: 'value="a"', value: 'a' },
+    change: (ctx, host) => pick(ctx, host, 'b'),
+    changed: 'b',
+    label: trigger,
+    required: { attrs: 'required' },
+  });
+
+  a11yContract(api, {
+    variants: {
+      'with value': markup('aria-label="Fruit" value="a"'),
+      'placeholder only': markup('aria-label="Fruit" placeholder="Pick one"'),
+    },
+    part: trigger, role: 'combobox', name: 'Fruit',
+  });
+
+  test('click opens the list and exposes aria-expanded', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Fruit"'));
+    await user.click(trigger(host));
+    await expect(() => panelOpen()).toBe(true);
+    await expect(trigger(host)).toHaveAttribute('aria-expanded', 'true');
+    await expect(search).toBeFocused();
+  });
+
+  test('picking an option sets value, fires change, returns focus', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Fruit"'));
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await pick(ctx, host, 'c');
+    await ctx.expect(() => host.value).toBe('c');
+    await ctx.expect(() => changes).toBe(1);
+    await ctx.expect(trigger(host)).toHaveText('Gamma');
+    await ctx.expect(trigger(host)).toBeFocused();
+    await ctx.expect(trigger(host)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('keyboard: ArrowDown opens, arrows move the active option, Enter picks', async ({ mount, user, expect }) => {
+    const host = await mount(`<button id=before>before</button>${markup('aria-label="Fruit"')}`);
+    const sel = document.querySelector('forgo-select');
+    await user.click('#before');
+    await user.press('Tab');
+    await expect(trigger(sel)).toBeFocused();
+    await user.press('ArrowDown');
+    await expect(search).toBeFocused();
+    await expect(search).toHaveRole('combobox');
+    await user.press('ArrowDown');
+    await user.press('ArrowDown');
+    await expect(search).toHaveAttribute('aria-activedescendant', option('b')().id);
+    await expect(option('b')).toHaveAxState({ selected: true });
+    await user.press('Enter');
+    await expect(() => sel.value).toBe('b');
+    await expect(trigger(sel)).toBeFocused();
+    void host;
+  });
+
+  test('typing filters the options', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Fruit"'));
+    await user.click(trigger(host));
+    await expect(search).toBeFocused();
+    await user.type('gam');
+    await expect(() => option('a')()).toBe(null);
+    await expect(option('c')).toBeVisible();
+  });
+
+  test('Escape closes and returns focus to the trigger', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Fruit"'));
+    await user.click(trigger(host));
+    await expect(search).toBeFocused();
+    await user.press('Escape');
+    await expect(() => panelOpen()).toBe(false);
+    await expect(trigger(host)).toBeFocused();
+  });
+
+  test('clicking outside closes the list', async ({ mount, user, expect }) => {
+    await mount(`<button id=elsewhere>elsewhere</button>${markup('aria-label="Fruit"')}`);
+    const host = document.querySelector('forgo-select');
+    await user.click(trigger(host));
+    await expect(() => panelOpen()).toBe(true);
+    await user.click('#elsewhere');
+    await expect(() => panelOpen()).toBe(false);
+  });
+
+  test('search=false: Enter opens, arrows + Enter pick without a search field', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Fruit" search="false"'));
+    await user.click(trigger(host));
+    await user.press('Escape');
+    await user.press('Enter');
+    await expect(() => panelOpen()).toBe(true);
+    await expect(() => search()).toBe(null);
+    await user.press('ArrowDown');
+    await user.press('Enter');
+    await expect(() => host.value).toBe('a');
+  });
+
+  test('disabling while open closes the list', async ({ mount, user, note, expect }) => {
+    const host = await mount(markup('aria-label="Fruit"'));
+    await user.click(trigger(host));
+    await expect(() => panelOpen()).toBe(true);
+    await note('host.disabled = true');
+    host.disabled = true;
+    await expect(() => panelOpen()).toBe(false);
+  });
+});

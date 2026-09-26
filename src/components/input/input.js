@@ -15,9 +15,10 @@
  *
  * Shadow DOM + form-associated (ElementInternals): participates in <form>
  * submission and native validation without a hidden input. <label for> on the
- * host focuses the inner field.
+ * host focuses and names the inner field; form.reset() restores the `value`
+ * attribute; disabled (or inside <fieldset disabled>) submits nothing.
  */
-import { ForgoBase, css } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -39,7 +40,6 @@ const styles = css`
     border-color: var(--forgo-input-border-focus, var(--forgo-accent, #6d9cff));
     box-shadow: var(--forgo-input-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
-  :host([disabled]) { opacity: 0.5; pointer-events: none; }
   :host(.has-error) { border-color: var(--forgo-danger, #ef4444); }
   :host(.has-error:focus-within) {
     box-shadow: var(--forgo-input-focus-ring-danger, var(--forgo-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444));
@@ -79,7 +79,7 @@ const styles = css`
 
 export class ForgoInput extends ForgoBase {
   static formAssociated = true;
-  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly']; }
+  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly', 'aria-label']; }
 
   constructor() {
     super();
@@ -109,6 +109,7 @@ export class ForgoInput extends ForgoBase {
 
     this._error = document.createElement('span');
     this._error.className = 'error';
+    this._error.id = 'error';
     this._error.setAttribute('role', 'alert');
     root.appendChild(this._error);
 
@@ -135,15 +136,27 @@ export class ForgoInput extends ForgoBase {
 
     /* Clicking the host (or a linked <label for>) focuses the inner field. */
     this.addEventListener('click', () => this._input.focus());
+    this._syncDisabled();
+    syncLabel(this, this._internals, this._input);
     this._sync();
   }
 
   attributeChangedCallback(name, _old, val) {
     if (!this._input) return;
-    if (name === 'value') { if (this._input.value !== val) this._input.value = val || ''; this._sync(); }
+    if (name === 'disabled') this._syncDisabled();
+    else if (name === 'aria-label') syncLabel(this, this._internals, this._input);
+    else if (name === 'value') { if (this._input.value !== val) this._input.value = val || ''; this._sync(); }
     else if (name === 'placeholder' || name === 'required' || name === 'readonly') {
       if (val == null) this._input.removeAttribute(name); else this._input.setAttribute(name, val);
     }
+  }
+
+  formDisabledCallback() { this._syncDisabled(); }
+  formResetCallback() { this.value = this.getAttribute('value') || ''; this.clearError(); }
+  formStateRestoreCallback(state) { if (typeof state === 'string') this.value = state; }
+
+  _syncDisabled() {
+    if (this._input) this._input.disabled = isDisabled(this);
   }
 
   _sync() {
@@ -155,7 +168,10 @@ export class ForgoInput extends ForgoBase {
 
   get value() { return this._input ? this._input.value : (this.getAttribute('value') || ''); }
   set value(v) { if (this._input) { this._input.value = v; this._sync(); } else this.setAttribute('value', v); }
-  focus() { if (this._input) this._input.focus(); }
+  focus(opts) { if (this._input) this._input.focus(opts); }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get form() { return this._internals.form; }
   get validity() { return this._internals.validity; }
   checkValidity() { return this._internals.checkValidity(); }
   reportValidity() { return this._internals.reportValidity(); }
@@ -165,6 +181,7 @@ export class ForgoInput extends ForgoBase {
     this._error.textContent = msg;
     this.classList.add('has-error');
     this._input.setAttribute('aria-invalid', 'true');
+    this._input.setAttribute('aria-describedby', 'error');
     this._internals.setValidity({ customError: true }, msg, this._input);
   }
 
@@ -173,6 +190,7 @@ export class ForgoInput extends ForgoBase {
     this._error.textContent = '';
     this.classList.remove('has-error');
     this._input.removeAttribute('aria-invalid');
+    this._input.removeAttribute('aria-describedby');
     this._sync();
   }
 }

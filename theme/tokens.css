@@ -71,6 +71,10 @@
   --forgo-focus-ring: 0 0 0 1px #09090b, 0 0 0 3px #6d9cff;
   --forgo-focus-ring-danger: 0 0 0 1px #09090b, 0 0 0 3px #ef4444;
 
+  /* ── disabled (every interactive component) ──────────────────────── */
+  --forgo-disabled-cursor: not-allowed;
+  --forgo-disabled-opacity: 0.5;
+
   /* ── stacking ────────────────────────────────────────────────────── */
   --forgo-z-overlay: 9999;
   --forgo-z-dropdown: 10000;

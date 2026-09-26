@@ -70,9 +70,6 @@
   <script type="module">
     const form = document.getElementById('f');
     const out = document.getElementById('out');
-    /* forgo-button is a display primitive (not form-associated), so wire its
-       click to submit the form — the controls themselves are form-associated. */
-    document.getElementById('submit').addEventListener('click', () => form.requestSubmit());
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (!form.reportValidity()) { out.textContent = 'Form invalid (native validation blocked submit).'; return; }

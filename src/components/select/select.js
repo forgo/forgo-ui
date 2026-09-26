@@ -7,21 +7,24 @@
  *     <option value="user">User</option>
  *   </forgo-select>
  *
- * Attributes: name, value, placeholder, width, search (true|false)
- * Properties: value
+ * Attributes: name, value, placeholder, width, search (true|false), disabled, required
+ * Properties: value, disabled, required, form, validity
  * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms)
  * Events: change (bubbles: true), search (for async mode)
  *
  * Shadow DOM + form-associated (ElementInternals) -- submits its value with the
  * form, no hidden input. The trigger lives in the shadow root; the dropdown is
- * a self-shadowed panel managed by ForgoListbox.
+ * a self-shadowed panel managed by ForgoListbox. `required` blocks submit while
+ * empty; form.reset() restores the `value` attribute; <label for> and
+ * aria-label name the trigger.
  */
-import { ForgoBase } from '../base.js';
+import { ForgoBase, isDisabled, syncLabel } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboReadOpts, _comboChevron, comboTriggerStyles } from './combo-helpers.js';
 
 export class ForgoSelect extends ForgoBase {
   static formAssociated = true;
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'value'];
 
   constructor() {
     super();
@@ -30,9 +33,9 @@ export class ForgoSelect extends ForgoBase {
   }
 
   connectedCallback() {
-    if (this._built) return;
+    if (this._built) { this._syncState(); return; }
     this._built = true;
-    this._value = this.getAttribute('value') || '';
+    this._value = this._value ?? (this.getAttribute('value') || '');
     const opts = _comboReadOpts(this);
     const ph = this.getAttribute('placeholder') || 'Select…';
     const root = this.shadowRoot;
@@ -59,12 +62,12 @@ export class ForgoSelect extends ForgoBase {
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
       searchable: searchable,
       onClose: () => this._close(false),
+      onEscape: () => this._close(true),
     });
     if (opts.length) this._listbox.setOptions(opts);
-    this._listbox.dropdown.setAttribute('aria-label', ph);
 
     this._renderValue();
-    this._internals.setFormValue(this._value);
+    this._syncState();
 
     this._trigger.onclick = () => {
       if (this._listbox.isOpen) { this._close(); return; }
@@ -90,19 +93,62 @@ export class ForgoSelect extends ForgoBase {
 
   disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
-  get value() { return this._value; }
-  set value(v) { this._value = v; this._internals.setFormValue(v); this._renderValue(); }
+  attributeChangedCallback(name, _old, val) {
+    if (!this._built) return;
+    if (name === 'value') { this.value = val || ''; return; }
+    this._syncState();
+  }
 
-  focus() { if (this._trigger) this._trigger.focus(); }
+  /* ── form-associated lifecycle ── */
+  formDisabledCallback() { this._syncState(); }
+  formResetCallback() { this.value = this.getAttribute('value') || ''; }
+  formStateRestoreCallback(state) { if (typeof state === 'string') this.value = state; }
+
+  /* Disabled, name, form value and validity — everything derived from state. */
+  _syncState() {
+    const disabled = isDisabled(this);
+    this._trigger.tabIndex = disabled ? -1 : 0;
+    if (disabled) this._trigger.setAttribute('aria-disabled', 'true');
+    else this._trigger.removeAttribute('aria-disabled');
+    if (disabled) {
+      if (this._listbox.isOpen) this._close(false);
+      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
+    }
+    this._trigger.toggleAttribute('aria-required', this.required);
+    syncLabel(this, this._internals, this._trigger);
+    this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
+    this._internals.setFormValue(this._value);
+    if (this.required && !this._value)
+      this._internals.setValidity({ valueMissing: true }, 'Please select an option.', this._trigger);
+    else
+      this._internals.setValidity({});
+  }
+
+  get value() { return this._value; }
+  set value(v) {
+    this._value = v;
+    if (!this._built) return;
+    this._renderValue();
+    this._syncState();
+  }
+
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get required() { return this.hasAttribute('required'); }
+  set required(v) { this.toggleAttribute('required', !!v); }
+  get form() { return this._internals.form; }
+  get validity() { return this._internals.validity; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
+
+  focus(opts) { if (this._trigger) this._trigger.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderValue(); }
   setHeader(t) { this._listbox.setHeader(t); }
   setFooter(t) { this._listbox.setFooter(t); }
   enableAsync(ms) { this._listbox.enableAsync(ms); }
 
   _pick(val) {
-    this._value = val;
-    this._internals.setFormValue(val);
-    this._renderValue();
+    this.value = val;
     this._close(true);
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }

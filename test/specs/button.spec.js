@@ -11,7 +11,7 @@ suite('forgo-button', api => {
   disabledContract(api, {
     markup: attrs => `<forgo-button ${attrs}>Save</forgo-button>`,
     part: inner,
-    fixme: ['disabled: shows the not-allowed cursor', 'disabled: clicks do nothing'],
+    form: { name: 'b' },
   });
 
   a11yContract(api, {
@@ -41,12 +41,45 @@ suite('forgo-button', api => {
     await expect(() => clicks).toBe(3);
   });
 
-  test.fixme('type=submit submits the enclosing form', async ({ mount, user, fixture, expect }) => {
-    await mount('<input name=q value=x><forgo-button type="submit">Go</forgo-button>', { form: true });
+  test('submits the enclosing form by default (type=submit)', async ({ mount, user, fixture, expect }) => {
+    await mount('<input name=q value=x><forgo-button>Go</forgo-button>', { form: true });
     let submitted = 0;
     fixture.form.addEventListener('submit', () => submitted++);
     await user.click(fixture.form.querySelector('forgo-button'));
     await expect(() => submitted).toBe(1);
+  });
+
+  test('Enter on a focused submit button submits', async ({ mount, user, fixture, expect }) => {
+    await mount('<forgo-button>Go</forgo-button>', { form: true });
+    let submitted = 0;
+    fixture.form.addEventListener('submit', () => submitted++);
+    await user.click('forgo-button');                // click submits once…
+    await user.press('Enter');                       // …Enter on the focused button again
+    await expect(() => submitted).toBe(2);
+  });
+
+  test('type=button does not submit', async ({ mount, user, fixture, expect }) => {
+    await mount('<forgo-button type="button">Go</forgo-button>', { form: true });
+    let submitted = 0;
+    fixture.form.addEventListener('submit', () => submitted++);
+    await user.click(fixture.form.querySelector('forgo-button'));
+    await expect(() => submitted).toBe(0);
+  });
+
+  test('type=reset resets the form', async ({ mount, user, fixture, expect }) => {
+    await mount('<input name=q value=initial><forgo-button type="reset">Reset</forgo-button>', { form: true });
+    const input = fixture.form.querySelector('input');
+    input.value = 'edited';
+    await user.click(fixture.form.querySelector('forgo-button'));
+    await expect(() => input.value).toBe('initial');
+  });
+
+  test('disabled submit button does not submit', async ({ mount, user, fixture, expect }) => {
+    await mount('<forgo-button disabled>Go</forgo-button>', { form: true });
+    let submitted = 0;
+    fixture.form.addEventListener('submit', () => submitted++);
+    await user.click(fixture.form.querySelector('forgo-button'), { force: true });
+    await expect(() => submitted).toBe(0);
   });
 
   each(matrix({ variant: ['', 'primary', 'danger', 'ghost'], size: ['sm', '', 'lg'] }),

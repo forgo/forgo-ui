@@ -1,0 +1,90 @@
+import '../../src/components/input/input.js';
+import { suite } from '../harness/core.js';
+import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+
+const field = host => host.shadowRoot.querySelector('input');
+const markup = attrs => `<forgo-input ${attrs}></forgo-input>`;
+
+suite('forgo-input', api => {
+  const { test } = api;
+
+  disabledContract(api, {
+    markup: a => markup(`aria-label="Name" ${a}`), part: field, state: h => h.value,
+    form: { name: 'q', valueAttrs: 'value="x"' },
+  });
+
+  formControlContract(api, {
+    markup, name: 'q',
+    initial: { attrs: 'value="initial"', value: 'initial' },
+    change: ({ user }, host) => user.fill(field(host), 'typed'),
+    changed: 'typed',
+    label: field,
+    required: { attrs: 'required' },
+  });
+
+  a11yContract(api, {
+    variants: {
+      'text': markup('aria-label="Name"'),
+      'with prefix': markup('aria-label="Website" prefix="https://"'),
+      'password': markup('aria-label="Password" type="password"'),
+    },
+    part: field, role: 'textbox', name: 'Name',
+  });
+
+  test('typing updates value and fires input', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Name"'));
+    let inputs = 0;
+    host.addEventListener('input', () => inputs++);
+    await user.click(host);
+    await user.type('hey');
+    await expect(() => host.value).toBe('hey');
+    await expect(() => inputs).toBe(3);
+  });
+
+  test('change fires when focus leaves an edited field', async ({ mount, user, expect }) => {
+    await mount(`${markup('aria-label="Name"')}<button id=after>after</button>`);
+    const host = document.querySelector('forgo-input');
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await user.click(host);
+    await user.type('x');
+    await user.press('Tab');
+    await expect(() => changes).toBe(1);
+  });
+
+  test('clicking the host focuses the field', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Name" prefix="@"'));
+    await user.click([host, '.prefix']);
+    await expect(field(host)).toBeFocused();
+  });
+
+  test('setError marks invalid and describes the field; clearError restores', async ({ mount, note, expect }) => {
+    const host = await mount(markup('aria-label="Email" value="nope"'));
+    await note('host.setError("Enter a valid email")');
+    host.setError('Enter a valid email');
+    await expect(field(host)).toHaveAxState({ invalid: true, description: 'Enter a valid email' });
+    await expect(host).not.toBeValid();
+    await note('host.clearError()');
+    host.clearError();
+    await expect(field(host)).toHaveAxState({ invalid: false });
+    await expect(host).toBeValid();
+  });
+
+  test('constraint attributes are enforced (pattern)', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Code" pattern="[0-9]{3}"'));
+    await user.click(host);
+    await user.type('12a');
+    await expect(host).not.toBeValid();
+    await user.press('Backspace');
+    await user.type('3');
+    await expect(host).toBeValid();
+  });
+
+  test('password toggle reveals and hides the value', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Password" type="password" value="s3cret"'));
+    await user.click([host, '.toggle']);
+    await expect(() => field(host).type).toBe('text');
+    await user.click([host, '.toggle']);
+    await expect(() => field(host).type).toBe('password');
+  });
+});

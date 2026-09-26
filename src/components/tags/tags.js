@@ -39,7 +39,7 @@ export class ForgoTags extends ForgoBase {
 
     const wrap = document.createElement('div');
     wrap.className = 'forgo-combo';
-    wrap.onclick = () => this._input.focus();
+    wrap.onclick = () => { this._input.focus(); };
 
     this._inner = document.createElement('div');
     this._inner.className = 'forgo-combo-trigger';

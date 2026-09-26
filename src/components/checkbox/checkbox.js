@@ -2,16 +2,27 @@
  * <forgo-checkbox> — accessible checkbox with label, description, and indeterminate support.
  *
  * Usage:
+ *   <forgo-checkbox name="agree" value="1">I agree</forgo-checkbox>
  *   <forgo-checkbox label="I agree" name="agree" value="1"></forgo-checkbox>
  *   <forgo-checkbox checked label="Enabled" description="Turn on notifications"></forgo-checkbox>
  *   <forgo-checkbox indeterminate></forgo-checkbox>
  *   <forgo-checkbox label-position="left" label="Left-aligned"></forgo-checkbox>
  *
- * Attributes: checked, indeterminate, disabled, name, value, label, description, label-position, data-id
- * Properties: checked (boolean), indeterminate (boolean), value (string), disabled (boolean)
+ * Attributes: checked, indeterminate, disabled, required, name, value, label, description,
+ *   label-position, data-id
+ * Properties: checked (boolean), indeterminate (boolean), value (string), disabled (boolean),
+ *   required (boolean), form, validity, checkValidity(), reportValidity()
  * Events: change (bubbles: true)
+ *
+ * The label is the `label` attribute or the element's content (default slot).
+ * Space toggles (per the WAI-ARIA checkbox pattern); Enter does not.
+ *
+ * Form-associated (ElementInternals): submits `value` (default "on") under
+ * `name` while checked; `required` blocks submit while unchecked;
+ * form.reset() restores the initial checked state; <label for> and
+ * aria-label name the control.
  */
-import { ForgoBase, css, html, esc } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 
 const styles = css`
   :host {
@@ -23,10 +34,6 @@ const styles = css`
   }
   :host([label-position="left"]) {
     flex-direction: row-reverse;
-  }
-  :host([disabled]) {
-    opacity: 0.5;
-    pointer-events: none;
   }
 
   .control {
@@ -89,6 +96,7 @@ const styles = css`
   :host([indeterminate]) .dash { display: block; }
   :host([indeterminate]) .check { display: none; }
 
+  .text:not(.has-content) { display: none; }
   .text {
     display: flex;
     flex-direction: column;
@@ -99,6 +107,7 @@ const styles = css`
     color: var(--forgo-color-fg, #fafafa);
     line-height: 1.2;
   }
+  .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
     font-size: var(--forgo-text-xs, 0.6875rem);
     color: var(--forgo-color-fg-3, #71717a);
@@ -106,99 +115,146 @@ const styles = css`
   }
 `;
 
+const CHECK_SVG =
+  '<svg class="check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6l2.5 2.5 4.5-5"/></svg>' +
+  '<svg class="dash" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h7"/></svg>';
+
 export class ForgoCheckbox extends ForgoBase {
   static formAssociated = true;
-  static observedAttributes = ['checked', 'indeterminate', 'disabled', 'label', 'description', 'value'];
+  static observedAttributes = ['checked', 'indeterminate', 'disabled', 'required', 'label',
+    'description', 'value', 'aria-label'];
 
   constructor() {
     super();
     this._internals = this.attachInternals();
-    this.createShadow(styles);
-    this._toggle = this._toggle.bind(this);
-    this._onKey = this._onKey.bind(this);
+    const root = this.createShadow(styles);
+
+    /* Built once; state changes update these nodes in place so focus survives. */
+    this._btn = document.createElement('button');
+    this._btn.type = 'button';
+    this._btn.className = 'control';
+    this._btn.setAttribute('part', 'control');
+    this._btn.setAttribute('role', 'checkbox');
+    this._btn.innerHTML = CHECK_SVG; // tenet-ok: static SVG constant
+
+    this._text = document.createElement('span');
+    this._text.className = 'text';
+    this._label = document.createElement('span');
+    this._label.className = 'label';
+    this._label.id = 'label';
+    this._slot = document.createElement('slot');
+    this._desc = document.createElement('span');
+    this._desc.className = 'desc';
+    this._desc.id = 'desc';
+    this._text.append(this._label, this._desc);
+    root.append(this._btn, this._text);
+
+    this._slot.addEventListener('slotchange', () => this._syncText());
+    this.addEventListener('click', e => this._onClick(e));
+    this.addEventListener('keydown', e => this._onKey(e));
   }
 
   connectedCallback() {
-    this._render();
+    if (this._defaultChecked === undefined) this._defaultChecked = this.checked;
+    this._syncText();
     this._sync();
-    this.addEventListener('click', this._toggle);
-    this.addEventListener('keydown', this._onKey);
   }
 
-  /* Mirror checked-state into the form value (ElementInternals submits under
-     the host's `name`). Disabled or unchecked submits nothing, like native. */
-  _sync() {
-    const on = this.checked && !this.indeterminate && !this.disabled;
-    this._internals.setFormValue(on ? (this.getAttribute('value') || 'on') : null);
+  attributeChangedCallback(name) {
+    if (name === 'label' || name === 'description' || name === 'aria-label') this._syncText();
+    this._sync();
   }
 
-  disconnectedCallback() {
-    this.removeEventListener('click', this._toggle);
-    this.removeEventListener('keydown', this._onKey);
+  /* ── form-associated lifecycle ── */
+  formDisabledCallback() { this._sync(); }
+  formResetCallback() {
+    this.toggleAttribute('checked', !!this._defaultChecked);
+    this.removeAttribute('indeterminate');
+  }
+  formStateRestoreCallback(state) {
+    this.toggleAttribute('checked', state === 'checked');
   }
 
-  _render() {
-    const label = this.getAttribute('label');
-    const desc = this.getAttribute('description');
-    const ariaChecked = this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false';
-
-    this.shadowRoot.innerHTML = html`
-      <button type="button" class="control" role="checkbox" aria-checked="${ariaChecked}">
-        <svg class="check" viewBox="0 0 12 12" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2.5 6l2.5 2.5 4.5-5"/>
-        </svg>
-        <svg class="dash" viewBox="0 0 12 12" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round">
-          <path d="M2.5 6h7"/>
-        </svg>
-      </button>
-      ${(label || desc) ? html`
-        <span class="text">
-          ${label ? html`<span class="label">${esc(label)}</span>` : ''}
-          ${desc ? html`<span class="desc">${esc(desc)}</span>` : ''}
-        </span>
-      ` : ''}
-    `;
-  }
-
-  _toggle(e) {
-    if (this.disabled) return;
-    if (e && e.target && e.target.closest('a')) return;
-    this.checked = !this.checked;
-    this.indeterminate = false;
-    this.dispatchEvent(new Event('change', { bubbles: true }));
+  _onClick(e) {
+    if (e.target && e.target.closest && e.target.closest('a')) return;
+    this.toggle();
   }
 
   _onKey(e) {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      this._toggle();
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    if (!e.repeat) this.toggle();
+  }
+
+  /** User toggle: flips checked, clears indeterminate, fires change. */
+  toggle() {
+    if (isDisabled(this)) return;
+    this.removeAttribute('indeterminate');
+    this.toggleAttribute('checked', !this.checked);
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  _syncText() {
+    const label = this.getAttribute('label');
+    if (label != null) {
+      this._label.textContent = label;
+      this._label.classList.remove('slotted');
+    } else if (this._slot.parentNode !== this._label) {
+      /* only (re)insert the slot when needed — moving it fires slotchange */
+      this._label.textContent = '';
+      this._label.appendChild(this._slot);
+      this._label.classList.add('slotted');
     }
+    this._desc.textContent = this.getAttribute('description') || '';
+    const hasLabel = label != null ? !!label : this._slot.assignedNodes().some(n => n.textContent.trim());
+    const hasDesc = !!this._desc.textContent;
+    this._text.classList.toggle('has-content', hasLabel || hasDesc);
+
+    /* Name: host aria-label / <label for> win; else the visible label text. */
+    syncLabel(this, this._internals, this._btn);
+    if (this._btn.hasAttribute('aria-label') || !hasLabel) this._btn.removeAttribute('aria-labelledby');
+    else this._btn.setAttribute('aria-labelledby', 'label');
+    if (hasDesc) this._btn.setAttribute('aria-describedby', 'desc');
+    else this._btn.removeAttribute('aria-describedby');
+  }
+
+  /* Reflect state into the inner control, the form value, and validity. */
+  _sync() {
+    const disabled = isDisabled(this);
+    const mixed = this.indeterminate;
+    const on = this.checked && !mixed;
+    this._btn.setAttribute('aria-checked', mixed ? 'mixed' : String(this.checked));
+    this._btn.disabled = disabled;
+    this._btn.toggleAttribute('aria-required', this.required);
+    this._internals.setFormValue(on ? this.value : null, on ? 'checked' : 'unchecked');
+    if (this.required && !on)
+      this._internals.setValidity({ valueMissing: true }, 'Please check this box to continue.', this._btn);
+    else
+      this._internals.setValidity({});
   }
 
   get checked() { return this.hasAttribute('checked'); }
-  set checked(v) { this.toggleAttribute('checked', !!v); this._render(); this._sync(); }
+  set checked(v) { this.toggleAttribute('checked', !!v); }
 
   get indeterminate() { return this.hasAttribute('indeterminate'); }
-  set indeterminate(v) { this.toggleAttribute('indeterminate', !!v); this._render(); this._sync(); }
+  set indeterminate(v) { this.toggleAttribute('indeterminate', !!v); }
 
   get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) {
-    this.toggleAttribute('disabled', !!v);
-    const btn = this.shadowRoot?.querySelector('.control');
-    if (btn) btn.disabled = !!v;
-    this._sync();
-  }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+
+  get required() { return this.hasAttribute('required'); }
+  set required(v) { this.toggleAttribute('required', !!v); }
 
   get value() { return this.getAttribute('value') || 'on'; }
-  set value(v) { this.setAttribute('value', v); this._sync(); }
+  set value(v) { this.setAttribute('value', v); }
 
-  attributeChangedCallback() {
-    if (this.shadowRoot?.innerHTML) this._render();
-    if (this._internals) this._sync();
-  }
-  focus() { this.shadowRoot?.querySelector('.control')?.focus(); }
+  get form() { return this._internals.form; }
+  get validity() { return this._internals.validity; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
+  focus(opts) { this._btn.focus(opts); }
 }
 
 customElements.define('forgo-checkbox', ForgoCheckbox);
