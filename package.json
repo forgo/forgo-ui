@@ -31,6 +31,9 @@
   "scripts": {
     "dev": "python3 -m http.server 8000",
     "tokens": "node scripts/lint-tokens.mjs",
-    "lint": "node scripts/lint-tokens.mjs --check"
+    "lint": "node scripts/lint-tokens.mjs --check && node scripts/check-tenets.mjs",
+    "test": "node test/cli.mjs",
+    "test:headed": "node test/cli.mjs --headed",
+    "check": "npm run lint && npm test"
   }
 }

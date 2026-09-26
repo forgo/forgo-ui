@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forgo-ui test runner</title>
+  <link rel="stylesheet" href="../theme/default-theme.css">
+  <link rel="stylesheet" href="./harness/ui/runner.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="../docs/">forgo-ui</a>
+    <span class="crumb">test runner</span>
+    <span class="badge" id="driver-badge" title="Input driver">…</span>
+    <div class="spacer"></div>
+    <input class="filter" id="filter" type="search" placeholder="Filter tests…" aria-label="Filter tests">
+    <forgo-segmented id="speed" aria-label="Speed" value="450">
+      <option value="0">Instant</option><option value="150">Fast</option>
+      <option value="450">Watch</option><option value="1000">Slow</option>
+    </forgo-segmented>
+    <forgo-button id="run" data-variant="primary">Run all</forgo-button>
+    <forgo-button id="pause" disabled>Pause</forgo-button>
+    <forgo-button id="step" disabled title="Run the next step, then pause (also: N)">Step</forgo-button>
+    <forgo-button id="stop" disabled data-variant="ghost">Stop</forgo-button>
+  </header>
+
+  <main class="layout">
+    <nav class="tree" id="tree" aria-label="Tests"></nav>
+
+    <section class="stage" aria-label="Fixture">
+      <div class="stage-frame">
+        <iframe id="frame" title="Test fixture"></iframe>
+        <div class="overlay" aria-hidden="true">
+          <div class="target-box" id="target-box"></div>
+          <div class="cursor" id="cursor">
+            <svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1 L1 17 L5 13 L8 20 L11 19 L8 12 L14 12 Z" /></svg>
+          </div>
+          <div class="keys" id="keys"></div>
+        </div>
+      </div>
+      <div class="scrub">
+        <forgo-button id="replay" data-size="sm" data-variant="ghost" disabled title="Replay this test from the start">Replay</forgo-button>
+        <input type="range" id="scrubber" min="0" max="0" value="0" disabled aria-label="Rewind to step">
+        <output id="scrub-label">—</output>
+      </div>
+    </section>
+
+    <aside class="log" aria-label="Step log">
+      <div class="log-head">
+        <strong id="log-title">No test selected</strong>
+        <span class="summary" id="summary"></span>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </aside>
+  </main>
+
+  <script type="module" src="./harness/ui/runner.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+/**
+ * Conformance suites — the CLAUDE.md contracts as reusable, parameterized
+ * tests. A component spec opts in with a few lines of config:
+ *
+ *   disabledContract(api, {
+ *     markup: attrs => `<forgo-checkbox ${attrs}>Accept</forgo-checkbox>`,
+ *     part: host => host.shadowRoot.querySelector('.control'),   // the interactive part
+ *     state: host => host.checked,                               // must not change when disabled
+ *     form: { name: 'agree' },                                   // form control? (optional)
+ *   });
+ *
+ * `api` is the object a suite body receives ({ test, each }). `fixme` lists
+ * contract test names that are known-broken for this component today.
+ */
+import { deepElementFromPoint, centerOf } from './dom.js';
+
+const noop = () => {};
+
+function register(api, fixme, name, fn) {
+  (fixme?.includes(name) ? api.test.fixme : api.test)(name, fn);
+}
+
+/* ── disabled ────────────────────────────────────────────────────────── */
+
+export function disabledContract(api, cfg) {
+  const { markup, part = h => h, state = noop, form, fixme } = cfg;
+  const t = (n, fn) => register(api, fixme, n, fn);
+
+  t('disabled: shows the not-allowed cursor', async ({ mount, expect }) => {
+    const host = await mount(markup('disabled'));
+    await expect(() => cursorAt(part(host))).toBe('not-allowed');
+  });
+
+  t('disabled: clicks do nothing', async ({ mount, user, expect, note }) => {
+    const host = await mount(markup('disabled'));
+    const before = state(host);
+    let clicks = 0;
+    host.addEventListener('click', () => clicks++);
+    await note('listening for click on the host');
+    await user.click(part(host), { force: true });
+    await expect(() => clicks).toBe(0);
+    await expect(() => state(host)).toEqual(before);
+  });
+
+  t('disabled: skipped by Tab', async ({ mount, user, expect }) => {
+    await mount(`<button id=before>before</button>${markup('disabled')}<button id=after>after</button>`);
+    await user.click('#before');
+    await user.press('Tab');
+    await expect(() => document.activeElement?.id).toBe('after');
+  });
+
+  t('disabled: exposed to assistive tech', async ({ mount, expect }) => {
+    const host = await mount(markup('disabled'));
+    await expect(part(host)).toBeDisabled();
+  });
+
+  t('disabled: removing the attribute restores interaction', async ({ mount, user, expect }) => {
+    const host = await mount(markup('disabled'));
+    host.removeAttribute('disabled');
+    let clicks = 0;
+    host.addEventListener('click', () => clicks++);
+    await user.click(part(host));
+    await expect(() => clicks > 0).toBe(true);
+    await expect(part(host)).not.toBeDisabled();
+  });
+
+  if (form) {
+    t('disabled: submits nothing', async ({ mount, fixture, expect }) => {
+      await mount(markup(`disabled name="${form.name}" ${form.valueAttrs || ''}`), { form: true });
+      await expect(fixture.form).toHaveFormValue(form.name, null);
+    });
+
+    t('disabled: <fieldset disabled> disables it', async ({ mount, user, fixture, expect }) => {
+      await mount(`<fieldset disabled>${markup(`name="${form.name}" ${form.valueAttrs || ''}`)}</fieldset><button id=after>after</button>`, { form: true });
+      const host = fixture.form.querySelector('fieldset > *');
+      await expect(fixture.form).toHaveFormValue(form.name, null);
+      await expect(() => cursorAt(part(host))).toBe('not-allowed');
+      await expect(part(host)).toBeDisabled();
+      await user.click(part(host), { force: true });
+      await expect(part(host)).not.toBeFocused();
+    });
+  }
+}
+
+/* ── form control ────────────────────────────────────────────────────── */
+
+/**
+ * formControlContract(api, {
+ *   markup: attrs => `<forgo-input ${attrs}>`,
+ *   name: 'q',
+ *   initial: { attrs: 'value="a"', value: 'a' },        // markup attrs → expected FormData value(s)
+ *   change: async ({ user }, host) => { … },            // user steps that change the value
+ *   changed: 'ab',                                      // expected value(s) after change
+ *   label: host => host.shadowRoot.querySelector('input'), // part that should carry <label for>'s name
+ *   required: { attrs: 'required', emptyInvalid: true },   // optional
+ * })
+ */
+export function formControlContract(api, cfg) {
+  const { markup, name, initial, change, changed, label, fixme } = cfg;
+  const t = (n, fn) => register(api, fixme, n, fn);
+
+  t('form: participates in FormData', async ({ mount, fixture, expect }) => {
+    await mount(markup(`name="${name}" ${initial.attrs}`), { form: true });
+    await expect(fixture.form).toHaveFormValue(name, initial.value);
+  });
+
+  t('form: user changes update FormData', async (ctx) => {
+    const host = await ctx.mount(markup(`name="${name}" ${initial.attrs}`), { form: true });
+    await change(ctx, host);
+    await ctx.expect(ctx.fixture.form).toHaveFormValue(name, changed);
+  });
+
+  t('form: form.reset() restores the initial value', async (ctx) => {
+    const host = await ctx.mount(markup(`name="${name}" ${initial.attrs}`), { form: true });
+    await change(ctx, host);
+    await ctx.note('form.reset()');
+    ctx.fixture.form.reset();
+    await ctx.expect(ctx.fixture.form).toHaveFormValue(name, initial.value);
+  });
+
+  if (label) {
+    t('form: <label for> names the control', async ({ mount, expect }) => {
+      await mount(`<div><label for="fc-under-test">Field label</label>${markup(`id="fc-under-test" name="${name}" ${initial.attrs}`)}</div>`);
+      const host = document.getElementById('fc-under-test');
+      await expect(label(host)).toHaveAccessibleName('Field label');
+    });
+
+    t('form: aria-label on the host names the control', async ({ mount, expect }) => {
+      const host = await mount(markup(`aria-label="Host label" name="${name}" ${initial.attrs}`));
+      await expect(label(host)).toHaveAccessibleName('Host label');
+    });
+  }
+
+  if (cfg.required) {
+    t('form: required + empty is invalid, blocks submit', async ({ mount, fixture, expect }) => {
+      const host = await mount(markup(`name="${name}" ${cfg.required.attrs || 'required'}`), { form: true });
+      await expect(host).not.toBeValid();
+      await expect(() => fixture.form.checkValidity()).toBe(false);
+    });
+  }
+}
+
+/* ── accessibility ───────────────────────────────────────────────────── */
+
+/**
+ * a11yContract(api, {
+ *   variants: { default: '<forgo-x>…</forgo-x>', … },   // each must audit clean
+ *   part, role, name,                                      // role/name of the interactive part
+ * })
+ */
+export function a11yContract(api, cfg) {
+  const { variants, part = h => h, role, fixme } = cfg;
+  const t = (n, fn) => register(api, fixme, n, fn);
+
+  for (const [label, markup] of Object.entries(variants)) {
+    t(`a11y: ${label} has no structural violations`, async ({ mount, expect }) => {
+      const host = await mount(markup);
+      await expect(host).toHaveNoA11yViolations();
+    });
+  }
+  if (role) {
+    const [label, markup] = Object.entries(variants)[0];
+    t(`a11y: exposes role=${role}${cfg.name ? ` and its name` : ''}`, async ({ mount, expect }) => {
+      const host = await mount(markup);
+      await expect(part(host)).toHaveRole(role);
+      if (cfg.name) await expect(part(host)).toHaveAccessibleName(cfg.name);
+    });
+  }
+  if (cfg.focusVisible !== false) {
+    t('a11y: keyboard focus shows a focus ring', async ({ mount, user, expect }) => {
+      const [, markup] = Object.entries(variants)[0];
+      await mount(`<button id=before>before</button>${markup}`);
+      await user.click('#before');
+      await user.press('Tab');
+      await expect(() => focusRingVisible()).toBe(true);
+    });
+  }
+}
+
+/* ── helpers ─────────────────────────────────────────────────────────── */
+
+/** The cursor a pointer would show at the element's center (the hit element's computed cursor). */
+export function cursorAt(el) {
+  const { x, y } = centerOf(el);
+  const hit = deepElementFromPoint(x, y);
+  return hit ? getComputedStyle(hit).cursor : 'none';
+}
+
+/** Does the focused element (or its shadow host) paint a ring — outline or box-shadow? */
+function focusRingVisible() {
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  if (!a || a === document.body) return false;
+  const root = a.getRootNode();
+  const chain = root instanceof ShadowRoot ? [a, root.host] : [a];
+  return chain.some(n => {
+    const cs = getComputedStyle(n);
+    return (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none');
+  });
+}
