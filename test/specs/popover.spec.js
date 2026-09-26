@@ -1,0 +1,84 @@
+import '../../src/components/popover/popover.js';
+import '../../src/components/button/button.js';
+import { suite } from '../harness/core.js';
+import { deepQuery } from '../harness/dom.js';
+
+const panel = () => document.querySelector('body > [id^="forgo-popover-"]');
+const open = () => !!panel()?.classList.contains('open');
+const markup = `<forgo-popover label="Filters"><button id=trigger>Filters</button>
+  <div><button id=first>First</button> <button id=last>Last</button></div></forgo-popover>`;
+
+suite('forgo-popover', ({ test }) => {
+  test('click toggles; trigger exposes aria-expanded + aria-controls', async ({ mount, user, expect }) => {
+    await mount(markup);
+    const t = () => document.getElementById('trigger');
+    await expect(t).toHaveAttribute('aria-expanded', 'false');
+    await user.click(t);
+    await expect(() => open()).toBe(true);
+    await expect(t).toHaveAttribute('aria-expanded', 'true');
+    await expect(t).toHaveAttribute('aria-controls', panel().id);
+    await expect(panel).toHaveRole('dialog');
+    await expect(panel).toHaveAccessibleName('Filters');
+    await user.click(t);
+    await expect(() => open()).toBe(false);
+  });
+
+  test('Tab from the open trigger enters the panel; Tab past the end continues after', async ({ mount, user, expect }) => {
+    await mount(`${markup}<button id=after>after</button>`);
+    await user.click('#trigger');
+    await user.press('Tab');
+    await expect(() => document.activeElement?.id).toBe('first');
+    await user.press('Tab');
+    await expect(() => document.activeElement?.id).toBe('last');
+    await user.press('Tab');
+    await expect(() => open()).toBe(false);
+    await expect(() => document.activeElement?.id).toBe('after');
+  });
+
+  test('Shift+Tab from the first item returns to the trigger', async ({ mount, user, expect }) => {
+    await mount(markup);
+    await user.click('#trigger');
+    await user.press('Tab');
+    await expect(() => document.activeElement?.id).toBe('first');
+    await user.press('Shift+Tab');
+    await expect(() => document.activeElement?.id).toBe('trigger');
+    await expect(() => open()).toBe(true);
+  });
+
+  test('Escape from inside closes and returns focus to the trigger', async ({ mount, user, expect }) => {
+    await mount(markup);
+    await user.click('#trigger');
+    await user.press('Tab');
+    await user.press('Escape');
+    await expect(() => open()).toBe(false);
+    await expect(() => document.activeElement?.id).toBe('trigger');
+  });
+
+  test('an outside click closes without stealing focus', async ({ mount, user, expect }) => {
+    await mount(`<input id=elsewhere aria-label="elsewhere">${markup}`);
+    await user.click('#trigger');
+    await expect(() => open()).toBe(true);
+    await user.click('#elsewhere');
+    await expect(() => open()).toBe(false);
+    await expect(() => document.activeElement?.id).toBe('elsewhere');
+  });
+
+  test('forgo-button trigger: ARIA lands on its inner <button>', async ({ mount, user, expect }) => {
+    await mount('<forgo-popover><forgo-button id=fb>Open</forgo-button><div>Body</div></forgo-popover>');
+    const inner = () => document.getElementById('fb').shadowRoot.querySelector('button');
+    await expect(inner).toHaveAttribute('aria-expanded', 'false');
+    await user.click('#fb');
+    await expect(inner).toHaveAxState({ expanded: true });
+    await expect(() => deepQuery('#fb')?.hasAttribute('aria-expanded')).toBe(false);
+  });
+
+  test('hover mode: stays open while the panel is hovered', async ({ mount, user, expect }) => {
+    await mount('<forgo-popover trigger="hover"><button id=trigger>Hover me</button><div id=body>Details</div></forgo-popover>');
+    await user.hover('#trigger');
+    await expect(() => open()).toBe(true);
+    await user.hover(() => document.getElementById('body'));
+    await expect(() => open()).toBe(true);
+    await user.unhover();
+    await expect(() => open()).toBe(false);
+  });
+});

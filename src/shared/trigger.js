@@ -1,0 +1,40 @@
+/**
+ * Trigger helpers for components that open a floating panel from an
+ * author-supplied trigger element (popover, menu).
+ *
+ * controlOf(el)  — the element that actually carries the trigger's semantics:
+ *   a forgo element's inner control (`.button`, or a button in its open shadow
+ *   root), a light-DOM descendant button, or the element itself. ARIA such as
+ *   aria-expanded / aria-haspopup must go here — set on a custom-element host
+ *   with no role, it's invisible to assistive tech.
+ *
+ * whenUpgraded(el) — resolves once `el` (if it's a custom element) is defined
+ *   and upgraded. A parent's connectedCallback can run before its child
+ *   element's definition loads; controlOf() only sees the inner control after.
+ *
+ * focusIsWithin(...els) — is the deep active element inside any of `els`
+ *   (crossing shadow roots)? Used to restore focus to the trigger only when
+ *   focus was actually in the panel, never after an outside click.
+ */
+export function controlOf(el) {
+  if (!el) return null;
+  return el.button
+    || el.shadowRoot?.querySelector('button, [role="button"]')
+    || el.querySelector?.('button, [role="button"]')
+    || el;
+}
+
+export function focusIsWithin(...els) {
+  let a = document.activeElement;
+  const chain = [];
+  while (a) {
+    chain.push(a);
+    a = a.shadowRoot?.activeElement;
+  }
+  return chain.some(n => els.some(el => el && (el === n || el.contains(n))));
+}
+
+export function whenUpgraded(el) {
+  if (!el || !el.localName.includes('-')) return Promise.resolve(el);
+  return customElements.whenDefined(el.localName).then(() => el);
+}

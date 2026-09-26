@@ -4,9 +4,15 @@
  * Usage:
  *   ForgoToast.ok('Saved successfully');
  *   ForgoToast.err('Something went wrong');
+ *   ForgoToast.show('Copied', { kind: 'info', duration: 1500 });
+ *   ForgoToast.show('Offline', { kind: 'err', duration: 0 });   // stays until clicked
+ *   ForgoToast.clear();
  *
- * Creates a self-shadowed toast container on document.body and appends toasts
- * into its shadow root. Toasts auto-dismiss after 3s or on click.
+ * Creates a self-shadowed toast container on document.body. Text is always
+ * rendered as text. Accessibility: two persistent live regions — polite
+ * (role=status) for ok/info, assertive (role=alert) for err — and content is
+ * only inserted once a region exists, so screen readers announce it. Timers
+ * pause while a toast is hovered (WCAG 2.2.1); click dismisses.
  */
 import { css, panelHost } from '../base.js';
 
@@ -25,6 +31,8 @@ const styles = css`
     box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5));
     background: var(--forgo-toast-bg, var(--forgo-surface-sunken, #111113));
   }
+  .region { display: contents; }
+  .toast.info { color: var(--forgo-text, #fafafa); border: 1px solid var(--forgo-border, #27272a); }
   .toast.ok { color: var(--forgo-success, #22c55e); border: 1px solid var(--forgo-color-success-border, #22c55e30); }
   .toast.err { color: var(--forgo-danger, #ef4444); border: 1px solid var(--forgo-color-danger-border, #ef444430); }
 `;
@@ -32,23 +40,58 @@ const styles = css`
 export class ForgoToast {
   static _container() {
     if (!ForgoToast._host || !ForgoToast._host.isConnected) {
-      ForgoToast._host = panelHost(styles);
-      ForgoToast._host.id = 'forgo-toasts';
-      document.body.appendChild(ForgoToast._host);
+      const host = panelHost(styles);
+      host.id = 'forgo-toasts';
+      host.setAttribute('data-forgo-floating', '');   // stays interactive above modals
+      const root = host.shadowRoot;
+      ForgoToast._polite = document.createElement('div');
+      ForgoToast._polite.className = 'region';
+      ForgoToast._polite.setAttribute('role', 'status');
+      ForgoToast._assertive = document.createElement('div');
+      ForgoToast._assertive.className = 'region';
+      ForgoToast._assertive.setAttribute('role', 'alert');
+      root.append(ForgoToast._polite, ForgoToast._assertive);
+      document.body.appendChild(host);
+      ForgoToast._host = host;
+      /* a live region must exist before its content changes to be announced */
+      ForgoToast._ready = new Promise(r => setTimeout(r, 50));
     }
-    return ForgoToast._host.shadowRoot;
+    return ForgoToast._ready;
   }
 
-  static _show(text, cls) {
+  /**
+   * @param {string} text
+   * @param {{ kind?: 'ok'|'err'|'info', duration?: number }} [opts] duration ms (0 = sticky), default 3000
+   * @returns {Promise<HTMLElement>} the toast element
+   */
+  static async show(text, opts = {}) {
+    const kind = opts.kind || 'info';
+    const duration = opts.duration ?? 3000;
     const el = document.createElement('div');
-    el.className = 'toast ' + cls;
-    el.setAttribute('role', 'status');
+    el.className = 'toast ' + kind;
     el.textContent = text;
     el.onclick = () => { el.remove(); };
-    ForgoToast._container().appendChild(el);
-    setTimeout(() => { if (el.parentNode) el.remove(); }, 3000);
+
+    await ForgoToast._container();
+    (kind === 'err' ? ForgoToast._assertive : ForgoToast._polite).appendChild(el);
+
+    if (duration > 0) {
+      /* pausable countdown: hovering stops the clock */
+      let remaining = duration, started = performance.now(), timer;
+      const run = () => { started = performance.now(); timer = setTimeout(() => el.remove(), remaining); };
+      el.addEventListener('mouseenter', () => { clearTimeout(timer); remaining -= performance.now() - started; });
+      el.addEventListener('mouseleave', run);
+      run();
+    }
+    return el;
   }
 
-  static ok(text) { ForgoToast._show(text, 'ok'); }
-  static err(text) { ForgoToast._show(text, 'err'); }
+  static ok(text, opts) { return ForgoToast.show(text, { ...opts, kind: 'ok' }); }
+  static err(text, opts) { return ForgoToast.show(text, { ...opts, kind: 'err' }); }
+
+  /** Remove every toast. */
+  static clear() {
+    ForgoToast._polite?.replaceChildren();
+    ForgoToast._assertive?.replaceChildren();
+  }
 }
