@@ -32,7 +32,7 @@
  *   <forgo-icon-button icon="trash" label="Delete" data-variant="danger"
  *                       data-size="sm"></forgo-icon-button>
  */
-import { ForgoBase, css } from '../base.js';
+import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 
 const styles = css`
@@ -70,10 +70,6 @@ const styles = css`
     box-shadow: var(--forgo-icon-button-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
     outline: none;
   }
-  :host([disabled]) button {
-    opacity: 0.5;
-    pointer-events: none;
-  }
 `;
 
 export class ForgoIconButton extends ForgoBase {
@@ -81,25 +77,30 @@ export class ForgoIconButton extends ForgoBase {
 
   constructor() {
     super();
-    this.createShadow(styles);
+    const root = this.createShadow(styles);
+    /* Built once; attributes update it in place so focus survives. */
+    this._btn = document.createElement('button');
+    this._btn.type = 'button';
+    this._btn.setAttribute('part', 'button');
+    root.appendChild(this._btn);
   }
 
   connectedCallback() {
-    this._render();
+    this._sync('icon');
+    this._sync('label');
+    this._sync('disabled');
   }
 
-  attributeChangedCallback() {
-    if (this.isConnected) this._render();
+  attributeChangedCallback(name) { this._sync(name); }
+
+  _sync(name) {
+    if (name === 'icon') this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); // tenet-ok: registry SVG
+    else if (name === 'label') this._btn.setAttribute('aria-label', this.getAttribute('label') || '');
+    else if (name === 'disabled') this._btn.disabled = isDisabled(this);
   }
 
-  _render() {
-    const icon = this.getAttribute('icon') || '';
-    const label = this.getAttribute('label') || '';
-    this.shadowRoot.innerHTML =
-      `<button type="button" aria-label="${label}"${this.hasAttribute('disabled') ? ' disabled' : ''}>${renderIcon(icon)}</button>`;
-    this._btn = this.shadowRoot.querySelector('button');
-  }
-
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
   get button() { return this._btn; }
 }
 

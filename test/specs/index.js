@@ -5,5 +5,7 @@
  */
 import './button.spec.js';
 import './checkbox.spec.js';
+import './icon-button.spec.js';
 import './input.spec.js';
+import './modal.spec.js';
 import './select.spec.js';
