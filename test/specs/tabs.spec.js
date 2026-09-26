@@ -1,0 +1,148 @@
+import '../../src/components/tabs/tab.js';
+import '../../src/components/tabs/tabs-line.js';
+import '../../src/components/tabs/tabs-box.js';
+import '../../src/components/tabs/tabs-folder.js';
+import { suite } from '../harness/core.js';
+import { cursorAt } from '../harness/conformance.js';
+
+const VARIANTS = ['forgo-tabs-line', 'forgo-tabs-box', 'forgo-tabs-folder'];
+const tabsMarkup = (tag, attrs = '') => `<div>
+  <${tag} value="b" aria-label="Sections" ${attrs}>
+    <forgo-tab value="a" panel="pa">Alpha</forgo-tab>
+    <forgo-tab value="b" panel="pb">Beta</forgo-tab>
+    <forgo-tab value="c" panel="pc" disabled>Gamma</forgo-tab>
+    <forgo-tab value="d" panel="pd">Delta</forgo-tab>
+  </${tag}>
+  <div id=pa>Panel A</div><div id=pb>Panel B</div><div id=pc>Panel C</div><div id=pd>Panel D</div>
+</div>`;
+const tab = v => () => document.querySelector(`forgo-tab[value="${v}"]`);
+const panel = id => () => document.getElementById(id);
+const tablist = host => host.shadowRoot.querySelector('[role=tablist]');
+
+suite('forgo-tabs', ({ test, each }) => {
+  each(VARIANTS.map(tag => ({ tag })), r => `${r.tag}: tablist/tab/tabpanel semantics audit clean`, async ({ mount, expect }, { tag }) => {
+    const wrap = await mount(tabsMarkup(tag));
+    const host = wrap.querySelector(tag);
+    await expect(tablist(host)).toHaveRole('tablist');
+    await expect(tab('b')).toHaveRole('tab');
+    await expect(tab('b')).toHaveAxState({ selected: true });
+    await expect(panel('pb')).toHaveRole('tabpanel');
+    await expect(panel('pb')).toHaveAccessibleName('Beta');
+    await expect(wrap).toHaveNoA11yViolations();
+  });
+
+  each(VARIANTS.map(tag => ({ tag })), r => `${r.tag}: click selects, shows its panel, fires change`, async ({ mount, user, expect }, { tag }) => {
+    const wrap = await mount(tabsMarkup(tag));
+    const host = wrap.querySelector(tag);
+    let detail = null;
+    host.addEventListener('change', e => { detail = e.detail; });
+    await user.click(tab('d'));
+    await expect(() => host.value).toBe('d');
+    await expect(() => detail).toEqual({ value: 'd' });
+    await expect(panel('pd')).toBeVisible();
+    await expect(() => panel('pb')().hidden).toBe(true);
+    await expect(tab('d')).toBeFocused();
+  });
+
+  test('arrows move + select (automatic activation), skip disabled, wrap', async ({ mount, user, expect }) => {
+    await mount(tabsMarkup('forgo-tabs-line'));
+    await user.click(tab('b'));
+    await user.press('ArrowRight');                      // c is disabled → d
+    await expect(tab('d')).toBeFocused();
+    await expect(tab('d')).toHaveAxState({ selected: true });
+    await user.press('ArrowRight');                      // wrap → a
+    await expect(tab('a')).toBeFocused();
+    await user.press('End');
+    await expect(tab('d')).toBeFocused();
+    await user.press('Home');
+    await expect(tab('a')).toBeFocused();
+    await expect(panel('pa')).toBeVisible();
+  });
+
+  test('vertical orientation uses ArrowUp/ArrowDown', async ({ mount, user, expect }) => {
+    await mount(tabsMarkup('forgo-tabs-box', 'orientation="vertical"'));
+    await user.click(tab('a'));
+    await user.press('ArrowDown');
+    await expect(tab('b')).toBeFocused();
+    await user.press('ArrowRight');                      // ignored when vertical
+    await expect(tab('b')).toBeFocused();
+  });
+
+  test('one Tab stop, then Tab reaches the selected panel', async ({ mount, user, expect }) => {
+    await mount(`<button id=before>before</button>${tabsMarkup('forgo-tabs-line')}`);
+    await user.click('#before');
+    await user.press('Tab');
+    await expect(tab('b')).toBeFocused();
+    await user.press('Tab');
+    await expect(panel('pb')).toBeFocused();
+  });
+
+  test('disabled tab: not clickable, aria-disabled, not-allowed cursor', async ({ mount, user, expect }) => {
+    await mount(tabsMarkup('forgo-tabs-line'));
+    await expect(tab('c')).toBeDisabled();
+    await user.click(tab('c'), { force: true });
+    await expect(() => tab('c')().hasAttribute('selected')).toBe(false);
+    await expect(() => cursorAt(tab('c')())).toBe('not-allowed');
+  });
+
+  test('disabling the selected tab at runtime moves selection', async ({ mount, note, expect }) => {
+    const wrap = await mount(tabsMarkup('forgo-tabs-line'));
+    const host = wrap.querySelector('forgo-tabs-line');
+    await note('tab b .disabled = true');
+    tab('b')().disabled = true;
+    await expect(() => host.value).toBe('a');
+    await expect(tab('b')).toBeDisabled();
+    await expect(panel('pa')).toBeVisible();
+  });
+
+  test('value attribute selects without firing change', async ({ mount, note, expect }) => {
+    const wrap = await mount(tabsMarkup('forgo-tabs-line'));
+    const host = wrap.querySelector('forgo-tabs-line');
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await note('host.value = "d"');
+    host.value = 'd';
+    await expect(tab('d')).toHaveAxState({ selected: true });
+    await expect(() => changes).toBe(0);
+  });
+
+  test('keyboard works inside another shadow root', async ({ mount, user, note, expect }) => {
+    const outer = await mount('<div id=outer></div>');
+    await note('tabs rendered inside a shadow root');
+    const root = outer.attachShadow({ mode: 'open' });
+    root.innerHTML = '<forgo-tabs-line value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line>';
+    const inner = v => () => root.querySelector(`forgo-tab[value="${v}"]`);
+    await user.click(inner('a'));
+    await user.press('ArrowRight');
+    await expect(inner('b')).toBeFocused();
+    await expect(() => root.querySelector('forgo-tabs-line').value).toBe('b');
+  });
+
+  test('overflow: hidden tabs are reachable via a keyboard menu', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="width:220px">
+      <forgo-tabs-line overflow value="t1">
+        ${Array.from({ length: 8 }, (_, i) => `<forgo-tab value="t${i + 1}">Tab number ${i + 1}</forgo-tab>`).join('')}
+      </forgo-tabs-line></div>`);
+    const host = wrap.querySelector('forgo-tabs-line');
+    const more = () => host.shadowRoot.querySelector('.overflow');
+    await expect(more).toBeVisible();
+    await expect(more).toHaveAccessibleName('More tabs');
+    await user.click(more);
+    const items = () => [...host.shadowRoot.querySelectorAll('[role=menuitem]')];
+    await expect(() => items()[0] === host.shadowRoot.activeElement).toBe(true);
+    const second = items()[1].textContent;
+    await user.press('ArrowDown');
+    await expect(() => items()[1] === host.shadowRoot.activeElement).toBe(true);
+    await user.press('Enter');
+    const selected = () => host.querySelector('forgo-tab[selected]');
+    await expect(() => selected().textContent).toBe(second);
+    await expect(() => selected().hidden).toBe(false);            // swapped into the strip
+    await expect(selected).toBeFocused();
+  });
+
+  test('tabs-line: line-width attribute sets the rule thickness', async ({ mount, expect }) => {
+    const wrap = await mount('<div><forgo-tabs-line line-width="3" value="a"><forgo-tab value="a">A</forgo-tab></forgo-tabs-line></div>');
+    const host = wrap.querySelector('forgo-tabs-line');
+    await expect(() => host.style.getPropertyValue('--forgo-tabs-line-width')).toBe('3px');
+  });
+});
