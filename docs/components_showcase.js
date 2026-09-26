@@ -272,11 +272,13 @@ import { icons } from "../src/components/icon/registry.js";
     slots: document.getElementById("tabs-demo-slots"),
     overflow: document.getElementById("tabs-demo-overflow"),
     width: document.getElementById("tabs-demo-width"),
+    lineWidth: document.getElementById("tabs-demo-line-width"),
   };
   var wraps = {
     orientation: document.getElementById("tabs-demo-orientation-wrap"),
     tabPosition: document.getElementById("tabs-demo-tab-position-wrap"),
     span: document.getElementById("tabs-demo-span-wrap"),
+    lineWidth: document.getElementById("tabs-demo-line-width-wrap"),
   };
   for (var k in ctls) if (!ctls[k]) return;
   for (var w in wraps) if (!wraps[w]) return;
@@ -366,6 +368,8 @@ import { icons } from "../src/components/icon/registry.js";
   function syncControlVisibility() {
     /* Span is meaningless for folder (always fit-content). */
     wraps.span.hidden = ctls.variant.value === "Folder";
+    /* line-width is a <forgo-tabs-line>-only attribute. */
+    wraps.lineWidth.hidden = ctls.variant.value !== "Line";
   }
 
   function render() {
@@ -407,6 +411,11 @@ import { icons } from "../src/components/icon/registry.js";
     /* Folder gets the separator by default in this demo so vertical
        folder mode has a visible "rail" the tabs hang from. */
     if (tag === "forgo-tabs-folder") el.setAttribute("separator", "");
+
+    /* Line thickness — only <forgo-tabs-line> observes it. */
+    if (tag === "forgo-tabs-line" && ctls.lineWidth.value !== "1") {
+      el.setAttribute("line-width", ctls.lineWidth.value);
+    }
 
     /* Initial selection — default to first non-disabled. */
     el.setAttribute("value", "overview");
@@ -459,7 +468,7 @@ import { icons } from "../src/components/icon/registry.js";
     render();
   });
   /* All other controls just re-render. */
-  ["color", "size", "span", "justify", "slots", "overflow", "width"].forEach(function (k) {
+  ["color", "size", "span", "justify", "slots", "overflow", "width", "lineWidth"].forEach(function (k) {
     ctls[k].addEventListener("change", render);
   });
 

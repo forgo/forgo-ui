@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<!--
+  Portability proof: this page loads NO stylesheet — no theme/*.css and no
+  docs/style.css. Only the component module. Every component below must
+  render usefully against the literal fallbacks inside its own
+  var(--forgo-x, <fallback>) declarations. If anything here is illegible or
+  unstyled, a component is leaning on the theme and is not truly standalone.
+
+  The <body> carries minimal inline styling so the page itself isn't bare.
+
+  For the themed gallery with live controls, see components_showcase.html.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forgo-ui · standalone proof</title>
+  <script type="module" src="../src/index.js"></script>
+</head>
+<body style="background:#09090b;color:#fafafa;font-family:system-ui,sans-serif;padding:32px 16px;max-width:960px;margin:0 auto;">
+  <h1 style="margin:0 0 8px">forgo-ui standalone proof</h1>
+  <p style="color:#a1a1aa;font-size:0.85rem;max-width:60ch;margin:0 0 32px">
+    No theme CSS. No docs CSS. Just <code>src/index.js</code>. Everything below
+    renders against each component's built-in fallbacks.
+  </p>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-button</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <forgo-button>Default</forgo-button>
+    <forgo-button disabled>Disabled</forgo-button>
+    <forgo-button>
+      <forgo-icon slot="left" name="trash" fit></forgo-icon>
+      Delete
+    </forgo-button>
+    <forgo-button justify="left" style="width:240px">
+      <forgo-icon slot="left" name="user" fit></forgo-icon>
+      Left-justified
+      <forgo-icon slot="right" name="chevron-down" fit></forgo-icon>
+    </forgo-button>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-icon</h2>
+  <div style="display:flex;gap:16px;align-items:center">
+    <forgo-icon name="check"></forgo-icon>
+    <forgo-icon name="trash" style="--forgo-icon-size:32px"></forgo-icon>
+    <forgo-icon name="shield" style="--forgo-icon-size:48px"></forgo-icon>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-icon-button</h2>
+  <div style="display:flex;gap:8px;align-items:center">
+    <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
+    <forgo-icon-button icon="trash" label="Delete"></forgo-icon-button>
+    <forgo-icon-button icon="x" label="Close" disabled></forgo-icon-button>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tabs-line</h2>
+  <forgo-tabs-line value="overview" overflow>
+    <forgo-tab value="overview">Overview</forgo-tab>
+    <forgo-tab value="logs">
+      <forgo-icon slot="left" name="filter" fit></forgo-icon>
+      Logs
+    </forgo-tab>
+    <forgo-tab value="settings">Settings</forgo-tab>
+    <forgo-tab value="danger" disabled>Danger zone</forgo-tab>
+  </forgo-tabs-line>
+  <p style="margin:16px 0 8px;color:#71717a;font-size:0.75rem">line-width="3"</p>
+  <forgo-tabs-line value="a" line-width="3">
+    <forgo-tab value="a">Alpha</forgo-tab>
+    <forgo-tab value="b">Beta</forgo-tab>
+    <forgo-tab value="c">Gamma</forgo-tab>
+  </forgo-tabs-line>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tabs-box</h2>
+  <forgo-tabs-box value="a">
+    <forgo-tab value="a">Alpha</forgo-tab>
+    <forgo-tab value="b">Beta</forgo-tab>
+    <forgo-tab value="c">Gamma</forgo-tab>
+  </forgo-tabs-box>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tabs-folder</h2>
+  <forgo-tabs-folder value="a" separator>
+    <forgo-tab value="a">First</forgo-tab>
+    <forgo-tab value="b">Second</forgo-tab>
+    <forgo-tab value="c">Third</forgo-tab>
+  </forgo-tabs-folder>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-segmented</h2>
+  <forgo-segmented values="On,Off" value="On"></forgo-segmented>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-checkbox</h2>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <forgo-checkbox label="I agree" description="Optional description text"></forgo-checkbox>
+    <forgo-checkbox checked label="Checked"></forgo-checkbox>
+    <forgo-checkbox indeterminate label="Indeterminate"></forgo-checkbox>
+    <forgo-checkbox disabled label="Disabled"></forgo-checkbox>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-input</h2>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:320px">
+    <forgo-input placeholder="Email"></forgo-input>
+    <forgo-input type="password" placeholder="Password"></forgo-input>
+    <forgo-input prefix="https://" placeholder="example.com"></forgo-input>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-select</h2>
+  <div style="max-width:320px">
+    <forgo-select placeholder="Choose role" value="admin">
+      <option value="admin">Admin</option>
+      <option value="editor">Editor</option>
+      <option value="viewer">Viewer</option>
+    </forgo-select>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tooltip</h2>
+  <p style="margin:0;display:flex;gap:6px;align-items:center">
+    Hover or focus the icon
+    <forgo-tooltip text="Rendered with no theme loaded" placement="right"></forgo-tooltip>
+  </p>
+
+  <p style="margin-top:48px;padding-top:16px;border-top:1px solid #27272a;color:#71717a;font-size:0.75rem">
+    Every <code>&lt;forgo-*&gt;</code> above renders against built-in fallbacks
+    alone. Compare with the themed look in
+    <a href="./components_showcase.html" style="color:#6d9cff">components_showcase.html</a>.
+  </p>
+</body>
+</html>
