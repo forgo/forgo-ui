@@ -7,7 +7,10 @@
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
  * Shadow DOM -- the overlay is a self-shadowed host appended to document.body.
- * Focus is trapped within the dialog (shared/focus-trap, shadow-aware).
+ * Focus is trapped within the dialog (shared/focus-trap, shadow-aware); Escape
+ * cancels and focus returns to the element that opened it. The dialog is
+ * named by its title and described by its body. Caller-supplied strings are
+ * always rendered as text, never markup.
  */
 import { css, panelHost } from '../base.js';
 import { trapFocus } from '../../shared/focus-trap.js';
@@ -69,11 +72,15 @@ function buildOverlay(title, onBackdrop) {
   const dialog = document.createElement('div');
   dialog.className = 'dialog';
   dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-labelledby', 'dialog-title');
+  dialog.setAttribute('aria-describedby', 'dialog-body');
   const h = document.createElement('h3');
+  h.id = 'dialog-title';
   h.textContent = title;
   dialog.appendChild(h);
   const body = document.createElement('div');
   body.className = 'body';
+  body.id = 'dialog-body';
   dialog.appendChild(body);
   const actions = document.createElement('div');
   actions.className = 'actions';
@@ -109,7 +116,8 @@ export class ForgoModal extends HTMLElement {
       const danger = this.hasAttribute('danger');
       const title = this.getAttribute('title') || 'Confirm';
       const { host, overlay, dialog, body, actions } = buildOverlay(title, () => this._close(false));
-      body.innerHTML = this.innerHTML;
+      /* author content, cloned so the template stays intact for the next open */
+      for (const n of this.childNodes) body.appendChild(n.cloneNode(true));
 
       const cancel = mkButton('Cancel', 'btn');
       cancel.onclick = () => { this._close(false); };
@@ -143,7 +151,9 @@ export class ForgoConfirm {
     const modal = document.createElement('forgo-modal');
     modal.setAttribute('title', (opts && opts.title) || 'Confirm');
     if (opts && opts.danger) modal.setAttribute('danger', '');
-    modal.innerHTML = '<p>' + message + '</p>';
+    const p = document.createElement('p');
+    p.textContent = message;
+    modal.appendChild(p);
     document.body.appendChild(modal);
     return modal.open().then(result => { modal.remove(); return result; });
   }
@@ -161,6 +171,7 @@ export class ForgoPrompt {
       const input = document.createElement('input');
       input.value = opts.value || '';
       input.placeholder = opts.placeholder || '';
+      input.setAttribute('aria-label', message || opts.title || 'Input');
       input.onkeydown = e => { if (e.key === 'Enter') done(true); };
       /* input sits above the actions, inside the dialog */
       dialog.insertBefore(input, actions);
