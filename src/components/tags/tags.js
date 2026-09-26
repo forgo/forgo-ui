@@ -7,20 +7,27 @@
  *     <option value="feature">feature</option>
  *   </forgo-tags>
  *
- * Attributes: name, placeholder, width
- * Properties: value (comma-separated), selectedValues (array)
+ * Attributes: name, placeholder, width, value (comma-separated initial tags),
+ *   disabled, required, aria-label
+ * Properties: value (comma-separated; settable), selectedValues (array), disabled,
+ *   required, form, validity
  * Methods: setOptions(opts), clear()
- * Events: change (bubbles: true)
+ * Events: change (bubbles: true) — user adds/removals only, never init or API calls
  *
  * Shadow DOM + form-associated. Each value submits as its own entry under
- * `name` (FormData), no hidden input.
+ * `name` (FormData), no hidden input. The text field is the control: Enter
+ * adds, Backspace on an empty field removes the last tag, arrows move through
+ * suggestions. `required` blocks submit while empty; form.reset() restores
+ * the initial tags; <label for> and aria-label name the field.
  */
-import { ForgoBase } from '../base.js';
+import { ForgoBase, isDisabled, syncLabel } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill, comboTriggerStyles } from '../select/combo-helpers.js';
+import { _comboReadOpts, _comboMkPill, _comboFormSync, _comboParseState,
+  comboTriggerStyles } from '../select/combo-helpers.js';
 
 export class ForgoTags extends ForgoBase {
   static formAssociated = true;
+  static observedAttributes = ['disabled', 'required', 'aria-label'];
 
   constructor() {
     super();
@@ -29,10 +36,9 @@ export class ForgoTags extends ForgoBase {
   }
 
   connectedCallback() {
-    if (this._built) return;
+    if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
-    this._name = this.getAttribute('name') || '';
     const opts = _comboReadOpts(this);
     const ph = this.getAttribute('placeholder') || 'Add…';
     const root = this.shadowRoot;
@@ -54,30 +60,38 @@ export class ForgoTags extends ForgoBase {
     this._input.type = 'text';
     this._input.className = 'forgo-combo-tag-input';
     this._input.placeholder = ph;
+    this._input.setAttribute('autocomplete', 'off');
     this._pillArea.appendChild(this._input);
 
     wrap.appendChild(this._inner);
     root.appendChild(wrap);
-    this._wrap = wrap;
     this._ph = ph;
 
-    this._listbox = new ForgoListbox(this, (v) => this._add(v), {
-      onClose: () => this._listbox.close(),
+    /* Suggestions only: the text field is the search, so no search box in the panel. */
+    this._listbox = new ForgoListbox(this, v => this._add(v, true), {
+      searchable: false,
+      onClose: () => this._closeList(),
+      onEscape: () => this._closeList(),
     });
-    if (opts.length) this._listbox.setOptions(opts);
-    this._sync();
+    if (opts.length) {
+      this._listbox.setOptions(opts);
+      this._input.setAttribute('role', 'combobox');
+      this._input.setAttribute('aria-autocomplete', 'list');
+      this._input.setAttribute('aria-expanded', 'false');
+      this._input.setAttribute('aria-haspopup', 'listbox');
+    }
+
+    this._default = (this.getAttribute('value') || '').split(',').map(v => v.trim()).filter(Boolean);
+    this._setValues(this._default);
 
     this._input.oninput = () => {
       const exclude = new Set(this._values);
       if (this._input.value && this._listbox.flat.length) {
-        if (!this._listbox.isOpen) this._listbox.open(exclude);
+        if (!this._listbox.isOpen) this._openList();
         else this._listbox.filter(this._input.value, exclude);
       } else if (this._listbox.isOpen) {
         this._listbox.filter(this._input.value, exclude);
       }
-    };
-    this._input.onfocus = () => {
-      if (this._listbox.flat.length) this._listbox.open(new Set(this._values));
     };
     this._input.onkeydown = e => {
       if (this._listbox.isOpen && this._listbox.idx >= 0 && e.key === 'Enter') {
@@ -87,55 +101,96 @@ export class ForgoTags extends ForgoBase {
       if (e.key === 'Enter') {
         e.preventDefault();
         const v = this._input.value.trim();
-        if (v) this._add(v);
+        if (v) this._add(v, true);
       } else if (e.key === 'Escape' && this._listbox.isOpen) {
-        this._listbox.close();
         e.preventDefault();
+        this._closeList();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!this._listbox.isOpen && this._listbox.flat.length) this._openList();
         if (this._listbox.isOpen) this._listbox._onKey(e);
       } else if (e.key === 'Backspace' && !this._input.value) {
-        if (this._values.length) this._remove(this._values[this._values.length - 1]);
+        const last = this._values[this._values.length - 1];
+        if (last !== undefined) this._remove(last, true);
       }
     };
   }
 
   disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
-  get value() { return this._values.join(','); }
-  get selectedValues() { return [...this._values]; }
-  focus() { if (this._input) this._input.focus(); }
+  attributeChangedCallback() { if (this._built) this._syncState(); }
+
+  /* ── form-associated lifecycle ── */
+  formDisabledCallback() { this._syncState(); }
+  formResetCallback() { this._setValues(this._default || []); this._input.value = ''; }
+  formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
+
+  get value() { return this._values ? this._values.join(',') : ''; }
+  set value(v) { this._setValues(Array.isArray(v) ? v : String(v).split(',').map(x => x.trim()).filter(Boolean)); }
+  get selectedValues() { return [...(this._values || [])]; }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get required() { return this.hasAttribute('required'); }
+  set required(v) { this.toggleAttribute('required', !!v); }
+  get form() { return this._internals.form; }
+  get validity() { return this._internals.validity; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
+  focus(opts) { if (this._input) this._input.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); }
+  clear() { this._setValues([]); this._input.value = ''; }
 
-  clear() {
-    this._values = [];
-    this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());
-    this._sync();
-    this._input.value = '';
+  _openList() {
+    this._listbox.open(new Set(this._values));
+    this._listbox.filter(this._input.value, new Set(this._values));
+    if (this._input.hasAttribute('role')) this._input.setAttribute('aria-expanded', 'true');
   }
 
-  _add(val) {
-    if (this._values.includes(val)) return;
-    this._values.push(val);
-    this._pillArea.insertBefore(_comboMkPill(val, v => this._remove(v)), this._input);
-    this._sync();
-    this._input.value = '';
+  _closeList() {
     this._listbox.close();
+    if (this._input.hasAttribute('role')) this._input.setAttribute('aria-expanded', 'false');
   }
 
-  _remove(val) {
+  _setValues(values) {
+    if (!this._built) return;
+    this._values = [...new Set(values)];
+    this._renderPills();
+    this._syncState();
+  }
+
+  _add(val, user) {
+    if (this._values.includes(val)) { this._input.value = ''; return; }
+    this._values.push(val);
+    this._renderPills();
+    this._syncState();
+    this._input.value = '';
+    this._closeList();
+    if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  _remove(val, user) {
+    if (isDisabled(this)) return;
     this._values = this._values.filter(v => v !== val);
-    const p = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
-    if (p) p.remove();
-    this._sync();
+    this._renderPills();
+    this._syncState();
     this._input.focus();
+    if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  _sync() {
-    const fd = new FormData();
-    this._values.forEach(v => fd.append(this._name, v));
-    this._internals.setFormValue(fd);
+  _renderPills() {
+    this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());
+    for (const v of this._values) this._pillArea.insertBefore(_comboMkPill(v, x => this._remove(x, true)), this._input);
     this._input.placeholder = this._values.length ? '' : this._ph;
-    this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  _syncState() {
+    const disabled = isDisabled(this);
+    this._input.disabled = disabled;
+    if (disabled && this._listbox.isOpen) this._closeList();
+    if (this.required) this._input.setAttribute('aria-required', 'true');
+    else this._input.removeAttribute('aria-required');
+    syncLabel(this, this._internals, this._input);
+    this._listbox.setLabel(this._input.getAttribute('aria-label') || this._ph);
+    _comboFormSync(this, this._internals, this._values, this._input);
   }
 }
 

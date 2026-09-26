@@ -100,6 +100,9 @@ export function syntheticDriver(win = window) {
   function defaultKeyAction(k, t) {
     const key = k.key;
     if (key === 'Tab') {
+      /* like the browser: navigation starts from wherever focus is *after* the
+         keydown handlers ran (a handler may have moved it) */
+      t = deepActiveElement(doc) || t;
       const order = tabOrder(doc.body);
       let i = order.indexOf(t);
       if (i < 0) i = order.findIndex(e => e.contains(t) || e.shadowRoot?.contains(t));

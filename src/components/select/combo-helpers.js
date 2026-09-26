@@ -3,9 +3,11 @@
  *
  * comboTriggerStyles  -- shadow CSS for a combo host (box + trigger + pills + chevron)
  * comboDropdownStyles -- shadow CSS for the listbox dropdown panel
- * _comboReadOpts  -- read <option> children into { value, label } array
+ * _comboReadOpts  -- read <option> children into { value, label, selected } array
  * _comboMkPill    -- create a removable pill element
  * _comboChevron   -- create an <forgo-icon> chevron-down element
+ * _comboFormSync  -- mirror a multi-value control into form value + validity
+ * _comboParseState -- read back the state _comboFormSync stored (restore)
  */
 import { css } from '../base.js';
 
@@ -58,7 +60,10 @@ export const comboTriggerStyles = css`
     font-family: var(--forgo-font-mono, ui-monospace, monospace);
     line-height: 1; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
   }
-  .forgo-combo-pill-x { cursor: pointer; font-weight: 700; opacity: 0.6; flex-shrink: 0; margin-left: 1px; line-height: 1; }
+  .forgo-combo-pill-x {
+    border: 0; background: none; padding: 0; color: inherit; font: inherit;
+    cursor: pointer; font-weight: 700; opacity: 0.6; flex-shrink: 0; margin-left: 1px; line-height: 1;
+  }
   .forgo-combo-pill-x:hover { opacity: 1; }
   .forgo-combo-chevron {
     flex-shrink: 0; color: var(--forgo-combo-placeholder, var(--forgo-text-muted, #71717a));
@@ -156,23 +161,56 @@ export const comboDropdownStyles = css`
 export function _comboReadOpts(el) {
   const opts = [];
   for (const o of el.querySelectorAll('option'))
-    opts.push({ value: o.value, label: o.textContent || o.value });
+    opts.push({ value: o.value, label: o.textContent || o.value, selected: o.selected });
   return opts;
 }
 
-/** Create a removable pill element */
-export function _comboMkPill(val, onRemove) {
+/** Create a removable pill element. `label` defaults to the value. The remove
+    control is a real button, kept out of the tab order (Backspace removes the
+    last pill from the keyboard). */
+export function _comboMkPill(val, onRemove, label = val) {
   const pill = document.createElement('span');
   pill.className = 'forgo-combo-pill';
   pill.dataset.value = val;
-  pill.appendChild(document.createTextNode(val));
-  const x = document.createElement('span');
+  pill.appendChild(document.createTextNode(label));
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.tabIndex = -1;
   x.className = 'forgo-combo-pill-x';
   x.textContent = '\u00d7';
-  x.setAttribute('aria-label', 'Remove ' + val);
+  x.setAttribute('aria-label', 'Remove ' + label);
   x.onclick = e => { e.stopPropagation(); onRemove(val); };
   pill.appendChild(x);
   return pill;
+}
+
+/**
+ * Mirror a multi-value control into its form value and validity.
+ *   joinWith == null → one FormData entry per value under the host's `name`
+ *   joinWith string  → a single joined string
+ * The values are also stored as restore state (see _comboParseState).
+ * `required` with no values → valueMissing, anchored to `anchor`.
+ */
+export function _comboFormSync(host, internals, values, anchor, joinWith) {
+  let value;
+  if (joinWith == null) {
+    value = new FormData();
+    const name = host.getAttribute('name') || '';
+    for (const v of values) value.append(name, v);
+  } else {
+    value = values.join(joinWith);
+  }
+  internals.setFormValue(value, JSON.stringify(values));
+  if (host.hasAttribute('required') && !values.length)
+    internals.setValidity({ valueMissing: true }, 'Please add at least one value.', anchor);
+  else
+    internals.setValidity({});
+}
+
+/** Restore state written by _comboFormSync → array of values. */
+export function _comboParseState(state) {
+  try { const v = JSON.parse(state); return Array.isArray(v) ? v.map(String) : []; }
+  catch { return []; }
 }
 
 /** Create a chevron-down icon element */

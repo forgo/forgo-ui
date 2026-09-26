@@ -5,7 +5,10 @@
  */
 import './button.spec.js';
 import './checkbox.spec.js';
+import './creatable.spec.js';
 import './icon-button.spec.js';
 import './input.spec.js';
 import './modal.spec.js';
+import './multiselect.spec.js';
 import './select.spec.js';
+import './tags.spec.js';

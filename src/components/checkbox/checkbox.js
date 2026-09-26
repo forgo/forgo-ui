@@ -227,7 +227,7 @@ export class ForgoCheckbox extends ForgoBase {
     const on = this.checked && !mixed;
     this._btn.setAttribute('aria-checked', mixed ? 'mixed' : String(this.checked));
     this._btn.disabled = disabled;
-    this._btn.toggleAttribute('aria-required', this.required);
+    if (this.required) this._btn.setAttribute('aria-required', 'true'); else this._btn.removeAttribute('aria-required');
     this._internals.setFormValue(on ? this.value : null, on ? 'checked' : 'unchecked');
     if (this.required && !on)
       this._internals.setValidity({ valueMissing: true }, 'Please check this box to continue.', this._btn);

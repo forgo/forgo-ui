@@ -30,6 +30,20 @@ const NAMED = {
   PageDown:   { code: 'PageDown',   keyCode: 34 },
 };
 
+/* Printable punctuation → physical key + Windows VK. Deriving VK from the char
+   code is wrong for these ('.' is 46 = VK_DELETE, so Chrome deleted instead of
+   typing a dot). Shifted symbols share their base key's code/VK. */
+const PUNCT = {
+  '.': ['Period', 190], '>': ['Period', 190], ',': ['Comma', 188], '<': ['Comma', 188],
+  '-': ['Minus', 189], '_': ['Minus', 189], '=': ['Equal', 187], '+': ['Equal', 187],
+  '/': ['Slash', 191], '?': ['Slash', 191], ';': ['Semicolon', 186], ':': ['Semicolon', 186],
+  "'": ['Quote', 222], '"': ['Quote', 222], '[': ['BracketLeft', 219], '{': ['BracketLeft', 219],
+  ']': ['BracketRight', 221], '}': ['BracketRight', 221], '\\': ['Backslash', 220], '|': ['Backslash', 220],
+  '`': ['Backquote', 192], '~': ['Backquote', 192],
+  '!': ['Digit1', 49], '@': ['Digit2', 50], '#': ['Digit3', 51], '$': ['Digit4', 52], '%': ['Digit5', 53],
+  '^': ['Digit6', 54], '&': ['Digit7', 55], '*': ['Digit8', 56], '(': ['Digit9', 57], ')': ['Digit0', 48],
+};
+
 const ALIASES = { Space: ' ', Esc: 'Escape', Return: 'Enter', Ctrl: 'Control', Cmd: 'Meta', Option: 'Alt' };
 
 /** Describe a single (non-combo) key: { key, code, keyCode, text? } */
@@ -38,9 +52,11 @@ export function keyDef(name) {
   if (MODIFIERS[key]) return { ...MODIFIERS[key] };
   if (NAMED[key]) return { key, ...NAMED[key] };
   if (key.length === 1) {
+    if (PUNCT[key]) return { key, code: PUNCT[key][0], keyCode: PUNCT[key][1], text: key };
     const upper = key.toUpperCase();
-    const code = /[a-z]/i.test(key) ? `Key${upper}` : /\d/.test(key) ? `Digit${key}` : '';
-    return { key, code, keyCode: upper.charCodeAt(0), text: key };
+    if (/[a-z]/i.test(key)) return { key, code: `Key${upper}`, keyCode: upper.charCodeAt(0), text: key };
+    if (/\d/.test(key)) return { key, code: `Digit${key}`, keyCode: key.charCodeAt(0), text: key };
+    return { key, code: '', keyCode: 0, text: key };   // other chars: text only
   }
   throw new Error(`unknown key "${name}"`);
 }
