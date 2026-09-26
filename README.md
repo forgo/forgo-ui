@@ -29,6 +29,8 @@ Then open:
   (every component, with copyable markup and a dark/light toggle)
 - **http://localhost:8000/docs/forms-test.html** — form participation
   (`ElementInternals`): submit and watch the `FormData`
+- **http://localhost:8000/docs/standalone.html** — portability proof: every
+  component rendered with **no stylesheet loaded**, against its built-in fallbacks
 
 Serve from the repo root so the docs' `../src` and `../theme` paths resolve. The
 same files work unchanged from any host or the CDN.
