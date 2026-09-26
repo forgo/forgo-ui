@@ -41,6 +41,14 @@ suite('forgo-input', api => {
     await expect(() => inputs).toBe(3);
   });
 
+  test('punctuation and symbols are typed verbatim', async ({ mount, user, expect }) => {
+    /* guards the input drivers too: e.g. '.' once mapped to VK_DELETE under trusted input */
+    const host = await mount(markup('aria-label="Anything"'));
+    await user.click(host);
+    await user.type('a.b@c-d_e/f,g;h:i!j?k#1$2%3&4*5(6)7+8=9 "q" \'r\' [s]{t}<u>|v\\w`x~y^z');
+    await expect(() => host.value).toBe('a.b@c-d_e/f,g;h:i!j?k#1$2%3&4*5(6)7+8=9 "q" \'r\' [s]{t}<u>|v\\w`x~y^z');
+  });
+
   test('change fires when focus leaves an edited field', async ({ mount, user, expect }) => {
     await mount(`${markup('aria-label="Name"')}<button id=after>after</button>`);
     const host = document.querySelector('forgo-input');

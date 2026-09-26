@@ -114,7 +114,7 @@ export class ForgoSelect extends ForgoBase {
       if (this._listbox.isOpen) this._close(false);
       if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
     }
-    this._trigger.toggleAttribute('aria-required', this.required);
+    if (this.required) this._trigger.setAttribute('aria-required', 'true'); else this._trigger.removeAttribute('aria-required');
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
     this._internals.setFormValue(this._value);

@@ -1,0 +1,125 @@
+import '../../src/components/creatable/creatable.js';
+import '../../src/components/icon/icon.js';
+import { suite } from '../harness/core.js';
+import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { deepQuery } from '../harness/dom.js';
+
+const trigger = host => host.shadowRoot.querySelector('.forgo-combo-trigger');
+const markup = attrs => `<forgo-creatable ${attrs}></forgo-creatable>`;
+const entry = () => deepQuery('.forgo-combo-search input');
+const feedback = () => deepQuery('.forgo-creatable-feedback');
+
+async function add({ user, expect }, host, text) {
+  await user.click(trigger(host));
+  await expect(entry).toBeFocused();
+  await user.type(text);
+  await user.press('Enter');
+}
+
+suite('forgo-creatable', api => {
+  const { test } = api;
+
+  disabledContract(api, {
+    markup: a => markup(`aria-label="Emails" ${a}`), part: trigger, state: h => h.value,
+    form: { name: 'e', valueAttrs: 'value="a@x.io"' },
+  });
+
+  formControlContract(api, {
+    markup, name: 'e',
+    initial: { attrs: 'value="a@x.io"', value: 'a@x.io' },
+    change: (ctx, host) => add(ctx, host, 'b@x.io'),
+    changed: 'a@x.io,b@x.io',
+    label: trigger,
+    required: { attrs: 'required' },
+  });
+
+  a11yContract(api, {
+    variants: {
+      'empty': markup('aria-label="Emails" placeholder="Add email"'),
+      'with values': markup('aria-label="Emails" value="a@x.io,b@x.io"'),
+    },
+    part: trigger, role: 'combobox', name: 'Emails',
+  });
+
+  test('Enter commits a pill and fires change once', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Emails"'));
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await add(ctx, host, 'hi@x.io');
+    await ctx.expect(() => host.selectedValues).toEqual(['hi@x.io']);
+    await ctx.expect(() => changes).toBe(1);
+  });
+
+  test('the delimiter key commits', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Emails" delimiter=","'));
+    await ctx.user.click(trigger(host));
+    await ctx.expect(entry).toBeFocused();
+    await ctx.user.type('one,two,');
+    await ctx.expect(() => host.selectedValues).toEqual(['one', 'two']);
+  });
+
+  test('duplicates are rejected with a status message', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Emails" value="dup"'));
+    await add(ctx, host, 'dup');
+    await ctx.expect(() => host.selectedValues).toEqual(['dup']);
+    await ctx.expect(feedback).toHaveText(/already added/);
+    await ctx.expect(feedback).toHaveAttribute('role', 'status');
+  });
+
+  test('setValidate blocks invalid values', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Emails"'));
+    await ctx.note('setValidate(v => v.includes("@") ? "" : "not an email")');
+    host.setValidate(v => (v.includes('@') ? '' : 'not an email'));
+    await add(ctx, host, 'nope');
+    await ctx.expect(() => host.selectedValues).toEqual([]);
+    await ctx.expect(feedback).toHaveText(/not an email/);
+  });
+
+  test('Tab commits pending text and moves to the next field', async (ctx) => {
+    await ctx.mount(`${markup('aria-label="Emails"')}<button id=after>after</button>`);
+    const host = document.querySelector('forgo-creatable');
+    await ctx.user.click(trigger(host));
+    await ctx.expect(entry).toBeFocused();
+    await ctx.user.type('pending');
+    await ctx.user.press('Tab');
+    await ctx.expect(() => host.selectedValues).toEqual(['pending']);
+    await ctx.expect(() => document.activeElement?.id).toBe('after');
+  });
+
+  test('Shift+Tab from the entry moves to the previous field', async (ctx) => {
+    await ctx.mount(`<button id=before>before</button>${markup('aria-label="Emails"')}`);
+    const host = document.querySelector('forgo-creatable');
+    await ctx.user.click(trigger(host));
+    await ctx.expect(entry).toBeFocused();
+    await ctx.user.press('Shift+Tab');
+    await ctx.expect(() => document.activeElement?.id).toBe('before');
+  });
+
+  test('Escape closes and returns focus to the trigger', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Emails"'));
+    await ctx.user.click(trigger(host));
+    await ctx.expect(entry).toBeFocused();
+    await ctx.user.press('Escape');
+    await ctx.expect(trigger(host)).toBeFocused();
+    await ctx.expect(trigger(host)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('Backspace in the empty entry removes the last pill', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Emails" value="a,b"'));
+    await ctx.user.click(trigger(host));
+    await ctx.expect(entry).toBeFocused();
+    await ctx.user.press('Backspace');
+    await ctx.expect(() => host.selectedValues).toEqual(['a']);
+  });
+
+  test('prefilled value and reset fire no change', async ({ mount, fixture, note, expect }) => {
+    let changes = 0;
+    fixture.root.addEventListener('change', () => changes++, true);
+    const host = await mount(markup('name="e" aria-label="Emails" value="a,b"'), { form: true });
+    await note('host.clear(); form.reset()');
+    host.clear();
+    fixture.form.reset();
+    await expect(() => host.selectedValues).toEqual(['a', 'b']);
+    await expect(() => changes).toBe(0);
+  });
+});

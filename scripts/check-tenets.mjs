@@ -11,6 +11,7 @@
  *                    (line-level opt-out: a `tenet-ok: <reason>` comment)
  *   handler-return   `el.onX = e => expr` — an on* handler's return value leaks; `false`
  *                    cancels the event (this silently broke typing in select's search)
+ *   aria-toggle      toggleAttribute('aria-…') writes aria-x="" — ARIA states need "true"/"false"
  *   spec             every src/components/<name>/ has test/specs/<name>.spec.js
  *   spec-manifest    every test/specs/*.spec.js is imported by test/specs/index.js
  *
@@ -84,6 +85,10 @@ for (const file of srcFiles) {
     for (const cb of ['formDisabledCallback', 'formResetCallback'])
       if (!new RegExp(`\\b${cb}\\s*\\(`).test(text)) report('form-contract', f, `missing ${cb}`);
   }
+
+  text.split('\n').forEach((line, i) => {
+    if (/toggleAttribute\(\s*['"]aria-/.test(line)) report('aria-toggle', f, `L${i + 1}: ${line.trim().slice(0, 70)}`);
+  });
 
   text.split('\n').forEach((line, i) => {
     const m = line.match(/\.on[a-z]+\s*=\s*\(?\w*\)?\s*=>\s*(?![\s{])(.*)/);

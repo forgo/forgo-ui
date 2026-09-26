@@ -3,28 +3,35 @@
  *
  * Enter commits text as a pill. Configurable delimiter character
  * (default ",") also commits on keystroke. Paste splits on delimiter
- * + newlines. Arrow keys navigate pills; Backspace/Delete removes.
+ * + newlines. Backspace in the empty field removes the last pill; Tab commits
+ * any pending text and moves on.
  *
  * Usage:
  *   <forgo-creatable name="emails" placeholder="Add email" delimiter=","></forgo-creatable>
  *
- * Attributes: placeholder, delimiter, value, name, width, aria-label
- * Properties: value (delimiter-separated), selectedValues (array)
+ * Attributes: placeholder, delimiter, value (initial values), name, width,
+ *   aria-label, disabled, required
+ * Properties: value (delimiter-separated), selectedValues (array), disabled,
+ *   required, form, validity
  * Methods: setValidate(fn, opts), clear()
- * Events: change (bubbles: true)
+ * Events: change (bubbles: true) — user adds/removals only, never init or API calls
  *
  * Shadow DOM + form-associated. Values submit as one delimiter-joined entry
- * under `name` (ElementInternals), no hidden input.
+ * under `name` (ElementInternals), no hidden input. `required` blocks submit
+ * while empty; form.reset() restores the initial values; <label for> and
+ * aria-label name the trigger.
  */
 import { esc } from '../../shared/escape.js';
-import { ForgoBase, panelHost } from '../base.js';
+import { ForgoBase, panelHost, isDisabled, syncLabel } from '../base.js';
 import { floatingParent } from '../../shared/positioning.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
-import { _comboMkPill, _comboChevron, comboTriggerStyles, comboDropdownStyles } from '../select/combo-helpers.js';
+import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
+  comboTriggerStyles, comboDropdownStyles } from '../select/combo-helpers.js';
 
 export class ForgoCreatable extends ForgoBase {
   static formAssociated = true;
+  static observedAttributes = ['disabled', 'required', 'aria-label'];
 
   constructor() {
     super();
@@ -33,10 +40,9 @@ export class ForgoCreatable extends ForgoBase {
   }
 
   connectedCallback() {
-    if (this._built) return;
+    if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
-    this._focusIdx = -1;
     this._validateFn = null;
     this._validateDebounce = 0;
     this._validateTimer = null;
@@ -57,8 +63,6 @@ export class ForgoCreatable extends ForgoBase {
 
     this._pillArea = document.createElement('div');
     this._pillArea.className = 'forgo-combo-pills';
-    this._pillArea.setAttribute('role', 'grid');
-    this._pillArea.setAttribute('aria-label', this.getAttribute('aria-label') || 'Selected values');
     this._trigger.appendChild(this._pillArea);
 
     /* Ghost pill -- live preview of what the user is typing */
@@ -117,7 +121,10 @@ export class ForgoCreatable extends ForgoBase {
     });
 
     /* -- Open/close logic ------------------------------------------ */
-    this._trigger.addEventListener('click', () => this._isOpen ? this._close() : this._open());
+    this._trigger.addEventListener('click', e => {
+      if (e.target.closest('.forgo-combo-pill-x')) return;
+      this._isOpen ? this._close() : this._open();
+    });
     this._trigger.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -171,14 +178,15 @@ export class ForgoCreatable extends ForgoBase {
         return;
       }
       if (e.key === 'Tab') {
-        e.preventDefault();
         e.stopPropagation();
-        /* Commit leftover, close, move focus to next element after trigger */
+        /* Commit leftover, close, and park focus on the trigger *without*
+           preventDefault: the browser's own Tab then moves on from the trigger,
+           in either direction, respecting shadow DOM and tabindex order. */
         var tab_text = val.trim();
         if (tab_text) this._commit(tab_text);
         this._input.value = '';
         this._closeQuiet();
-        this._focusNext(e.shiftKey);
+        this._trigger.focus();
         return;
       }
       if (e.key === 'Escape') {
@@ -220,9 +228,53 @@ export class ForgoCreatable extends ForgoBase {
       if (text) this._commitMulti(text);
     });
 
-    /* Pre-populate */
-    var init = this.getAttribute('value');
-    if (init) this._commitMulti(init);
+    /* Pre-populate (no validation, no change event) — also the reset target */
+    this._default = this._split(this.getAttribute('value') || '');
+    this._setValues(this._default);
+    this._syncState();
+  }
+
+  attributeChangedCallback() { if (this._built) this._syncState(); }
+
+  /* ── form-associated lifecycle ── */
+  formDisabledCallback() { this._syncState(); }
+  formResetCallback() { this._setValues(this._default || []); this._input.value = ''; this._clearError(); }
+  formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
+
+  _split(text) {
+    var re = this._delim ? new RegExp('[' + this._escRegex(this._delim) + '\\n\\r]+') : /[\n\r,]+/;
+    return text.split(re).map(function(s) { return s.trim(); }).filter(Boolean);
+  }
+
+  /* Programmatic: replace all values (no change event). */
+  _setValues(values) {
+    if (!this._built) return;
+    this._values = [];
+    this._pillArea.querySelectorAll('.forgo-combo-pill:not(.forgo-creatable-ghost)').forEach(function(p) { p.remove(); });
+    for (var i = 0; i < values.length; i++) {
+      if (this._values.includes(values[i])) continue;
+      this._values.push(values[i]);
+      this._pillArea.insertBefore(this._mkPill(values[i]), this._ghost);
+    }
+    this._syncPlaceholder();
+  }
+
+  /* Disabled + name; form value/validity live in _syncPlaceholder. */
+  _syncState() {
+    var disabled = isDisabled(this);
+    this._trigger.tabIndex = disabled ? -1 : 0;
+    if (disabled) {
+      this._trigger.setAttribute('aria-disabled', 'true');
+      this._closeQuiet();
+      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
+    } else {
+      this._trigger.removeAttribute('aria-disabled');
+    }
+    if (this.required) this._trigger.setAttribute('aria-required', 'true');
+    else this._trigger.removeAttribute('aria-required');
+    syncLabel(this, this._internals, this._trigger);
+    var name = this._trigger.getAttribute('aria-label');
+    this._input.setAttribute('aria-label', name ? 'Add to ' + name : 'Add value');
     this._syncPlaceholder();
   }
 
@@ -235,7 +287,7 @@ export class ForgoCreatable extends ForgoBase {
   /* -- Open/close -------------------------------------------------- */
 
   _open() {
-    if (this._isOpen) return;
+    if (this._isOpen || isDisabled(this)) return;
     this._isOpen = true;
     this._trigger.setAttribute('aria-expanded', 'true');
     this._wrap.classList.add('forgo-combo-open');
@@ -253,18 +305,6 @@ export class ForgoCreatable extends ForgoBase {
     if (!this._isOpen) return;
     this._closeQuiet();
     this._trigger.focus();
-  }
-
-  /* Move focus to the next (or previous if shift) focusable element after this component */
-  _focusNext(reverse) {
-    var all = Array.from(document.querySelectorAll(
-      'a[href],button:not([disabled]),input:not([type="hidden"]):not([disabled]),' +
-      'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
-    )).filter(function(el) { return el.offsetParent !== null; }); /* visible only */
-    var idx = all.indexOf(this._trigger);
-    if (idx === -1) idx = 0;
-    var next = reverse ? idx - 1 : idx + 1;
-    if (next >= 0 && next < all.length) all[next].focus();
   }
 
   /* Close without stealing focus -- used by Tab to let browser handle focus order */
@@ -371,7 +411,7 @@ export class ForgoCreatable extends ForgoBase {
 
   _remove(val) {
     var idx = this._values.indexOf(val);
-    if (idx === -1) return;
+    if (idx === -1 || isDisabled(this)) return;
     this._values.splice(idx, 1);
     var pill = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
     if (pill) pill.remove();
@@ -390,7 +430,7 @@ export class ForgoCreatable extends ForgoBase {
   /* -- Helpers ----------------------------------------------------- */
 
   _syncPlaceholder() {
-    this._internals.setFormValue(this.value);
+    _comboFormSync(this, this._internals, this._values, this._trigger, this._delim || ',');
     var hasPills = this._values.length > 0;
     this._pillArea.style.display = hasPills ? '' : 'none';
     if (!this._isOpen) {
@@ -471,7 +511,7 @@ export class ForgoCreatable extends ForgoBase {
       this._feedbackEl.innerHTML = '<span class="forgo-creatable-err">' + esc(err) + '</span>';
       this._feedbackEl.className = 'forgo-creatable-feedback has-error';
     } else {
-      this._feedbackEl.innerHTML = '<span class="forgo-creatable-hint">Press ' + keys +
+      this._feedbackEl.innerHTML = '<span class="forgo-creatable-hint">Press ' + keys + // tenet-ok: keys is escaped markup from _hintKeys
         ' to add <strong>' + esc(text) + '</strong></span>';
       this._feedbackEl.className = 'forgo-creatable-feedback';
     }
@@ -492,7 +532,7 @@ export class ForgoCreatable extends ForgoBase {
 
   get value() { return this._values.join(this._delim || ','); }
   get selectedValues() { return this._values.slice(); }
-  focus() { if (this._trigger) this._trigger.focus(); }
+  focus(opts) { if (this._trigger) this._trigger.focus(opts); }
 
   setValidate(fn, opts) {
     this._validateFn = fn;
@@ -500,12 +540,19 @@ export class ForgoCreatable extends ForgoBase {
   }
 
   clear() {
-    this._values = [];
-    this._pillArea.querySelectorAll('.forgo-combo-pill:not(.forgo-creatable-ghost)').forEach(function(p) { p.remove(); });
+    this._setValues([]);
     this._input.value = '';
     this._clearError();
-    this._syncPlaceholder();
   }
+
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get required() { return this.hasAttribute('required'); }
+  set required(v) { this.toggleAttribute('required', !!v); }
+  get form() { return this._internals.form; }
+  get validity() { return this._internals.validity; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
 }
 
 customElements.define('forgo-creatable', ForgoCreatable);
