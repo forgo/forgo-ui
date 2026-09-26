@@ -5,7 +5,7 @@
  * <iframe>. Query params:
  *   driver=trusted|synthetic   input driver (trusted needs the CDP bridge; falls back to synthetic)
  *   mode=ci                    run everything immediately and report to the CLI
- *   grep=<text>                only tests whose "suite › name" contains <text>
+ *   grep=<pattern>             only tests whose "suite › name" matches (regex, or substring if invalid)
  *   theme=none                 run without the default theme stylesheet
  *
  * Exposes window.__harness = { runner, suites, Runner, driverName } for the runner UI.
@@ -32,9 +32,12 @@ window.dispatchEvent(new CustomEvent('forgo-harness-ready'));
 if (params.get('mode') === 'ci') {
   const grep = params.get('grep');
   const report = msg => window.top.__forgoReport?.(JSON.stringify(msg));
-  const slim = r => ({ ...r, steps: r.steps.map(s => ({ index: s.index, kind: s.kind, label: s.label, status: s.status, error: s.error })) });
+  const slim = r => ({ ...r, steps: r.steps.map(s => ({ index: s.index, kind: s.kind, label: s.label, status: s.status, error: s.error, t: s.t })) });
   runner.addEventListener('test-end', e => report({ type: 'test-end', result: slim(e.detail.result) }));
-  const tests = Runner.select(grep ? t => t.id.includes(grep) : null);
+  /* grep: a regex when it parses as one (e.g. "Tab stays|Escape"), else a substring */
+  let match = null;
+  if (grep) { try { const re = new RegExp(grep); match = t => re.test(t.id); } catch { match = t => t.id.includes(grep); } }
+  const tests = Runner.select(match);
   report({ type: 'run-start', driver: driver.name, total: tests.length });
   const summary = await runner.run(tests);
   report({ type: 'run-end', passed: summary.passed, failed: summary.failed, fixme: summary.fixme, ms: summary.ms });

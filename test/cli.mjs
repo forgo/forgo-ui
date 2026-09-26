@@ -7,6 +7,7 @@
  *   node test/cli.mjs --grep="forgo-button › disabled"
  *   node test/cli.mjs --headed            open the visual runner in a real window (trusted input)
  *   node test/cli.mjs --runner            run headless *through* the visual runner UI (self-test of the UI + iframe input)
+ *   node test/cli.mjs --debug             log every trusted-input bridge call
  *
  * Pieces:
  *   1. node:http static server over the repo root (random port)
@@ -132,30 +133,34 @@ function inputBridge(cdp, session) {
   let modifiers = 0;
   let buttons = 0;
   const send = (m, p) => cdp.send(m, p, session);
-  const isMac = process.platform === 'darwin';
 
   async function key(type, name) {
     const k = keyDef(name);
     const mod = MODIFIERS[k.key];
-    if (mod && type === 'keyDown') modifiers |= mod.bit;
+    /* `modifiers` is the state *after* this event (a Shift keyUp reports Shift released) */
+    if (mod) modifiers = type === 'keyDown' ? modifiers | mod.bit : modifiers & ~mod.bit;
     const editing = (modifiers & (MODIFIERS.Control.bit | MODIFIERS.Meta.bit));
     const text = type === 'keyDown' && k.text && !editing ? k.text : undefined;
     /* Editing shortcuts aren't handled natively when input is synthesized; name the command. */
     const commands = type === 'keyDown' && editing && k.key.toLowerCase() === 'a' ? ['selectAll'] : undefined;
+    /* Never send nativeVirtualKeyCode: it's the *platform* key code, and passing a
+       Windows VK on macOS (Esc 27, Shift 16 → unrelated Mac keys) leaves Chrome
+       in a state where the next mouse move is acked seconds late or never. */
     await send('Input.dispatchKeyEvent', {
       type: type === 'keyDown' ? (text ? 'keyDown' : 'rawKeyDown') : 'keyUp',
-      key: k.key, code: k.code, windowsVirtualKeyCode: k.keyCode, nativeVirtualKeyCode: k.keyCode,
+      key: k.key, code: k.code, windowsVirtualKeyCode: k.keyCode,
       text, unmodifiedText: text, modifiers, commands, isSystemKey: false,
     });
-    if (mod && type === 'keyUp') modifiers &= ~mod.bit;
-    void isMac;
   }
 
   return {
     async mouse({ type, x, y, button = 'none', clickCount = 0 }) {
+      /* `buttons` is the state *after* this event: a release must report 0, or
+         Chrome thinks the button is still held and the next move starts a drag
+         (headless then waits forever on drag-and-drop). */
       if (type === 'mousePressed') buttons = 1;
-      await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : button, buttons, clickCount, modifiers });
       if (type === 'mouseReleased') buttons = 0;
+      await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : button, buttons, clickCount, modifiers });
     },
     key: ({ type, key: name }) => key(type, name),
     async type({ text }) { for (const ch of text) { await key('keyDown', ch); await key('keyUp', ch); } },
@@ -180,7 +185,7 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}`;
   const chrome = launchChrome();
   let exitCode = 1;
-  const done = () => { chrome.cleanup(); server.close(); };
+  const done = () => { chrome.cleanup(); server.closeAllConnections?.(); server.close(); };
   process.on('SIGINT', () => { done(); process.exit(130); });
 
   try {
@@ -192,10 +197,10 @@ async function main() {
 
     await send('Runtime.enable');
     await send('Page.enable');
-    await send('Accessibility.enable');
+    await send('Accessibility.enable');   // keeps the AX tree live; without it reads can be stale
     await send('Runtime.addBinding', { name: '__forgoCdp' });
     await send('Runtime.addBinding', { name: '__forgoReport' });
-    await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    await send('Emulation.setFocusEmulationEnabled', { enabled: true });   // page stays focused even if the headed window isn't
     if (!HEADED) await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
     const bridge = inputBridge(cdp, session);
@@ -213,11 +218,16 @@ async function main() {
       if (name === '__forgoCdp') {
         const { id, op, args: a } = JSON.parse(payload);
         let result = null, error = null;
+        const t0 = performance.now();
+        if (args.debug) console.log(dim(`  [cdp] → ${op} ${JSON.stringify(a)}`));
         try { result = await bridge[op](a, executionContextId); } catch (e) { error = e.message; }
+        if (args.debug) console.log(dim(`  [cdp] ← ${op} ${error ? 'ERROR ' + error : 'ok'} ${Math.round(performance.now() - t0)}ms`));
+        const t1 = performance.now();
         await send('Runtime.evaluate', {
           contextId: executionContextId,
           expression: `window.__forgoCdpResolve(${id}, ${JSON.stringify(result)}, ${JSON.stringify(error)})`,
         }).catch(() => {});
+        if (args.debug) console.log(dim(`  [cdp] ⇠ resolve ${op} ${Math.round(performance.now() - t1)}ms`));
         return;
       }
       if (name !== '__forgoReport') return;
@@ -264,7 +274,8 @@ async function main() {
     console.error(red(`test runner error: ${e.message}`));
   } finally {
     done();
-    process.exitCode = exitCode;
+    /* exit explicitly: a wedged socket or child must never keep CI waiting */
+    process.exit(exitCode);
   }
 }
 
@@ -272,6 +283,10 @@ function printResult(r, failures) {
   const icon = r.status === 'pass' ? green('✓') : r.status === 'fixme' ? yellow('◌') : red('✗');
   const name = `${dim(r.suite + ' ›')} ${r.name}`;
   console.log(`  ${icon} ${name} ${dim(`${r.ms}ms`)}`);
+  if (args.debug) {
+    const t0 = r.steps[0]?.t ?? 0;
+    for (const s of r.steps) console.log(dim(`      +${String(s.t - t0).padStart(5)}ms  ${s.index} ${s.label}`));
+  }
   if (r.status === 'fail') {
     failures.push(`${r.suite} › ${r.name}`);
     const step = r.steps.find(s => s.status === 'fail');

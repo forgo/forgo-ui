@@ -14,6 +14,7 @@
  */
 import { describe, deepActiveElement, isVisible } from './dom.js';
 import { ax, audit, getInternals } from './a11y.js';
+import { tick } from './core.js';
 
 export class AssertionError extends Error {
   constructor(message, expected, actual) {
@@ -46,7 +47,7 @@ export function createExpect(ctx, driver) {
           last = await check(current(), ...args);
           if (last.pass !== negate) return;
           if (performance.now() >= deadline) break;
-          await new Promise(r => requestAnimationFrame(r));
+          await tick();
         }
         throw new AssertionError(`${label} failed${last.message ? ': ' + last.message : ''}`,
           negate ? `not ${fmt(last.expected)}` : last.expected, last.actual);
