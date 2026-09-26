@@ -7,7 +7,7 @@
  * restores focus/scroll so every test starts from the same state (which is
  * what makes rewind-by-replay deterministic).
  */
-import { nextFrame } from './core.js';
+import { tick } from './core.js';
 
 export function createFixture() {
   const before = new Set(document.body.children);
@@ -39,7 +39,7 @@ export function createFixture() {
       const tags = new Set([...root.querySelectorAll('*')]
         .map(n => n.localName).filter(n => n.includes('-')));
       await Promise.all([...tags].map(t => customElements.whenDefined(t)));
-      await nextFrame();
+      await tick();
       return first;
     },
 
@@ -54,7 +54,7 @@ export function createFixture() {
       }
       document.activeElement?.blur?.();
       window.scrollTo(0, 0);
-      await nextFrame();
+      await tick();
     },
   };
 }

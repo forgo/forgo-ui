@@ -15,9 +15,11 @@
  */
 import { resolve, centerOf, deepElementFromPoint, describe, deepActiveElement, composedParent, isVisible } from './dom.js';
 import { parseCombo } from './keys.js';
+import { tick } from './core.js';
 
 export function createUser(ctx, driver) {
-  const settle = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  /* let handlers, microtasks and one frame (bounded; see core.tick) run */
+  const settle = () => tick();
 
   function pointFor(target, opts, verb) {
     const el = resolve(target);

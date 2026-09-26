@@ -217,4 +217,14 @@ export function serializeError(e) {
 }
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
-export const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+/* One settle beat: the next animation frame *or* `ms`, whichever comes first.
+   Frames matter — Chrome updates layout and the accessibility tree in the frame
+   lifecycle, so pure timers can read a stale AX tree — but rAF alone can stall
+   (throttled in hidden iframes / background tabs, deferred in headless Chrome
+   after some synthesized input), so a timer always bounds the wait. */
+export const tick = (ms = 50) => new Promise(r => {
+  let done = false;
+  const go = () => { if (!done) { done = true; r(); } };
+  requestAnimationFrame(go);
+  setTimeout(go, ms);
+});
