@@ -4,3 +4,6 @@
  * Keep alphabetical.
  */
 import './button.spec.js';
+import './checkbox.spec.js';
+import './input.spec.js';
+import './select.spec.js';

@@ -14,7 +14,6 @@ import { css } from '../base.js';
 export const comboTriggerStyles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
   :host([width]) { width: auto; }
-  :host([disabled]) { opacity: 0.5; pointer-events: none; }
   .forgo-combo {
     position: relative; display: flex; align-items: center; box-sizing: border-box;
     min-height: var(--forgo-combo-h, var(--forgo-control-h, 28px));
@@ -25,7 +24,7 @@ export const comboTriggerStyles = css`
     transition: border-color var(--forgo-transition, 150ms ease),
                 box-shadow var(--forgo-transition, 150ms ease);
   }
-  .forgo-combo:focus-within {
+  .forgo-combo:has(:focus-visible) {
     border-color: var(--forgo-combo-border-focus, var(--forgo-accent, #6d9cff));
     box-shadow: var(--forgo-combo-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }

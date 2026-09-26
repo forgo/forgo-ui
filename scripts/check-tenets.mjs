@@ -9,6 +9,8 @@
  *   form-contract    formAssociated classes implement formDisabledCallback + formResetCallback
  *   html-sink        innerHTML/insertAdjacentHTML/outerHTML with a ${…} not wrapped in esc(…)
  *                    (line-level opt-out: a `tenet-ok: <reason>` comment)
+ *   handler-return   `el.onX = e => expr` — an on* handler's return value leaks; `false`
+ *                    cancels the event (this silently broke typing in select's search)
  *   spec             every src/components/<name>/ has test/specs/<name>.spec.js
  *   spec-manifest    every test/specs/*.spec.js is imported by test/specs/index.js
  *
@@ -82,6 +84,12 @@ for (const file of srcFiles) {
     for (const cb of ['formDisabledCallback', 'formResetCallback'])
       if (!new RegExp(`\\b${cb}\\s*\\(`).test(text)) report('form-contract', f, `missing ${cb}`);
   }
+
+  text.split('\n').forEach((line, i) => {
+    const m = line.match(/\.on[a-z]+\s*=\s*\(?\w*\)?\s*=>\s*(?![\s{])(.*)/);
+    if (m && !/^\w+\.(preventDefault|stopPropagation)\(\)/.test(m[1].trim()))
+      report('handler-return', f, `L${i + 1}: ${line.trim().slice(0, 70)}`);
+  });
 
   for (const m of text.matchAll(/(?:innerHTML|outerHTML)\s*\+?=(?!=)|insertAdjacentHTML\(\s*['"][\w-]+['"]\s*,/g)) {
     const lineNo = text.slice(0, m.index).split('\n').length;

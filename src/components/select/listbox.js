@@ -23,12 +23,15 @@ export class ForgoListbox {
   /**
    * @param {HTMLElement} owner - The component element that owns this listbox
    * @param {Function} onPick - Callback(value, label) when an option is selected
-   * @param {{ searchable?: boolean, onClose?: () => void }} [opts]
+   * @param {{ searchable?: boolean, onClose?: () => void, onEscape?: () => void }} [opts]
+   *   onClose  — outside click (focus stays where the user clicked)
+   *   onEscape — Escape in the panel (owner should close and restore focus)
    */
   constructor(owner, onPick, opts) {
     this.owner = owner;
     this.onPick = onPick;
     this._onClose = opts && opts.onClose;
+    this._onEscape = opts && opts.onEscape;
     this.uid = 'forgo-lb-' + (++_forgoId);
     this.allOpts = [];
     this.flat = [];
@@ -43,7 +46,6 @@ export class ForgoListbox {
     /* Build self-shadowed dropdown panel (escapes stacking contexts, no global CSS) */
     this.dropdown = panelHost(comboDropdownStyles);
     this.dropdown.id = this.uid;
-    this.dropdown.setAttribute('role', 'listbox');
     this._root = this.dropdown.shadowRoot;
 
     /* Search input at top of dropdown (optional) */
@@ -54,14 +56,24 @@ export class ForgoListbox {
       this.searchInput.type = 'text';
       this.searchInput.placeholder = 'Search\u2026';
       this.searchInput.setAttribute('aria-label', 'Search options');
-      this.searchInput.oninput = () => this.filter(this.searchInput.value, this._excludeSet);
-      this.searchInput.onkeydown = e => this._onKey(e);
+      /* The search field is the popup's combobox: options live in the same
+         shadow root, so aria-controls / aria-activedescendant resolve. */
+      this.searchInput.setAttribute('role', 'combobox');
+      this.searchInput.setAttribute('aria-autocomplete', 'list');
+      this.searchInput.setAttribute('aria-expanded', 'true');
+      this.searchInput.setAttribute('aria-controls', 'listbox');
+      this.searchInput.oninput = () => { this.filter(this.searchInput.value, this._excludeSet); };
+      /* Block body: an on* handler that returns false cancels the event, and
+         handleKey() returns false for keys it doesn't handle (e.g. letters). */
+      this.searchInput.onkeydown = e => { this._onKey(e); };
       searchWrap.appendChild(this.searchInput);
       this._root.appendChild(searchWrap);
     }
 
     this.viewport = document.createElement('div');
     this.viewport.className = 'forgo-combo-viewport';
+    this.viewport.id = 'listbox';
+    this.viewport.setAttribute('role', 'listbox');
     this._root.appendChild(this.viewport);
 
     floatingParent(owner).appendChild(this.dropdown);
@@ -83,7 +95,7 @@ export class ForgoListbox {
       activateOnSpace: false,
       onHighlight: idx => { this.idx = idx; this._applyHighlight(); },
       onActivate: o => { if (!o.disabled) this.onPick(o.value, o.label); },
-      onEscape: () => this.close(),
+      onEscape: () => { if (this._onEscape) this._onEscape(); else this.close(); },
       onTab: () => this.close(),
     });
     this.viewport.addEventListener('scroll', () => { if (this._virt) this._renderVirtual(); });
@@ -209,9 +221,10 @@ export class ForgoListbox {
     if (o.disabled) el.setAttribute('aria-disabled', 'true');
     el.setAttribute('role', 'option');
     el.id = this.uid + '-' + i;
+    el.setAttribute('aria-selected', String(el.id === this._activeId));
     el.textContent = o.label;
     el.dataset.value = o.value;
-    el.onmouseenter = () => this._roving.setIndex(i);
+    el.onmouseenter = () => { this._roving.setIndex(i); };
     el.onmousedown = e => e.preventDefault();
     el.onclick = () => { if (!o.disabled) this.onPick(o.value, o.label); };
     return el;
@@ -243,10 +256,20 @@ export class ForgoListbox {
     }
   }
 
+  /** Label the option list (shown to AT as the listbox name). */
+  setLabel(text) { this.viewport.setAttribute('aria-label', text); }
+
   _applyHighlight() {
-    this.viewport.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
-    if (this.idx < 0) return;
-    const el = this.viewport.querySelector('#' + CSS.escape(this.uid + '-' + this.idx));
-    if (el) { el.classList.add('active'); el.scrollIntoView({ block: 'nearest' }); }
+    this.viewport.querySelectorAll('.active').forEach(el => {
+      el.classList.remove('active');
+      el.setAttribute('aria-selected', 'false');
+    });
+    this._activeId = this.idx < 0 ? null : this.uid + '-' + this.idx;
+    const el = this._activeId && this.viewport.querySelector('#' + CSS.escape(this._activeId));
+    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); el.scrollIntoView({ block: 'nearest' }); }
+    if (this.searchInput) {
+      if (el) this.searchInput.setAttribute('aria-activedescendant', el.id);
+      else this.searchInput.removeAttribute('aria-activedescendant');
+    }
   }
 }

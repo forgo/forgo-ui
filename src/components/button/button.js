@@ -32,13 +32,16 @@
  *   data-size    — starter-theme shortcut: sm | lg.
  *   justify      — left | right (default: centered). Aligns slot/label row.
  *   full-width   — boolean. Button fills its container's inline size.
- *   disabled     — boolean. Propagates to the inner <button>.
+ *   disabled     — boolean. Propagates to the inner <button>; also honours
+ *                  an ancestor <fieldset disabled>.
+ *   type         — submit (default, like native) | reset | button.
  *
  * Events: forwards native click from the inner button (it bubbles out of
- * the shadow root). The inner button is type="submit" so it participates
- * in an enclosing light-DOM <form> when present.
+ * the shadow root). Form-associated (ElementInternals): type=submit submits
+ * the owning <form> (form.requestSubmit(), so validation and `submit` run);
+ * type=reset resets it.
  */
-import { ForgoBase, css } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 
 const styles = css`
   :host {
@@ -86,10 +89,6 @@ const styles = css`
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }
-  :host([disabled]) button {
-    opacity: 0.5;
-    pointer-events: none;
-  }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
@@ -100,32 +99,59 @@ const styles = css`
 `;
 
 export class ForgoButton extends ForgoBase {
-  static observedAttributes = ['disabled'];
+  static formAssociated = true;
+  static observedAttributes = ['disabled', 'aria-label'];
 
   constructor() {
     super();
+    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.innerHTML =
-      '<button type="submit">' +
+      '<button type="button">' +
       '<slot name="left"></slot>' +
       '<slot></slot>' +
       '<slot name="right"></slot>' +
       '</button>';
     this._btn = root.querySelector('button');
+    this.addEventListener('click', () => this._activate());
   }
 
   connectedCallback() {
     this._syncDisabled();
+    syncLabel(this, this._internals, this._btn);
   }
 
   attributeChangedCallback(name) {
     if (name === 'disabled') this._syncDisabled();
+    else syncLabel(this, this._internals, this._btn);
+  }
+
+  formDisabledCallback() { this._syncDisabled(); }
+  formResetCallback() { /* a button holds no form state */ }
+
+  /* Runs after the capture-phase disabled guard, so never while disabled. */
+  _activate() {
+    const form = this._internals.form;
+    if (!form) return;
+    const type = this.type;
+    if (type === 'submit') form.requestSubmit();
+    else if (type === 'reset') form.reset();
   }
 
   _syncDisabled() {
-    if (this._btn) this._btn.disabled = this.hasAttribute('disabled');
+    if (this._btn) this._btn.disabled = isDisabled(this);
   }
 
+  get type() {
+    const t = (this.getAttribute('type') || '').toLowerCase();
+    return t === 'reset' || t === 'button' ? t : 'submit';
+  }
+  set type(v) { this.setAttribute('type', v); }
+
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+
+  get form() { return this._internals.form; }
   get button() { return this._btn; }
 }
 

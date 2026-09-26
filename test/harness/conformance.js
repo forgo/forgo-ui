@@ -186,13 +186,17 @@ export function cursorAt(el) {
   return hit ? getComputedStyle(hit).cursor : 'none';
 }
 
-/** Does the focused element (or its shadow host) paint a ring — outline or box-shadow? */
+/** Does keyboard focus paint a ring (outline or box-shadow)? */
 function focusRingVisible() {
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
   if (!a || a === document.body) return false;
+  /* the ring may be drawn by the focused element, any ancestor within its
+     shadow root (e.g. a wrapper using :has(:focus-visible)), or the host */
+  const chain = [];
   const root = a.getRootNode();
-  const chain = root instanceof ShadowRoot ? [a, root.host] : [a];
+  for (let n = a; n && n !== root; n = n.parentNode) if (n instanceof Element) chain.push(n);
+  if (root instanceof ShadowRoot) chain.push(root.host);
   return chain.some(n => {
     const cs = getComputedStyle(n);
     return (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none');

@@ -112,9 +112,9 @@ export class ForgoModal extends HTMLElement {
       body.innerHTML = this.innerHTML;
 
       const cancel = mkButton('Cancel', 'btn');
-      cancel.onclick = () => this._close(false);
+      cancel.onclick = () => { this._close(false); };
       const confirm = mkButton('Confirm', danger ? 'btn btn-danger' : 'btn btn-primary');
-      confirm.onclick = () => this._close(true);
+      confirm.onclick = () => { this._close(true); };
       actions.appendChild(cancel);
       actions.appendChild(confirm);
 
@@ -166,9 +166,9 @@ export class ForgoPrompt {
       dialog.insertBefore(input, actions);
 
       const cancel = mkButton('Cancel', 'btn');
-      cancel.onclick = () => done(false);
+      cancel.onclick = () => { done(false); };
       const ok = mkButton(opts.confirmText || 'OK', 'btn btn-primary');
-      ok.onclick = () => done(true);
+      ok.onclick = () => { done(true); };
       actions.appendChild(cancel);
       actions.appendChild(ok);
 

@@ -43,13 +43,69 @@ export const tokens = css`
   }
 `;
 
+/* ── Disabled contract ───────────────────────────────────────────────
+   One implementation for every component (see CLAUDE.md):
+   - the host shows the not-allowed cursor and dims; inner parts drop
+     pointer events so the pointer always lands on the host (a host with
+     pointer-events:none could never show a cursor)
+   - clicks are swallowed in the capture phase (guardDisabled)
+   - :host(:disabled) also matches form-associated hosts disabled by an
+     ancestor <fieldset disabled>
+   Components still remove their inner focusables from the tab order and
+   expose the state to AT (native `disabled` or aria-disabled). */
+
+export const disabledStyles = css`
+  :host([disabled]), :host(:disabled) {
+    cursor: var(--forgo-disabled-cursor, not-allowed);
+    opacity: var(--forgo-disabled-opacity, 0.5);
+  }
+  :host([disabled]) *, :host(:disabled) *,
+  :host([disabled]) ::slotted(*), :host(:disabled) ::slotted(*) {
+    pointer-events: none;
+  }
+`;
+
+/** Disabled by attribute, or (form-associated) by a disabled fieldset. */
+export function isDisabled(el) {
+  return el.hasAttribute('disabled') || el.matches(':disabled');
+}
+
+/** Swallow pointer activation on a disabled host before any listener sees it. */
+export function guardDisabled(host) {
+  const block = e => {
+    if (!isDisabled(host)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  for (const type of ['click', 'dblclick', 'auxclick', 'mousedown', 'pointerdown'])
+    host.addEventListener(type, block, { capture: true });
+}
+
+/* ── Label forwarding ────────────────────────────────────────────────
+   <label for> and aria-label name the *host*; the focusable control lives
+   in the shadow root, where those associations can't reach. Mirror the
+   host's name onto the inner control. `internals` is optional
+   (form-associated hosts get their <label>s from internals.labels). */
+export function syncLabel(host, internals, target) {
+  const labels = internals?.labels ? [...internals.labels] : [];
+  const text = (host.getAttribute('aria-label') ||
+    labels.map(l => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).trim();
+  if (text) target.setAttribute('aria-label', text);
+  else target.removeAttribute('aria-label');
+}
+
 /* ── Base class ──────────────────────────────────────────────────── */
 
 export class ForgoBase extends HTMLElement {
-  /* Attach shadow DOM with shared tokens */
+  constructor() {
+    super();
+    guardDisabled(this);
+  }
+
+  /* Attach shadow DOM with shared tokens + the disabled contract */
   createShadow(componentStyles) {
     this.attachShadow({ mode: 'open' });
-    const sheets = [tokens];
+    const sheets = [tokens, disabledStyles];
     if (componentStyles) sheets.push(componentStyles);
     this.shadowRoot.adoptedStyleSheets = sheets;
     return this.shadowRoot;

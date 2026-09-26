@@ -44,7 +44,7 @@ export class ForgoToast {
     el.className = 'toast ' + cls;
     el.setAttribute('role', 'status');
     el.textContent = text;
-    el.onclick = () => el.remove();
+    el.onclick = () => { el.remove(); };
     ForgoToast._container().appendChild(el);
     setTimeout(() => { if (el.parentNode) el.remove(); }, 3000);
   }
