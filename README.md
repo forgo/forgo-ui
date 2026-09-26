@@ -22,7 +22,8 @@ npm run dev          # python3 -m http.server 8000
 python3 -m http.server 8000
 ```
 
-Then open:
+Then open **http://localhost:8000/** (the root `index.html` redirects to `docs/`), or go
+directly to:
 
 - **http://localhost:8000/docs/** — overview / landing page
 - **http://localhost:8000/docs/components_showcase.html** — the component gallery
@@ -34,6 +35,30 @@ Then open:
 
 Serve from the repo root so the docs' `../src` and `../theme` paths resolve. The
 same files work unchanged from any host or the CDN.
+
+## Tests
+
+A zero-dependency harness lives in `test/` — no Playwright, no npm installs; just
+Node ≥ 22 and a local Chrome.
+
+```bash
+npm test                      # headless Chrome, trusted input via DevTools Protocol
+npm test -- --driver=synthetic  # headless, in-page synthetic events
+npm test -- --grep="forgo-button › disabled"
+npm run test:headed           # the visual runner in a real window, trusted input
+npm run check                 # token lint + tenet checks + tests
+```
+
+Or open **http://localhost:8000/test/** under `npm run dev` for the **visual
+runner**: watch a cursor drive each component through its states, with a live
+step log. Pause, single-step, change speed, and click any step (or scrub) to
+rewind the test to that point.
+
+Specs are `test/specs/<component>.spec.js`. Shared contracts (disabled, form
+control, accessibility) live in `test/harness/conformance.js`, so every
+component is held to the same bar. `test.fixme` records a known bug. It must
+keep failing, and it turns the run red once the bug is fixed, so the fix gets
+locked in.
 
 ## Layout
 
@@ -48,6 +73,8 @@ theme/
   default-theme.css      @imports tokens + vocabulary (the batteries-included theme)
   forgo-theme.css        back-compat alias for default-theme.css
 docs/                    landing page + component gallery + forms-test.html
+test/                    zero-dep harness (runner, drivers, a11y model, conformance) + specs
+scripts/                 lint-tokens.mjs, check-tenets.mjs (tenet guardrails, ratcheted)
 ```
 
 Every component is Shadow-DOM encapsulated; form controls (input, select,
