@@ -25,7 +25,10 @@
  *
  * Attributes:
  *   value     — required identifier emitted in the container's change event.
- *   disabled  — boolean. Not selectable; skipped by keyboard nav.
+ *   disabled  — boolean. Not selectable; skipped by keyboard nav; aria-disabled.
+ *   panel     — id of the element this tab controls (same document/shadow tree).
+ *               The container makes it role=tabpanel, labelled by this tab, and
+ *               shows it only while the tab is selected.
  *   justify   — left | center | right. Per-tab override of the container's
  *               justify cascade.
  *
@@ -86,13 +89,6 @@ const styles = css`
       var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
     border-radius: var(--forgo-tab-radius, 4px);
   }
-  :host([disabled]) {
-    pointer-events: none;
-  }
-  :host([disabled]) .tab {
-    opacity: 0.4;
-    cursor: default;
-  }
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
     display: inline-flex;
@@ -100,6 +96,8 @@ const styles = css`
     pointer-events: none;
   }
 `;
+
+let _uid = 0;
 
 export class ForgoTab extends ForgoBase {
   constructor() {
@@ -113,11 +111,32 @@ export class ForgoTab extends ForgoBase {
       '</div>';
   }
 
+  static observedAttributes = ['disabled', 'value', 'panel'];
+
   connectedCallback() {
     if (!this.hasAttribute('role')) this.setAttribute('role', 'tab');
+    if (!this.id) this.id = 'forgo-tab-' + (++_uid);
+    this._sync();
+  }
+
+  attributeChangedCallback() {
+    if (!this.isConnected) return;
+    this._sync();
+    /* let the container re-resolve selection / roving / panels */
+    this.dispatchEvent(new Event('forgo-tab-update', { bubbles: true }));
+  }
+
+  _sync() {
+    if (this.hasAttribute('disabled')) this.setAttribute('aria-disabled', 'true');
+    else this.removeAttribute('aria-disabled');
+    const panel = this.getAttribute('panel');
+    if (panel) this.setAttribute('aria-controls', panel);
+    else this.removeAttribute('aria-controls');
   }
 
   get value() { return this.getAttribute('value') || ''; }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
 }
 
 customElements.define('forgo-tab', ForgoTab);

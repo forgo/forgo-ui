@@ -9,7 +9,9 @@
  *
  * Responsibilities centralised here:
  *   - WAI-ARIA tablist semantics (role=tablist on the strip, role=tab on
- *     children, aria-selected, aria-orientation).
+ *     children, aria-selected, aria-orientation) and tab panels: a tab's
+ *     `panel="id"` element becomes role=tabpanel, labelled by the tab,
+ *     focusable, and `hidden` unless its tab is selected.
  *   - Roving tabindex + arrow/Home/End keyboard navigation (automatic
  *     activation), respecting `orientation` and skipping disabled tabs.
  *   - Selection state + a bubbling `change` event (detail.value).
@@ -113,11 +115,15 @@ const baseStyles = css`
     background: var(--forgo-color-bg-3, #232329);
     color: var(--forgo-color-fg, #fafafa);
   }
+  .panel-item:focus { outline: none; }
   .panel-item[aria-disabled="true"] {
-    opacity: 0.4;
-    pointer-events: none;
+    opacity: var(--forgo-disabled-opacity, 0.5);
+    cursor: var(--forgo-disabled-cursor, not-allowed);
+    background: none;
   }
 `;
+
+const tabValue = t => t.getAttribute('value') || '';
 
 export class ForgoTabsBase extends HTMLElement {
   constructor() {
@@ -152,6 +158,7 @@ export class ForgoTabsBase extends HTMLElement {
     });
     this._roving = new RovingFocus({
       getItems: () => this._panelItems,
+      isDisabled: item => item.getAttribute('aria-disabled') === 'true',
       onHighlight: idx => { this._panelIdx = idx; this._highlightPanel(); },
       onActivate: item => item.click(),
       onEscape: () => { this._closeOverflow(); this._overflowBtn.focus(); },
@@ -164,13 +171,17 @@ export class ForgoTabsBase extends HTMLElement {
   }
 
   connectedCallback() {
-    this._slot.addEventListener('slotchange', () => this._sync());
-    this.addEventListener('click', this._onClick);
-    this.addEventListener('keydown', this._onKeydown);
-    this._overflowBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this._toggleOverflow();
-    });
+    if (!this._wired) {
+      this._wired = true;
+      this._slot.addEventListener('slotchange', () => this._sync());
+      this.addEventListener('forgo-tab-update', e => { e.stopPropagation(); this._sync(); });
+      this.addEventListener('click', this._onClick);
+      this.addEventListener('keydown', this._onKeydown);
+      this._overflowBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._toggleOverflow();
+      });
+    }
 
     if (typeof ResizeObserver !== 'undefined') {
       this._ro = new ResizeObserver(() => this._recomputeOverflow());
@@ -181,9 +192,9 @@ export class ForgoTabsBase extends HTMLElement {
   }
 
   disconnectedCallback() {
-    if (this._dismiss) this._dismiss.destroy();
-    if (this._floating) this._floating.destroy();
-    if (this._panelKey) { document.removeEventListener('keydown', this._panelKey); this._panelKey = null; }
+    /* close (not destroy): the controllers are built once and reused if the
+       element is moved and reconnected */
+    this._closeOverflow();
     if (this._ro) this._ro.disconnect();
   }
 
@@ -195,7 +206,8 @@ export class ForgoTabsBase extends HTMLElement {
 
   /* ── public API ──────────────────────────────────────────────────── */
 
-  get value() { return this._value; }
+  /** The selected tab's value (the requested one if it's selectable). */
+  get value() { return this._selectedValue ?? this._value; }
   set value(v) { this.setAttribute('value', v); }
 
   get tabs() {
@@ -219,18 +231,30 @@ export class ForgoTabsBase extends HTMLElement {
     );
 
     /* Resolve selection — fall back to first enabled tab. */
-    let selected = tabs.find(t => t.value === this._value && !t.hasAttribute('disabled'));
-    if (!selected) {
-      selected = this._enabledTabs()[0] || null;
-      this._value = selected ? selected.value : null;
-    }
+    /* Read values via the attribute: _sync can run while child <forgo-tab>s are
+       not yet upgraded (no .value getter). Fall back to the first enabled tab
+       for display, but never clobber the requested value — it may resolve
+       once the tabs upgrade or a disabled tab is re-enabled. */
+    let selected = tabs.find(t => tabValue(t) === this._value && !t.hasAttribute('disabled'));
+    if (!selected) selected = this._enabledTabs()[0] || null;
+    this._selectedValue = selected ? tabValue(selected) : null;
 
+    const root = this.getRootNode();
     tabs.forEach(t => {
       const isSel = t === selected;
       t.toggleAttribute('selected', isSel);
       t.setAttribute('aria-selected', String(isSel));
       /* roving tabindex: only the selected (or first enabled) tab is tabbable */
       t.tabIndex = isSel ? 0 : -1;
+      /* its panel, if any */
+      const id = t.getAttribute('panel');
+      const panel = id && root.getElementById?.(id);
+      if (panel) {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', t.id);
+        if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0;
+        panel.hidden = !isSel;
+      }
     });
 
     this._recomputeOverflow();
@@ -238,8 +262,8 @@ export class ForgoTabsBase extends HTMLElement {
 
   _select(tab, { focus, emit } = {}) {
     if (!tab || tab.hasAttribute('disabled')) return;
-    const changed = tab.value !== this._value;
-    this._value = tab.value;
+    const changed = tabValue(tab) !== this._selectedValue;
+    this._value = tabValue(tab);
     /* reflect without retriggering a full attributeChanged loop */
     if (this.getAttribute('value') !== this._value) {
       this.setAttribute('value', this._value);
@@ -269,7 +293,8 @@ export class ForgoTabsBase extends HTMLElement {
     const enabled = this._enabledTabs();
     if (!enabled.length) return;
 
-    let idx = enabled.indexOf(document.activeElement);
+    /* focus as seen from the tree the tabs live in (works inside shadow roots) */
+    let idx = enabled.indexOf(this.getRootNode().activeElement);
     if (idx < 0) idx = enabled.findIndex(t => t.hasAttribute('selected'));
     if (idx < 0) idx = 0;
 
@@ -352,9 +377,10 @@ export class ForgoTabsBase extends HTMLElement {
       item.tabIndex = -1;
       if (tab.hasAttribute('disabled')) item.setAttribute('aria-disabled', 'true');
       /* Label = the tab's text content (slots collapse to textContent). */
-      item.textContent = tab.textContent.trim() || tab.value;
+      item.textContent = tab.textContent.trim() || tabValue(tab);
       item.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (item.getAttribute('aria-disabled') === 'true') return;
         this._closeOverflow();
         this._select(tab, { focus: true, emit: true });
       });
@@ -375,7 +401,8 @@ export class ForgoTabsBase extends HTMLElement {
     this._floating.open();
     this._dismiss.enable();
     this._panelOpen = true;
-    this._roving.setIndex(0);
+    const first = this._panelItems.findIndex(el => el.getAttribute('aria-disabled') !== 'true');
+    this._roving.setIndex(Math.max(0, first));
     this._overflowBtn.setAttribute('aria-expanded', 'true');
     this._panelKey = (e) => this._roving.handleKey(e);
     document.addEventListener('keydown', this._panelKey);
@@ -390,7 +417,10 @@ export class ForgoTabsBase extends HTMLElement {
     if (this._panelKey) { document.removeEventListener('keydown', this._panelKey); this._panelKey = null; }
   }
 
+  /* menu pattern: the highlighted item holds focus (so AT tracks it) */
   _highlightPanel() {
     (this._panelItems || []).forEach((el, i) => el.classList.toggle('active', i === this._panelIdx));
+    const active = this._panelItems?.[this._panelIdx];
+    if (active && this._panelOpen) active.focus();
   }
 }
