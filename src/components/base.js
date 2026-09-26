@@ -87,7 +87,8 @@ export function guardDisabled(host) {
    host's name onto the inner control. `internals` is optional
    (form-associated hosts get their <label>s from internals.labels). */
 export function syncLabel(host, internals, target) {
-  const labels = internals?.labels ? [...internals.labels] : [];
+  /* internals.labels throws unless the host is form-associated */
+  const labels = internals && host.constructor.formAssociated ? [...internals.labels] : [];
   const text = (host.getAttribute('aria-label') ||
     labels.map(l => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).trim();
   if (text) target.setAttribute('aria-label', text);

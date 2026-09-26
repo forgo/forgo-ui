@@ -166,7 +166,9 @@ export function syntheticDriver(win = window) {
       const downChain = ancestors(pressed);
       const common = ancestors(t).find(n => downChain.includes(n));
       pressed = null;
-      if (common) fire(common, PointerEvent, 'click', mouseInit(x, y, { detail: 1, pointerType: 'mouse' }));
+      /* browsers never dispatch click to (or through) a disabled form control */
+      const disabledCtl = ancestors(common).find(n => n.matches?.('button:disabled, input:disabled, select:disabled, textarea:disabled'));
+      if (common && !disabledCtl) fire(common, PointerEvent, 'click', mouseInit(x, y, { detail: 1, pointerType: 'mouse' }));
     },
 
     async click(x, y) {

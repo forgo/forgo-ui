@@ -9,16 +9,26 @@
  *   </forgo-menu>
  *
  * ForgoMenu attributes: placement (default bottom-end)
- * ForgoMenuItem attributes: icon, data-variant (danger)
+ * ForgoMenuItem attributes: icon, data-variant (danger), disabled
  *
  * Light DOM -- the menu panel is appended to document.body
  * to escape stacking contexts.
+ *
+ * WAI-ARIA menu button: the trigger's real control (e.g. the <button> inside
+ * <forgo-icon-button>) gets aria-haspopup="menu" + aria-expanded. Enter /
+ * Space / ArrowDown open on the first item, ArrowUp on the last; arrows,
+ * Home/End move (skipping disabled items); Enter/Space activate; Escape
+ * closes and returns focus; Tab closes and moves on. Clicking an item
+ * re-dispatches `click` on its <forgo-menu-item>. An outside click closes
+ * without stealing focus.
  */
 import { css, panelHost } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
+
+import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
 
 const _NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
@@ -45,6 +55,11 @@ const panelStyles = css`
     background: var(--forgo-menu-bg-hover, var(--forgo-surface-2, #232329));
     color: var(--forgo-menu-fg-hover, var(--forgo-text, #fafafa));
   }
+  .forgo-menu-entry[aria-disabled="true"] {
+    opacity: var(--forgo-disabled-opacity, 0.5);
+    cursor: var(--forgo-disabled-cursor, not-allowed);
+    background: none;
+  }
   .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
   .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
   .forgo-menu-entry-danger { color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444)); }
@@ -63,6 +78,7 @@ customElements.define('forgo-menu-item', ForgoMenuItem);
 /* ── <forgo-menu> -- dropdown action menu ────────────────────────────── */
 export class ForgoMenu extends HTMLElement {
   connectedCallback() {
+    if (this._built) { document.body.appendChild(this._panel); return; }
     this.style.display = 'inline-block';
 
     /* Find trigger (first child that isn't a menu item) */
@@ -71,6 +87,7 @@ export class ForgoMenu extends HTMLElement {
       if (!(ch instanceof ForgoMenuItem)) { this._trigger = ch; break; }
     }
     if (!this._trigger) return;
+    this._built = true;
 
     /* Build self-shadowed panel (appended to body to escape stacking contexts) */
     this._panel = panelHost(panelStyles);
@@ -95,17 +112,34 @@ export class ForgoMenu extends HTMLElement {
     });
     this._roving = new RovingFocus({
       getItems: () => this._entries,
+      isDisabled: entry => entry.getAttribute('aria-disabled') === 'true',
       onHighlight: idx => this._highlight(idx),
       onActivate: entry => entry.click(),
-      onEscape: () => this._close(),
-      onTab: () => this._close(),
+      onEscape: () => this._close({ restoreFocus: true }),
+      onTab: () => this._close({ restoreFocus: true }),   // park on trigger; browser Tab continues
     });
 
-    /* Trigger click */
+    /* Menu-button semantics live on the trigger's real control, from the start
+       (after the trigger upgrades, if it's a custom element defined later). */
+    whenUpgraded(this._trigger).then(() => {
+      const ctl = controlOf(this._trigger);
+      ctl.setAttribute('aria-haspopup', 'menu');
+      ctl.setAttribute('aria-expanded', String(!!this._isOpen));
+    });
+
+    /* Trigger click (Enter/Space on a native button arrive as click) */
     this._trigger.addEventListener('click', e => {
       e.stopPropagation();
-      if (this._isOpen) this._close();
+      if (this._isOpen) this._close({ restoreFocus: true });
       else this._open();
+    });
+    /* ArrowDown / ArrowUp on the trigger open on the first / last item */
+    this._trigger.addEventListener('keydown', e => {
+      if (this._isOpen || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      e.preventDefault();
+      /* _open() adds a document keydown handler; stop this same event reaching it */
+      e.stopPropagation();
+      this._open(e.key === 'ArrowUp');
     });
 
     /* Keyboard (active only while open) */
@@ -119,13 +153,11 @@ export class ForgoMenu extends HTMLElement {
   }
 
   disconnectedCallback() {
-    if (this._dismiss) this._dismiss.destroy();
-    if (this._floating) this._floating.destroy();
-    if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
+    this._close({ restoreFocus: false });
     if (this._panel) this._panel.remove();
   }
 
-  _open() {
+  _open(focusLast) {
     this._panel.shadowRoot.innerHTML = '';
     this._entries = [];
 
@@ -136,6 +168,7 @@ export class ForgoMenu extends HTMLElement {
       entry.className = 'forgo-menu-entry';
       entry.setAttribute('role', 'menuitem');
       entry.tabIndex = -1;
+      if (item.hasAttribute('disabled')) entry.setAttribute('aria-disabled', 'true');
       if (item.dataset.variant === 'danger') entry.classList.add('forgo-menu-entry-danger');
 
       const iconName = item.getAttribute('icon');
@@ -151,7 +184,8 @@ export class ForgoMenu extends HTMLElement {
 
       entry.addEventListener('click', e => {
         e.stopPropagation();
-        this._close();
+        if (entry.getAttribute('aria-disabled') === 'true') return;
+        this._close({ restoreFocus: true });
         /* Dispatch click on the original item so data-action delegation works */
         item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       });
@@ -165,30 +199,31 @@ export class ForgoMenu extends HTMLElement {
     this._isOpen = true;
     this._dismiss.enable();
 
-    /* Set aria on trigger button */
-    const btn = this._trigger.querySelector('button') || this._trigger;
-    btn.setAttribute('aria-haspopup', 'menu');
-    btn.setAttribute('aria-expanded', 'true');
+    controlOf(this._trigger).setAttribute('aria-expanded', 'true');
 
     /* Keyboard */
     document.addEventListener('keydown', this._keyHandler);
 
-    /* Focus first entry */
-    if (this._entries.length) {
-      this._roving.setIndex(0);
-      this._entries[0].focus();
+    /* Focus the first (or last) enabled entry */
+    const enabled = this._entries.map((el, i) => [el, i]).filter(([el]) => el.getAttribute('aria-disabled') !== 'true');
+    const pick = focusLast ? enabled[enabled.length - 1] : enabled[0];
+    if (pick) {
+      this._roving.setIndex(pick[1]);
+      pick[0].focus();
     }
   }
 
-  _close() {
+  /** @param {{ restoreFocus?: boolean }} [opts] default: restore only if focus was in the menu */
+  _close(opts = {}) {
     if (!this._isOpen) return;
+    const restore = opts.restoreFocus ?? focusIsWithin(this._panel);
     this._floating.close();
     this._dismiss.disable();
     this._isOpen = false;
-    const btn = this._trigger.querySelector('button') || this._trigger;
-    btn.setAttribute('aria-expanded', 'false');
+    const ctl = controlOf(this._trigger);
+    ctl.setAttribute('aria-expanded', 'false');
     document.removeEventListener('keydown', this._keyHandler);
-    btn.focus();
+    if (restore) ctl.focus();
   }
 
   _highlight(idx) {

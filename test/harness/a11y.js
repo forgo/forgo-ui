@@ -57,9 +57,15 @@ export function computeAx(el) {
   };
 }
 
+/* Chrome's internal AX role names that differ from their ARIA role. */
+const CHROME_ROLES = { image: 'img', none: 'none', genericContainer: 'generic', paragraph: 'paragraph',
+  labelText: 'generic', staticText: 'text', rootWebArea: 'document', popUpButton: 'combobox', textField: 'textbox' };
+
 /* CDP Accessibility.AXNode → same shape as computeAx. */
 function normalizeCdp(n) {
   if (!n) return { role: 'none', name: '', hidden: true };
+  const role = n.role?.value || 'none';
+  n = { ...n, role: { value: CHROME_ROLES[role] || role } };
   const prop = k => n.properties?.find(p => p.name === k)?.value?.value;
   const tri = v => v === 'true' ? true : v === 'false' ? false : v;
   return {
@@ -156,7 +162,8 @@ export function accessibleName(el, visited = new Set()) {
 }
 
 function nativeName(el, visited) {
-  const labels = el.labels ?? getInternals(el)?.labels;
+  /* internals.labels throws unless the element is form-associated */
+  const labels = el.labels ?? (el.constructor.formAssociated ? getInternals(el)?.labels : null);
   if (labels?.length) return [...labels].map(l => contentText(l, visited, el)).join(' ');
   if (el.localName === 'input' && /^(button|submit|reset)$/.test(el.type))
     return el.value || (el.type === 'submit' ? 'Submit' : el.type === 'reset' ? 'Reset' : '');

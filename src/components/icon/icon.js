@@ -22,6 +22,9 @@
  * Attributes:
  *   name        — required, name of the registered icon.
  *   fit         — cover (default if present) | contain | fill.
+ *   label       — optional. Makes the icon meaningful: exposed as role="img"
+ *                 with this name (via ElementInternals — no host attributes are
+ *                 added). Without it the icon is decorative and hidden from AT.
  *
  * No vocabulary attributes — sizes are a styling concern, set via CSS
  * variables or a theme stylesheet.
@@ -42,6 +45,9 @@ const styles = css`
     vertical-align: middle;
     line-height: 0;
     flex-shrink: 0;
+    /* the shared tokens sheet sets a font-size on every host; an icon must
+       inherit its surroundings' so fit mode (1em) tracks the parent text */
+    font-size: inherit;
   }
   svg {
     display: block;
@@ -69,18 +75,22 @@ const PRESERVE_ASPECT = {
 };
 
 export class ForgoIcon extends ForgoBase {
-  static observedAttributes = ['name', 'fit'];
+  static observedAttributes = ['name', 'fit', 'label'];
 
   constructor() {
     super();
     this.createShadow(styles);
+    this._internals = this.attachInternals();
   }
 
   connectedCallback() { this._render(); }
   attributeChangedCallback() { if (this.isConnected) this._render(); }
 
   _render() {
-    this.shadowRoot.innerHTML = renderIcon(this.getAttribute('name') || '');
+    const label = this.getAttribute('label');
+    this._internals.role = label ? 'img' : 'presentation';
+    this._internals.ariaLabel = label || null;
+    this.shadowRoot.innerHTML = renderIcon(this.getAttribute('name') || ''); // tenet-ok: registry SVG
     if (this.hasAttribute('fit')) {
       const svg = this.shadowRoot.querySelector('svg');
       if (svg) {

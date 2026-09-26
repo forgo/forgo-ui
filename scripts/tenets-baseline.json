@@ -1,9 +1,3 @@
 {
-  "spec|src/components/icon/": 1,
-  "spec|src/components/menu/": 1,
-  "spec|src/components/popover/": 1,
-  "spec|src/components/segmented/": 1,
-  "spec|src/components/tabs/": 1,
-  "spec|src/components/toast/": 1,
-  "spec|src/components/tooltip/": 1
+  "spec|src/components/tabs/": 1
 }
