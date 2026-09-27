@@ -32,7 +32,8 @@
  * Parts: start, end, divider
  */
 import { ForgoBase, css, isDisabled } from '../base.js';
-import { clamp, quantize } from '../../shared/numeric.js';
+import { clamp } from '../../shared/numeric.js';
+import { rangeKey, axisKeys } from '../../shared/range-keys.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 
 const styles = css`
@@ -163,21 +164,11 @@ export class ForgoSplitter extends ForgoBase {
 
   _onKey(e) {
     if (isDisabled(this)) return;
+    if (e.key === 'Enter' && this.hasAttribute('collapsible')) { e.preventDefault(); this.toggleCollapse(); return; }
     const vertical = this.hasAttribute('vertical');
     const rtl = !vertical && getComputedStyle(this).direction === 'rtl';
-    const big = this.step * 10;
-    const inc = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
-    const dec = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
-    const s = e.shiftKey ? big : this.step;
     const v = this.value;
-    let next = null;
-    if (e.key === inc) next = quantize(v + s, s);
-    else if (e.key === dec) next = quantize(v - s, s);
-    else if (e.key === 'PageUp') next = quantize(v + big, big);
-    else if (e.key === 'PageDown') next = quantize(v - big, big);
-    else if (e.key === 'Home') next = this.min;
-    else if (e.key === 'End') next = this.max;
-    else if (e.key === 'Enter' && this.hasAttribute('collapsible')) { e.preventDefault(); this.toggleCollapse(); return; }
+    const next = rangeKey(e, v, { min: this.min, max: this.max, step: this.step, ...axisKeys(vertical, rtl) });
     if (next == null) return;
     e.preventDefault();
     this._committed = v;

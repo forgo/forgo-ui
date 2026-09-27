@@ -172,7 +172,8 @@ export function syntheticDriver(win = window) {
     trusted: false,
 
     async move(x, y) {
-      const t = deepElementFromPoint(x, y, doc);
+      /* while a button is held the page keeps getting moves, even off its edges */
+      const t = deepElementFromPoint(x, y, doc) || (pressed ? doc.documentElement : null);
       setHover(t, x, y);
       if (t) {
         fire(t, PointerEvent, 'pointermove', mouseInit(x, y, { pointerType: 'mouse', buttons: pressed ? 1 : 0 }));
@@ -193,7 +194,7 @@ export function syntheticDriver(win = window) {
     },
 
     async up(x, y) {
-      const t = deepElementFromPoint(x, y, doc);
+      const t = deepElementFromPoint(x, y, doc) || (pressed ? doc.documentElement : null);
       if (!t) { pressed = null; return; }
       fire(t, PointerEvent, 'pointerup', mouseInit(x, y, { pointerType: 'mouse', isPrimary: true }));
       if (!suppressCompat) fire(t, MouseEvent, 'mouseup', mouseInit(x, y, { detail: 1 }));

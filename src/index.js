@@ -34,6 +34,8 @@ import './components/tree/tree.js';
 import './components/scroll-area/scroll-area.js';
 import './components/splitter/splitter.js';
 import './components/file-drop/file-drop.js';
+import './components/color-picker/color-picker.js';
+import './components/color-picker/color-swatch.js';
 import './components/input/input.js';
 import './components/textarea/textarea.js';
 import './components/number-field/number-field.js';
