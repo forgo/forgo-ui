@@ -82,6 +82,14 @@
       <label for="start">Start date (date picker)</label>
       <forgo-date-picker id="start" name="start" min="2026-01-01"></forgo-date-picker>
     </div>
+    <div>
+      <label for="seats">Seats (number field)</label>
+      <forgo-number-field id="seats" name="seats" value="1" min="1" max="50"></forgo-number-field>
+    </div>
+    <div>
+      <label for="budget">Budget (slider)</label>
+      <forgo-slider id="budget" name="budget" min="0" max="1000" step="50" value="250" value-text="${value}" show-value></forgo-slider>
+    </div>
     <forgo-switch name="newsletter">Subscribe to the newsletter</forgo-switch>
     <forgo-checkbox name="tos" value="yes">I accept the terms</forgo-checkbox>
 

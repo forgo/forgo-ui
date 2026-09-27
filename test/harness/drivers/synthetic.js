@@ -18,6 +18,7 @@ export function syntheticDriver(win = window) {
   const mods = new Set();
   let hovered = null;
   let pressed = null;           // element that received mousedown
+  let suppressCompat = false;   // pointerdown was cancelled → no mousedown/mouseup
   const dirty = new WeakMap();  // text control → value at focus time
 
   const modProps = () => Object.fromEntries(Object.values(MODIFIERS).map(m => [m.prop, mods.has(m.key)]));
@@ -165,7 +166,10 @@ export function syntheticDriver(win = window) {
       const t = deepElementFromPoint(x, y, doc);
       if (!t) return;
       pressed = t;
-      fire(t, PointerEvent, 'pointerdown', mouseInit(x, y, { pointerType: 'mouse', buttons: 1, isPrimary: true }));
+      /* like browsers: a cancelled pointerdown suppresses the compatibility
+         mouse events (mousedown/mouseup) and their default focus change */
+      suppressCompat = !fire(t, PointerEvent, 'pointerdown', mouseInit(x, y, { pointerType: 'mouse', buttons: 1, isPrimary: true }));
+      if (suppressCompat) return;
       if (fire(t, MouseEvent, 'mousedown', mouseInit(x, y, { buttons: 1, detail: 1 })))
         focusEl(mouseFocusTarget(t));
     },
@@ -174,7 +178,8 @@ export function syntheticDriver(win = window) {
       const t = deepElementFromPoint(x, y, doc);
       if (!t) { pressed = null; return; }
       fire(t, PointerEvent, 'pointerup', mouseInit(x, y, { pointerType: 'mouse', isPrimary: true }));
-      fire(t, MouseEvent, 'mouseup', mouseInit(x, y, { detail: 1 }));
+      if (!suppressCompat) fire(t, MouseEvent, 'mouseup', mouseInit(x, y, { detail: 1 }));
+      suppressCompat = false;
       /* click goes to the nearest common composed ancestor of down/up targets */
       const downChain = ancestors(pressed);
       const common = ancestors(t).find(n => downChain.includes(n));

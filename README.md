@@ -10,6 +10,7 @@ forgo-tabs-line / -box / -folder (+ forgo-tab)  forgo-tooltip  forgo-popover
 forgo-menu  forgo-modal/confirm/prompt  forgo-toast  forgo-input  forgo-select
 forgo-multiselect  forgo-tags  forgo-creatable  forgo-combobox  forgo-switch
 forgo-radio-group  forgo-textarea  forgo-date-picker  forgo-drawer
+forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field
 ```
 
 ## Preview the demo locally
