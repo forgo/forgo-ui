@@ -330,7 +330,7 @@
         </div>
 
         <!-- Button (interactive playground) -->
-        <div class="section" id="button">
+        <div class="section" id="button" data-api="forgo-button">
           <h2>Buttons</h2>
           <p class="section-desc">
             <code>&lt;forgo-button&gt;</code> wraps a native <code>button</code> and exposes
@@ -340,8 +340,7 @@
             <code>data-size</code> shortcuts.
           </p>
 
-          <div class="playground" data-tag="forgo-button" data-attrs='{}' data-content='Save changes'
-               data-controls='[{"attr": "data-variant", "type": "select", "options": ["", "primary", "success", "warn", "danger", "ghost"]}, {"attr": "data-size", "type": "segmented", "options": ["sm", "", "lg"]}, {"attr": "type", "type": "segmented", "options": ["submit", "button", "reset"]}, {"attr": "full-width", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+          <div class="playground" data-tag="forgo-button" data-content='Save changes'></div>
 
           <div class="variant-grid" data-tag="forgo-button" data-content="Label"
                data-rows='{"data-size":["sm","","lg"]}'
@@ -353,7 +352,7 @@
         </div>
 
         <!-- Input -->
-        <div class="section" id="input">
+        <div class="section" id="input" data-api="forgo-input">
           <h2>Input</h2>
           <p class="section-desc">
             <code>&lt;forgo-input&gt;</code> is a Shadow-DOM, form-associated text input
@@ -361,8 +360,7 @@
             it submits with the form and validates natively, no hidden input.
           </p>
 
-          <div class="playground" data-tag="forgo-input" data-attrs='{"aria-label": "Playground input", "placeholder": "Type here"}'
-               data-controls='[{"attr": "value", "type": "text"}, {"attr": "placeholder", "type": "text"}, {"attr": "type", "type": "segmented", "options": ["text", "password", "email"]}, {"attr": "prefix", "type": "text"}, {"attr": "width", "type": "text"}, {"attr": "required", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+          <div class="playground" data-tag="forgo-input" data-attrs='{"aria-label":"Playground input","placeholder":"Type here"}'></div>
 
 
           <div class="demo-grid">
@@ -411,7 +409,7 @@
         </div>
 
         <!-- Checkbox -->
-        <div class="section" id="checkbox">
+        <div class="section" id="checkbox" data-api="forgo-checkbox">
           <h2>Checkbox</h2>
           <p class="section-desc">
             <code>&lt;forgo-checkbox&gt;</code> supports <code>label</code>,
@@ -420,8 +418,7 @@
             also be the element's content. Click or press <kbd>Space</kbd> to toggle.
           </p>
 
-          <div class="playground" data-tag="forgo-checkbox" data-attrs='{}' data-content='Accept terms'
-               data-controls='[{"attr": "checked", "type": "boolean"}, {"attr": "indeterminate", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}, {"attr": "description", "type": "text"}, {"attr": "label-position", "type": "segmented", "options": ["", "left"]}]'></div>
+          <div class="playground" data-tag="forgo-checkbox" data-content='Accept terms'></div>
 
 
           <div class="demo-grid">
@@ -452,7 +449,7 @@
         </div>
 
         <!-- Switch -->
-        <div class="section" id="switch">
+        <div class="section" id="switch" data-api="forgo-switch">
           <h2>Switch</h2>
           <p class="section-desc">
             <code>&lt;forgo-switch&gt;</code> is an on/off toggle (<code>role="switch"</code>). Click, <kbd>Space</kbd>
@@ -460,8 +457,7 @@
             <code>required</code>, <code>disabled</code> and <code>label-position</code>.
           </p>
 
-          <div class="playground" data-tag="forgo-switch" data-attrs='{"checked": true}' data-content='Email alerts'
-               data-controls='[{"attr": "checked", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}, {"attr": "required", "type": "boolean"}, {"attr": "label-position", "type": "segmented", "options": ["", "left"]}]'></div>
+          <div class="playground" data-tag="forgo-switch" data-attrs='{"checked":true}' data-content='Email alerts'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -487,12 +483,14 @@
         </div>
 
         <!-- Radio group -->
-        <div class="section" id="radio-group">
+        <div class="section" id="radio-group" data-api="forgo-radio-group">
           <h2>Radio group</h2>
           <p class="section-desc">
             <code>&lt;forgo-radio-group&gt;</code> renders <code>&lt;option&gt;</code> children as radios with optional
             <code>description</code>s. One <kbd>Tab</kbd> stop; arrow keys move and select, skipping disabled options.
           </p>
+          <div class="playground" data-tag="forgo-radio-group" data-attrs='{"aria-label":"Plan","value":"pro"}'
+               data-content='<option value="free">Free</option><option value="pro" description="Unlimited projects">Pro</option><option value="ent" description="Talk to sales">Enterprise</option>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Vertical</div>
@@ -522,13 +520,14 @@
         </div>
 
         <!-- Textarea -->
-        <div class="section" id="textarea">
+        <div class="section" id="textarea" data-api="forgo-textarea">
           <h2>Textarea</h2>
           <p class="section-desc">
             <code>&lt;forgo-textarea&gt;</code>: multi-line, form-associated, native validation. <code>autogrow</code>
             (with <code>max-rows</code>) grows with content; <code>show-count</code> adds a counter that is announced
             only near the <code>maxlength</code>.
           </p>
+          <div class="playground" data-tag="forgo-textarea" data-attrs='{"aria-label":"Note","placeholder":"Type a few lines…","maxlength":"140","show-count":true}'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Autogrow</div>
@@ -550,7 +549,7 @@
         </div>
 
         <!-- Combobox -->
-        <div class="section" id="combobox">
+        <div class="section" id="combobox" data-api="forgo-combobox">
           <h2>Combobox</h2>
           <p class="section-desc">
             <code>&lt;forgo-combobox&gt;</code>: an editable field with filtered suggestions. Focus stays in the field
@@ -558,6 +557,8 @@
             via the Popover API. <code>strict</code> requires an option; <code>async</code> emits <code>search</code>
             events for server-side suggestions.
           </p>
+          <div class="playground" data-tag="forgo-combobox" data-attrs='{"aria-label":"City","placeholder":"Start typing a city…"}'
+               data-content='<option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option><option value="aus">Austin</option>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Free text + suggestions</div>
@@ -589,7 +590,7 @@
         </div>
 
         <!-- Date picker -->
-        <div class="section" id="date-picker">
+        <div class="section" id="date-picker" data-api="forgo-date-picker">
           <h2>Date picker</h2>
           <p class="section-desc">
             <code>&lt;forgo-date-picker&gt;</code>: a <code>YYYY-MM-DD</code> field plus a calendar dialog
@@ -597,6 +598,7 @@
             week's ends, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by month (+<kbd>Shift</kbd> by year), <kbd>Enter</kbd> picks,
             <kbd>Esc</kbd> closes. Month and weekday names follow <code>locale</code>; <code>min</code>/<code>max</code> disable days.
           </p>
+          <div class="playground" data-tag="forgo-date-picker" data-attrs='{"aria-label":"Due date","value":"2026-10-01"}'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Basic</div>
@@ -619,7 +621,7 @@
         </div>
 
         <!-- Slider -->
-        <div class="section" id="slider">
+        <div class="section" id="slider" data-api="forgo-slider">
           <h2>Slider</h2>
           <p class="section-desc">
             <code>&lt;forgo-slider&gt;</code>: single or <code>range</code>, linear or <code>scale="log"</code>, snapping to
@@ -628,8 +630,7 @@
             <code>numeric</code> / <code>scale</code> / <code>series</code> / <code>format</code> / <code>pointer-drag</code> modules.
           </p>
 
-          <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label": "Playground slider", "value": "40", "show-value": true, "tooltip": "drag"}'
-               data-controls='[{"attr": "value", "type": "text"}, {"attr": "min", "type": "number", "placeholder": "0"}, {"attr": "max", "type": "number", "placeholder": "100"}, {"attr": "step", "type": "number", "placeholder": "1"}, {"attr": "scale", "type": "segmented", "options": ["", "log"]}, {"attr": "snap", "type": "select", "options": ["", "ticks", "1-2-5", "e3", "e6", "e12"]}, {"attr": "ticks", "type": "text"}, {"attr": "emit", "type": "segmented", "options": ["", "release"]}, {"attr": "tooltip", "type": "segmented", "options": ["none", "always", "drag", "focus"]}, {"attr": "range", "type": "boolean"}, {"attr": "vertical", "type": "boolean"}, {"attr": "reverse", "type": "boolean"}, {"attr": "show-value", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}, {"attr": "data-size", "type": "segmented", "options": ["sm", "", "lg"]}, {"attr": "data-color", "type": "select", "options": ["", "success", "warn", "danger", "neutral"]}]'></div>
+          <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label":"Playground slider","value":"40","show-value":true,"tooltip":"drag"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -774,7 +775,7 @@
         </div>
 
         <!-- Number field -->
-        <div class="section" id="number-field">
+        <div class="section" id="number-field" data-api="forgo-number-field">
           <h2>Number field</h2>
           <p class="section-desc">
             <code>&lt;forgo-number-field&gt;</code> (<code>role="spinbutton"</code>): arrows by <code>step</code>,
@@ -782,8 +783,7 @@
             validated like <code>&lt;input type="number"&gt;</code>, never silently changed.
           </p>
 
-          <div class="playground" data-tag="forgo-number-field" data-attrs='{"aria-label": "Quantity", "value": "1", "min": "0", "max": "10"}'
-               data-controls='[{"attr": "value", "type": "text"}, {"attr": "min", "type": "number"}, {"attr": "max", "type": "number"}, {"attr": "step", "type": "number"}, {"attr": "readonly", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+          <div class="playground" data-tag="forgo-number-field" data-attrs='{"aria-label":"Quantity","value":"1","min":"0","max":"10"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -806,13 +806,20 @@
         </div>
 
         <!-- Select / Multiselect / Tags -->
-        <div class="section" id="select">
+        <div class="section" id="select" data-api="forgo-select, forgo-multiselect, forgo-tags">
           <h2>Select, Multiselect &amp; Tags</h2>
           <p class="section-desc">
             <code>&lt;forgo-select&gt;</code>, <code>&lt;forgo-multiselect&gt;</code> and
             <code>&lt;forgo-tags&gt;</code> are searchable, form-associated dropdowns sharing
             one listbox engine. Multiselect &amp; tags submit one entry per value.
           </p>
+          <div class="playground" data-tag="forgo-select" data-attrs='{"aria-label":"Fruit","placeholder":"Pick a fruit"}'
+               data-content='<option value="apple">Apple</option><option value="banana">Banana</option><option value="cherry">Cherry</option><option value="kiwi">Kiwi</option>'
+               data-controls='[{"attr":"search","type":"segmented","options":["","false"]}]'></div>
+          <div class="playground" data-tag="forgo-multiselect" data-attrs='{"aria-label":"Toppings","placeholder":"Toppings"}'
+               data-content='<option value="cheese">Cheese</option><option value="olives">Olives</option><option value="basil">Basil</option><option value="peppers">Peppers</option>'></div>
+          <div class="playground" data-tag="forgo-tags" data-attrs='{"aria-label":"Labels","placeholder":"Add labels"}'
+               data-content='<option value="bug">bug</option><option value="docs">docs</option><option value="feature">feature</option>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -879,13 +886,14 @@
         </div>
 
         <!-- Segmented -->
-        <div class="section" id="segmented">
+        <div class="section" id="segmented" data-api="forgo-segmented">
           <h2>Segmented control</h2>
           <p class="section-desc">
             <code>&lt;forgo-segmented&gt;</code> picks between 2+ mutually-exclusive
             options — from a <code>values</code> attribute or <code>&lt;option&gt;</code>
             children. Emits a <code>change</code> event; read <code>.value</code>.
           </p>
+          <div class="playground" data-tag="forgo-segmented" data-attrs='{"aria-label":"View","values":"Day,Week,Month","value":"Week"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -916,7 +924,7 @@
 
         <!-- Creatable -->
         <!-- Color -->
-        <div class="section" id="color">
+        <div class="section" id="color" data-api="forgo-color-picker, forgo-color-swatch">
           <h2>Color picker &amp; swatch</h2>
           <p class="section-desc">
             <code>&lt;forgo-color-picker&gt;</code> (inline) and <code>&lt;forgo-color-swatch&gt;</code> (a button that opens the
@@ -926,8 +934,8 @@
             where the browser supports it.
           </p>
 
-          <div class="playground" data-tag="forgo-color-picker" data-attrs='{"aria-label": "Accent color", "name": "accent", "value": "#6d9cff", "palette": "#ef4444, #f59e0b, #22c55e, #0ea5e9, #6d9cff, #a855f7, #ec4899, #64748b"}'
-               data-controls='[{"attr": "value", "type": "text", "prop": true}, {"attr": "alpha", "type": "boolean"}, {"attr": "format", "type": "segmented", "options": ["hex", "rgb", "hsl"]}, {"attr": "eyedropper", "type": "boolean"}, {"attr": "palette", "type": "text"}, {"attr": "disabled", "type": "boolean"}]'></div>
+          <div class="playground" data-tag="forgo-color-picker" data-attrs='{"aria-label":"Accent color","name":"accent","value":"#6d9cff","palette":"#ef4444, #f59e0b, #22c55e, #0ea5e9, #6d9cff, #a855f7, #ec4899, #64748b"}'></div>
+          <div class="playground" data-tag="forgo-color-swatch" data-attrs='{"label":"Brand color","value":"#22c55e","show-value":true}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -959,7 +967,7 @@
         </div>
 
         <!-- File drop -->
-        <div class="section" id="file-drop">
+        <div class="section" id="file-drop" data-api="forgo-file-drop">
           <h2>File drop</h2>
           <p class="section-desc">
             <code>&lt;forgo-file-drop&gt;</code> takes files by click, keyboard or drag-and-drop and submits them with its
@@ -967,8 +975,7 @@
             <code>.png</code> is turned away; size, count and duplicate limits fire <code>reject</code> events with a reason.
           </p>
 
-          <div class="playground" data-tag="forgo-file-drop" data-attrs='{"aria-label": "Attachments", "name": "attachments", "multiple": true, "accept": "image/*,.pdf", "max-size": "5MB", "style": "width: min(100%, 420px)"}'
-               data-controls='[{"attr": "accept", "type": "text"}, {"attr": "max-size", "type": "text"}, {"attr": "max-files", "type": "number"}, {"attr": "multiple", "type": "boolean"}, {"attr": "required", "type": "boolean"}, {"attr": "no-sniff", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+          <div class="playground" data-tag="forgo-file-drop" data-attrs='{"aria-label":"Attachments","name":"attachments","multiple":true,"accept":"image/*,.pdf","max-size":"5MB"}' data-style="width: min(100%, 420px)"></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -994,13 +1001,14 @@
           </div>
         </div>
 
-        <div class="section" id="creatable">
+        <div class="section" id="creatable" data-api="forgo-creatable">
           <h2>Creatable input</h2>
           <p class="section-desc">
             <code>&lt;forgo-creatable&gt;</code> is a form-associated free-form multi-value
             input. Press <kbd>Enter</kbd> to create pills; set <code>delimiter</code> for
             character-based splitting; paste splits on newlines.
           </p>
+          <div class="playground" data-tag="forgo-creatable" data-attrs='{"aria-label":"Keywords","placeholder":"Enter values…","value":"alpha,beta"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1042,21 +1050,16 @@
         </div>
 
         <!-- Badge -->
-        <div class="section" id="badge">
+        <div class="section" id="badge" data-api="forgo-badge">
           <h2>Badge</h2>
-          <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>variant</code> soft / solid / outline, <code>data-color</code>, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
-          <div class="playground" data-tag="forgo-badge" data-attrs='{"data-color": "accent"}' data-content='Beta'
-               data-controls='[{"attr": "data-variant", "type": "segmented", "options": ["", "solid", "outline"]}, {"attr": "data-color", "type": "select", "options": ["", "accent", "success", "warn", "danger"]}, {"attr": "data-size", "type": "segmented", "options": ["xs", "sm", "", "lg"]}, {"attr": "count", "type": "text"}, {"attr": "max", "type": "text"}, {"attr": "label", "type": "text"}, {"attr": "dot", "type": "boolean"}]'></div>
+          <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>data-variant</code> soft / solid / outline, <code>data-color</code>, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
+          <div class="playground" data-tag="forgo-badge" data-attrs='{"data-color":"accent"}' data-content='Beta'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">Variants × colors</div>
-              <div class="example">
-                <template class="src">
-<div class="variant-grid" data-tag="forgo-badge" data-content="Label"
-  data-rows='{"data-variant":["","solid","outline"]}'
-  data-cols='{"data-color":["","accent","success","warn","danger"]}'></div>
-                </template>
-              </div>
+              <div class="variant-grid" data-tag="forgo-badge" data-content="Label"
+                   data-rows='{"data-variant":["","solid","outline"]}'
+                   data-cols='{"data-color":["","accent","success","warn","danger"]}'></div>
             </div>
             <div class="demo-box">
               <div class="demo-label">Counts, dots, icons</div>
@@ -1073,11 +1076,10 @@
         </div>
 
         <!-- Alert -->
-        <div class="section" id="alert">
+        <div class="section" id="alert" data-api="forgo-alert">
           <h2>Alert</h2>
           <p class="section-desc"><code>&lt;forgo-alert&gt;</code>: inline status messages. Static alerts are named regions; <code>live</code> ones announce (danger/warn as <code>alert</code>, others as <code>status</code>). Dismissing moves focus to the next control, never to the page.</p>
-          <div class="playground" data-tag="forgo-alert" data-attrs='{"kind": "info", "heading": "Heads up", "dismissible": true}' data-content='This is an inline message.'
-               data-controls='[{"attr": "kind", "type": "segmented", "options": ["info", "success", "warn", "danger"]}, {"attr": "heading", "type": "text"}, {"attr": "dismissible", "type": "boolean"}, {"attr": "live", "type": "boolean"}, {"attr": "icon", "type": "segmented", "options": ["", "none"]}]'></div>
+          <div class="playground" data-tag="forgo-alert" data-attrs='{"kind":"info","heading":"Heads up","dismissible":true}' data-content='This is an inline message.'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">Kinds</div>
@@ -1097,11 +1099,12 @@
         </div>
 
         <!-- Progress &amp; meter -->
-        <div class="section" id="progress">
+        <div class="section" id="progress" data-api="forgo-progress, forgo-meter">
           <h2>Progress &amp; meter</h2>
           <p class="section-desc"><code>&lt;forgo-progress&gt;</code> (<code>role="progressbar"</code>, determinate or indeterminate) and <code>&lt;forgo-meter&gt;</code> (<code>role="meter"</code>, with the HTML <code>&lt;meter&gt;</code> low / high / optimum coloring). <code>value-text</code> templates get <code>{value}</code>, <code>{max}</code>, <code>{percent}</code>.</p>
-          <div class="playground" data-tag="forgo-progress" data-attrs='{"aria-label": "Upload", "value": "40", "show-value": true}'
-               data-controls='[{"attr": "value", "type": "text"}, {"attr": "max", "type": "text"}, {"attr": "indeterminate", "type": "boolean"}, {"attr": "show-value", "type": "boolean"}, {"attr": "value-text", "type": "text"}]'></div>
+          <div class="playground" data-tag="forgo-progress" data-attrs='{"aria-label":"Upload","value":"40","show-value":true}'></div>
+          <div class="playground" data-tag="forgo-meter" data-attrs='{"aria-label":"Disk","value":"0.7","low":"0.6","high":"0.8","optimum":"0.2","show-value":true}'
+               data-controls='[{"attr":"value","step":"0.01"},{"attr":"min","step":"0.01"},{"attr":"max","step":"0.01"},{"attr":"low","step":"0.01"},{"attr":"high","step":"0.01"},{"attr":"optimum","step":"0.01"}]'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Progress</div>
@@ -1127,9 +1130,17 @@
         </div>
 
         <!-- Code &amp; copy button -->
-        <div class="section" id="code">
+        <div class="section" id="code" data-api="forgo-code, forgo-copy-button">
           <h2>Code &amp; copy button</h2>
           <p class="section-desc"><code>&lt;forgo-code&gt;</code>: code blocks with a language label, line numbers and copy — bring your own highlighter (it returns nodes, so no HTML strings are parsed). <code>&lt;forgo-copy-button&gt;</code> copies a <code>value</code> or a <code>for</code> target, and announces it. Both use <code>shared/clipboard</code>. Every snippet on this page is a <code>&lt;forgo-code&gt;</code>.</p>
+          <div class="playground" data-tag="forgo-code" data-attrs='{"language":"css","highlight":true}'
+               data-content='<template>
+:root {
+  --forgo-accent: #6d9cff; /* brand */
+}
+</template>'
+               data-controls='[{"attr":"code","hide":true}]'></div>
+          <div class="playground" data-tag="forgo-copy-button" data-attrs='{"value":"npm i forgo-ui"}'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">Code block</div>
@@ -1157,7 +1168,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Tabs (interactive playground) -->
-        <div class="section" id="tabs">
+        <div class="section" id="tabs" data-api="forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder, forgo-tab">
           <h2>Tabs</h2>
           <p class="section-desc">
             Three sibling containers — <code>&lt;forgo-tabs-line&gt;</code>,
@@ -1166,6 +1177,10 @@ s.addEventListener("change", () => console.log(s.value));
             semantics, roving tabindex, arrow-key nav, and an auto-detecting overflow
             menu. The starter theme adds <code>data-color</code> and <code>data-size</code>.
           </p>
+          <div class="playground" data-tag="forgo-tabs-line" data-attrs='{"aria-label":"Sections","value":"a"}'
+               data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
+          <div class="playground" data-tag="forgo-tab" data-attrs='{"value":"a"}'
+               data-content='Overview'></div>
 
           <div class="demo-box demo-box-wide">
             <div class="tabs-demo-controls">
@@ -1224,13 +1239,17 @@ s.addEventListener("change", () => console.log(s.value));
 
 
         <!-- Accordion -->
-        <div class="section" id="accordion">
+        <div class="section" id="accordion" data-api="forgo-accordion, forgo-accordion-item">
           <h2>Accordion</h2>
           <p class="section-desc">
             <code>&lt;forgo-accordion&gt;</code> + <code>&lt;forgo-accordion-item&gt;</code>: headings with
             <code>aria-expanded</code> buttons controlling labelled regions. <kbd>↑</kbd>/<kbd>↓</kbd>/<kbd>Home</kbd>/<kbd>End</kbd>
             move between headers; <code>single</code> keeps one section open. Collapsed content is out of the tab order.
           </p>
+          <div class="playground" data-tag="forgo-accordion"
+               data-content='<forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item><forgo-accordion-item heading="Returns">Return anything within 30 days.</forgo-accordion-item>'></div>
+          <div class="playground" data-tag="forgo-accordion-item" data-attrs='{"heading":"Shipping","open":true}'
+               data-content='Orders ship within 2–3 business days.'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">Single</div>
@@ -1249,7 +1268,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Toolbar -->
-        <div class="section" id="toolbar">
+        <div class="section" id="toolbar" data-api="forgo-toolbar">
           <h2>Toolbar</h2>
           <p class="section-desc">
             <code>&lt;forgo-toolbar&gt;</code> makes a group of controls a single <kbd>Tab</kbd> stop:
@@ -1260,9 +1279,8 @@ s.addEventListener("change", () => console.log(s.value));
             <code>aria-pressed</code>.
           </p>
 
-          <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label": "Formatting", "data-variant": "surface"}'
-               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button data-size="sm" data-variant="primary">Publish</forgo-button>'
-               data-controls='[{"attr": "orientation", "type": "segmented", "options": ["horizontal", "vertical"]}, {"attr": "data-variant", "type": "segmented", "options": ["", "surface"]}]'></div>
+          <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label":"Formatting","data-variant":"surface"}'
+               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button data-size="sm" data-variant="primary">Publish</forgo-button>'></div>
 
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
@@ -1316,7 +1334,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Tree -->
-        <div class="section" id="tree">
+        <div class="section" id="tree" data-api="forgo-tree, forgo-tree-item">
           <h2>Tree</h2>
           <p class="section-desc">
             <code>&lt;forgo-tree&gt;</code> + nested <code>&lt;forgo-tree-item&gt;</code>s (WAI-ARIA tree view).
@@ -1326,9 +1344,8 @@ s.addEventListener("change", () => console.log(s.value));
             <kbd>⌘</kbd>+<kbd>A</kbd>) or <code>none</code> (navigation). <code>lazy</code> items load children on demand.
           </p>
 
-          <div class="playground" data-tag="forgo-tree" data-attrs='{"aria-label": "Project files"}'
-               data-content='<forgo-tree-item value="src" expanded><forgo-icon slot="icon" name="folder" fit></forgo-icon>src<forgo-tree-item value="src/index.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.js</forgo-tree-item><forgo-tree-item value="src/components"><forgo-icon slot="icon" name="folder" fit></forgo-icon>components<forgo-tree-item value="src/components/tree.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>tree.js</forgo-tree-item><forgo-tree-item value="src/components/toolbar.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>toolbar.js</forgo-tree-item></forgo-tree-item></forgo-tree-item><forgo-tree-item value="docs"><forgo-icon slot="icon" name="folder" fit></forgo-icon>docs<forgo-tree-item value="docs/index.html"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.html</forgo-tree-item></forgo-tree-item><forgo-tree-item value="package.json"><forgo-icon slot="icon" name="file" fit></forgo-icon>package.json</forgo-tree-item>'
-               data-controls='[{"attr": "selection", "type": "segmented", "options": ["single", "multiple", "none"]}, {"attr": "value", "type": "text", "prop": true}]'></div>
+          <div class="playground" data-tag="forgo-tree" data-attrs='{"aria-label":"Project files"}'
+               data-content='<forgo-tree-item value="src" expanded><forgo-icon slot="icon" name="folder" fit></forgo-icon>src<forgo-tree-item value="src/index.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.js</forgo-tree-item><forgo-tree-item value="src/components"><forgo-icon slot="icon" name="folder" fit></forgo-icon>components<forgo-tree-item value="src/components/tree.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>tree.js</forgo-tree-item><forgo-tree-item value="src/components/toolbar.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>toolbar.js</forgo-tree-item></forgo-tree-item></forgo-tree-item><forgo-tree-item value="docs"><forgo-icon slot="icon" name="folder" fit></forgo-icon>docs<forgo-tree-item value="docs/index.html"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.html</forgo-tree-item></forgo-tree-item><forgo-tree-item value="package.json"><forgo-icon slot="icon" name="file" fit></forgo-icon>package.json</forgo-tree-item>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1371,7 +1388,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Scroll area -->
-        <div class="section" id="scroll-area">
+        <div class="section" id="scroll-area" data-api="forgo-scroll-area">
           <h2>Scroll area</h2>
           <p class="section-desc">
             <code>&lt;forgo-scroll-area&gt;</code> fades the edges that hide content (a mask, so it works over any
@@ -1380,9 +1397,8 @@ s.addEventListener("change", () => console.log(s.value));
             becomes a <kbd>Tab</kbd> stop so the keyboard can scroll it.
           </p>
 
-          <div class="playground" data-tag="forgo-scroll-area" data-attrs='{"orientation": "horizontal", "buttons": true, "track-items": true, "style": "width: min(100%, 420px)"}'
-               data-content='<forgo-badge data-variant="outline">design</forgo-badge><forgo-badge data-variant="outline">tokens</forgo-badge><forgo-badge data-variant="outline">shadow-dom</forgo-badge><forgo-badge data-variant="outline">a11y</forgo-badge><forgo-badge data-variant="outline">forms</forgo-badge><forgo-badge data-variant="outline">popover</forgo-badge><forgo-badge data-variant="outline">slider</forgo-badge><forgo-badge data-variant="outline">tree</forgo-badge><forgo-badge data-variant="outline">toolbar</forgo-badge><forgo-badge data-variant="outline">splitter</forgo-badge><forgo-badge data-variant="outline">zero-deps</forgo-badge><forgo-badge data-variant="outline">buildless</forgo-badge><forgo-badge data-variant="outline">themes</forgo-badge><forgo-badge data-variant="outline">tests</forgo-badge>'
-               data-controls='[{"attr": "orientation", "type": "segmented", "options": ["vertical", "horizontal"]}, {"attr": "buttons", "type": "boolean"}, {"attr": "no-fade", "type": "boolean"}, {"attr": "native-wheel", "type": "boolean"}, {"attr": "scrollbar", "type": "segmented", "options": ["thin", "hidden", "auto"]}]'></div>
+          <div class="playground" data-tag="forgo-scroll-area" data-attrs='{"orientation":"horizontal","buttons":true,"track-items":true}' data-style="width: min(100%, 420px)"
+               data-content='<forgo-badge data-variant="outline">design</forgo-badge><forgo-badge data-variant="outline">tokens</forgo-badge><forgo-badge data-variant="outline">shadow-dom</forgo-badge><forgo-badge data-variant="outline">a11y</forgo-badge><forgo-badge data-variant="outline">forms</forgo-badge><forgo-badge data-variant="outline">popover</forgo-badge><forgo-badge data-variant="outline">slider</forgo-badge><forgo-badge data-variant="outline">tree</forgo-badge><forgo-badge data-variant="outline">toolbar</forgo-badge><forgo-badge data-variant="outline">splitter</forgo-badge><forgo-badge data-variant="outline">zero-deps</forgo-badge><forgo-badge data-variant="outline">buildless</forgo-badge><forgo-badge data-variant="outline">themes</forgo-badge><forgo-badge data-variant="outline">tests</forgo-badge>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1420,7 +1436,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Splitter -->
-        <div class="section" id="splitter">
+        <div class="section" id="splitter" data-api="forgo-splitter">
           <h2>Splitter</h2>
           <p class="section-desc">
             <code>&lt;forgo-splitter&gt;</code> puts a draggable divider between two panes (WAI-ARIA window splitter):
@@ -1428,9 +1444,8 @@ s.addEventListener("change", () => console.log(s.value));
             <kbd>Enter</kbd> to collapse. <kbd>Esc</kbd> mid-drag puts it back.
           </p>
 
-          <div class="playground" data-tag="forgo-splitter" data-attrs='{"value": "35", "min": "15", "max": "75", "label": "Sidebar width", "collapsible": true, "style": "height: 200px; width: min(100%, 520px); border: 1px solid var(--forgo-border); border-radius: 6px"}'
-               data-content='<div slot="start" class="split-pane">Sidebar</div><div slot="end" class="split-pane">Content</div>'
-               data-controls='[{"attr": "value", "type": "number", "min": 0, "max": 100, "step": "1"}, {"attr": "min", "type": "number"}, {"attr": "max", "type": "number"}, {"attr": "vertical", "type": "boolean"}, {"attr": "collapsible", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+          <div class="playground" data-tag="forgo-splitter" data-attrs='{"value":"35","min":"15","max":"75","label":"Sidebar width","collapsible":true}' data-style="height: 200px; width: min(100%, 520px); border: 1px solid var(--forgo-border); border-radius: 6px"
+               data-content='<div slot="start" class="split-pane">Sidebar</div><div slot="end" class="split-pane">Content</div>'></div>
 
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
@@ -1451,13 +1466,16 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Icons (interactive playground) -->
-        <div class="section" id="icon">
+        <div class="section" id="icon" data-api="forgo-icon, forgo-icon-button">
           <h2>Icons</h2>
           <p class="section-desc">
             <code>&lt;forgo-icon&gt;</code> renders SVG icons from the built-in registry;
             <code>&lt;forgo-icon-button&gt;</code> wraps one in an accessible button. Preview
             the full registry in any combination of component, size, and color.
           </p>
+          <div class="playground" data-tag="forgo-icon" data-attrs='{"name":"star"}'
+               data-controls='[{"attr":"name","type":"text"}]'></div>
+          <div class="playground" data-tag="forgo-icon-button" data-attrs='{"icon":"pencil","label":"Edit"}'></div>
 
           <div class="demo-box demo-box-wide">
             <div class="icon-demo-controls">
@@ -1479,7 +1497,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Tooltip -->
-        <div class="section" id="tooltip">
+        <div class="section" id="tooltip" data-api="forgo-tooltip">
           <h2>Tooltip</h2>
           <p class="section-desc">
             <code>&lt;forgo-tooltip&gt;</code> shows a help-circle trigger with a
@@ -1487,6 +1505,7 @@ s.addEventListener("change", () => console.log(s.value));
             Attributes: <code>text</code>, <code>placement</code>
             (top/bottom/left/right), <code>offset</code>.
           </p>
+          <div class="playground" data-tag="forgo-tooltip" data-attrs='{"text":"Used to authenticate requests."}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1518,7 +1537,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Popover & Menu -->
-        <div class="section" id="popover-menu">
+        <div class="section" id="popover-menu" data-api="forgo-popover, forgo-menu, forgo-menu-item, forgo-context-menu">
           <h2>Popover &amp; Menu</h2>
           <p class="section-desc">
             <code>&lt;forgo-popover&gt;</code> floats arbitrary content (kept in the light
@@ -1528,6 +1547,10 @@ s.addEventListener("change", () => console.log(s.value));
             focused target). All escape stacking contexts and dismiss on outside-click /
             <kbd>Esc</kbd>.
           </p>
+          <div class="playground" data-tag="forgo-popover" data-attrs='{"label":"Details"}'
+               data-content='<forgo-button>Open popover</forgo-button><div class="popover-body"><p>Any markup can go here.</p></div>'></div>
+          <div class="playground" data-tag="forgo-menu"
+               data-content='<forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button><forgo-menu-item icon="pencil">Edit</forgo-menu-item><forgo-menu-item icon="trash" data-variant="danger">Delete</forgo-menu-item>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1603,7 +1626,7 @@ s.addEventListener("change", () => console.log(s.value));
         </div>
 
         <!-- Modal / Confirm / Prompt / Toast -->
-        <div class="section" id="modal">
+        <div class="section" id="modal" data-api="forgo-modal">
           <h2>Modal, Confirm, Prompt &amp; Toast</h2>
           <p class="section-desc">
             <code>ForgoConfirm</code>, <code>ForgoPrompt</code>, <code>ForgoToast</code> and
@@ -1611,6 +1634,8 @@ s.addEventListener("change", () => console.log(s.value));
             (<code>import { ForgoConfirm } from "forgo-ui"</code>). Each overlay is a
             self-shadowed host with a shadow-aware focus trap.
           </p>
+          <div class="playground" data-tag="forgo-modal" data-attrs='{"title":"Custom modal"}'
+               data-content='<p>Arbitrary HTML content.</p>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1667,13 +1692,15 @@ ForgoToast.err("Something went wrong");</code></pre>
 
 
         <!-- Drawer -->
-        <div class="section" id="drawer">
+        <div class="section" id="drawer" data-api="forgo-drawer">
           <h2>Drawer</h2>
           <p class="section-desc">
             <code>&lt;forgo-drawer&gt;</code> is a modal side sheet on the native <code>&lt;dialog&gt;</code>: top layer, the
             page behind inert, <kbd>Esc</kbd> / backdrop / close button to dismiss (<code>persistent</code> keeps it open),
             <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge.
           </p>
+          <div class="playground" data-tag="forgo-drawer" data-attrs='{"label":"Settings"}'
+               data-content='<p>Drawer content.</p>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Right (default)</div>

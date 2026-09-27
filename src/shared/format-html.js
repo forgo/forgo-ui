@@ -9,10 +9,14 @@
  * - text-only (and inline-phrasing) elements stay on one line when they fit:
  *     <forgo-badge>New</forgo-badge>   <p>Drop or <u>browse</u></p>
  * - a start tag that doesn't fit `width` puts each attribute on its own line
+ *   and the `>` on the tag's indent (Prettier style), so an empty element
+ *   ends with `></tag>` there — custom elements have no self-closing form
+ *   (`<x-y />` is an open tag in HTML), so the end tag is always written
  * - boolean (empty) attributes are bare; values use " (or ' when they hold ")
  *   with & < " escaped; text escapes & and <
  * - whitespace-only text between blocks is dropped, runs of whitespace collapse
- *   (<pre> / <textarea> keep theirs); <template> content is formatted
+ *   (<pre> / <textarea> keep theirs); <template> content is formatted, and a
+ *   text-only <template> (a code sample's source) is kept verbatim like <pre>
  * - `omit(el, name)` drops attributes (component-managed tabindex, demo styling)
  * Formatting is idempotent: formatHTML(formatHTML(x)) === formatHTML(x).
  */
@@ -33,14 +37,20 @@ function toNodes(input) {
     t.innerHTML = input; // tenet-ok: formatting the caller's own markup into an inert template
     return [...t.content.childNodes];
   }
+  if (input.nodeType === Node.DOCUMENT_FRAGMENT_NODE) return [...input.childNodes];
   if (input instanceof Node) return [input];
   return [...input];
 }
 
+/* verbatim text: <pre>, <textarea>, <script>, <style>, and text-only <template>s;
+   one newline at each edge is the tag's own line break, not content */
+const isRaw = el => RAW.has(el.localName) ||
+  (el.localName === 'template' && ![...el.content.childNodes].some(n => n.nodeType === Node.ELEMENT_NODE));
+const rawText = el => (el.localName === 'template' ? el.content.textContent : el.textContent).replace(/^\n/, '').replace(/\n$/, '');
 const childrenOf = el => [...(el.localName === 'template' ? el.content.childNodes : el.childNodes)];
 const isBlank = n => n.nodeType === Node.TEXT_NODE && !n.textContent.trim();
 /* all children are text or inline phrasing elements (recursively) */
-const isInline = el => childrenOf(el).every(n => n.nodeType === Node.TEXT_NODE || n.nodeType === Node.COMMENT_NODE ||
+const isInline = el => !isRaw(el) && childrenOf(el).every(n => n.nodeType === Node.TEXT_NODE || n.nodeType === Node.COMMENT_NODE ||
   (n.nodeType === Node.ELEMENT_NODE && PHRASING.has(n.localName) && isInline(n)));
 
 export function formatHTML(input, { width = 80, indent = 2, omit = () => false } = {}) {
@@ -55,7 +65,7 @@ export function formatHTML(input, { width = 80, indent = 2, omit = () => false }
     const tag = n.localName, a = attrs(n);
     const open = `<${tag}${a.length ? ' ' + a.join(' ') : ''}>`;
     if (VOID.has(tag)) return open;
-    const inner = RAW.has(tag) ? escText(n.textContent) : childrenOf(n).map(inline).join('');
+    const inner = isRaw(n) ? escText(rawText(n)) : childrenOf(n).map(inline).join('');
     return `${open}${inner}</${tag}>`;
   };
 
@@ -63,7 +73,7 @@ export function formatHTML(input, { width = 80, indent = 2, omit = () => false }
   const openTag = (el, d) => {
     const a = attrs(el), one = `<${el.localName}${a.length ? ' ' + a.join(' ') : ''}>`;
     if (pad(d).length + one.length <= width || a.length < 2) return [pad(d) + one];
-    return [pad(d) + `<${el.localName}`, ...a.map((x, i) => pad(d + 1) + x + (i === a.length - 1 ? '>' : ''))];
+    return [pad(d) + `<${el.localName}`, ...a.map(x => pad(d + 1) + x), pad(d) + '>'];
   };
 
   const block = (n, d) => {
@@ -77,8 +87,8 @@ export function formatHTML(input, { width = 80, indent = 2, omit = () => false }
     const open = openTag(n, d);
     if (VOID.has(tag)) return open;
     const kids = childrenOf(n);
-    if (RAW.has(tag)) {
-      const text = escText(n.textContent);
+    if (isRaw(n)) {
+      const text = escText(rawText(n));
       return text.includes('\n') ? [...open, text, `</${tag}>`] : [...open.slice(0, -1), open.at(-1) + text + `</${tag}>`];
     }
     /* empty, or inline content that fits: keep it on the tag's line */

@@ -18,7 +18,7 @@
  * @attr {boolean} danger - The confirm button is destructive.
  * @method open() - Show it; resolves true (confirm) or false (cancel).
  */
-import { css, panelHost } from '../base.js';
+import { ForgoBase, css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';
 
 const styles = css`
@@ -123,8 +123,14 @@ function openDialog(title, build) {
 }
 
 /* ── <forgo-modal> ───────────────────────────────────────────────────── */
-export class ForgoModal extends HTMLElement {
-  connectedCallback() { this.style.display = 'none'; }
+/* the element is only the content's holder: it never renders in place */
+const holderStyles = css`:host { display: none; }`;
+
+export class ForgoModal extends ForgoBase {
+  constructor() {
+    super();
+    this.createShadow(holderStyles);
+  }
 
   /** @returns {Promise<boolean>} true = confirm, false = cancel */
   open() {

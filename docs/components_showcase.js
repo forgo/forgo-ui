@@ -5,37 +5,34 @@
 import { ForgoToast, ForgoConfirm, ForgoPrompt } from "../src/index.js";
 import { icons } from "../src/components/icon/registry.js";
 import { units } from "../src/shared/format.js";
-import { dedent } from "../src/shared/text.js";
-import { serializeNodes } from "./serialize.js";
+import { formatSnippet, codeBlock } from "./snippets.js";
+import { meta, importLine } from "./api.js";
+import { renderApiPanels } from "./api-panel.js";
 
 /* ── Live examples with copyable code ──────────────────────────────────
    Each `.example` holds a <template class="src"> with the authoring markup.
-   We clone it into a live preview and render the same source (dedented) in a
-   <forgo-code> block — single source, no drift. */
+   We clone it into a live preview and render the same source — formatted by
+   the library's formatHTML, highlighted by <forgo-code highlight> — so the
+   code shown is exactly what runs (single source, no drift). */
 (function () {
   function build(ex) {
     var tpl = ex.querySelector("template.src");
     if (!tpl) return;
-    /* serializeNodes (not innerHTML): raw text, bare booleans, sensible quotes */
-    var src = dedent(serializeNodes(tpl.content.childNodes));
-
     var preview = document.createElement("div");
     preview.className = "example-preview";
     preview.appendChild(tpl.content.cloneNode(true));
-
-    /* dogfooding: every snippet is a <forgo-code> (copy built in) */
-    var code = document.createElement("forgo-code");
-    code.className = "example-code";
-    code.setAttribute("language", "html");
-    /* the attribute, not the property: setting a property before the element
-       upgrades would shadow its accessor forever */
-    code.setAttribute("code", src);
-
     ex.insertBefore(preview, tpl);
-    ex.appendChild(code);
+    /* wrap to the box: half-width demo boxes fit ~56 columns */
+    var width = ex.closest(".demo-box") && !ex.closest(".demo-box-wide") ? 56 : 80;
+    ex.appendChild(codeBlock(formatSnippet(tpl.content, { width: width })));
     tpl.remove();
   }
   document.querySelectorAll(".example").forEach(build);
+
+  /* JS API snippets: <pre class="api-snippet"><code>…</code></pre> → highlighted js */
+  document.querySelectorAll("pre.api-snippet").forEach(function (pre) {
+    pre.replaceWith(codeBlock(pre.textContent.trim(), { language: "js", className: "example-code api-snippet" }));
+  });
 })();
 
 /* Hash router — single-page nav: only the section matching window.location.hash
@@ -540,37 +537,19 @@ customElements.whenDefined("forgo-slider").then(function () {
   });
 });
 
-/* Section headers: the per-component import line (copyable), so every demo
-   says exactly which module to load — per-component imports stay lean. */
-(function () {
-  var IMPORTS = {
-    button: "button/button.js", input: "input/input.js", checkbox: "checkbox/checkbox.js",
-    "switch": "switch/switch.js", "radio-group": "radio-group/radio-group.js", textarea: "textarea/textarea.js",
-    combobox: "combobox/combobox.js", "date-picker": "date-picker/date-picker.js", slider: "slider/slider.js",
-    "number-field": "number-field/number-field.js", select: "select/select.js", segmented: "segmented/segmented.js",
-    creatable: "creatable/creatable.js", "file-drop": "file-drop/file-drop.js", color: "color-picker/color-picker.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js", toolbar: "toolbar/toolbar.js", tree: "tree/tree.js", "scroll-area": "scroll-area/scroll-area.js", splitter: "splitter/splitter.js",
-    tooltip: "tooltip/tooltip.js", "popover-menu": "popover/popover.js", modal: "modal/modal.js", drawer: "drawer/drawer.js",
-  };
-  Object.keys(IMPORTS).forEach(function (id) {
-    var section = document.getElementById(id);
-    var h2 = section && section.querySelector("h2");
-    if (!h2) return;
-    var line = 'import "forgo-ui/components/' + IMPORTS[id] + '";';
-    var box = document.createElement("div");
-    box.className = "section-import";
-    var code = document.createElement("code");
-    code.textContent = line;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-btn";
-    btn.textContent = "Copy";
-    btn.setAttribute("aria-label", "Copy import for " + id);
-    btn.addEventListener("click", function () {
-      navigator.clipboard.writeText(line).then(function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1200); }, function () {});
-    });
-    box.append(code, btn);
-    h2.after(box);
-  });
+/* Section headers: the import line(s) for the section's components (from
+   custom-elements.json, so they can't drift), then the API reference. */
+(async function () {
+  var sections = [...document.querySelectorAll(".section[data-api]")];
+  await Promise.all(sections.map(async function (section) {
+    var h2 = section.querySelector("h2");
+    var tags = section.dataset.api.split(",").map(function (t) { return t.trim(); });
+    var lines = [...new Set((await Promise.all(tags.map(meta))).filter(Boolean).map(importLine))];
+    if (h2 && lines.length) {
+      h2.after(codeBlock(lines.join("\n"), { language: "js", className: "section-import", label: "Import" }));
+    }
+  }));
+  await renderApiPanels();
 })();
 
 /* ── tree: lazy children demo (simulated fetch) ─────────────────────── */

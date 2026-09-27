@@ -15,7 +15,7 @@ suite('shared/format-html', ({ test }) => {
   test('inline phrasing stays inline; long tags wrap one attribute per line', async ({ expect }) => {
     await expect(() => formatHTML('<p>Drop or <u>browse</u> files</p>')).toBe('<p>Drop or <u>browse</u> files</p>');
     const long = formatHTML('<forgo-slider aria-label="Fibonacci" min="1" max="89" value="13" snap="1,2,3,5,8,13,21,34,55,89" show-value></forgo-slider>', { width: 60 });
-    await expect(() => long).toBe('<forgo-slider\n  aria-label="Fibonacci"\n  min="1"\n  max="89"\n  value="13"\n  snap="1,2,3,5,8,13,21,34,55,89"\n  show-value></forgo-slider>');
+    await expect(() => long).toBe('<forgo-slider\n  aria-label="Fibonacci"\n  min="1"\n  max="89"\n  value="13"\n  snap="1,2,3,5,8,13,21,34,55,89"\n  show-value\n></forgo-slider>');
   });
 
   test('escaping, quoting, booleans and void elements', async ({ expect }) => {
@@ -41,5 +41,20 @@ suite('shared/format-html', ({ test }) => {
     const t = document.createElement('template');
     t.innerHTML = '<pre>a\n  b</pre><span>x</span>';
     await expect(() => formatHTML(t.content.childNodes)).toBe('<pre>\na\n  b\n</pre>\n<span>x</span>');
+    /* a template's content (a DocumentFragment) is its children */
+    await expect(() => formatHTML(t.content)).toBe('<pre>\na\n  b\n</pre>\n<span>x</span>');
+  });
+
+  test('a text-only <template> (a code sample) keeps its lines verbatim', async ({ expect }) => {
+    const src = '<forgo-code language="js"><template>\nconst a = 1;\n  if (a) go();\n</template></forgo-code>';
+    const out = formatHTML(src);
+    await expect(() => out).toBe('<forgo-code language="js">\n  <template>\nconst a = 1;\n  if (a) go();\n</template>\n</forgo-code>');
+    await expect(() => formatHTML(out)).toBe(out);
+  });
+
+  test('a wrapped tag with children closes its start tag on its own line', async ({ expect }) => {
+    const out = formatHTML('<forgo-select aria-label="Fruit" placeholder="Pick a fruit"><option value="a">Apple</option></forgo-select>', { width: 40 });
+    await expect(() => out).toBe('<forgo-select\n  aria-label="Fruit"\n  placeholder="Pick a fruit"\n>\n  <option value="a">Apple</option>\n</forgo-select>');
+    await expect(() => formatHTML(out, { width: 40 })).toBe(out);
   });
 });

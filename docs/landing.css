@@ -175,24 +175,7 @@
   color: var(--forgo-color-fg-2, #a1a1aa);
 }
 .lp-code code { font: inherit; color: inherit; background: none; padding: 0; }
-/* Re-uses .copy-btn from components_showcase.css when present; provide a
-   fallback so the landing works even if only landing.css is loaded. */
-.lp-snippet .copy-btn {
-  position: absolute;
-  top: var(--forgo-space-1, 4px);
-  right: var(--forgo-space-1, 4px);
-  font: inherit;
-  font-family: var(--forgo-font-sans, system-ui, sans-serif);
-  font-size: var(--forgo-text-2xs, 0.65rem);
-  font-weight: 600;
-  color: var(--forgo-color-fg-3, #71717a);
-  background: var(--forgo-color-bg-2, #1a1a1f);
-  border: 1px solid var(--forgo-color-border, #27272a);
-  border-radius: var(--forgo-radius-sm, 4px);
-  padding: 2px 8px;
-  cursor: pointer;
-}
-.lp-snippet .copy-btn:hover { color: var(--forgo-color-fg, #fafafa); }
+forgo-code.lp-code { display: block; padding: 0; border: 0; background: none; }
 
 /* ── Footer ────────────────────────────────────────────────────────── */
 .lp-footer {
