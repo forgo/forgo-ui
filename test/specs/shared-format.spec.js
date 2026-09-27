@@ -12,5 +12,6 @@ suite('shared/format', ({ test }) => {
 
   test('unit helpers', async ({ expect }) => {
     await expect(() => [units.hz(2.4e9), units.db(0.5), units.db(1), units.percent(42.6), units.gain(2)]).toEqual(['2.4 GHz', '-6.0 dB', '0.0 dB', '43%', '2×']);
+    await expect(() => [units.bytes(0), units.bytes(999), units.bytes(1536), units.bytes(2.5e6)]).toEqual(['0 B', '999 B', '1.54 kB', '2.5 MB']);
   });
 });

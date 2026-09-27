@@ -90,6 +90,10 @@
       <label for="budget">Budget (slider)</label>
       <forgo-slider id="budget" name="budget" min="0" max="1000" step="50" value="250" value-text="${value}" show-value></forgo-slider>
     </div>
+    <div>
+      <label for="attachments">Attachments (file drop)</label>
+      <forgo-file-drop id="attachments" name="attachments" multiple max-files="3" max-size="5MB" accept="image/*,.pdf,.txt"></forgo-file-drop>
+    </div>
     <forgo-switch name="newsletter">Subscribe to the newsletter</forgo-switch>
     <forgo-checkbox name="tos" value="yes">I accept the terms</forgo-checkbox>
 
@@ -107,7 +111,7 @@
       if (!form.reportValidity()) { out.textContent = 'Form invalid (native validation blocked submit).'; return; }
       const fd = new FormData(form);
       const lines = [];
-      for (const [k, v] of fd.entries()) lines.push(k + ' = ' + v);
+      for (const [k, v] of fd.entries()) lines.push(k + ' = ' + (v instanceof File ? 'File(' + v.name + ', ' + v.size + ' B)' : v));
       out.textContent = lines.length ? lines.join('\n') : '(empty)';
     });
   </script>
