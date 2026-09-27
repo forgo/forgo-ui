@@ -4,9 +4,13 @@
  * Keep alphabetical.
  */
 import './accordion.spec.js';
+import './alert.spec.js';
+import './badge.spec.js';
 import './button.spec.js';
 import './checkbox.spec.js';
+import './code.spec.js';
 import './combobox.spec.js';
+import './copy-button.spec.js';
 import './creatable.spec.js';
 import './date-picker.spec.js';
 import './docs.spec.js';
@@ -19,13 +23,17 @@ import './modal.spec.js';
 import './multiselect.spec.js';
 import './number-field.spec.js';
 import './popover.spec.js';
+import './progress.spec.js';
 import './radio-group.spec.js';
 import './segmented.spec.js';
+import './shared-clipboard.spec.js';
 import './shared-format.spec.js';
 import './shared-numeric.spec.js';
 import './shared-pointer-drag.spec.js';
 import './shared-scale.spec.js';
 import './shared-series.spec.js';
+import './shared-tabbables.spec.js';
+import './shared-text.spec.js';
 import './select.spec.js';
 import './slider.spec.js';
 import './switch.spec.js';

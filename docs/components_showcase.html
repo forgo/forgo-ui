@@ -70,6 +70,10 @@
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Display</div>
           <a class="showcase-nav-link" href="#icon">forgo-icon / icon-button</a>
+          <a class="showcase-nav-link" href="#badge">forgo-badge</a>
+          <a class="showcase-nav-link" href="#alert">forgo-alert</a>
+          <a class="showcase-nav-link" href="#progress">forgo-progress / meter</a>
+          <a class="showcase-nav-link" href="#code">forgo-code / copy-button</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Navigation</div>
@@ -823,6 +827,121 @@
               <div class="example">
                 <template class="src">
 <forgo-creatable value="admin,root,system" placeholder="Add more…"></forgo-creatable>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badge -->
+        <div class="section" id="badge">
+          <h2>Badge</h2>
+          <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>variant</code> soft / solid / outline, <code>data-color</code>, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
+          <div class="playground" data-tag="forgo-badge" data-attrs='{"data-color": "accent"}' data-content='Beta'
+               data-controls='[{"attr": "variant", "type": "segmented", "options": ["", "solid", "outline"]}, {"attr": "data-color", "type": "select", "options": ["", "accent", "success", "warn", "danger"]}, {"attr": "data-size", "type": "segmented", "options": ["sm", "", "lg"]}, {"attr": "count", "type": "text"}, {"attr": "max", "type": "text"}, {"attr": "label", "type": "text"}, {"attr": "dot", "type": "boolean"}]'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Variants × colors</div>
+              <div class="example">
+                <template class="src">
+<div class="variant-grid" data-tag="forgo-badge" data-content="Label"
+  data-rows='{"variant":["","solid","outline"]}'
+  data-cols='{"data-color":["","accent","success","warn","danger"]}'></div>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Counts, dots, icons</div>
+              <div class="example">
+                <template class="src">
+<forgo-badge data-color="danger" variant="solid" count="7" label="unread"></forgo-badge>
+<forgo-badge data-color="danger" variant="solid" count="120" max="99" label="unread"></forgo-badge>
+<forgo-badge dot data-color="success" label="Online"></forgo-badge>
+<forgo-badge data-color="success"><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert -->
+        <div class="section" id="alert">
+          <h2>Alert</h2>
+          <p class="section-desc"><code>&lt;forgo-alert&gt;</code>: inline status messages. Static alerts are named regions; <code>live</code> ones announce (danger/warn as <code>alert</code>, others as <code>status</code>). Dismissing moves focus to the next control, never to the page.</p>
+          <div class="playground" data-tag="forgo-alert" data-attrs='{"kind": "info", "heading": "Heads up", "dismissible": true}' data-content='This is an inline message.'
+               data-controls='[{"attr": "kind", "type": "segmented", "options": ["info", "success", "warn", "danger"]}, {"attr": "heading", "type": "text"}, {"attr": "dismissible", "type": "boolean"}, {"attr": "live", "type": "boolean"}, {"attr": "icon", "type": "segmented", "options": ["", "none"]}]'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Kinds</div>
+              <div class="example">
+                <template class="src">
+<forgo-alert kind="info" heading="Info">A new version is available.</forgo-alert>
+<forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>
+<forgo-alert kind="warn" heading="Almost full">You have used 90% of your storage.</forgo-alert>
+<forgo-alert kind="danger" heading="Payment failed" dismissible>
+  Update your card to continue.
+  <forgo-button slot="actions" data-size="sm" data-variant="danger">Update card</forgo-button>
+</forgo-alert>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress &amp; meter -->
+        <div class="section" id="progress">
+          <h2>Progress &amp; meter</h2>
+          <p class="section-desc"><code>&lt;forgo-progress&gt;</code> (<code>role="progressbar"</code>, determinate or indeterminate) and <code>&lt;forgo-meter&gt;</code> (<code>role="meter"</code>, with the HTML <code>&lt;meter&gt;</code> low / high / optimum coloring). <code>value-text</code> templates get <code>{value}</code>, <code>{max}</code>, <code>{percent}</code>.</p>
+          <div class="playground" data-tag="forgo-progress" data-attrs='{"aria-label": "Upload", "value": "40", "show-value": true}'
+               data-controls='[{"attr": "value", "type": "text"}, {"attr": "max", "type": "text"}, {"attr": "indeterminate", "type": "boolean"}, {"attr": "show-value", "type": "boolean"}, {"attr": "value-text", "type": "text"}]'></div>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Progress</div>
+              <div class="example">
+                <template class="src">
+<forgo-progress aria-label="Uploading" value="65" show-value></forgo-progress>
+<forgo-progress aria-label="Copying" value="3" max="12" value-text="{value} of {max} files" show-value></forgo-progress>
+<forgo-progress aria-label="Loading"></forgo-progress>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Meter (optimum low: disk usage)</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter aria-label="Disk" value="0.3" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.7" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.92" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code &amp; copy button -->
+        <div class="section" id="code">
+          <h2>Code &amp; copy button</h2>
+          <p class="section-desc"><code>&lt;forgo-code&gt;</code>: code blocks with a language label, line numbers and copy — bring your own highlighter (it returns nodes, so no HTML strings are parsed). <code>&lt;forgo-copy-button&gt;</code> copies a <code>value</code> or a <code>for</code> target, and announces it. Both use <code>shared/clipboard</code>. Every snippet on this page is a <code>&lt;forgo-code&gt;</code>.</p>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Code block</div>
+              <div class="example">
+                <template class="src">
+<forgo-code language="js" line-numbers><template>
+import "forgo-ui/components/slider/slider.js";
+const s = document.querySelector("forgo-slider");
+s.addEventListener("change", () => console.log(s.value));
+</template></forgo-code>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Copy button</div>
+              <div class="example">
+                <template class="src">
+<forgo-copy-button value="npm i forgo-ui"></forgo-copy-button>
+<input id="demo-key" value="sk-live-1234" aria-label="API key" readonly>
+<forgo-copy-button for="demo-key" label="Copy API key">Copy key</forgo-copy-button>
                 </template>
               </div>
             </div>

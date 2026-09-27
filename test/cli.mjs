@@ -8,6 +8,7 @@
  *   node test/cli.mjs --headed            open the visual runner in a real window (trusted input)
  *   node test/cli.mjs --runner            run headless *through* the visual runner UI (self-test of the UI + iframe input)
  *   node test/cli.mjs --debug             log every trusted-input bridge call
+ *   --stuck-after=<ms>                    per-test watchdog (default 30000): names a test that never finishes
  *
  * Pieces:
  *   1. scripts/serve.mjs static server over the repo root (random port, no-store)
@@ -193,7 +194,8 @@ async function main() {
       if (p.type === 'error') consoleErrors.push(p.args.map(a => a.value ?? a.description).join(' '));
     });
 
-    let finish;
+    let finish, watchdog, current = null;
+    const STUCK_MS = Number(args['stuck-after'] || 30_000);
     const finished = new Promise(r => { finish = r; });
     const failures = [];
 
@@ -215,6 +217,14 @@ async function main() {
       }
       if (name !== '__forgoReport') return;
       const msg = JSON.parse(payload);
+      /* watchdog: a single test that never finishes (e.g. a runaway sync loop
+         freezing the page) is named and the run aborted, instead of a silent
+         whole-run timeout */
+      clearTimeout(watchdog);
+      if (msg.type === 'test-start') {
+        current = msg.id;
+        watchdog = setTimeout(() => finish({ stuck: current }), STUCK_MS);
+      }
       if (msg.type === 'run-start') console.log(dim(`forgo-ui tests — ${msg.total} tests, ${msg.driver} driver\n`));
       if (msg.type === 'test-end') printResult(msg.result, failures);
       if (msg.type === 'run-end') finish(msg);
@@ -238,7 +248,10 @@ async function main() {
     const summary = await finished;
     clearTimeout(timer);
 
-    if (summary.timeout) {
+    clearTimeout(watchdog);
+    if (summary.stuck) {
+      console.log(red(`\n✗ stuck: "${summary.stuck}" did not finish within ${STUCK_MS}ms — the page may be frozen (e.g. an infinite loop)`));
+    } else if (summary.timeout) {
       console.log(red(`\n✗ run timed out after ${TIMEOUT}ms`));
     } else {
       console.log(`\n${bold('Summary')}  ${green(`${summary.passed} passed`)}  ${summary.failed ? red(`${summary.failed} failed`) : dim('0 failed')}  ${summary.fixme ? yellow(`${summary.fixme} fixme`) : ''}  ${dim(`${summary.ms}ms`)}`);
