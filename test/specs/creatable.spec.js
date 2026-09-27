@@ -21,7 +21,7 @@ suite('forgo-creatable', api => {
 
   focusFlowContract(api, {
     markup: markup('aria-label="Emails" value="a@x.io"'),
-    isOpen: () => !!deepQuery('.forgo-combo-search input')?.getRootNode().host.classList.contains('open'),
+    isOpen: () => !!deepQuery('.forgo-combo-search input')?.closest('.forgo-combo-dropdown')?.classList.contains('open'),
     open: async ({ user, expect }, host) => { await user.click(trigger(host)); await expect(entry).toBeFocused(); },
   });
 

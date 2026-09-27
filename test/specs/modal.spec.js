@@ -2,8 +2,9 @@ import { ForgoConfirm, ForgoPrompt } from '../../src/components/modal/modal.js';
 import { suite } from '../harness/core.js';
 import { deepQuery } from '../harness/dom.js';
 
-const dialog = () => deepQuery('[role=dialog]');
+const dialog = () => deepQuery('dialog[open]');
 const button = label => () => [...(dialog()?.querySelectorAll('button') || [])].find(b => b.textContent === label);
+function deepActiveText() { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a?.textContent; }
 const XSS = '<img src=x onerror="window.__pwned=1">';
 
 /* Open from a real trigger so focus return is observable. */
@@ -71,7 +72,7 @@ suite('forgo-modal', ({ test }) => {
   test('backdrop click cancels', async (ctx) => {
     const { result } = await openFrom(ctx, () => ForgoConfirm.show('Sure?'));
     await ctx.expect(dialog).toBeVisible();
-    await ctx.user.click(() => dialog().parentElement, { position: { x: 5, y: 5 } });
+    await ctx.user.click(dialog, { force: true, position: { x: -30, y: 10 } });   // on the backdrop
     await ctx.expect(result).toBe(false);
   });
 
@@ -102,6 +103,25 @@ suite('forgo-modal', ({ test }) => {
     await note('modal.open() again');
     r = modal.open();
     await expect(() => dialog().querySelector('.body b')?.textContent).toBe('text');
-    await user.press('Escape');
+    await user.press('Escape', { allowFocusLoss: true });   // opened from code: no opener to return to
+  });
+
+  test('native modal: page behind is inert, Tab never escapes', async (ctx) => {
+    await openFrom(ctx, () => ForgoConfirm.show('Sure?'));
+    await ctx.expect(() => dialog().matches(':modal')).toBe(true);
+    await ctx.note('opener.focus() — inert content behind a modal can\'t take focus');
+    document.getElementById('opener').focus();
+    await ctx.expect(button('Cancel')).toBeFocused();
+    for (let i = 0; i < 4; i++) await ctx.user.press('Tab');  // invariant: never drops to <body>
+    await ctx.expect(() => ['Cancel', 'Confirm'].includes(deepActiveText())).toBe(true);
+    await ctx.user.press('Escape');
+  });
+
+  test('custom button labels', async ({ note, expect }) => {
+    await note('ForgoConfirm.show("Discard?", { confirmText: "Discard", cancelText: "Keep" })');
+    const done = ForgoConfirm.show('Discard?', { confirmText: 'Discard', cancelText: 'Keep' });
+    await expect(button('Discard')).toBeVisible();
+    button('Keep')().click();
+    await expect(() => done).toBeTruthy();
   });
 });

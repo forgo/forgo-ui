@@ -71,6 +71,7 @@ export class ForgoTags extends ForgoBase {
     /* Suggestions only: the text field is the search, so no search box in the panel. */
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
       searchable: false,
+      combobox: opts.length ? this._input : null,
       onClose: () => this._closeList(),
       onEscape: () => this._closeList(),
     });
@@ -119,7 +120,8 @@ export class ForgoTags extends ForgoBase {
     };
   }
 
-  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }

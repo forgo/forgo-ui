@@ -7,7 +7,7 @@ const field = host => host.shadowRoot.querySelector('input');
 const markup = attrs => `<forgo-tags ${attrs}></forgo-tags>`;
 const SUGGEST = '<option value="bug">bug</option><option value="feature">feature</option><option value="docs">docs</option>';
 const option = value => () => deepQuery(`[role=option][data-value="${value}"]`);
-const panelOpen = () => !!deepQuery('[role=listbox]')?.getRootNode().host.classList.contains('open');
+const panelOpen = () => !!deepQuery('[role=listbox]')?.closest('.forgo-combo-dropdown')?.classList.contains('open');
 
 async function addTag({ user }, host, text) {
   await user.click(field(host));
@@ -113,5 +113,14 @@ suite('forgo-tags', api => {
     fixture.form.reset();
     await expect(() => host.selectedValues).toEqual(['a']);
     await expect(() => changes).toBe(0);
+  });
+
+  test('suggestions: the field announces the active option (aria-activedescendant)', async (ctx) => {
+    const host = await ctx.mount(`<forgo-tags aria-label="Tags">${SUGGEST}</forgo-tags>`);
+    await ctx.user.click(field(host));
+    await ctx.user.press('ArrowDown');                     // opens and highlights "bug"
+    await ctx.user.press('ArrowDown');                     // → "feature"
+    await ctx.expect(field(host)).toHaveAttribute('aria-activedescendant', option('feature')().id);
+    await ctx.expect(field(host)).toHaveAttribute('aria-controls', deepQuery('[role=listbox]').id);
   });
 });

@@ -22,8 +22,7 @@
  * aria-label name the trigger.
  */
 import { esc } from '../../shared/escape.js';
-import { ForgoBase, panelHost, isDisabled, syncLabel, syncWidth } from '../base.js';
-import { floatingParent } from '../../shared/positioning.js';
+import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
@@ -93,8 +92,13 @@ export class ForgoCreatable extends ForgoBase {
     this._ph = ph;
 
     /* -- Self-shadowed dropdown panel (appended to body) --------------- */
-    this._dropdown = panelHost(comboDropdownStyles);
-    var dr = this._dropdown.shadowRoot;
+    /* Dropdown lives in our own shadow root, shown in the top layer. */
+    var sr = this.shadowRoot;
+    if (!sr.adoptedStyleSheets.includes(comboDropdownStyles))
+      sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, comboDropdownStyles];
+    this._dropdown = document.createElement('div');
+    this._dropdown.className = 'forgo-combo-dropdown';
+    var dr = this._dropdown;
     var inputWrap = document.createElement('div');
     inputWrap.className = 'forgo-combo-search';
     this._input = document.createElement('input');
@@ -110,8 +114,9 @@ export class ForgoCreatable extends ForgoBase {
     this._feedbackEl.setAttribute('aria-live', 'polite');
     dr.appendChild(this._feedbackEl);
 
-    floatingParent(this).appendChild(this._dropdown);
+    sr.appendChild(this._dropdown);
     this._floating = new FloatingController(this._wrap, this._dropdown, {
+      topLayer: true,
       placement: 'bottom-start', offset: 2, matchWidth: true,
       restoreFocus: false,   // creatable parks focus on its trigger itself (Tab / Escape / close)
     });
@@ -282,11 +287,8 @@ export class ForgoCreatable extends ForgoBase {
     this._syncPlaceholder();
   }
 
-  disconnectedCallback() {
-    if (this._dismiss) this._dismiss.destroy();
-    if (this._floating) this._floating.destroy();
-    if (this._dropdown.parentNode) this._dropdown.remove();
-  }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { if (this._built) this._closeQuiet(); }
 
   /* -- Open/close -------------------------------------------------- */
 

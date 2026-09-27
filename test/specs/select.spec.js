@@ -9,7 +9,7 @@ const markup = attrs => `<forgo-select ${attrs}>${OPTIONS}</forgo-select>`;
 const trigger = host => host.shadowRoot.querySelector('.forgo-combo-trigger');
 const option = value => () => deepQuery(`[role=option][data-value="${value}"]`);
 const search = () => deepQuery('.forgo-combo-search input');
-const panelOpen = () => !!deepQuery('[role=listbox]')?.getRootNode().host.classList.contains('open');
+const panelOpen = () => !!deepQuery('[role=listbox]')?.closest('.forgo-combo-dropdown')?.classList.contains('open');
 
 async function pick({ user }, host, value) {
   await user.click(trigger(host));
@@ -143,5 +143,34 @@ suite('forgo-select', api => {
     await note('remove width → fills the container again');
     host.removeAttribute('width');
     await expect(() => host.style.width).toBe('');
+  });
+
+  test('search=false: the trigger announces the active option (aria-activedescendant)', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Fruit" search="false"'));
+    await user.click(trigger(host));
+    await user.press('ArrowDown');
+    await expect(trigger(host)).toHaveAttribute('aria-activedescendant', option('a')().id);
+    await expect(trigger(host)).toHaveAttribute('aria-controls', deepQuery('[role=listbox]').id);
+    await expect(option('a')).toHaveAxState({ selected: true });
+    await user.press('Escape');
+    await expect(() => trigger(host).hasAttribute('aria-activedescendant')).toBe(false);
+  });
+
+  test('the list renders in the top layer: not clipped by overflow:hidden ancestors', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="overflow:hidden;height:40px;position:relative">${markup('aria-label="Fruit"')}</div>`);
+    const host = wrap.querySelector('forgo-select');
+    await user.click(trigger(host));
+    await expect(() => deepQuery('.forgo-combo-dropdown').matches(':popover-open')).toBe(true);
+    await user.hover(option('c'));        // actionability: hit-testable outside the clip box
+  });
+
+  test('moving the element keeps it working', async ({ mount, note, user, expect }) => {
+    const wrap = await mount(`<div id=a>${markup('aria-label="Fruit"')}</div><div id=b></div>`);
+    const host = wrap.querySelector('forgo-select');
+    await note('move to #b');
+    document.getElementById('b').appendChild(host);
+    await user.click(trigger(host));
+    await user.click(option('b'));
+    await expect(() => host.value).toBe('b');
   });
 });

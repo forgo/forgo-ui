@@ -67,6 +67,7 @@ export class ForgoMultiselect extends ForgoBase {
     this._ph = ph;
 
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
+      combobox: this._trigger,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
     });
@@ -95,7 +96,8 @@ export class ForgoMultiselect extends ForgoBase {
     };
   }
 
-  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }

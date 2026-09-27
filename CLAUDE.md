@@ -81,8 +81,12 @@ scripts/                   lint-tokens.mjs, check-tenets.mjs
 ```
 
 Reuse the shared layer before writing new logic: `FloatingController` for any
-anchored panel, `DismissController` for outside-click/Esc, `RovingFocus` for
-arrow-key lists, `trapFocus` for modal surfaces.
+anchored panel (`topLayer: true` to keep the panel inside the component's shadow
+root, next to its control), `DismissController` for outside-click/Esc,
+`RovingFocus` for arrow-key lists, `radio-keys` for radio groups, and for modal
+surfaces the native `<dialog>` + `showModal()` with `wrapTab()` from
+`shared/tabbables.js` (see drawer / modal). `trapFocus` is legacy (kept only as
+a public export).
 
 ## Commands
 

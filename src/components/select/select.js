@@ -61,6 +61,7 @@ export class ForgoSelect extends ForgoBase {
 
     var searchable = this.getAttribute('search') !== 'false';
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
+      combobox: this._trigger,
       searchable: searchable,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
@@ -92,7 +93,8 @@ export class ForgoSelect extends ForgoBase {
     };
   }
 
-  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }

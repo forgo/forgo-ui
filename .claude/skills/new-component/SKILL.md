@@ -8,9 +8,10 @@ description: Scaffold a new forgo-ui web component (or bring an existing one up 
 Read `CLAUDE.md` first — its tenets and contracts are the acceptance criteria.
 
 ## 1. Decide what it reuses (before writing code)
-- Anchored panel? → `src/shared/floating-controller.js` + `panelHost()` + `dismiss-controller.js`
+- Anchored panel? → `src/shared/floating-controller.js` (`topLayer: true`, panel inside your shadow root) + `dismiss-controller.js`
 - Arrow-key list/grid? → `src/shared/roving-focus.js`
-- Modal surface? → `src/shared/focus-trap.js`
+- Modal surface? → native `<dialog>` + `showModal()` + `wrapTab()` (`src/shared/tabbables.js`); see drawer/modal
+- Radio-style group? → `src/shared/radio-keys.js`
 - Option list? → `src/components/select/listbox.js` (select family only)
 Never import another component's element module. If two components need the same
 logic, promote it to `src/shared/`.
@@ -22,7 +23,7 @@ logic, promote it to `src/shared/`.
   - Every visual value: `var(--forgo-<name>-<role>, var(--forgo-<tier2>, <literal>))`. Roles: bg, fg, border, radius, text, gap, pad, h, min, max, width, size, shadow, focus, transition, placeholder, weight, font.
   - Header doc comment: usage, attributes, events, CSS custom properties, parts.
   - `customElements.define('forgo-<name>', Forgo<Name>)` guarded against double-definition only if siblings do.
-- `test/specs/<name>.spec.js` — copy the shape of an existing spec: conformance suites (`disabledContract`, `formControlContract`, `a11yContract`, `themingContract` as applicable) + component-specific tests + `each(matrix(...))` for attribute permutations.
+- `test/specs/<name>.spec.js` — copy the shape of an existing spec: conformance suites (`disabledContract`, `formControlContract`, `a11yContract`, `focusFlowContract` as applicable) + component-specific tests + `each(matrix(...))` for attribute permutations.
 
 ## 3. Register
 - `src/index.js` side-effect import (and re-export any JS API).

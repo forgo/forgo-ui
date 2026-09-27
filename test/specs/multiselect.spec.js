@@ -10,7 +10,7 @@ const trigger = host => host.shadowRoot.querySelector('.forgo-combo-trigger');
 const option = value => () => deepQuery(`[role=option][data-value="${value}"]`);
 const pills = host => [...host.shadowRoot.querySelectorAll('.forgo-combo-pill')].map(p => p.firstChild.textContent);
 const removeBtn = (host, value) => () => host.shadowRoot.querySelector(`.forgo-combo-pill[data-value="${value}"] .forgo-combo-pill-x`);
-const panelOpen = () => !!deepQuery('[role=listbox]')?.getRootNode().host.classList.contains('open');
+const panelOpen = () => !!deepQuery('[role=listbox]')?.closest('.forgo-combo-dropdown')?.classList.contains('open');
 
 suite('forgo-multiselect', api => {
   const { test } = api;
