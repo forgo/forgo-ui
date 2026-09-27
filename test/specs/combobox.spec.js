@@ -18,6 +18,8 @@ suite('forgo-combobox', api => {
   disabledContract(api, {
     markup: a => markup(`aria-label="City" ${a}`), part: field, state: h => h.value,
     form: { name: 'city', valueAttrs: 'value="sf"' },
+    open: async ({ user }, h) => { await user.click(field(h)); await user.press('ArrowDown'); },
+    isOpen: h => list(h).classList.contains('open'),
   });
 
   formControlContract(api, {

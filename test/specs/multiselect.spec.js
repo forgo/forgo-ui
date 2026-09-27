@@ -38,6 +38,7 @@ suite('forgo-multiselect', api => {
   disabledContract(api, {
     markup: a => markup(`aria-label="Roles" ${a}`), part: trigger, state: h => h.value,
     form: { name: 'r', valueAttrs: 'value="a"' },
+    open: (ctx, h) => popup.open(ctx, h), isOpen: h => popup.isOpen(h),
   });
 
   formControlContract(api, {

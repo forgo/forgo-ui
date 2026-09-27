@@ -40,6 +40,7 @@ suite('forgo-creatable', api => {
   disabledContract(api, {
     markup: a => markup(`aria-label="Emails" ${a}`), part: trigger, state: h => h.value,
     form: { name: 'e', valueAttrs: 'value="a@x.io"' },
+    open: (ctx, h) => popup.open(ctx, h), isOpen: h => popup.isOpen(h),
   });
 
   formControlContract(api, {

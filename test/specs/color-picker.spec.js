@@ -2,7 +2,7 @@ import { ForgoColorPicker } from '../../src/components/color-picker/color-picker
 import '../../src/components/color-picker/color-picker.js';
 import '../../src/components/color-picker/color-swatch.js';
 import { suite } from '../harness/core.js';
-import { a11yContract, formControlContract, upgradeContract, lifecycleContract } from '../harness/conformance.js';
+import { a11yContract, formControlContract, upgradeContract, lifecycleContract, disabledContract } from '../harness/conformance.js';
 
 const sr = h => h.shadowRoot;
 const area = h => sr(h).querySelector('.area');
@@ -117,6 +117,11 @@ suite('forgo-color-picker', api => {
     await expect(names).toEqual(['Crimson', 'Green']);
   });
 
+  disabledContract(api, {
+    markup: a => markup(`aria-label="C" value="#336699" ${a}`), part: area, state: h => h.value,
+    form: { name: 'c', valueAttrs: 'value="#336699"' },
+  });
+
   test('disabled: nothing is focusable or draggable', async ({ mount, user, expect }) => {
     const h = await mount(markup('aria-label="C" value="#336699" disabled'));
     await expect(() => [area(h).tabIndex, hue(h).tabIndex, input(h, 'hex').disabled]).toEqual([-1, -1, true]);
@@ -129,6 +134,13 @@ suite('forgo-color-swatch', api => {
   const { test } = api;
   const markup = a => `<forgo-color-swatch ${a}></forgo-color-swatch>`;
   const btn = h => sr(h).querySelector('.trigger');
+
+  disabledContract(api, {
+    markup: a => markup(`label="C" value="#123456" ${a}`), part: btn, state: h => h.value,
+    form: { name: 'c', valueAttrs: 'value="#123456"' },
+    open: async ({ user }, h) => { await user.click(btn(h)); },
+    isOpen: h => h.open,
+  });
 
   lifecycleContract(api, {
     markup: markup('label="C" value="#123456"'),

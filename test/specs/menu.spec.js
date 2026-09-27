@@ -1,7 +1,7 @@
 import '../../src/components/menu/menu.js';
 import '../../src/components/icon-button/icon-button.js';
 import { suite } from '../harness/core.js';
-import { focusFlowContract, lifecycleContract } from '../harness/conformance.js';
+import { focusFlowContract, lifecycleContract, a11yContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const markup = `<forgo-menu>
@@ -17,6 +17,7 @@ const item = label => () => [...(menu()?.querySelectorAll('[role=menuitem]') || 
 
 suite('forgo-menu', api => {
   const { test } = api;
+  a11yContract(api, { variants: { default: markup } });
   lifecycleContract(api, {
     markup,
     open: async ({ user, expect }) => { await user.click(btn); await expect(open).toBe(true); },

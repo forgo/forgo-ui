@@ -1,12 +1,16 @@
 import '../../src/components/copy-button/copy-button.js';
 import { suite } from '../harness/core.js';
-import { disabledContract } from '../harness/conformance.js';
+import { disabledContract, a11yContract } from '../harness/conformance.js';
 import { withClipboard, recordingClipboard } from '../harness/stubs.js';
 
 const btn = h => h.shadowRoot.querySelector('button');
 
 suite('forgo-copy-button', api => {
   const { test } = api;
+  a11yContract(api, {
+    variants: { default: '<forgo-copy-button value="x"></forgo-copy-button>', labelled: '<forgo-copy-button value="x" label="Copy token"></forgo-copy-button>' },
+    part: h => h.shadowRoot.querySelector('button'), role: 'button', name: 'Copy',
+  });
 
   disabledContract(api, { markup: a => `<forgo-copy-button value="x" ${a}></forgo-copy-button>`, part: btn });
 

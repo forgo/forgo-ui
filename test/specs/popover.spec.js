@@ -1,7 +1,7 @@
 import '../../src/components/popover/popover.js';
 import '../../src/components/button/button.js';
 import { suite } from '../harness/core.js';
-import { lifecycleContract } from '../harness/conformance.js';
+import { lifecycleContract, a11yContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const panel = () => document.querySelector('forgo-popover')?.shadowRoot.querySelector('.panel');
@@ -11,6 +11,7 @@ const markup = `<forgo-popover label="Filters"><button id=trigger>Filters</butto
 
 suite('forgo-popover', api => {
   const { test } = api;
+  a11yContract(api, { variants: { default: markup } });
   lifecycleContract(api, {
     markup,
     open: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); },
