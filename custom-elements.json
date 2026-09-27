@@ -839,7 +839,7 @@
           "tagName": "forgo-code",
           "customElement": true,
           "summary": "A code block with a language label, optional line numbers and a copy button.",
-          "description": "<forgo-code language=\"js\" code=\"const x = 1;\"></forgo-code>\n  <forgo-code language=\"html\"><template><forgo-badge>New</forgo-badge></template></forgo-code>\n  el.highlighter = (text, language) => nodes;   // Node / DocumentFragment / Node[]\n\nSource: the `code` attribute, else a child <template>'s content, else the\nelement's text — trimmed and dedented, so markup can be indented naturally.\nHighlighting is opt-in and never parses HTML strings: a highlighter returns\nnodes, which are appended as-is.",
+          "description": "<forgo-code language=\"js\" code=\"const x = 1;\"></forgo-code>\n  <forgo-code language=\"html\"><template><forgo-badge>New</forgo-badge></template></forgo-code>\n  el.highlighter = (text, language) => nodes;   // Node / DocumentFragment / Node[]\n\nSource: the `code` attribute, else a child <template>'s content, else the\nelement's text — trimmed and dedented, so markup can be indented naturally.\nHighlighting is opt-in and never parses HTML strings: a highlighter returns\nnodes, which are appended as-is. `highlight` uses the library's own\ntokenizers (html — with embedded css / js —, css, js), loaded on first use;\nnothing external is ever fetched, and a `highlighter` function of your own\n(any library) wins.",
           "attributes": [
             {
               "name": "code",
@@ -875,6 +875,13 @@
                 "text": "boolean"
               },
               "description": "Hide the copy button."
+            },
+            {
+              "name": "highlight",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Syntax-highlight with the built-in tokenizer for `language`."
             },
             {
               "name": "label",
@@ -945,12 +952,20 @@
           ],
           "cssProperties": [
             {
+              "name": "--forgo-code-attr",
+              "description": "Attributes, CSS properties."
+            },
+            {
               "name": "--forgo-code-bg",
               "description": ""
             },
             {
               "name": "--forgo-code-border",
               "description": ""
+            },
+            {
+              "name": "--forgo-code-comment",
+              "description": "Comments."
             },
             {
               "name": "--forgo-code-fg",
@@ -961,12 +976,32 @@
               "description": ""
             },
             {
+              "name": "--forgo-code-keyword",
+              "description": "Keywords."
+            },
+            {
               "name": "--forgo-code-max-h",
               "description": ""
             },
             {
+              "name": "--forgo-code-number",
+              "description": "Numbers, colors, entities."
+            },
+            {
+              "name": "--forgo-code-punct",
+              "description": "Punctuation."
+            },
+            {
               "name": "--forgo-code-radius",
               "description": ""
+            },
+            {
+              "name": "--forgo-code-string",
+              "description": "Strings, attribute values."
+            },
+            {
+              "name": "--forgo-code-tag",
+              "description": "Tags, function names."
             },
             {
               "name": "--forgo-code-text",
