@@ -79,7 +79,7 @@ src/
   shared/                positioning, controllers, focus-trap, escape (pulled in only when needed)
 theme/
   tokens.css             tier-1 primitives + tier-2 semantic aliases + light remap
-  vocabulary.css         data-variant / data-size / data-color mappings
+  vocabulary.css         data-variant / data-color mappings (sizes are built in)
   default-theme.css      @imports tokens + vocabulary (the batteries-included theme)
   forgo-theme.css        back-compat alias for default-theme.css
 docs/                    landing page + component gallery + forms-test.html
@@ -134,19 +134,42 @@ reproducible, stamped vendor step.
 
 ## Theming
 
-Components read their surface through `var(--forgo-x, <fallback>)`, so they
-render a modern dark baseline with **no stylesheet at all**. Load
-`theme/default-theme.css` for the central token layer plus the `data-variant` /
-`data-color` / `data-size` vocabulary, and to make the `[data-theme="light"]`
-toggle live (take `theme/tokens.css` alone to supply your own vocabulary).
-Override any token on `:root` (or any subtree) to retheme.
+Components read their surface through
+`var(--forgo-<tag>-<role>, var(--forgo-<semantic>, <fallback>))`, so they render
+a modern dark baseline with **no stylesheet at all**. Three tiers:
+
+- **Tier 1** — primitives in `theme/tokens.css`: the palette, text / space
+  scales, control heights, glyph sizes, radii, shadows, motion.
+- **Tier 2** — semantic aliases every component shares: `--forgo-surface`,
+  `--forgo-text`, `--forgo-border`, `--forgo-hover-bg`, `--forgo-accent`,
+  `--forgo-accent-soft` (selected / pressed), `--forgo-danger-soft`, `--forgo-ring`…
+  Change these to retheme everything coherently.
+- **Tier 3** — one component at a time: `--forgo-button-bg`, `--forgo-tree-bg-selected`,
+  `--forgo-select-h`… (`theme/tokens.json` lists every one).
+
+Load `theme/default-theme.css` for the token layer plus the `data-variant` /
+`data-color` vocabulary and to make `[data-theme="light"]` live — on `<html>` or
+any subtree (a light island inside a dark page works). Override any token on
+`:root` or any element.
+
+**Sizes.** Every inline control takes `data-size="sm"`, md (default) or `"lg"`
+from one height scale, so rows of controls line up without CSS; `"xs"` is for
+things inside controls (icons, badges). A container (toolbar, button, tabs)
+passes its size to unsized children.
+
+**Colors.** Components with a color take `data-color` from one set: neutral,
+accent, success, warn, danger, confidential.
 
 ## Status
 
 Buildless and dependency-free by design. Every component is Shadow-DOM
 encapsulated and self-styled; floating panels (menu, popover, tooltip, combo
 dropdowns) share a small controller layer (`shared/floating-controller`,
-`dismiss-controller`, `roving-focus`) over the positioning engine. Form
-controls are form-associated via `ElementInternals`.
+`dismiss-controller`, `menu-panel`, `roving-focus`, `list-keys`…) over the
+positioning engine. Form controls are form-associated via `ElementInternals`
+(`FormControl` in `base.js`). Every component is tested for accessibility,
+keyboard (including RTL), disabled and form contracts, lifecycle cleanup,
+upgrade order, theme islands, sizing and content edge cases — see
+`CHANGELOG.md` for what's new.
 
 MIT licensed.
