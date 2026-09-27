@@ -99,4 +99,12 @@ suite('forgo-menu', api => {
     await user.click(btn);
     await expect(menu).toHaveNoA11yViolations();
   });
+
+  test('mutations: items added after connect appear when the menu opens', async ({ mount, user, expect }) => {
+    const host = await mount(markup);
+    host.insertAdjacentHTML('beforeend', '<forgo-menu-item>Late</forgo-menu-item>');
+    await user.click(btn);
+    await expect(item('Late')).toBeVisible();
+    await user.press('Escape');
+  });
 });

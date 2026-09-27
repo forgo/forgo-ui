@@ -105,4 +105,14 @@ suite('forgo-radio-group', api => {
     await user.press('ArrowLeft');
     await expect(() => h.value).toBe('b');
   });
+
+  test('mutations: options added or removed after connect are reflected', async ({ mount, expect }) => {
+    const host = await mount('<forgo-radio-group aria-label="R" value="a"><option value="a">A</option><option value="b">B</option></forgo-radio-group>');
+    const labels = () => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(r => r.textContent.trim());
+    host.insertAdjacentHTML('beforeend', '<option value="c">C</option>');
+    await expect(labels).toEqual(['A', 'B', 'C']);
+    host.querySelector('option[value="b"]').remove();
+    await expect(labels).toEqual(['A', 'C']);
+    await expect(() => host.value).toBe('a');
+  });
 });

@@ -128,4 +128,19 @@ suite('forgo-accordion', api => {
     const wrap = await mount(`<div style="display:flex;flex-direction:column;align-items:flex-start;width:500px">${markup()}</div>`);
     await expect(() => Math.round(wrap.querySelector('forgo-accordion').getBoundingClientRect().width)).toBe(500);
   });
+
+  test('mutations: an item added after connect joins arrow navigation', async ({ mount, user, expect }) => {
+    const host = await mount(markup());
+    host.insertAdjacentHTML('beforeend', '<forgo-accordion-item heading="Late">x</forgo-accordion-item>');
+    await user.click(btn('Contact'));
+    await user.press('ArrowDown');
+    await expect(btn('Late')).toBeFocused();
+  });
+
+  test('rapid toggles settle on the last state; single mode keeps one open', async ({ mount, user, expect }) => {
+    const host = await mount(markup('single'));
+    for (let i = 0; i < 5; i++) { await user.click(btn('Returns')); }
+    await expect(() => item('Returns')().open).toBe(true);
+    await expect(() => host.items.filter(i => i.open).length).toBe(1);
+  });
 });

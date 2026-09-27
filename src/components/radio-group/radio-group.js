@@ -32,7 +32,7 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
-import { readOptions } from '../../shared/options.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
 
 const styles = css`
   :host { display: block; }
@@ -99,9 +99,24 @@ export class ForgoRadioGroup extends FormControl {
   }
 
   connectedCallback() {
+    /* <option> children stay live: added / relabelled / removed options re-render */
+    this._stopOptions ||= observeOptions(this, () => { this._renderOptions(); this._sync(); });
     if (this._built) { this._sync(); return; }
     this._built = true;
+    const opts = this._renderOptions();
+    this._default = this.getAttribute('value') ?? opts.find(o => o.selected)?.value ?? '';
+    this._value = this._default;
+    this._replayEarly();
+    this._sync();
+  }
+
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; }
+
+  _renderOptions() {
     const opts = readOptions(this);
+    const focused = this._items.find(it => it.el === this.shadowRoot.activeElement)?.value;
+    this._group.textContent = '';
+    this._items = [];
     opts.forEach((o, i) => {
       const el = document.createElement('div');
       el.className = 'option';
@@ -137,10 +152,10 @@ export class ForgoRadioGroup extends FormControl {
       this._group.appendChild(el);
       this._items.push(item);
     });
-    this._default = this.getAttribute('value') ?? opts.find(o => o.selected)?.value ?? '';
-    this._value = this._default;
-    this._replayEarly();
-    this._sync();
+    /* the checked option went away: nothing is checked */
+    if (this._value && !opts.some(o => o.value === this._value)) this._value = '';
+    if (focused !== undefined) (this._items.find(it => it.value === focused) || this._items[0])?.el.focus();
+    return opts;
   }
 
   attributeChangedCallback(name, _old, val) {

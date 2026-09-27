@@ -214,4 +214,15 @@ suite('forgo-tree', api => {
     await user.press('ArrowLeft');
     await expect(() => $('docs').expanded).toBe(true);
   });
+
+  test('mutations: removing the focused item moves focus to a neighbour; added items are navigable', async ({ mount, user, expect }) => {
+    await mount(FILES());
+    await user.click(() => $('app').shadowRoot.querySelector('.label'));
+    $('app').remove();
+    await expect(() => ['comp', 'src', 'docs'].includes(document.activeElement?.id)).toBe(true);
+    $('docs').insertAdjacentHTML('afterend', '<forgo-tree-item id=late>late.txt</forgo-tree-item>');
+    await user.click(() => $('docs').shadowRoot.querySelector('.label'));
+    await user.press('ArrowDown');
+    await expect(at('late')).toBeFocused();
+  });
 });

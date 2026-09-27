@@ -40,7 +40,7 @@ import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { uid } from '../../shared/ids.js';
-import { readOptions } from '../../shared/options.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { revealIn } from '../../shared/scroll.js';
 
@@ -152,6 +152,11 @@ export class ForgoCombobox extends FormControl {
   }
 
   connectedCallback() {
+    /* <option> children stay live; an open list re-filters against them */
+    this._stopOptions ||= observeOptions(this, () => {
+      this._options = readOptions(this);
+      if (this._floating.isOpen) this._render(this._field.value, true);
+    });
     if (!this._built) {
       this._built = true;
       this._options = readOptions(this);
@@ -162,7 +167,7 @@ export class ForgoCombobox extends FormControl {
     this._syncState();
   }
 
-  disconnectedCallback() { this.close(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.close(); }
 
   attributeChangedCallback(name, _old, val) {
     if (!this._built) return;

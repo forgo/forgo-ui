@@ -145,4 +145,18 @@ suite('forgo-toolbar', api => {
     document.getElementById('i').focus();
     await expect($('i')).toBeFocused();
   });
+
+  test('mutations: removing the remembered control and adding new ones keep one working Tab stop', async ({ mount, user, expect }) => {
+    await mount(page());
+    await user.click('#before');
+    await user.press('Tab');
+    await user.press('End');                                   // remembered: #p
+    await user.click('#before');
+    document.getElementById('p').remove();
+    document.querySelector('forgo-toolbar').insertAdjacentHTML('beforeend', '<button id=late type="button">Late</button>');
+    await user.press('Tab');
+    await expect($('b')).toBeFocused();
+    await user.press('End');
+    await expect($('late')).toBeFocused();
+  });
 });

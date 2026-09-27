@@ -206,7 +206,7 @@ export class ForgoTree extends ForgoBase {
     this.addEventListener('keydown', e => this._onKey(e));
     this.addEventListener('click', e => this._onClick(e));
     this.addEventListener('dblclick', e => this._onDblClick(e));
-    this.addEventListener('focusin', e => { if (this._own(e.target)) this._setActive(e.target); });
+    this.addEventListener('focusin', e => { if (this._own(e.target)) { this._setActive(e.target); this._lastFocused = e.target; } });
   }
 
   connectedCallback() {
@@ -283,6 +283,16 @@ export class ForgoTree extends ForgoBase {
       it._internals.ariaPosInSet = String(sibs.indexOf(it) + 1);
     }
     const nav = this._nav;
+    /* the focused item was removed: focus a neighbour, never <body> */
+    const gone = this._lastFocused;
+    if (gone && !gone.isConnected && (!document.activeElement || document.activeElement === document.body)) {
+      const prev = this._lastNav || [];
+      const i = prev.indexOf(gone);
+      const next = [...prev.slice(i + 1), ...prev.slice(0, i).reverse()].find(it => nav.includes(it));
+      this._lastFocused = null;
+      if (next) { this._setActive(next); next.focus(); }
+    }
+    this._lastNav = nav;
     /* focus inside a branch that just collapsed moves to that branch */
     const focused = all.find(it => it.matches(':focus'));
     if (focused && !nav.includes(focused)) {

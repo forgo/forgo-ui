@@ -133,6 +133,7 @@ export class ForgoTabsBase extends HTMLElement {
       this._slot.addEventListener('slotchange', () => this._sync());
       this.addEventListener('forgo-tab-update', e => { e.stopPropagation(); this._sync(); });
       this.addEventListener('click', this._onClick);
+      this.addEventListener('focusin', e => { const t = e.target.closest?.('forgo-tab'); if (t) this._lastFocused = t; });
       this.addEventListener('keydown', this._onKeydown);
       this._overflowBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -213,6 +214,13 @@ export class ForgoTabsBase extends HTMLElement {
         panel.hidden = !isSel;
       }
     });
+
+    /* the focused tab was removed: focus the tab now selected, never <body> */
+    const gone = this._lastFocused;
+    if (gone && !gone.isConnected && selected && (!document.activeElement || document.activeElement === document.body)) {
+      this._lastFocused = null;
+      selected.focus();
+    }
 
     this._recomputeOverflow();
   }
