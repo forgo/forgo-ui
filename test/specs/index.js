@@ -42,6 +42,7 @@ import './shared-file-type.spec.js';
 import './shared-floating-controller.spec.js';
 import './shared-focus-trap.spec.js';
 import './shared-format.spec.js';
+import './shared-format-html.spec.js';
 import './shared-frame.spec.js';
 import './shared-ids.spec.js';
 import './shared-key-owner.spec.js';

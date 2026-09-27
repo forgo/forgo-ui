@@ -1,5 +1,8 @@
 import '../../src/components/code/code.js';
 import { suite } from '../harness/core.js';
+import { tokenizeHTML } from '../../src/components/code/highlight-html.js';
+import { tokenizeCSS } from '../../src/components/code/highlight-css.js';
+import { tokenizeJS } from '../../src/components/code/highlight-js.js';
 import { a11yContract } from '../harness/conformance.js';
 import { withClipboard, recordingClipboard } from '../harness/stubs.js';
 
@@ -60,5 +63,54 @@ suite('forgo-code', api => {
     await note('textContent = "two"');
     host.textContent = 'two';
     await expect(() => codeEl(host).textContent).toBe('two');
+  });
+
+  /* tokenizers: the text must round-trip exactly (highlighting never changes what's copied) */
+  const HTML = `<!-- note --><forgo-select aria-label="a > b" data-x='{"k":"v"}' hidden>
+  <option value=1>One &amp; two</option>
+</forgo-select><p style="color: red; --x: calc(1px + 2px)">x</p><script>const a = \`t \${1 + 2}\`;</script><style>a:hover{color:#fff}</style>`;
+  const CSS = `/* c */ :root, a[href^="x"] { --forgo-accent: #6d9cff; margin: 0 auto !important; }
+@media (min-width: 40em) { .x { background: url("a b.png"); } }`;
+  const JS = `// hi
+import { a } from './a.js';
+const re = /a\/b[/]+/g, s = 'it\\'s', t = \`\${x.y(1)} and \${ {a: 1}.a }\`;
+if (a.b?.c !== 0x1F && d ?? true) fn(n => n * 2e-3);`;
+
+  test('tokenizers round-trip their input exactly', async ({ expect }) => {
+    const join = toks => toks.map(t => t.v).join('');
+    await expect(() => [join(tokenizeHTML(HTML)) === HTML, join(tokenizeCSS(CSS)) === CSS, join(tokenizeJS(JS)) === JS]).toEqual([true, true, true]);
+  });
+
+  test('tokenizers classify the essentials', async ({ expect }) => {
+    const find = (toks, t) => toks.filter(x => x.t === t).map(x => x.v);
+    const h = tokenizeHTML(HTML), c = tokenizeCSS(CSS), j = tokenizeJS(JS);
+    await expect(() => [
+      find(h, 'tag').slice(0, 2), find(h, 'attr').slice(0, 3), find(h, 'comment'), find(h, 'entity'),
+      find(h, 'property').includes('color') && find(h, 'property').includes('--x'),
+      find(c, 'property').includes('--forgo-accent'), find(c, 'keyword'), find(c, 'number').includes('#6d9cff'),
+      find(j, 'keyword').slice(0, 3), find(j, 'comment'), find(j, 'fn'), find(j, 'string').some(s => s.startsWith('/a')),
+    ]).toEqual([
+      ['forgo-select', 'option'], ['aria-label', 'data-x', 'hidden'], ['<!-- note -->'], ['&amp;'], true,
+      true, ['!important', '@media'], true,
+      ['import', 'from', 'const'], ['// hi'], ['y', 'fn'], true,
+    ]);
+  });
+
+  test('highlight: built-in tokens render as spans; the text is unchanged', async ({ mount, expect }) => {
+    const host = await mount('<forgo-code language="html" highlight></forgo-code>');
+    host.setAttribute('code', '<forgo-badge data-color="accent">New</forgo-badge>');
+    const code = () => host.shadowRoot.querySelector('code');
+    await expect(() => code().querySelectorAll('.tok-tag').length).toBe(2);
+    await expect(() => code().textContent).toBe('<forgo-badge data-color="accent">New</forgo-badge>');
+    await expect(() => getComputedStyle(code().querySelector('.tok-attr')).color !== getComputedStyle(code()).color).toBe(true);
+  });
+
+  test('highlight: a highlighter of your own wins; unknown languages stay plain', async ({ mount, expect }) => {
+    const host = await mount('<forgo-code language="sh" highlight code="npm i"></forgo-code>');
+    await new Promise(r => setTimeout(r, 50));
+    await expect(() => host.shadowRoot.querySelectorAll('.tok').length).toBe(0);
+    host.setAttribute('language', 'js');
+    host.highlighter = text => { const b = document.createElement('b'); b.textContent = text; return b; };
+    await expect(() => host.shadowRoot.querySelector('code b')?.textContent).toBe('npm i');
   });
 });
