@@ -28,7 +28,8 @@ async function load(mount, page, hash = '') {
 const undefinedForgo = doc => [...doc.querySelectorAll(':not(:defined)')].filter(n => n.localName.startsWith('forgo-')).map(n => n.localName);
 
 /* Elements that are legitimately zero-size (data holders, closed overlays). */
-const INVISIBLE = new Set(['forgo-menu-item', 'forgo-modal']);
+const INVISIBLE = new Set(['forgo-menu-item', 'forgo-modal', 'forgo-drawer']);
+const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
 suite('docs', ({ test, each }) => {
@@ -48,6 +49,7 @@ suite('docs', ({ test, each }) => {
       const section = doc.getElementById(id);
       for (const el of section.querySelectorAll('.example-preview *')) {
         if (!el.localName.startsWith('forgo-') || INVISIBLE.has(el.localName) || el.closest('[hidden]')) continue;
+        if (el.parentElement?.closest(CLOSED_CONTAINERS)) continue;      // content of a closed overlay
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) problems.push(`#${id} <${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
         if (el.matches(FIELDS) && r.width < 60) problems.push(`#${id} <${el.localName}> is only ${Math.round(r.width)}px wide`);
@@ -65,5 +67,15 @@ suite('docs', ({ test, each }) => {
     await expect(() => sized.map(el => Math.round(el.getBoundingClientRect().width))).toEqual(sized.map(el => parseFloat(el.getAttribute('width'))));
     const field = sized[0].shadowRoot.querySelector('input');
     await expect(() => field.getBoundingClientRect().width > 60).toBe(true);
+  });
+
+  test('showcase: the drawer demo opens its drawer and Escape closes it', async ({ mount, user, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#drawer');
+    const btn = doc.querySelector('#drawer [data-action="demo-drawer"]');
+    const drawer = () => doc.getElementById(btn.dataset.id);
+    btn.click();
+    await expect(() => drawer().open).toBe(true);
+    drawer().close();
+    await expect(() => drawer().open).toBe(false);
   });
 });

@@ -105,6 +105,12 @@ export function syntheticDriver(win = window) {
 
   function defaultKeyAction(k, t) {
     const key = k.key;
+    if (key === 'Escape') {
+      /* browser close request: the topmost modal <dialog> gets a cancelable `cancel` */
+      const modal = ancestors(t).find(n => n.localName === 'dialog' && n.matches(':modal'));
+      if (modal && fire(modal, Event, 'cancel', { cancelable: true })) modal.close();
+      return;
+    }
     if (key === 'Tab') {
       /* like the browser: navigation starts from wherever focus is *after* the
          keydown handlers ran (a handler may have moved it) */
