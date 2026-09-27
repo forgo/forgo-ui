@@ -548,7 +548,7 @@ customElements.whenDefined("forgo-slider").then(function () {
     "switch": "switch/switch.js", "radio-group": "radio-group/radio-group.js", textarea: "textarea/textarea.js",
     combobox: "combobox/combobox.js", "date-picker": "date-picker/date-picker.js", slider: "slider/slider.js",
     "number-field": "number-field/number-field.js", select: "select/select.js", segmented: "segmented/segmented.js",
-    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js",
+    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js", toolbar: "toolbar/toolbar.js",
     tooltip: "tooltip/tooltip.js", "popover-menu": "popover/popover.js", modal: "modal/modal.js", drawer: "drawer/drawer.js",
   };
   Object.keys(IMPORTS).forEach(function (id) {

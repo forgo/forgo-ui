@@ -12,6 +12,7 @@ forgo-multiselect  forgo-tags  forgo-creatable  forgo-combobox  forgo-switch
 forgo-radio-group  forgo-textarea  forgo-date-picker  forgo-drawer
 forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field
 forgo-badge  forgo-alert  forgo-progress  forgo-meter  forgo-code  forgo-copy-button
+forgo-toolbar
 ```
 
 ## Preview the demo locally
