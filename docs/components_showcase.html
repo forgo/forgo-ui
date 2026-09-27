@@ -58,6 +58,7 @@
           <a class="showcase-nav-link" href="#radio-group">forgo-radio-group</a>
           <a class="showcase-nav-link" href="#textarea">forgo-textarea</a>
           <a class="showcase-nav-link" href="#combobox">forgo-combobox</a>
+          <a class="showcase-nav-link" href="#date-picker">forgo-date-picker</a>
           <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
           <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
@@ -75,6 +76,7 @@
           <a class="showcase-nav-link" href="#tooltip">forgo-tooltip</a>
           <a class="showcase-nav-link" href="#popover-menu">forgo-popover &amp; menu</a>
           <a class="showcase-nav-link" href="#modal">modal / confirm / prompt / toast</a>
+          <a class="showcase-nav-link" href="#drawer">forgo-drawer</a>
         </div>
       </nav>
 
@@ -453,6 +455,36 @@
   <option value="pst">Pacific (PST)</option>
   <option value="est">Eastern (EST)</option>
 </forgo-combobox>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date picker -->
+        <div class="section" id="date-picker">
+          <h2>Date picker</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-date-picker&gt;</code>: a <code>YYYY-MM-DD</code> field plus a calendar dialog
+            (WAI-ARIA date picker pattern). In the grid: arrows move by day/week, <kbd>Home</kbd>/<kbd>End</kbd> to the
+            week's ends, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by month (+<kbd>Shift</kbd> by year), <kbd>Enter</kbd> picks,
+            <kbd>Esc</kbd> closes. Month and weekday names follow <code>locale</code>; <code>min</code>/<code>max</code> disable days.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Basic</div>
+              <div class="example">
+                <template class="src">
+<forgo-date-picker aria-label="Due date" value="2026-10-01"></forgo-date-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Range-limited, Monday-first (de-DE)</div>
+              <div class="example">
+                <template class="src">
+<forgo-date-picker aria-label="Termin" locale="de-DE" first-day="1"
+  min="2026-10-05" max="2026-10-25" value="2026-10-12"></forgo-date-picker>
                 </template>
               </div>
             </div>
@@ -878,6 +910,46 @@ ForgoToast.err("Something went wrong");</code></pre>
           </div>
         </div>
 
+
+
+        <!-- Drawer -->
+        <div class="section" id="drawer">
+          <h2>Drawer</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-drawer&gt;</code> is a modal side sheet on the native <code>&lt;dialog&gt;</code>: top layer, the
+            page behind inert, <kbd>Esc</kbd> / backdrop / close button to dismiss (<code>persistent</code> keeps it open),
+            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Right (default)</div>
+              <div class="example">
+                <template class="src">
+<forgo-button data-action="demo-drawer" data-id="demo-drawer-right">Open settings</forgo-button>
+<forgo-drawer id="demo-drawer-right">
+  <span slot="header">Settings</span>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <forgo-switch checked>Email alerts</forgo-switch>
+    <forgo-switch>Weekly digest</forgo-switch>
+  </div>
+  <div slot="footer"><forgo-button data-variant="primary">Save</forgo-button></div>
+</forgo-drawer>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Bottom, persistent</div>
+              <div class="example">
+                <template class="src">
+<forgo-button data-action="demo-drawer" data-id="demo-drawer-bottom">Open sheet</forgo-button>
+<forgo-drawer id="demo-drawer-bottom" side="bottom" persistent label="Share">
+  <p>Only the close button dismisses this one.</p>
+</forgo-drawer>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   </div>

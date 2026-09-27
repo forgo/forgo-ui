@@ -561,6 +561,9 @@ document.addEventListener("click", function (e) {
   var id = el.dataset.id;
 
   switch (action) {
+    case "demo-drawer":
+      document.getElementById(id).show();
+      break;
     case "demo-toast-ok":
       ForgoToast.ok(id);
       break;

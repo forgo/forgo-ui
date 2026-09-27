@@ -10,7 +10,7 @@
  *   await user.tab() / user.tab({ shift: true })
  *
  * Click actionability (like a real pointer): the element must be connected,
- * visible, and actually *hit* at its center point. `{ force: true }` skips the
+ * visible, stable (not mid-animation), and actually *hit* at its center point. `{ force: true }` skips the
  * hit check — used to prove disabled elements ignore clicks.
  */
 import { resolve, centerOf, deepElementFromPoint, describe, deepActiveElement, composedParent, isVisible } from './dom.js';
@@ -41,8 +41,24 @@ export function createUser(ctx, driver) {
   const action = (label, meta, fn) =>
     ctx.step('action', label, async () => { await fn(); await settle(); }, meta);
 
+  /* Actionability "stable": wait until the element stops moving (animations,
+     slide-ins) — clicking mid-transition hits the wrong place. */
+  async function stable(target) {
+    const el = resolve(target);
+    if (!el?.getBoundingClientRect) return;
+    let last = null;
+    for (let i = 0; i < 60; i++) {
+      const r = el.getBoundingClientRect();
+      const key = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
+      if (key === last) return;
+      last = key;
+      await tick();
+    }
+  }
+
   /* Pointer gesture: resolve + actionability inside a logged step so failures show in the log. */
-  function pointer(verb, target, opts, run) {
+  async function pointer(verb, target, opts, run) {
+    await stable(target);
     let p;
     try { p = pointFor(target, opts, verb); }
     catch (e) { return ctx.step('action', `${verb} ${describe(resolve(target))}`, () => { throw e; }); }

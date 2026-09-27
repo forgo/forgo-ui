@@ -14,6 +14,9 @@ export const icons = {
   'mail': () => '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   'key': () => '<path d="m15.5 7.5 2.3-2.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L18.5 10.5"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   'chevron-down': () => '<path d="m6 9 6 6 6-6"/>',
+  'chevron-left': () => '<path d="m15 18-6-6 6-6"/>',
+  'chevron-right': () => '<path d="m9 18 6-6-6-6"/>',
+  'calendar': () => '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
   'filter': () => '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
   'help-circle': () => '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };

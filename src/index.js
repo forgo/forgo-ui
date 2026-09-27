@@ -34,6 +34,8 @@ import './components/multiselect/multiselect.js';
 import './components/tags/tags.js';
 import './components/creatable/creatable.js';
 import './components/combobox/combobox.js';
+import './components/drawer/drawer.js';
+import './components/date-picker/date-picker.js';
 
 /* ── non-element APIs ─────────────────────────────────────────────── */
 export { ForgoModal, ForgoConfirm, ForgoPrompt } from './components/modal/modal.js';
