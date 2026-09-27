@@ -25,6 +25,7 @@ import { esc } from '../../shared/escape.js';
 import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
+import { liveRegion, announce } from '../../shared/announce.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, comboDropdownStyles } from '../select/combo-helpers.js';
 
@@ -80,11 +81,7 @@ export class ForgoCreatable extends ForgoBase {
     wrap.appendChild(this._trigger);
 
     /* Screen reader live region */
-    this._live = document.createElement('div');
-    this._live.setAttribute('aria-live', 'polite');
-    this._live.setAttribute('aria-atomic', 'true');
-    this._live.className = 'forgo-sr-only';
-    wrap.appendChild(this._live);
+    this._live = liveRegion(wrap);
 
     this._name = this.getAttribute('name') || '';
     this.shadowRoot.appendChild(wrap);
@@ -449,9 +446,7 @@ export class ForgoCreatable extends ForgoBase {
   }
 
   _announce(text) {
-    if (!this._live) return;
-    this._live.textContent = '';
-    requestAnimationFrame(function() { this._live.textContent = text; }.bind(this));
+    announce(this._live, text);
   }
 
   _syncGhost() {

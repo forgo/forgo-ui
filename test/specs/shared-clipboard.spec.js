@@ -1,6 +1,6 @@
 import { suite } from '../harness/core.js';
 import { withClipboard, recordingClipboard } from '../harness/stubs.js';
-import { copyText } from '../../src/shared/clipboard.js';
+import { copyText, copyWithFeedback } from '../../src/shared/clipboard.js';
 
 suite('shared/clipboard', ({ test }) => {
   test('uses the async Clipboard API when available', async ({ expect }) => {
@@ -25,5 +25,26 @@ suite('shared/clipboard', ({ test }) => {
     await expect(() => ok).toBe(false);
     await expect(input).toBeFocused();
     await expect(() => document.querySelector('body > textarea')).toBe(null);
+  });
+
+  test('copyWithFeedback: done look, announcement, copy event, reset after duration', async ({ mount, expect }) => {
+    const host = await mount('<div><p id=live></p></div>');
+    const live = host.querySelector('#live');
+    const log = [];
+    host.addEventListener('copy', e => log.push(['copy', e.detail.text]));
+    const clip = recordingClipboard();
+    const ok = await withClipboard({ writeText: clip.writeText }, () =>
+      copyWithFeedback(host, 'abc', { live, duration: 40, setDone: on => log.push(['done', on]) }));
+    await expect(() => [ok, live.textContent]).toEqual([true, 'Copied']);
+    await expect(() => log).toEqual([['done', true], ['copy', 'abc'], ['done', false]]);
+  });
+
+  test('copyWithFeedback: failure announces and fires copy-error', async ({ mount, expect }) => {
+    const host = await mount('<div><p id=live></p></div>');
+    const live = host.querySelector('#live');
+    let errors = 0;
+    host.addEventListener('copy-error', () => errors++);
+    const ok = await withClipboard({ writeText: null, exec: () => false }, () => copyWithFeedback(host, 'x', { live, failed: 'Nope' }));
+    await expect(() => [ok, errors, live.textContent]).toEqual([false, 1, 'Nope']);
   });
 });

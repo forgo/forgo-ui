@@ -32,6 +32,7 @@ import { ForgoBase, css, isDisabled } from '../base.js';
 import { tabbables, deepActive } from '../../shared/tabbables.js';
 import { composedContains, focusControl } from '../../shared/trigger.js';
 import { ownsKey } from '../../shared/key-owner.js';
+import { isRtl } from '../../shared/dir.js';
 
 const styles = css`
   :host {
@@ -100,7 +101,7 @@ export class ForgoToolbar extends ForgoBase {
   _onKey(e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Tab') { this._tabOut(e.shiftKey); return; }
-    const rtl = !this.vertical && getComputedStyle(this).direction === 'rtl';
+    const rtl = !this.vertical && isRtl(this);
     const next = this.vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
     const prev = this.vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
     if (![next, prev, 'Home', 'End'].includes(e.key) || ownsKey(e.composedPath()[0], e.key)) return;

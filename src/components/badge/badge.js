@@ -50,7 +50,6 @@ const styles = css`
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_c); display: none; }
   :host([dot]) .dot { display: block; }
   :host([dot]) .badge { padding: 0; min-height: 0; border: 0; background: none; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
 export class ForgoBadge extends ForgoBase {

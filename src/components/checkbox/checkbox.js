@@ -23,6 +23,7 @@
  * aria-label name the control.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
   :host {
@@ -208,7 +209,7 @@ export class ForgoCheckbox extends ForgoBase {
       this._label.classList.add('slotted');
     }
     this._desc.textContent = this.getAttribute('description') || '';
-    const hasLabel = label != null ? !!label : this._slot.assignedNodes().some(n => n.textContent.trim());
+    const hasLabel = label != null ? !!label : slotHasText(this._slot);
     const hasDesc = !!this._desc.textContent;
     this._text.classList.toggle('has-content', hasLabel || hasDesc);
 

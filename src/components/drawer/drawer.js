@@ -33,6 +33,7 @@
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { tabbables, wrapTab, deepActive } from '../../shared/tabbables.js';
+import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
   :host { display: contents; }
@@ -183,7 +184,7 @@ export class ForgoDrawer extends ForgoBase {
 
   _syncName() {
     const slot = this._title.querySelector('slot');
-    const hasHeader = slot.assignedNodes().some(n => n.textContent.trim());
+    const hasHeader = slotHasText(slot);
     this.shadowRoot.querySelector('.header').classList.toggle('empty', !hasHeader);
     if (hasHeader) {
       this._dialog.setAttribute('aria-labelledby', 'title');

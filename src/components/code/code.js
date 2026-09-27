@@ -24,7 +24,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
-import { copyText } from '../../shared/clipboard.js';
+import { copyWithFeedback } from '../../shared/clipboard.js';
 import { dedent } from '../../shared/text.js';
 
 const styles = css`
@@ -57,7 +57,6 @@ const styles = css`
   :host([wrap]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--forgo-code-gutter-fg, var(--forgo-text-muted, #52525b)); white-space: pre; }
   :host([line-numbers]) .gutter { display: block; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
 export class ForgoCode extends ForgoBase {
@@ -119,15 +118,14 @@ export class ForgoCode extends ForgoBase {
     this._pre.setAttribute('aria-label', this.getAttribute('label') || (lang ? `${lang} code` : 'Code'));
   }
 
-  async _doCopy() {
-    const ok = await copyText(this.code);
-    this._status.textContent = ok ? 'Copied' : 'Copy failed';
-    if (!ok) return;
-    this._copy.classList.add('done');
-    this._copy.lastChild.textContent = 'Copied';
-    clearTimeout(this._t);
-    this._t = setTimeout(() => { this._copy.classList.remove('done'); this._copy.lastChild.textContent = 'Copy'; this._status.textContent = ''; }, 1500);
-    this.dispatchEvent(new CustomEvent('copy', { bubbles: true, detail: { text: this.code } }));
+  _doCopy() {
+    return copyWithFeedback(this, this.code, {
+      live: this._status,
+      setDone: on => {
+        this._copy.classList.toggle('done', on);
+        this._copy.lastChild.textContent = on ? 'Copied' : 'Copy';
+      },
+    });
   }
 }
 

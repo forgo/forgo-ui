@@ -31,6 +31,7 @@
  * Parts: field, count, error
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { liveRegion, announce } from '../../shared/announce.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -70,7 +71,6 @@ const styles = css`
   .count { margin-left: auto; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); font-variant-numeric: tabular-nums; }
   .count.near { color: var(--forgo-warn, #f59e0b); }
   .count.over { color: var(--forgo-danger, #ef4444); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
 const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
@@ -98,11 +98,9 @@ export class ForgoTextarea extends ForgoBase {
     this._count.className = 'count';
     this._count.id = 'count';
     this._count.setAttribute('part', 'count');
-    this._live = document.createElement('span');
-    this._live.className = 'sr';
-    this._live.setAttribute('aria-live', 'polite');
     this._meta.append(this._error);
-    root.append(this._field, this._meta, this._live);
+    root.append(this._field, this._meta);
+    this._live = liveRegion(root);
 
     this._field.addEventListener('input', () => { this._grow(); this._sync(); });
     this._field.addEventListener('change', () => this.dispatchEvent(new Event('change', { bubbles: true })));
@@ -174,7 +172,7 @@ export class ForgoTextarea extends ForgoBase {
       describedBy.push('count');
       /* announce only near the limit, not every keystroke */
       const msg = max > 0 && left <= Math.max(10, max * 0.1) ? `${Math.max(left, 0)} characters left` : '';
-      if (msg !== this._lastAnnounce) { this._lastAnnounce = msg; this._live.textContent = msg; }
+      if (msg !== this._lastAnnounce) { this._lastAnnounce = msg; announce(this._live, msg); }
     }
     if (describedBy.length) this._field.setAttribute('aria-describedby', describedBy.join(' '));
     else this._field.removeAttribute('aria-describedby');

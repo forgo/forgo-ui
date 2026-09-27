@@ -39,6 +39,8 @@
 import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
+import { setState } from '../../shared/states.js';
+import { uid } from '../../shared/ids.js';
 
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
@@ -88,10 +90,8 @@ const styles = css`
     color: var(--forgo-text, #fafafa);
   }
   .option[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-let _uid = 0;
 
 export class ForgoCombobox extends ForgoBase {
   static formAssociated = true;
@@ -101,7 +101,7 @@ export class ForgoCombobox extends ForgoBase {
     super();
     this._internals = this.attachInternals();
     const root = this.createShadow(styles);
-    const id = 'cb' + (++_uid);
+    const id = uid('cb');
 
     this._field = document.createElement('input');
     this._field.type = 'text';
@@ -377,7 +377,7 @@ export class ForgoCombobox extends ForgoBase {
       this._internals.setValidity({});
     if (strictMiss) this._field.setAttribute('aria-invalid', 'true');
     else this._field.removeAttribute('aria-invalid');
-    try { this._internals.states?.[strictMiss ? 'add' : 'delete']('invalid'); } catch { /* :state() unsupported */ }
+    setState(this._internals, 'invalid', strictMiss);
   }
 }
 

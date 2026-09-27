@@ -33,6 +33,7 @@
 import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { focusIsWithin } from '../../shared/trigger.js';
+import { uid } from '../../shared/ids.js';
 
 const itemStyles = css`
   :host { display: block; width: 100%; box-sizing: border-box; border-bottom: 1px solid var(--forgo-accordion-border, var(--forgo-border, #27272a)); }
@@ -66,7 +67,6 @@ const itemStyles = css`
   @media (prefers-reduced-motion: reduce) { .panel, :host([open]) .panel, .icon { transition: none; } }
 `;
 
-let _uid = 0;
 
 export class ForgoAccordionItem extends ForgoBase {
   static observedAttributes = ['open', 'heading', 'disabled', 'heading-level'];
@@ -74,7 +74,7 @@ export class ForgoAccordionItem extends ForgoBase {
   constructor() {
     super();
     const root = this.createShadow(itemStyles);
-    const id = 'acc' + (++_uid);
+    const id = uid('acc');
     root.innerHTML = // tenet-ok: static template; only the internal numeric id is interpolated
       `<div class="heading" part="heading" role="heading" aria-level="3">` +
         `<button class="trigger" part="trigger" type="button" id="${id}-t" aria-expanded="false" aria-controls="${id}-p">` +

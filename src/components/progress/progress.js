@@ -23,6 +23,7 @@
 import { ForgoBase, css, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
 import { valueText } from '../../shared/format.js';
+import { setState } from '../../shared/states.js';
 
 const styles = css`
   :host { display: flex; align-items: center; gap: var(--forgo-space-3, 12px); width: 100%; }
@@ -68,7 +69,6 @@ class ForgoGauge extends ForgoBase {
   connectedCallback() { this._sync(); }
   attributeChangedCallback() { this._sync(); }
 
-  _state(name, on) { try { this._internals.states[on ? 'add' : 'delete'](name); } catch { /* unsupported */ } }
 
   _text(value, min, max) {
     const pct = Math.round(((value - min) / (max - min)) * 100);
@@ -88,7 +88,7 @@ export class ForgoProgress extends ForgoGauge {
     const raw = num(this, 'value', NaN);
     const indeterminate = this.hasAttribute('indeterminate') || !Number.isFinite(raw);
     const v = clamp(Number.isFinite(raw) ? raw : 0, 0, max);
-    this._state('indeterminate', indeterminate);
+    setState(this._internals, 'indeterminate', indeterminate);
     this._bar.setAttribute('aria-valuemin', '0');
     this._bar.setAttribute('aria-valuemax', String(max));
     if (indeterminate) {
@@ -121,7 +121,7 @@ export class ForgoMeter extends ForgoGauge {
     const ro = region(optimum), rv = region(v);
     const dist = Math.abs(ro - rv);
     const regionOf = ro === 1 ? (rv === 1 ? 'good' : 'ok') : dist === 0 ? 'good' : dist === 1 ? 'ok' : 'bad';
-    for (const r of ['good', 'ok', 'bad']) this._state(r, r === regionOf);
+    for (const r of ['good', 'ok', 'bad']) setState(this._internals, r, r === regionOf);
     this._bar.setAttribute('aria-valuemin', String(min));
     this._bar.setAttribute('aria-valuemax', String(max));
     this._bar.setAttribute('aria-valuenow', String(v));

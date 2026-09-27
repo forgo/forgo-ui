@@ -46,6 +46,8 @@
 import { ForgoBase, css, tokens, disabledStyles } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { Typeahead } from '../../shared/typeahead.js';
+import { setState } from '../../shared/states.js';
+import { isRtl } from '../../shared/dir.js';
 
 const ITEM = 'forgo-tree-item';
 
@@ -101,7 +103,6 @@ const treeStyles = css`
   :host { display: block; outline: none; }
 `;
 
-const setState = (states, name, on) => { if (on) states.add(name); else states.delete(name); };
 
 export class ForgoTreeItem extends ForgoBase {
   static observedAttributes = ['expanded', 'selected', 'disabled', 'lazy'];
@@ -147,14 +148,13 @@ export class ForgoTreeItem extends ForgoBase {
   }
 
   _sync() {
-    const st = this._internals.states;
     const branch = this.isBranch;
     const open = branch && this.expanded;
     const loading = open && !this._items.length;
-    setState(st, 'leaf', !branch);
-    setState(st, 'expanded', open);
-    setState(st, 'loading', loading);
-    setState(st, 'selected', this.selected);
+    setState(this._internals, 'leaf', !branch);
+    setState(this._internals, 'expanded', open);
+    setState(this._internals, 'loading', loading);
+    setState(this._internals, 'selected', this.selected);
     this._group.hidden = !open;
     this._internals.ariaExpanded = branch ? String(open) : null;
     this._internals.ariaBusy = loading ? 'true' : null;
@@ -372,7 +372,7 @@ export class ForgoTree extends ForgoBase {
     const nav = this._nav;
     const i = nav.indexOf(it);
     const cmd = e.ctrlKey || e.metaKey;
-    const rtl = getComputedStyle(this).direction === 'rtl';
+    const rtl = isRtl(this);
     const key = rtl && e.key === 'ArrowLeft' ? 'ArrowRight' : rtl && e.key === 'ArrowRight' ? 'ArrowLeft' : e.key;
     const go = to => {
       e.preventDefault();

@@ -37,6 +37,9 @@ import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { checkFile, parseSize } from '../../shared/file-type.js';
 import { units } from '../../shared/format.js';
+import { setState } from '../../shared/states.js';
+import { slotHasText } from '../../shared/slots.js';
+import { liveRegion, announce } from '../../shared/announce.js';
 
 const styles = css`
   :host { display: block; }
@@ -83,7 +86,6 @@ const styles = css`
   .remove svg { width: 14px; height: 14px; }
   .errors { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-file-drop-error-fg, var(--forgo-danger, #ef4444)); }
   .errors:empty { display: none; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   input[type=file] { display: none; }
 `;
 
@@ -113,13 +115,12 @@ export class ForgoFileDrop extends ForgoBase {
       </button>
       <input type="file" tabindex="-1" aria-hidden="true">
       <ul class="list" part="list" aria-label="Chosen files"></ul>
-      <ul class="errors" part="errors"></ul>
-      <div class="sr" aria-live="polite"></div>`;
+      <ul class="errors" part="errors"></ul>`;
     this._zone = root.querySelector('.zone');
     this._input = root.querySelector('input');
     this._list = root.querySelector('.list');
     this._errors = root.querySelector('.errors');
-    this._live = root.querySelector('[aria-live]');
+    this._live = liveRegion(root);
     this._hintSlot = root.querySelector('slot[name="hint"]');
     this._autoHint = root.querySelector('.auto');
     root.querySelector('.icon').innerHTML = renderIcon('upload'); // tenet-ok: registry SVG
@@ -220,10 +221,7 @@ export class ForgoFileDrop extends ForgoBase {
 
   _changed() { this.dispatchEvent(new Event('change', { bubbles: true })); }
 
-  _announce(text) {
-    this._live.textContent = '';
-    if (text) requestAnimationFrame(() => { this._live.textContent = text; });
-  }
+  _announce(text) { announce(this._live, text); }
 
   /* ── drag and drop ── */
   _hasFiles(e) { return [...(e.dataTransfer?.types || [])].includes('Files'); }
@@ -245,7 +243,7 @@ export class ForgoFileDrop extends ForgoBase {
     if (!isDisabled(this)) this._add([...e.dataTransfer.files]);
   }
 
-  _setDragging(on) { if (on) this._internals.states.add('dragover'); else this._internals.states.delete('dragover'); }
+  _setDragging(on) { setState(this._internals, 'dragover', on); }
 
   /* ── rendering ── */
   _render() {
@@ -279,7 +277,7 @@ export class ForgoFileDrop extends ForgoBase {
   }
 
   _syncHint() {
-    const custom = this._hintSlot.assignedNodes().some(n => n.textContent.trim());
+    const custom = slotHasText(this._hintSlot);
     const parts = [];
     const accept = this.getAttribute('accept');
     if (accept) parts.push(accept.split(',').map(s => s.trim()).filter(Boolean).join(', '));
@@ -288,7 +286,7 @@ export class ForgoFileDrop extends ForgoBase {
     /* a sibling of the slot, not its fallback: rewriting fallback fires slotchange */
     const text = custom ? '' : parts.join(' · ');
     if (this._autoHint.textContent !== text) this._autoHint.textContent = text;
-    if (custom || text) this._internals.states.add('hint'); else this._internals.states.delete('hint');
+    setState(this._internals, 'hint', !!(custom || text));
   }
 
   _sync() {
@@ -309,7 +307,7 @@ export class ForgoFileDrop extends ForgoBase {
     const missing = required && !this._files.length && !disabled;
     if (missing) this._internals.setValidity({ valueMissing: true }, this.multiple ? 'Please choose at least one file.' : 'Please choose a file.', this._zone);
     else this._internals.setValidity({});
-    if (missing && this._touched) this._internals.states.add('invalid'); else this._internals.states.delete('invalid');
+    setState(this._internals, 'invalid', !!(missing && this._touched));
     this._touched ||= this._files.length > 0;
   }
 }

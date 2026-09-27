@@ -49,6 +49,7 @@ import { linearScale, logScale, validateRange } from '../../shared/scale.js';
 import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
 import { valueText } from '../../shared/format.js';
 import { startDrag } from '../../shared/pointer-drag.js';
+import { setState } from '../../shared/states.js';
 
 const styles = css`
   :host {
@@ -435,12 +436,8 @@ export class ForgoSlider extends ForgoBase {
       this._ticksEl.appendChild(el);
     }
     /* custom states (no classes sprouted on the author's element) */
-    this._state('ticks', c.ticks.length > 0);
-    this._state('tick-labels', labelled);
-  }
-
-  _state(name, on) {
-    try { this._internals.states[on ? 'add' : 'delete'](name); } catch { /* :state() unsupported */ }
+    setState(this._internals, 'ticks', c.ticks.length > 0);
+    setState(this._internals, 'tick-labels', labelled);
   }
 
   /* ── pointer ── */

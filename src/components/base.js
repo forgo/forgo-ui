@@ -65,6 +65,15 @@ export const disabledStyles = css`
   }
 `;
 
+/* ── Utilities available in every component shadow ──────────────────
+   .sr — visually hidden, still read by assistive tech. */
+export const utilityStyles = css`
+  .sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+`;
+
 /** Disabled by attribute, or (form-associated) by a disabled fieldset. */
 export function isDisabled(el) {
   return el.hasAttribute('disabled') || el.matches(':disabled');
@@ -125,7 +134,7 @@ export class ForgoBase extends HTMLElement {
   /* Attach shadow DOM with shared tokens + the disabled contract */
   createShadow(componentStyles) {
     this.attachShadow({ mode: 'open' });
-    const sheets = [tokens, disabledStyles];
+    const sheets = [tokens, disabledStyles, utilityStyles];
     if (componentStyles) sheets.push(componentStyles);
     this.shadowRoot.adoptedStyleSheets = sheets;
     return this.shadowRoot;

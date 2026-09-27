@@ -26,6 +26,7 @@
 import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
+import { setState } from '../../shared/states.js';
 
 const styles = css`
   :host { display: inline-block; }
@@ -191,7 +192,7 @@ export class ForgoNumberField extends ForgoBase {
     this._internals.setFormValue(Number.isFinite(v) ? text : '', this._field.value);
     const invalid = !!msg && !flags.valueMissing;
     if (invalid) this._field.setAttribute('aria-invalid', 'true'); else this._field.removeAttribute('aria-invalid');
-    try { this._internals.states?.[invalid ? 'add' : 'delete']('invalid'); } catch { /* :state() unsupported */ }
+    setState(this._internals, 'invalid', invalid);
   }
 
   get value() { const v = this._parse(this._field.value); return Number.isFinite(v) ? this._field.value.trim() : ''; }

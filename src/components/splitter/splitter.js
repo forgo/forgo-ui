@@ -35,6 +35,8 @@ import { ForgoBase, css, isDisabled } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
 import { rangeKey, axisKeys } from '../../shared/range-keys.js';
 import { startDrag } from '../../shared/pointer-drag.js';
+import { setState } from '../../shared/states.js';
+import { isRtl } from '../../shared/dir.js';
 
 const styles = css`
   :host {
@@ -166,7 +168,7 @@ export class ForgoSplitter extends ForgoBase {
     if (isDisabled(this)) return;
     if (e.key === 'Enter' && this.hasAttribute('collapsible')) { e.preventDefault(); this.toggleCollapse(); return; }
     const vertical = this.hasAttribute('vertical');
-    const rtl = !vertical && getComputedStyle(this).direction === 'rtl';
+    const rtl = !vertical && isRtl(this);
     const v = this.value;
     const next = rangeKey(e, v, { min: this.min, max: this.max, step: this.step, ...axisKeys(vertical, rtl) });
     if (next == null) return;
@@ -180,12 +182,12 @@ export class ForgoSplitter extends ForgoBase {
     e.preventDefault();
     this._divider.focus();
     const vertical = this.hasAttribute('vertical');
-    const sign = !vertical && getComputedStyle(this).direction === 'rtl' ? -1 : 1;
+    const sign = !vertical && isRtl(this) ? -1 : 1;
     /* delta from the press point: a click without movement changes nothing */
     const x0 = e.clientX, y0 = e.clientY;
     const before = this.value;
     this._committed = before;
-    this._internals.states.add('dragging');
+    setState(this._internals, 'dragging', true);
     startDrag(null, {
       surface: this._wrap,
       onMove: ({ x, y }) => {
@@ -194,7 +196,7 @@ export class ForgoSplitter extends ForgoBase {
         if (span > 0) this._set(before + sign * ((vertical ? y - y0 : x - x0) / span) * 100, { commit: false });
       },
       onEnd: ({ cancelled }) => {
-        this._internals.states.delete('dragging');
+        setState(this._internals, 'dragging', false);
         if (cancelled) { this._set(before, { commit: false }); this._committed = before; }
         else this._commit();
       },

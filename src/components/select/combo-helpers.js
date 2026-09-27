@@ -88,10 +88,6 @@ export const comboTriggerStyles = css`
     color: var(--forgo-danger, #ef4444);
     text-decoration: line-through;
   }
-  .forgo-sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-  }
 `;
 
 /* Dropdown panel, adopted into the owner's shadow root next to the trigger styles. */
