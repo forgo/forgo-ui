@@ -50,6 +50,8 @@
           <a class="showcase-nav-link" href="#tokens-colors">Colors</a>
           <a class="showcase-nav-link" href="#tokens-typography">Typography</a>
           <a class="showcase-nav-link" href="#tokens-spacing">Spacing</a>
+          <a class="showcase-nav-link" href="#tokens-sizes">Sizes &amp; alignment</a>
+          <a class="showcase-nav-link" href="#tokens-themes">Light / dark</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Form</div>
@@ -206,6 +208,124 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Sizes & alignment -->
+        <div class="section" id="tokens-sizes">
+          <h2>Sizes &amp; alignment</h2>
+          <p class="section-desc">
+            One size scale for the whole library: <code>data-size="sm"</code>, md (default) and <code>"lg"</code> on any
+            control give the same height (<code>--forgo-control-h-sm</code> / <code>--forgo-control-h</code> /
+            <code>--forgo-control-h-lg</code>), so a row of controls lines up with no CSS. <code>"xs"</code> is for things
+            that sit <em>inside</em> controls — icons (<code>--forgo-glyph-*</code>) and badges. A component's own
+            <code>--forgo-&lt;tag&gt;-h</code> still wins; toolbars, buttons and tabs pass their size to children.
+          </p>
+          <div class="demo-box demo-box-wide">
+            <div class="demo-label">sm · md · lg</div>
+            <div class="size-rows">
+<div class="size-row">
+  <forgo-button data-size="sm">Save</forgo-button>
+  <forgo-button data-size="sm" data-variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-icon-button data-size="sm" icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input data-size="sm" aria-label="Name" placeholder="Name" width="120"></forgo-input>
+  <forgo-select data-size="sm" aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
+  <forgo-number-field data-size="sm" aria-label="Seats" value="3" width="96"></forgo-number-field>
+  <forgo-segmented data-size="sm" aria-label="View" values="Grid,List"></forgo-segmented>
+  <forgo-color-swatch data-size="sm" label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch data-size="sm">Live</forgo-switch>
+  <forgo-checkbox data-size="sm">Notify</forgo-checkbox>
+  <forgo-badge data-size="xs" data-color="accent">new</forgo-badge>
+</div>
+<div class="size-row">
+  <forgo-button>Save</forgo-button>
+  <forgo-button data-variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input aria-label="Name" placeholder="Name" width="120"></forgo-input>
+  <forgo-select aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
+  <forgo-number-field aria-label="Seats" value="3" width="96"></forgo-number-field>
+  <forgo-segmented aria-label="View" values="Grid,List"></forgo-segmented>
+  <forgo-color-swatch label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch>Live</forgo-switch>
+  <forgo-checkbox>Notify</forgo-checkbox>
+  <forgo-badge data-size="sm" data-color="accent">new</forgo-badge>
+</div>
+<div class="size-row">
+  <forgo-button data-size="lg">Save</forgo-button>
+  <forgo-button data-size="lg" data-variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-icon-button data-size="lg" icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input data-size="lg" aria-label="Name" placeholder="Name" width="120"></forgo-input>
+  <forgo-select data-size="lg" aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
+  <forgo-number-field data-size="lg" aria-label="Seats" value="3" width="96"></forgo-number-field>
+  <forgo-segmented data-size="lg" aria-label="View" values="Grid,List"></forgo-segmented>
+  <forgo-color-swatch data-size="lg" label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch data-size="lg">Live</forgo-switch>
+  <forgo-checkbox data-size="lg">Notify</forgo-checkbox>
+  <forgo-badge data-size="sm" data-color="accent">new</forgo-badge>
+</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Light / dark -->
+        <div class="section" id="tokens-themes">
+          <h2>Light / dark</h2>
+          <p class="section-desc">
+            Every color resolves through tier-2 tokens (<code>--forgo-surface</code>, <code>--forgo-accent-soft</code>,
+            <code>--forgo-hover-bg</code>…), so a <code>data-theme</code> attribute on any subtree retheme its
+            components — side by side, independent of the page theme.
+          </p>
+          <div class="theme-panes">
+            <div class="theme-pane-wrap" data-theme="dark"><div class="demo-label">data-theme="dark"</div>
+<div class="theme-pane">
+  <forgo-toolbar aria-label="Formatting" data-variant="surface">
+    <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+    <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+    <hr>
+    <forgo-button data-variant="primary">Publish</forgo-button>
+  </forgo-toolbar>
+  <div class="theme-pane-row">
+    <forgo-input aria-label="Email" placeholder="you@example.com" width="170"></forgo-input>
+    <forgo-select aria-label="Role" width="120"><option value="dev">Developer</option></forgo-select>
+  </div>
+  <div class="theme-pane-row">
+    <forgo-checkbox checked>Checked</forgo-checkbox><forgo-switch checked>On</forgo-switch>
+    <forgo-segmented aria-label="Range" values="Day,Week,Month" value="Week"></forgo-segmented>
+  </div>
+  <forgo-slider aria-label="Volume" value="60"></forgo-slider>
+  <div class="theme-pane-row">
+    <forgo-badge>neutral</forgo-badge><forgo-badge data-color="accent">accent</forgo-badge><forgo-badge data-color="success">success</forgo-badge>
+    <forgo-badge data-color="warn">warn</forgo-badge><forgo-badge data-color="danger">danger</forgo-badge><forgo-badge data-color="confidential">confidential</forgo-badge>
+  </div>
+  <forgo-alert kind="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
+  <forgo-tabs-line value="a"><forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab></forgo-tabs-line>
+  <forgo-progress aria-label="Upload" value="70"></forgo-progress>
+</div></div>
+            <div class="theme-pane-wrap" data-theme="light"><div class="demo-label">data-theme="light"</div>
+<div class="theme-pane">
+  <forgo-toolbar aria-label="Formatting" data-variant="surface">
+    <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+    <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+    <hr>
+    <forgo-button data-variant="primary">Publish</forgo-button>
+  </forgo-toolbar>
+  <div class="theme-pane-row">
+    <forgo-input aria-label="Email" placeholder="you@example.com" width="170"></forgo-input>
+    <forgo-select aria-label="Role" width="120"><option value="dev">Developer</option></forgo-select>
+  </div>
+  <div class="theme-pane-row">
+    <forgo-checkbox checked>Checked</forgo-checkbox><forgo-switch checked>On</forgo-switch>
+    <forgo-segmented aria-label="Range" values="Day,Week,Month" value="Week"></forgo-segmented>
+  </div>
+  <forgo-slider aria-label="Volume" value="60"></forgo-slider>
+  <div class="theme-pane-row">
+    <forgo-badge>neutral</forgo-badge><forgo-badge data-color="accent">accent</forgo-badge><forgo-badge data-color="success">success</forgo-badge>
+    <forgo-badge data-color="warn">warn</forgo-badge><forgo-badge data-color="danger">danger</forgo-badge><forgo-badge data-color="confidential">confidential</forgo-badge>
+  </div>
+  <forgo-alert kind="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
+  <forgo-tabs-line value="a"><forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab></forgo-tabs-line>
+  <forgo-progress aria-label="Upload" value="70"></forgo-progress>
+</div></div>
           </div>
         </div>
 

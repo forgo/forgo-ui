@@ -28,7 +28,7 @@
  * Display:        tooltip = none | always | drag | focus, tooltip-placement
  *   (top|bottom|left|right), show-value, value-text ("{value}%") or the
  *   `formatter` property; thumb-labels ("Minimum,Maximum")
- * Theming:        data-size (sm|md|lg), data-color (accent|success|warn|danger|neutral),
+ * Theming:        data-size (sm|md|lg), data-color (neutral|accent|success|warn|danger|confidential),
  *   no-fill, a `track` slot + ::part(rail) for custom (e.g. gradient) tracks
  * Properties:     value (number; [a, b] for range), values (always an array),
  *   formatter, disabled, form
@@ -67,6 +67,7 @@ const styles = css`
   :host([data-color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-warn, #f59e0b)); }
   :host([data-color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-danger, #ef4444)); }
   :host([data-color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-text-2, #a1a1aa)); }
+  :host([data-color="confidential"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-confidential, #a78bfa)); }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 

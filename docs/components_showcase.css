@@ -653,3 +653,13 @@
 .example-preview > forgo-file-drop { width: 100%; }
 
 .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.size-rows { display: flex; flex-direction: column; gap: 14px; }
+.size-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.theme-panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.theme-pane-wrap {
+  padding: 16px; border-radius: var(--forgo-radius-panel, 4px);
+  background: var(--forgo-bg); color: var(--forgo-text); border: 1px solid var(--forgo-border);
+}
+.theme-pane { display: flex; flex-direction: column; gap: 14px; }
+.theme-pane-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

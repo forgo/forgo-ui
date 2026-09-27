@@ -30,23 +30,33 @@ import { focusIsWithin } from '../../shared/trigger.js';
 const ICONS = { info: 'info', success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
 
 const styles = css`
+  /* kind sets the role and, by default, the color; data-color overrides the
+     color alone (the library-wide color set) */
   :host {
     --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff));
+    --_soft: var(--forgo-accent-soft, #6d9cff26);
+    --_line: var(--forgo-accent-soft-border, #6d9cff40);
     display: block;
   }
-  :host([kind="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); }
-  :host([kind="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); }
-  :host([kind="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); }
+  :host([kind="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
+  :host([kind="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
+  :host([kind="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
+  :host([data-color="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
+  :host([data-color="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
+  :host([data-color="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
+  :host([data-color="accent"]) { --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff)); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
+  :host([data-color="confidential"]) { --_c: var(--forgo-alert-accent, var(--forgo-confidential, #a78bfa)); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
+  :host([data-color="neutral"]) { --_c: var(--forgo-alert-accent, var(--forgo-text-2, #a1a1aa)); --_soft: var(--forgo-surface, #1a1a1f); --_line: var(--forgo-border, #27272a); }
   :host([hidden]) { display: none; }
   .alert {
     display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: start;
     padding: var(--forgo-alert-pad, 12px 14px);
-    border: 1px solid var(--forgo-alert-border, color-mix(in srgb, var(--_c) 35%, transparent));
+    border: 1px solid var(--forgo-alert-border, var(--_line));
     border-left: 3px solid var(--_c);
     border-radius: var(--forgo-alert-radius, var(--forgo-radius, 4px));
-    background: var(--forgo-alert-bg, color-mix(in srgb, var(--_c) 9%, transparent));
+    background: var(--forgo-alert-bg, var(--_soft));
     color: var(--forgo-alert-fg, var(--forgo-text, #fafafa));
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-size: var(--forgo-alert-text, var(--forgo-text-sm, 0.8125rem));
   }
   .icon { color: var(--_c); line-height: 0; padding-top: 1px; }
   .icon svg { width: 16px; height: 16px; }
