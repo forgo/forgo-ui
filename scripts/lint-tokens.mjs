@@ -17,6 +17,9 @@
  *                        defines (or its family, see FAMILY)
  *       bare-color       color literals only as var() fallbacks; mark deliberate
  *                        ones (gradients, masks) with a `lint-ok: …` comment
+ *   - PUBLISHED names are a component's runtime geometry contract (set by it,
+ *     read by others — e.g. forgo-drawer confining itself to a forgo-layout
+ *     region): any component may read them; they aren't theming surface
  *   - in --check mode, also fails if tokens.json is stale
  *
  * Zero dependencies; `node scripts/lint-tokens.mjs [--check] [--report]`.
@@ -56,6 +59,14 @@ const FAMILY = {
   'components/progress/progress.js': ['progress', 'meter'],
   'components/base.js': [],
 };
+
+/* runtime contracts: variables a component publishes for others to read */
+export const PUBLISHED = [
+  /^--forgo-layout-(header|footer)-size$/,
+  /^--forgo-layout-(left|right)-(size|current)$/,
+  /^--forgo-layout-(body|main)-(top|right|bottom|left)$/,
+];
+const isPublished = name => PUBLISHED.some(re => re.test(name));
 
 /* ── parsing ─────────────────────────────────────────────────────────── */
 
@@ -177,6 +188,7 @@ export function lint() {
     const code = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
     for (const v of parseVars(code)) {
       const seg = v.name.slice('--forgo-'.length).split('-')[0];
+      if (isPublished(v.name)) continue;
       if (RESERVED.has(seg) && !isTier3(v.name)) {
         if (!tokens.has(v.name)) { report('undefined-token', v.index, `${v.name} is not defined in theme/tokens.css`); continue; }
         if (inComponents && (/^--forgo-color-/.test(v.name) || /^--forgo-focus-ring/.test(v.name)))

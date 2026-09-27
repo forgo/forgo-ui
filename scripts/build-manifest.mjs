@@ -44,7 +44,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'custom-elements.json');
-const { parseVars, RESERVED } = await import(pathToFileURL(path.join(ROOT, 'scripts', 'lint-tokens.mjs')).href);
+const { parseVars, RESERVED, PUBLISHED } = await import(pathToFileURL(path.join(ROOT, 'scripts', 'lint-tokens.mjs')).href);
 
 const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
 const read = p => fs.readFileSync(p, 'utf8');
@@ -203,7 +203,10 @@ export function buildManifest() {
     if (!facts.tags.length) continue;
     const docs = docBlocks(facts.text);
     const where = rel(file);
-    const vars = cssVarsFor(file).filter(v => !RESERVED.has(v.slice(8).split('-')[0]) || facts.tags.some(t => v.startsWith(`--${t.tag}-`)));
+    /* its theming surface: tier-3 names — not tier-1/2, not another component's published geometry */
+    const vars = cssVarsFor(file)
+      .filter(v => !PUBLISHED.some(re => re.test(v)))
+      .filter(v => !RESERVED.has(v.slice(8).split('-')[0]) || facts.tags.some(t => v.startsWith(`--${t.tag}-`)));
     const declarations = [];
     for (const { tag, cls } of facts.tags) {
       const d = docs.find(x => x.tag === tag);

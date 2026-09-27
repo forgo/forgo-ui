@@ -34,10 +34,8 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
-import { rangeKey, axisKeys } from '../../shared/range-keys.js';
-import { startDrag } from '../../shared/pointer-drag.js';
+import { resizeHandle } from '../../shared/resize-handle.js';
 import { setState } from '../../shared/states.js';
-import { isRtl } from '../../shared/dir.js';
 
 const styles = css`
   :host {
@@ -98,9 +96,24 @@ export class ForgoSplitter extends ForgoBase {
     this._divider = root.querySelector('.divider');
     this._start = root.querySelector('slot[name="start"]');
     this._restore = null;
-    this._divider.addEventListener('keydown', e => this._onKey(e));
-    this._divider.addEventListener('pointerdown', e => this._onDown(e));
-    this._divider.addEventListener('dblclick', () => { if (this.hasAttribute('collapsible') && !isDisabled(this)) this.toggleCollapse(); });
+    /* drags are continuous (to 0.001%); keys land on the step grid */
+    this._handle = resizeHandle(this._divider, {
+      get: () => this.value,
+      set: (v, { commit }) => this._set(v, { commit }),
+      min: () => this.min, max: () => this.max, step: () => this.step,
+      perPixel: () => {
+        const vertical = this.hasAttribute('vertical');
+        const r = this._wrap.getBoundingClientRect(), d = this._divider.getBoundingClientRect();
+        const span = vertical ? r.height - d.height : r.width - d.width;
+        return span > 0 ? 100 / span : 0;
+      },
+      vertical: () => this.hasAttribute('vertical'),
+      disabled: () => isDisabled(this),
+      begin: () => { this._committed = this.value; },
+      cancel: before => { this._committed = before; },
+      toggle: () => { if (!this.hasAttribute('collapsible')) return false; this.toggleCollapse(); },
+      dragging: on => setState(this._internals, 'dragging', on),
+    });
     this._start.addEventListener('slotchange', () => this._syncControls());
   }
 
@@ -115,17 +128,10 @@ export class ForgoSplitter extends ForgoBase {
   get collapsed() { return this._restore != null; }
 
   _sync() {
-    const v = this.value, d = this._divider;
+    const v = this.value;
     this._wrap.style.setProperty('--_v', String(v / 100));
-    d.setAttribute('aria-valuenow', String(v));
-    d.setAttribute('aria-valuemin', String(this.min));
-    d.setAttribute('aria-valuemax', String(this.max));
-    /* the divider's line runs across the split: panes side by side → a vertical separator */
-    d.setAttribute('aria-orientation', this.hasAttribute('vertical') ? 'horizontal' : 'vertical');
-    syncLabel(this, null, d, { attr: 'label', fallback: 'Resize' });
-    const off = isDisabled(this);
-    d.tabIndex = off ? -1 : 0;
-    if (off) d.setAttribute('aria-disabled', 'true'); else d.removeAttribute('aria-disabled');
+    this._handle.sync();
+    syncLabel(this, null, this._divider, { attr: 'label', fallback: 'Resize' });
     if (this._restore != null && v !== this.min) this._restore = null;   // moved away: no longer collapsed
     const st = this._internals.states;
     if (this.collapsed) st.add('collapsed'); else st.delete('collapsed');
@@ -136,7 +142,6 @@ export class ForgoSplitter extends ForgoBase {
     if ('ariaControlsElements' in this._divider) this._divider.ariaControlsElements = this._start.assignedElements().slice(0, 1);
   }
 
-  /* drags are continuous (to 0.001%); keys land on the step grid */
   _set(v, { commit = true } = {}) {
     const next = Math.round(clamp(v, this.min, this.max) * 1000) / 1000;
     if (next === this.value) { if (commit) this._commit(); return; }
@@ -163,45 +168,6 @@ export class ForgoSplitter extends ForgoBase {
       this._restore = was;
     }
     this._sync();
-  }
-
-  _onKey(e) {
-    if (isDisabled(this)) return;
-    if (e.key === 'Enter' && this.hasAttribute('collapsible')) { e.preventDefault(); this.toggleCollapse(); return; }
-    const vertical = this.hasAttribute('vertical');
-    const rtl = !vertical && isRtl(this);
-    const v = this.value;
-    const next = rangeKey(e, v, { min: this.min, max: this.max, step: this.step, ...axisKeys(vertical, rtl) });
-    if (next == null) return;
-    e.preventDefault();
-    this._committed = v;
-    this._set(next);
-  }
-
-  _onDown(e) {
-    if (isDisabled(this) || e.button !== 0) return;
-    e.preventDefault();
-    this._divider.focus();
-    const vertical = this.hasAttribute('vertical');
-    const sign = !vertical && isRtl(this) ? -1 : 1;
-    /* delta from the press point: a click without movement changes nothing */
-    const x0 = e.clientX, y0 = e.clientY;
-    const before = this.value;
-    this._committed = before;
-    setState(this._internals, 'dragging', true);
-    startDrag(null, {
-      surface: this._wrap,
-      onMove: ({ x, y }) => {
-        const r = this._wrap.getBoundingClientRect();
-        const span = (vertical ? r.height : r.width) - this._divider.getBoundingClientRect()[vertical ? 'height' : 'width'];
-        if (span > 0) this._set(before + sign * ((vertical ? y - y0 : x - x0) / span) * 100, { commit: false });
-      },
-      onEnd: ({ cancelled }) => {
-        setState(this._internals, 'dragging', false);
-        if (cancelled) { this._set(before, { commit: false }); this._committed = before; }
-        else this._commit();
-      },
-    });
   }
 }
 

@@ -1,5 +1,6 @@
 import '../../src/components/drawer/drawer.js';
 import '../../src/components/button/button.js';
+import '../../src/components/layout/layout.js';
 import { suite } from '../harness/core.js';
 import { lifecycleContract, a11yContract } from '../harness/conformance.js';
 
@@ -149,4 +150,87 @@ suite('forgo-drawer', api => {
         top: () => Math.round(r().top) === 0, bottom: () => Math.round(r().bottom) === innerHeight }[side];
       await expect(edge).toBe(true);
     });
+
+  test('only the body scrolls — never the sheet (tall header and footer, short sheet)', async ({ mount, expect }) => {
+    await mount(`<forgo-drawer side="bottom" style="--forgo-drawer-size:260px">
+      <div slot="header" style="height:60px">Tall header</div>${'<p>line</p>'.repeat(40)}
+      <div slot="footer" style="height:60px">Tall footer</div></forgo-drawer>`);
+    drawer().show();
+    const body = drawer().shadowRoot.querySelector('.body');
+    await expect(() => [dialog().scrollHeight <= dialog().clientHeight, getComputedStyle(dialog()).overflowY]).toEqual([true, 'hidden']);
+    await expect(() => body.scrollHeight > body.clientHeight).toBe(true);           // the body is the one scroller
+    await expect(() => getComputedStyle(body).overscrollBehaviorY).toBe('contain');
+    drawer().close();
+  });
+
+  test('closing restores the page exactly (no leftover style on <html>)', async (ctx) => {
+    const had = document.documentElement.getAttribute('style');
+    await openFromButton(ctx);
+    await ctx.user.press('Escape');
+    await ctx.expect(() => document.documentElement.getAttribute('style')).toBe(had);
+  });
+
+  /* a drawer inside an 800×400 layout: 40px header, 30px footer, 300px right column */
+  const inLayout = (attrs, extra = '') => `<div style="width:800px;height:400px;margin:20px;flex:none">
+    <forgo-layout fill="container" id="app" right-size="300">
+      <div slot="header" style="height:40px">Top</div>
+      <aside slot="right">Details</aside>
+      <main>Main<forgo-drawer ${attrs}><span slot="header">Panel</span><button>Inside</button></forgo-drawer></main>
+      <div slot="footer" style="height:30px">Bottom</div>${extra}
+    </forgo-layout></div>`;
+  const rect = el => { const r = el.getBoundingClientRect(); return [r.top, r.right, r.bottom, r.left].map(Math.round); };
+  const settle = () => new Promise(r => setTimeout(r, 320));   // slide-in + a published frame
+
+  test('within="body": between the layout header and footer, sized like the layout column for that side', async ({ mount, expect }) => {
+    await mount(inLayout('within="body"'));
+    const layout = document.getElementById('app');
+    const body = layout.shadowRoot.querySelector('[part="body"]');
+    drawer().show();
+    await settle();
+    const [bt, br, bb] = rect(body);
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    await expect(() => { const [t, r, b] = rect(dialog()); return [t, r, b]; }).toEqual([bt, Math.min(br, vw), Math.min(bb, vh)]);
+    await expect(() => Math.round(dialog().getBoundingClientRect().width)).toBe(300);        // the layout's right-size
+    drawer().close();
+  });
+
+  test('within="main": over the main column only', async ({ mount, expect }) => {
+    await mount(inLayout('within="main" side="left" style="--forgo-drawer-size:200px"'));
+    const main = document.getElementById('app').shadowRoot.querySelector('[part="main"]');
+    drawer().show();
+    await settle();
+    await expect(() => { const [t, , b, l] = rect(dialog()); return [t, b, l]; }).toEqual((([t, , b, l]) => [t, b, l])(rect(main)));
+    await expect(() => Math.round(dialog().getBoundingClientRect().width)).toBe(200);        // --forgo-drawer-size wins
+    drawer().close();
+  });
+
+  test('clicking the undimmed region outside (e.g. the layout header) closes it', async ({ mount, expect }) => {
+    await mount(inLayout('within="body"'));
+    drawer().show();
+    await settle();
+    const header = document.querySelector('[slot="header"]').getBoundingClientRect();
+    dialog().dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: header.left + 10, clientY: header.top + 10 }));
+    await expect(() => dialog().open).toBe(false);
+  });
+
+  test('layout="id": a drawer outside the layout still confines itself to it', async ({ mount, expect }) => {
+    await mount(inLayout('') + '<forgo-drawer id="outside" within="body" layout="app"><button>x</button></forgo-drawer>');
+    const out = document.getElementById('outside');
+    const body = document.getElementById('app').shadowRoot.querySelector('[part="body"]');
+    out.show();
+    await settle();
+    const d = out.shadowRoot.querySelector('dialog');
+    await expect(() => { const [t, , b] = rect(d); return [t, b]; }).toEqual((([t, , b]) => [t, b])(rect(body)));
+    out.close();
+    await expect(() => d.getAttribute('style')).toBe(null);
+  });
+
+  test('no layout: within falls back to the whole viewport', async ({ mount, expect }) => {
+    await mount(markup('within="body"'));
+    drawer().show();
+    await settle();
+    await expect(() => [Math.round(dialog().getBoundingClientRect().top), Math.round(dialog().getBoundingClientRect().height)])
+      .toEqual([0, document.documentElement.clientHeight]);
+    drawer().close();
+  });
 });

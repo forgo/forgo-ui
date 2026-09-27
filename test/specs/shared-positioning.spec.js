@@ -35,6 +35,14 @@ suite('shared/positioning', ({ test, each }) => {
     await expect(() => { const p = position(virtualAnchor(300, 250), f, { placement: 'bottom-start', offset: 0 }); return [p.x, p.y]; }).toEqual([300, 250]);
   });
 
+  test('scrollParents follows the flat tree: slotted content sees the shadow scroller that renders it', async ({ mount, expect }) => {
+    const host = await mount('<div><span id=slotted>anchor</span></div>');
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<div id=scroller style="overflow:auto;height:40px"><slot></slot></div>';
+    const anchor = host.querySelector('#slotted');
+    await expect(() => scrollParents(anchor).includes(root.getElementById('scroller'))).toBe(true);
+  });
+
   test('scrollParents crosses shadow roots; anchorVisible follows clipping', async ({ mount, expect }) => {
     const sc = await mount('<div id=sc style="height:60px;overflow:auto"><div style="height:300px"><div id=host></div></div></div>');
     const host = sc.querySelector('#host');

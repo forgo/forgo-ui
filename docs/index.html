@@ -13,9 +13,9 @@
 </head>
 
 <body>
-  <div class="lp">
-    <!-- Top bar -->
-    <header class="lp-topbar">
+  <!-- The page is a <forgo-layout>: header and footer stay put, the content scrolls. -->
+  <forgo-layout>
+    <header slot="header" class="lp-topbar">
       <a class="showcase-brand" href="./index.html">
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
       </a>
@@ -28,6 +28,8 @@
         <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">Light</button>
       </nav>
     </header>
+
+    <main class="lp">
 
     <!-- Hero -->
     <section class="lp-hero">
@@ -145,7 +147,9 @@ ForgoToast.ok("Saved");</code></pre>
       </div>
     </section>
 
-    <footer class="lp-footer">
+    </main>
+
+    <footer slot="footer" class="lp-footer">
       <span>forgo/ui · MIT licensed</span>
       <span class="lp-footer-links">
         <a href="./components_showcase.html">Components</a>
@@ -153,7 +157,7 @@ ForgoToast.ok("Saved");</code></pre>
         <a href="../test/">Tests</a>
       </span>
     </footer>
-  </div>
+  </forgo-layout>
 
   <script type="module" src="../src/index.js"></script>
   <script type="module" src="./landing.js"></script>

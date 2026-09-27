@@ -1,10 +1,14 @@
 /* landing.css — the forgo/ui overview page. Tokens only, so it tracks the theme. */
 
+/* the page is a <forgo-layout>: header / footer rows, the main column scrolls;
+   bars span the window with their content aligned to the 1040px column */
 .lp {
+  display: block;
   max-width: 1040px;
   margin: 0 auto;
   padding: 0 var(--forgo-space-4, 16px) var(--forgo-space-12, 48px);
 }
+.lp-topbar, .lp-footer { padding-inline: max(var(--forgo-space-4, 16px), calc((100% - 1040px) / 2 + var(--forgo-space-4, 16px))); }
 
 /* ── Top bar ───────────────────────────────────────────────────────── */
 .lp-topbar {
@@ -12,7 +16,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--forgo-space-4, 16px);
-  padding: var(--forgo-space-4, 16px) 0;
+  padding-block: var(--forgo-space-3, 12px);
   flex-wrap: wrap;
 }
 .lp-nav {
@@ -183,9 +187,7 @@ forgo-code.lp-code { display: block; padding: 0; border: 0; background: none; }
   align-items: center;
   justify-content: space-between;
   gap: var(--forgo-space-4, 16px);
-  margin-top: var(--forgo-space-10, 40px);
-  padding-top: var(--forgo-space-5, 20px);
-  border-top: 1px solid var(--forgo-color-border, #27272a);
+  padding-block: var(--forgo-space-3, 12px);
   font-size: var(--forgo-text-xs, 0.7rem);
   color: var(--forgo-color-fg-3, #71717a);
 }

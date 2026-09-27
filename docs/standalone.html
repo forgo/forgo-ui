@@ -164,6 +164,16 @@
     <div slot="end" style="padding:8px">End</div>
   </forgo-splitter>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-layout (embedded)</h2>
+  <div style="height:180px;max-width:520px;border:1px solid #3f3f46">
+    <forgo-layout fill="container" resizable="left" left-size="140">
+      <div slot="header" style="padding:6px 10px">Header</div>
+      <nav slot="left" aria-label="Standalone nav" style="padding:8px">Nav</nav>
+      <div style="padding:8px">Main — no stylesheet loaded.</div>
+      <div slot="footer" style="padding:6px 10px">Footer</div>
+    </forgo-layout>
+  </div>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-file-drop</h2>
   <forgo-file-drop aria-label="Files" multiple accept="image/*" max-size="2MB" style="max-width:360px"></forgo-file-drop>
 

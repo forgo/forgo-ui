@@ -33,6 +33,7 @@ import './components/toolbar/toolbar.js';
 import './components/tree/tree.js';
 import './components/scroll-area/scroll-area.js';
 import './components/splitter/splitter.js';
+import './components/layout/layout.js';
 import './components/file-drop/file-drop.js';
 import './components/color-picker/color-picker.js';
 import './components/color-picker/color-swatch.js';
