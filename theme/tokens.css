@@ -25,15 +25,28 @@
   --forgo-space-6: 24px;
   --forgo-space-8: 32px;
 
-  /* ── control sizing ──────────────────────────────────────────────── */
+  --forgo-weight-medium: 500;
+  --forgo-weight-strong: 600;
+
+  /* ── control sizing (data-size="sm" | md | "lg") ────────────────────
+     Every inline control shares these heights, so a row of analogous
+     controls at one size aligns. xs is for things that sit *inside* a
+     control (icons, count badges) — never a control's own size. */
+  --forgo-control-h-xs: 20px;
   --forgo-control-h-sm: 24px;
   --forgo-control-h: 28px;
   --forgo-control-h-lg: 36px;
+  /* glyphs (icons) sized to fit the matching control */
+  --forgo-glyph-xs: 12px;
+  --forgo-glyph-sm: 14px;
+  --forgo-glyph-md: 16px;
+  --forgo-glyph-lg: 20px;
 
-  /* ── radius / shadow / motion ────────────────────────────────────── */
-  --forgo-radius: 8px;
-  --forgo-radius-sm: 4px;
+  /* ── radius / motion ─────────────────────────────────────────────── */
+  --forgo-radius: 4px;          /* panels, cards, dialogs */
+  --forgo-radius-sm: 4px;       /* controls */
   --forgo-transition: 150ms ease;
+  --forgo-transition-slow: 250ms ease;
 
   /* ── disabled (every interactive component) ──────────────────────── */
   --forgo-disabled-cursor: not-allowed;
@@ -53,7 +66,10 @@
 :root, [data-theme="dark"] {
   color-scheme: dark;
   /* theme-dependent effects */
+  --forgo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --forgo-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
   --forgo-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --forgo-color-overlay: rgba(0, 0, 0, 0.6);
   --forgo-focus-ring: 0 0 0 1px #09090b, 0 0 0 3px #6d9cff;
   --forgo-focus-ring-danger: 0 0 0 1px #09090b, 0 0 0 3px #ef4444;
   /* ── color: surfaces ─────────────────────────────────────────────── */
@@ -79,6 +95,7 @@
   --forgo-color-success-bg: #22c55e18;
   --forgo-color-success-border: #22c55e30;
   --forgo-color-warn: #f59e0b;
+  --forgo-color-warn-hover: #d98707;
   --forgo-color-warn-bg: #f59e0b18;
   --forgo-color-warn-border: #f59e0b30;
   --forgo-color-danger: #ef4444;
@@ -109,11 +126,27 @@
   --forgo-color-accent-hover: #1d4ed8;
   --forgo-color-accent-bg: #2563eb14;
   --forgo-color-accent-border: #2563eb33;
+  --forgo-color-success: #16a34a;
   --forgo-color-success-hover: #15803d;
+  --forgo-color-success-bg: #16a34a14;
+  --forgo-color-success-border: #16a34a33;
+  --forgo-color-warn: #d97706;
+  --forgo-color-warn-hover: #b45309;
+  --forgo-color-warn-bg: #d9770614;
+  --forgo-color-warn-border: #d9770633;
+  --forgo-color-danger: #dc2626;
   --forgo-color-danger-hover: #b91c1c;
+  --forgo-color-danger-bg: #dc262614;
+  --forgo-color-danger-border: #dc262633;
+  --forgo-color-confidential: #7c3aed;
+  --forgo-color-confidential-bg: #7c3aed14;
+  --forgo-color-confidential-border: #7c3aed33;
+  --forgo-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.08);
+  --forgo-shadow-md: 0 2px 8px rgba(24, 24, 27, 0.1);
   --forgo-shadow-lg: 0 4px 12px rgba(24, 24, 27, 0.14);
+  --forgo-color-overlay: rgba(24, 24, 27, 0.35);
   --forgo-focus-ring: 0 0 0 1px #ffffff, 0 0 0 3px #2563eb;
-  --forgo-focus-ring-danger: 0 0 0 1px #ffffff, 0 0 0 3px #ef4444;
+  --forgo-focus-ring-danger: 0 0 0 1px #ffffff, 0 0 0 3px #dc2626;
 }
 
 /* ============================================================================
@@ -136,12 +169,34 @@
   --forgo-text-muted:     var(--forgo-color-fg-3, #71717a);
   --forgo-border:         var(--forgo-color-border, #27272a);
   --forgo-border-hover:   var(--forgo-color-border-hover, #3f3f46);
-  --forgo-accent:         var(--forgo-color-accent, #6d9cff);
-  --forgo-accent-fg:      #ffffff;                            /* text on accent */
-  --forgo-danger:         var(--forgo-color-danger, #ef4444);
+  --forgo-hover-bg:       var(--forgo-color-bg-3, #232329);   /* hover on items, rows, ghost controls */
+  --forgo-overlay-bg:     var(--forgo-color-overlay, rgba(0, 0, 0, 0.6));  /* modal / drawer backdrop */
+
+  --forgo-accent:             var(--forgo-color-accent, #6d9cff);
+  --forgo-accent-hover:       var(--forgo-color-accent-hover, #5586f0);
+  --forgo-accent-fg:          #ffffff;                                   /* text on accent */
+  --forgo-accent-soft:        var(--forgo-color-accent-bg, #6d9cff18);   /* selected / pressed / active */
+  --forgo-accent-soft-border: var(--forgo-color-accent-border, #6d9cff40);
+
+  /* status: base, soft background, soft border, hover (solid) */
   --forgo-success:        var(--forgo-color-success, #22c55e);
+  --forgo-success-soft:   var(--forgo-color-success-bg, #22c55e18);
+  --forgo-success-border: var(--forgo-color-success-border, #22c55e30);
+  --forgo-success-hover:  var(--forgo-color-success-hover, #16a34e);
   --forgo-warn:           var(--forgo-color-warn, #f59e0b);
+  --forgo-warn-soft:      var(--forgo-color-warn-bg, #f59e0b18);
+  --forgo-warn-border:    var(--forgo-color-warn-border, #f59e0b30);
+  --forgo-warn-hover:     var(--forgo-color-warn-hover, #d98707);
+  --forgo-danger:         var(--forgo-color-danger, #ef4444);
+  --forgo-danger-soft:    var(--forgo-color-danger-bg, #ef444418);
+  --forgo-danger-border:  var(--forgo-color-danger-border, #ef444430);
+  --forgo-danger-hover:   var(--forgo-color-danger-hover, #dc2626);
+  --forgo-confidential:   var(--forgo-color-confidential, #a78bfa);
+  --forgo-confidential-soft:   var(--forgo-color-confidential-bg, #a78bfa18);
+  --forgo-confidential-border: var(--forgo-color-confidential-border, #a78bfa40);
+
   --forgo-ring:           var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
   --forgo-ring-danger:    var(--forgo-focus-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444);
   --forgo-radius-control: var(--forgo-radius-sm, 4px);
+  --forgo-radius-panel:   var(--forgo-radius, 4px);
 }

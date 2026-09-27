@@ -36,7 +36,7 @@ export const tokens = css`
   :host {
     /* Colors inherit from document-level CSS variables.
        Fallbacks match the dark theme defaults. */
-    color: var(--forgo-color-fg, #fafafa);
+    color: var(--forgo-text, #fafafa);
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-text-sm, 0.8125rem);
     line-height: 1.6;

@@ -29,7 +29,7 @@ const styles = css`
   }
   .wrap {
     display: inline-flex;
-    background: var(--forgo-color-bg-3, #232329);
+    background: var(--forgo-surface-2, #232329);
     border-radius: var(--forgo-radius-sm, 4px);
     padding: 2px;
     gap: 1px;
@@ -43,7 +43,7 @@ const styles = css`
     border: none;
     border-radius: calc(var(--forgo-radius-sm, 4px) - 1px);
     background: transparent;
-    color: var(--forgo-color-fg-3, #71717a);
+    color: var(--forgo-text-muted, #71717a);
     font-family: inherit;
     font-size: var(--forgo-text-xs, 0.6875rem);
     font-weight: 600;
@@ -57,19 +57,19 @@ const styles = css`
     min-height: auto;
   }
   button:hover {
-    color: var(--forgo-color-fg-2, #a1a1aa);
+    color: var(--forgo-text-2, #a1a1aa);
   }
   button:disabled {
     opacity: var(--forgo-disabled-opacity, 0.5);
     cursor: var(--forgo-disabled-cursor, not-allowed);
   }
   button.active {
-    background: var(--forgo-color-bg-1, #111113);
-    color: var(--forgo-color-fg, #fafafa);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    background: var(--forgo-surface-sunken, #111113);
+    color: var(--forgo-text, #fafafa);
+    box-shadow: var(--forgo-segmented-shadow-selected, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
   }
   button:focus-visible {
-    box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
     outline: none;
   }
 `;

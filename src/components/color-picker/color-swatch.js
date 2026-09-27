@@ -42,22 +42,22 @@ const styles = css`
   }
   :host([show-value]) .trigger { padding-inline-end: 10px; }
   .trigger:hover { border-color: var(--forgo-border-hover, #3f3f46); }
-  .trigger:focus-visible { outline: none; box-shadow: var(--forgo-focus-ring, 0 0 0 2px #6d9cff); }
+  .trigger:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   .chip {
     display: block; width: var(--forgo-color-swatch-size, 22px); height: var(--forgo-color-swatch-size, 22px);
     border-radius: calc(var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px)) - 1px);
-    background: linear-gradient(var(--_c), var(--_c)), repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 8px 8px;
-    box-shadow: inset 0 0 0 1px #8885;
+    background: linear-gradient(var(--_c), var(--_c)), repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 8px 8px;   /* lint-ok: transparency checker */
+    box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   :host([shape="circle"]) .trigger, :host([shape="circle"]) .chip { border-radius: 999px; }
-  .value { display: none; font-size: var(--forgo-text-xs, 0.6875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, ui-monospace, monospace); }
+  .value { display: none; font-size: var(--forgo-text-xs, 0.6875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
   :host([show-value]) .value { display: inline; }
   .panel {
     position: fixed; inset: auto; margin: 0; display: none; color: inherit;
     padding: var(--forgo-color-swatch-panel-pad, 12px);
     background: var(--forgo-color-swatch-panel-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-color-swatch-panel-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-radius-panel, 8px);
+    border-radius: var(--forgo-radius-panel, 4px);
     box-shadow: var(--forgo-color-swatch-panel-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
   }
   .panel.open { display: block; }

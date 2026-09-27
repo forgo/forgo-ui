@@ -31,19 +31,19 @@ const ICONS = { info: 'info', success: 'check-circle', warn: 'alert-triangle', d
 
 const styles = css`
   :host {
-    --_c: var(--forgo-alert-accent, var(--forgo-color-accent, #6d9cff));
+    --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff));
     display: block;
   }
-  :host([kind="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-color-success, #22c55e)); }
-  :host([kind="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-color-warn, #f59e0b)); }
-  :host([kind="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-color-danger, #ef4444)); }
+  :host([kind="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); }
+  :host([kind="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); }
+  :host([kind="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); }
   :host([hidden]) { display: none; }
   .alert {
     display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: start;
     padding: var(--forgo-alert-pad, 12px 14px);
     border: 1px solid var(--forgo-alert-border, color-mix(in srgb, var(--_c) 35%, transparent));
     border-left: 3px solid var(--_c);
-    border-radius: var(--forgo-alert-radius, var(--forgo-radius, 8px));
+    border-radius: var(--forgo-alert-radius, var(--forgo-radius, 4px));
     background: var(--forgo-alert-bg, color-mix(in srgb, var(--_c) 9%, transparent));
     color: var(--forgo-alert-fg, var(--forgo-text, #fafafa));
     font-size: var(--forgo-text-sm, 0.8125rem);

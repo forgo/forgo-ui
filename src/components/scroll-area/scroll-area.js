@@ -52,7 +52,7 @@ const styles = css`
     --_f: var(--forgo-scroll-area-fade, 24px);
     --_ys: 0px; --_ye: 0px; --_xs: 0px; --_xe: 0px;
   }
-  .viewport:focus-visible { box-shadow: var(--forgo-scroll-area-focus-ring, var(--forgo-focus-ring, 0 0 0 2px #6d9cff)); }
+  .viewport:focus-visible { box-shadow: var(--forgo-scroll-area-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
   :host([scrollbar="hidden"]) .viewport { scrollbar-width: none; }
   :host([scrollbar="auto"]) .viewport { scrollbar-width: auto; scrollbar-color: auto; }
   :host([orientation="horizontal"]) .viewport { overflow-x: auto; overflow-y: hidden; }
@@ -67,12 +67,12 @@ const styles = css`
   /* edge fades: a mask, so they work over any background */
   :host(:state(overflowing):not([no-fade])) .viewport {
     -webkit-mask-image:
-      linear-gradient(to bottom, transparent, #000 var(--_ys), #000 calc(100% - var(--_ye)), transparent),
-      linear-gradient(to right, transparent, #000 var(--_xs), #000 calc(100% - var(--_xe)), transparent);
+      linear-gradient(to bottom, transparent, #000 var(--_ys), #000 calc(100% - var(--_ye)), transparent),   /* lint-ok: mask alpha */
+      linear-gradient(to right, transparent, #000 var(--_xs), #000 calc(100% - var(--_xe)), transparent);   /* lint-ok: mask alpha */
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(to bottom, transparent, #000 var(--_ys), #000 calc(100% - var(--_ye)), transparent),
-      linear-gradient(to right, transparent, #000 var(--_xs), #000 calc(100% - var(--_xe)), transparent);
+      linear-gradient(to bottom, transparent, #000 var(--_ys), #000 calc(100% - var(--_ye)), transparent),   /* lint-ok: mask alpha */
+      linear-gradient(to right, transparent, #000 var(--_xs), #000 calc(100% - var(--_xe)), transparent);   /* lint-ok: mask alpha */
     mask-composite: intersect;
   }
   :host(:state(y-start)) .viewport { --_ys: var(--_f); }
@@ -87,7 +87,7 @@ const styles = css`
     border-radius: 999px; cursor: pointer; user-select: none;
     background: var(--forgo-scroll-area-button-bg, var(--forgo-surface-2, #232329));
     color: var(--forgo-scroll-area-button-fg, var(--forgo-text, #fafafa));
-    box-shadow: var(--forgo-shadow-sm, 0 1px 3px rgba(0,0,0,0.4));
+    box-shadow: var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4));
   }
   .btn svg { width: 14px; height: 14px; }
   .btn.start { inset-inline-start: 2px; }

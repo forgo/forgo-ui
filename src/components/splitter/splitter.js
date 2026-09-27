@@ -62,7 +62,7 @@ const styles = css`
     position: relative; z-index: 1; outline: none; touch-action: none;
     background: var(--forgo-splitter-color, var(--forgo-border, #27272a));
     cursor: col-resize;
-    transition: background var(--forgo-transition, 120ms ease);
+    transition: background var(--forgo-transition, 150ms ease);
   }
   :host([vertical]) .divider { cursor: row-resize; }
   /* a grab area wider than the line */
@@ -75,7 +75,7 @@ const styles = css`
   }
   .divider:focus-visible {
     background: var(--forgo-splitter-color-active, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-splitter-focus-ring, var(--forgo-focus-ring, 0 0 0 2px #6d9cff));
+    box-shadow: var(--forgo-splitter-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
   :host(:state(dragging)) { user-select: none; }
   :host([disabled]) .divider { cursor: var(--forgo-disabled-cursor, not-allowed); }

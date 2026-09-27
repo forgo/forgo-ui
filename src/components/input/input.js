@@ -48,13 +48,13 @@ const styles = css`
     border: none; outline: none; background: transparent;
     color: var(--forgo-input-fg, var(--forgo-text, #fafafa));
     font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     flex: 1; padding: 0 var(--forgo-space-2, 8px);
     min-width: 0; width: 0; box-shadow: none;
   }
   .field::placeholder { color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a)); }
   .field[type="password"] {
-    font-family: var(--forgo-font-mono, ui-monospace, monospace);
+    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
     letter-spacing: 0.05em;
   }
   .prefix {
@@ -66,7 +66,7 @@ const styles = css`
   .toggle {
     all: unset; padding: 0 var(--forgo-space-2, 8px);
     color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
-    cursor: pointer; font-size: var(--forgo-text-xs, 0.7rem); flex-shrink: 0; line-height: 1;
+    cursor: pointer; font-size: var(--forgo-text-xs, 0.6875rem); flex-shrink: 0; line-height: 1;
   }
   .toggle:hover { color: var(--forgo-input-fg, var(--forgo-text, #fafafa)); }
   .toggle.active { color: var(--forgo-accent, #6d9cff); }

@@ -54,7 +54,7 @@ const styles = css`
     border-radius: var(--forgo-combobox-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-combobox-bg, var(--forgo-bg, #09090b));
     color: var(--forgo-combobox-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-text-sm, 0.8125rem);
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);

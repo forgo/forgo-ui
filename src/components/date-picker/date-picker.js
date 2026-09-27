@@ -75,7 +75,7 @@ const styles = css`
   .field {
     width: 11ch; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
     color: var(--forgo-date-picker-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-mono, ui-monospace, monospace); font-size: var(--forgo-text-sm, 0.8125rem);
+    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-text-sm, 0.8125rem);
   }
   .field::placeholder { color: var(--forgo-text-muted, #71717a); }
   button {
@@ -93,7 +93,7 @@ const styles = css`
     padding: var(--forgo-space-3, 12px);
     background: var(--forgo-date-picker-panel-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-date-picker-panel-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-radius, 8px);
+    border-radius: var(--forgo-radius, 4px);
     box-shadow: var(--forgo-date-picker-panel-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     color: var(--forgo-text, #fafafa);
     display: none; z-index: var(--forgo-z-dropdown, 10000);

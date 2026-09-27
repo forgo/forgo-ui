@@ -20,12 +20,29 @@
  * empty; form.reset() restores the initial selection; <label for> and
  * aria-label name the trigger. Backspace on the trigger removes the last pill.
  */
-import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
+
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-multiselect-h);
+    --_combo-border: var(--forgo-multiselect-border);
+    --_combo-radius: var(--forgo-multiselect-radius);
+    --_combo-bg: var(--forgo-multiselect-bg);
+    --_combo-border-focus: var(--forgo-multiselect-border-focus);
+    --_combo-focus-ring: var(--forgo-multiselect-focus-ring);
+    --_combo-text: var(--forgo-multiselect-text);
+    --_combo-fg: var(--forgo-multiselect-fg);
+    --_combo-placeholder: var(--forgo-multiselect-placeholder);
+    --_combo-pill-bg: var(--forgo-multiselect-pill-bg);
+    --_combo-pill-fg: var(--forgo-multiselect-pill-fg);
+  }
+`;
 
 export class ForgoMultiselect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
@@ -33,6 +50,7 @@ export class ForgoMultiselect extends FormControl {
   constructor() {
     super();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {

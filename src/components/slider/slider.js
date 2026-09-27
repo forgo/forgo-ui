@@ -63,10 +63,10 @@ const styles = css`
   }
   :host([data-size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
   :host([data-size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); }
-  :host([data-color="success"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-success, #22c55e)); }
-  :host([data-color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-warn, #f59e0b)); }
-  :host([data-color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-danger, #ef4444)); }
-  :host([data-color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-fg-2, #a1a1aa)); }
+  :host([data-color="success"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-success, #22c55e)); }
+  :host([data-color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-warn, #f59e0b)); }
+  :host([data-color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-danger, #ef4444)); }
+  :host([data-color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-text-2, #a1a1aa)); }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 
@@ -74,7 +74,7 @@ const styles = css`
   :host([vertical]) .track { min-width: var(--_thumb); min-height: 0; }
   .rail {
     position: absolute; border-radius: 999px; overflow: hidden;
-    background: var(--forgo-slider-track-bg, var(--forgo-color-bg-3, #232329));
+    background: var(--forgo-slider-track-bg, var(--forgo-surface-2, #232329));
   }
   :host(:not([vertical])) .rail { left: 0; right: 0; top: calc(var(--_thumb) / 2 - var(--_track) / 2); height: var(--_track); }
   :host([vertical]) .rail { top: 0; bottom: 0; left: calc(var(--_thumb) / 2 - var(--_track) / 2); width: var(--_track); }
@@ -94,7 +94,7 @@ const styles = css`
     width: var(--_thumb); height: var(--_thumb); box-sizing: border-box; border-radius: 50%;
     background: var(--forgo-slider-thumb-bg, #fff);
     border: 2px solid var(--forgo-slider-thumb-border, var(--_accent));
-    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    box-shadow: var(--forgo-slider-thumb-shadow, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
     cursor: grab; outline: none; touch-action: none;
   }
   :host(:not([vertical])) .thumb { top: 0; left: calc(var(--p, 0) * (100% - var(--_thumb))); }
