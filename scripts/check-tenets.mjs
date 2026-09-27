@@ -6,7 +6,8 @@
  *   bare-import      browser code (src/, test/, docs/ *.js) imports only relative paths
  *   shadow           every customElements.define'd class attaches a shadow root
  *                    (createShadow / attachShadow) or renders via panelHost
- *   form-contract    formAssociated classes implement formDisabledCallback + formResetCallback
+ *   form-contract    form controls (extends FormControl / formAssociated) implement
+ *                    formDisabledCallback + formResetCallback
  *   html-sink        innerHTML/insertAdjacentHTML/outerHTML with a ${…} not wrapped in esc(…)
  *                    (line-level opt-out: a `tenet-ok: <reason>` comment)
  *   handler-return   `el.onX = e => expr` — an on* handler's return value leaks; `false`
@@ -82,7 +83,9 @@ for (const file of srcFiles) {
       report('shadow', f, `<${tag}> (${cls}) never attaches a shadow root`);
   }
 
-  if (/static\s+formAssociated\s*=\s*true/.test(text)) {
+  /* form controls: `extends FormControl` (base.js), or a hand-declared formAssociated */
+  const formControl = /extends\s+FormControl\b/.test(text) || (/static\s+formAssociated\s*=\s*true/.test(text) && !f.endsWith('components/base.js'));
+  if (formControl) {
     for (const cb of ['formDisabledCallback', 'formResetCallback'])
       if (!new RegExp(`\\b${cb}\\s*\\(`).test(text)) report('form-contract', f, `missing ${cb}`);
   }

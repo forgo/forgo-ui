@@ -18,18 +18,16 @@
  * empty; form.reset() restores the `value` attribute; <label for> and
  * aria-label name the trigger.
  */
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboChevron, comboTriggerStyles } from './combo-helpers.js';
 import { readOptions } from '../../shared/options.js';
 
-export class ForgoSelect extends ForgoBase {
-  static formAssociated = true;
+export class ForgoSelect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
   }
 
@@ -119,7 +117,7 @@ export class ForgoSelect extends ForgoBase {
       if (this._listbox.isOpen) this._close(false);
       if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
     }
-    if (this.required) this._trigger.setAttribute('aria-required', 'true'); else this._trigger.removeAttribute('aria-required');
+    this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
     this._internals.setFormValue(this._value);
@@ -137,14 +135,6 @@ export class ForgoSelect extends ForgoBase {
     this._syncState();
   }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
 
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderValue(); }

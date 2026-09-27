@@ -36,7 +36,7 @@
  *   -list-border / -list-shadow / -list-max-h, --forgo-combobox-option-bg-active
  * Parts: field, list, option
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { setState } from '../../shared/states.js';
@@ -94,13 +94,11 @@ const styles = css`
 `;
 
 
-export class ForgoCombobox extends ForgoBase {
-  static formAssociated = true;
+export class ForgoCombobox extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     const id = uid('cb');
 
@@ -188,14 +186,6 @@ export class ForgoCombobox extends ForgoBase {
   get value() { return this._picked ? this._picked.value : this._field.value; }
   set value(v) { this._setValue(v ?? ''); }
   get text() { return this._field.value; }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
@@ -361,8 +351,7 @@ export class ForgoCombobox extends ForgoBase {
     const disabled = isDisabled(this);
     this._field.disabled = disabled;
     if (disabled) this.close();
-    if (this.required) this._field.setAttribute('aria-required', 'true');
-    else this._field.removeAttribute('aria-required');
+    this._syncRequired(this._field);
     syncLabel(this, this._internals, this._field);
     this._list.setAttribute('aria-label', this._field.getAttribute('aria-label') || 'Suggestions');
 

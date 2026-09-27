@@ -18,7 +18,7 @@
  * host focuses and names the inner field; form.reset() restores the `value`
  * attribute; disabled (or inside <fieldset disabled>) submits nothing.
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -76,13 +76,11 @@ const styles = css`
   :host(.has-error) .error { display: block; }
 `;
 
-export class ForgoInput extends ForgoBase {
-  static formAssociated = true;
+export class ForgoInput extends FormControl {
   static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly', 'aria-label', 'width']; }
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(styles);
   }
 
@@ -174,12 +172,6 @@ export class ForgoInput extends ForgoBase {
   get value() { return this._input ? this._input.value : (this.getAttribute('value') || ''); }
   set value(v) { if (this._input) { this._input.value = v; this._sync(); } else this.setAttribute('value', v); }
   focus(opts) { if (this._input) this._input.focus(opts); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
 
   setError(msg) {
     if (!this._error) return;

@@ -20,20 +20,18 @@
  * empty; form.reset() restores the initial selection; <label for> and
  * aria-label name the trigger. Backspace on the trigger removes the last pill.
  */
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
-export class ForgoMultiselect extends ForgoBase {
-  static formAssociated = true;
+export class ForgoMultiselect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
   }
 
@@ -114,14 +112,6 @@ export class ForgoMultiselect extends ForgoBase {
   get value() { return this._selected ? this._selected.join(',') : ''; }
   set value(v) { this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._selected || [])]; }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
 
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderPills(); }
@@ -196,7 +186,7 @@ export class ForgoMultiselect extends ForgoBase {
     } else {
       this._trigger.removeAttribute('aria-disabled');
     }
-    if (this.required) this._trigger.setAttribute('aria-required', 'true'); else this._trigger.removeAttribute('aria-required');
+    this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
     _comboFormSync(this, this._internals, this._selected, this._trigger);

@@ -24,7 +24,7 @@
  *   -focus-ring
  * Parts: picker, area, hue, alpha, preview, inputs, format, palette, eyedropper
  */
-import { ForgoBase, css, isDisabled } from '../base.js';
+import { FormControl, css, isDisabled } from '../base.js';
 import { colorPanelStyles, ColorPanel } from './color-panel.js';
 import { readPalette } from './palette.js';
 
@@ -32,13 +32,11 @@ const styles = css`
   :host { display: inline-block; }
 `;
 
-export class ForgoColorPicker extends ForgoBase {
-  static formAssociated = true;
+export class ForgoColorPicker extends FormControl {
   static observedAttributes = ['value', 'alpha', 'palette', 'eyedropper', 'format', 'disabled'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this._internals.role = 'group';
     const root = this.createShadow(styles);
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, colorPanelStyles];
@@ -69,8 +67,6 @@ export class ForgoColorPicker extends ForgoBase {
 
   get value() { return this._panel.hex; }
   set value(v) { if (this._panel.set(v)) { this._touched = true; this._syncForm(); } }
-  get name() { return this.getAttribute('name') || ''; }
-  get form() { return this._internals.form; }
   focus(opts) { this._panel.focus(opts); }
 
   _configure() {

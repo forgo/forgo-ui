@@ -29,7 +29,7 @@
  *   --forgo-radio-focus-ring    keyboard focus ring
  * Parts: group, option, dot, label, description
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions } from '../../shared/options.js';
@@ -82,13 +82,11 @@ const styles = css`
   .desc { font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); line-height: 1.4; }
 `;
 
-export class ForgoRadioGroup extends ForgoBase {
-  static formAssociated = true;
+export class ForgoRadioGroup extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'value'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(styles);
     this._group = document.createElement('div');
     this._group.className = 'group';
@@ -189,8 +187,7 @@ export class ForgoRadioGroup extends ForgoBase {
       if (disabled || it.disabled) it.el.setAttribute('aria-disabled', 'true');
       else it.el.removeAttribute('aria-disabled');
     }
-    if (this.required) this._group.setAttribute('aria-required', 'true');
-    else this._group.removeAttribute('aria-required');
+    this._syncRequired(this._group);
     syncLabel(this, this._internals, this._group);
     this._internals.setFormValue(checked ? this._value : null, this._value);
     if (this.required && !checked)
@@ -201,14 +198,6 @@ export class ForgoRadioGroup extends ForgoBase {
 
   get value() { return this._value; }
   set value(v) { this._value = v == null ? '' : String(v); if (this._built) this._sync(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._items.find(it => it.el.tabIndex === 0)?.el.focus(opts); }
 }
 

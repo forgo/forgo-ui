@@ -18,7 +18,7 @@
  * Form-associated: submits `value` under `name`; form.reset() restores the
  * initial value; <label for> / aria-label name the group.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
@@ -74,13 +74,11 @@ const styles = css`
   }
 `;
 
-export class ForgoSegmented extends ForgoBase {
-  static formAssociated = true;
+export class ForgoSegmented extends FormControl {
   static observedAttributes = ['disabled', 'aria-label', 'value'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(styles);
     this._options = [];
     this._buttons = [];
@@ -174,9 +172,6 @@ export class ForgoSegmented extends ForgoBase {
 
   get value() { return this._value; }
   set value(v) { this._value = v == null ? '' : String(v); if (this._built) this._sync(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
   focus(opts) { (this._buttons.find(b => b.el.tabIndex === 0)?.el)?.focus(opts); }
 }
 

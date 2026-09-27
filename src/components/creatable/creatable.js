@@ -22,20 +22,18 @@
  * aria-label name the trigger.
  */
 import { esc } from '../../shared/escape.js';
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, comboDropdownStyles } from '../select/combo-helpers.js';
 
-export class ForgoCreatable extends ForgoBase {
-  static formAssociated = true;
+export class ForgoCreatable extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
   }
 
@@ -276,8 +274,7 @@ export class ForgoCreatable extends ForgoBase {
     } else {
       this._trigger.removeAttribute('aria-disabled');
     }
-    if (this.required) this._trigger.setAttribute('aria-required', 'true');
-    else this._trigger.removeAttribute('aria-required');
+    this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     var name = this._trigger.getAttribute('aria-label');
     this._input.setAttribute('aria-label', name ? 'Add to ' + name : 'Add value');
@@ -549,14 +546,6 @@ export class ForgoCreatable extends ForgoBase {
     this._clearError();
   }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
 }
 
 customElements.define('forgo-creatable', ForgoCreatable);

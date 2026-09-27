@@ -22,7 +22,7 @@
  * form.reset() restores the initial checked state; <label for> and
  * aria-label name the control.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
@@ -122,14 +122,12 @@ const CHECK_SVG =
   '<svg class="dash" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" ' +
   'stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h7"/></svg>';
 
-export class ForgoCheckbox extends ForgoBase {
-  static formAssociated = true;
+export class ForgoCheckbox extends FormControl {
   static observedAttributes = ['checked', 'indeterminate', 'disabled', 'required', 'label',
     'description', 'value', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
 
     /* Built once; state changes update these nodes in place so focus survives. */
@@ -228,7 +226,7 @@ export class ForgoCheckbox extends ForgoBase {
     const on = this.checked && !mixed;
     this._btn.setAttribute('aria-checked', mixed ? 'mixed' : String(this.checked));
     this._btn.disabled = disabled;
-    if (this.required) this._btn.setAttribute('aria-required', 'true'); else this._btn.removeAttribute('aria-required');
+    this._syncRequired(this._btn);
     this._internals.setFormValue(on ? this.value : null, on ? 'checked' : 'unchecked');
     if (this.required && !on)
       this._internals.setValidity({ valueMissing: true }, 'Please check this box to continue.', this._btn);
@@ -242,19 +240,11 @@ export class ForgoCheckbox extends ForgoBase {
   get indeterminate() { return this.hasAttribute('indeterminate'); }
   set indeterminate(v) { this.toggleAttribute('indeterminate', !!v); }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
 
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
 
   get value() { return this.getAttribute('value') || 'on'; }
   set value(v) { this.setAttribute('value', v); }
 
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._btn.focus(opts); }
 }
 

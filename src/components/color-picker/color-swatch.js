@@ -25,7 +25,7 @@
  *   (+ the picker's --forgo-color-picker-*)
  * Parts: trigger, chip, value, panel (+ the picker's parts)
  */
-import { ForgoBase, css, isDisabled } from '../base.js';
+import { FormControl, css, isDisabled } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { colorPanelStyles, ColorPanel } from './color-panel.js';
@@ -62,13 +62,11 @@ const styles = css`
   .panel.open { display: block; }
 `;
 
-export class ForgoColorSwatch extends ForgoBase {
-  static formAssociated = true;
+export class ForgoColorSwatch extends FormControl {
   static observedAttributes = ['value', 'label', 'alpha', 'palette', 'eyedropper', 'format', 'disabled', 'placement'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, colorPanelStyles];
     root.innerHTML = '<button type="button" class="trigger" part="trigger" aria-haspopup="dialog" aria-expanded="false">'
@@ -113,7 +111,6 @@ export class ForgoColorSwatch extends ForgoBase {
   get value() { return this._panel.hex; }
   set value(v) { if (this._panel.set(v)) { this._touched = true; this._sync(); } }
   get open() { return !!this._floating.isOpen; }
-  get form() { return this._internals.form; }
   focus(opts) { this._btn.focus(opts); }
 
   show() {

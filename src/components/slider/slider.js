@@ -43,7 +43,7 @@
  *   -tick-fg, -tooltip-bg, -tooltip-fg
  * Parts: track, rail, fill, thumb, tick, tick-label, tooltip, value
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';
 import { linearScale, logScale, validateRange } from '../../shared/scale.js';
 import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
@@ -139,15 +139,13 @@ const styles = css`
 
 const DEFAULT_THUMB_LABELS = ['Minimum', 'Maximum'];
 
-export class ForgoSlider extends ForgoBase {
-  static formAssociated = true;
+export class ForgoSlider extends FormControl {
   static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset',
     'value', 'range', 'min-gap', 'disabled', 'vertical', 'reverse', 'value-text', 'thumb-labels', 'keyboard-mode',
     'key-step-multiplier', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.innerHTML =
       '<div class="track" part="track"><div class="rail" part="rail"><slot name="track"></slot><div class="fill" part="fill"></div></div>' +
@@ -202,9 +200,6 @@ export class ForgoSlider extends ForgoBase {
   get valueAsNumber() { return this.values[0]; }
   get formatter() { return this._formatter; }
   set formatter(fn) { this._formatter = typeof fn === 'function' ? fn : null; this._render(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
   focus(opts) { this._thumbs[0]?.focus(opts); }
 
   /* ── configuration (recomputed only when attributes / children change) ── */

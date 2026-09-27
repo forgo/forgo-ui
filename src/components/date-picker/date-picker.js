@@ -30,7 +30,7 @@
  *   --forgo-date-picker-today
  * Parts: field, button, dialog, heading, prev, next, grid, day
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
@@ -127,13 +127,11 @@ const styles = css`
 `;
 
 
-export class ForgoDatePicker extends ForgoBase {
-  static formAssociated = true;
+export class ForgoDatePicker extends FormControl {
   static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'locale', 'first-day', 'placeholder', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     const id = uid('dp');
 
@@ -219,14 +217,6 @@ export class ForgoDatePicker extends ForgoBase {
   set value(v) { this._setText(v ?? ''); }
   get valueAsDate() { return parseISO(this._text); }
   set valueAsDate(d) { this._setText(d ? toISO(d) : ''); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
@@ -306,8 +296,7 @@ export class ForgoDatePicker extends ForgoBase {
     if (disabled) this.close({ restoreFocus: false });
     const ph = this.getAttribute('placeholder');
     this._field.placeholder = ph ?? 'YYYY-MM-DD';
-    if (this.required) this._field.setAttribute('aria-required', 'true');
-    else this._field.removeAttribute('aria-required');
+    this._syncRequired(this._field);
     syncLabel(this, this._internals, this._field);
   }
 
