@@ -41,6 +41,7 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { setState } from '../../shared/states.js';
 import { uid } from '../../shared/ids.js';
+import { readOptions } from '../../shared/options.js';
 
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
@@ -154,7 +155,7 @@ export class ForgoCombobox extends ForgoBase {
   connectedCallback() {
     if (!this._built) {
       this._built = true;
-      this._options = [...this.querySelectorAll('option')].map(o => ({ value: o.value, label: o.textContent.trim() || o.value, disabled: o.disabled }));
+      this._options = readOptions(this);
       this._default = this.getAttribute('value') || '';
       this._setValue(this._default);
     }

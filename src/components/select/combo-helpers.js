@@ -3,7 +3,6 @@
  *
  * comboTriggerStyles  -- shadow CSS for a combo host (box + trigger + pills + chevron)
  * comboDropdownStyles -- shadow CSS for the listbox dropdown panel
- * _comboReadOpts  -- read <option> children into { value, label, selected } array
  * _comboMkPill    -- create a removable pill element
  * _comboChevron   -- create an <forgo-icon> chevron-down element
  * _comboFormSync  -- mirror a multi-value control into form value + validity
@@ -157,12 +156,6 @@ export const comboDropdownStyles = css`
 `;
 
 /** Read <option> children from an element into a flat array */
-export function _comboReadOpts(el) {
-  const opts = [];
-  for (const o of el.querySelectorAll('option'))
-    opts.push({ value: o.value, label: o.textContent || o.value, selected: o.selected });
-  return opts;
-}
 
 /** Create a removable pill element. `label` defaults to the value. The remove
     control is a real button, kept out of the tab order (Backspace removes the

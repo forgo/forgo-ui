@@ -37,6 +37,7 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
 import { setState } from '../../shared/states.js';
 import { uid } from '../../shared/ids.js';
+import { isRtl } from '../../shared/dir.js';
 
 /* ── local-date helpers (no UTC round-trips → no off-by-one days) ── */
 const pad = n => String(n).padStart(2, '0');
@@ -403,8 +404,8 @@ export class ForgoDatePicker extends ForgoBase {
     const dow = (f.getDay() - this._firstDay + 7) % 7;
     let next = null;
     switch (e.key) {
-      case 'ArrowRight': next = addDays(f, 1); break;
-      case 'ArrowLeft': next = addDays(f, -1); break;
+      case 'ArrowRight': next = addDays(f, isRtl(this) ? -1 : 1); break;   /* the grid mirrors in RTL */
+      case 'ArrowLeft': next = addDays(f, isRtl(this) ? 1 : -1); break;
       case 'ArrowDown': next = addDays(f, 7); break;
       case 'ArrowUp': next = addDays(f, -7); break;
       case 'Home': next = addDays(f, -dow); break;

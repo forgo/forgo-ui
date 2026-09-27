@@ -20,6 +20,8 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
+import { isRtl } from '../../shared/dir.js';
+import { readOptions, splitList } from '../../shared/options.js';
 
 const styles = css`
   :host {
@@ -95,10 +97,8 @@ export class ForgoSegmented extends ForgoBase {
     if (this._built) { this._sync(); return; }
     this._built = true;
     /* Parse options from <option> children or the values attribute */
-    for (const o of this.querySelectorAll('option'))
-      this._options.push({ value: o.value, label: o.textContent, disabled: o.disabled, selected: o.selected && o.hasAttribute('selected') });
-    if (!this._options.length && this.getAttribute('values'))
-      for (let v of this.getAttribute('values').split(',')) { v = v.trim(); this._options.push({ value: v, label: v }); }
+    this._options = readOptions(this);
+    if (!this._options.length) this._options = splitList(this.getAttribute('values')).map(v => ({ value: v, label: v }));
 
     this._default = this.getAttribute('value') ?? this._options.find(o => o.selected)?.value ?? this._firstEnabled()?.value ?? '';
     this._value = this._default;
@@ -147,7 +147,7 @@ export class ForgoSegmented extends ForgoBase {
     }
     let cur = this._buttons.findIndex(b => b.el === this.shadowRoot.activeElement);
     if (cur < 0) cur = this._buttons.findIndex(b => b.value === this._value);
-    const next = nextRadio(e.key, this._buttons, cur);
+    const next = nextRadio(e.key, this._buttons, cur, { rtl: isRtl(this) });
     if (next < 0) return;
     e.preventDefault();
     this._select(this._buttons[next].value, true);

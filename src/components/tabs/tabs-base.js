@@ -29,6 +29,8 @@ import { css, tokens } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
+import { nextIndex } from '../../shared/list-keys.js';
+import { isRtl } from '../../shared/dir.js';
 
 /* Structural styles shared by every variant. Variant subclasses layer their
    skin on top via the `styleSheet` they pass to the constructor. */
@@ -288,8 +290,6 @@ export class ForgoTabsBase extends HTMLElement {
 
   _onKeydown = (e) => {
     const horizontal = this.getAttribute('orientation') !== 'vertical';
-    const nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
-    const prevKey = horizontal ? 'ArrowLeft' : 'ArrowUp';
     const enabled = this._enabledTabs();
     if (!enabled.length) return;
 
@@ -298,16 +298,10 @@ export class ForgoTabsBase extends HTMLElement {
     if (idx < 0) idx = enabled.findIndex(t => t.hasAttribute('selected'));
     if (idx < 0) idx = 0;
 
-    let target = null;
-    switch (e.key) {
-      case nextKey: target = enabled[(idx + 1) % enabled.length]; break;
-      case prevKey: target = enabled[(idx - 1 + enabled.length) % enabled.length]; break;
-      case 'Home': target = enabled[0]; break;
-      case 'End': target = enabled[enabled.length - 1]; break;
-      default: return;
-    }
+    const next = nextIndex(e.key, enabled.length, idx, { orientation: horizontal ? 'horizontal' : 'vertical', rtl: horizontal && isRtl(this) });
+    if (next < 0) return;
     e.preventDefault();
-    if (target) this._select(target, { focus: true, emit: true });
+    this._select(enabled[next], { focus: true, emit: true });
   };
 
   /* ── overflow handling ───────────────────────────────────────────── */

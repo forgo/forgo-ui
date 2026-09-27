@@ -40,6 +40,7 @@ import { units } from '../../shared/format.js';
 import { setState } from '../../shared/states.js';
 import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
+import { splitList } from '../../shared/options.js';
 
 const styles = css`
   :host { display: block; }
@@ -280,7 +281,7 @@ export class ForgoFileDrop extends ForgoBase {
     const custom = slotHasText(this._hintSlot);
     const parts = [];
     const accept = this.getAttribute('accept');
-    if (accept) parts.push(accept.split(',').map(s => s.trim()).filter(Boolean).join(', '));
+    if (accept) parts.push(splitList(accept).join(', '));
     if (Number.isFinite(this.maxSize)) parts.push(`up to ${units.bytes(this.maxSize)}${this.multiple ? ' each' : ''}`);
     if (this.multiple && Number.isFinite(this.maxFiles)) parts.push(`${this.maxFiles} files max`);
     /* a sibling of the slot, not its fallback: rewriting fallback fires slotchange */
