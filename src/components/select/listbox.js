@@ -11,11 +11,11 @@ import { comboDropdownStyles } from './combo-helpers.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
+import { uid } from '../../shared/ids.js';
 
 const _OPT_H = 26;
 const _VIRT = 200;
 const _BUF = 10;
-let _forgoId = 0;
 
 export class ForgoListbox {
   /**
@@ -35,7 +35,7 @@ export class ForgoListbox {
     this.onPick = onPick;
     this._onClose = opts && opts.onClose;
     this._onEscape = opts && opts.onEscape;
-    this.uid = 'forgo-lb-' + (++_forgoId);
+    this.uid = uid('lb');
     this.allOpts = [];
     this.flat = [];
     this.filtered = [];

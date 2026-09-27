@@ -36,6 +36,7 @@
  *   selected  — reflects the active tab.
  */
 import { ForgoBase, css } from '../base.js';
+import { uid } from '../../shared/ids.js';
 
 const styles = css`
   :host {
@@ -97,7 +98,6 @@ const styles = css`
   }
 `;
 
-let _uid = 0;
 
 export class ForgoTab extends ForgoBase {
   constructor() {
@@ -115,7 +115,7 @@ export class ForgoTab extends ForgoBase {
 
   connectedCallback() {
     if (!this.hasAttribute('role')) this.setAttribute('role', 'tab');
-    if (!this.id) this.id = 'forgo-tab-' + (++_uid);
+    if (!this.id) this.id = uid('tab');
     this._sync();
   }
 

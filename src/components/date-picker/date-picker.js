@@ -35,6 +35,8 @@ import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
+import { setState } from '../../shared/states.js';
+import { uid } from '../../shared/ids.js';
 
 /* ── local-date helpers (no UTC round-trips → no off-by-one days) ── */
 const pad = n => String(n).padStart(2, '0');
@@ -121,10 +123,8 @@ const styles = css`
   .day[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none;
   }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-let _uid = 0;
 
 export class ForgoDatePicker extends ForgoBase {
   static formAssociated = true;
@@ -134,7 +134,7 @@ export class ForgoDatePicker extends ForgoBase {
     super();
     this._internals = this.attachInternals();
     const root = this.createShadow(styles);
-    const id = 'dp' + (++_uid);
+    const id = uid('dp');
 
     root.innerHTML = // tenet-ok: static template; only the internal numeric id is interpolated
       `<div class="control">` +
@@ -325,7 +325,7 @@ export class ForgoDatePicker extends ForgoBase {
     const invalid = !!msg && !(flags.valueMissing);
     if (invalid) this._field.setAttribute('aria-invalid', 'true');
     else this._field.removeAttribute('aria-invalid');
-    try { this._internals.states?.[invalid ? 'add' : 'delete']('invalid'); } catch { /* :state() unsupported */ }
+    setState(this._internals, 'invalid', invalid);
     /* APG: the button's name says what it does and the current choice */
     const fmt = d ? new Intl.DateTimeFormat(this._locale, { dateStyle: 'full' }).format(d) : '';
     this._btn.setAttribute('aria-label', d ? `Change date, ${fmt}` : 'Choose date');

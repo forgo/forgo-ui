@@ -28,6 +28,7 @@
  * Parts: track, thumb, label
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
   :host {
@@ -147,7 +148,7 @@ export class ForgoSwitch extends ForgoBase {
 
   _syncName() {
     const slot = this._label.querySelector('slot');
-    const hasText = slot.assignedNodes().some(n => n.textContent.trim());
+    const hasText = slotHasText(slot);
     this._label.classList.toggle('has-content', hasText);
     syncLabel(this, this._internals, this._track);
     if (this._track.hasAttribute('aria-label') || !hasText) this._track.removeAttribute('aria-labelledby');

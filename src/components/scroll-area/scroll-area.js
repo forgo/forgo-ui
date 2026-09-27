@@ -39,6 +39,8 @@ import { renderIcon } from '../icon/registry.js';
 import { frameThrottle } from '../../shared/frame.js';
 import { revealIn } from '../../shared/scroll.js';
 import { tabbables } from '../../shared/tabbables.js';
+import { setState } from '../../shared/states.js';
+import { isRtl } from '../../shared/dir.js';
 
 const styles = css`
   :host { display: flex; flex-direction: column; position: relative; min-width: 0; min-height: 0; }
@@ -95,7 +97,6 @@ const styles = css`
   :host([buttons][orientation="horizontal"]:state(end)) .btn.end { display: inline-flex; }
 `;
 
-const setState = (states, name, on) => { if (on) states.add(name); else states.delete(name); };
 
 export class ForgoScrollArea extends ForgoBase {
   static observedAttributes = ['label', 'orientation'];
@@ -138,7 +139,6 @@ export class ForgoScrollArea extends ForgoBase {
   get viewport() { return this._viewport; }
   get orientation() { return this.getAttribute('orientation') || 'vertical'; }
 
-  _rtl() { return getComputedStyle(this).direction === 'rtl'; }
 
   _syncLabel() {
     const label = this.getAttribute('label');
@@ -154,17 +154,16 @@ export class ForgoScrollArea extends ForgoBase {
     const yOn = o !== 'horizontal' && maxY > 1, xOn = o !== 'vertical' && maxX > 1;
     const yStart = yOn && y > 1, yEnd = yOn && y < maxY - 1;
     const xStart = xOn && x > 1, xEnd = xOn && x < maxX - 1;
-    const rtl = this._rtl();
-    const st = this._internals.states;
-    setState(st, 'overflowing', yOn || xOn);
-    setState(st, 'y-start', yStart);
-    setState(st, 'y-end', yEnd);
-    setState(st, 'x-left', rtl ? xEnd : xStart);
-    setState(st, 'x-right', rtl ? xStart : xEnd);
+    const rtl = isRtl(this);
+    setState(this._internals, 'overflowing', yOn || xOn);
+    setState(this._internals, 'y-start', yStart);
+    setState(this._internals, 'y-end', yEnd);
+    setState(this._internals, 'x-left', rtl ? xEnd : xStart);
+    setState(this._internals, 'x-right', rtl ? xStart : xEnd);
     const horizontal = o === 'horizontal';
     const start = horizontal ? xStart : yStart, end = horizontal ? xEnd : yEnd;
-    setState(st, 'start', start);
-    setState(st, 'end', end);
+    setState(this._internals, 'start', start);
+    setState(this._internals, 'end', end);
 
     /* keyboard access to an overflowing region with nothing focusable in it */
     const needsStop = (yOn || xOn) && !tabbables(this).some(el => el !== v);
@@ -203,7 +202,7 @@ export class ForgoScrollArea extends ForgoBase {
     const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v.clientWidth : 1);
     const max = v.scrollWidth - v.clientWidth;
     const x = Math.abs(v.scrollLeft);
-    const rtl = this._rtl();
+    const rtl = isRtl(this);
     /* at the end in the wheel's direction: let the page scroll instead */
     if ((px < 0 && x <= 0) || (px > 0 && x >= max - 1)) return;
     e.preventDefault();
@@ -215,7 +214,7 @@ export class ForgoScrollArea extends ForgoBase {
     const v = this._viewport;
     if (this.orientation === 'horizontal') {
       const d = dir * v.clientWidth * 0.8;
-      v.scrollBy({ left: this._rtl() ? -d : d, behavior });
+      v.scrollBy({ left: isRtl(this) ? -d : d, behavior });
     } else {
       v.scrollBy({ top: dir * v.clientHeight * 0.8, behavior });
     }

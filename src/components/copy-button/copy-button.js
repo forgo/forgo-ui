@@ -20,7 +20,7 @@
  */
 import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
-import { copyText } from '../../shared/clipboard.js';
+import { copyWithFeedback } from '../../shared/clipboard.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
@@ -35,7 +35,6 @@ const styles = css`
   button.done { color: var(--forgo-copy-button-success, var(--forgo-color-success, #22c55e)); }
   .icon { line-height: 0; }
   .icon svg { width: 15px; height: 15px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
 export class ForgoCopyButton extends ForgoBase {
@@ -71,21 +70,14 @@ export class ForgoCopyButton extends ForgoBase {
 
   async copy() {
     if (isDisabled(this)) return false;
-    const text = this.text;
-    const ok = await copyText(text);
-    if (!ok) { this.dispatchEvent(new Event('copy-error', { bubbles: true })); return false; }
-    this._btn.classList.add('done');
-    this._icon.innerHTML = renderIcon('check'); // tenet-ok: registry SVG
-    this._status.textContent = '';
-    this._status.textContent = this.getAttribute('copied-label') || 'Copied';
-    clearTimeout(this._timer);
-    this._timer = setTimeout(() => {
-      this._btn.classList.remove('done');
-      this._icon.innerHTML = renderIcon('copy'); // tenet-ok: registry SVG
-      this._status.textContent = '';
-    }, 1500);
-    this.dispatchEvent(new CustomEvent('copy', { bubbles: true, detail: { text } }));
-    return true;
+    return copyWithFeedback(this, this.text, {
+      live: this._status,
+      copied: this.getAttribute('copied-label') || 'Copied',
+      setDone: on => {
+        this._btn.classList.toggle('done', on);
+        this._icon.innerHTML = renderIcon(on ? 'check' : 'copy'); // tenet-ok: registry SVG
+      },
+    });
   }
 
   focus(opts) { this._btn.focus(opts); }
