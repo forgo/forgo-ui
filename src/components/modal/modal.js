@@ -13,7 +13,7 @@
  * opened it. The dialog is named by its title and described by its body.
  * Caller-supplied strings are always rendered as text, never markup.
  *
- * CSS custom properties: --forgo-dialog-width / -bg / -border / -radius,
+ * CSS custom properties: --forgo-modal-width / -bg / -border / -radius,
  *   --forgo-overlay-bg (backdrop)
  */
 import { css, panelHost } from '../base.js';
@@ -21,12 +21,12 @@ import { wrapTab, deepActive } from '../../shared/tabbables.js';
 
 const styles = css`
   dialog {
-    box-sizing: border-box; max-width: var(--forgo-dialog-width, 400px); width: 90%;
+    box-sizing: border-box; max-width: var(--forgo-modal-width, 400px); width: 90%;
     margin: auto; padding: var(--forgo-space-5, 20px);
-    background: var(--forgo-dialog-bg, var(--forgo-surface-sunken, #111113));
+    background: var(--forgo-modal-bg, var(--forgo-surface-sunken, #111113));
     color: var(--forgo-text, #fafafa);
-    border: 1px solid var(--forgo-dialog-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-dialog-radius, var(--forgo-radius, 8px));
+    border: 1px solid var(--forgo-modal-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-modal-radius, var(--forgo-radius, 4px));
     box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5));
   }
   dialog::backdrop { background: var(--forgo-overlay-bg, rgba(0,0,0,0.6)); }
@@ -38,14 +38,14 @@ const styles = css`
     padding: 0 var(--forgo-space-2, 8px); margin-bottom: var(--forgo-space-3, 12px);
     border: 1px solid var(--forgo-border, #27272a); border-radius: var(--forgo-radius-control, 4px);
     background: var(--forgo-bg, #09090b); color: var(--forgo-text, #fafafa);
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif); font-size: var(--forgo-text-base, 0.875rem); outline: none;
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-text-base, 0.875rem); outline: none;
   }
   input:focus-visible { border-color: var(--forgo-accent, #6d9cff); box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   .actions { display: flex; gap: var(--forgo-space-2, 8px); justify-content: flex-end; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--forgo-space-1, 4px);
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
-    font-size: var(--forgo-text-xs, 0.7rem); font-weight: 500;
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+    font-size: var(--forgo-text-xs, 0.6875rem); font-weight: 500;
     min-height: var(--forgo-control-h-sm, 24px); padding: 0 var(--forgo-space-2, 8px);
     border: 1px solid var(--forgo-border, #27272a); border-radius: var(--forgo-radius-control, 4px);
     background: var(--forgo-surface, #1a1a1f); color: var(--forgo-text, #fafafa);
@@ -57,9 +57,9 @@ const styles = css`
     background: var(--forgo-accent, #6d9cff); color: var(--forgo-accent-fg, #fff);
     border-color: var(--forgo-accent, #6d9cff); font-weight: 600;
   }
-  .btn-primary:hover { background: var(--forgo-color-accent-hover, #5586f0); border-color: var(--forgo-color-accent-hover, #5586f0); }
-  .btn-danger { color: var(--forgo-danger, #ef4444); border-color: transparent; background: var(--forgo-color-danger-bg, #ef444418); }
-  .btn-danger:hover { background: var(--forgo-danger, #ef4444); color: #fff; border-color: var(--forgo-danger, #ef4444); }
+  .btn-primary:hover { background: var(--forgo-accent-hover, #5586f0); border-color: var(--forgo-accent-hover, #5586f0); }
+  .btn-danger { color: var(--forgo-danger, #ef4444); border-color: transparent; background: var(--forgo-danger-soft, #ef444418); }
+  .btn-danger:hover { background: var(--forgo-danger, #ef4444); color: var(--forgo-accent-fg, #ffffff); border-color: var(--forgo-danger, #ef4444); }
 `;
 
 function mkButton(label, cls) {

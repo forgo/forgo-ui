@@ -38,7 +38,7 @@ const baseStyles = css`
   :host {
     display: block;
     /* default tab metrics — variants/theme override via --forgo-tab-* */
-    --forgo-tab-h: var(--forgo-control-h, 32px);
+    --forgo-tab-h: var(--forgo-control-h, 28px);
   }
   :host([hidden]) { display: none; }
   .tablist {
@@ -69,7 +69,7 @@ const baseStyles = css`
     padding: 0 var(--forgo-tab-pad-x, 10px);
     border: none;
     background: transparent;
-    color: var(--forgo-tab-fg, var(--forgo-color-fg-2, #a1a1aa));
+    color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
     font-family: inherit;
     font-size: 1.1em;
     line-height: 1;
@@ -78,12 +78,12 @@ const baseStyles = css`
   }
   .overflow[aria-expanded="true"],
   .overflow:hover {
-    color: var(--forgo-tab-fg-selected, var(--forgo-color-fg, #fafafa));
+    color: var(--forgo-tab-fg-selected, var(--forgo-text, #fafafa));
   }
   .overflow.visible { display: inline-flex; }
   .overflow:focus-visible {
     outline: none;
-    box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
   }
 `;
 

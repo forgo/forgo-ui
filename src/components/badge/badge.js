@@ -25,13 +25,13 @@ import { ForgoBase, css } from '../base.js';
 
 const styles = css`
   :host {
-    --_c: var(--forgo-color-fg-2, #a1a1aa);
+    --_c: var(--forgo-text-2, #a1a1aa);
     display: inline-flex; vertical-align: middle;
   }
-  :host([data-color="accent"]) { --_c: var(--forgo-color-accent, #6d9cff); }
-  :host([data-color="success"]) { --_c: var(--forgo-color-success, #22c55e); }
-  :host([data-color="warn"]) { --_c: var(--forgo-color-warn, #f59e0b); }
-  :host([data-color="danger"]) { --_c: var(--forgo-color-danger, #ef4444); }
+  :host([data-color="accent"]) { --_c: var(--forgo-accent, #6d9cff); }
+  :host([data-color="success"]) { --_c: var(--forgo-success, #22c55e); }
+  :host([data-color="warn"]) { --_c: var(--forgo-warn, #f59e0b); }
+  :host([data-color="danger"]) { --_c: var(--forgo-danger, #ef4444); }
   .badge {
     display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box;
     min-height: var(--forgo-badge-h, 20px); padding: 0 var(--forgo-badge-pad-x, 7px);

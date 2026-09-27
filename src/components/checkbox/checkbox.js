@@ -45,10 +45,10 @@ const styles = css`
     height: 16px;
     margin-top: 1px;
     padding: 0;
-    border: 1.5px solid var(--forgo-color-fg-3, #71717a);
+    border: 1.5px solid var(--forgo-text-muted, #71717a);
     border-radius: 3px;
     background: transparent;
-    color: #fff;
+    color: var(--forgo-checkbox-check, var(--forgo-accent-fg, #ffffff));
     cursor: pointer;
     flex-shrink: 0;
     transition: border-color var(--forgo-transition, 150ms ease),
@@ -62,12 +62,12 @@ const styles = css`
     text-overflow: clip;
   }
   .control:focus-visible {
-    box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
-    border-color: var(--forgo-color-accent, #6d9cff);
+    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    border-color: var(--forgo-accent, #6d9cff);
     outline: none;
   }
   .control:hover {
-    border-color: var(--forgo-color-fg-2, #a1a1aa);
+    border-color: var(--forgo-text-2, #a1a1aa);
   }
 
   .check, .dash {
@@ -77,22 +77,22 @@ const styles = css`
   }
 
   :host([checked]) .control {
-    background: var(--forgo-color-accent, #6d9cff);
-    border-color: var(--forgo-color-accent, #6d9cff);
+    background: var(--forgo-accent, #6d9cff);
+    border-color: var(--forgo-accent, #6d9cff);
   }
   :host([checked]) .control:hover {
-    background: var(--forgo-color-accent-hover, #5586f0);
-    border-color: var(--forgo-color-accent-hover, #5586f0);
+    background: var(--forgo-accent-hover, #5586f0);
+    border-color: var(--forgo-accent-hover, #5586f0);
   }
   :host([checked]) .check { display: block; }
 
   :host([indeterminate]) .control {
-    background: var(--forgo-color-accent, #6d9cff);
-    border-color: var(--forgo-color-accent, #6d9cff);
+    background: var(--forgo-accent, #6d9cff);
+    border-color: var(--forgo-accent, #6d9cff);
   }
   :host([indeterminate]) .control:hover {
-    background: var(--forgo-color-accent-hover, #5586f0);
-    border-color: var(--forgo-color-accent-hover, #5586f0);
+    background: var(--forgo-accent-hover, #5586f0);
+    border-color: var(--forgo-accent-hover, #5586f0);
   }
   :host([indeterminate]) .dash { display: block; }
   :host([indeterminate]) .check { display: none; }
@@ -105,13 +105,13 @@ const styles = css`
   }
   .label {
     font-size: var(--forgo-text-sm, 0.8125rem);
-    color: var(--forgo-color-fg, #fafafa);
+    color: var(--forgo-text, #fafafa);
     line-height: 1.2;
   }
   .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
     font-size: var(--forgo-text-xs, 0.6875rem);
-    color: var(--forgo-color-fg-3, #71717a);
+    color: var(--forgo-text-muted, #71717a);
     line-height: 1.4;
   }
 `;

@@ -61,7 +61,7 @@ export const menuPanelStyles = sheet(`
   .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
   .forgo-menu-entry-danger { color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444)); }
   .forgo-menu-entry-danger:hover, .forgo-menu-entry-danger.active {
-    background: var(--forgo-menu-bg-danger, var(--forgo-color-danger-bg, #ef444418));
+    background: var(--forgo-menu-bg-danger, var(--forgo-danger-soft, #ef444418));
     color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444));
   }
   .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: 4px 0; background: var(--forgo-menu-border, var(--forgo-border, #27272a)); }

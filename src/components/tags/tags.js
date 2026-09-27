@@ -20,12 +20,29 @@
  * suggestions. `required` blocks submit while empty; form.reset() restores
  * the initial tags; <label for> and aria-label name the field.
  */
-import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
 import { _comboMkPill, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
+
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-tags-h);
+    --_combo-border: var(--forgo-tags-border);
+    --_combo-radius: var(--forgo-tags-radius);
+    --_combo-bg: var(--forgo-tags-bg);
+    --_combo-border-focus: var(--forgo-tags-border-focus);
+    --_combo-focus-ring: var(--forgo-tags-focus-ring);
+    --_combo-text: var(--forgo-tags-text);
+    --_combo-fg: var(--forgo-tags-fg);
+    --_combo-placeholder: var(--forgo-tags-placeholder);
+    --_combo-pill-bg: var(--forgo-tags-pill-bg);
+    --_combo-pill-fg: var(--forgo-tags-pill-fg);
+  }
+`;
 
 export class ForgoTags extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
@@ -33,6 +50,7 @@ export class ForgoTags extends FormControl {
   constructor() {
     super();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {

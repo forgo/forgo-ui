@@ -46,7 +46,7 @@ const styles = css`
   }
   :host([data-variant="surface"]) {
     padding: var(--forgo-toolbar-pad, 4px);
-    background: var(--forgo-toolbar-bg, var(--forgo-surface-2, #18181b));
+    background: var(--forgo-toolbar-bg, var(--forgo-surface, #1a1a1f));
     border-color: var(--forgo-toolbar-border, var(--forgo-border, #27272a));
   }
   :host([orientation="vertical"]) { display: inline-flex; flex-direction: column; align-items: stretch; }

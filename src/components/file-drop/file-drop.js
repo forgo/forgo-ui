@@ -51,11 +51,11 @@ const styles = css`
     color: var(--forgo-file-drop-fg, var(--forgo-text-2, #a1a1aa));
     background: var(--forgo-file-drop-bg, var(--forgo-surface-sunken, #111113));
     border: 1.5px dashed var(--forgo-file-drop-border, var(--forgo-border-hover, #3f3f46));
-    border-radius: var(--forgo-file-drop-radius, var(--forgo-radius-panel, 8px));
-    transition: background var(--forgo-transition, 120ms ease), border-color var(--forgo-transition, 120ms ease);
+    border-radius: var(--forgo-file-drop-radius, var(--forgo-radius-panel, 4px));
+    transition: background var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
   }
   .zone:hover { background: var(--forgo-file-drop-bg-hover, var(--forgo-surface, #1a1a1f)); }
-  .zone:focus-visible { outline: none; box-shadow: var(--forgo-file-drop-focus-ring, var(--forgo-focus-ring, 0 0 0 2px #6d9cff)); }
+  .zone:focus-visible { outline: none; box-shadow: var(--forgo-file-drop-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
   :host(:state(dragover)) .zone {
     background: var(--forgo-file-drop-bg-active, color-mix(in srgb, var(--forgo-accent, #6d9cff) 10%, transparent));
     border-color: var(--forgo-file-drop-border-active, var(--forgo-accent, #6d9cff));
@@ -83,7 +83,7 @@ const styles = css`
     color: var(--forgo-text-muted, #71717a);
   }
   .remove:hover { color: var(--forgo-text, #fafafa); background: var(--forgo-surface-2, #232329); }
-  .remove:focus-visible { outline: none; box-shadow: var(--forgo-focus-ring, 0 0 0 2px #6d9cff); }
+  .remove:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   .remove svg { width: 14px; height: 14px; }
   .errors { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-file-drop-error-fg, var(--forgo-danger, #ef4444)); }
   .errors:empty { display: none; }

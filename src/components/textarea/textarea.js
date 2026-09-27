@@ -49,7 +49,7 @@ const styles = css`
     border-radius: var(--forgo-textarea-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-textarea-bg, var(--forgo-bg, #09090b));
     color: var(--forgo-textarea-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-textarea-text, var(--forgo-text-sm, 0.8125rem));
     line-height: 1.5;
     outline: none;

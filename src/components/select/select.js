@@ -18,11 +18,28 @@
  * empty; form.reset() restores the `value` attribute; <label for> and
  * aria-label name the trigger.
  */
-import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-helpers.js';
 import { readOptions } from '../../shared/options.js';
 import { Typeahead } from '../../shared/typeahead.js';
+
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-select-h);
+    --_combo-border: var(--forgo-select-border);
+    --_combo-radius: var(--forgo-select-radius);
+    --_combo-bg: var(--forgo-select-bg);
+    --_combo-border-focus: var(--forgo-select-border-focus);
+    --_combo-focus-ring: var(--forgo-select-focus-ring);
+    --_combo-text: var(--forgo-select-text);
+    --_combo-fg: var(--forgo-select-fg);
+    --_combo-placeholder: var(--forgo-select-placeholder);
+    --_combo-pill-bg: var(--forgo-select-pill-bg);
+    --_combo-pill-fg: var(--forgo-select-pill-fg);
+  }
+`;
 
 export class ForgoSelect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width'];
@@ -30,6 +47,7 @@ export class ForgoSelect extends FormControl {
   constructor() {
     super();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {

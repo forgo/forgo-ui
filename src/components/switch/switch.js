@@ -48,7 +48,7 @@ const styles = css`
     padding: 0;
     border: 1px solid var(--forgo-switch-border, var(--forgo-border, #27272a));
     border-radius: 999px;
-    background: var(--forgo-switch-bg, var(--forgo-color-bg-3, #232329));
+    background: var(--forgo-switch-bg, var(--forgo-surface-2, #232329));
     cursor: pointer;
     transition: background var(--forgo-switch-transition, 150ms ease),
                 border-color var(--forgo-switch-transition, 150ms ease);
@@ -60,7 +60,7 @@ const styles = css`
     width: calc(var(--forgo-switch-h, 18px) - 6px);
     height: calc(var(--forgo-switch-h, 18px) - 6px);
     border-radius: 50%;
-    background: var(--forgo-switch-thumb, var(--forgo-color-fg-2, #a1a1aa));
+    background: var(--forgo-switch-thumb, var(--forgo-text-2, #a1a1aa));
     transform: translateY(-50%);
     transition: left var(--forgo-switch-transition, 150ms ease),
                 background var(--forgo-switch-transition, 150ms ease);

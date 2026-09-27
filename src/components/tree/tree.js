@@ -72,7 +72,7 @@ const itemStyles = css`
     background: var(--forgo-tree-bg-selected, color-mix(in srgb, var(--forgo-accent, #6d9cff) 16%, transparent));
     color: var(--forgo-tree-fg-selected, var(--forgo-text, #fafafa));
   }
-  :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, var(--forgo-focus-ring, 0 0 0 2px #6d9cff)); }
+  :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
   .toggle {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 16px; height: 16px; border-radius: 3px;

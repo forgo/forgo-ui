@@ -30,7 +30,7 @@ const styles = css`
   .track {
     position: relative; flex: 1; overflow: hidden;
     height: var(--forgo-progress-h, 6px); border-radius: var(--forgo-progress-radius, 999px);
-    background: var(--forgo-progress-track-bg, var(--forgo-color-bg-3, #232329));
+    background: var(--forgo-progress-track-bg, var(--forgo-surface-2, #232329));
   }
   .fill {
     height: 100%; width: calc(var(--f, 0) * 100%); border-radius: inherit;
@@ -43,9 +43,9 @@ const styles = css`
     :host(:state(indeterminate)) .fill { animation: none; left: 0; width: 100%; opacity: 0.5; }
     .fill { transition: none; }
   }
-  :host(:state(good)) .fill { background: var(--forgo-meter-good, var(--forgo-color-success, #22c55e)); }
-  :host(:state(ok)) .fill { background: var(--forgo-meter-ok, var(--forgo-color-warn, #f59e0b)); }
-  :host(:state(bad)) .fill { background: var(--forgo-meter-bad, var(--forgo-color-danger, #ef4444)); }
+  :host(:state(good)) .fill { background: var(--forgo-meter-good, var(--forgo-success, #22c55e)); }
+  :host(:state(ok)) .fill { background: var(--forgo-meter-ok, var(--forgo-warn, #f59e0b)); }
+  :host(:state(bad)) .fill { background: var(--forgo-meter-bad, var(--forgo-danger, #ef4444)); }
   .value { min-width: 3ch; text-align: end; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;

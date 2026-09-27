@@ -43,7 +43,7 @@ const styles = css`
     display: flex; flex-direction: column;
     background: var(--forgo-drawer-bg, var(--forgo-surface-sunken, #111113));
     color: var(--forgo-drawer-fg, var(--forgo-text, #fafafa));
-    box-shadow: var(--forgo-drawer-shadow, var(--forgo-shadow-lg, 0 4px 24px rgba(0,0,0,0.6)));
+    box-shadow: var(--forgo-drawer-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5)));
     transition: transform var(--forgo-drawer-transition, 200ms ease), opacity var(--forgo-drawer-transition, 200ms ease),
                 overlay var(--forgo-drawer-transition, 200ms ease) allow-discrete, display var(--forgo-drawer-transition, 200ms ease) allow-discrete;
   }

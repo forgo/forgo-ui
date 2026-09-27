@@ -25,15 +25,15 @@ const styleSheet = css`
     --forgo-tab-radius: 4px;
     --forgo-tab-pad-x: 14px;
     --forgo-tab-bg-selected: transparent;
-    --forgo-tab-fg-selected: var(--forgo-color-fg, #fafafa);
-    --forgo-tab-indicator: var(--forgo-color-accent, #6d9cff);
+    --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
+    --forgo-tab-indicator: var(--forgo-accent, #6d9cff);
     --forgo-tabs-gap: 2px;
     /* private: rule + indicator thickness */
     --_lw: var(--forgo-tabs-line-width, 1px);
     --_iw: max(2px, var(--_lw));
   }
   /* baseline rule under the strip (horizontal, bottom = default) */
-  .tablist { border-bottom: var(--_lw) solid var(--forgo-color-border, #27272a); }
+  .tablist { border-bottom: var(--_lw) solid var(--forgo-border, #27272a); }
   ::slotted(forgo-tab) { margin-bottom: calc(-1 * var(--_lw)); }
   ::slotted(forgo-tab[selected]) {
     box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, #6d9cff);
@@ -42,7 +42,7 @@ const styleSheet = css`
   /* horizontal, indicator on top */
   :host([tab-position="top"]) .tablist {
     border-bottom: none;
-    border-top: var(--_lw) solid var(--forgo-color-border, #27272a);
+    border-top: var(--_lw) solid var(--forgo-border, #27272a);
   }
   :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0; margin-top: calc(-1 * var(--_lw)); }
   :host([tab-position="top"]) ::slotted(forgo-tab[selected]) {
@@ -52,7 +52,7 @@ const styleSheet = css`
   /* vertical: rule + indicator on the right (default) */
   :host([orientation="vertical"]) .tablist {
     border-bottom: none;
-    border-right: var(--_lw) solid var(--forgo-color-border, #27272a);
+    border-right: var(--_lw) solid var(--forgo-border, #27272a);
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
     margin-bottom: 0;
@@ -65,7 +65,7 @@ const styleSheet = css`
   /* vertical, indicator on the left */
   :host([orientation="vertical"][tab-position="left"]) .tablist {
     border-right: none;
-    border-left: var(--_lw) solid var(--forgo-color-border, #27272a);
+    border-left: var(--_lw) solid var(--forgo-border, #27272a);
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab) {
     margin-right: 0;

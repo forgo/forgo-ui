@@ -32,7 +32,7 @@ const styles = css`
   }
   button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-text, #fafafa)); background: var(--forgo-copy-button-bg-hover, var(--forgo-surface-2, #232329)); }
   button:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
-  button.done { color: var(--forgo-copy-button-success, var(--forgo-color-success, #22c55e)); }
+  button.done { color: var(--forgo-copy-button-success, var(--forgo-success, #22c55e)); }
   .icon { line-height: 0; }
   .icon svg { width: 15px; height: 15px; }
 `;

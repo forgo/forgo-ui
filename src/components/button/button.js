@@ -63,10 +63,10 @@ const styles = css`
     width: auto;
     min-height: var(--forgo-button-h, 28px);
     padding: 0 var(--forgo-button-pad-x, 14px);
-    border: 1px solid var(--forgo-button-border, var(--forgo-color-border, #27272a));
+    border: 1px solid var(--forgo-button-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-button-radius, 6px);
-    background: var(--forgo-button-bg, var(--forgo-color-bg-2, #1a1a1f));
-    color: var(--forgo-button-fg, var(--forgo-color-fg, #fafafa));
+    background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f));
+    color: var(--forgo-button-fg, var(--forgo-text, #fafafa));
     box-shadow: var(--forgo-button-shadow, none);
     font-family: inherit;
     font-size: var(--forgo-button-font-size, var(--forgo-text-sm, 0.8125rem));
@@ -80,12 +80,12 @@ const styles = css`
                 box-shadow var(--forgo-button-transition, 150ms ease);
   }
   button:hover {
-    background: var(--forgo-button-bg-hover, var(--forgo-color-bg-3, #232329));
+    background: var(--forgo-button-bg-hover, var(--forgo-surface-2, #232329));
   }
   button:focus-visible {
     outline: none;
     box-shadow: var(--forgo-button-focus-ring,
-      var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+      var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }

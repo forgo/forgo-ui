@@ -22,7 +22,7 @@
  * aria-label name the trigger.
  */
 import { esc } from '../../shared/escape.js';
-import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
@@ -30,12 +30,30 @@ import { readText } from '../../shared/clipboard.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, comboDropdownStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
 
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-creatable-h);
+    --_combo-border: var(--forgo-creatable-border);
+    --_combo-radius: var(--forgo-creatable-radius);
+    --_combo-bg: var(--forgo-creatable-bg);
+    --_combo-border-focus: var(--forgo-creatable-border-focus);
+    --_combo-focus-ring: var(--forgo-creatable-focus-ring);
+    --_combo-text: var(--forgo-creatable-text);
+    --_combo-fg: var(--forgo-creatable-fg);
+    --_combo-placeholder: var(--forgo-creatable-placeholder);
+    --_combo-pill-bg: var(--forgo-creatable-pill-bg);
+    --_combo-pill-fg: var(--forgo-creatable-pill-fg);
+  }
+`;
+
 export class ForgoCreatable extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {
