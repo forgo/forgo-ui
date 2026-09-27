@@ -173,4 +173,32 @@ suite('forgo-select', api => {
     await user.click(option('b'));
     await expect(() => host.value).toBe('b');
   });
+
+  test('select-only (search="false"): typing jumps to an option; Home/End', async ({ mount, user, expect }) => {
+    const host = await mount(`<forgo-select aria-label="Fruit" search="false">
+      <option value="a">Apple</option><option value="b">Banana</option><option value="c">Cherry</option><option value="d">Blueberry</option>
+    </forgo-select>`);
+    const active = () => host.shadowRoot.querySelector('.active')?.textContent.trim();
+    host.focus();
+    await user.press('b');
+    await expect(active).toBe('Banana');
+    await user.press('b');
+    await expect(active).toBe('Blueberry');
+    await user.press('Home');
+    await expect(active).toBe('Apple');
+    await user.press('Enter');
+    await expect(() => host.value).toBe('a');
+  });
+
+  test('keyboard through a long list scrolls the list, never the page', async ({ mount, user, expect }) => {
+    const opts = Array.from({ length: 40 }, (_, i) => `<option value="v${i}">Option ${i}</option>`).join('');
+    const host = await mount(`<forgo-select aria-label="Many" search="false">${opts}</forgo-select>`);
+    host.focus();
+    await user.press('ArrowDown');
+    const y = window.scrollY;
+    for (let i = 0; i < 20; i++) await user.press('ArrowDown');
+    const vp = host.shadowRoot.querySelector('.forgo-combo-viewport');
+    await expect(() => vp.scrollTop > 0).toBe(true);
+    await expect(() => window.scrollY).toBe(y);
+  });
 });
