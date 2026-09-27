@@ -51,8 +51,8 @@ const styles = css`
   }
   svg {
     display: block;
-    width: var(--forgo-icon-size, 20px);
-    height: var(--forgo-icon-size, 20px);
+    width: var(--forgo-icon-size, var(--_size-glyph, 16px));
+    height: var(--forgo-icon-size, var(--_size-glyph, 16px));
   }
   /* Responsive fit — host follows parent's text scale, svg fills host.
      1em fallback gives a sensible standalone default while still letting

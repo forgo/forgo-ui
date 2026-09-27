@@ -26,7 +26,7 @@ const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   button {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-width: var(--forgo-copy-button-size, var(--forgo-control-h, 28px)); height: var(--forgo-copy-button-size, var(--forgo-control-h, 28px)); padding: 0 6px;
+    min-width: var(--forgo-copy-button-size, var(--_size-h, 28px)); height: var(--forgo-copy-button-size, var(--_size-h, 28px)); padding: 0 6px;
     border: 0; border-radius: var(--forgo-radius-control, 4px); background: transparent; cursor: pointer;
     color: var(--forgo-copy-button-fg, var(--forgo-text-2, #a1a1aa)); font: inherit; font-size: var(--forgo-text-xs, 0.6875rem);
   }

@@ -48,14 +48,14 @@ const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
   .field {
     display: block; width: 100%; box-sizing: border-box;
-    min-height: var(--forgo-combobox-h, var(--forgo-control-h, 28px));
+    min-height: var(--forgo-combobox-h, var(--_size-h, 28px));
     padding: 0 var(--forgo-space-2, 8px);
     border: 1px solid var(--forgo-combobox-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-combobox-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-combobox-bg, var(--forgo-bg, #09090b));
     color: var(--forgo-combobox-fg, var(--forgo-text, #fafafa));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-size: var(--forgo-combobox-text, var(--_size-text, 0.8125rem));
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }

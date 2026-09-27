@@ -28,7 +28,7 @@ const styles = css`
   :host {
     position: relative; display: flex; align-items: center; width: 100%;
     box-sizing: border-box;
-    min-height: var(--forgo-input-h, var(--forgo-control-h, 28px));
+    min-height: var(--forgo-input-h, var(--_size-h, 28px));
     border: 1px solid var(--forgo-input-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-input-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-input-bg, var(--forgo-bg, #09090b));
@@ -47,7 +47,7 @@ const styles = css`
   .field {
     border: none; outline: none; background: transparent;
     color: var(--forgo-input-fg, var(--forgo-text, #fafafa));
-    font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
+    font-size: var(--forgo-input-text, var(--_size-text, 0.8125rem));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     flex: 1; padding: 0 var(--forgo-space-2, 8px);
     min-width: 0; width: 0; box-shadow: none;
@@ -60,7 +60,7 @@ const styles = css`
   .prefix {
     padding-left: var(--forgo-space-2, 8px);
     color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
-    font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
+    font-size: var(--forgo-input-text, var(--_size-text, 0.8125rem));
     flex-shrink: 0; user-select: none; line-height: 1;
   }
   .toggle {

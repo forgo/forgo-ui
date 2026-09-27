@@ -30,6 +30,7 @@ const styles = css`
     display: inline-flex;
     align-items: flex-start;
     gap: var(--forgo-space-2, 8px);
+    min-height: var(--_size-h, 28px);
     cursor: pointer;
     user-select: none;
   }
@@ -41,12 +42,14 @@ const styles = css`
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-    margin-top: 1px;
+    box-sizing: border-box;
+    width: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
+    height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
+    /* centred on the first control-height band, like the label's first line */
+    margin-top: calc((var(--_size-h, 28px) - var(--forgo-checkbox-size, var(--_size-glyph, 16px))) / 2);
     padding: 0;
-    border: 1.5px solid var(--forgo-text-muted, #71717a);
-    border-radius: 3px;
+    border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-text-muted, #71717a));
+    border-radius: var(--forgo-checkbox-radius, var(--forgo-radius-control, 4px));
     background: transparent;
     color: var(--forgo-checkbox-check, var(--forgo-accent-fg, #ffffff));
     cursor: pointer;
@@ -71,8 +74,8 @@ const styles = css`
   }
 
   .check, .dash {
-    width: 12px;
-    height: 12px;
+    width: calc(var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.75);
+    height: calc(var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.75);
     display: none;
   }
 
@@ -102,9 +105,10 @@ const styles = css`
     display: flex;
     flex-direction: column;
     gap: 2px;
+    padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.2) / 2);
   }
   .label {
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-size: var(--forgo-checkbox-text, var(--_size-text, 0.8125rem));
     color: var(--forgo-text, #fafafa);
     line-height: 1.2;
   }

@@ -17,8 +17,8 @@
  *   --forgo-button-pad-x        — horizontal padding (14px).
  *   --forgo-button-gap          — gap between slots and label (8px).
  *   --forgo-button-radius       — border radius (6px).
- *   --forgo-button-font-size    — label font size.
- *   --forgo-button-font-weight  — label weight (550).
+ *   --forgo-button-text         — label font size (follows data-size).
+ *   --forgo-button-weight       — label weight.
  *   --forgo-button-bg           — background.
  *   --forgo-button-bg-hover     — background on hover.
  *   --forgo-button-fg           — foreground/text color.
@@ -41,7 +41,7 @@
  * the owning <form> (form.requestSubmit(), so validation and `submit` run);
  * type=reset resets it.
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 
 const styles = css`
   :host {
@@ -61,16 +61,16 @@ const styles = css`
     justify-content: center;
     gap: var(--forgo-button-gap, 8px);
     width: auto;
-    min-height: var(--forgo-button-h, var(--forgo-control-h, 28px));
-    padding: 0 var(--forgo-button-pad-x, 14px);
+    min-height: var(--forgo-button-h, var(--_size-h, 28px));
+    padding: 0 var(--forgo-button-pad-x, var(--_size-pad, 12px));
     border: 1px solid var(--forgo-button-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f));
     color: var(--forgo-button-fg, var(--forgo-text, #fafafa));
     box-shadow: var(--forgo-button-shadow, none);
     font-family: inherit;
-    font-size: var(--forgo-button-font-size, var(--forgo-text-sm, 0.8125rem));
-    font-weight: var(--forgo-button-font-weight, var(--forgo-weight-medium, 500));
+    font-size: var(--forgo-button-text, var(--_size-text, 0.8125rem));
+    font-weight: var(--forgo-button-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
@@ -103,7 +103,7 @@ export class ForgoButton extends FormControl {
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([styles, sizeInheritStyles]);
     root.innerHTML =
       '<button type="button">' +
       '<slot name="left"></slot>' +

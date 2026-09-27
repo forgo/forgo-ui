@@ -15,8 +15,8 @@
  *   --forgo-tab-pad-x        — horizontal padding.
  *   --forgo-tab-gap          — gap between slots and label.
  *   --forgo-tab-radius       — corner radius.
- *   --forgo-tab-font-size    — label font size.
- *   --forgo-tab-font-weight  — label weight.
+ *   --forgo-tab-text         — label font size.
+ *   --forgo-tab-weight       — label weight.
  *   --forgo-tab-justify      — content alignment (flex-start|center|flex-end).
  *   --forgo-tab-fg / -fg-hover / -fg-selected   — text colors.
  *   --forgo-tab-bg / -bg-hover / -bg-selected   — backgrounds.
@@ -54,15 +54,15 @@ const styles = css`
     gap: var(--forgo-tab-gap, 8px);
     flex: 1 1 auto;
     min-width: 0;
-    min-height: var(--forgo-tab-h, 32px);
-    padding: 0 var(--forgo-tab-pad-x, 14px);
+    min-height: var(--forgo-tab-h, var(--_size-h, 28px));
+    padding: 0 var(--forgo-tab-pad-x, var(--_size-pad, 12px));
     box-sizing: border-box;
     border: none;
     border-radius: var(--forgo-tab-radius, 0);
     background: var(--forgo-tab-bg, transparent);
     color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
-    font-size: var(--forgo-tab-font-size, var(--forgo-text-sm, 0.8125rem));
-    font-weight: var(--forgo-tab-font-weight, var(--forgo-weight-medium, 500));
+    font-size: var(--forgo-tab-text, var(--_size-text, 0.8125rem));
+    font-weight: var(--forgo-tab-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;

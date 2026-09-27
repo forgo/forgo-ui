@@ -62,6 +62,7 @@ import './shared-tabbables.spec.js';
 import './shared-text.spec.js';
 import './shared-trigger.spec.js';
 import './shared-typeahead.spec.js';
+import './sizes.spec.js';
 import './slider.spec.js';
 import './splitter.spec.js';
 import './switch.spec.js';

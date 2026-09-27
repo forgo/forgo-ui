@@ -75,6 +75,48 @@ export const utilityStyles = css`
   }
 `;
 
+/* ── Size vocabulary ─────────────────────────────────────────────────
+   data-size="sm" | (md) | "lg" on any control, "xs" on things that sit
+   inside controls (icons, badges). One scale for the library, so a row of
+   analogous controls at one size lines up; components read the private
+   --_size-* variables *behind* their own tier-3 names, e.g.
+     min-height: var(--forgo-input-h, var(--_size-h, 28px));
+   so --forgo-input-h still wins. Containers (toolbar, button) pass their
+   size to unsized children by letting them inherit --_size-*. */
+export const sizeStyles = css`
+  :host {
+    --_size-h: var(--forgo-control-h, 28px);
+    --_size-pad: var(--forgo-space-3, 12px);
+    --_size-text: var(--forgo-text-sm, 0.8125rem);
+    --_size-glyph: var(--forgo-glyph-md, 16px);
+  }
+  :host([data-size="xs"]) {
+    --_size-h: var(--forgo-control-h-xs, 20px);
+    --_size-pad: var(--forgo-space-1, 4px);
+    --_size-text: var(--forgo-text-2xs, 0.65rem);
+    --_size-glyph: var(--forgo-glyph-xs, 12px);
+  }
+  :host([data-size="sm"]) {
+    --_size-h: var(--forgo-control-h-sm, 24px);
+    --_size-pad: var(--forgo-space-2, 8px);
+    --_size-text: var(--forgo-text-xs, 0.6875rem);
+    --_size-glyph: var(--forgo-glyph-sm, 14px);
+  }
+  :host([data-size="lg"]) {
+    --_size-h: var(--forgo-control-h-lg, 36px);
+    --_size-pad: var(--forgo-space-4, 16px);
+    --_size-text: var(--forgo-text-base, 0.875rem);
+    --_size-glyph: var(--forgo-glyph-lg, 20px);
+  }
+`;
+
+/** Inside a sized container: unsized slotted children take its size. */
+export const sizeInheritStyles = css`
+  ::slotted(:not([data-size])) {
+    --_size-h: inherit; --_size-pad: inherit; --_size-text: inherit; --_size-glyph: inherit;
+  }
+`;
+
 /* ── Reduced motion ──────────────────────────────────────────────────
    One switch for every component: with prefers-reduced-motion, transitions
    and animations settle at once (1ms, so transitionend/animationend still
@@ -151,7 +193,7 @@ export function implicitSubmit(internals) {
 
 /** The sheets every component shadow adopts (createShadow does it; classes
     that can't extend ForgoBase spread these themselves). */
-export const baseSheets = [tokens, disabledStyles, utilityStyles, motionStyles];
+export const baseSheets = [tokens, sizeStyles, disabledStyles, utilityStyles, motionStyles];
 
 export class ForgoBase extends HTMLElement {
   constructor() {

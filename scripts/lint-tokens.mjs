@@ -173,7 +173,9 @@ export function lint() {
     const prefixes = FAMILY[rel] ?? tags;
 
     const tier3 = new Set();
-    for (const v of parseVars(text)) {
+    /* comments blanked (same length, so offsets → line numbers stay right) */
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
+    for (const v of parseVars(code)) {
       const seg = v.name.slice('--forgo-'.length).split('-')[0];
       if (RESERVED.has(seg) && !isTier3(v.name)) {
         if (!tokens.has(v.name)) { report('undefined-token', v.index, `${v.name} is not defined in theme/tokens.css`); continue; }

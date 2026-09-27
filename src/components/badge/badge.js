@@ -3,13 +3,14 @@
  *
  * Usage:
  *   <forgo-badge>Draft</forgo-badge>
- *   <forgo-badge data-color="success" variant="solid">Live</forgo-badge>
+ *   <forgo-badge data-color="success" data-variant="solid">Live</forgo-badge>
  *   <forgo-badge data-color="danger" count="120" max="99" label="unread messages"></forgo-badge>
  *   <forgo-badge dot data-color="success" label="Online"></forgo-badge>
  *   <forgo-badge><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
  *
- * Attributes: variant (soft | solid | outline; default soft), data-color
- *   (neutral | accent | success | warn | danger), data-size (sm | md | lg),
+ * Attributes: data-variant (soft | solid | outline; default soft), data-color
+ *   (neutral | accent | success | warn | danger | confidential), data-size
+ *   (xs | sm | md | lg — its own scale, md fits inside a control),
  *   count + max (renders "99+"), dot (status dot only), label (accessible
  *   text for counts/dots — "120 unread messages")
  * Slots: default (text), left / right (icons)
@@ -26,26 +27,32 @@ import { ForgoBase, css } from '../base.js';
 const styles = css`
   :host {
     --_c: var(--forgo-text-2, #a1a1aa);
+    --_soft: var(--forgo-surface-2, #232329);
+    --_line: var(--forgo-border, #27272a);
     display: inline-flex; vertical-align: middle;
   }
-  :host([data-color="accent"]) { --_c: var(--forgo-accent, #6d9cff); }
-  :host([data-color="success"]) { --_c: var(--forgo-success, #22c55e); }
-  :host([data-color="warn"]) { --_c: var(--forgo-warn, #f59e0b); }
-  :host([data-color="danger"]) { --_c: var(--forgo-danger, #ef4444); }
+  :host([data-color="accent"]) { --_c: var(--forgo-accent, #6d9cff); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
+  :host([data-color="success"]) { --_c: var(--forgo-success, #22c55e); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
+  :host([data-color="warn"]) { --_c: var(--forgo-warn, #f59e0b); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
+  :host([data-color="danger"]) { --_c: var(--forgo-danger, #ef4444); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
+  :host([data-color="confidential"]) { --_c: var(--forgo-confidential, #a78bfa); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
+  /* its own scale: a badge sits inside controls (md = the xs control height) */
+  :host { --_badge-h: var(--forgo-control-h-xs, 20px); --_badge-pad: 7px; --_badge-text: var(--forgo-text-xs, 0.6875rem); }
+  :host([data-size="xs"]) { --_badge-h: 14px; --_badge-pad: 4px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([data-size="sm"]) { --_badge-h: 16px; --_badge-pad: 5px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([data-size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 24px); --_badge-pad: 10px; --_badge-text: var(--forgo-text-sm, 0.8125rem); }
   .badge {
     display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box;
-    min-height: var(--forgo-badge-h, 20px); padding: 0 var(--forgo-badge-pad-x, 7px);
+    min-height: var(--forgo-badge-h, var(--_badge-h)); padding: 0 var(--forgo-badge-pad-x, var(--_badge-pad));
     border-radius: var(--forgo-badge-radius, 999px);
-    font-size: var(--forgo-badge-text, var(--forgo-text-xs, 0.6875rem)); font-weight: 600; line-height: 1;
+    font-size: var(--forgo-badge-text, var(--_badge-text)); font-weight: var(--forgo-badge-weight, var(--forgo-weight-strong, 600)); line-height: 1;
     font-variant-numeric: tabular-nums; white-space: nowrap;
     color: var(--forgo-badge-fg, var(--_c));
-    background: var(--forgo-badge-bg, color-mix(in srgb, var(--_c) 14%, transparent));
-    border: 1px solid var(--forgo-badge-border, color-mix(in srgb, var(--_c) 30%, transparent));
+    background: var(--forgo-badge-bg, var(--_soft));
+    border: 1px solid var(--forgo-badge-border, var(--_line));
   }
-  :host([variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
-  :host([variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
-  :host([data-size="sm"]) .badge { min-height: var(--forgo-badge-h, 16px); padding: 0 5px; font-size: var(--forgo-text-2xs, 0.65rem); }
-  :host([data-size="lg"]) .badge { min-height: var(--forgo-badge-h, 24px); padding: 0 10px; font-size: var(--forgo-text-sm, 0.8125rem); }
+  :host([data-variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
+  :host([data-variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
   ::slotted([slot="left"]), ::slotted([slot="right"]) { display: inline-flex; font-size: 1.1em; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_c); display: none; }
   :host([dot]) .dot { display: block; }
