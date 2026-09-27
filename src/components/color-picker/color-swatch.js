@@ -35,16 +35,16 @@ import { onFocusLeave } from '../../shared/trigger.js';
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .trigger {
-    display: inline-flex; align-items: center; gap: 8px; padding: 3px; margin: 0; font: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: var(--forgo-space-2, 8px); padding: 3px; margin: 0; font: inherit; cursor: pointer; box-sizing: border-box; min-height: var(--_size-h, 28px);
     border: 1px solid var(--forgo-color-swatch-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-surface, #1a1a1f); color: var(--forgo-text, #fafafa);
+    background: var(--forgo-color-swatch-bg, var(--forgo-surface, #1a1a1f)); color: var(--forgo-text, #fafafa);
   }
   :host([show-value]) .trigger { padding-inline-end: 10px; }
   .trigger:hover { border-color: var(--forgo-border-hover, #3f3f46); }
   .trigger:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   .chip {
-    display: block; width: var(--forgo-color-swatch-size, 22px); height: var(--forgo-color-swatch-size, 22px);
+    display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 28px) - 8px)); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 28px) - 8px));
     border-radius: calc(var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px)) - 1px);
     background: linear-gradient(var(--_c), var(--_c)), repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 8px 8px;   /* lint-ok: transparency checker */
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */

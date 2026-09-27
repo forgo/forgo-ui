@@ -141,6 +141,6 @@ suite('docs', ({ test, each }) => {
     await expect(() => snippets().length > 20).toBe(true);
     await expect(() => snippets().some(t => t.includes('=&gt;') || t.includes('&quot;'))).toBe(false);
     await expect(() => snippets().some(t => t.includes('() => console.log'))).toBe(true);
-    await expect(() => snippets().some(t => t.includes(`data-rows='{"variant"`))).toBe(true);
+    await expect(() => snippets().some(t => t.includes(`data-rows='{"data-variant"`))).toBe(true);
   });
 });

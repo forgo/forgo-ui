@@ -61,7 +61,7 @@ const styles = css`
   :host { display: inline-block; }
   .control {
     display: inline-flex; align-items: center;
-    min-height: var(--forgo-control-h, 28px); box-sizing: border-box;
+    height: var(--forgo-date-picker-h, var(--_size-h, 28px)); box-sizing: border-box;
     border: 1px solid var(--forgo-date-picker-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-date-picker-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-date-picker-bg, var(--forgo-bg, #09090b));
@@ -73,9 +73,9 @@ const styles = css`
   }
   :host(:state(invalid)) .control { border-color: var(--forgo-danger, #ef4444); }
   .field {
-    width: 11ch; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
+    width: 11ch; height: 100%; box-sizing: border-box; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
     color: var(--forgo-date-picker-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-text-sm, 0.8125rem);
+    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-date-picker-text, var(--_size-text, 0.8125rem));
   }
   .field::placeholder { color: var(--forgo-text-muted, #71717a); }
   button {
@@ -86,7 +86,7 @@ const styles = css`
   button:hover { color: var(--forgo-text, #fafafa); }
   button:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   button svg { width: 15px; height: 15px; }
-  .open-btn { width: 28px; height: 26px; }
+  .open-btn { width: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); height: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); }
 
   .dialog {
     position: fixed; inset: auto; margin: 0; box-sizing: border-box;

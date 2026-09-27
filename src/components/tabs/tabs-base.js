@@ -25,7 +25,7 @@
  *   span(fill|fit-content), justify(left|right), separator, overflow,
  *   data-color, data-size.
  */
-import { css, baseSheets } from '../base.js';
+import { css, baseSheets, sizeInheritStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
@@ -37,8 +37,6 @@ import { isRtl } from '../../shared/dir.js';
 const baseStyles = css`
   :host {
     display: block;
-    /* default tab metrics — variants/theme override via --forgo-tab-* */
-    --forgo-tab-h: var(--forgo-control-h, 28px);
   }
   :host([hidden]) { display: none; }
   .tablist {
@@ -65,8 +63,8 @@ const baseStyles = css`
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    min-height: var(--forgo-tab-h, 32px);
-    padding: 0 var(--forgo-tab-pad-x, 10px);
+    min-height: var(--forgo-tab-h, var(--_size-h, 28px));
+    padding: 0 var(--forgo-tab-pad-x, var(--_size-pad, 12px));
     border: none;
     background: transparent;
     color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
@@ -93,7 +91,7 @@ export class ForgoTabsBase extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.adoptedStyleSheets = [...baseSheets, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
+    this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =
       '<div class="tablist" part="tablist" role="tablist">' +
       '<slot></slot>' +

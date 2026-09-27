@@ -28,10 +28,10 @@ import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 
 const styles = css`
-  :host { display: inline-block; }
+  :host { display: inline-flex; vertical-align: middle; }
   .control {
     display: inline-flex; align-items: stretch; box-sizing: border-box;
-    min-height: var(--forgo-number-field-h, var(--forgo-control-h, 28px));
+    height: var(--forgo-number-field-h, var(--_size-h, 28px));
     border: 1px solid var(--forgo-number-field-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-number-field-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-number-field-bg, var(--forgo-bg, #09090b));
@@ -43,12 +43,12 @@ const styles = css`
   }
   :host(:state(invalid)) .control { border-color: var(--forgo-danger, #ef4444); }
   .field {
-    width: 8ch; border: 0; outline: none; background: transparent; text-align: center;
+    width: 8ch; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
     color: var(--forgo-number-field-fg, var(--forgo-text, #fafafa));
-    font: inherit; font-size: var(--forgo-text-sm, 0.8125rem); font-variant-numeric: tabular-nums;
+    font: inherit; font-size: var(--forgo-number-field-text, var(--_size-text, 0.8125rem)); font-variant-numeric: tabular-nums;
   }
   button {
-    display: inline-flex; align-items: center; justify-content: center; width: 26px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 28px)) - 2px); padding: 0;
     border: 0; background: transparent; cursor: pointer;
     color: var(--forgo-number-field-button-fg, var(--forgo-text-2, #a1a1aa));
   }

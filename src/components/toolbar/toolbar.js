@@ -28,7 +28,7 @@
  * CSS custom properties: --forgo-toolbar-gap / -pad / -bg / -border / -radius / -sep
  * Parts: none (the host is the toolbar)
  */
-import { ForgoBase, css, isDisabled } from '../base.js';
+import { ForgoBase, css, isDisabled, sizeInheritStyles } from '../base.js';
 import { tabbables, deepActive } from '../../shared/tabbables.js';
 import { composedContains, focusControl } from '../../shared/trigger.js';
 import { ownsKey } from '../../shared/key-owner.js';
@@ -70,7 +70,7 @@ export class ForgoToolbar extends ForgoBase {
     super();
     this._internals = this.attachInternals();
     this._internals.role = 'toolbar';
-    this.createShadow(styles).innerHTML = '<slot></slot>';
+    this.createShadow([styles, sizeInheritStyles]).innerHTML = '<slot></slot>';
     this._slot = this.shadowRoot.querySelector('slot');
     this._slot.addEventListener('slotchange', () => this._syncSeparators());
     this.addEventListener('keydown', e => this._onKey(e));

@@ -16,7 +16,6 @@ import { ForgoTabsBase } from './tabs-base.js';
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 6px 6px 0 0;
-    --forgo-tab-pad-x: 14px;
     --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
     --forgo-tab-bg-selected: var(--forgo-tab-surface, var(--forgo-surface-sunken, #111113));
     --forgo-tabs-gap: 3px;

@@ -32,12 +32,12 @@ suite('forgo-badge', ({ test, each }) => {
   each(matrix({ variant: ['soft', 'solid', 'outline'], color: ['neutral', 'accent', 'success', 'warn', 'danger'] }),
     r => `variant=${r.variant} data-color=${r.color} renders`,
     async ({ mount, expect }, { variant, color }) => {
-      const host = await mount(`<forgo-badge variant="${variant}" data-color="${color}">Tag</forgo-badge>`);
+      const host = await mount(`<forgo-badge data-variant="${variant}" data-color="${color}">Tag</forgo-badge>`);
       await expect(() => box(host).getBoundingClientRect().height >= 16).toBe(true);
     });
 
   test('solid uses the color as background', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge variant="solid" data-color="success">Live</forgo-badge>');
+    const host = await mount('<forgo-badge data-variant="solid" data-color="success">Live</forgo-badge>');
     await expect(() => getComputedStyle(box(host)).backgroundColor).toBe('rgb(34, 197, 94)');
   });
 });

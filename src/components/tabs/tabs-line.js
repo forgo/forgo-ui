@@ -23,7 +23,6 @@ import { ForgoTabsBase } from './tabs-base.js';
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 4px;
-    --forgo-tab-pad-x: 14px;
     --forgo-tab-bg-selected: transparent;
     --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
     --forgo-tab-indicator: var(--forgo-accent, #6d9cff);

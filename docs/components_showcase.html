@@ -926,14 +926,14 @@
           <h2>Badge</h2>
           <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>variant</code> soft / solid / outline, <code>data-color</code>, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
           <div class="playground" data-tag="forgo-badge" data-attrs='{"data-color": "accent"}' data-content='Beta'
-               data-controls='[{"attr": "variant", "type": "segmented", "options": ["", "solid", "outline"]}, {"attr": "data-color", "type": "select", "options": ["", "accent", "success", "warn", "danger"]}, {"attr": "data-size", "type": "segmented", "options": ["sm", "", "lg"]}, {"attr": "count", "type": "text"}, {"attr": "max", "type": "text"}, {"attr": "label", "type": "text"}, {"attr": "dot", "type": "boolean"}]'></div>
+               data-controls='[{"attr": "data-variant", "type": "segmented", "options": ["", "solid", "outline"]}, {"attr": "data-color", "type": "select", "options": ["", "accent", "success", "warn", "danger"]}, {"attr": "data-size", "type": "segmented", "options": ["xs", "sm", "", "lg"]}, {"attr": "count", "type": "text"}, {"attr": "max", "type": "text"}, {"attr": "label", "type": "text"}, {"attr": "dot", "type": "boolean"}]'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">Variants × colors</div>
               <div class="example">
                 <template class="src">
 <div class="variant-grid" data-tag="forgo-badge" data-content="Label"
-  data-rows='{"variant":["","solid","outline"]}'
+  data-rows='{"data-variant":["","solid","outline"]}'
   data-cols='{"data-color":["","accent","success","warn","danger"]}'></div>
                 </template>
               </div>
@@ -942,8 +942,8 @@
               <div class="demo-label">Counts, dots, icons</div>
               <div class="example">
                 <template class="src">
-<forgo-badge data-color="danger" variant="solid" count="7" label="unread"></forgo-badge>
-<forgo-badge data-color="danger" variant="solid" count="120" max="99" label="unread"></forgo-badge>
+<forgo-badge data-color="danger" data-variant="solid" count="7" label="unread"></forgo-badge>
+<forgo-badge data-color="danger" data-variant="solid" count="120" max="99" label="unread"></forgo-badge>
 <forgo-badge dot data-color="success" label="Online"></forgo-badge>
 <forgo-badge data-color="success"><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
                 </template>
@@ -1261,7 +1261,7 @@ s.addEventListener("change", () => console.log(s.value));
           </p>
 
           <div class="playground" data-tag="forgo-scroll-area" data-attrs='{"orientation": "horizontal", "buttons": true, "track-items": true, "style": "width: min(100%, 420px)"}'
-               data-content='<forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge><forgo-badge variant="outline">buildless</forgo-badge><forgo-badge variant="outline">themes</forgo-badge><forgo-badge variant="outline">tests</forgo-badge>'
+               data-content='<forgo-badge data-variant="outline">design</forgo-badge><forgo-badge data-variant="outline">tokens</forgo-badge><forgo-badge data-variant="outline">shadow-dom</forgo-badge><forgo-badge data-variant="outline">a11y</forgo-badge><forgo-badge data-variant="outline">forms</forgo-badge><forgo-badge data-variant="outline">popover</forgo-badge><forgo-badge data-variant="outline">slider</forgo-badge><forgo-badge data-variant="outline">tree</forgo-badge><forgo-badge data-variant="outline">toolbar</forgo-badge><forgo-badge data-variant="outline">splitter</forgo-badge><forgo-badge data-variant="outline">zero-deps</forgo-badge><forgo-badge data-variant="outline">buildless</forgo-badge><forgo-badge data-variant="outline">themes</forgo-badge><forgo-badge data-variant="outline">tests</forgo-badge>'
                data-controls='[{"attr": "orientation", "type": "segmented", "options": ["vertical", "horizontal"]}, {"attr": "buttons", "type": "boolean"}, {"attr": "no-fade", "type": "boolean"}, {"attr": "native-wheel", "type": "boolean"}, {"attr": "scrollbar", "type": "segmented", "options": ["thin", "hidden", "auto"]}]'></div>
 
           <div class="demo-grid">
@@ -1290,7 +1290,7 @@ s.addEventListener("change", () => console.log(s.value));
               <div class="example">
                 <template class="src">
 <forgo-scroll-area id="scroll-count" orientation="horizontal" track-items scrollbar="hidden" style="width:100%">
-  <forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge><forgo-badge variant="outline">buildless</forgo-badge><forgo-badge variant="outline">themes</forgo-badge><forgo-badge variant="outline">tests</forgo-badge>
+  <forgo-badge data-variant="outline">design</forgo-badge><forgo-badge data-variant="outline">tokens</forgo-badge><forgo-badge data-variant="outline">shadow-dom</forgo-badge><forgo-badge data-variant="outline">a11y</forgo-badge><forgo-badge data-variant="outline">forms</forgo-badge><forgo-badge data-variant="outline">popover</forgo-badge><forgo-badge data-variant="outline">slider</forgo-badge><forgo-badge data-variant="outline">tree</forgo-badge><forgo-badge data-variant="outline">toolbar</forgo-badge><forgo-badge data-variant="outline">splitter</forgo-badge><forgo-badge data-variant="outline">zero-deps</forgo-badge><forgo-badge data-variant="outline">buildless</forgo-badge><forgo-badge data-variant="outline">themes</forgo-badge><forgo-badge data-variant="outline">tests</forgo-badge>
 </forgo-scroll-area>
 <p class="scroll-count-out" aria-live="polite"></p>
                 </template>

@@ -26,27 +26,32 @@ import { readOptions, splitList } from '../../shared/options.js';
 const styles = css`
   :host {
     display: inline-flex;
+    /* labels run one step smaller than other controls' text */
+    --_seg-text: var(--forgo-text-xs, 0.6875rem);
   }
+  :host([data-size="xs"]), :host([data-size="sm"]) { --_seg-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([data-size="lg"]) { --_seg-text: var(--forgo-text-sm, 0.8125rem); }
   .wrap {
     display: inline-flex;
-    background: var(--forgo-surface-2, #232329);
-    border-radius: var(--forgo-radius-sm, 4px);
+    background: var(--forgo-segmented-bg, var(--forgo-surface-2, #232329));
+    border-radius: var(--forgo-segmented-radius, var(--forgo-radius-control, 4px));
     padding: 2px;
+    box-sizing: border-box;
+    min-height: var(--forgo-segmented-h, var(--_size-h, 28px));
     gap: 1px;
   }
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 var(--forgo-space-2, 8px);
-    min-height: var(--forgo-control-h-sm, 24px);
+    padding: 0 var(--forgo-segmented-pad-x, var(--_size-pad, 12px));
     border: none;
-    border-radius: calc(var(--forgo-radius-sm, 4px) - 1px);
+    border-radius: calc(var(--forgo-segmented-radius, var(--forgo-radius-control, 4px)) - 1px);
     background: transparent;
     color: var(--forgo-text-muted, #71717a);
     font-family: inherit;
-    font-size: var(--forgo-text-xs, 0.6875rem);
-    font-weight: 600;
+    font-size: var(--forgo-segmented-text, var(--_seg-text));
+    font-weight: var(--forgo-segmented-weight, var(--forgo-weight-strong, 600));
     letter-spacing: 0.04em;
     cursor: pointer;
     transition: color var(--forgo-transition, 150ms ease), background var(--forgo-transition, 150ms ease);
@@ -54,7 +59,6 @@ const styles = css`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-height: auto;
   }
   button:hover {
     color: var(--forgo-text-2, #a1a1aa);
