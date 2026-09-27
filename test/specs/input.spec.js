@@ -49,6 +49,17 @@ suite('forgo-input', api => {
     await expect(() => host.value).toBe('a.b@c-d_e/f,g;h:i!j?k#1$2%3&4*5(6)7+8=9 "q" \'r\' [s]{t}<u>|v\\w`x~y^z');
   });
 
+  test('Enter submits the form (implicit submission)', async ({ mount, user, fixture, expect }) => {
+    await mount('<forgo-input name="q" aria-label="Search"></forgo-input><button>Go</button>', { form: true });
+    let submits = 0;
+    fixture.form.addEventListener('submit', () => submits++);
+    await user.click(fixture.form.querySelector('forgo-input'));
+    await user.type('hi');
+    await user.press('Enter');
+    await expect(() => submits).toBe(1);
+    await expect(fixture.form).toHaveFormValue('q', 'hi');
+  });
+
   test('change fires when focus leaves an edited field', async ({ mount, user, expect }) => {
     await mount(`${markup('aria-label="Name"')}<button id=after>after</button>`);
     const host = document.querySelector('forgo-input');

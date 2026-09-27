@@ -54,6 +54,10 @@
           <a class="showcase-nav-link" href="#button">forgo-button</a>
           <a class="showcase-nav-link" href="#input">forgo-input</a>
           <a class="showcase-nav-link" href="#checkbox">forgo-checkbox</a>
+          <a class="showcase-nav-link" href="#switch">forgo-switch</a>
+          <a class="showcase-nav-link" href="#radio-group">forgo-radio-group</a>
+          <a class="showcase-nav-link" href="#textarea">forgo-textarea</a>
+          <a class="showcase-nav-link" href="#combobox">forgo-combobox</a>
           <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
           <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
@@ -291,8 +295,8 @@
           <p class="section-desc">
             <code>&lt;forgo-checkbox&gt;</code> supports <code>label</code>,
             <code>description</code>, <code>checked</code>, <code>indeterminate</code>,
-            <code>disabled</code>, and <code>label-position</code>. Click or press
-            <kbd>Space</kbd>/<kbd>Enter</kbd> to toggle.
+            <code>disabled</code>, <code>required</code> and <code>label-position</code>; the label can
+            also be the element's content. Click or press <kbd>Space</kbd> to toggle.
           </p>
 
           <div class="demo-grid">
@@ -316,6 +320,139 @@
   label="Email notifications"
   description="Get notified when something changes."></forgo-checkbox>
 <forgo-checkbox label-position="left" label="Label on the left"></forgo-checkbox>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Switch -->
+        <div class="section" id="switch">
+          <h2>Switch</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-switch&gt;</code> is an on/off toggle (<code>role="switch"</code>). Click, <kbd>Space</kbd>
+            or <kbd>Enter</kbd> toggles. Form-associated: submits <code>value</code> while on; supports
+            <code>required</code>, <code>disabled</code> and <code>label-position</code>.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">States</div>
+              <div class="example">
+                <template class="src">
+<forgo-switch>Email alerts</forgo-switch>
+<forgo-switch checked>Beta features</forgo-switch>
+<forgo-switch disabled>Locked</forgo-switch>
+<forgo-switch label-position="left" checked>Label on the left</forgo-switch>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Themed</div>
+              <div class="example">
+                <template class="src">
+<forgo-switch style="--forgo-switch-w: 44px; --forgo-switch-h: 24px; --forgo-switch-bg-checked: #22c55e" checked>Large, green</forgo-switch>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Radio group -->
+        <div class="section" id="radio-group">
+          <h2>Radio group</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-radio-group&gt;</code> renders <code>&lt;option&gt;</code> children as radios with optional
+            <code>description</code>s. One <kbd>Tab</kbd> stop; arrow keys move and select, skipping disabled options.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Vertical</div>
+              <div class="example">
+                <template class="src">
+<forgo-radio-group name="plan" aria-label="Plan" value="pro">
+  <option value="free">Free</option>
+  <option value="pro" description="Unlimited projects and members">Pro</option>
+  <option value="ent" disabled description="Talk to sales">Enterprise</option>
+</forgo-radio-group>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Horizontal</div>
+              <div class="example">
+                <template class="src">
+<forgo-radio-group aria-label="Size" orientation="horizontal" value="m">
+  <option value="s">Small</option>
+  <option value="m">Medium</option>
+  <option value="l">Large</option>
+</forgo-radio-group>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Textarea -->
+        <div class="section" id="textarea">
+          <h2>Textarea</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-textarea&gt;</code>: multi-line, form-associated, native validation. <code>autogrow</code>
+            (with <code>max-rows</code>) grows with content; <code>show-count</code> adds a counter that is announced
+            only near the <code>maxlength</code>.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Autogrow</div>
+              <div class="example">
+                <template class="src">
+<forgo-textarea aria-label="Note" autogrow rows="2" max-rows="6" placeholder="Type a few lines…"></forgo-textarea>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Character count</div>
+              <div class="example">
+                <template class="src">
+<forgo-textarea aria-label="Bio" maxlength="140" show-count placeholder="Short bio"></forgo-textarea>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combobox -->
+        <div class="section" id="combobox">
+          <h2>Combobox</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-combobox&gt;</code>: an editable field with filtered suggestions. Focus stays in the field
+            while arrows move through the list (<code>aria-activedescendant</code>); the list renders in the top layer
+            via the Popover API. <code>strict</code> requires an option; <code>async</code> emits <code>search</code>
+            events for server-side suggestions.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Free text + suggestions</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox aria-label="City" placeholder="Start typing a city…">
+  <option value="nyc">New York</option>
+  <option value="sf">San Francisco</option>
+  <option value="sea">Seattle</option>
+  <option value="aus">Austin</option>
+  <option value="bos">Boston</option>
+</forgo-combobox>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Strict</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox aria-label="Timezone" strict placeholder="Pick a timezone">
+  <option value="utc">UTC</option>
+  <option value="pst">Pacific (PST)</option>
+  <option value="est">Eastern (EST)</option>
+</forgo-combobox>
                 </template>
               </div>
             </div>

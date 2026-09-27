@@ -87,6 +87,28 @@
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-segmented</h2>
   <forgo-segmented values="On,Off" value="On"></forgo-segmented>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-switch</h2>
+  <div style="display:flex;gap:16px">
+    <forgo-switch>Off</forgo-switch>
+    <forgo-switch checked>On</forgo-switch>
+    <forgo-switch disabled>Disabled</forgo-switch>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-radio-group</h2>
+  <forgo-radio-group aria-label="Plan" value="b">
+    <option value="a">Alpha</option>
+    <option value="b" description="With a description">Beta</option>
+    <option value="c" disabled>Gamma</option>
+  </forgo-radio-group>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-textarea</h2>
+  <forgo-textarea aria-label="Notes" autogrow max-rows="5" maxlength="100" show-count placeholder="Notes"></forgo-textarea>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-combobox</h2>
+  <forgo-combobox aria-label="City" placeholder="City">
+    <option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option>
+  </forgo-combobox>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-checkbox</h2>
   <div style="display:flex;flex-direction:column;gap:8px">
     <forgo-checkbox label="I agree" description="Optional description text"></forgo-checkbox>

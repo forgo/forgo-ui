@@ -59,6 +59,26 @@
       <label for="emails">Emails (creatable)</label>
       <forgo-creatable id="emails" name="emails" placeholder="Add email" delimiter=","></forgo-creatable>
     </div>
+    <div>
+      <label for="city">City (combobox → option value or free text)</label>
+      <forgo-combobox id="city" name="city" placeholder="Start typing…">
+        <option value="nyc">New York</option>
+        <option value="sf">San Francisco</option>
+        <option value="sea">Seattle</option>
+      </forgo-combobox>
+    </div>
+    <div>
+      <label for="plan">Plan (radio group)</label>
+      <forgo-radio-group id="plan" name="plan" required>
+        <option value="free">Free</option>
+        <option value="pro">Pro</option>
+      </forgo-radio-group>
+    </div>
+    <div>
+      <label for="bio">Bio (textarea)</label>
+      <forgo-textarea id="bio" name="bio" autogrow max-rows="5" maxlength="200" show-count></forgo-textarea>
+    </div>
+    <forgo-switch name="newsletter">Subscribe to the newsletter</forgo-switch>
     <forgo-checkbox name="tos" value="yes">I accept the terms</forgo-checkbox>
 
     <forgo-button id="submit" data-variant="primary">Submit</forgo-button>

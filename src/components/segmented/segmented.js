@@ -19,6 +19,7 @@
  * initial value; <label for> / aria-label name the group.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { nextRadio } from '../../shared/radio-keys.js';
 
 const styles = css`
   :host {
@@ -135,22 +136,22 @@ export class ForgoSegmented extends ForgoBase {
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  /* Radio group keys: arrows move focus *and* selection, wrapping over disabled options. */
+  /* Radio group keys (shared model): arrows move focus *and* selection. */
   _onKey(e) {
-    const enabled = this._buttons.filter(b => !b.disabled);
-    if (!enabled.length || isDisabled(this)) return;
-    let i = enabled.findIndex(b => b.el === this.shadowRoot.activeElement);
-    if (i < 0) i = Math.max(0, enabled.findIndex(b => b.value === this._value));
-    let next = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = enabled[(i + 1) % enabled.length];
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = enabled[(i - 1 + enabled.length) % enabled.length];
-    else if (e.key === 'Home') next = enabled[0];
-    else if (e.key === 'End') next = enabled[enabled.length - 1];
-    else if (e.key === ' ') { e.preventDefault(); const b = enabled[i]; if (b) this._select(b.value, true); return; }
-    if (!next) return;
+    if (isDisabled(this)) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      const b = this._buttons.find(x => x.el === this.shadowRoot.activeElement);
+      if (b && !b.disabled) this._select(b.value, true);
+      return;
+    }
+    let cur = this._buttons.findIndex(b => b.el === this.shadowRoot.activeElement);
+    if (cur < 0) cur = this._buttons.findIndex(b => b.value === this._value);
+    const next = nextRadio(e.key, this._buttons, cur);
+    if (next < 0) return;
     e.preventDefault();
-    this._select(next.value, true);
-    next.el.focus();
+    this._select(this._buttons[next].value, true);
+    this._buttons[next].el.focus();
   }
 
   /* State → DOM, in place: checked/tabindex/disabled, name, form value. */
