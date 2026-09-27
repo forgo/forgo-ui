@@ -42,6 +42,7 @@
  * type=reset resets it.
  */
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
+import { trackSlots } from '../../shared/slots.js';
 
 const styles = css`
   :host {
@@ -93,6 +94,8 @@ const styles = css`
   button { max-width: 100%; min-width: 0; }
   /* a long label ellipsizes instead of overflowing the layout */
   .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* icon-only: the empty label must not add a gap */
+  :host(:not(:state(slot-default))) .label { display: none; }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
@@ -115,6 +118,7 @@ export class ForgoButton extends FormControl {
       '<slot name="right"></slot>' +
       '</button>';
     this._btn = root.querySelector('button');
+    trackSlots(this, this._internals);
     this.addEventListener('click', () => this._activate());
   }
 
