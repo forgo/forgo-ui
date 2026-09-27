@@ -16,7 +16,7 @@ custom properties.
 3. **Standalone components.** A component may import `src/components/base.js`
    and `src/shared/*`, never another component's element module. (Tolerated
    today: the icon `registry.js`, and the select family sharing `listbox.js` /
-   `combo-helpers.js`.) Importing one component file must not pull the barrel.
+   `combo-helpers.js`, and the menu family sharing `menu-panel.js`.) Importing one component file must not pull the barrel.
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet.

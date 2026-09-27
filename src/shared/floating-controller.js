@@ -18,6 +18,9 @@
  * from the anchor — so Tab / Shift+Tab out of a panel reach the anchor's real
  * neighbours. Opt out with `restoreFocus: false`.
  *
+ * The anchor may be an element or a virtual anchor ({ getBoundingClientRect,
+ * contextElement? } — see positioning.virtualAnchor), e.g. the pointer.
+ *
  * `topLayer: true` renders the panel in the browser's top layer via the
  * Popover API (the panel gets popover="manual"). The panel can then live
  * anywhere — e.g. inside a component's shadow root, next to its input, so
@@ -73,7 +76,7 @@ export class FloatingController {
     });
     this.panel.style.left = pos.x + 'px';
     this.panel.style.top = pos.y + 'px';
-    if (this.opts.matchWidth) this.panel.style.width = this.anchor.offsetWidth + 'px';
+    if (this.opts.matchWidth) this.panel.style.width = this.anchor.getBoundingClientRect().width + 'px';
     this.panel.dataset.placement = pos.placement;
     if (this.opts.onReposition) this.opts.onReposition(pos);
     return pos;
@@ -104,7 +107,9 @@ export class FloatingController {
     this.panel.classList.remove(this._openClass);
     if (this._topLayer && this.panel.matches(':popover-open')) this.panel.hidePopover();
     if (this._cleanup) { this._cleanup(); this._cleanup = null; }
-    if (hadFocus) focusControl(this.anchor, { preventScroll: true });
+    /* virtual anchors (a point) can't take focus: fall back to their context element */
+    const focusTarget = this.anchor instanceof Element ? this.anchor : this.anchor?.contextElement;
+    if (hadFocus && focusTarget) focusControl(focusTarget, { preventScroll: true });
   }
 
   destroy() {

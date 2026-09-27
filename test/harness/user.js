@@ -83,6 +83,11 @@ export function createUser(ctx, driver) {
       return pointer('click', target, opts, p => driver.click(p.x, p.y));
     },
 
+    /** Secondary-button click (opens context menus). */
+    contextClick(target, opts = {}) {
+      return pointer('context-click', target, opts, p => driver.contextClick(p.x, p.y));
+    },
+
     hover(target, opts = {}) {
       return pointer('hover', target, opts, p => driver.move(p.x, p.y));
     },

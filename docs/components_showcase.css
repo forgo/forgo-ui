@@ -634,3 +634,10 @@
 .vg td { padding: 10px; border-bottom: 1px solid var(--forgo-color-border, #27272a); }
 .vg tr:last-child td { border-bottom: 0; }
 .pg-row forgo-segmented { max-width: 100%; overflow-x: auto; }
+
+.context-target {
+  display: grid; place-items: center; min-height: 96px; padding: 16px; width: 100%; box-sizing: border-box;
+  border: 1px dashed var(--forgo-border-strong, #3f3f46); border-radius: var(--forgo-radius-control, 4px);
+  color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-sm, 0.8125rem); user-select: none;
+}
+.context-target:focus-visible { outline: 2px solid var(--forgo-focus-ring, #60a5fa); outline-offset: 2px; }

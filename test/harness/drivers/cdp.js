@@ -68,6 +68,11 @@ export function cdpDriver(win = window) {
     down: (x, y) => call('mouse', { type: 'mousePressed', ...at(x, y), button: 'left', clickCount: 1 }),
     up: (x, y) => call('mouse', { type: 'mouseReleased', ...at(x, y), button: 'left', clickCount: 1 }),
     async click(x, y) { await this.move(x, y); await this.down(x, y); await this.up(x, y); },
+    async contextClick(x, y) {
+      await this.move(x, y);
+      await call('mouse', { type: 'mousePressed', ...at(x, y), button: 'right', clickCount: 1 });
+      await call('mouse', { type: 'mouseReleased', ...at(x, y), button: 'right', clickCount: 1 });
+    },
     keyDown: key => call('key', { type: 'keyDown', key }),
     keyUp: key => call('key', { type: 'keyUp', key }),
     type: text => call('type', { text }),

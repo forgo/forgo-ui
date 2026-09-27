@@ -110,8 +110,19 @@ export function position(anchor, floating, opts) {
  * Listen for scroll/resize and call update(). Calls onHide when anchor
  * scrolls out of view. Returns cleanup function.
  */
+/**
+ * A virtual anchor is any { getBoundingClientRect() } — e.g. a point at the
+ * pointer for context menus — optionally with `contextElement`, the element
+ * whose scroll containers should be tracked.
+ */
+export function virtualAnchor(x, y, contextElement) {
+  return { getBoundingClientRect: () => new DOMRect(x, y, 0, 0), contextElement };
+}
+const anchorElement = a => (a instanceof Element ? a : a && a.contextElement instanceof Element ? a.contextElement : null);
+
 export function autoUpdate(anchor, floating, update, opts) {
-  const parents = scrollParents(anchor);
+  const el = anchorElement(anchor);
+  const parents = el ? scrollParents(el) : [];
   const onHide = opts && opts.onHide;
   function run() {
     if (onHide && !anchorVisible(anchor, parents)) { onHide(); return; }
@@ -123,7 +134,7 @@ export function autoUpdate(anchor, floating, update, opts) {
   let ro = null;
   if (typeof ResizeObserver !== 'undefined') {
     ro = new ResizeObserver(run);
-    ro.observe(anchor);
+    if (el) ro.observe(el);
   }
   return function cleanup() {
     parents.forEach(p => p.removeEventListener('scroll', run));
