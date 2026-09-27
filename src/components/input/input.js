@@ -18,7 +18,7 @@
  * host focuses and names the inner field; form.reset() restores the `value`
  * attribute; disabled (or inside <fieldset disabled>) submits nothing.
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -35,7 +35,6 @@ const styles = css`
     transition: border-color var(--forgo-transition, 150ms ease),
                 box-shadow var(--forgo-transition, 150ms ease);
   }
-  :host([width]) { width: auto; }
   :host(:focus-within) {
     border-color: var(--forgo-input-border-focus, var(--forgo-accent, #6d9cff));
     box-shadow: var(--forgo-input-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
@@ -79,7 +78,7 @@ const styles = css`
 
 export class ForgoInput extends ForgoBase {
   static formAssociated = true;
-  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly', 'aria-label']; }
+  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly', 'aria-label', 'width']; }
 
   constructor() {
     super();
@@ -88,6 +87,7 @@ export class ForgoInput extends ForgoBase {
   }
 
   connectedCallback() {
+    syncWidth(this);
     if (this._built) { this._sync(); return; }
     this._built = true;
     const type = this.getAttribute('type') || 'text';
@@ -146,6 +146,7 @@ export class ForgoInput extends ForgoBase {
   }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     if (!this._input) return;
     if (name === 'disabled') this._syncDisabled();
     else if (name === 'aria-label') syncLabel(this, this._internals, this._input);

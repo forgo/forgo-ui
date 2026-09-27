@@ -18,13 +18,13 @@
  * empty; form.reset() restores the `value` attribute; <label for> and
  * aria-label name the trigger.
  */
-import { ForgoBase, isDisabled, syncLabel } from '../base.js';
+import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboReadOpts, _comboChevron, comboTriggerStyles } from './combo-helpers.js';
 
 export class ForgoSelect extends ForgoBase {
   static formAssociated = true;
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'value'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width'];
 
   constructor() {
     super();
@@ -33,6 +33,7 @@ export class ForgoSelect extends ForgoBase {
   }
 
   connectedCallback() {
+    syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._value = this._value ?? (this.getAttribute('value') || '');
@@ -94,6 +95,7 @@ export class ForgoSelect extends ForgoBase {
   disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     if (!this._built) return;
     if (name === 'value') { this.value = val || ''; return; }
     this._syncState();

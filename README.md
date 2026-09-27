@@ -18,10 +18,14 @@ The interactive demo lives in `docs/` and is plain static files — **no build
 step.** Serve the repo root with any static server and open the pages:
 
 ```bash
-npm run dev          # python3 -m http.server 8000
+npm run dev          # node scripts/serve.mjs — zero-dep, Cache-Control: no-store
 # or, without npm:
-python3 -m http.server 8000
+node scripts/serve.mjs 8000
 ```
+
+Any static server works, but one that sends no cache headers (e.g.
+`python3 -m http.server`) lets browsers reuse stale modules after you edit
+`src/`, so hard-refresh (⌘⇧R) if a change doesn't show up.
 
 Then open **http://localhost:8000/** (the root `index.html` redirects to `docs/`), or go
 directly to:

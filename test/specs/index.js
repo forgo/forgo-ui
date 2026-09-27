@@ -7,6 +7,7 @@ import './button.spec.js';
 import './checkbox.spec.js';
 import './combobox.spec.js';
 import './creatable.spec.js';
+import './docs.spec.js';
 import './icon-button.spec.js';
 import './icon.spec.js';
 import './input.spec.js';
