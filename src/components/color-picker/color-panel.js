@@ -25,7 +25,8 @@ import { parse, rgbToHsv, hsvToRgb, rgbToHsl, hslToRgb, toHex } from '../../shar
 import { clamp } from '../../shared/numeric.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 import { rangeKey, sliderKeys } from '../../shared/range-keys.js';
-import { nextRadio } from '../../shared/radio-keys.js';
+import { nextIndex } from '../../shared/list-keys.js';
+import { isRtl } from '../../shared/dir.js';
 
 export const colorPanelStyles = css`
   .cp {
@@ -249,7 +250,7 @@ export class ColorPanel {
       });
     });
     el.addEventListener('keydown', e => {
-      const next = rangeKey(e, get(), { min: 0, max, step, big, ...sliderKeys() });
+      const next = rangeKey(e, get(), { min: 0, max, step, big, ...sliderKeys() });   /* spectra don't mirror in RTL */
       if (next == null) return;
       e.preventDefault();
       set(next);
@@ -310,7 +311,7 @@ export class ColorPanel {
 
   _paletteKey(e) {
     const items = [...this._palette.children];
-    const i = nextRadio(e.key, items.map(() => ({ disabled: false })), items.indexOf(e.target));
+    const i = nextIndex(e.key, items.length, items.indexOf(e.target), { rtl: isRtl(this.root) });
     if (i < 0) return;
     e.preventDefault();
     items[i].focus();

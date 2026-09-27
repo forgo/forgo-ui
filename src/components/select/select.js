@@ -20,7 +20,8 @@
  */
 import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
-import { _comboReadOpts, _comboChevron, comboTriggerStyles } from './combo-helpers.js';
+import { _comboChevron, comboTriggerStyles } from './combo-helpers.js';
+import { readOptions } from '../../shared/options.js';
 
 export class ForgoSelect extends ForgoBase {
   static formAssociated = true;
@@ -37,7 +38,7 @@ export class ForgoSelect extends ForgoBase {
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._value = this._value ?? (this.getAttribute('value') || '');
-    const opts = _comboReadOpts(this);
+    const opts = readOptions(this);
     const ph = this.getAttribute('placeholder') || 'Select…';
     const root = this.shadowRoot;
 

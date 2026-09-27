@@ -50,6 +50,8 @@ import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
 import { valueText } from '../../shared/format.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 import { setState } from '../../shared/states.js';
+import { isRtl } from '../../shared/dir.js';
+import { readOptions, splitList } from '../../shared/options.js';
 
 const styles = css`
   :host {
@@ -223,8 +225,8 @@ export class ForgoSlider extends ForgoBase {
     /* ticks: attribute, <option> children, or a log preset */
     let ticks = parseStops(this.getAttribute('ticks'));
     if (!ticks.length) {
-      ticks = [...this.querySelectorAll('option')]
-        .map(o => ({ value: Number(o.value), label: o.getAttribute('label') || o.textContent.trim() || undefined }))
+      ticks = readOptions(this)
+        .map(o => ({ value: Number(o.value), label: o.el.getAttribute('label') || o.el.textContent.trim() || undefined }))
         .filter(t => Number.isFinite(t.value)).sort((a, b) => a.value - b.value);
     }
     /* author-given ticks drive tick-to-tick keys; auto log-preset ticks are only visual */
@@ -240,7 +242,7 @@ export class ForgoSlider extends ForgoBase {
     else if (snap && snap !== 'step') stops = sortedStops(snap.split(',').map(Number)).filter(v => v >= min && v <= max);
     if (stops && !stops.length) stops = null;
 
-    const labels = (this.getAttribute('thumb-labels') || '').split(',').map(s => s.trim()).filter(Boolean);
+    const labels = splitList(this.getAttribute('thumb-labels'));
     this._config = {
       kind, base, min, max, step, outputStep, sc, ticks, stops, error, labels,
       mode: this.getAttribute('keyboard-mode') || (stops ? 'snap' : explicitTicks ? 'tick' : 'step'),
@@ -326,10 +328,16 @@ export class ForgoSlider extends ForgoBase {
     return tpl ? valueText(tpl, shown) : String(shown);
   }
 
+  /* runs max → min along the physical axis: `reverse`, mirrored again for a
+     horizontal slider in RTL (min sits at the inline start) */
+  _flip() {
+    return this.hasAttribute('reverse') !== (!this.hasAttribute('vertical') && isRtl(this));
+  }
+
   /* display position (0..1 along the visual axis) */
   _disp(v) {
     const p = this._cfg.sc.toPos(v);
-    return this.hasAttribute('reverse') ? 1 - p : p;
+    return this._flip() ? 1 - p : p;
   }
 
   /* ── rendering ── */
@@ -375,7 +383,7 @@ export class ForgoSlider extends ForgoBase {
     const c = this._cfg;
     const vals = this.values;
     const disabled = isDisabled(this) || !!c.error;
-    const reverse = this.hasAttribute('reverse');
+    const reverse = this._flip();
     const pos = vals.map(v => this._disp(v));
     this._fill.classList.toggle('from-start', vals.length === 1 && !reverse);
     this._fill.classList.toggle('to-end', vals.length === 1 && reverse);
@@ -411,7 +419,7 @@ export class ForgoSlider extends ForgoBase {
   /* ticks are laid out only when the configuration changes */
   _renderTicks() {
     const c = this._cfg;
-    const key = JSON.stringify([c.ticks, c.kind, c.min, c.max, c.base, this.hasAttribute('reverse')]);
+    const key = JSON.stringify([c.ticks, c.kind, c.min, c.max, c.base, this._flip()]);
     if (key === this._ticksKey) return;
     this._ticksKey = key;
     this._ticksEl.textContent = '';
@@ -451,7 +459,7 @@ export class ForgoSlider extends ForgoBase {
     const len = vertical ? r.height - t.height : rail - t.width;
     let p = vertical ? (r.bottom - clientY - t.height / 2) / len : (clientX - r.left - t.width / 2) / len;
     p = clamp(len > 0 ? p : 0, 0, 1);
-    if (this.hasAttribute('reverse')) p = 1 - p;
+    if (this._flip()) p = 1 - p;
     if (c.kind === 'log') p = quantize(p, c.sc.step);     // log detents in position space
     return c.sc.fromPos(p);
   }
@@ -534,8 +542,11 @@ export class ForgoSlider extends ForgoBase {
     if (e.key === 'Home') next = this._bounds(i, vals)[0];
     else if (e.key === 'End') next = this._bounds(i, vals)[1];
     else if (arrow || page) {
-      /* reverse flips arrows so they follow the visual direction */
-      const dir = (arrow || page) * (arrow && this.hasAttribute('reverse') ? -1 : 1);
+      /* reverse (and RTL) flip ← → so they follow the visual direction;
+         ↑ ↓ always mean more / less */
+      const horizontalArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+      const flipArrow = horizontalArrow ? this._flip() : this.hasAttribute('reverse');
+      const dir = (arrow || page) * (arrow && flipArrow ? -1 : 1);
       const units = page ? 0 : (e.shiftKey ? c.mult : 1);
       const stops = c.mode === 'snap' ? c.stops : c.mode === 'tick' ? c.ticks.map(t => t.value) : null;
       if (stops?.length) {

@@ -22,7 +22,9 @@
  */
 import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
+import { readOptions } from '../../shared/options.js';
+import { splitList } from '../../shared/options.js';
+import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
 export class ForgoMultiselect extends ForgoBase {
@@ -40,7 +42,7 @@ export class ForgoMultiselect extends ForgoBase {
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._selected = [];
-    const opts = _comboReadOpts(this);
+    const opts = readOptions(this);
     const ph = this.getAttribute('placeholder') || 'Select…';
     const root = this.shadowRoot;
 
@@ -74,7 +76,7 @@ export class ForgoMultiselect extends ForgoBase {
     if (opts.length) this._listbox.setOptions(opts);
 
     /* initial selection: value="a,b" and/or <option selected> — also the reset target */
-    const attr = (this.getAttribute('value') || '').split(',').map(v => v.trim()).filter(Boolean);
+    const attr = splitList(this.getAttribute('value'));
     this._default = [...new Set([...attr, ...opts.filter(o => o.selected).map(o => o.value)])];
     this._setValues(this._default);
 
@@ -110,7 +112,7 @@ export class ForgoMultiselect extends ForgoBase {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._selected ? this._selected.join(',') : ''; }
-  set value(v) { this._setValues(Array.isArray(v) ? v : String(v).split(',').map(x => x.trim()).filter(Boolean)); }
+  set value(v) { this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._selected || [])]; }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }

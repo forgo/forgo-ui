@@ -22,7 +22,9 @@
  */
 import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill, _comboFormSync, _comboParseState,
+import { readOptions } from '../../shared/options.js';
+import { splitList } from '../../shared/options.js';
+import { _comboMkPill, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
 export class ForgoTags extends ForgoBase {
@@ -40,7 +42,7 @@ export class ForgoTags extends ForgoBase {
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
-    const opts = _comboReadOpts(this);
+    const opts = readOptions(this);
     const ph = this.getAttribute('placeholder') || 'Add…';
     const root = this.shadowRoot;
 
@@ -83,7 +85,7 @@ export class ForgoTags extends ForgoBase {
       this._input.setAttribute('aria-haspopup', 'listbox');
     }
 
-    this._default = (this.getAttribute('value') || '').split(',').map(v => v.trim()).filter(Boolean);
+    this._default = splitList(this.getAttribute('value'));
     this._setValues(this._default);
 
     this._input.oninput = () => {
@@ -134,7 +136,7 @@ export class ForgoTags extends ForgoBase {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._values ? this._values.join(',') : ''; }
-  set value(v) { this._setValues(Array.isArray(v) ? v : String(v).split(',').map(x => x.trim()).filter(Boolean)); }
+  set value(v) { this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._values || [])]; }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }

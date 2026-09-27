@@ -34,6 +34,7 @@ import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { uid } from '../../shared/ids.js';
+import { nextIndex } from '../../shared/list-keys.js';
 
 const itemStyles = css`
   :host { display: block; width: 100%; box-sizing: border-box; border-bottom: 1px solid var(--forgo-accordion-border, var(--forgo-border, #27272a)); }
@@ -149,14 +150,12 @@ export class ForgoAccordion extends ForgoBase {
   get items() { return [...this.children].filter(el => el instanceof ForgoAccordionItem); }
 
   _onKey(e) {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
     const items = this.items.filter(i => !isDisabled(i));
     const current = items.findIndex(i => i.shadowRoot.activeElement === i._btn);
     if (current < 0) return;   // only when a header has focus (not inside panel content)
+    const next = nextIndex(e.key, items.length, current, { orientation: 'vertical' });
+    if (next < 0) return;
     e.preventDefault();
-    const n = items.length;
-    const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1
-      : (current + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
     items[next].focus();
   }
 }

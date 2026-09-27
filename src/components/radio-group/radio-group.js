@@ -31,6 +31,8 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
+import { isRtl } from '../../shared/dir.js';
+import { readOptions } from '../../shared/options.js';
 
 const styles = css`
   :host { display: block; }
@@ -101,7 +103,7 @@ export class ForgoRadioGroup extends ForgoBase {
   connectedCallback() {
     if (this._built) { this._sync(); return; }
     this._built = true;
-    const opts = [...this.querySelectorAll('option')];
+    const opts = readOptions(this);
     opts.forEach((o, i) => {
       const el = document.createElement('div');
       el.className = 'option';
@@ -116,11 +118,11 @@ export class ForgoRadioGroup extends ForgoBase {
       const label = document.createElement('span');
       label.className = 'label';
       label.setAttribute('part', 'label');
-      label.textContent = o.textContent;
+      label.textContent = o.label;
       label.id = 'opt-' + i + '-label';
       el.setAttribute('aria-labelledby', label.id);   // name = label only; description stays separate
       text.appendChild(label);
-      const d = o.getAttribute('description');
+      const d = o.description;
       if (d) {
         const desc = document.createElement('span');
         desc.className = 'desc';
@@ -137,7 +139,7 @@ export class ForgoRadioGroup extends ForgoBase {
       this._group.appendChild(el);
       this._items.push(item);
     });
-    this._default = this.getAttribute('value') ?? opts.find(o => o.hasAttribute('selected'))?.value ?? '';
+    this._default = this.getAttribute('value') ?? opts.find(o => o.selected)?.value ?? '';
     this._value = this._default;
     this._sync();
   }
@@ -169,7 +171,7 @@ export class ForgoRadioGroup extends ForgoBase {
       if (it && !it.disabled) this._select(it.value, true);
       return;
     }
-    const next = nextRadio(e.key, this._items, cur);
+    const next = nextRadio(e.key, this._items, cur, { rtl: isRtl(this) });
     if (next < 0) return;
     e.preventDefault();
     this._select(this._items[next].value, true);
