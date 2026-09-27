@@ -3698,10 +3698,10 @@
             {
               "name": "step",
               "type": {
-                "text": "number"
+                "text": "string"
               },
               "default": "1",
-              "description": "Step."
+              "description": "Step, or \"any\" (like <input type=number>: any precision, ±1 steps, no step mismatch)."
             },
             {
               "name": "placeholder",

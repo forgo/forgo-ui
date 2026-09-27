@@ -99,7 +99,7 @@ suite('docs', ({ test, each }) => {
     const pg = doc.querySelector('#switch .playground');
     const target = () => pg.querySelector('.pg-stage > forgo-switch');
     const control = attr => pg.querySelector(`.pg-controls [data-attr="${attr}"]`);
-    const code = () => pg.querySelector('.pg-code code').textContent;
+    const code = () => pg.querySelector('forgo-code.pg-code')?.code;
     await expect(() => code()).toBe('<forgo-switch checked>Email alerts</forgo-switch>');
     /* control → component */
     control('disabled').click();
@@ -138,7 +138,7 @@ suite('docs', ({ test, each }) => {
 
   test('section import lines and the System / Dark / Light theme menu', async ({ mount, expect }) => {
     const { doc, win } = await load(mount, 'components_showcase.html', '#slider');
-    await expect(() => doc.querySelector('#slider .section-import code').textContent).toBe('import "forgo-ui/components/slider/slider.js";');
+    await expect(() => doc.querySelector('#slider forgo-code.section-import')?.code).toBe('import "forgo-ui/components/slider/slider.js";');
     const menu = doc.getElementById('theme-mode');
     menu.value = 'light';
     menu.dispatchEvent(new Event('change'));
@@ -155,6 +155,61 @@ suite('docs', ({ test, each }) => {
     await expect(() => snippets().length > 20).toBe(true);
     await expect(() => snippets().some(t => t.includes('=&gt;') || t.includes('&quot;'))).toBe(false);
     await expect(() => snippets().some(t => t.includes('() => console.log'))).toBe(true);
-    await expect(() => snippets().some(t => t.includes(`data-rows='{"data-variant"`))).toBe(true);
+    await expect(() => snippets().filter(t => !t.trim()).length).toBe(0);                // none blank
+  });
+
+  test('every component section: import line, playground(s), API panel; snippets are formatted', async ({ mount, note, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#badge');
+    const sections = [...doc.querySelectorAll('.section[data-api]')];
+    await expect(() => doc.querySelectorAll('.section[data-api] .api').length).toBe(sections.length);
+    await expect(() => doc.querySelectorAll('.playground forgo-code.pg-code').length).toBe(doc.querySelectorAll('.playground').length);
+    const problems = [];
+    for (const sec of sections) {
+      if (!sec.querySelector('.playground')) problems.push(`#${sec.id}: no playground`);
+      if (!sec.querySelector('forgo-code.section-import')) problems.push(`#${sec.id}: no import line`);
+      for (const tag of sec.dataset.api.split(',').map(t => t.trim())) {
+        if (![...sec.querySelectorAll('.api .api-tag code')].some(c => c.textContent === `<${tag}>`)) problems.push(`#${sec.id}: no API for ${tag}`);
+      }
+      for (const c of sec.querySelectorAll('forgo-code.example-code, forgo-code.pg-code')) {
+        const src = c.code;
+        if (!src.trim()) problems.push(`#${sec.id}: blank snippet`);
+        for (const line of src.split('\n')) if (line.length > 100) problems.push(`#${sec.id}: long line ${line.slice(0, 40)}…`);
+        if (c.matches('.pg-code') && /\sstyle=|tabindex=/.test(src)) problems.push(`#${sec.id}: demo plumbing in ${src.slice(0, 40)}`);
+      }
+    }
+    await note(`${sections.length} sections`);
+    await expect(() => problems).toEqual([]);
+  });
+
+  test('playground: a slot toggle adds / removes content in the preview and the snippet', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#badge');
+    const pg = doc.querySelector('#badge .playground');
+    const code = () => pg.querySelector('forgo-code.pg-code')?.code || '';
+    const toggle = () => pg.querySelector('forgo-switch[data-slot="right"]');
+    await expect(() => !!toggle()).toBe(true);
+    toggle().click();
+    await expect(() => !!pg.querySelector('.pg-stage > forgo-badge > [slot="right"]')).toBe(true);
+    await expect(() => code()).toMatch(/slot="right"/);
+    toggle().click();
+    await expect(() => code()).not.toMatch(/slot="right"/);
+  });
+
+  test('highlighted snippets render exactly their source', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#select');
+    const codes = () => [...doc.querySelectorAll('#select forgo-code')];
+    await expect(() => codes().every(c => c.shadowRoot.querySelector('code .tok'))).toBe(true);   // highlighted
+    await expect(() => codes().filter(c => c.shadowRoot.querySelector('code').textContent !== c.code).length).toBe(0);
+  });
+
+  test('playground: numeric controls accept fractional values (meter) without flagging them invalid', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#progress');
+    const pg = doc.querySelector('.playground[data-tag="forgo-meter"]');
+    const fields = () => [...pg.querySelectorAll('.pg-controls forgo-number-field')];
+    await expect(() => fields().length >= 6).toBe(true);
+    await expect(() => fields().filter(f => !f.checkValidity()).map(f => f.dataset.attr)).toEqual([]);
+    const max = fields().find(f => f.dataset.attr === 'max');
+    max.value = '2';
+    max.dispatchEvent(new Event('change'));
+    await expect(() => pg.querySelector('.pg-stage > forgo-meter').getAttribute('max')).toBe('2');
   });
 });

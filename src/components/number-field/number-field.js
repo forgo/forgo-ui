@@ -13,7 +13,7 @@
  * @attr {string} value - The value.
  * @attr {number} min - Minimum.
  * @attr {number} max - Maximum.
- * @attr {number} [step=1] - Step.
+ * @attr {string} [step=1] - Step, or "any" (like <input type=number>: any precision, ±1 steps, no step mismatch).
  * @attr {string} placeholder - Placeholder text.
  * @attr {boolean} readonly - Read-only.
  * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
@@ -120,19 +120,21 @@ export class ForgoNumberField extends FormControl {
   /* ── number helpers ── */
   _num(attr) { const v = parseFloat(this.getAttribute(attr)); return Number.isFinite(v) ? v : null; }
   get _step() { const v = this._num('step'); return v && v > 0 ? v : 1; }
+  get _anyStep() { return this.getAttribute('step')?.trim().toLowerCase() === 'any'; }
   _decimals() { return decimalsOf(this._step); }
   _parse(text) {
     const t = text.trim();
     if (!t) return NaN;
     return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? Number(t) : NaN;
   }
-  _format(n) { return n.toFixed(this._decimals()); }
+  _format(n) { return this._anyStep ? String(clean(n)) : n.toFixed(this._decimals()); }
 
   _stepBy(steps) {
     if (isDisabled(this) || this.hasAttribute('readonly')) return;
     const min = this._num('min'), max = this._num('max'), step = this._step;
     let v = this._parse(this._field.value);
     if (!Number.isFinite(v)) v = min ?? 0;
+    else if (this._anyStep) v = clean(v + steps);                  /* step="any": no grid, ±1 */
     else v = clean(quantize(v, step, min ?? 0) + steps * step);   /* snap to the grid from min, then step */
     if (min !== null) v = Math.max(min, v);
     if (max !== null) v = Math.min(max, v);
@@ -189,7 +191,7 @@ export class ForgoNumberField extends FormControl {
     else if (!Number.isFinite(v)) { flags = { badInput: true }; msg = 'Please enter a number.'; }
     else if (min !== null && v < min) { flags = { rangeUnderflow: true }; msg = `Value must be ${min} or more.`; }
     else if (max !== null && v > max) { flags = { rangeOverflow: true }; msg = `Value must be ${max} or less.`; }
-    else if (isStepMismatch(v, step, min ?? 0)) {
+    else if (!this._anyStep && isStepMismatch(v, step, min ?? 0)) {
       flags = { stepMismatch: true }; msg = `Please enter a multiple of ${step}.`;
     }
     this._internals.setFormValue(Number.isFinite(v) ? text : '', this._field.value);

@@ -30,13 +30,14 @@ goes in a small `src/shared/<name>.js` with `test/specs/shared-<name>.spec.js`
   - Form control: `extends FormControl` (internals, form/validity API, `_applyValidity`, `_commitChange`, `_syncRequired`), the full form-control contract from CLAUDE.md, and `if (this._early('value', v)) return;` in value setters + `this._replayEarly()` at the end of the first build.
   - Every visual value: `var(--forgo-<name>-<role>, var(--forgo-<tier2>, <literal>))` — the literal equal to the token's value (`npm run lint` checks). Roles: bg, fg, border, radius, text, gap, pad, h, min, max, width, size, shadow, focus-ring, transition, placeholder, weight, font; states as suffixes (`-bg-hover`, `-bg-selected`). Selected/pressed: `--forgo-accent-soft`; hover: `--forgo-hover-bg`; panels: `--forgo-radius-panel`.
   - Inline control? Heights/padding/text/icon read `var(--_size-h / -pad / -text / -glyph)` behind your tier-3 name so `data-size` works; add it to `test/specs/sizes.spec.js`.
-  - Header doc comment: usage, attributes, events, CSS custom properties, parts.
+  - JSDoc header (the API source — see CLAUDE.md): usage prose, then `@tag`, `@attr {type} [name=default] - …`, `@prop`, `@method`, `@event`, `@slot`, `@csspart`, `@cssstate`. Run `npm run manifest`; `npm run lint` fails if the header and code disagree.
+  - Optional slots: `trackSlots(this, this._internals)` + `:host(:not(:state(slot-<name>))) .wrapper { display: none }` so empty slots take no space.
   - `customElements.define('forgo-<name>', Forgo<Name>)` guarded against double-definition only if siblings do.
 - `test/specs/<name>.spec.js` — copy the shape of an existing spec: conformance suites (`a11yContract`, `disabledContract` (+ `open`), `formControlContract` (+ `restore`), `upgradeContract`, `lifecycleContract`, `focusFlowContract` as applicable) + RTL / mutation / content edge cases + component-specific tests + `each(matrix(...))` for attribute permutations. Add the tag to `theme.spec.js`'s island table.
 
 ## 3. Register
 - `src/index.js` side-effect import (and re-export any JS API).
-- `docs/components_showcase.html`: nav link + `div.section#<name>` with `.example > template.src` demos.
+- `docs/components_showcase.html`: nav link + `div.section#<name>` with `data-api="forgo-<name>"`, a `<div class="playground" data-tag="forgo-<name>" data-attrs='…' data-content='…'>` (everything else comes from the manifest), and `.example > template.src` demos.
 - `docs/standalone.html`: an entry proving it renders with no stylesheet.
 - README component list.
 

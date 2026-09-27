@@ -109,8 +109,20 @@ theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.
 docs/                      landing, components_showcase, forms-test, standalone
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
-scripts/                   lint-tokens.mjs, check-tenets.mjs
+scripts/                   lint-tokens.mjs, check-tenets.mjs, build-manifest.mjs
+custom-elements.json       the API (generated from the JSDoc headers; drives the docs)
 ```
+
+**The API is the JSDoc header.** Every element class carries a header in the
+standard web-component tags — `@tag`, `@summary`, `@attr {type} [name=default] - …`
+(unions like `{'sm'|'md'|'lg'}` become the playground's segmented/select controls;
+say "read once" for attributes only read at connect), `@prop`, `@method`,
+`@event`, `@slot`, `@csspart`, `@cssstate`. `npm run manifest` builds
+`custom-elements.json` from them; `npm run lint` fails when it's stale or when
+the header disagrees with the code (every `<slot>`, `part=`, observed attribute
+and dispatched event must be documented, and vice versa). CSS variables are
+derived from the code, not documented by hand. Optional slots use
+`trackSlots()` (`shared/slots.js`) so empty wrappers take no space.
 
 **Shared utilities first.** Logic another component could use (numeric
 quantize/snap/clamp, scales, series/ticks, pointer drag, value formatting,
@@ -134,7 +146,8 @@ a public export).
 
 - `npm run dev` — `scripts/serve.mjs` (no-store); http://localhost:8000/ (docs), `/test/` (visual test runner)
 - `npm run tokens` — regenerate `theme/tokens.json`
-- `npm run lint` — token contract check
+- `npm run lint` — token contract, manifest freshness + docs/code agreement, tenets
+- `npm run manifest` — regenerate `custom-elements.json` after touching a header
 - `npm test` — headless Chrome, trusted (CDP) input; `-- --driver=synthetic` for synthetic;
   `-- --grep=<text>`; `-- --runner` runs through the visual runner UI (self-test)
 - `npm run test:headed` — visual runner in a real Chrome window with trusted input
@@ -156,5 +169,11 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
       (islands) and, if inline, `sizes.spec.js`. Passes under both drivers.
       Known bugs are `test.fixme` (never delete a failing test to go green).
 - [ ] `npm run check` passes
-- [ ] Showcase entry (`docs/components_showcase.html`) and `docs/standalone.html` updated
+- [ ] JSDoc header complete (`npm run manifest`); showcase section
+      (`docs/components_showcase.html`) with `data-api="forgo-<name>"` and a
+      `<div class="playground" data-tag="forgo-<name>">` — controls, slots,
+      methods, events, import line and API tables all come from the manifest
+      (`data-controls` only to override); examples as `.example > template.src`
+      (shown formatted + highlighted via `formatHTML` / `<forgo-code highlight>`);
+      `docs/standalone.html` updated
 - [ ] Registered in `src/index.js`; README component list updated

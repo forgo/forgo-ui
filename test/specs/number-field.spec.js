@@ -74,6 +74,16 @@ suite('forgo-number-field', api => {
     await expect(() => host.value).toBe('0.3');
   });
 
+  test('step="any": any precision is valid, keys step ±1 from the value', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Ratio" value="0.7" step="any" min="0"'));
+    await expect(host).toBeValid();
+    await user.click(field(host));
+    await user.press('ArrowUp');
+    await expect(() => host.value).toBe('1.7');
+    await user.fill(field(host), '0.123');
+    await expect(host).toBeValid();
+  });
+
   test('typed values are not clamped; validity reports the problem', async ({ mount, user, fixture, expect }) => {
     const host = await mount(markup('name="n" aria-label="N" min="1" max="10" step="2"'), { form: true });
     await user.click(field(host));
