@@ -17,7 +17,7 @@ custom properties.
    and `src/shared/*`, never another component's element module. (Tolerated
    today: the icon `registry.js`, and the select family sharing `listbox.js` /
    `combo-helpers.js`, the menu family sharing `menu-item.js`, and the color family sharing
-   `color-panel.js` / `palette.js`.) Importing one component file must not pull the barrel.
+   `color-panel.js` / `color-host.js`.) Importing one component file must not pull the barrel.
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet.
