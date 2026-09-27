@@ -1,7 +1,7 @@
 /**
  * color-panel — the color family's shared engine: the picker UI used inline
  * by <forgo-color-picker> and in the popup of <forgo-color-swatch> (like the
- * menu family's menu-panel.js).
+ * select family's listbox.js).
  *
  *   colorPanelStyles                         styles for the panel markup
  *   new ColorPanel(container, { onInput(hex), onChange(hex) })

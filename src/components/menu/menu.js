@@ -27,7 +27,9 @@ import { css } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
-import { ensureMenuItem, menuPanelStyles, MenuPanel } from './menu-panel.js';
+import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
+import { ensureMenuItem } from './menu-item.js';
+import { renderIcon } from '../icon/registry.js';
 
 ensureMenuItem();
 
@@ -66,6 +68,7 @@ export class ForgoMenu extends HTMLElement {
       group: 'menu',
     });
     this._menu = new MenuPanel(this._panel, {
+      renderIcon,
       onActivate: item => {
         this._close({ restoreFocus: true });
         /* re-dispatch on the original item so data-action delegation works */

@@ -16,7 +16,7 @@ custom properties.
 3. **Standalone components.** A component may import `src/components/base.js`
    and `src/shared/*`, never another component's element module. (Tolerated
    today: the icon `registry.js`, and the select family sharing `listbox.js` /
-   `combo-helpers.js`, the menu family sharing `menu-panel.js`, and the color family sharing
+   `combo-helpers.js`, the menu family sharing `menu-item.js`, and the color family sharing
    `color-panel.js` / `palette.js`.) Importing one component file must not pull the barrel.
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
@@ -83,7 +83,7 @@ scripts/                   lint-tokens.mjs, check-tenets.mjs
 
 **Shared utilities first.** Logic another component could use (numeric
 quantize/snap/clamp, scales, series/ticks, pointer drag, value formatting,
-color, clipboard, menu panels…) lives in a small single-purpose
+color, clipboard, menu panels (`shared/menu-panel.js`), option parsing, list keys…) lives in a small single-purpose
 `src/shared/<name>.js` with a pure-function spec `test/specs/shared-<name>.spec.js`
 (`check-tenets` enforces the spec). Reuse or extend a shared module before writing
 component-local math/drag/format code; never copy one — retrofit instead.

@@ -19,14 +19,16 @@
  * keyboard opens at the target. Focus moves into the menu and returns to the
  * target on close; the target should be focusable for keyboard users.
  * Items re-dispatch `click` on their <forgo-menu-item> (as <forgo-menu>).
- * Shares the menu engine (menu-panel.js) with <forgo-menu>.
+ * Shares the menu engine (shared/menu-panel.js) with <forgo-menu>.
  */
 import { css } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { virtualAnchor } from '../../shared/positioning.js';
 import { focusIsWithin } from '../../shared/trigger.js';
-import { ensureMenuItem, menuPanelStyles, MenuPanel } from './menu-panel.js';
+import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
+import { ensureMenuItem } from './menu-item.js';
+import { renderIcon } from '../icon/registry.js';
 
 ensureMenuItem();
 
@@ -43,6 +45,7 @@ export class ForgoContextMenu extends HTMLElement {
     this._panel = root.querySelector('.panel');
     this._isOpen = false;
     this._menu = new MenuPanel(this._panel, {
+      renderIcon,
       onActivate: item => {
         this.close({ restoreFocus: true });
         item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
