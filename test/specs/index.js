@@ -32,5 +32,6 @@ import './switch.spec.js';
 import './tabs.spec.js';
 import './tags.spec.js';
 import './textarea.spec.js';
+import './theme.spec.js';
 import './toast.spec.js';
 import './tooltip.spec.js';

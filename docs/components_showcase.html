@@ -22,7 +22,9 @@
         <div class="showcase-topbar-actions">
           <a class="showcase-toplink" href="./index.html">Overview</a>
           <a class="showcase-toplink" href="./forms-test.html">Forms</a>
-          <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">Light</button>
+          <forgo-segmented id="theme-mode" aria-label="Theme" value="system">
+            <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+          </forgo-segmented>
         </div>
       </div>
       <p>
@@ -205,39 +207,16 @@
             <code>data-size</code> shortcuts.
           </p>
 
-          <div class="demo-box demo-box-wide">
-            <div class="btn-demo-controls">
-              <div class="btn-demo-control">
-                <span class="demo-label">Variant</span>
-                <forgo-segmented id="btn-demo-variant" values="Default,Primary,Success,Warning,Danger,Ghost" value="Primary"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Size</span>
-                <forgo-segmented id="btn-demo-size" values="Small,Default,Large" value="Default"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">State</span>
-                <forgo-segmented id="btn-demo-state" values="Enabled,Disabled" value="Enabled"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Width</span>
-                <forgo-segmented id="btn-demo-width" values="Auto,Full" value="Auto"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Justify</span>
-                <forgo-segmented id="btn-demo-justify" values="Left,Center,Right" value="Center"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Left slot</span>
-                <forgo-segmented id="btn-demo-left" values="None,Icon" value="None"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Right slot</span>
-                <forgo-segmented id="btn-demo-right" values="None,Icon" value="None"></forgo-segmented>
-              </div>
-            </div>
-            <div id="btn-demo-stage" class="btn-demo-stage"></div>
-          </div>
+          <div class="playground" data-tag="forgo-button" data-attrs='{}' data-content='Save changes'
+               data-controls='[{"attr": "data-variant", "type": "select", "options": ["", "primary", "success", "warn", "danger", "ghost"]}, {"attr": "data-size", "type": "segmented", "options": ["sm", "", "lg"]}, {"attr": "type", "type": "segmented", "options": ["submit", "button", "reset"]}, {"attr": "full-width", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+
+          <div class="variant-grid" data-tag="forgo-button" data-content="Label"
+               data-rows='{"data-size":["sm","","lg"]}'
+               data-cols='{"data-variant":["","primary","danger","ghost"]}'
+               data-states='["","disabled"]'></div>
+
+
+
         </div>
 
         <!-- Input -->
@@ -248,6 +227,10 @@
             (<code>ElementInternals</code>) with prefix and password-toggle support —
             it submits with the form and validates natively, no hidden input.
           </p>
+
+          <div class="playground" data-tag="forgo-input" data-attrs='{"aria-label": "Playground input", "placeholder": "Type here"}'
+               data-controls='[{"attr": "value", "type": "text"}, {"attr": "placeholder", "type": "text"}, {"attr": "type", "type": "segmented", "options": ["text", "password", "email"]}, {"attr": "prefix", "type": "text"}, {"attr": "width", "type": "text"}, {"attr": "required", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -304,6 +287,10 @@
             also be the element's content. Click or press <kbd>Space</kbd> to toggle.
           </p>
 
+          <div class="playground" data-tag="forgo-checkbox" data-attrs='{}' data-content='Accept terms'
+               data-controls='[{"attr": "checked", "type": "boolean"}, {"attr": "indeterminate", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}, {"attr": "description", "type": "text"}, {"attr": "label-position", "type": "segmented", "options": ["", "left"]}]'></div>
+
+
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">States</div>
@@ -339,6 +326,10 @@
             or <kbd>Enter</kbd> toggles. Form-associated: submits <code>value</code> while on; supports
             <code>required</code>, <code>disabled</code> and <code>label-position</code>.
           </p>
+
+          <div class="playground" data-tag="forgo-switch" data-attrs='{"checked": true}' data-content='Email alerts'
+               data-controls='[{"attr": "checked", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}, {"attr": "required", "type": "boolean"}, {"attr": "label-position", "type": "segmented", "options": ["", "left"]}]'></div>
+
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">States</div>
@@ -503,6 +494,10 @@
             keyboard modes, vertical/reversed, tooltips, formatters and custom tracks — built on the shared
             <code>numeric</code> / <code>scale</code> / <code>series</code> / <code>format</code> / <code>pointer-drag</code> modules.
           </p>
+
+          <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label": "Playground slider", "value": "40", "show-value": true, "tooltip": "drag"}'
+               data-controls='[{"attr": "value", "type": "text"}, {"attr": "min", "type": "number", "placeholder": "0"}, {"attr": "max", "type": "number", "placeholder": "100"}, {"attr": "step", "type": "number", "placeholder": "1"}, {"attr": "scale", "type": "segmented", "options": ["", "log"]}, {"attr": "snap", "type": "select", "options": ["", "ticks", "1-2-5", "e3", "e6", "e12"]}, {"attr": "ticks", "type": "text"}, {"attr": "emit", "type": "segmented", "options": ["", "release"]}, {"attr": "tooltip", "type": "segmented", "options": ["none", "always", "drag", "focus"]}, {"attr": "range", "type": "boolean"}, {"attr": "vertical", "type": "boolean"}, {"attr": "reverse", "type": "boolean"}, {"attr": "show-value", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}, {"attr": "data-size", "type": "segmented", "options": ["sm", "", "lg"]}, {"attr": "data-color", "type": "select", "options": ["", "success", "warn", "danger", "neutral"]}]'></div>
+
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Basic</div>
@@ -653,6 +648,10 @@
             <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by ten steps, <kbd>Home</kbd>/<kbd>End</kbd> to the bounds. Typed values are
             validated like <code>&lt;input type="number"&gt;</code>, never silently changed.
           </p>
+
+          <div class="playground" data-tag="forgo-number-field" data-attrs='{"aria-label": "Quantity", "value": "1", "min": "0", "max": "10"}'
+               data-controls='[{"attr": "value", "type": "text"}, {"attr": "min", "type": "number"}, {"attr": "max", "type": "number"}, {"attr": "step", "type": "number"}, {"attr": "readonly", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Bounded quantity</div>
@@ -1164,6 +1163,7 @@ ForgoToast.err("Something went wrong");</code></pre>
 
   <script type="module" src="../src/index.js"></script>
   <script type="module" src="./components_showcase.js"></script>
+  <script type="module" src="./playground.js"></script>
 </body>
 
 </html>

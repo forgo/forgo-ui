@@ -186,76 +186,6 @@ import { units } from "../src/shared/format.js";
   render();
 })();
 
-/* Button demo — segmented controls drive every forgo-button axis */
-(function () {
-  var stage = document.getElementById("btn-demo-stage");
-  if (!stage) return;
-  var ctls = {
-    variant: document.getElementById("btn-demo-variant"),
-    size: document.getElementById("btn-demo-size"),
-    state: document.getElementById("btn-demo-state"),
-    width: document.getElementById("btn-demo-width"),
-    justify: document.getElementById("btn-demo-justify"),
-    left: document.getElementById("btn-demo-left"),
-    right: document.getElementById("btn-demo-right"),
-  };
-  for (var k in ctls) if (!ctls[k]) return;
-
-  var VARIANT_ATTR = {
-    "Default": "",
-    "Primary": "primary",
-    "Success": "success",
-    "Warning": "warn",
-    "Danger": "danger",
-    "Ghost": "ghost",
-  };
-  var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
-  var JUSTIFY_ATTR = { "Left": "left", "Center": "", "Right": "right" };
-
-  function render() {
-    stage.innerHTML = "";
-    var btn = document.createElement("forgo-button");
-    var variant = VARIANT_ATTR[ctls.variant.value];
-    var size = SIZE_ATTR[ctls.size.value];
-    var justify = JUSTIFY_ATTR[ctls.justify.value];
-    if (variant) btn.setAttribute("data-variant", variant);
-    if (size) btn.setAttribute("data-size", size);
-    if (justify) btn.setAttribute("justify", justify);
-    if (ctls.state.value === "Disabled") btn.setAttribute("disabled", "");
-    if (ctls.width.value === "Full") btn.setAttribute("full-width", "");
-
-    if (ctls.left.value === "Icon") {
-      var l = document.createElement("forgo-icon");
-      l.setAttribute("name", "pencil");
-      l.setAttribute("slot", "left");
-      l.setAttribute("fit", "cover");
-      btn.appendChild(l);
-    }
-    btn.appendChild(document.createTextNode(
-      ctls.variant.value === "Default" ? "Click me" : ctls.variant.value
-    ));
-    if (ctls.right.value === "Icon") {
-      var r = document.createElement("forgo-icon");
-      r.setAttribute("name", "chevron-down");
-      r.setAttribute("slot", "right");
-      r.setAttribute("fit", "cover");
-      btn.appendChild(r);
-    }
-
-    stage.appendChild(btn);
-  }
-
-  Object.keys(ctls).forEach(function (k) {
-    ctls[k].addEventListener("change", render);
-  });
-
-  Promise.all([
-    customElements.whenDefined("forgo-segmented"),
-    customElements.whenDefined("forgo-button"),
-    customElements.whenDefined("forgo-icon"),
-  ]).then(render);
-})();
-
 /* Tabs demo — segmented controls drive variant / color / size / overflow,
    plus orientation and a dynamic tab-position whose options swap between
    Top/Bottom (horizontal) and Left/Right (vertical). */
@@ -634,3 +564,36 @@ customElements.whenDefined("forgo-slider").then(function () {
     show();
   });
 });
+
+/* Section headers: the per-component import line (copyable), so every demo
+   says exactly which module to load — per-component imports stay lean. */
+(function () {
+  var IMPORTS = {
+    button: "button/button.js", input: "input/input.js", checkbox: "checkbox/checkbox.js",
+    "switch": "switch/switch.js", "radio-group": "radio-group/radio-group.js", textarea: "textarea/textarea.js",
+    combobox: "combobox/combobox.js", "date-picker": "date-picker/date-picker.js", slider: "slider/slider.js",
+    "number-field": "number-field/number-field.js", select: "select/select.js", segmented: "segmented/segmented.js",
+    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js",
+    tooltip: "tooltip/tooltip.js", "popover-menu": "popover/popover.js", modal: "modal/modal.js", drawer: "drawer/drawer.js",
+  };
+  Object.keys(IMPORTS).forEach(function (id) {
+    var section = document.getElementById(id);
+    var h2 = section && section.querySelector("h2");
+    if (!h2) return;
+    var line = 'import "forgo-ui/components/' + IMPORTS[id] + '";';
+    var box = document.createElement("div");
+    box.className = "section-import";
+    var code = document.createElement("code");
+    code.textContent = line;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy import for " + id);
+    btn.addEventListener("click", function () {
+      navigator.clipboard.writeText(line).then(function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1200); }, function () {});
+    });
+    box.append(code, btn);
+    h2.after(box);
+  });
+})();

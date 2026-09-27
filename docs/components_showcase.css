@@ -399,33 +399,10 @@
 }
 
 /* Button demo */
-.btn-demo-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--forgo-space-5, 20px);
-  margin-bottom: var(--forgo-space-5, 20px);
-}
 
-.btn-demo-control {
-  display: flex;
-  flex-direction: column;
-  gap: var(--forgo-space-2, 8px);
-}
 
-.btn-demo-stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--forgo-space-6, 24px);
-  background: var(--forgo-color-bg, #09090b);
-  border-radius: var(--forgo-radius, 8px);
-  min-height: 96px;
-}
 
 /* Constrain the host so [full-width] has a visible target to fill. */
-.btn-demo-stage forgo-button[full-width] {
-  max-width: 480px;
-}
 
 /* Tabs demo */
 .tabs-demo-controls {
@@ -612,3 +589,48 @@
 }
 
 .emit-stats { display: block; margin: -4px 0 8px; font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-3, #71717a); }
+
+/* ── section import line ─────────────────────────────────────────── */
+.section-import {
+  display: inline-flex; align-items: center; gap: 8px; margin: -2px 0 10px;
+  padding: 3px 4px 3px 10px; border: 1px solid var(--forgo-color-border, #27272a); border-radius: 6px;
+  background: var(--forgo-color-bg, #09090b); max-width: 100%;
+}
+.section-import code { font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-2, #a1a1aa); overflow-x: auto; white-space: nowrap; }
+.section-import .copy-btn { position: static; }
+
+/* ── playground ──────────────────────────────────────────────────── */
+.playground {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; margin: 0 0 20px;
+  padding: 16px; border: 1px solid var(--forgo-color-accent-border, #6d9cff40); border-radius: var(--forgo-radius, 8px);
+  background: var(--forgo-color-bg-1, #111113);
+}
+@media (max-width: 900px) { .playground { grid-template-columns: minmax(0, 1fr); } }
+.pg-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pg-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pg-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--forgo-color-accent, #6d9cff); }
+.pg-stage {
+  display: flex; align-items: center; justify-content: center; min-height: 140px; padding: 24px;
+  border-radius: 6px; background: var(--forgo-color-bg, #09090b); color: var(--forgo-color-fg, #fafafa);
+  border: 1px dashed var(--forgo-color-border, #27272a);
+}
+.pg-stage > * { max-width: 100%; }
+.pg-stage > forgo-slider:not([vertical]), .pg-stage > forgo-input { width: 100%; }
+.pg-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pg-controls { display: flex; flex-direction: column; gap: 8px; }
+.pg-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
+.pg-row label { font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-2, #a1a1aa); overflow-wrap: anywhere; }
+.pg-row forgo-number-field { justify-self: start; }
+.pg-log-wrap { border-top: 1px solid var(--forgo-color-border, #27272a); padding-top: 8px; }
+.pg-log-title { font-size: 11px; color: var(--forgo-color-fg-3, #71717a); margin-bottom: 4px; }
+.pg-log { list-style: none; margin: 0; padding: 0; font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-2, #a1a1aa); min-height: 2.5em; }
+.pg-log li:first-child { color: var(--forgo-color-fg, #fafafa); }
+
+/* ── variant grid ────────────────────────────────────────────────── */
+.variant-grid { margin: 0 0 20px; }
+.vg-scroll { overflow-x: auto; border: 1px solid var(--forgo-color-border, #27272a); border-radius: var(--forgo-radius, 8px); }
+.vg { border-collapse: collapse; width: 100%; }
+.vg th { font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-3, #71717a); font-weight: 400; padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--forgo-color-border, #27272a); }
+.vg td { padding: 10px; border-bottom: 1px solid var(--forgo-color-border, #27272a); }
+.vg tr:last-child td { border-bottom: 0; }
+.pg-row forgo-segmented { max-width: 100%; overflow-x: auto; }

@@ -177,6 +177,8 @@ export class ForgoSlider extends ForgoBase {
   attributeChangedCallback(name, _old, val) {
     this._config = null;
     if (name === 'value') { this._values = this._parseValues(val); this._lastEmit = null; }
+    /* toggling `range` changes the thumb count: re-parse (one value → [v, max]; two → the first) */
+    else if (name === 'range' && this._values) this._values = this._parseValues(this._values.join(','));
     else if (this._values) this._values = this._normalize(this._values);
     if (this.isConnected) this._render();
   }
