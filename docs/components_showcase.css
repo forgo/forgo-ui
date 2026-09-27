@@ -610,3 +610,5 @@
   font-size: var(--forgo-text-sm, 0.8rem);
   color: var(--forgo-color-fg-2, #a1a1aa);
 }
+
+.emit-stats { display: block; margin: -4px 0 8px; font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-3, #71717a); }

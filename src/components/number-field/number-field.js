@@ -25,6 +25,7 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
+import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 
 const styles = css`
   :host { display: inline-block; }
@@ -110,7 +111,7 @@ export class ForgoNumberField extends ForgoBase {
   /* ── number helpers ── */
   _num(attr) { const v = parseFloat(this.getAttribute(attr)); return Number.isFinite(v) ? v : null; }
   get _step() { const v = this._num('step'); return v && v > 0 ? v : 1; }
-  _decimals() { const s = String(this._step); return s.includes('.') ? s.split('.')[1].length : 0; }
+  _decimals() { return decimalsOf(this._step); }
   _parse(text) {
     const t = text.trim();
     if (!t) return NaN;
@@ -123,11 +124,7 @@ export class ForgoNumberField extends ForgoBase {
     const min = this._num('min'), max = this._num('max'), step = this._step;
     let v = this._parse(this._field.value);
     if (!Number.isFinite(v)) v = min ?? 0;
-    else {
-      /* snap relative to min (or 0), then step */
-      const base = min ?? 0;
-      v = base + Math.round((v - base) / step) * step + steps * step;
-    }
+    else v = clean(quantize(v, step, min ?? 0) + steps * step);   /* snap to the grid from min, then step */
     if (min !== null) v = Math.max(min, v);
     if (max !== null) v = Math.min(max, v);
     this._setText(this._format(v));
@@ -187,7 +184,7 @@ export class ForgoNumberField extends ForgoBase {
     else if (!Number.isFinite(v)) { flags = { badInput: true }; msg = 'Please enter a number.'; }
     else if (min !== null && v < min) { flags = { rangeUnderflow: true }; msg = `Value must be ${min} or more.`; }
     else if (max !== null && v > max) { flags = { rangeOverflow: true }; msg = `Value must be ${max} or less.`; }
-    else if (Math.abs(((v - (min ?? 0)) / step) - Math.round((v - (min ?? 0)) / step)) > 1e-9) {
+    else if (isStepMismatch(v, step, min ?? 0)) {
       flags = { stepMismatch: true }; msg = `Please enter a multiple of ${step}.`;
     }
     this._internals.setValidity(flags, msg, this._field);

@@ -498,9 +498,10 @@
         <div class="section" id="slider">
           <h2>Slider</h2>
           <p class="section-desc">
-            <code>&lt;forgo-slider&gt;</code> (<code>role="slider"</code>): arrows by <code>step</code>, <kbd>PageUp</kbd>/<kbd>PageDown</kbd>
-            by 10%, <kbd>Home</kbd>/<kbd>End</kbd>; click or drag the track. <code>value-text</code> gives screen readers a
-            meaningful value. Form-associated.
+            <code>&lt;forgo-slider&gt;</code>: single or <code>range</code>, linear or <code>scale="log"</code>, snapping to
+            <code>step</code>, ticks, E-series or any list, author ticks with labels, <code>emit="change|release"</code>,
+            keyboard modes, vertical/reversed, tooltips, formatters and custom tracks — built on the shared
+            <code>numeric</code> / <code>scale</code> / <code>series</code> / <code>format</code> / <code>pointer-drag</code> modules.
           </p>
           <div class="demo-grid">
             <div class="demo-box">
@@ -512,10 +513,132 @@
               </div>
             </div>
             <div class="demo-box">
-              <div class="demo-label">Range, step &amp; value text</div>
+              <div class="demo-label">Range with a minimum gap</div>
               <div class="example">
                 <template class="src">
-<forgo-slider aria-label="Zoom" min="50" max="200" step="10" value="100" value-text="{value}%" show-value></forgo-slider>
+<forgo-slider aria-label="Price" range min="0" max="500" step="10" value="100,350" min-gap="50" value-text="${value}" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Linear vs logarithmic (same 1–1000 range)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Linear" min="1" max="1000" value="100" ticks="1,250,500,750,1000" show-value></forgo-slider>
+<forgo-slider aria-label="Logarithmic" scale="log" min="1" max="1000" value="100" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Full spectrum: 1 Hz – 10 GHz (formatter = units.hz)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Frequency" scale="log" min="1" max="1e10" value="2.4e9" tooltip="drag" show-value data-formatter="hz"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Gain in dB (log, decades ticks)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Gain" scale="log" min="0.001" max="1" value="0.1" tick-preset="decades" show-value data-formatter="db"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Snap: E3 resistor values</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Resistance" scale="log" min="1" max="1e7" value="4700" snap="e3" tick-preset="powers" show-value data-formatter="ohm"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Snap: 1-2-5 gain</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Gain" scale="log" min="0.5" max="1000" value="20" snap="1-2-5" tick-preset="decades" show-value data-formatter="gain"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Snap: Fibonacci stops</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Fibonacci" min="1" max="89" value="13" snap="1,2,3,5,8,13,21,34,55,89" ticks="1,2,3,5,8,13,21,34,55,89" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Snap to labelled ticks</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Fan speed" value="50" ticks="0:Off,25:Low,50:Med,75:High,100:Max" snap="ticks"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Emission: change vs release (watch the counters)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider id="emit-change" aria-label="Emits while dragging" value="30"></forgo-slider>
+<output class="emit-stats" data-for="emit-change"></output>
+<forgo-slider id="emit-release" aria-label="Emits on release" value="30" emit="release"></forgo-slider>
+<output class="emit-stats" data-for="emit-release"></output>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Keyboard modes: step · tick · snap</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Step by 5" step="5" value="50" show-value></forgo-slider>
+<forgo-slider aria-label="Tick to tick" value="50" ticks="0,25,50,75,100" keyboard-mode="tick" show-value></forgo-slider>
+<forgo-slider aria-label="Snap 1-2-5" scale="log" min="1" max="100" value="10" snap="1-2-5" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Orientation × direction</div>
+              <div class="example">
+                <template class="src">
+<div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+  <div style="display:flex;flex-direction:column;gap:20px;width:220px">
+    <forgo-slider aria-label="Horizontal" value="30" ticks="0,50,100"></forgo-slider>
+    <forgo-slider aria-label="Horizontal reversed" value="30" ticks="0,50,100" reverse></forgo-slider>
+  </div>
+  <forgo-slider aria-label="Vertical" vertical value="30" ticks="0:0,50:50,100:100" style="--forgo-slider-length:160px"></forgo-slider>
+  <forgo-slider aria-label="Vertical reversed" vertical reverse value="30" ticks="0:0,50:50,100:100" style="--forgo-slider-length:160px"></forgo-slider>
+</div>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Custom track: hue gradient</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Hue" min="0" max="360" value="200" no-fill tooltip="drag" value-text="{value}°" data-size="lg">
+  <span slot="track" style="background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></span>
+</forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Sizes × colors</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Small" data-size="sm" value="30" data-color="success"></forgo-slider>
+<forgo-slider aria-label="Medium" value="50" data-color="warn"></forgo-slider>
+<forgo-slider aria-label="Large" data-size="lg" value="70" data-color="danger"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Disabled & invalid config</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Disabled" value="40" disabled></forgo-slider>
+<forgo-slider aria-label="Invalid (log, min 0)" scale="log" min="0" max="10"></forgo-slider>
                 </template>
               </div>
             </div>
