@@ -25,7 +25,7 @@
  *   (+ the picker's --forgo-color-picker-*)
  * Parts: trigger, chip, value, panel (+ the picker's parts)
  */
-import { FormControl, css, isDisabled } from '../base.js';
+import { FormControl, css, isDisabled, labelText } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { colorPanelStyles, ColorPanel } from './color-panel.js';
@@ -63,7 +63,7 @@ const styles = css`
 `;
 
 export class ForgoColorSwatch extends FormControl {
-  static observedAttributes = ['value', 'label', 'alpha', 'palette', 'eyedropper', 'format', 'disabled', 'placement'];
+  static observedAttributes = ['value', 'label', 'alpha', 'palette', 'eyedropper', 'format', 'disabled', 'placement', 'aria-label'];
 
   constructor() {
     super();
@@ -146,7 +146,7 @@ export class ForgoColorSwatch extends FormControl {
 
   _sync() {
     const hex = this._panel.hex;
-    const label = this.getAttribute('label') || this.getAttribute('aria-label') || 'Color';
+    const label = labelText(this, this._internals, { attr: 'label', fallback: 'Color' });
     this._btn.style.setProperty('--_c', hex);
     this._btn.querySelector('.value').textContent = hex;
     this._btn.setAttribute('aria-label', `${label}: ${hex}`);
