@@ -20,7 +20,7 @@
  */
 import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
-import { _comboChevron, comboTriggerStyles } from './combo-helpers.js';
+import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-helpers.js';
 import { readOptions } from '../../shared/options.js';
 import { Typeahead } from '../../shared/typeahead.js';
 
@@ -56,10 +56,9 @@ export class ForgoSelect extends FormControl {
     this._trigger.appendChild(_comboChevron());
     wrap.appendChild(this._trigger);
     root.appendChild(wrap);
-    this._wrap = wrap;
     this._ph = ph;
 
-    var searchable = this.getAttribute('search') !== 'false';
+    const searchable = this.getAttribute('search') !== 'false';
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
       combobox: this._trigger,
       searchable: searchable,
@@ -115,13 +114,7 @@ export class ForgoSelect extends FormControl {
   /* Disabled, name, form value and validity — everything derived from state. */
   _syncState() {
     const disabled = isDisabled(this);
-    this._trigger.tabIndex = disabled ? -1 : 0;
-    if (disabled) this._trigger.setAttribute('aria-disabled', 'true');
-    else this._trigger.removeAttribute('aria-disabled');
-    if (disabled) {
-      if (this._listbox.isOpen) this._close(false);
-      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
-    }
+    _comboSyncTrigger(this, this._trigger, disabled, () => { if (this._listbox.isOpen) this._close(false); });
     this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);

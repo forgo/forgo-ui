@@ -26,8 +26,9 @@ import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
+import { readText } from '../../shared/clipboard.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
-  comboTriggerStyles, comboDropdownStyles } from '../select/combo-helpers.js';
+  comboTriggerStyles, comboDropdownStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
 
 export class ForgoCreatable extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
@@ -47,11 +48,11 @@ export class ForgoCreatable extends FormControl {
     this._validateTimer = null;
     this._validateSeq = 0;
     this._isOpen = false;
-    var ph = this.getAttribute('placeholder') || '';
+    let ph = this.getAttribute('placeholder') || '';
     this._delim = this.getAttribute('delimiter') || '';
 
     /* -- Trigger: pills + placeholder, looks like forgo-combo ---------- */
-    var wrap = document.createElement('div');
+    let wrap = document.createElement('div');
     wrap.className = 'forgo-combo';
     this._trigger = document.createElement('div');
     this._trigger.className = 'forgo-combo-trigger';
@@ -81,20 +82,19 @@ export class ForgoCreatable extends FormControl {
     /* Screen reader live region */
     this._live = liveRegion(wrap);
 
-    this._name = this.getAttribute('name') || '';
     this.shadowRoot.appendChild(wrap);
     this._wrap = wrap;
     this._ph = ph;
 
     /* -- Self-shadowed dropdown panel (appended to body) --------------- */
     /* Dropdown lives in our own shadow root, shown in the top layer. */
-    var sr = this.shadowRoot;
+    let sr = this.shadowRoot;
     if (!sr.adoptedStyleSheets.includes(comboDropdownStyles))
       sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, comboDropdownStyles];
     this._dropdown = document.createElement('div');
     this._dropdown.className = 'forgo-combo-dropdown';
-    var dr = this._dropdown;
-    var inputWrap = document.createElement('div');
+    let dr = this._dropdown;
+    let inputWrap = document.createElement('div');
     inputWrap.className = 'forgo-combo-search';
     this._input = document.createElement('input');
     this._input.type = 'text';
@@ -142,9 +142,7 @@ export class ForgoCreatable extends FormControl {
         /* Ctrl/Cmd+V on trigger: open dropdown and let paste land in input */
         e.preventDefault();
         this._open();
-        navigator.clipboard.readText().then(text => {
-          if (text) this._commitMulti(text);
-        }).catch(() => {});
+        readText().then(text => { if (text) this._commitMulti(text); });
       }
     });
 
@@ -152,7 +150,7 @@ export class ForgoCreatable extends FormControl {
     this._trigger.addEventListener('paste', e => {
       if (this._isOpen) return;
       e.preventDefault();
-      var text = (e.clipboardData || window.clipboardData).getData('text');
+      let text = e.clipboardData.getData('text');
       if (text) {
         this._open();
         this._commitMulti(text);
@@ -162,11 +160,11 @@ export class ForgoCreatable extends FormControl {
     /* -- Keyboard: input ------------------------------------------- */
     /* stopPropagation on every handled key so nothing leaks to parent */
     this._input.addEventListener('keydown', e => {
-      var val = this._input.value;
+      let val = this._input.value;
       if (e.key === 'Enter') {
         e.preventDefault();
         e.stopPropagation();
-        var trimmed = val.trim();
+        let trimmed = val.trim();
         if (trimmed) this._commit(trimmed);
         else this._close();
         return;
@@ -174,7 +172,7 @@ export class ForgoCreatable extends FormControl {
       if (this._delim && e.key === this._delim) {
         e.preventDefault();
         e.stopPropagation();
-        var before = val.trim();
+        let before = val.trim();
         if (before) this._commit(before);
         return;
       }
@@ -183,7 +181,7 @@ export class ForgoCreatable extends FormControl {
         /* Commit leftover, close, and park focus on the trigger *without*
            preventDefault: the browser's own Tab then moves on from the trigger,
            in either direction, respecting shadow DOM and tabindex order. */
-        var tab_text = val.trim();
+        let tab_text = val.trim();
         if (tab_text) this._commit(tab_text);
         this._input.value = '';
         this._closeQuiet();
@@ -208,10 +206,10 @@ export class ForgoCreatable extends FormControl {
       if (this._input.value !== this._input.value.trimStart()) {
         this._input.value = this._input.value.trimStart();
       }
-      var v = this._input.value;
+      let v = this._input.value;
       if (this._delim && v.indexOf(this._delim) !== -1) { this._commitMulti(v); return; }
       /* Update ghost text but clear invalid state until validation resolves */
-      var text = v.trim();
+      let text = v.trim();
       this._ghost.textContent = text;
       this._ghost.style.display = this._isOpen ? '' : 'none';
       this._ghost.classList.remove('invalid');
@@ -225,7 +223,7 @@ export class ForgoCreatable extends FormControl {
 
     this._input.addEventListener('paste', e => {
       e.preventDefault();
-      var text = (e.clipboardData || window.clipboardData).getData('text');
+      let text = e.clipboardData.getData('text');
       if (text) this._commitMulti(text);
     });
 
@@ -246,16 +244,16 @@ export class ForgoCreatable extends FormControl {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   _split(text) {
-    var re = this._delim ? new RegExp('[' + this._escRegex(this._delim) + '\\n\\r]+') : /[\n\r,]+/;
-    return text.split(re).map(function(s) { return s.trim(); }).filter(Boolean);
+    let re = this._delim ? new RegExp('[' + this._escRegex(this._delim) + '\\n\\r]+') : /[\n\r,]+/;
+    return text.split(re).map(s => s.trim()).filter(Boolean);
   }
 
   /* Programmatic: replace all values (no change event). */
   _setValues(values) {
     if (!this._built) return;
     this._values = [];
-    this._pillArea.querySelectorAll('.forgo-combo-pill:not(.forgo-creatable-ghost)').forEach(function(p) { p.remove(); });
-    for (var i = 0; i < values.length; i++) {
+    this._pillArea.querySelectorAll('.forgo-combo-pill:not(.forgo-creatable-ghost)').forEach(p => p.remove());
+    for (let i = 0; i < values.length; i++) {
       if (this._values.includes(values[i])) continue;
       this._values.push(values[i]);
       this._pillArea.insertBefore(this._mkPill(values[i]), this._ghost);
@@ -265,18 +263,11 @@ export class ForgoCreatable extends FormControl {
 
   /* Disabled + name; form value/validity live in _syncPlaceholder. */
   _syncState() {
-    var disabled = isDisabled(this);
-    this._trigger.tabIndex = disabled ? -1 : 0;
-    if (disabled) {
-      this._trigger.setAttribute('aria-disabled', 'true');
-      this._closeQuiet();
-      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
-    } else {
-      this._trigger.removeAttribute('aria-disabled');
-    }
+    let disabled = isDisabled(this);
+    _comboSyncTrigger(this, this._trigger, disabled, () => this._closeQuiet());
     this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
-    var name = this._trigger.getAttribute('aria-label');
+    let name = this._trigger.getAttribute('aria-label');
     this._input.setAttribute('aria-label', name ? 'Add to ' + name : 'Add value');
     this._syncPlaceholder();
   }
@@ -332,17 +323,16 @@ export class ForgoCreatable extends FormControl {
       return;
     }
     if (this._validateFn) {
-      var result = this._validateFn(text);
+      let result = this._validateFn(text);
       if (result && typeof result.then === 'function') {
         /* Async validator -- await before adding */
-        var self = this;
-        result.then(function(err) {
+        result.then(err => {
           if (err) {
-            self._showError('\u201c' + text + '\u201d \u2014 ' + err);
-            self._input.value = '';
-            self._syncGhost();
+            this._showError('\u201c' + text + '\u201d \u2014 ' + err);
+            this._input.value = '';
+            this._syncGhost();
           } else {
-            self._addPill(text);
+            this._addPill(text);
           }
         });
         return;
@@ -371,49 +361,48 @@ export class ForgoCreatable extends FormControl {
 
   _commitMulti(text) {
     this._clearError();
-    var re = this._delim
+    let re = this._delim
       ? new RegExp('[' + this._escRegex(this._delim) + '\\n\\r]+')
       : /[\n\r]+/;
-    var parts = text.split(re).map(function(s) { return s.trim(); }).filter(Boolean);
-    var self = this;
+    let parts = text.split(re).map(s => s.trim()).filter(Boolean);
 
     /* Validate all parts (some may be async) then add valid ones */
-    var validations = parts.map(function(part) {
-      if (self._values.includes(part)) return { part: part, err: '' }; /* skip duplicates silently */
-      if (!self._validateFn) return { part: part, err: '' };
-      var result = self._validateFn(part);
+    let validations = parts.map(part => {
+      if (this._values.includes(part)) return { part, err: '' }; /* skip duplicates silently */
+      if (!this._validateFn) return { part, err: '' };
+      let result = this._validateFn(part);
       if (result && typeof result.then === 'function') {
-        return result.then(function(err) { return { part: part, err: err || '' }; });
+        return result.then(err => ({ part, err: err || '' }));
       }
       return { part: part, err: result || '' };
     });
 
-    Promise.all(validations).then(function(results) {
-      var added = 0, errors = [];
-      for (var i = 0; i < results.length; i++) {
+    Promise.all(validations).then(results => {
+      let added = 0, errors = [];
+      for (let i = 0; i < results.length; i++) {
         if (results[i].err) {
           errors.push('\u201c' + results[i].part + '\u201d \u2014 ' + results[i].err);
-        } else if (!self._values.includes(results[i].part)) {
-          self._values.push(results[i].part);
-          self._pillArea.insertBefore(self._mkPill(results[i].part), self._ghost);
+        } else if (!this._values.includes(results[i].part)) {
+          this._values.push(results[i].part);
+          this._pillArea.insertBefore(this._mkPill(results[i].part), this._ghost);
           added++;
         }
       }
-      self._input.value = '';
-      self._syncGhost();
-      self._syncFeedback();
-      self._syncPlaceholder();
-      if (added) self.dispatchEvent(new Event('change', { bubbles: true }));
-      if (errors.length) self._showError(errors.join('; '));
-      if (added) self._announce(added + ' added. ' + self._values.length + ' total.');
+      this._input.value = '';
+      this._syncGhost();
+      this._syncFeedback();
+      this._syncPlaceholder();
+      if (added) this.dispatchEvent(new Event('change', { bubbles: true }));
+      if (errors.length) this._showError(errors.join('; '));
+      if (added) this._announce(added + ' added. ' + this._values.length + ' total.');
     });
   }
 
   _remove(val) {
-    var idx = this._values.indexOf(val);
+    let idx = this._values.indexOf(val);
     if (idx === -1 || isDisabled(this)) return;
     this._values.splice(idx, 1);
-    var pill = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
+    let pill = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
     if (pill) pill.remove();
     this._syncPlaceholder();
     this.dispatchEvent(new Event('change', { bubbles: true }));
@@ -434,7 +423,7 @@ export class ForgoCreatable extends FormControl {
 
   _syncPlaceholder() {
     _comboFormSync(this, this._internals, this._values, this._trigger, this._delim || ',');
-    var hasPills = this._values.length > 0;
+    let hasPills = this._values.length > 0;
     this._pillArea.style.display = hasPills ? '' : 'none';
     if (!this._isOpen) {
       this._phEl.textContent = hasPills ? '' : this._ph;
@@ -447,12 +436,12 @@ export class ForgoCreatable extends FormControl {
   }
 
   _syncGhost() {
-    var text = this._input.value.trim();
+    let text = this._input.value.trim();
     this._ghost.textContent = text;
     this._ghost.style.display = this._isOpen ? '' : 'none';
     /* Ghost reflects invalid state from the feedback area (which handles
        both sync and async validation) plus the local duplicate check */
-    var invalid = false;
+    let invalid = false;
     if (text) {
       if (this._values.includes(text)) invalid = true;
       else invalid = this._feedbackEl.classList.contains('has-error');
@@ -464,13 +453,13 @@ export class ForgoCreatable extends FormControl {
 
   _hintKeys() {
     if (!this._delim) return '<kbd>Enter</kbd>';
-    var labels = { ',': ',', ' ': 'Space', '|': '|', '/': '/' };
+    let labels = { ',': ',', ' ': 'Space', '|': '|', '/': '/' };
     return '<kbd>' + esc(labels[this._delim] || this._delim) + '</kbd> or <kbd>Enter</kbd>';
   }
 
   _syncFeedback() {
-    var text = this._input.value.trim();
-    var keys = this._hintKeys();
+    let text = this._input.value.trim();
+    let keys = this._hintKeys();
     if (!text) {
       this._feedbackEl.innerHTML = '';
       this._feedbackEl.className = 'forgo-creatable-feedback';
@@ -488,17 +477,16 @@ export class ForgoCreatable extends FormControl {
       this._syncGhost();
       return;
     }
-    var result = this._validateFn(text);
+    let result = this._validateFn(text);
     if (result && typeof result.then === 'function') {
       /* Async validator -- show loading, resolve with stale guard */
-      var seq = ++this._validateSeq;
+      let seq = ++this._validateSeq;
       this._feedbackEl.innerHTML = '<span class="forgo-creatable-hint">Checking\u2026</span>';
       this._feedbackEl.className = 'forgo-creatable-feedback';
-      var self = this;
-      result.then(function(err) {
-        if (self._validateSeq !== seq) return;
-        self._showValidationResult(text, err || '', keys);
-        self._syncGhost();
+      result.then(err => {
+        if (this._validateSeq !== seq) return;
+        this._showValidationResult(text, err || '', keys);
+        this._syncGhost();
       });
     } else {
       /* Sync validator */

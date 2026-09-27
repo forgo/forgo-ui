@@ -213,3 +213,13 @@ export function _comboChevron() {
   el.className = 'forgo-combo-chevron';
   return el;
 }
+
+/** A custom trigger's disabled state: out of the tab order, aria-disabled,
+    popup closed (`close()`), and never left holding focus. */
+export function _comboSyncTrigger(host, trigger, disabled, close) {
+  trigger.tabIndex = disabled ? -1 : 0;
+  if (!disabled) { trigger.removeAttribute('aria-disabled'); return; }
+  trigger.setAttribute('aria-disabled', 'true');
+  close();
+  if (host.shadowRoot.activeElement === trigger) trigger.blur();
+}

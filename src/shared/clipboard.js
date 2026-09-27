@@ -5,6 +5,7 @@
  *
  *   await copyText('hello')   → true when copied, false otherwise (never throws)
  *   await copyWithFeedback(host, text, { live, setDone })   (see below)
+ *   await readText()          → clipboard text, or '' when unavailable / refused (never throws)
  */
 import { announce } from './announce.js';
 
@@ -17,6 +18,10 @@ export async function copyText(text) {
     }
   } catch { /* fall through to the legacy path */ }
   return legacyCopy(value);
+}
+
+export async function readText() {
+  try { return (await navigator.clipboard?.readText?.()) ?? ''; } catch { return ''; }
 }
 
 function legacyCopy(value) {

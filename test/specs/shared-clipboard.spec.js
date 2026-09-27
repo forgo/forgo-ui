@@ -1,6 +1,6 @@
 import { suite } from '../harness/core.js';
 import { withClipboard, recordingClipboard } from '../harness/stubs.js';
-import { copyText, copyWithFeedback } from '../../src/shared/clipboard.js';
+import { copyText, copyWithFeedback, readText } from '../../src/shared/clipboard.js';
 
 suite('shared/clipboard', ({ test }) => {
   test('uses the async Clipboard API when available', async ({ expect }) => {
@@ -46,5 +46,22 @@ suite('shared/clipboard', ({ test }) => {
     host.addEventListener('copy-error', () => errors++);
     const ok = await withClipboard({ writeText: null, exec: () => false }, () => copyWithFeedback(host, 'x', { live, failed: 'Nope' }));
     await expect(() => [ok, errors, live.textContent]).toEqual([false, 1, 'Nope']);
+  });
+
+  test('readText never throws: missing or refused API gives an empty string', async ({ expect }) => {
+    const desc = Object.getOwnPropertyDescriptor(Navigator.prototype, 'clipboard');
+    const got = [];
+    try {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => undefined });
+      got.push(await readText());
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => ({ readText: () => Promise.reject(new Error('denied')) }) });
+      got.push(await readText());
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => ({ readText: async () => 'pasted' }) });
+      got.push(await readText());
+    } finally {
+      delete navigator.clipboard;
+      if (desc && !('clipboard' in navigator)) Object.defineProperty(Navigator.prototype, 'clipboard', desc);
+    }
+    await expect(() => got).toEqual(['', '', 'pasted']);
   });
 });

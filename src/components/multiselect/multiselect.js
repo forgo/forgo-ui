@@ -25,7 +25,7 @@ import { ForgoListbox } from '../select/listbox.js';
 import { readOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
-  comboTriggerStyles } from '../select/combo-helpers.js';
+  comboTriggerStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
 
 export class ForgoMultiselect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
@@ -178,14 +178,7 @@ export class ForgoMultiselect extends FormControl {
   /* Disabled, name, form value and validity — everything derived from state. */
   _syncState() {
     const disabled = isDisabled(this);
-    this._trigger.tabIndex = disabled ? -1 : 0;
-    if (disabled) {
-      this._trigger.setAttribute('aria-disabled', 'true');
-      if (this._listbox.isOpen) this._close(false);
-      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
-    } else {
-      this._trigger.removeAttribute('aria-disabled');
-    }
+    _comboSyncTrigger(this, this._trigger, disabled, () => { if (this._listbox.isOpen) this._close(false); });
     this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
