@@ -1,26 +1,37 @@
 /**
- * <forgo-alert> — inline status message (banner / callout).
+ * An inline status message (banner / callout).
  *
- * Usage:
  *   <forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>
  *   <forgo-alert kind="danger" heading="Payment failed" dismissible live>
  *     Update your card to continue.
  *     <forgo-button slot="actions" data-size="sm">Update card</forgo-button>
  *   </forgo-alert>
  *
- * Attributes: kind (info | success | warn | danger; default info), heading,
- *   dismissible, live (announce: danger/warn → role=alert, others → role=status),
- *   icon (override or "none")
- * Methods: dismiss(); Events: dismiss (cancelable — preventDefault keeps it)
- * Slots: default (message), heading, actions
+ * Static alerts are plain regions named by their heading; only `live` ones get a
+ * live role, so page-load content isn't announced out of context. On dismiss the
+ * element hides and focus — if it was inside — moves to the next tabbable element,
+ * never to <body>.
  *
- * Static alerts are plain regions (named by their heading); only `live` ones
- * get a live role, so page-load content isn't announced out of context. On
- * dismiss the element hides, and focus — if it was inside — moves to the next
- * tabbable element (shared/tabbables neighborTabbable), never to <body>.
- *
- * CSS custom properties: --forgo-alert-bg / -fg / -border / -accent / -radius / -pad
- * Parts: alert, icon, heading, body, actions, dismiss
+ * @tag forgo-alert
+ * @attr {'info'|'success'|'warn'|'danger'} [kind=info] - Meaning: sets the icon, the default color and (with live) the role.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} data-color - Color override (kind keeps the role).
+ * @attr {string} heading - Heading text (or use the heading slot).
+ * @attr {boolean} dismissible - Shows a dismiss button.
+ * @attr {boolean} live - Announce it: danger/warn → role=alert, others → role=status.
+ * @attr {string} icon - Icon name override, or "none".
+ * @method dismiss() - Hide it (fires a cancelable dismiss first).
+ * @event dismiss - About to hide (cancelable — preventDefault keeps it).
+ * @slot - The message.
+ * @slot heading - Rich heading content.
+ * @slot actions - Buttons or links under the message.
+ * @csspart alert - The box.
+ * @csspart icon - The leading icon.
+ * @csspart heading - The heading.
+ * @csspart body - The message.
+ * @csspart actions - The actions row.
+ * @csspart dismiss - The dismiss button.
+ * @cssstate slot-heading - A heading is slotted.
+ * @cssstate slot-actions - Actions are slotted.
  */
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';

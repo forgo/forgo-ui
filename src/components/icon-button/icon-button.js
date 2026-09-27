@@ -1,39 +1,21 @@
 /**
- * <forgo-icon-button> — icon-only button primitive.
+ * An icon-only button.
  *
- * This component has zero dependencies on the rest of the library and
- * exposes its visual surface entirely through CSS custom properties.
- * Skin it by setting --forgo-icon-button-* on the host (or any ancestor)
- * — or load forgo-theme.css for the starter theme's data-* shortcuts.
- *
- * Public CSS custom-property surface:
- *   --forgo-icon-button-size      — 28px default. Square dimension of the button.
- *   --forgo-icon-button-icon-size — 18px default. SVG glyph size inside.
- *   --forgo-icon-button-radius    — border radius of the button.
- *   --forgo-icon-button-fg        — foreground/icon color (default state).
- *   --forgo-icon-button-fg-hover  — foreground on hover.
- *   --forgo-icon-button-bg        — background (transparent by default).
- *   --forgo-icon-button-bg-hover  — background on hover.
- *   --forgo-icon-button-border    — border color (transparent by default).
- *   --forgo-icon-button-focus-ring — focus ring shadow.
- *   --forgo-icon-button-bg-pressed / -fg-pressed — the pressed (on) state.
- *   --forgo-icon-button-transition — transition timing.
- *
- * Attributes:
- *   icon      — required, name of the registered icon to render.
- *   label     — required: the button's accessible name (host aria-label wins).
- *   disabled  — boolean, propagates to the inner <button>.
- *   pressed   — boolean; exposes aria-pressed (a toggle button's on state).
- *   toggle    — boolean; clicks flip `pressed` and fire `change`.
- *
- * No vocabulary attributes — sizes/variants/colors are styling concerns,
- * set via CSS variables or a theme stylesheet.
- *
- * Usage:
  *   <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
- *   <!-- with starter theme: -->
- *   <forgo-icon-button icon="trash" label="Delete" data-variant="danger"
- *                       data-size="sm"></forgo-icon-button>
+ *   <forgo-icon-button icon="trash" label="Delete" data-variant="danger" data-size="sm"></forgo-icon-button>
+ *   <forgo-icon-button toggle icon="bold" label="Bold"></forgo-icon-button>
+ *
+ * @tag forgo-icon-button
+ * @attr {string} icon - Registered icon name.
+ * @attr {string} label - Accessible name (required; host aria-label wins).
+ * @attr {'primary'|'danger'|'ghost'} data-variant - Style (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {boolean} toggle - Clicks flip pressed and fire change.
+ * @attr {boolean} pressed - On (exposes aria-pressed).
+ * @attr {boolean} disabled - Disabled.
+ * @prop {boolean} pressed - On.
+ * @event change - Toggled (toggle mode).
+ * @csspart button - The button.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

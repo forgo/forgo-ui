@@ -1,47 +1,22 @@
 /**
- * <forgo-tree> + <forgo-tree-item> — hierarchical list (WAI-ARIA APG tree view).
+ * A hierarchical list (WAI-ARIA tree view): <forgo-tree> with nested
+ * <forgo-tree-item>s.
  *
- * Usage:
  *   <forgo-tree aria-label="Files">
  *     <forgo-tree-item value="src" expanded>
- *       <forgo-icon slot="icon" name="folder"></forgo-icon>src
+ *       <forgo-icon slot="icon" name="folder"></forgo-icon>
+ *       src
  *       <forgo-tree-item value="src/index.js">index.js</forgo-tree-item>
- *       <forgo-tree-item value="src/app.js" selected>app.js</forgo-tree-item>
  *     </forgo-tree-item>
  *     <forgo-tree-item value="docs" lazy>docs</forgo-tree-item>
  *   </forgo-tree>
  *
- * Nest items directly; an item's own text is its label.
- *
- * <forgo-tree> attributes: selection (single | multiple | none; default single),
- *   aria-label / aria-labelledby
- * Properties: value (single: string; multiple: string[]), selectedItems,
- *   items (all), visibleItems; expandAll(), collapseAll()
- * Events: change (selection changed), select (an item was activated —
- *   click, Enter, Space; detail { item, value }), toggle (from an item;
- *   detail { expanded })
- *
- * <forgo-tree-item> attributes: value (default: its label), expanded,
- *   selected, disabled (the item and its subtree), lazy (shows an expander
- *   before children exist; expanding it with no children sets the `loading`
- *   state / aria-busy until children are appended — load them on `toggle`)
- * Slots: default (label), icon, end (trailing badges/actions), loading
- * Properties: expanded, selected, label, value, isBranch, toggle(force?)
- *
- * Keyboard: ↓ ↑ move, → expands / enters, ← collapses / goes to the parent
- *   (mirrored in RTL), Home/End, * expands all siblings, typing jumps to a
- *   label (shared/typeahead), Enter/Space select. Multiple: Space toggles,
- *   Shift+↓/↑ extend, Shift+Space / Shift+click select a range,
- *   Ctrl/⌘+click toggles, Ctrl/⌘+A selects all. One Tab stop (roving
- *   tabindex); collapsing a branch that holds focus moves focus to it.
- *
- * Roles come from ElementInternals: tree on the host, treeitem on each item
- * (aria-level / -posinset / -setsize / -expanded / -selected computed here).
- *
- * CSS custom properties: --forgo-tree-row-h / -pad-x / -gap / -indent /
- *   -radius / -fg / -fg-hover / -bg-hover / -fg-selected / -bg-selected /
- *   -toggle-fg / -text / -focus-ring / -transition
- * Parts (item): row, toggle, label, group, loading
+ * Keys: ↓/↑ move, → expands / enters, ← collapses / goes to the parent
+ * (mirrored in RTL), Home/End, * expands siblings, typing jumps to a label,
+ * Enter/Space select. Multiple: Space toggles, Shift+↓/↑ extend, Shift+click a
+ * range, Ctrl/⌘+click toggles, Ctrl/⌘+A all. One Tab stop; collapsing (or
+ * removing) the focused branch moves focus to a sensible item. Roles and
+ * aria-level / posinset / setsize / expanded / selected come from ElementInternals.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
@@ -104,6 +79,35 @@ const treeStyles = css`
 `;
 
 
+/**
+ * One node of a <forgo-tree>: its own text is its label; nested items are its
+ * children.
+ *
+ * @tag forgo-tree-item
+ * @attr {string} value - Identifier (default: the label).
+ * @attr {boolean} expanded - Children shown.
+ * @attr {boolean} selected - Selected.
+ * @attr {boolean} disabled - Disabled, with its subtree.
+ * @attr {boolean} lazy - Shows an expander before children exist; loading until they're appended (load them on toggle).
+ * @prop {string} label - The label text.
+ * @prop {boolean} isBranch - Has (or may lazily have) children.
+ * @method toggle(force?) - Expand or collapse; fires toggle.
+ * @event toggle - Expanded or collapsed (detail { expanded }).
+ * @slot - The label.
+ * @slot icon - Leading icon.
+ * @slot end - Trailing badges or actions.
+ * @slot loading - Shown while a lazy branch loads (default "Loading…").
+ * @internal-slot children
+ * @csspart row - The row.
+ * @csspart toggle - The expand chevron.
+ * @csspart label - The label.
+ * @csspart group - The children container.
+ * @csspart loading - The loading row.
+ * @cssstate expanded - Expanded.
+ * @cssstate selected - Selected.
+ * @cssstate loading - A lazy branch is loading.
+ * @cssstate leaf - No children.
+ */
 export class ForgoTreeItem extends ForgoBase {
   static observedAttributes = ['expanded', 'selected', 'disabled', 'lazy'];
 
@@ -187,6 +191,18 @@ export class ForgoTreeItem extends ForgoBase {
   }
 }
 
+/**
+ * The tree: selection, keys and ARIA for its <forgo-tree-item>s.
+ *
+ * @tag forgo-tree
+ * @attr {'single'|'multiple'|'none'} [selection=single] - Selection mode (none: a navigation tree).
+ * @prop {string|string[]} value - Selected value(s).
+ * @prop {HTMLElement[]} selectedItems - Selected items (also items, visibleItems).
+ * @method expandAll() - Expand every branch (also collapseAll()).
+ * @event change - The selection changed.
+ * @event select - An item was activated (click, Enter, Space; detail { item, value }).
+ * @slot - The top-level <forgo-tree-item>s.
+ */
 export class ForgoTree extends ForgoBase {
   static observedAttributes = ['selection'];
 

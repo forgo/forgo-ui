@@ -1,45 +1,32 @@
 /**
- * <forgo-button> — text button primitive.
+ * A button: wraps a native <button> and submits/resets its form.
  *
- * Wraps a native <button> and exposes its visual surface entirely through
- * CSS custom properties. Skin it by setting --forgo-button-* on the host
- * (or any ancestor) — or load forgo-theme.css for the starter theme's
- * data-* shortcuts (data-variant / data-size).
+ *   <forgo-button data-variant="primary">Save</forgo-button>
+ *   <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New</forgo-button>
+ *   <forgo-button aria-label="Add"><forgo-icon slot="left" name="plus"></forgo-icon></forgo-button>
  *
- * Three slots let any icon, svg, or emoji drop in with zero coupling:
- *   left    — leading adornment (e.g. <forgo-icon slot="left" fit>)
- *   default — the label
- *   right   — trailing adornment
+ * Form-associated: type=submit submits the owning <form> (requestSubmit, so
+ * validation and `submit` run); type=reset resets it. Clicks bubble from the
+ * inner button. An icon-only button is centred (the empty label takes no space).
  *
- * Public CSS custom-property surface (all have inline fallbacks — the
- * bare-primitive baseline you get with no theme loaded):
- *   --forgo-button-h            — control height (28px).
- *   --forgo-button-pad-x        — horizontal padding (14px).
- *   --forgo-button-gap          — gap between slots and label (8px).
- *   --forgo-button-radius       — border radius (6px).
- *   --forgo-button-text         — label font size (follows data-size).
- *   --forgo-button-weight       — label weight.
- *   --forgo-button-bg           — background.
- *   --forgo-button-bg-hover     — background on hover.
- *   --forgo-button-fg           — foreground/text color.
- *   --forgo-button-border       — border color.
- *   --forgo-button-shadow       — box-shadow.
- *   --forgo-button-focus-ring   — focus-visible ring.
- *   --forgo-button-transition   — transition timing.
- *
- * Attributes:
- *   data-variant — starter-theme shortcut: primary | success | warn | danger | ghost.
- *   data-size    — starter-theme shortcut: sm | lg.
- *   justify      — left | right (default: centered). Aligns slot/label row.
- *   full-width   — boolean. Button fills its container's inline size.
- *   disabled     — boolean. Propagates to the inner <button>; also honours
- *                  an ancestor <fieldset disabled>.
- *   type         — submit (default, like native) | reset | button.
- *
- * Events: forwards native click from the inner button (it bubbles out of
- * the shadow root). Form-associated (ElementInternals): type=submit submits
- * the owning <form> (form.requestSubmit(), so validation and `submit` run);
- * type=reset resets it.
+ * @tag forgo-button
+ * @attr {'primary'|'success'|'warn'|'danger'|'ghost'} data-variant - Style (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'submit'|'reset'|'button'} [type=submit] - Form behaviour, like native.
+ * @attr {'left'|'right'} justify - Align the content (default centred).
+ * @attr {boolean} full-width - Fill the container's inline size.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @slot - The label.
+ * @slot left - Leading adornment (icon, svg, emoji).
+ * @slot right - Trailing adornment.
+ * @csspart label - The label wrapper.
+ * @cssprop --forgo-button-h - Height (defaults to the data-size height).
+ * @cssprop --forgo-button-bg - Background.
+ * @cssprop --forgo-button-bg-hover - Background on hover.
+ * @cssprop --forgo-button-fg - Text color.
+ * @cssprop --forgo-button-border - Border color.
+ * @cssprop --forgo-button-focus-ring - Focus ring.
+ * @cssstate slot-default - Has a label.
  */
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';

@@ -1,25 +1,26 @@
 /**
- * <forgo-context-menu> — a menu opened on a target element's context menu
- * (right-click / long-press), or from the keyboard with Shift+F10 or the
- * ContextMenu key.
+ * A menu opened on a target's context menu (right-click / long-press), or from the
+ * keyboard with Shift+F10 or the ContextMenu key.
  *
- * Usage:
  *   <div id="canvas" tabindex="0">Right-click me</div>
  *   <forgo-context-menu for="canvas">
  *     <forgo-menu-item icon="copy">Copy</forgo-menu-item>
- *     <forgo-menu-item icon="pencil">Rename</forgo-menu-item>
  *     <hr>
  *     <forgo-menu-item icon="trash" data-variant="danger">Delete</forgo-menu-item>
  *   </forgo-context-menu>
  *
- * Attributes: for (id of the target; default: the parent element)
- * Methods: openAt(x, y), close(); Events: open (detail { x, y, target }), close
+ * The pointer opens it at the pointer, the keyboard at the target. Focus moves
+ * into the menu and returns to the target on close (make the target focusable
+ * for keyboard users). Same keys and item events as <forgo-menu>.
  *
- * Pointer opens at the pointer (a virtual anchor, shared/positioning); the
- * keyboard opens at the target. Focus moves into the menu and returns to the
- * target on close; the target should be focusable for keyboard users.
- * Items re-dispatch `click` on their <forgo-menu-item> (as <forgo-menu>).
- * Shares the menu engine (shared/menu-panel.js) with <forgo-menu>.
+ * @tag forgo-context-menu
+ * @attr {string} for - Id of the target (default: the parent element).
+ * @prop {boolean} isOpen - Open.
+ * @method openAt(x, y) - Open at a viewport point (also close()).
+ * @event open - Opened (detail { x, y, target }).
+ * @event close - Closed.
+ * @csspart panel - The menu.
+ * @csspart item - Each entry.
  */
 import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';

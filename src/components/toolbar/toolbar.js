@@ -1,32 +1,25 @@
 /**
- * <forgo-toolbar> — groups controls into one Tab stop; arrow keys move
- * between them (WAI-ARIA APG toolbar).
+ * Groups controls into one Tab stop; arrow keys move between them (WAI-ARIA
+ * toolbar).
  *
- * Usage:
  *   <forgo-toolbar aria-label="Formatting">
- *     <forgo-icon-button icon="bold" label="Bold"></forgo-icon-button>
- *     <forgo-icon-button icon="italic" label="Italic"></forgo-icon-button>
+ *     <forgo-icon-button toggle icon="bold" label="Bold"></forgo-icon-button>
+ *     <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
  *     <hr>
  *     <forgo-button data-size="sm">Publish</forgo-button>
  *   </forgo-toolbar>
  *
- * Attributes: orientation (horizontal | vertical), aria-label / aria-labelledby
- *   (required when a page has more than one toolbar), data-variant (surface)
- * Slots: default (controls; <hr> becomes a separator)
+ * ←/→ (↑/↓ vertical; mirrored in RTL) move and wrap, Home/End jump; Tab leaves,
+ * and tabbing back returns to the control last used. Disabled controls and
+ * separators are skipped; a control that uses a key itself keeps it (text fields
+ * keep ←/→, sliders their arrows). Name it with aria-label when a page has more
+ * than one.
  *
- * Keyboard: ← → (↑ ↓ when vertical; mirrored in RTL) move between controls
- *   and wrap, Home/End go to the first/last. Tab leaves the toolbar; tabbing
- *   back in returns to the control last used. Disabled controls and
- *   separators are skipped. A control that uses a key itself keeps it
- *   (shared/key-owner): text fields keep ← → Home End, sliders and segmented
- *   controls keep their arrows.
- *
- * Tab stops are managed by redirecting focus, not by rewriting tabindex, so
- * slotted forgo components (whose focusable control lives in their own
- * shadow root) work unchanged.
- *
- * CSS custom properties: --forgo-toolbar-gap / -pad / -bg / -border / -radius / -sep
- * Parts: none (the host is the toolbar)
+ * @tag forgo-toolbar
+ * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
+ * @attr {'surface'} data-variant - A filled, bordered bar.
+ * @attr {'sm'|'md'|'lg'} data-size - Passed to unsized controls inside.
+ * @slot - The controls; <hr> becomes a separator.
  */
 import { ForgoBase, css, isDisabled, sizeInheritStyles } from '../base.js';
 import { tabbables, deepActive } from '../../shared/tabbables.js';

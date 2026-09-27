@@ -1,34 +1,41 @@
 /**
- * <forgo-date-picker> — date field + calendar dialog (WAI-ARIA "date picker
- * dialog" pattern).
+ * A date field with a calendar dialog (WAI-ARIA date picker dialog).
  *
- * Usage:
  *   <forgo-date-picker name="due" aria-label="Due date" value="2026-10-01"
  *     min="2026-01-01" max="2026-12-31"></forgo-date-picker>
  *
- * Attributes: name, value (YYYY-MM-DD), min, max, required, disabled,
- *   locale (default: page/browser), first-day (0 = Sunday … 6; default from
- *   the locale when the browser exposes it, else 0), placeholder, aria-label
- * Properties: value (ISO string, '' if empty/invalid), valueAsDate, disabled,
- *   required, form, validity, checkValidity(), reportValidity(), open(), close()
- * Events: input (typing), change (committed value changed)
+ * The field accepts YYYY-MM-DD. The button opens a dialog with focus on the
+ * selected day (else today). Grid keys: arrows ±1 day / week (mirrored in RTL),
+ * Home/End week start/end, PageUp/PageDown ±1 month (Shift: year), Enter/Space
+ * pick, Escape closes; Tab cycles within the dialog. Days outside min/max are
+ * disabled. Validity: valueMissing, badInput, rangeUnderflow, rangeOverflow.
  *
- * The field accepts YYYY-MM-DD (its format is the field's description). The
- * calendar button opens a dialog; focus goes to the selected day (else
- * today). Grid keys: arrows ±1 day / ±1 week, Home/End start/end of week,
- * PageUp/PageDown ±1 month, Shift+PageUp/PageDown ±1 year, Enter/Space pick,
- * Escape closes; Tab cycles within the dialog. Days outside min/max are
- * disabled. On close, focus returns to the calendar button.
- *
- * Form-associated: submits YYYY-MM-DD under `name`; validity reports
- * valueMissing / badInput (unparseable) / rangeUnderflow / rangeOverflow;
- * form.reset() restores the `value` attribute.
- *
- * CSS custom properties: --forgo-date-picker-bg / -fg / -border / -radius /
- *   -focus-ring, --forgo-date-picker-panel-bg / -panel-border / -panel-shadow,
- *   --forgo-date-picker-day-size, --forgo-date-picker-selected-bg / -selected-fg,
- *   --forgo-date-picker-today
- * Parts: field, button, dialog, heading, prev, next, grid, day
+ * @tag forgo-date-picker
+ * @attr {string} value - YYYY-MM-DD.
+ * @attr {string} min - Earliest allowed date.
+ * @attr {string} max - Latest allowed date.
+ * @attr {string} locale - Month/weekday names (default: page / browser).
+ * @attr {number} first-day - First weekday, 0 = Sunday … 6 (default from the locale).
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Must have a date to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - ISO date ('' when empty or invalid).
+ * @prop {Date|null} valueAsDate - The date.
+ * @method open() - Open the calendar (also close()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - Typing.
+ * @event change - The committed date changed.
+ * @csspart field - The text field.
+ * @csspart button - The calendar button.
+ * @csspart dialog - The calendar popup.
+ * @csspart heading - Month and year.
+ * @csspart prev - Previous-month button.
+ * @csspart next - Next-month button.
+ * @csspart grid - The day grid.
+ * @csspart day - Each day cell.
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

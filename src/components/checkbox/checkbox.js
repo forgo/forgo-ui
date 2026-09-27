@@ -1,26 +1,33 @@
 /**
- * <forgo-checkbox> — accessible checkbox with label, description, and indeterminate support.
+ * A checkbox with a label, an optional description and an indeterminate state.
  *
- * Usage:
  *   <forgo-checkbox name="agree" value="1">I agree</forgo-checkbox>
- *   <forgo-checkbox label="I agree" name="agree" value="1"></forgo-checkbox>
  *   <forgo-checkbox checked label="Enabled" description="Turn on notifications"></forgo-checkbox>
- *   <forgo-checkbox indeterminate></forgo-checkbox>
- *   <forgo-checkbox label-position="left" label="Left-aligned"></forgo-checkbox>
+ *   <forgo-checkbox indeterminate label="Some selected"></forgo-checkbox>
  *
- * Attributes: checked, indeterminate, disabled, required, name, value, label, description,
- *   label-position, data-id
- * Properties: checked (boolean), indeterminate (boolean), value (string), disabled (boolean),
- *   required (boolean), form, validity, checkValidity(), reportValidity()
- * Events: change (bubbles: true)
+ * The label is the `label` attribute or the content. Space toggles (WAI-ARIA
+ * checkbox); Enter doesn't. Form-associated: submits `value` (default "on")
+ * under `name` while checked; `required` blocks submit while unchecked.
  *
- * The label is the `label` attribute or the element's content (default slot).
- * Space toggles (per the WAI-ARIA checkbox pattern); Enter does not.
- *
- * Form-associated (ElementInternals): submits `value` (default "on") under
- * `name` while checked; `required` blocks submit while unchecked;
- * form.reset() restores the initial checked state; <label for> and
- * aria-label name the control.
+ * @tag forgo-checkbox
+ * @attr {boolean} checked - Checked.
+ * @attr {boolean} indeterminate - Mixed state (cleared by a user toggle).
+ * @attr {string} label - Label text (or use the content).
+ * @attr {string} description - Secondary text under the label.
+ * @attr {'right'|'left'} [label-position=right] - Which side the label sits on.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {string} [value=on] - Submitted while checked.
+ * @attr {boolean} required - Must be checked to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {boolean} checked - Checked.
+ * @prop {boolean} indeterminate - Mixed state.
+ * @method toggle() - Flip as a user would (fires change).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Toggled by the user.
+ * @slot - The label (when there's no label attribute).
+ * @csspart control - The box.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';

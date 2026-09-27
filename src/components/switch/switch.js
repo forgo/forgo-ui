@@ -1,31 +1,30 @@
 /**
- * <forgo-switch> — on/off toggle (WAI-ARIA switch).
+ * An on/off toggle (WAI-ARIA switch).
  *
- * Usage:
  *   <forgo-switch name="alerts">Email alerts</forgo-switch>
  *   <forgo-switch name="beta" value="yes" checked>Beta features</forgo-switch>
  *   <forgo-switch label-position="left" disabled>Locked</forgo-switch>
  *
- * Attributes: checked, disabled, required, name, value (default "on"),
- *   label-position (right|left), aria-label
- * Properties: checked, disabled, required, value, form, validity,
- *   checkValidity(), reportValidity(), toggle()
- * Events: change (bubbles: true) — user toggles only
+ * The label is the content. Click, Space or Enter toggles. Submits `value` under
+ * `name` while on; `required` blocks submit while off.
  *
- * The label is the element's content (default slot). Click, Space or Enter
- * toggles. Form-associated: submits `value` under `name` while on; `required`
- * blocks submit while off; form.reset() restores the initial state;
- * <label for> and aria-label name the switch.
- *
- * CSS custom properties:
- *   --forgo-switch-w / -h          track size (32px / 18px)
- *   --forgo-switch-bg              track (off)
- *   --forgo-switch-bg-checked      track (on)
- *   --forgo-switch-thumb           thumb color
- *   --forgo-switch-gap             space between switch and label
- *   --forgo-switch-focus-ring      keyboard focus ring
- *   --forgo-switch-transition      thumb/track timing
- * Parts: track, thumb, label
+ * @tag forgo-switch
+ * @attr {boolean} checked - On.
+ * @attr {'right'|'left'} [label-position=right] - Which side the label sits on.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale (the track scales with it).
+ * @attr {string} name - Form field name.
+ * @attr {string} [value=on] - Submitted while on.
+ * @attr {boolean} required - Must be on to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {boolean} checked - On.
+ * @method toggle() - Flip as a user would (fires change).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Toggled by the user.
+ * @slot - The label.
+ * @csspart track - The track.
+ * @csspart thumb - The thumb.
+ * @csspart label - The label.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';

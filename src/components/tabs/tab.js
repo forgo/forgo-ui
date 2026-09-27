@@ -1,39 +1,22 @@
 /**
- * <forgo-tab> — a single tab, shared by all three tab containers
- * (<forgo-tabs-line>, <forgo-tabs-box>, <forgo-tabs-folder>).
+ * One tab, shared by all three tab containers. It owns no selection logic: the
+ * container manages selection, roving tabindex, keys and ARIA, and cascades its
+ * look into the tab through the --forgo-tab-* variables.
  *
- * A tab is a presentation primitive: it owns no selection logic of its
- * own. Its parent container manages selection, roving tabindex, keyboard
- * navigation and ARIA wiring, and cascades the container's look into the
- * tab through the shared --forgo-tab-* custom properties (which inherit
- * across the light-DOM boundary from the container host).
+ *   <forgo-tabs-line value="a">
+ *     <forgo-tab value="a" panel="panel-a">Overview</forgo-tab>
+ *     <forgo-tab value="b"><forgo-icon slot="left" name="user"></forgo-icon>People</forgo-tab>
+ *   </forgo-tabs-line>
  *
- * Three slots — left / default (label) / right — mirror <forgo-button>.
- *
- * Public CSS custom-property surface (set by the container, overridable):
- *   --forgo-tab-h            — min height.
- *   --forgo-tab-pad-x        — horizontal padding.
- *   --forgo-tab-gap          — gap between slots and label.
- *   --forgo-tab-radius       — corner radius.
- *   --forgo-tab-text         — label font size.
- *   --forgo-tab-weight       — label weight.
- *   --forgo-tab-justify      — content alignment (flex-start|center|flex-end).
- *   --forgo-tab-fg / -fg-hover / -fg-selected   — text colors.
- *   --forgo-tab-bg / -bg-hover / -bg-selected   — backgrounds.
- *   --forgo-tab-focus-ring   — focus-visible ring.
- *   --forgo-tab-transition   — transition timing.
- *
- * Attributes:
- *   value     — required identifier emitted in the container's change event.
- *   disabled  — boolean. Not selectable; skipped by keyboard nav; aria-disabled.
- *   panel     — id of the element this tab controls (same document/shadow tree).
- *               The container makes it role=tabpanel, labelled by this tab, and
- *               shows it only while the tab is selected.
- *   justify   — left | center | right. Per-tab override of the container's
- *               justify cascade.
- *
- * State attributes (managed by the container — do not set by hand):
- *   selected  — reflects the active tab.
+ * @tag forgo-tab
+ * @attr {string} value - Identifier emitted in the container's change event.
+ * @attr {string} panel - Id of the element this tab controls (becomes its tabpanel).
+ * @attr {boolean} disabled - Not selectable; skipped by keys.
+ * @attr {'left'|'center'|'right'} justify - Per-tab content alignment.
+ * @slot - The label.
+ * @slot left - Leading adornment.
+ * @slot right - Trailing adornment.
+ * @csspart tab - The tab.
  */
 import { ForgoBase, css } from '../base.js';
 import { uid } from '../../shared/ids.js';

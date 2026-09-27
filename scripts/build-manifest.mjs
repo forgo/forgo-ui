@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+/**
+ * build-manifest — custom-elements.json from the components' JSDoc headers,
+ * validated against the code so the docs can't drift.
+ *
+ * Each element documents itself in a header block with the standard web
+ * component tags (the ones the Custom Elements Manifest analyzer, IDEs and
+ * Storybook read — no dependency on any of them):
+ *
+ *   /**
+ *    * <free text: summary on the first paragraph, then usage / notes>
+ *    *
+ *    * @tag forgo-badge
+ *    * @summary A small status / count label.        (optional; else 1st paragraph)
+ *    * @attr {'soft'|'solid'|'outline'} [data-variant=soft] - Fill style.
+ *    * @attr {boolean} dot - Status dot only.
+ *    * @prop {string} value - The current value.
+ *    * @method show() - Open it.
+ *    * @event change - The value was committed.
+ *    * @slot - Default: the label text.                (default slot)
+ *    * @slot left - Leading icon.
+ *    * @csspart badge - The pill.
+ *    * @cssprop --forgo-badge-bg - Background.          (optional: CSS vars are
+ *    *                                                   derived from the code)
+ *    * @cssstate slot-left - …                          (optional)
+ *    *\/
+ *
+ * Checks (fail the build):
+ *   - every define()d element has a header with its @tag
+ *   - every <slot> / part="…" in the file is documented (@slot / @csspart), and
+ *     nothing documented is missing from the code (`@internal-slot name` for
+ *     slots that aren't author-facing)
+ *   - every observedAttributes entry is an @attr (aria-* excepted)
+ *   - every event the file dispatches is an @event (forgo-* internal events excepted)
+ *   - every @cssprop exists in the code
+ * CSS custom properties themselves are derived from the code (the file and the
+ * family modules it imports), so that list can never go stale.
+ *
+ * `node scripts/build-manifest.mjs [--check]` — zero dependencies.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'custom-elements.json');
+const { parseVars, RESERVED } = await import(pathToFileURL(path.join(ROOT, 'scripts', 'lint-tokens.mjs')).href);
+
+const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
+const read = p => fs.readFileSync(p, 'utf8');
+function walk(dir) {
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...walk(p));
+    else if (e.name.endsWith('.js')) out.push(p);
+  }
+  return out.sort();
+}
+const uniq = a => [...new Set(a)];
+const blank = s => s.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
+
+/* ── facts from code ─────────────────────────────────────────────────── */
+
+function relativeImports(file, text) {
+  return [...text.matchAll(/^import\s+(?:[^'"]*from\s+)?['"](\.[^'"]+)['"]/gm)].map(m => path.resolve(path.dirname(file), m[1]));
+}
+
+function constArrays(text) {
+  const out = {};
+  for (const m of text.matchAll(/(?:export\s+)?const\s+(\w+)\s*=\s*\[([^\]]*)\]/g)) out[m[1]] = m[2];
+  return out;
+}
+
+function tagsOf(text) {
+  const consts = Object.fromEntries([...text.matchAll(/const\s+(\w+)\s*=\s*'(forgo-[a-z0-9-]+)'/g)].map(m => [m[1], m[2]]));
+  return [...text.matchAll(/customElements\.define\(\s*(?:'(forgo-[a-z0-9-]+)'|(\w+))\s*,\s*(?:class\s+(\w+)|(\w+))/g)]
+    .map(m => ({ tag: m[1] || consts[m[2]], cls: m[3] || m[4] })).filter(t => t.tag);
+}
+
+/* modules a component shares with its family (tabs-base, color-panel, menu-panel…):
+   relative imports that define no element of their own */
+function familyModules(file, text, seen = new Set([file])) {
+  const out = [];
+  for (const p of relativeImports(file, text)) {
+    if (seen.has(p) || !fs.existsSync(p) || /[\\/](base|registry)\.js$/.test(p)) continue;
+    if (!/src[\\/](components|shared[\\/]menu-panel)/.test(p)) continue;
+    seen.add(p);
+    const t = read(p);
+    if (tagsOf(blank(t)).length) continue;
+    out.push(p, ...familyModules(p, t, seen));
+  }
+  return out;
+}
+
+export function codeFacts(file) {
+  const own = read(file);
+  const fam = familyModules(file, own);
+  const text = [own, ...fam.map(read)].join('\n');
+  const code = blank(text);
+  const slots = uniq([
+    ...[...code.matchAll(/<slot(?:\s+name=\\?["']([a-z0-9-]+)\\?["'])?[\s>]/g)].map(m => m[1] || ''),
+    ...(/createElement\(\s*'slot'\s*\)/.test(code) ? [''] : []),
+  ]);
+  const parts = uniq([
+    ...[...code.matchAll(/part=\\?["']([a-z0-9 -]+)\\?["']/g)],
+    ...[...code.matchAll(/setAttribute\(\s*'part'\s*,\s*'([a-z0-9 -]+)'\s*\)/g)],
+  ].flatMap(m => m[1].split(/\s+/)).filter(Boolean));
+  /* observedAttributes, resolving spreads of local or imported const arrays */
+  const arrays = constArrays(code);
+  for (const imp of relativeImports(file, text)) if (fs.existsSync(imp)) Object.assign(arrays, { ...constArrays(blank(read(imp))), ...arrays });
+  const obs = [];
+  for (const m of code.matchAll(/observedAttributes\s*=\s*([A-Z][A-Z0-9_]+)\s*;/g)) if (arrays[m[1]]) obs.push(...[...arrays[m[1]].matchAll(/'([a-z0-9-]+)'/g)].map(x => x[1]));
+  for (const m of code.matchAll(/observedAttributes(?:\s*=|\(\)\s*\{\s*return)\s*(\[[\s\S]*?\])\s*;?/g)) {
+    const expand = src => {
+      obs.push(...[...src.matchAll(/'([a-z0-9-]+)'/g)].map(x => x[1]));
+      for (const id of src.matchAll(/(?:\.\.\.)?\b([A-Z][A-Z0-9_]+)\b/g)) if (arrays[id[1]]) expand(arrays[id[1]]);
+    };
+    expand(m[1]);
+  }
+  const events = uniq([...code.matchAll(/new\s+(?:Custom)?Event\(\s*'([a-z0-9-]+)'/g)].map(m => m[1]))
+    .filter(e => !e.startsWith('forgo-') && e !== 'click');   // internal signals; re-dispatched clicks
+  return { text: own, code, tags: tagsOf(blank(own)), slots, parts, observed: uniq(obs), events };
+}
+
+/* tier-3 variables used by a file and the family modules it imports */
+function cssVarsFor(file, seen = new Set()) {
+  if (seen.has(file) || !fs.existsSync(file)) return [];
+  seen.add(file);
+  const text = read(file);
+  const own = parseVars(blank(text)).map(v => v.name);
+  const fam = relativeImports(file, text)
+    .filter(p => /src[\\/](components|shared[\\/]menu-panel)/.test(p) && !/[\\/](base|registry)\.js$/.test(p))
+    .filter(p => !tagsOf(blank(read(p))).length)            // family modules, not other elements
+    .flatMap(p => cssVarsFor(p, seen));
+  return uniq([...own, ...fam]);
+}
+
+/* ── docs from JSDoc headers ─────────────────────────────────────────── */
+
+const splitDesc = s => { const m = /^\s*-\s*([\s\S]*)$/.exec(s); return (m ? m[1] : s).trim(); };
+
+function parseBlock(raw) {
+  const lines = raw.split('\n').map(l => l.replace(/^\s*\/?\*+\/?\s?/, '').replace(/\s*\*\/\s*$/, ''));
+  const doc = { free: [], tags: [] };
+  for (const line of lines) {
+    if (/^@[\w-]+/.test(line.trim())) doc.tags.push(line.trim());
+    else if (doc.tags.length) doc.tags[doc.tags.length - 1] += line.trim() ? ' ' + line.trim() : '';
+    else doc.free.push(line);
+  }
+  const out = { tag: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], internalSlots: [] };
+  const free = doc.free.join('\n').trim();
+  const [first, ...rest] = free.split(/\n\s*\n/);
+  out.summary = (first || '').replace(/\s+/g, ' ').trim();
+  out.description = rest.join('\n\n').trim();
+  for (const t of doc.tags) {
+    const [, name, body] = /^@([\w-]+)\s*([\s\S]*)$/.exec(t);
+    const typed = /^\{([^}]*)\}\s*([\s\S]*)$/.exec(body);
+    const type = typed ? typed[1].trim() : '';
+    const after = typed ? typed[2] : body;
+    const nm = /^(\[[^\]]+\]|[^\s]+)\s*([\s\S]*)$/.exec(after.trim()) || ['', '', ''];
+    let id = nm[1], dflt;
+    const opt = /^\[([^=\]]+)(?:=([^\]]*))?\]$/.exec(id);
+    if (opt) { id = opt[1]; dflt = opt[2]; }
+    const description = splitDesc(nm[2] || '');
+    switch (name) {
+      case 'tag': case 'tagname': out.tag = id; break;
+      case 'summary': out.summary = body.trim(); break;
+      case 'attr': case 'attribute':
+        out.attributes.push({ name: id, ...(type && { type: { text: type } }), ...(dflt !== undefined && { default: dflt }), description }); break;
+      case 'prop': case 'property':
+        out.members.push({ kind: 'field', name: id, ...(type && { type: { text: type } }), description }); break;
+      case 'method':
+        out.members.push({ kind: 'method', name: id.replace(/\(.*$/, ''), signature: id, description }); break;
+      case 'event': case 'fires':
+        out.events.push({ name: id, ...(type && { type: { text: type } }), description }); break;
+      case 'slot': {
+        /* "@slot - desc" is the default slot */
+        const isDefault = !after.trim() || after.trim().startsWith('-');
+        out.slots.push(isDefault ? { name: '', description: splitDesc(after) } : { name: id, description }); break;
+      }
+      case 'internal-slot': out.internalSlots.push(id); break;
+      case 'csspart': out.cssParts.push({ name: id, description }); break;
+      case 'cssprop': case 'cssproperty': out.cssProperties.push({ name: id, ...(dflt !== undefined && { default: dflt }), description }); break;
+      case 'cssstate': out.cssStates.push({ name: id, description }); break;
+      default: break;
+    }
+  }
+  return out;
+}
+
+function docBlocks(text) {
+  return [...text.matchAll(/\/\*\*[\s\S]*?\*\//g)].map(m => m[0]).filter(b => /@tag(name)?\s/.test(b)).map(parseBlock);
+}
+
+/* ── build + validate ────────────────────────────────────────────────── */
+
+export function buildManifest() {
+  const problems = [];
+  const modules = [];
+  for (const file of walk(path.join(ROOT, 'src', 'components'))) {
+    const facts = codeFacts(file);
+    if (!facts.tags.length) continue;
+    const docs = docBlocks(facts.text);
+    const where = rel(file);
+    const vars = cssVarsFor(file).filter(v => !RESERVED.has(v.slice(8).split('-')[0]) || facts.tags.some(t => v.startsWith(`--${t.tag}-`)));
+    const declarations = [];
+    for (const { tag, cls } of facts.tags) {
+      const d = docs.find(x => x.tag === tag);
+      if (!d) { problems.push(`${where}: <${tag}> has no JSDoc header with @tag ${tag}`); continue; }
+      const short = tag.slice('forgo-'.length);
+      /* a variable belongs to the element with the longest matching tag prefix in this file */
+      const mine = vars.filter(v => {
+        const owners = facts.tags.filter(t => v.startsWith(`--${t.tag}-`)).sort((a, b) => b.tag.length - a.tag.length);
+        return owners.length ? owners[0].tag === tag : facts.tags[0].tag === tag;
+      });
+      for (const p of d.cssProperties) if (!mine.includes(p.name)) problems.push(`${where}: <${tag}> @cssprop ${p.name} is not used by the code`);
+      const described = Object.fromEntries(d.cssProperties.map(p => [p.name, p]));
+      declarations.push({
+        kind: 'class', name: cls, tagName: tag, customElement: true,
+        summary: d.summary, ...(d.description && { description: d.description }),
+        attributes: d.attributes, members: d.members, events: d.events, slots: d.slots, cssParts: d.cssParts,
+        cssProperties: mine.sort().map(name => described[name] || { name, description: '' }),
+        cssStates: d.cssStates,
+        _internal: d.internalSlots, _short: short,
+      });
+    }
+    /* file-level cross-checks: the union of this file's elements vs the code */
+    const union = key => declarations.flatMap(d => d[key]);
+    const docSlots = union('slots').map(s => s.name), internal = union('_internal');
+    for (const s of facts.slots) if (!docSlots.includes(s) && !internal.includes(s)) problems.push(`${where}: slot "${s || '(default)'}" is not documented (@slot${s ? ' ' + s : ''})`);
+    for (const s of docSlots) if (!facts.slots.includes(s)) problems.push(`${where}: @slot "${s || '(default)'}" doesn't exist in the code`);
+    const docParts = union('cssParts').map(p => p.name);
+    for (const p of facts.parts) if (!docParts.includes(p)) problems.push(`${where}: part "${p}" is not documented (@csspart ${p})`);
+    for (const p of docParts) if (!facts.parts.includes(p)) problems.push(`${where}: @csspart "${p}" doesn't exist in the code`);
+    const docAttrs = union('attributes').map(a => a.name);
+    for (const a of facts.observed) if (!a.startsWith('aria-') && !docAttrs.includes(a)) problems.push(`${where}: observed attribute "${a}" is not documented (@attr)`);
+    const docEvents = union('events').map(e => e.name);
+    for (const e of facts.events) if (!docEvents.includes(e)) problems.push(`${where}: dispatches "${e}" but has no @event ${e}`);
+
+    for (const d of declarations) { delete d._internal; delete d._short; }
+    modules.push({
+      kind: 'javascript-module', path: where, declarations,
+      exports: declarations.map(d => ({ kind: 'custom-element-definition', name: d.tagName, declaration: { name: d.name, module: where } })),
+    });
+  }
+  return { manifest: { schemaVersion: '2.1.0', readme: '', modules }, problems };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { manifest, problems } = buildManifest();
+  const json = JSON.stringify(manifest, null, 2) + '\n';
+  const check = process.argv.includes('--check');
+  if (check && (!fs.existsSync(OUT) || read(OUT) !== json)) problems.push('custom-elements.json is stale — run `npm run manifest`');
+  if (!check) fs.writeFileSync(OUT, json);
+  const count = manifest.modules.reduce((n, m) => n + m.declarations.length, 0);
+  if (problems.length) {
+    console.error(`build-manifest: FAIL (${problems.length})`);
+    for (const p of problems.slice(0, process.argv.includes('--all') ? Infinity : 80)) console.error('  ' + p);
+    process.exit(1);
+  }
+  console.log(`build-manifest: ${check ? 'OK' : 'wrote custom-elements.json'} (${count} elements)`);
+}

@@ -1,12 +1,26 @@
 /**
- * <forgo-tabs-box> — segmented "pill" tabs inside a filled track.
+ * Segmented "pill" tabs inside a filled track; the active tab reads as a raised
+ * pill. Same keys and API as <forgo-tabs-line>.
  *
- * The active tab reads as a raised pill. Symmetric — no tab-position.
- * Independent of the line/folder variants (shares only <forgo-tab> and
- * ForgoTabsBase).
+ *   <forgo-tabs-box value="a" aria-label="View">
+ *     <forgo-tab value="a">Day</forgo-tab>
+ *     <forgo-tab value="b">Week</forgo-tab>
+ *   </forgo-tabs-box>
  *
- * Attributes: value, orientation(vertical), span(fill|fit-content),
- * justify(left|right), overflow, data-color, data-size.
+ * @tag forgo-tabs-box
+ * @attr {string} value - The selected tab's value.
+ * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
+ * @attr {'fill'|'fit-content'} span - Tab widths.
+ * @attr {'left'|'right'} justify - Align the tabs.
+ * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} data-color - Selected color (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale (passed to the tabs).
+ * @event change - Selected by the user (detail { value }).
+ * @slot - The <forgo-tab>s.
+ * @csspart tablist - The tab row.
+ * @csspart overflow - The ⋯ button.
+ * @csspart overflow-panel - The overflow menu.
+ * @csspart item - Each overflow menu entry.
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';

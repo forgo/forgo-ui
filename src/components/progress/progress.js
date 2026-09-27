@@ -1,24 +1,12 @@
 /**
- * <forgo-progress> and <forgo-meter> — task progress and a scalar gauge.
+ * <forgo-progress> (task progress) and <forgo-meter> (a scalar gauge).
  *
- * Usage:
  *   <forgo-progress aria-label="Uploading" value="40"></forgo-progress>
  *   <forgo-progress aria-label="Loading" indeterminate></forgo-progress>
- *   <forgo-progress aria-label="Copying" value="3" max="12" value-text="{value} of {max} files" show-value></forgo-progress>
- *   <forgo-meter aria-label="Disk usage" value="0.82" low="0.6" high="0.8" optimum="0.2" show-value value-text="{percent}%"></forgo-meter>
+ *   <forgo-meter aria-label="Disk usage" value="0.82" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
  *
- * <forgo-progress>: role=progressbar. value, max (100), indeterminate (or no
- *   value), value-text template ({value}, {max}, {percent}), show-value.
- * <forgo-meter>: role=meter. value, min (0), max (1), low, high, optimum —
- *   the HTML <meter> region rules pick optimum / sub-optimum / even-less-good
- *   colors; value-text, show-value.
- *
- * Both are named by aria-label / <label for> (syncLabel). The indeterminate
- * bar animates only when motion is allowed.
- *
- * CSS custom properties: --forgo-progress-h / -track-bg / -fill-bg / -radius,
- *   --forgo-meter-good / -ok / -bad
- * Parts: track, fill, value
+ * Both are named by aria-label / <label for>. The indeterminate bar animates only
+ * when motion is allowed.
  */
 import { ForgoBase, css, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
@@ -80,6 +68,19 @@ class ForgoGauge extends ForgoBase {
   set value(v) { if (v == null) this.removeAttribute('value'); else this.setAttribute('value', String(v)); }
 }
 
+/**
+ * Task progress (role=progressbar).
+ *
+ * @tag forgo-progress
+ * @attr {number} value - Progress (none = indeterminate).
+ * @attr {number} [max=100] - Maximum.
+ * @attr {boolean} indeterminate - Unknown progress.
+ * @attr {string} value-text - Template: {value}, {max}, {percent}.
+ * @attr {boolean} show-value - Show the value text.
+ * @csspart track - The track.
+ * @csspart fill - The fill.
+ * @csspart value - The value text.
+ */
 export class ForgoProgress extends ForgoGauge {
   static role = 'progressbar';
 
@@ -106,6 +107,23 @@ export class ForgoProgress extends ForgoGauge {
   }
 }
 
+/**
+ * A scalar gauge (role=meter). Like the HTML <meter>, low / high / optimum pick
+ * the optimum, sub-optimum or poor color.
+ *
+ * @tag forgo-meter
+ * @attr {number} value - The value.
+ * @attr {number} [min=0] - Minimum.
+ * @attr {number} [max=1] - Maximum.
+ * @attr {number} low - Upper bound of the low region.
+ * @attr {number} high - Lower bound of the high region.
+ * @attr {number} optimum - The best value.
+ * @attr {string} value-text - Template: {value}, {max}, {percent}.
+ * @attr {boolean} show-value - Show the value text.
+ * @cssstate good - In the optimum region.
+ * @cssstate ok - Sub-optimum.
+ * @cssstate bad - Poor.
+ */
 export class ForgoMeter extends ForgoGauge {
   static role = 'meter';
 

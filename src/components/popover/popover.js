@@ -1,27 +1,28 @@
 /**
- * <forgo-popover> -- floating panel triggered by click or hover.
+ * A floating panel opened by its trigger, on click or hover (disclosure pattern).
  *
- * Usage:
- *   <forgo-popover trigger="click" placement="bottom">
- *     <button>Open</button>
+ *   <forgo-popover trigger="click" placement="bottom" label="Filters">
+ *     <button>Filters</button>
  *     <div>Popover content here</div>
  *   </forgo-popover>
  *
- * Attributes: trigger (click|hover), placement, offset, hover-close-delay,
- *   label (names the panel as a dialog)
- * Methods: show(), hide(), toggle(); property isOpen
+ * The first child is the trigger; its real control gets aria-expanded. The rest is
+ * the panel content, projected (manual slot assignment, so author markup keeps its
+ * page styling) into a panel in this shadow root that renders in the top layer.
+ * Tab from the trigger enters the panel, Tab past it continues after the popover,
+ * and the popover closes when focus leaves it. Escape closes and returns focus; an
+ * outside click closes without stealing focus.
  *
- * The trigger stays a light-DOM child. Panel content is projected through a
- * <slot> in a self-shadowed panel host appended to document.body, so author
- * content keeps its page styling while the panel box is shadow-encapsulated.
- *
- * Accessibility (disclosure pattern): the trigger's real control gets
- * aria-expanded. The panel lives in this element's shadow root (manual slot
- * assignment keeps the author markup unchanged) and renders in the top layer,
- * so keyboard order is natural: Tab from the trigger enters the panel's
- * content, Tab past it continues after the popover, and the popover closes
- * when focus leaves it. Escape closes and returns focus; an outside click
- * closes without stealing focus.
+ * @tag forgo-popover
+ * @attr {'click'|'hover'|'click hover'} [trigger=click] - What opens it (read once).
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom] - Where it opens (read once).
+ * @attr {number} [offset=4] - Gap from the trigger in px (read once).
+ * @attr {number} [hover-close-delay=150] - Hover mode: ms before closing (read once).
+ * @attr {string} label - Names the panel as a dialog.
+ * @prop {boolean} isOpen - Open.
+ * @method show() - Open (also hide(), toggle()).
+ * @slot - The trigger (first child) and the panel content (the rest).
+ * @csspart panel - The floating panel.
  */
 import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';

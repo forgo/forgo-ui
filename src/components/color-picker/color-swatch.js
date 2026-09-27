@@ -1,29 +1,49 @@
 /**
- * <forgo-color-swatch> — a color button that opens the color picker in a
- * popup; submits with its form.
+ * A color button that opens the color picker in a popup; submits with its form.
  *
- * Usage:
  *   <forgo-color-swatch name="bg" value="#1e293b" label="Background"></forgo-color-swatch>
  *   <forgo-color-swatch name="tag" value="#22c55e" label="Tag color" show-value
- *       palette="#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7"></forgo-color-swatch>
+ *       palette="#ef4444, #f59e0b, #22c55e"></forgo-color-swatch>
  *
- * Attributes: value, name, label (names the button: "Background: #1e293b"
- *   — and the popup), show-value (hex text next to the chip), shape
- *   (square | circle), placement (default bottom-start), and the picker's
- *   alpha, format, palette, eyedropper; disabled
- * Children: <option value="…">Label</option> — palette swatches
- * Properties: value, open, show(), hide()
- * Events: input, change (as <forgo-color-picker>), open, close
+ * The popup is a non-modal dialog in the top layer with focus on the saturation
+ * area; Escape or an outside click closes it and returns focus to the button,
+ * and Tab moves through it and on out (closing it).
  *
- * The popup is a non-modal dialog in the top layer (shared/floating-
- * controller) holding the shared color panel; it opens with focus on the
- * saturation area, Escape or an outside click closes it and returns focus to
- * the button, and Tab moves through it and on out (closing it).
- *
- * CSS custom properties: --forgo-color-swatch-size / -radius / -border,
- *   --forgo-color-swatch-panel-bg / -panel-border / -panel-pad / -panel-shadow
- *   (+ the picker's --forgo-color-picker-*)
- * Parts: trigger, chip, value, panel (+ the picker's parts)
+ * @tag forgo-color-swatch
+ * @attr {string} label - Names the button ("Background: #1e293b") and the popup.
+ * @attr {boolean} show-value - Show the hex next to the chip.
+ * @attr {'square'|'circle'} [shape=square] - Chip shape.
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'} [placement=bottom-start] - Popup placement.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} value - Any CSS color; also the reset default.
+ * @attr {boolean} alpha - Adds the opacity channel (value may be #rrggbbaa).
+ * @attr {'hex'|'rgb'|'hsl'} [format=hex] - Which inputs show first.
+ * @attr {string} palette - Comma list of colors (or use <option> children).
+ * @attr {boolean} eyedropper - Offer the EyeDropper where the browser supports it.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - '#rrggbb' or '#rrggbbaa'.
+ * @prop {boolean} open - The popup is open.
+ * @method show() - Open the popup (also hide()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - The color is changing.
+ * @event change - The color was committed.
+ * @event open - The popup opened.
+ * @event close - The popup closed.
+ * @csspart trigger - The button.
+ * @csspart chip - The color chip.
+ * @csspart value - The hex text (show-value).
+ * @csspart panel - The popup.
+ * @csspart picker - The picker panel.
+ * @csspart area - The saturation / brightness area (a 2D slider).
+ * @csspart hue - The hue slider.
+ * @csspart alpha - The opacity slider.
+ * @csspart preview - The current color.
+ * @csspart inputs - The HEX / RGB / HSL inputs row.
+ * @csspart format - The format toggle.
+ * @csspart palette - The palette (radio group).
+ * @csspart eyedropper - The eyedropper button.
  */
 import { FormControl, css, isDisabled, labelText } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
