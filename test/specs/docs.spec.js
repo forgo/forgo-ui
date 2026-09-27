@@ -78,4 +78,59 @@ suite('docs', ({ test, each }) => {
     drawer().close();
     await expect(() => drawer().open).toBe(false);
   });
+
+  test('playground: control → attribute → component, and component → controls / snippet / log', async ({ mount, user, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#switch');
+    const pg = doc.querySelector('#switch .playground');
+    const target = () => pg.querySelector('.pg-stage > forgo-switch');
+    const control = attr => pg.querySelector(`.pg-controls [data-attr="${attr}"]`);
+    const code = () => pg.querySelector('.pg-code code').textContent;
+    await expect(() => code()).toBe('<forgo-switch checked>Email alerts</forgo-switch>');
+    /* control → component */
+    control('disabled').click();
+    await expect(() => target().hasAttribute('disabled')).toBe(true);
+    await expect(() => code()).toMatch(/disabled/);
+    control('disabled').click();
+    /* component → control (the user toggles the live switch) */
+    target().click();
+    await expect(() => target().checked).toBe(false);
+    await expect(() => control('checked').checked).toBe(false);
+    await expect(() => pg.querySelector('.pg-log li')?.textContent).toMatch(/^change/);
+    await expect(() => code()).toBe('<forgo-switch>Email alerts</forgo-switch>');
+  });
+
+  test('playground: theme scope switches the stage only', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#button');
+    const pg = doc.querySelector('#button .playground');
+    const seg = pg.querySelector('.pg-theme');
+    const pageTheme = doc.documentElement.getAttribute('data-theme');
+    const stageBg = () => getComputedStyle(pg.querySelector('.pg-stage')).backgroundColor;
+    const before = stageBg();
+    seg.value = pg.ownerDocument.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    seg.dispatchEvent(new Event('change'));
+    await expect(() => pg.querySelector('.pg-stage').getAttribute('data-theme')).toBe(seg.value);
+    await expect(() => stageBg() !== before).toBe(true);                                // the island re-themed
+    await expect(() => doc.documentElement.getAttribute('data-theme')).toBe(pageTheme);  // the page didn't
+  });
+
+  test('variant grid renders rows × columns × states', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#button');
+    const grid = doc.querySelector('#button .variant-grid table');
+    await expect(() => grid.querySelectorAll('tbody tr').length).toBe(3);
+    await expect(() => grid.querySelectorAll('tbody forgo-button').length).toBe(24);       // 3 sizes × 4 variants × 2 states
+    await expect(() => grid.querySelectorAll('tbody forgo-button[disabled]').length).toBe(12);
+  });
+
+  test('section import lines and the System / Dark / Light theme menu', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'components_showcase.html', '#slider');
+    await expect(() => doc.querySelector('#slider .section-import code').textContent).toBe('import "forgo-ui/components/slider/slider.js";');
+    const menu = doc.getElementById('theme-mode');
+    menu.value = 'light';
+    menu.dispatchEvent(new Event('change'));
+    await expect(() => doc.documentElement.getAttribute('data-theme')).toBe('light');
+    menu.value = 'dark';
+    menu.dispatchEvent(new Event('change'));
+    await expect(() => doc.documentElement.hasAttribute('data-theme')).toBe(false);
+    win.forgoTheme.set('system');
+  });
 });

@@ -294,4 +294,16 @@ suite('forgo-slider', api => {
     const host = await mount(markup(`aria-label="S" data-size="${size}"`));
     await expect(() => Math.round(thumb(host).getBoundingClientRect().width)).toBe(px);
   });
+
+  test('toggling range at runtime changes the thumb count', async ({ mount, note, expect }) => {
+    const host = await mount(markup('aria-label="T" value="40"'));
+    await note('setAttribute("range")');
+    host.setAttribute('range', '');
+    await expect(() => thumbs(host).length).toBe(2);
+    await expect(() => host.value).toEqual([40, 100]);
+    await note('removeAttribute("range")');
+    host.removeAttribute('range');
+    await expect(() => thumbs(host).length).toBe(1);
+    await expect(() => host.value).toBe(40);
+  });
 });
