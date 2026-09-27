@@ -4,6 +4,7 @@
  *   valueText('{value}%', 42)            → '42%'
  *   valueText('{value} of {max}', 3, { max: 10 }) → '3 of 10'
  *   units.hz(1500) → '1.5 kHz'   units.ohm(4700) → '4.7 kΩ'   units.db(0.5) → '-6.0 dB'
+ *   units.bytes(2_500_000) → '2.5 MB'
  */
 
 /** Fill `{value}` (and any `{key}` from vars) in a template. Missing keys stay as-is. */
@@ -29,4 +30,6 @@ export const units = {
   db: v => `${(20 * Math.log10(v)).toFixed(1)} dB`,
   percent: v => `${Math.round(v)}%`,
   gain: v => `${+v.toPrecision(3)}×`,
+  /** file sizes, decimal (as Finder / Explorer's "kB"): 1536 → '1.54 kB', 999 → '999 B' */
+  bytes: v => (Math.abs(v) < 1000 ? `${v} B` : si(v, 'B')),
 };

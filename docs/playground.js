@@ -120,7 +120,8 @@ function buildPlayground(root) {
   const log = el('ol', { class: 'pg-log', 'aria-label': 'Events', 'aria-live': 'off' });
   const logEvent = e => {
     const v = target.value;
-    const li = el('li', { text: `${e.type}${v !== undefined ? ` → ${Array.isArray(v) ? v.join(', ') : v}` : ''}` });
+    const show = x => (x instanceof File ? x.name : x);
+    const li = el('li', { text: `${e.type}${v !== undefined ? ` → ${Array.isArray(v) ? v.map(show).join(', ') : show(v)}` : ''}` });
     log.prepend(li);
     while (log.children.length > 6) log.lastChild.remove();
   };

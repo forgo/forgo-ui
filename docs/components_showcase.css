@@ -649,3 +649,5 @@
 }
 .split-demo { width: 100%; height: 260px; border: 1px solid var(--forgo-border, #27272a); border-radius: 6px; }
 .scroll-count-out { margin: 8px 0 0; color: var(--forgo-text-muted, #71717a); font-size: var(--forgo-text-xs, 0.6875rem); }
+
+.example-preview > forgo-file-drop { width: 100%; }

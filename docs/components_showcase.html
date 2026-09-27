@@ -66,6 +66,7 @@
           <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
           <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
+          <a class="showcase-nav-link" href="#file-drop">forgo-file-drop</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Display</div>
@@ -793,6 +794,42 @@
         </div>
 
         <!-- Creatable -->
+        <!-- File drop -->
+        <div class="section" id="file-drop">
+          <h2>File drop</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-file-drop&gt;</code> takes files by click, keyboard or drag-and-drop and submits them with its
+            form. Files are checked by their <em>content</em> (magic bytes) against <code>accept</code>, so a zip renamed
+            <code>.png</code> is turned away; size, count and duplicate limits fire <code>reject</code> events with a reason.
+          </p>
+
+          <div class="playground" data-tag="forgo-file-drop" data-attrs='{"aria-label": "Attachments", "name": "attachments", "multiple": true, "accept": "image/*,.pdf", "max-size": "5MB", "style": "width: min(100%, 420px)"}'
+               data-controls='[{"attr": "accept", "type": "text"}, {"attr": "max-size", "type": "text"}, {"attr": "max-files", "type": "number"}, {"attr": "multiple", "type": "boolean"}, {"attr": "required", "type": "boolean"}, {"attr": "no-sniff", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Single image, custom prompt</div>
+              <div class="example">
+                <template class="src">
+<forgo-file-drop aria-label="Avatar" name="avatar" accept="image/png,image/jpeg,image/webp" max-size="2MB">
+  Drop an avatar or <u>choose one</u>
+  <span slot="hint">PNG, JPEG or WebP · 2 MB max</span>
+</forgo-file-drop>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Required, several files</div>
+              <div class="example">
+                <template class="src">
+<forgo-file-drop aria-label="Reports" name="reports" multiple max-files="3" accept=".pdf,.docx,.txt" required></forgo-file-drop>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="section" id="creatable">
           <h2>Creatable input</h2>
           <p class="section-desc">
