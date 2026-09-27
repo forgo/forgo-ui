@@ -1,6 +1,7 @@
+import { ForgoRadioGroup } from '../../src/components/radio-group/radio-group.js';
 import '../../src/components/radio-group/radio-group.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const OPTS = '<option value="free">Free</option><option value="pro" description="Unlimited projects">Pro</option><option value="ent" disabled>Enterprise</option><option value="team">Team</option>';
 const markup = attrs => `<forgo-radio-group ${attrs}>${OPTS}</forgo-radio-group>`;
@@ -10,6 +11,7 @@ const checked = host => host.shadowRoot.querySelector('[aria-checked=true]') || 
 
 suite('forgo-radio-group', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoRadioGroup, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'R' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Plan" value="pro" ${a}`), part: checked, state: h => h.value,

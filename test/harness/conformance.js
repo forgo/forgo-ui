@@ -13,6 +13,7 @@
  * contract test names that are known-broken for this component today.
  */
 import { deepElementFromPoint, centerOf } from './dom.js';
+import { tick } from './core.js';
 
 const noop = () => {};
 
@@ -251,6 +252,8 @@ let upgradeSeq = 0;
  *   props: { value: 'hello' },          // set before the definition exists
  *   read: el => el.value,               // → must equal props' value(s) after upgrade
  *   expect: 'hello',                    // what read() returns (default: first prop value)
+ *   html: '<option value="a">A</option>',  // optional children, set before upgrade
+ *   attrs: { 'aria-label': 'X' },       // optional attributes, set before upgrade
  * })
  * `createElement` before `customElements.define` gives a plain element; the
  * properties set on it must survive the upgrade (not shadow the accessors).
@@ -260,11 +263,16 @@ export function upgradeContract(api, cfg) {
   const want = 'expect' in cfg ? cfg.expect : Object.values(props)[0];
   const t = (n, fn) => register(api, fixme, n, fn);
   const fresh = () => `x-upgrade-${Date.now().toString(36)}-${++upgradeSeq}`;
+  const prepare = el => {
+    for (const [k, v] of Object.entries(cfg.attrs || {})) el.setAttribute(k, v);
+    if (cfg.html) el.innerHTML = cfg.html; // tenet-ok: test-authored markup
+    return el;
+  };
 
   t('upgrade: properties set before the definition survive (connected first)', async ({ mount, expect }) => {
     const tag = fresh();
     const wrap = await mount('<div></div>');
-    const el = document.createElement(tag);
+    const el = prepare(document.createElement(tag));
     Object.assign(el, props);
     wrap.appendChild(el);
     customElements.define(tag, class extends cls {});
@@ -274,11 +282,111 @@ export function upgradeContract(api, cfg) {
 
   t('upgrade: properties set before the definition survive (defined, then connected)', async ({ mount, expect }) => {
     const tag = fresh();
-    const el = document.createElement(tag);
+    const el = prepare(document.createElement(tag));
     Object.assign(el, props);
-    customElements.define(tag, class extends cls {});
-    customElements.upgrade(el);
+    customElements.define(tag, class extends cls {});   // not in the document: upgrades on insertion
     (await mount('<div></div>')).appendChild(el);
     await expect(() => read(el)).toEqual(want);
+  });
+
+  t('upgrade: properties set on a defined element before it connects survive connecting', async ({ mount, expect }) => {
+    const tag = fresh();
+    customElements.define(tag, class extends cls {});
+    const el = prepare(document.createElement(tag));
+    Object.assign(el, props);
+    (await mount('<div></div>')).appendChild(el);
+    await expect(() => read(el)).toEqual(want);
+  });
+}
+
+/* ── lifecycle ───────────────────────────────────────────────────────── */
+
+/** Count live listeners on document + window while `fn` runs (add/remove wrapped). */
+function trackGlobalListeners() {
+  const live = new Map();
+  const key = (target, type, fn, opts) => `${target === window ? 'w' : 'd'}:${type}:${typeof opts === 'boolean' ? opts : !!opts?.capture}`;
+  const originals = [];
+  for (const target of [document, window]) {
+    const add = target.addEventListener, remove = target.removeEventListener;
+    originals.push([target, add, remove]);
+    target.addEventListener = function (type, fn, opts) {
+      const k = key(target, type, fn, opts);
+      const set = live.get(k) || new Set();
+      set.add(fn); live.set(k, set);
+      return add.call(this, type, fn, opts);
+    };
+    target.removeEventListener = function (type, fn, opts) {
+      live.get(key(target, type, fn, opts))?.delete(fn);
+      return remove.call(this, type, fn, opts);
+    };
+  }
+  return {
+    active: () => [...live].filter(([, s]) => s.size).map(([k, s]) => `${k}×${s.size}`),
+    restore: () => { for (const [t, add, remove] of originals) { t.addEventListener = add; t.removeEventListener = remove; } },
+  };
+}
+
+/**
+ * lifecycleContract(api, {
+ *   markup: '<forgo-select …>',
+ *   open: async (ctx, host) => {…},     // optional: put it in its "open"/active state
+ *   isOpen: host => boolean,            // optional
+ *   works: async (ctx, host) => {…},    // optional: proves it still works after re-insertion
+ * })
+ * Removing a component — idle or open — must leave nothing behind: no body
+ * nodes, no document/window listeners, no scroll lock, nothing inert. And a
+ * removed element must work again when re-inserted or moved.
+ */
+export function lifecycleContract(api, cfg) {
+  const { markup, open, isOpen, fixme } = cfg;
+  const works = cfg.works || (async ({ expect }, host) => { await expect(host).toHaveNoA11yViolations(); });
+  const t = (n, fn) => register(api, fixme, n, fn);
+  const bodyNodes = () => [...document.body.children].filter(n => !n.hasAttribute('data-forgo-fixture'));
+
+  const removeAndCheck = async (ctx, doOpen) => {
+    const before = new Set(bodyNodes());
+    const overflow = document.documentElement.style.overflow + '|' + document.body.style.overflow;
+    const tracker = trackGlobalListeners();
+    let host;
+    try {
+      host = await ctx.mount(markup);
+      if (doOpen) await open(ctx, host);
+      await ctx.note('remove the component');
+      host.remove();
+      await tick();
+      await ctx.expect(() => tracker.active()).toEqual([]);
+    } finally {
+      tracker.restore();
+    }
+    if (isOpen) await ctx.expect(() => isOpen(host)).toBe(false);
+    await ctx.expect(() => bodyNodes().filter(n => !before.has(n)).map(n => n.localName)).toEqual([]);
+    await ctx.expect(() => document.documentElement.style.overflow + '|' + document.body.style.overflow).toBe(overflow);
+    await ctx.expect(() => [...document.querySelectorAll('[inert]')].length).toBe(0);
+    return host;
+  };
+
+  t('lifecycle: removed while idle leaves nothing behind; works when re-inserted', async ctx => {
+    const host = await removeAndCheck(ctx, false);
+    ctx.fixture.root.appendChild(host);
+    await tick();
+    await works(ctx, host);
+  });
+
+  if (open) {
+    t('lifecycle: removed while open closes and leaves nothing behind; works when re-inserted', async ctx => {
+      const host = await removeAndCheck(ctx, true);
+      ctx.fixture.root.appendChild(host);
+      await tick();
+      await works(ctx, host);
+    });
+  }
+
+  t('lifecycle: moved to another parent keeps working', async ctx => {
+    const host = await ctx.mount(markup);
+    const other = document.createElement('section');
+    ctx.fixture.root.appendChild(other);
+    other.appendChild(host);
+    await tick();
+    await works(ctx, host);
   });
 }

@@ -95,6 +95,7 @@ export class ForgoMultiselect extends FormControl {
     const attr = splitList(this.getAttribute('value'));
     this._default = [...new Set([...attr, ...opts.filter(o => o.selected).map(o => o.value)])];
     this._setValues(this._default);
+    this._replayEarly();
 
     this._trigger.onclick = e => {
       if (e.target.closest('.forgo-combo-pill-x')) return;
@@ -128,7 +129,7 @@ export class ForgoMultiselect extends FormControl {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._selected ? this._selected.join(',') : ''; }
-  set value(v) { this._setValues(Array.isArray(v) ? v : splitList(v)); }
+  set value(v) { if (this._early('value', v)) return; this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._selected || [])]; }
 
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }

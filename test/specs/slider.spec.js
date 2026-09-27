@@ -1,6 +1,7 @@
+import { ForgoSlider } from '../../src/components/slider/slider.js';
 import '../../src/components/slider/slider.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { units } from '../../src/shared/format.js';
 
 const thumb = host => host.shadowRoot.querySelector('[role=slider]');
@@ -14,6 +15,8 @@ const markup = attrs => `<forgo-slider ${attrs}></forgo-slider>`;
 
 suite('forgo-slider', api => {
   const { test, each } = api;
+  upgradeContract(api, { cls: ForgoSlider, props: { value: '30' }, read: el => String(el.value), attrs: { 'aria-label': 'V' } });
+  lifecycleContract(api, { markup: markup('aria-label="Volume" value="40"') });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Volume" value="40" ${a}`), part: thumb, state: h => h.value,

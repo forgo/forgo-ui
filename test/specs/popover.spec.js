@@ -1,6 +1,7 @@
 import '../../src/components/popover/popover.js';
 import '../../src/components/button/button.js';
 import { suite } from '../harness/core.js';
+import { lifecycleContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const panel = () => document.querySelector('forgo-popover')?.shadowRoot.querySelector('.panel');
@@ -8,7 +9,14 @@ const open = () => !!panel()?.classList.contains('open');
 const markup = `<forgo-popover label="Filters"><button id=trigger>Filters</button>
   <div><button id=first>First</button> <button id=last>Last</button></div></forgo-popover>`;
 
-suite('forgo-popover', ({ test }) => {
+suite('forgo-popover', api => {
+  const { test } = api;
+  lifecycleContract(api, {
+    markup,
+    open: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); },
+    isOpen: host => host.shadowRoot.querySelector('.panel').classList.contains('open'),
+    works: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); await user.press('Escape'); },
+  });
   test('click toggles; trigger exposes aria-expanded; panel is a named dialog', async ({ mount, user, expect }) => {
     await mount(markup);
     const t = () => document.getElementById('trigger');

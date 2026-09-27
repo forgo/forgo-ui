@@ -3,7 +3,7 @@ import '../../src/components/icon-button/icon-button.js';
 import '../../src/components/button/button.js';
 import '../../src/components/segmented/segmented.js';
 import { suite } from '../harness/core.js';
-import { a11yContract } from '../harness/conformance.js';
+import { a11yContract, lifecycleContract } from '../harness/conformance.js';
 
 const bar = (attrs = '') => `<forgo-toolbar aria-label="Formatting" ${attrs}>
   <forgo-icon-button id=b toggle icon="bold" label="Bold"></forgo-icon-button>
@@ -18,6 +18,7 @@ const $ = id => () => document.getElementById(id);
 
 suite('forgo-toolbar', api => {
   const { test } = api;
+  lifecycleContract(api, { markup: bar() });
 
   a11yContract(api, {
     variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('data-variant="surface"') },

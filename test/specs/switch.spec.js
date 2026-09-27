@@ -1,12 +1,14 @@
+import { ForgoSwitch } from '../../src/components/switch/switch.js';
 import '../../src/components/switch/switch.js';
 import { suite, matrix } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const track = host => host.shadowRoot.querySelector('[role=switch]');
 const markup = attrs => `<forgo-switch ${attrs}>Email alerts</forgo-switch>`;
 
 suite('forgo-switch', api => {
   const { test, each } = api;
+  upgradeContract(api, { cls: ForgoSwitch, props: { checked: true }, read: el => el.checked, attrs: { 'aria-label': 'S' } });
 
   disabledContract(api, {
     markup, part: track, state: h => h.checked,

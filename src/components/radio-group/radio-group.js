@@ -139,6 +139,7 @@ export class ForgoRadioGroup extends FormControl {
     });
     this._default = this.getAttribute('value') ?? opts.find(o => o.selected)?.value ?? '';
     this._value = this._default;
+    this._replayEarly();
     this._sync();
   }
 
@@ -197,7 +198,7 @@ export class ForgoRadioGroup extends FormControl {
   }
 
   get value() { return this._value; }
-  set value(v) { this._value = v == null ? '' : String(v); if (this._built) this._sync(); }
+  set value(v) { if (this._early('value', v)) return; this._value = v == null ? '' : String(v); this._sync(); }
   focus(opts) { this._items.find(it => it.el.tabIndex === 0)?.el.focus(opts); }
 }
 

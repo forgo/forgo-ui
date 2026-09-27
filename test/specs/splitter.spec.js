@@ -1,6 +1,6 @@
 import '../../src/components/splitter/splitter.js';
 import { suite } from '../harness/core.js';
-import { a11yContract, disabledContract } from '../harness/conformance.js';
+import { a11yContract, disabledContract, lifecycleContract } from '../harness/conformance.js';
 
 const S = (attrs = '') => `<forgo-splitter label="Sidebar width" style="width:400px;height:200px" ${attrs}>
   <div slot="start" id=a>Sidebar</div><div slot="end" id=b>Main</div></forgo-splitter>`;
@@ -10,6 +10,7 @@ const width = id => document.getElementById(id).parentElement ? host().shadowRoo
 
 suite('forgo-splitter', api => {
   const { test } = api;
+  lifecycleContract(api, { markup: S('value="40"') });
 
   a11yContract(api, {
     variants: { default: S('value="30"'), vertical: S('vertical'), disabled: S('disabled') },

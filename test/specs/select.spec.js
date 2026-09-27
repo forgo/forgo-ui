@@ -1,7 +1,8 @@
+import { ForgoSelect } from '../../src/components/select/select.js';
 import '../../src/components/select/select.js';
 import '../../src/components/icon/icon.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const OPTIONS = '<option value="a">Alpha</option><option value="b">Beta</option><option value="c">Gamma</option>';
@@ -18,12 +19,15 @@ async function pick({ user }, host, value) {
 
 suite('forgo-select', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoSelect, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'F' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: markup('aria-label="Fruit"'),
     isOpen: () => panelOpen(),
     open: async ({ user, expect }, host) => { await user.click(trigger(host)); await expect(search).toBeFocused(); },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Fruit" ${a}`), part: trigger, state: h => h.value,

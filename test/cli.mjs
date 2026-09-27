@@ -189,7 +189,13 @@ async function main() {
 
     const bridge = inputBridge(cdp, session);
     const consoleErrors = [];
-    cdp.on('Runtime.exceptionThrown', p => consoleErrors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text));
+    let started = false, finishEarly = () => {};
+    cdp.on('Runtime.exceptionThrown', p => {
+      const desc = p.exceptionDetails.exception?.description || p.exceptionDetails.text;
+      consoleErrors.push(desc);
+      /* a spec module that throws while loading never starts the run: fail now */
+      if (!started) finishEarly({ loadError: desc });
+    });
     cdp.on('Runtime.consoleAPICalled', p => {
       if (p.type === 'error') consoleErrors.push(p.args.map(a => a.value ?? a.description).join(' '));
     });
@@ -197,6 +203,7 @@ async function main() {
     let finish, watchdog, current = null;
     const STUCK_MS = Number(args['stuck-after'] || 30_000);
     const finished = new Promise(r => { finish = r; });
+    finishEarly = r => finish(r);
     const failures = [];
 
     cdp.on('Runtime.bindingCalled', async ({ name, payload, executionContextId }) => {
@@ -225,7 +232,7 @@ async function main() {
         current = msg.id;
         watchdog = setTimeout(() => finish({ stuck: current }), STUCK_MS);
       }
-      if (msg.type === 'run-start') console.log(dim(`forgo-ui tests — ${msg.total} tests, ${msg.driver} driver\n`));
+      if (msg.type === 'run-start') { started = true; clearTimeout(startTimer); console.log(dim(`forgo-ui tests — ${msg.total} tests, ${msg.driver} driver\n`)); }
       if (msg.type === 'test-end') printResult(msg.result, failures);
       if (msg.type === 'run-end') finish(msg);
     });
@@ -243,16 +250,22 @@ async function main() {
       ? `${base}/test/?${new URLSearchParams({ driver: DRIVER, autorun: '1', ...grep })}`
       : `${base}/test/frame.html?${new URLSearchParams({ mode: 'ci', driver: DRIVER, ...grep })}`;
     await send('Page.navigate', { url: target });
+    var startTimer = setTimeout(() => finish({ noStart: true }), 20_000);
 
     const timer = setTimeout(() => finish({ timeout: true }), TIMEOUT);
     const summary = await finished;
     clearTimeout(timer);
 
     clearTimeout(watchdog);
-    if (summary.stuck) {
+    clearTimeout(startTimer);
+    if (summary.loadError || summary.noStart) {
+      console.log(red(`\n✗ the run never started${summary.loadError ? ' — a module threw while loading' : ' (no run-start in 20s)'}`));
+      exitCode = 1;
+    } else if (summary.stuck) {
       console.log(red(`\n✗ stuck: "${summary.stuck}" did not finish within ${STUCK_MS}ms — the page may be frozen (e.g. an infinite loop)`));
     } else if (summary.timeout) {
       console.log(red(`\n✗ run timed out after ${TIMEOUT}ms`));
+      exitCode = 1;
     } else {
       console.log(`\n${bold('Summary')}  ${green(`${summary.passed} passed`)}  ${summary.failed ? red(`${summary.failed} failed`) : dim('0 failed')}  ${summary.fixme ? yellow(`${summary.fixme} fixme`) : ''}  ${dim(`${summary.ms}ms`)}`);
       exitCode = summary.failed ? 1 : 0;

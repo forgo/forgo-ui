@@ -1,6 +1,7 @@
+import { ForgoSegmented } from '../../src/components/segmented/segmented.js';
 import '../../src/components/segmented/segmented.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const group = host => host.shadowRoot.querySelector('[role=radiogroup]');
 const radio = (host, label) => () => [...host.shadowRoot.querySelectorAll('[role=radio]')].find(b => b.textContent === label);
@@ -10,6 +11,7 @@ const SML = 'values="S,M,L" value="M"';
 
 suite('forgo-segmented', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoSegmented, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'S' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Size" ${SML} ${a}`), part: checked, state: h => h.value,

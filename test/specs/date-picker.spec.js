@@ -1,6 +1,7 @@
+import { ForgoDatePicker } from '../../src/components/date-picker/date-picker.js';
 import '../../src/components/date-picker/date-picker.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 
 const markup = attrs => `<forgo-date-picker ${attrs}></forgo-date-picker>`;
 const field = host => host.shadowRoot.querySelector('.field');
@@ -19,6 +20,13 @@ async function openVia({ user, expect }, host) {
 
 suite('forgo-date-picker', api => {
   const { test, each } = api;
+  upgradeContract(api, { cls: ForgoDatePicker, props: { value: '2026-03-01' }, read: el => el.value, attrs: { 'aria-label': 'D' } });
+  lifecycleContract(api, {
+    markup: markup('aria-label="Date"'),
+    open: async ({ user, expect }, host) => { await user.click(button(host)); await expect(isOpen(host)).toBe(true); },
+    isOpen: host => dialog(host).classList.contains('open'),
+    works: async ({ user, expect }, host) => { await user.click(button(host)); await expect(isOpen(host)).toBe(true); await user.press('Escape'); await expect(isOpen(host)).toBe(false); },
+  });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Due" value="2026-03-15" ${a}`), part: field, state: h => h.value,

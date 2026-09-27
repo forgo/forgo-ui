@@ -1,6 +1,6 @@
 import '../../src/components/tooltip/tooltip.js';
 import { suite } from '../harness/core.js';
-import { a11yContract } from '../harness/conformance.js';
+import { a11yContract, lifecycleContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const trigger = host => host.shadowRoot.querySelector('.trigger');
@@ -11,6 +11,12 @@ const markup = attrs => `<forgo-tooltip text="Rotates every 90 days" ${attrs}></
 
 suite('forgo-tooltip', api => {
   const { test } = api;
+  lifecycleContract(api, {
+    markup: markup(''),
+    open: async ({ expect }, host) => { host.show(); await expect(() => host.isOpen).toBe(true); },
+    isOpen: host => host.isOpen,
+    works: async ({ expect }, host) => { host.show(); await expect(() => host.isOpen).toBe(true); host.hide(); },
+  });
 
   a11yContract(api, {
     variants: { default: markup(''), labelled: markup('label="About key rotation"') },

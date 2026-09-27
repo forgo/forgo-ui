@@ -1,7 +1,8 @@
+import { ForgoMultiselect } from '../../src/components/multiselect/multiselect.js';
 import '../../src/components/multiselect/multiselect.js';
 import '../../src/components/icon/icon.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const OPTS = '<option value="a">Admin</option><option value="b">Billing</option><option value="c">Compliance</option>';
@@ -14,15 +15,18 @@ const panelOpen = () => !!deepQuery('[role=listbox]')?.closest('.forgo-combo-dro
 
 suite('forgo-multiselect', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoMultiselect, props: { value: ['b'] }, read: el => el.value, expect: 'b', attrs: { 'aria-label': 'M' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: markup('aria-label="Roles" value="a"'),
     isOpen: () => panelOpen(),
     open: async ({ user, expect }, host) => {
       await user.click(trigger(host));
       await expect(() => deepQuery('.forgo-combo-search input')).toBeFocused();
     },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   test('removing a pill with its × keeps focus in the component', async ({ mount, user, expect }) => {
     const host = await mount(markup('aria-label="Roles" value="a,b"'));

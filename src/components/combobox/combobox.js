@@ -157,6 +157,7 @@ export class ForgoCombobox extends FormControl {
       this._options = readOptions(this);
       this._default = this.getAttribute('value') || '';
       this._setValue(this._default);
+      this._replayEarly();
     }
     this._syncState();
   }
@@ -185,7 +186,7 @@ export class ForgoCombobox extends FormControl {
     if (this.shadowRoot.activeElement === this._field) this._render(this._field.value, true);
   }
   get value() { return this._picked ? this._picked.value : this._field.value; }
-  set value(v) { this._setValue(v ?? ''); }
+  set value(v) { if (this._early('value', v)) return; this._setValue(v ?? ''); }
   get text() { return this._field.value; }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }

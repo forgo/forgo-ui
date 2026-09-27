@@ -191,6 +191,7 @@ export class ForgoDatePicker extends FormControl {
       this._default = this.getAttribute('value') || '';
       this._text = this._default;
       this._field.value = this._default;
+      this._replayEarly();
     }
     this._syncAttrs();
     this._sync();
@@ -213,9 +214,9 @@ export class ForgoDatePicker extends FormControl {
 
   /* ── public API ── */
   get value() { const d = parseISO(this._text); return d ? toISO(d) : ''; }
-  set value(v) { this._setText(v ?? ''); }
+  set value(v) { if (this._early('value', v)) return; this._setText(v ?? ''); }
   get valueAsDate() { return parseISO(this._text); }
-  set valueAsDate(d) { this._setText(d ? toISO(d) : ''); }
+  set valueAsDate(d) { if (this._early('valueAsDate', d)) return; this._setText(d ? toISO(d) : ''); }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
