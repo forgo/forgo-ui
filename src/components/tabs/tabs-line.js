@@ -36,7 +36,7 @@ const styleSheet = css`
   .tablist { border-bottom: var(--_lw) solid var(--forgo-border, #27272a); }
   ::slotted(forgo-tab) { margin-bottom: calc(-1 * var(--_lw)); }
   ::slotted(forgo-tab[selected]) {
-    box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
 
   /* horizontal, indicator on top */
@@ -46,7 +46,7 @@ const styleSheet = css`
   }
   :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0; margin-top: calc(-1 * var(--_lw)); }
   :host([tab-position="top"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
 
   /* vertical: rule + indicator on the right (default) */
@@ -60,7 +60,7 @@ const styleSheet = css`
     justify-content: flex-start;
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset calc(-1 * var(--_iw)) 0 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset calc(-1 * var(--_iw)) 0 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
   /* vertical, indicator on the left */
   :host([orientation="vertical"][tab-position="left"]) .tablist {
@@ -72,7 +72,7 @@ const styleSheet = css`
     margin-left: calc(-1 * var(--_lw));
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
 `;
 

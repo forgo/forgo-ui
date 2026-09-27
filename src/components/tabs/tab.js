@@ -62,14 +62,14 @@ const styles = css`
     background: var(--forgo-tab-bg, transparent);
     color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
     font-size: var(--forgo-tab-font-size, var(--forgo-text-sm, 0.8125rem));
-    font-weight: var(--forgo-tab-font-weight, 550);
+    font-weight: var(--forgo-tab-font-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
-    transition: color var(--forgo-tab-transition, 150ms ease),
-                background var(--forgo-tab-transition, 150ms ease);
+    transition: color var(--forgo-tab-transition, var(--forgo-transition, 150ms ease)),
+                background var(--forgo-tab-transition, var(--forgo-transition, 150ms ease));
   }
   :host([justify="left"]) .tab { justify-content: flex-start; }
   :host([justify="center"]) .tab { justify-content: center; }
@@ -88,7 +88,7 @@ const styles = css`
   :host(:focus-visible) .tab {
     box-shadow: var(--forgo-tab-focus-ring,
       var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
-    border-radius: var(--forgo-tab-radius, 4px);
+    border-radius: var(--forgo-tab-radius, var(--forgo-radius-control, 4px));
   }
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {

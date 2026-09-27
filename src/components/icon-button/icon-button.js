@@ -46,15 +46,16 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--forgo-icon-button-size, 28px);
-    height: var(--forgo-icon-button-size, 28px);
+    width: var(--forgo-icon-button-size, var(--forgo-control-h, 28px));
+    height: var(--forgo-icon-button-size, var(--forgo-control-h, 28px));
     padding: 0;
     border: 1px solid var(--forgo-icon-button-border, transparent);
-    border-radius: var(--forgo-icon-button-radius, 4px);
+    border-radius: var(--forgo-icon-button-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-icon-button-bg, transparent);
-    color: var(--forgo-icon-button-fg, #a1a1aa);
+    color: var(--forgo-icon-button-fg, var(--forgo-text-2, #a1a1aa));
     cursor: pointer;
-    transition: all var(--forgo-icon-button-transition, 150ms ease);
+    transition: var(--forgo-icon-button-transition, var(--forgo-transition, 150ms ease));
+    transition-property: background, color, border-color, box-shadow;
     line-height: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -66,15 +67,15 @@ const styles = css`
     height: var(--forgo-icon-button-icon-size, 18px);
   }
   button:hover {
-    background: var(--forgo-icon-button-bg-hover, #1a1a1f);
-    color: var(--forgo-icon-button-fg-hover, #fafafa);
+    background: var(--forgo-icon-button-bg-hover, var(--forgo-hover-bg, #232329));
+    color: var(--forgo-icon-button-fg-hover, var(--forgo-text, #fafafa));
   }
   :host([pressed]) button {
-    background: var(--forgo-icon-button-bg-pressed, color-mix(in srgb, var(--forgo-accent, #6d9cff) 18%, transparent));
+    background: var(--forgo-icon-button-bg-pressed, var(--forgo-accent-soft, #6d9cff26));
     color: var(--forgo-icon-button-fg-pressed, var(--forgo-accent, #6d9cff));
   }
   button:focus-visible {
-    box-shadow: var(--forgo-icon-button-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    box-shadow: var(--forgo-icon-button-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
     outline: none;
   }
 `;

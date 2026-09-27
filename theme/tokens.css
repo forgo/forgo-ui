@@ -88,7 +88,7 @@
   /* ── color: accents (semantic) ───────────────────────────────────── */
   --forgo-color-accent: #6d9cff;
   --forgo-color-accent-hover: #5586f0;
-  --forgo-color-accent-bg: #6d9cff18;
+  --forgo-color-accent-bg: #6d9cff26;
   --forgo-color-accent-border: #6d9cff40;
   --forgo-color-success: #22c55e;
   --forgo-color-success-hover: #16a34e;
@@ -124,7 +124,7 @@
   --forgo-color-fg-3: #8a8a93;
   --forgo-color-accent: #2563eb;
   --forgo-color-accent-hover: #1d4ed8;
-  --forgo-color-accent-bg: #2563eb14;
+  --forgo-color-accent-bg: #2563eb1f;
   --forgo-color-accent-border: #2563eb33;
   --forgo-color-success: #16a34a;
   --forgo-color-success-hover: #15803d;
@@ -175,7 +175,7 @@
   --forgo-accent:             var(--forgo-color-accent, #6d9cff);
   --forgo-accent-hover:       var(--forgo-color-accent-hover, #5586f0);
   --forgo-accent-fg:          #ffffff;                                   /* text on accent */
-  --forgo-accent-soft:        var(--forgo-color-accent-bg, #6d9cff18);   /* selected / pressed / active */
+  --forgo-accent-soft:        var(--forgo-color-accent-bg, #6d9cff26);   /* selected / pressed / active */
   --forgo-accent-soft-border: var(--forgo-color-accent-border, #6d9cff40);
 
   /* status: base, soft background, soft border, hover (solid) */

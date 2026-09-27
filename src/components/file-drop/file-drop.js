@@ -57,7 +57,7 @@ const styles = css`
   .zone:hover { background: var(--forgo-file-drop-bg-hover, var(--forgo-surface, #1a1a1f)); }
   .zone:focus-visible { outline: none; box-shadow: var(--forgo-file-drop-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
   :host(:state(dragover)) .zone {
-    background: var(--forgo-file-drop-bg-active, color-mix(in srgb, var(--forgo-accent, #6d9cff) 10%, transparent));
+    background: var(--forgo-file-drop-bg-active, var(--forgo-accent-soft, #6d9cff26));
     border-color: var(--forgo-file-drop-border-active, var(--forgo-accent, #6d9cff));
     border-style: solid;
   }

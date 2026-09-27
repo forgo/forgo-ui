@@ -73,7 +73,7 @@ const styles = css`
     overflow-y: auto;
     background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-combobox-list-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-radius-control, 4px);
+    border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-combobox-list-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     color: var(--forgo-text-2, #a1a1aa);
     display: none;

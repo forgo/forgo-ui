@@ -44,11 +44,11 @@ const styles = css`
     background: var(--forgo-drawer-bg, var(--forgo-surface-sunken, #111113));
     color: var(--forgo-drawer-fg, var(--forgo-text, #fafafa));
     box-shadow: var(--forgo-drawer-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5)));
-    transition: transform var(--forgo-drawer-transition, 200ms ease), opacity var(--forgo-drawer-transition, 200ms ease),
-                overlay var(--forgo-drawer-transition, 200ms ease) allow-discrete, display var(--forgo-drawer-transition, 200ms ease) allow-discrete;
+    transition: transform var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)), opacity var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)),
+                overlay var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)) allow-discrete, display var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)) allow-discrete;
   }
   dialog:not([open]) { display: none; }
-  dialog::backdrop { background: var(--forgo-drawer-backdrop, rgba(0, 0, 0, 0.5)); }
+  dialog::backdrop { background: var(--forgo-drawer-backdrop, var(--forgo-overlay-bg, rgba(0, 0, 0, 0.6))); }
 
   :host(:not([side])) dialog, :host([side="right"]) dialog { inset: 0 0 0 auto; width: var(--forgo-drawer-size, min(420px, 90vw)); height: 100%; border-left: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); }
   :host([side="left"]) dialog { inset: 0 auto 0 0; width: var(--forgo-drawer-size, min(420px, 90vw)); height: 100%; border-right: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); }

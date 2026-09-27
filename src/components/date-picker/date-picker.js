@@ -118,7 +118,7 @@ const styles = css`
   .day[aria-current="date"] { color: var(--forgo-date-picker-today, var(--forgo-accent, #6d9cff)); font-weight: 700; }
   .day[aria-selected="true"] {
     background: var(--forgo-date-picker-selected-bg, var(--forgo-accent, #6d9cff));
-    color: var(--forgo-date-picker-selected-fg, #fff);
+    color: var(--forgo-date-picker-selected-fg, var(--forgo-accent-fg, #ffffff));
   }
   .day[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none;

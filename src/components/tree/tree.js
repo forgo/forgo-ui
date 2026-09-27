@@ -43,7 +43,7 @@
  *   -toggle-fg / -text / -focus-ring / -transition
  * Parts (item): row, toggle, label, group, loading
  */
-import { ForgoBase, css, tokens, disabledStyles } from '../base.js';
+import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { setState } from '../../shared/states.js';
@@ -69,7 +69,7 @@ const itemStyles = css`
     color: var(--forgo-tree-fg-hover, var(--forgo-text, #fafafa));
   }
   :host(:state(selected)) .row {
-    background: var(--forgo-tree-bg-selected, color-mix(in srgb, var(--forgo-accent, #6d9cff) 16%, transparent));
+    background: var(--forgo-tree-bg-selected, var(--forgo-accent-soft, #6d9cff26));
     color: var(--forgo-tree-fg-selected, var(--forgo-text, #fafafa));
   }
   :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
@@ -112,8 +112,7 @@ export class ForgoTreeItem extends ForgoBase {
     this._internals = this.attachInternals();
     this._internals.role = 'treeitem';
     /* manual slotting: child items go to the group, everything else is the row */
-    const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.adoptedStyleSheets = [tokens, disabledStyles, itemStyles];
+    const root = this.createShadow(itemStyles, { slotAssignment: 'manual' });
     root.innerHTML = `<div class="row" part="row" data-focus-ring><span class="toggle" part="toggle" aria-hidden="true"></span><slot name="icon"></slot><span class="label" part="label"><slot></slot></span><slot name="end"></slot></div><div class="group" part="group" role="group" hidden><slot name="children"></slot><div class="loading" part="loading" aria-hidden="true"><slot name="loading">Loading…</slot></div></div>`;
     root.querySelector('.toggle').innerHTML = renderIcon('chevron-right'); // tenet-ok: registry SVG
     this._row = root.querySelector('.row');

@@ -25,7 +25,7 @@
  *   span(fill|fit-content), justify(left|right), separator, overflow,
  *   data-color, data-size.
  */
-import { css, tokens } from '../base.js';
+import { css, baseSheets } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
@@ -74,7 +74,7 @@ const baseStyles = css`
     font-size: 1.1em;
     line-height: 1;
     cursor: pointer;
-    border-radius: var(--forgo-tab-radius, 4px);
+    border-radius: var(--forgo-tab-radius, var(--forgo-radius-control, 4px));
   }
   .overflow[aria-expanded="true"],
   .overflow:hover {
@@ -93,7 +93,7 @@ export class ForgoTabsBase extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.adoptedStyleSheets = [tokens, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
+    this.shadowRoot.adoptedStyleSheets = [...baseSheets, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =
       '<div class="tablist" part="tablist" role="tablist">' +
       '<slot></slot>' +

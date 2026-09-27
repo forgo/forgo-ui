@@ -21,7 +21,7 @@
  * Items re-dispatch `click` on their <forgo-menu-item> (as <forgo-menu>).
  * Shares the menu engine (shared/menu-panel.js) with <forgo-menu>.
  */
-import { css } from '../base.js';
+import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { virtualAnchor } from '../../shared/positioning.js';
@@ -40,7 +40,7 @@ export class ForgoContextMenu extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
-    root.adoptedStyleSheets = [hostStyles, menuPanelStyles];
+    root.adoptedStyleSheets = [motionStyles, hostStyles, menuPanelStyles];
     root.innerHTML = '<div class="panel" part="panel" role="menu"></div>';
     this._panel = root.querySelector('.panel');
     this._isOpen = false;

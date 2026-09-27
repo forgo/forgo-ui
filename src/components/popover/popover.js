@@ -23,7 +23,7 @@
  * when focus leaves it. Escape closes and returns focus; an outside click
  * closes without stealing focus.
  */
-import { css } from '../base.js';
+import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded, onFocusLeave } from '../../shared/trigger.js';
@@ -36,9 +36,9 @@ const styles = css`
     color: var(--forgo-popover-fg, var(--forgo-text, #fafafa));
     background: var(--forgo-popover-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-popover-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-popover-radius, var(--forgo-radius-control, 4px));
+    border-radius: var(--forgo-popover-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-popover-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
-    padding: var(--forgo-popover-pad, 8px);
+    padding: var(--forgo-popover-pad, var(--forgo-space-2, 8px));
   }
   .panel.open { display: block; }
 `;
@@ -48,7 +48,7 @@ export class ForgoPopover extends HTMLElement {
     super();
     /* manual slotting: first child → trigger slot, the rest → panel slot */
     const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.adoptedStyleSheets = [styles];
+    root.adoptedStyleSheets = [motionStyles, styles];
     root.innerHTML = '<slot></slot><div class="panel" part="panel"><slot></slot></div>';
     [this._triggerSlot, this._contentSlot] = root.querySelectorAll('slot');
     this._panel = root.querySelector('.panel');

@@ -49,7 +49,7 @@ const styles = css`
     min-height: var(--forgo-control-h-sm, 24px); padding: 0 var(--forgo-space-2, 8px);
     border: 1px solid var(--forgo-border, #27272a); border-radius: var(--forgo-radius-control, 4px);
     background: var(--forgo-surface, #1a1a1f); color: var(--forgo-text, #fafafa);
-    cursor: pointer; line-height: 1; transition: all var(--forgo-transition, 150ms ease);
+    cursor: pointer; line-height: 1; transition: background var(--forgo-transition, 150ms ease), color var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
   }
   .btn:hover { background: var(--forgo-surface-2, #232329); border-color: var(--forgo-border-hover, #3f3f46); }
   .btn:focus-visible { box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); outline: none; }
