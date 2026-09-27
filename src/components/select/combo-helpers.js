@@ -15,7 +15,6 @@ import { css } from '../base.js';
    The host carries `.forgo-combo-open` (set by ForgoListbox on its owner). */
 export const comboTriggerStyles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
-  :host([width]) { width: auto; }
   .forgo-combo {
     position: relative; display: flex; align-items: center; box-sizing: border-box;
     min-height: var(--forgo-combo-h, var(--forgo-control-h, 28px));

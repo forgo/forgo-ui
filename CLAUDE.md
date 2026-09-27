@@ -86,7 +86,7 @@ arrow-key lists, `trapFocus` for modal surfaces.
 
 ## Commands
 
-- `npm run dev` — static server; http://localhost:8000/ (docs), `/test/` (visual test runner)
+- `npm run dev` — `scripts/serve.mjs` (no-store); http://localhost:8000/ (docs), `/test/` (visual test runner)
 - `npm run tokens` — regenerate `theme/tokens.json`
 - `npm run lint` — token contract check
 - `npm test` — headless Chrome, trusted (CDP) input; `-- --driver=synthetic` for synthetic;

@@ -20,14 +20,14 @@
  * empty; form.reset() restores the initial selection; <label for> and
  * aria-label name the trigger. Backspace on the trigger removes the last pill.
  */
-import { ForgoBase, isDisabled, syncLabel } from '../base.js';
+import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { _comboReadOpts, _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
 export class ForgoMultiselect extends ForgoBase {
   static formAssociated = true;
-  static observedAttributes = ['disabled', 'required', 'aria-label'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
@@ -36,6 +36,7 @@ export class ForgoMultiselect extends ForgoBase {
   }
 
   connectedCallback() {
+    syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._selected = [];
@@ -96,7 +97,10 @@ export class ForgoMultiselect extends ForgoBase {
 
   disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
 
-  attributeChangedCallback() { if (this._built) this._syncState(); }
+  attributeChangedCallback(name) {
+    if (name === 'width') { syncWidth(this); return; }
+    if (this._built) this._syncState();
+  }
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._syncState(); }

@@ -95,6 +95,16 @@ export function syncLabel(host, internals, target) {
   else target.removeAttribute('aria-label');
 }
 
+/* ── width attribute ─────────────────────────────────────────────────
+   Fields fill their container by default; `width="200px"` (any CSS length)
+   sizes the host instead. Components list 'width' in observedAttributes and
+   call this from connected/attributeChanged. */
+export function syncWidth(host) {
+  const w = host.getAttribute('width');
+  if (w) host.style.width = /^\d+(\.\d+)?$/.test(w) ? w + 'px' : w;
+  else host.style.removeProperty('width');
+}
+
 /* ── Implicit submission ─────────────────────────────────────────────
    Enter in a text field submits its form — but only for fields that are
    *form members*. A field inside a shadow root isn't (its form-associated

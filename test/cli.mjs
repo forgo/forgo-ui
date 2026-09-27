@@ -10,20 +10,20 @@
  *   node test/cli.mjs --debug             log every trusted-input bridge call
  *
  * Pieces:
- *   1. node:http static server over the repo root (random port)
+ *   1. scripts/serve.mjs static server over the repo root (random port, no-store)
  *   2. Chrome with --remote-debugging-port=0; we speak CDP over the global WebSocket
  *   3. Bindings: __forgoReport (results → here), __forgoCdp (page asks us for trusted
  *      input / AX-tree reads; we answer via Runtime.evaluate(__forgoCdpResolve…))
  *
  * Chrome: $CHROME_PATH, else the usual install locations. Exit code 1 on any failure.
  */
-import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { keyDef, MODIFIERS } from './harness/keys.js';
+import { startServer } from '../scripts/serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => {
@@ -39,24 +39,7 @@ const tty = process.stdout.isTTY;
 const c = (code, s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const green = s => c(32, s), red = s => c(31, s), dim = s => c(2, s), yellow = s => c(33, s), bold = s => c(1, s);
 
-/* ── 1. static server ───────────────────────────────────────────────── */
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
-
-function startServer() {
-  const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://x');
-    let file = path.join(ROOT, decodeURIComponent(url.pathname));
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    fs.readFile(file, (err, buf) => {
-      if (err) { res.writeHead(404).end('not found'); return; }
-      res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-      res.end(buf);
-    });
-  });
-  return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
-}
+/* ── 1. static server: scripts/serve.mjs (no-store) ─────────────────── */
 
 /* ── 2. chrome ──────────────────────────────────────────────────────── */
 function findChrome() {

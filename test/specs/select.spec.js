@@ -133,4 +133,15 @@ suite('forgo-select', api => {
     host.disabled = true;
     await expect(() => panelOpen()).toBe(false);
   });
+
+  test('width attribute sizes the host (CSS length or bare number = px)', async ({ mount, note, expect }) => {
+    const host = await mount(markup('aria-label="W" width="200px"'));
+    await expect(() => Math.round(host.getBoundingClientRect().width)).toBe(200);
+    await note('width = "150"');
+    host.setAttribute('width', '150');
+    await expect(() => Math.round(host.getBoundingClientRect().width)).toBe(150);
+    await note('remove width → fills the container again');
+    host.removeAttribute('width');
+    await expect(() => host.style.width).toBe('');
+  });
 });

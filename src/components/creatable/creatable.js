@@ -22,7 +22,7 @@
  * aria-label name the trigger.
  */
 import { esc } from '../../shared/escape.js';
-import { ForgoBase, panelHost, isDisabled, syncLabel } from '../base.js';
+import { ForgoBase, panelHost, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { floatingParent } from '../../shared/positioning.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
@@ -31,7 +31,7 @@ import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
 
 export class ForgoCreatable extends ForgoBase {
   static formAssociated = true;
-  static observedAttributes = ['disabled', 'required', 'aria-label'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
@@ -40,6 +40,7 @@ export class ForgoCreatable extends ForgoBase {
   }
 
   connectedCallback() {
+    syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
@@ -87,7 +88,6 @@ export class ForgoCreatable extends ForgoBase {
     wrap.appendChild(this._live);
 
     this._name = this.getAttribute('name') || '';
-    if (this.hasAttribute('width')) this.style.width = this.getAttribute('width');
     this.shadowRoot.appendChild(wrap);
     this._wrap = wrap;
     this._ph = ph;
@@ -235,7 +235,10 @@ export class ForgoCreatable extends ForgoBase {
     this._syncState();
   }
 
-  attributeChangedCallback() { if (this._built) this._syncState(); }
+  attributeChangedCallback(name) {
+    if (name === 'width') { syncWidth(this); return; }
+    if (this._built) this._syncState();
+  }
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._syncState(); }
