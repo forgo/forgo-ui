@@ -11,8 +11,9 @@
  * ForgoMenu attributes: placement (default bottom-end)
  * ForgoMenuItem attributes: icon, data-variant (danger), disabled
  *
- * Light DOM -- the menu panel is appended to document.body
- * to escape stacking contexts.
+ * The trigger stays in the light DOM (manually slotted); the menu panel lives
+ * in this element's shadow root and renders in the top layer (Popover API),
+ * so it escapes clipping / stacking contexts.
  *
  * WAI-ARIA menu button: the trigger's real control (e.g. the <button> inside
  * <forgo-icon-button>) gets aria-haspopup="menu" + aria-expanded. Enter /
@@ -22,7 +23,7 @@
  * re-dispatches `click` on its <forgo-menu-item>. An outside click closes
  * without stealing focus.
  */
-import { css, panelHost } from '../base.js';
+import { css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
@@ -33,8 +34,11 @@ import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js'
 const _NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 const panelStyles = css`
-  :host {
-    position: fixed; display: none; flex-direction: column;
+  :host { display: inline-block; }
+  /* the panel lives in this element's shadow root, next to the trigger, in the top layer */
+  .panel {
+    position: fixed; inset: auto; margin: 0; box-sizing: border-box; color: inherit;
+    display: none; flex-direction: column;
     min-width: var(--forgo-menu-min-width, 160px);
     padding: var(--forgo-menu-pad, 4px) 0;
     background: var(--forgo-menu-bg, var(--forgo-surface-sunken, #111113));
@@ -43,7 +47,7 @@ const panelStyles = css`
     box-shadow: var(--forgo-menu-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     z-index: var(--forgo-z-dropdown, 10000);
   }
-  :host(.open) { display: flex; }
+  .panel.open { display: flex; }
   .forgo-menu-entry {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px);
     padding: 0 var(--forgo-space-3, 12px); height: 28px;
@@ -71,15 +75,24 @@ const panelStyles = css`
 
 /* ── <forgo-menu-item> -- hidden data holder ─────────────────────────── */
 export class ForgoMenuItem extends HTMLElement {
-  connectedCallback() { this.style.display = 'none'; }
+  /* a data holder: never rendered (not slotted by <forgo-menu>) */
 }
 customElements.define('forgo-menu-item', ForgoMenuItem);
 
 /* ── <forgo-menu> -- dropdown action menu ────────────────────────────── */
 export class ForgoMenu extends HTMLElement {
+  constructor() {
+    super();
+    /* manual slotting: only the trigger renders; <forgo-menu-item>s are data */
+    const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
+    root.adoptedStyleSheets = [panelStyles];
+    root.innerHTML = '<slot></slot><div class="panel" part="panel" role="menu"></div>';
+    this._slot = root.querySelector('slot');
+    this._panel = root.querySelector('.panel');
+  }
+
   connectedCallback() {
-    if (this._built) { document.body.appendChild(this._panel); return; }
-    this.style.display = 'inline-block';
+    if (this._built) return;
 
     /* Find trigger (first child that isn't a menu item) */
     this._trigger = null;
@@ -88,11 +101,7 @@ export class ForgoMenu extends HTMLElement {
     }
     if (!this._trigger) return;
     this._built = true;
-
-    /* Build self-shadowed panel (appended to body to escape stacking contexts) */
-    this._panel = panelHost(panelStyles);
-    this._panel.setAttribute('role', 'menu');
-    document.body.appendChild(this._panel);
+    this._slot.assign(this._trigger);
 
     this._isOpen = false;
     this._entries = [];
@@ -100,6 +109,7 @@ export class ForgoMenu extends HTMLElement {
     this._floating = new FloatingController(this._trigger, this._panel, {
       placement: this.getAttribute('placement') || 'bottom-end',
       offset: 4,
+      topLayer: true,
       onHide: () => this._close(),
     });
     /* Outside-click dismissal + "only one menu open" via group; Escape is
@@ -152,13 +162,10 @@ export class ForgoMenu extends HTMLElement {
     };
   }
 
-  disconnectedCallback() {
-    this._close({ restoreFocus: false });
-    if (this._panel) this._panel.remove();
-  }
+  disconnectedCallback() { this._close({ restoreFocus: false }); }
 
   _open(focusLast) {
-    this._panel.shadowRoot.innerHTML = '';
+    this._panel.textContent = '';
     this._entries = [];
 
     /* Build entries from <forgo-menu-item> children */
@@ -190,7 +197,7 @@ export class ForgoMenu extends HTMLElement {
         item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       });
       entry.addEventListener('mouseenter', () => this._roving.setIndex(i));
-      this._panel.shadowRoot.appendChild(entry);
+      this._panel.appendChild(entry);
       this._entries.push(entry);
     });
 

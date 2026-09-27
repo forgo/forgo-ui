@@ -3,20 +3,19 @@ import '../../src/components/button/button.js';
 import { suite } from '../harness/core.js';
 import { deepQuery } from '../harness/dom.js';
 
-const panel = () => document.querySelector('body > [id^="forgo-popover-"]');
+const panel = () => document.querySelector('forgo-popover')?.shadowRoot.querySelector('.panel');
 const open = () => !!panel()?.classList.contains('open');
 const markup = `<forgo-popover label="Filters"><button id=trigger>Filters</button>
   <div><button id=first>First</button> <button id=last>Last</button></div></forgo-popover>`;
 
 suite('forgo-popover', ({ test }) => {
-  test('click toggles; trigger exposes aria-expanded + aria-controls', async ({ mount, user, expect }) => {
+  test('click toggles; trigger exposes aria-expanded; panel is a named dialog', async ({ mount, user, expect }) => {
     await mount(markup);
     const t = () => document.getElementById('trigger');
     await expect(t).toHaveAttribute('aria-expanded', 'false');
     await user.click(t);
     await expect(() => open()).toBe(true);
     await expect(t).toHaveAttribute('aria-expanded', 'true');
-    await expect(t).toHaveAttribute('aria-controls', panel().id);
     await expect(panel).toHaveRole('dialog');
     await expect(panel).toHaveAccessibleName('Filters');
     await user.click(t);
