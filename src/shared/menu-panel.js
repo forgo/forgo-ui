@@ -129,7 +129,9 @@ export class MenuPanel {
         if (isDisabledEntry(entry)) return;
         this._onActivate?.(item);
       });
-      entry.addEventListener('mouseenter', () => this._roving.setIndex(index));
+      /* mousemove, not mouseenter: a menu opening under a resting pointer
+         must not steal the keyboard's highlight */
+      entry.addEventListener('mousemove', () => { if (this._roving.index !== index) this._roving.setIndex(index); });
       this.panel.appendChild(entry);
       this.entries.push(entry);
     }

@@ -41,6 +41,8 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { uid } from '../../shared/ids.js';
 import { readOptions } from '../../shared/options.js';
+import { nextIndex } from '../../shared/list-keys.js';
+import { revealIn } from '../../shared/scroll.js';
 
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
@@ -270,21 +272,15 @@ export class ForgoCombobox extends FormControl {
     if (el) {
       el.setAttribute('aria-selected', 'true');
       this._field.setAttribute('aria-activedescendant', el.id);
-      el.scrollIntoView({ block: 'nearest' });
+      revealIn(this._list, el);
     } else {
       this._field.removeAttribute('aria-activedescendant');
     }
   }
 
-  _step(dir) {
-    const n = this._shown.length;
-    if (!n) return;
-    let i = this._active;
-    for (let k = 0; k < n; k++) {
-      i = i < 0 ? (dir > 0 ? 0 : n - 1) : (i + dir + n) % n;
-      if (!this._shown[i].disabled) break;
-    }
-    this._setActive(i);
+  _step(key) {
+    const i = nextIndex(key, this._shown.length, this._active, { orientation: 'vertical', isDisabled: j => this._shown[j].disabled });
+    if (i >= 0) this._setActive(i);
   }
 
   _onKey(e) {
@@ -298,7 +294,7 @@ export class ForgoCombobox extends FormControl {
           this.open();
           if (e.altKey) return;
         }
-        this._step(e.key === 'ArrowDown' ? 1 : -1);
+        this._step(e.key);
         return;
       }
       case 'Enter':

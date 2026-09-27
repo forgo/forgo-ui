@@ -12,6 +12,8 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
 import { uid } from '../../shared/ids.js';
+import { Typeahead } from '../../shared/typeahead.js';
+import { revealIn } from '../../shared/scroll.js';
 
 const _OPT_H = 26;
 const _VIRT = 200;
@@ -75,7 +77,7 @@ export class ForgoListbox {
       this.searchInput.oninput = () => { this.filter(this.searchInput.value, this._excludeSet); };
       /* Block body: an on* handler that returns false cancels the event, and
          handleKey() returns false for keys it doesn't handle (e.g. letters). */
-      this.searchInput.onkeydown = e => { this._onKey(e); };
+      this.searchInput.onkeydown = e => { this.handleKey(e); };
       searchWrap.appendChild(this.searchInput);
       this._root.appendChild(searchWrap);
     }
@@ -113,6 +115,7 @@ export class ForgoListbox {
       onTab: () => { if (this._onClose) this._onClose(); else this.close(); },
     });
     this.viewport.addEventListener('scroll', () => { if (this._virt) this._renderVirtual(); });
+    this._ta = new Typeahead();
   }
 
   setOptions(opts) {
@@ -201,7 +204,20 @@ export class ForgoListbox {
   }
 
   /** Delegates keyboard navigation to the shared RovingFocus controller. */
-  _onKey(e) { return this._roving.handleKey(e); }
+  /**
+   * Keyboard for the open list (RovingFocus): arrows, Home/End, Enter,
+   * Escape, Tab. Without a search box, typing jumps to an option by label
+   * (shared/typeahead, APG select-only combobox). → whether it was handled.
+   */
+  handleKey(e) {
+    if (!this.searchInput && Typeahead.isChar(e, this._ta)) {
+      const i = this._ta.next(e.key, this.filtered.map(o => (o.disabled ? '' : o.label)), this.idx);
+      e.preventDefault();
+      if (i >= 0) this._roving.setIndex(i);
+      return true;
+    }
+    return this._roving.handleKey(e);
+  }
 
   _render() {
     this.viewport.innerHTML = '';
@@ -239,7 +255,9 @@ export class ForgoListbox {
     el.setAttribute('aria-selected', String(el.id === this._activeId));
     el.textContent = o.label;
     el.dataset.value = o.value;
-    el.onmouseenter = () => { this._roving.setIndex(i); };
+    /* mousemove, not mouseenter: a list opening under a resting pointer must
+       not steal the keyboard's highlight */
+    el.onmousemove = () => { if (this.idx !== i) this._roving.setIndex(i); };
     el.onmousedown = e => e.preventDefault();
     el.onclick = () => { if (!o.disabled) this.onPick(o.value, o.label); };
     return el;
@@ -281,7 +299,7 @@ export class ForgoListbox {
     });
     this._activeId = this.idx < 0 ? null : this.uid + '-' + this.idx;
     const el = this._activeId && this.viewport.querySelector('#' + CSS.escape(this._activeId));
-    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); el.scrollIntoView({ block: 'nearest' }); }
+    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); revealIn(this.viewport, el); }
     for (const ctl of [this.searchInput, this._combobox]) {
       if (!ctl) continue;
       if (el) ctl.setAttribute('aria-activedescendant', el.id);

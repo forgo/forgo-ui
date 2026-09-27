@@ -97,7 +97,7 @@ export class ForgoTags extends FormControl {
     };
     this._input.onkeydown = e => {
       if (this._listbox.isOpen && this._listbox.idx >= 0 && e.key === 'Enter') {
-        this._listbox._onKey(e);
+        this._listbox.handleKey(e);
         return;
       }
       if (e.key === 'Enter') {
@@ -112,7 +112,7 @@ export class ForgoTags extends FormControl {
         this._closeList();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (!this._listbox.isOpen && this._listbox.flat.length) this._openList();
-        if (this._listbox.isOpen) this._listbox._onKey(e);
+        if (this._listbox.isOpen) this._listbox.handleKey(e);
       } else if (e.key === 'Backspace' && !this._input.value) {
         const last = this._values[this._values.length - 1];
         if (last !== undefined) this._remove(last, true);

@@ -22,6 +22,7 @@ import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboChevron, comboTriggerStyles } from './combo-helpers.js';
 import { readOptions } from '../../shared/options.js';
+import { Typeahead } from '../../shared/typeahead.js';
 
 export class ForgoSelect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width'];
@@ -82,8 +83,12 @@ export class ForgoSelect extends FormControl {
           this._trigger.setAttribute('aria-expanded', 'true');
           this._listbox.open();
         } else if (!this._listbox.searchInput) {
-          this._listbox._onKey(e);
+          this._listbox.handleKey(e);
         }
+      } else if (!this._listbox.searchInput && (e.key === 'Home' || e.key === 'End' || Typeahead.isChar(e))) {
+        /* select-only: Home/End and typing move through the options (opening the list) */
+        if (!this._listbox.isOpen) { this._trigger.setAttribute('aria-expanded', 'true'); this._listbox.open(); }
+        this._listbox.handleKey(e);
       } else if (e.key === 'Escape') {
         this._close();
       } else if (e.key === 'Tab' && this._listbox.isOpen) {
