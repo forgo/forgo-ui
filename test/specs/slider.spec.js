@@ -1,8 +1,14 @@
 import '../../src/components/slider/slider.js';
 import { suite } from '../harness/core.js';
 import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { units } from '../../src/shared/format.js';
 
 const thumb = host => host.shadowRoot.querySelector('[role=slider]');
+const thumbs = host => [...host.shadowRoot.querySelectorAll('[role=slider]')];
+const pos = el => Number(el.style.getPropertyValue('--p'));
+const tickLabels = host => [...host.shadowRoot.querySelectorAll('.tick-label')].map(t => t.textContent);
+const tick = (host, label) => () => [...host.shadowRoot.querySelectorAll('.tick')].find(t => t.textContent === label);
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 const track = host => host.shadowRoot.querySelector('.track');
 const markup = attrs => `<forgo-slider ${attrs}></forgo-slider>`;
 
@@ -96,5 +102,196 @@ suite('forgo-slider', api => {
   each([{ size: '12px' }, { size: '24px' }], r => `themes via --forgo-slider-thumb-size=${r.size}`, async ({ mount, expect }, { size }) => {
     const host = await mount(`<forgo-slider aria-label="V" style="--forgo-slider-thumb-size:${size}"></forgo-slider>`);
     await expect(() => `${Math.round(thumb(host).getBoundingClientRect().width)}px`).toBe(size);
+  });
+
+  /* ── v2: scales, snapping, ticks, emission, layout, range ── */
+
+  test('log scale: decades are evenly spaced; arrows move in log position space', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Hz" scale="log" min="1" max="10000" value="100"'));
+    await expect(() => near(pos(thumb(host)), 0.5)).toBe(true);
+    await user.click(thumb(host));
+    await user.press('ArrowRight');
+    await expect(() => host.value > 101 && host.value < 102).toBe(true);     // one of ~600 detents
+    await user.press('End');
+    await expect(() => host.value).toBe(10000);                             // exact end
+  });
+
+  test('log ticks: power labels by preset', async ({ mount, expect }) => {
+    const host = await mount(markup('aria-label="Hz" scale="log" min="1" max="10000" tick-preset="powers"'));
+    await expect(() => tickLabels(host)).toEqual(['1', '10', '100', '1000', '10⁴']);
+  });
+
+  test('snap="e3": values snap to preferred numbers; arrows go stop to stop', async ({ mount, user, note, expect }) => {
+    const host = await mount(markup('aria-label="R" scale="log" min="1" max="1e5" snap="e3" tick-preset="none"'));
+    await note('value = 3000');
+    host.value = 3000;
+    await expect(() => host.value).toBe(2200);
+    await user.click(thumb(host));
+    await user.press('ArrowRight');
+    await expect(() => host.value).toBe(4700);
+    await user.press('ArrowRight');
+    await expect(() => host.value).toBe(10000);
+  });
+
+  test('labelled ticks + snap="ticks": tick keys, tick click, active marks', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Level" value="25" ticks="0:Off,25:Low,50:Med,75:High,100:Max" snap="ticks"'));
+    await expect(() => tickLabels(host)).toEqual(['Off', 'Low', 'Med', 'High', 'Max']);
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await user.click(tick(host, 'High'));
+    await expect(() => host.value).toBe(75);
+    await expect(() => changes).toBe(1);
+    await expect(thumb(host)).toBeFocused();
+    await user.press('ArrowLeft');
+    await expect(() => host.value).toBe(50);
+    await expect(() => host.shadowRoot.querySelectorAll('.tick.active').length).toBe(3);   // Off, Low, Med
+  });
+
+  test('<option> children become ticks', async ({ mount, expect }) => {
+    const host = await mount('<forgo-slider aria-label="T" value="1" min="0" max="2"><option value="0">Cold</option><option value="1">Warm</option><option value="2">Hot</option></forgo-slider>');
+    await expect(() => tickLabels(host)).toEqual(['Cold', 'Warm', 'Hot']);
+  });
+
+  test('output-step quantizes the emitted value; keyboard-mode=output steps by it', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Q" value="43" output-step="5" keyboard-mode="output"'));
+    await expect(() => host.value).toBe(45);
+    await user.click(thumb(host));
+    await user.press('ArrowRight');
+    await expect(() => host.value).toBe(50);
+  });
+
+  test('fractional steps reach the exact ends; Shift multiplies arrow steps', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="F" min="0" max="1" step="0.1" value="0.5"'));
+    await user.click(thumb(host));
+    await user.press('Shift+ArrowRight');
+    await expect(() => host.value).toBe(1);
+    await user.press('Shift+ArrowLeft');
+    await expect(() => host.value).toBe(0);
+    await user.press('ArrowRight');
+    await user.press('ArrowRight');
+    await user.press('ArrowRight');
+    await expect(() => host.value).toBe(0.3);                                // not 0.30000000000000004
+  });
+
+  test('emit="change": input while dragging, one change on release', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="width:300px">${markup('aria-label="E" value="10"')}</div>`);
+    const s = wrap.querySelector('forgo-slider');
+    const log = [];
+    s.addEventListener('input', () => log.push('i'));
+    s.addEventListener('change', () => log.push('c'));
+    await user.drag(thumb(s), { x: 150, y: 0 });
+    await expect(() => log.filter(x => x === 'i').length > 1).toBe(true);
+    await expect(() => log.at(-1)).toBe('c');
+    await expect(() => log.filter(x => x === 'c').length).toBe(1);
+  });
+
+  test('emit="release": the display follows, but input + change fire once on release', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="width:300px">${markup('name="r" aria-label="E" value="10" emit="release"')}</div>`);
+    const s = wrap.querySelector('forgo-slider');
+    const log = [];
+    s.addEventListener('input', () => log.push('i'));
+    s.addEventListener('change', () => log.push('c'));
+    await user.drag(thumb(s), { x: 150, y: 0 });
+    await expect(() => log).toEqual(['i', 'c']);
+    await expect(() => s.value > 50).toBe(true);
+  });
+
+  test('vertical: ArrowUp increases; clicking near the top picks a high value', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="V" vertical value="50"'));
+    await expect(thumb(host)).toHaveAttribute('aria-orientation', 'vertical');
+    await expect(() => Math.round(host.getBoundingClientRect().height)).toBe(200);
+    await user.click(thumb(host));
+    await user.press('ArrowUp');
+    await expect(() => host.value).toBe(51);
+    const r = host.shadowRoot.querySelector('.track').getBoundingClientRect();
+    await user.click(() => host.shadowRoot.querySelector('.track'), { position: { x: r.width / 2, y: 12 } });
+    await expect(() => host.value > 90).toBe(true);
+  });
+
+  test('reverse: the max sits at the start; arrows follow the visual direction', async ({ mount, user, expect }) => {
+    const host = await mount(`<div style="width:300px">${markup('aria-label="R" reverse value="50"')}</div>`);
+    const s = host.querySelector('forgo-slider');
+    await user.click(thumb(s));
+    await user.press('ArrowRight');
+    await expect(() => s.value).toBe(49);
+    await user.click(() => s.shadowRoot.querySelector('.track'), { position: { x: 4, y: 8 } });
+    await expect(() => s.value > 95).toBe(true);
+  });
+
+  test('range: two named thumbs, blocking with min-gap, one form entry per thumb', async ({ mount, user, fixture, expect }) => {
+    const host = await mount(markup('name="price" aria-label="Price" range value="20,80" min-gap="10"'), { form: true });
+    const [lo, hi] = thumbs(host);
+    await expect(() => thumbs(host).length).toBe(2);
+    await expect(lo).toHaveAccessibleName('Price minimum');
+    await expect(hi).toHaveAccessibleName('Price maximum');
+    await expect(lo).toHaveAttribute('aria-valuemax', '70');               // bounded by the other thumb − gap
+    await expect(hi).toHaveAttribute('aria-valuemin', '30');
+    await expect(fixture.form).toHaveFormValue('price', ['20', '80']);
+    await user.click(lo);
+    await user.press('End');
+    await expect(() => host.value).toEqual([70, 80]);                       // blocked, not crossed
+    await user.click(hi);
+    await user.press('Home');
+    await expect(() => host.value).toEqual([70, 80]);
+  });
+
+  test('range: a track click moves the nearest thumb; thumb-labels name thumbs', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="width:300px">${markup('aria-label="W" range value="20,80" thumb-labels="From,To"')}</div>`);
+    const s = wrap.querySelector('forgo-slider');
+    await expect(thumbs(s)[0]).toHaveAccessibleName('From');
+    const r = s.shadowRoot.querySelector('.track').getBoundingClientRect();
+    await user.click(() => s.shadowRoot.querySelector('.track'), { position: { x: r.width * 0.9, y: 8 } });
+    await expect(() => s.value[0]).toBe(20);
+    await expect(() => s.value[1] > 85).toBe(true);
+  });
+
+  test('formatter property drives aria-valuetext, tooltip and shown value', async ({ mount, note, expect }) => {
+    const host = await mount(markup('aria-label="Freq" scale="log" min="1" max="1e10" value="1500" tooltip="always" show-value'));
+    await note('formatter = units.hz');
+    host.formatter = units.hz;
+    await expect(thumb(host)).toHaveAttribute('aria-valuetext', '1.5 kHz');
+    await expect(() => host.shadowRoot.querySelector('.tip').textContent).toBe('1.5 kHz');
+    await expect(() => host.shadowRoot.querySelector('.value').textContent).toBe('1.5 kHz');
+    await expect(() => host.shadowRoot.querySelector('.tip')).toBeVisible();
+  });
+
+  test('tooltip="drag" shows only while dragging', async ({ mount, expect }) => {
+    const host = await mount(markup('aria-label="T" tooltip="drag" value="30"'));
+    await expect(() => host.shadowRoot.querySelector('.tip')).not.toBeVisible();
+  });
+
+  test('invalid config (log with min 0): disabled, marked, warned', async ({ mount, expect }) => {
+    const warn = console.warn; const warned = [];
+    console.warn = m => warned.push(m);
+    try {
+      const host = await mount(markup('aria-label="Bad" scale="log" min="0" max="10"'));
+      await expect(host).toHaveAttribute('data-invalid');
+      await expect(() => thumb(host).tabIndex).toBe(-1);
+      await expect(() => warned.some(m => /log scale needs min > 0/.test(m))).toBe(true);
+    } finally { console.warn = warn; }
+  });
+
+  test('pointer math stays right after the page scrolls', async ({ mount, user, note, expect }) => {
+    const wrap = await mount('<div id=sc style="height:160px;overflow:auto;width:320px"><div style="height:600px;padding-top:300px"><forgo-slider aria-label="S" value="0"></forgo-slider></div></div>');
+    const s = wrap.querySelector('forgo-slider');
+    await note('scroll the container so the slider is in view');
+    wrap.scrollTop = 240;
+    const r = s.shadowRoot.querySelector('.track').getBoundingClientRect();
+    await user.click(() => s.shadowRoot.querySelector('.track'), { position: { x: 8 + (r.width - 16) * 0.75, y: 8 } });
+    await expect(() => Math.abs(s.value - 75) <= 1).toBe(true);
+  });
+
+  test('custom track: slotted gradient + no-fill (e.g. hue sliders)', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-slider aria-label="Hue" min="0" max="360" value="120" no-fill>
+      <span slot="track" style="background:linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red)"></span></forgo-slider>`);
+    const slotted = host.querySelector('[slot=track]');
+    const rail = host.shadowRoot.querySelector('.rail').getBoundingClientRect();
+    await expect(() => Math.round(slotted.getBoundingClientRect().width)).toBe(Math.round(rail.width));
+    await expect(() => getComputedStyle(host.shadowRoot.querySelector('.fill')).display).toBe('none');
+  });
+
+  each([{ size: 'sm', px: 12 }, { size: 'lg', px: 22 }], r => `data-size="${r.size}" sets the thumb to ${r.px}px`, async ({ mount, expect }, { size, px }) => {
+    const host = await mount(markup(`aria-label="S" data-size="${size}"`));
+    await expect(() => Math.round(thumb(host).getBoundingClientRect().width)).toBe(px);
   });
 });

@@ -4,6 +4,7 @@
    guarantees every custom element is registered before the demos run). */
 import { ForgoToast, ForgoConfirm, ForgoPrompt } from "../src/index.js";
 import { icons } from "../src/components/icon/registry.js";
+import { units } from "../src/shared/format.js";
 
 /* ── Live examples with copyable code ──────────────────────────────────
    Each `.example` holds a <template class="src"> with the authoring markup.
@@ -614,4 +615,22 @@ document.addEventListener("click", function (e) {
       });
       break;
   }
+});
+
+/* Slider demos: formatters (from shared/format — the same helpers apps import)
+   and emission counters that make emit="change" vs "release" visible. */
+customElements.whenDefined("forgo-slider").then(function () {
+  document.querySelectorAll("forgo-slider[data-formatter]").forEach(function (el) {
+    var fn = units[el.dataset.formatter];
+    if (fn) el.formatter = fn;
+  });
+  document.querySelectorAll("output.emit-stats").forEach(function (out) {
+    var el = document.getElementById(out.dataset.for);
+    if (!el) return;
+    var n = { input: 0, change: 0 };
+    var show = function () { out.textContent = "input: " + n.input + " · change: " + n.change + " · value: " + el.value; };
+    el.addEventListener("input", function () { n.input++; show(); });
+    el.addEventListener("change", function () { n.change++; show(); });
+    show();
+  });
 });

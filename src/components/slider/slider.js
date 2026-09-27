@@ -1,198 +1,562 @@
 /**
- * <forgo-slider> — pick a number in a range (WAI-ARIA slider).
+ * <forgo-slider> — single or range slider with linear/log scales, snapping,
+ * ticks and precise emission control (WAI-ARIA slider / multi-thumb slider).
  *
  * Usage:
- *   <forgo-slider name="volume" aria-label="Volume" value="40"></forgo-slider>
- *   <forgo-slider name="opacity" min="0" max="1" step="0.05" value="0.5" value-text="{value} opacity"></forgo-slider>
- *   <forgo-slider aria-label="Zoom" min="50" max="200" step="10" value="100" value-text="{value}%" show-value></forgo-slider>
+ *   <forgo-slider aria-label="Volume" value="40" show-value></forgo-slider>
+ *   <forgo-slider aria-label="Frequency" scale="log" min="1" max="1e10" tick-preset="powers" tooltip="drag"></forgo-slider>
+ *   <forgo-slider aria-label="Resistor" scale="log" min="1" max="1e7" snap="e3"></forgo-slider>
+ *   <forgo-slider aria-label="Level" ticks="0:Off,25:Low,50:Med,75:High,100:Max" snap="ticks"></forgo-slider>
+ *   <forgo-slider aria-label="Price" range value="20,80" min-gap="5" thumb-labels="Min price,Max price"></forgo-slider>
+ *   el.formatter = v => `${v} Hz`;      // aria-valuetext / tooltip / shown value
  *
- * Attributes: min (0), max (100), step (1), value, name, disabled,
- *   value-text (template for aria-valuetext / the shown value; `{value}`),
- *   show-value, aria-label
- * Properties: value (number), valueAsNumber, disabled, form
- * Events: input (while dragging / each key), change (committed: pointer
- *   release, each key)
+ * Value & range:  min (0), max (100), value ("40" or "20,80" with `range`), range, min-gap,
+ *   name (form), disabled
+ * Scale & steps:  scale (linear|log), log-base (10), step (1; internal granularity),
+ *   output-step (quantizes only the emitted value)
+ * Snapping:       snap = ticks | step | 1-2-5 | e3 | e6 | e12 | "1,2,3,5,8"
+ * Ticks:          ticks = "0,50:Half,100" (value[:label]) or <option value label> children;
+ *   tick-preset = powers | decades | fine | none (log scale, when no ticks given).
+ *   Pressing a tick moves the nearest thumb there.
+ * Emission:       emit = change (input while dragging + change on release) |
+ *   release (the display follows the pointer; input + change fire once on release)
+ * Keyboard:       arrows ±1 unit, Shift × key-step-multiplier (10), PageUp/PageDown ±10%,
+ *   Home/End. keyboard-mode = step | snap | tick | output (default: snap if snap
+ *   stops, tick if author-given ticks, else step) — snap/tick modes move stop
+ *   to stop. Auto log-preset ticks are visual only (arrows stay fine-grained).
+ * Layout:         vertical, reverse
+ * Display:        tooltip = none | always | drag | focus, tooltip-placement
+ *   (top|bottom|left|right), show-value, value-text ("{value}%") or the
+ *   `formatter` property; thumb-labels ("Minimum,Maximum")
+ * Theming:        data-size (sm|md|lg), data-color (accent|success|warn|danger|neutral),
+ *   no-fill, a `track` slot + ::part(rail) for custom (e.g. gradient) tracks
+ * Properties:     value (number; [a, b] for range), values (always an array),
+ *   formatter, disabled, form
+ * Events:         input, change
  *
- * Keyboard: ArrowRight/ArrowUp +step, ArrowLeft/ArrowDown −step,
- * PageUp/PageDown ±10% (at least one step), Home/End → min/max.
- * Pointer: press anywhere on the track, drag the thumb. Values snap to `step`.
- * Form-associated: submits the value under `name`; form.reset() restores the
- * `value` attribute; <label for> / aria-label name the slider.
+ * Built on shared/numeric, shared/scale, shared/series, shared/format and
+ * shared/pointer-drag. An invalid configuration (max ≤ min, log with min ≤ 0)
+ * renders disabled with [data-invalid] and a console warning.
  *
- * CSS custom properties:
- *   --forgo-slider-track-h / -track-bg / -fill-bg
- *   --forgo-slider-thumb-size / -thumb-bg / -thumb-border
- *   --forgo-slider-focus-ring
- * Parts: track, fill, thumb, value
+ * CSS custom properties: --forgo-slider-thumb-size, -track-h, -track-bg, -fill-bg,
+ *   -thumb-bg, -thumb-border, -focus-ring, -length (vertical height, 200px),
+ *   -tick-fg, -tooltip-bg, -tooltip-fg
+ * Parts: track, rail, fill, thumb, tick, tick-label, tooltip, value
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';
+import { linearScale, logScale, validateRange } from '../../shared/scale.js';
+import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
+import { valueText } from '../../shared/format.js';
+import { startDrag } from '../../shared/pointer-drag.js';
 
 const styles = css`
-  :host { display: flex; align-items: center; gap: var(--forgo-space-3, 12px); width: 100%; min-width: 120px; touch-action: none; }
-  .track {
-    position: relative; flex: 1;
-    height: var(--forgo-slider-thumb-size, 16px);
-    display: flex; align-items: center; cursor: pointer;
+  :host {
+    --_thumb: var(--forgo-slider-thumb-size, 16px);
+    --_track: var(--forgo-slider-track-h, 4px);
+    --_accent: var(--forgo-slider-fill-bg, var(--forgo-accent, #6d9cff));
+    display: flex; align-items: center; gap: var(--forgo-space-3, 12px);
+    width: 100%; min-width: 120px; box-sizing: border-box; touch-action: none;
   }
+  :host([data-size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
+  :host([data-size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); }
+  :host([data-color="success"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-success, #22c55e)); }
+  :host([data-color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-warn, #f59e0b)); }
+  :host([data-color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-danger, #ef4444)); }
+  :host([data-color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-color-fg-2, #a1a1aa)); }
+  :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
+  :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
+
+  .track { position: relative; flex: 1; align-self: stretch; min-height: var(--_thumb); cursor: pointer; }
+  :host([vertical]) .track { min-width: var(--_thumb); min-height: 0; }
   .rail {
-    position: absolute; left: 0; right: 0;
-    height: var(--forgo-slider-track-h, 4px); border-radius: 999px;
+    position: absolute; border-radius: 999px; overflow: hidden;
     background: var(--forgo-slider-track-bg, var(--forgo-color-bg-3, #232329));
-    overflow: hidden;
   }
-  .fill {
-    height: 100%; width: calc(var(--p, 0) * 100%);
-    background: var(--forgo-slider-fill-bg, var(--forgo-accent, #6d9cff));
-  }
+  :host(:not([vertical])) .rail { left: 0; right: 0; top: calc(var(--_thumb) / 2 - var(--_track) / 2); height: var(--_track); }
+  :host([vertical]) .rail { top: 0; bottom: 0; left: calc(var(--_thumb) / 2 - var(--_track) / 2); width: var(--_track); }
+  ::slotted([slot="track"]) { position: absolute; inset: 0; }
+  .fill { position: absolute; background: var(--_accent); }
+  :host([no-fill]) .fill { display: none; }
+  /* fill spans display positions --a..--b (0..1) along the thumb-inset length */
+  :host(:not([vertical])) .fill { top: 0; bottom: 0; left: calc(var(--a, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); width: calc((var(--b, 0) - var(--a, 0)) * (100% - var(--_thumb))); }
+  :host(:not([vertical])) .fill.from-start { left: 0; width: calc(var(--b, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); }
+  :host(:not([vertical])) .fill.to-end { left: calc(var(--a, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); width: auto; right: 0; }
+  :host([vertical]) .fill { left: 0; right: 0; bottom: calc(var(--a, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); height: calc((var(--b, 0) - var(--a, 0)) * (100% - var(--_thumb))); }
+  :host([vertical]) .fill.from-start { bottom: 0; height: calc(var(--b, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); }
+  :host([vertical]) .fill.to-end { bottom: calc(var(--a, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); height: auto; top: 0; }
+
   .thumb {
-    position: absolute; left: calc(var(--p, 0) * (100% - var(--forgo-slider-thumb-size, 16px)));
-    width: var(--forgo-slider-thumb-size, 16px); height: var(--forgo-slider-thumb-size, 16px);
-    box-sizing: border-box; border-radius: 50%;
+    position: absolute; z-index: 2;
+    width: var(--_thumb); height: var(--_thumb); box-sizing: border-box; border-radius: 50%;
     background: var(--forgo-slider-thumb-bg, #fff);
-    border: 2px solid var(--forgo-slider-thumb-border, var(--forgo-accent, #6d9cff));
+    border: 2px solid var(--forgo-slider-thumb-border, var(--_accent));
     box-shadow: 0 1px 3px rgba(0,0,0,0.4);
-    cursor: grab; outline: none;
+    cursor: grab; outline: none; touch-action: none;
   }
-  .thumb:active { cursor: grabbing; }
-  .thumb:focus-visible { box-shadow: var(--forgo-slider-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
-  .value { min-width: 3ch; text-align: end; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; }
+  :host(:not([vertical])) .thumb { top: 0; left: calc(var(--p, 0) * (100% - var(--_thumb))); }
+  :host([vertical]) .thumb { left: 0; bottom: calc(var(--p, 0) * (100% - var(--_thumb))); }
+  .thumb:focus-visible { box-shadow: var(--forgo-slider-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); z-index: 3; }
+  .dragging .thumb { cursor: grabbing; }
+
+  .tip {
+    position: absolute; display: none; white-space: nowrap; pointer-events: none;
+    padding: 2px 6px; border-radius: var(--forgo-radius-control, 4px);
+    font-size: var(--forgo-text-xs, 0.6875rem); font-variant-numeric: tabular-nums;
+    background: var(--forgo-slider-tooltip-bg, var(--forgo-surface-2, #232329));
+    color: var(--forgo-slider-tooltip-fg, var(--forgo-text, #fafafa));
+    border: 1px solid var(--forgo-border, #27272a);
+    bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  }
+  :host([tooltip="always"]) .tip,
+  :host([tooltip="drag"]) .dragging .thumb.active .tip,
+  :host([tooltip="focus"]) .thumb:focus-visible .tip,
+  :host([tooltip="focus"]) .dragging .thumb.active .tip { display: block; }
+  :host([tooltip-placement="bottom"]) .tip { top: calc(100% + 6px); bottom: auto; }
+  :host([tooltip-placement="right"]) .tip { left: calc(100% + 6px); top: 50%; bottom: auto; transform: translateY(-50%); }
+  :host([tooltip-placement="left"]) .tip { right: calc(100% + 6px); left: auto; top: 50%; bottom: auto; transform: translateY(-50%); }
+
+  .ticks { position: absolute; inset: 0; pointer-events: none; }
+  .tick { position: absolute; pointer-events: auto; cursor: pointer; }
+  :host(:not([vertical])) .tick { left: calc(var(--t) * (100% - var(--_thumb)) + var(--_thumb) / 2); top: calc(var(--_thumb) / 2 + var(--_track) / 2 + 3px); transform: translateX(-50%); }
+  :host([vertical]) .tick { bottom: calc(var(--t) * (100% - var(--_thumb)) + var(--_thumb) / 2); left: calc(var(--_thumb) / 2 + var(--_track) / 2 + 3px); transform: translateY(50%); display: flex; align-items: center; }
+  .mark { display: block; width: 1px; height: 5px; margin: 0 auto; background: var(--forgo-slider-tick-fg, var(--forgo-text-muted, #71717a)); }
+  :host([vertical]) .mark { width: 5px; height: 1px; margin: 0; }
+  .tick.active .mark { background: var(--_accent); }
+  .tick-label { display: block; margin-top: 2px; font-size: var(--forgo-text-2xs, 0.65rem); color: var(--forgo-slider-tick-fg, var(--forgo-text-muted, #71717a)); white-space: nowrap; text-align: center; }
+  :host([vertical]) .tick-label { margin: 0 0 0 4px; }
+  /* room below the track for tick marks / labels */
+  :host(:state(ticks):not([vertical])) .track { padding-bottom: 10px; }
+  :host(:state(tick-labels):not([vertical])) .track { padding-bottom: 24px; }
+  :host(:state(tick-labels)[vertical]) .track { margin-right: 36px; }
+
+  .value { min-width: 3ch; text-align: end; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 
+const DEFAULT_THUMB_LABELS = ['Minimum', 'Maximum'];
+
 export class ForgoSlider extends ForgoBase {
   static formAssociated = true;
-  static observedAttributes = ['min', 'max', 'step', 'value', 'disabled', 'value-text', 'aria-label'];
+  static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset',
+    'value', 'range', 'min-gap', 'disabled', 'vertical', 'reverse', 'value-text', 'thumb-labels', 'keyboard-mode',
+    'key-step-multiplier', 'aria-label'];
 
   constructor() {
     super();
     this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.innerHTML =
-      '<div class="track" part="track"><div class="rail"><div class="fill" part="fill"></div></div>' +
-      '<div class="thumb" part="thumb" role="slider" tabindex="0" aria-orientation="horizontal"></div></div>' +
+      '<div class="track" part="track"><div class="rail" part="rail"><slot name="track"></slot><div class="fill" part="fill"></div></div>' +
+      '<div class="ticks" aria-hidden="true"></div></div>' +
       '<span class="value" part="value" aria-hidden="true"></span>';
     this._track = root.querySelector('.track');
-    this._thumb = root.querySelector('.thumb');
+    this._fill = root.querySelector('.fill');
+    this._ticksEl = root.querySelector('.ticks');
     this._out = root.querySelector('.value');
-    this._value = NaN;
-
-    this._thumb.addEventListener('keydown', e => this._onKey(e));
-    this._track.addEventListener('pointerdown', e => this._onDown(e));
+    this._thumbs = [];
+    this._values = null;          // committed values (what the form sees)
+    this._draft = null;           // values shown while dragging with emit=release
+    this._formatter = null;
+    this._track.addEventListener('pointerdown', e => this._onTrackDown(e));
+    this._ticksEl.addEventListener('pointerdown', e => this._onTickDown(e));
+    /* <option> tick children may change */
+    this._mo = new MutationObserver(() => { this._config = null; this._render(); });
   }
 
   connectedCallback() {
-    /* the reset target: the value attribute as first seen (attributeChangedCallback
-       may already have run during upgrade, so don't key this off _value) */
     if (this._default === undefined) this._default = this.getAttribute('value');
-    if (Number.isNaN(this._value))
-      this._value = this._snap(this._default != null ? Number(this._default) : this._defaultValue());
-    this._sync();
+    this._mo.observe(this, { childList: true, subtree: true, characterData: true });
+    this._config = null;
+    if (!this._values) this._values = this._parseValues(this._default);
+    this._render();
   }
 
+  disconnectedCallback() { this._mo.disconnect(); this._drag?.cancel(); }
+
   attributeChangedCallback(name, _old, val) {
-    if (name === 'value' && val != null) this._value = this._snap(Number(val));
-    else if (!Number.isNaN(this._value)) this._value = this._snap(this._value);   // min/max/step changed
-    if (this.isConnected) this._sync();
+    this._config = null;
+    if (name === 'value') { this._values = this._parseValues(val); this._lastEmit = null; }
+    else if (this._values) this._values = this._normalize(this._values);
+    if (this.isConnected) this._render();
   }
 
   /* ── form-associated lifecycle ── */
-  formDisabledCallback() { this._sync(); }
-  formResetCallback() { this._value = this._snap(this._default != null ? Number(this._default) : this._defaultValue()); this._sync(); }
-  formStateRestoreCallback(state) { this._value = this._snap(Number(state)); this._sync(); }
+  formDisabledCallback() { this._render(); }
+  formResetCallback() { this._values = this._parseValues(this._default); this._lastEmit = null; this._render(); }
+  formStateRestoreCallback(state) { this._values = this._parseValues(state); this._render(); }
 
-  /* ── range math ── */
-  get _min() { const v = parseFloat(this.getAttribute('min')); return Number.isFinite(v) ? v : 0; }
-  get _max() { const v = parseFloat(this.getAttribute('max')); return Number.isFinite(v) && v > this._min ? v : this._min + 100; }
-  get _step() { const v = parseFloat(this.getAttribute('step')); return Number.isFinite(v) && v > 0 ? v : 1; }
-  _defaultValue() { return this._min + (this._max - this._min) / 2; }   // native range default: the midpoint
-  _decimals() { const s = String(this._step); return s.includes('.') ? s.split('.')[1].length : 0; }
-  _snap(v) {
-    if (!Number.isFinite(v)) v = this._defaultValue();
-    const { _min: min, _max: max, _step: step } = this;
-    const snapped = min + Math.round((v - min) / step) * step;
-    return Number(Math.min(max, Math.max(min, snapped)).toFixed(this._decimals()));   // no float drift
+  /* ── public API ── */
+  get values() { return [...(this._draft || this._values || [])]; }
+  get value() { const v = this.values; return this._isRange ? v : v[0]; }
+  set value(v) {
+    this._values = this._parseValues(Array.isArray(v) ? v.join(',') : String(v));
+    this._lastEmit = null;          // an external set resets de-duplication
+    this._render();
   }
-
-  _set(v, { input = true, change = false } = {}) {
-    const next = this._snap(v);
-    if (next === this._value) return;
-    this._value = next;
-    this._sync();
-    if (input) this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    if (change) this.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  _text(v) {
-    const tpl = this.getAttribute('value-text');
-    const n = v.toFixed(this._decimals());
-    return tpl ? tpl.replaceAll('{value}', n) : n;
-  }
-
-  _sync() {
-    const v = this._value;
-    const { _min: min, _max: max } = this;
-    this._track.style.setProperty('--p', String((v - min) / (max - min)));   // inside the shadow root: no host styles
-    this._thumb.setAttribute('aria-valuemin', String(min));
-    this._thumb.setAttribute('aria-valuemax', String(max));
-    this._thumb.setAttribute('aria-valuenow', String(v));
-    if (this.hasAttribute('value-text')) this._thumb.setAttribute('aria-valuetext', this._text(v));
-    else this._thumb.removeAttribute('aria-valuetext');
-    this._out.textContent = this._text(v);
-    const disabled = isDisabled(this);
-    this._thumb.tabIndex = disabled ? -1 : 0;
-    if (disabled) this._thumb.setAttribute('aria-disabled', 'true');
-    else this._thumb.removeAttribute('aria-disabled');
-    syncLabel(this, this._internals, this._thumb);
-    this._internals.setFormValue(String(v), String(v));
-  }
-
-  _onKey(e) {
-    if (isDisabled(this)) return;
-    const { _min: min, _max: max, _step: step } = this;
-    const big = Math.max(step, Math.round((max - min) / 10 / step) * step);
-    const v = this._value;
-    const next = {
-      ArrowRight: v + step, ArrowUp: v + step, ArrowLeft: v - step, ArrowDown: v - step,
-      PageUp: v + big, PageDown: v - big, Home: min, End: max,
-    }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    this._set(next, { input: true, change: true });
-  }
-
-  _fromPointer(clientX) {
-    const r = this._track.getBoundingClientRect();
-    const thumb = this._thumb.getBoundingClientRect().width;
-    const p = Math.min(1, Math.max(0, (clientX - r.left - thumb / 2) / (r.width - thumb)));
-    return this._min + p * (this._max - this._min);
-  }
-
-  /* Drag via window listeners (works for trusted and synthetic input alike). */
-  _onDown(e) {
-    if (isDisabled(this) || e.button !== 0) return;
-    e.preventDefault();
-    this._thumb.focus();
-    const start = this._value;
-    this._set(this._fromPointer(e.clientX));
-    const move = ev => this._set(this._fromPointer(ev.clientX));
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-      if (this._value !== start) this.dispatchEvent(new Event('change', { bubbles: true }));
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-  }
-
-  get value() { return this._value; }
-  set value(v) { this._value = this._snap(Number(v)); this._sync(); }
-  get valueAsNumber() { return this._value; }
+  get valueAsNumber() { return this.values[0]; }
+  get formatter() { return this._formatter; }
+  set formatter(fn) { this._formatter = typeof fn === 'function' ? fn : null; this._render(); }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
   get form() { return this._internals.form; }
-  focus(opts) { this._thumb.focus(opts); }
+  focus(opts) { this._thumbs[0]?.focus(opts); }
+
+  /* ── configuration (recomputed only when attributes / children change) ── */
+  get _isRange() { return this.hasAttribute('range'); }
+
+  get _cfg() {
+    if (this._config) return this._config;
+    const num = (a, d) => { const v = parseFloat(this.getAttribute(a)); return Number.isFinite(v) ? v : d; };
+    const kind = this.getAttribute('scale') === 'log' ? 'log' : 'linear';
+    const base = num('log-base', 10);
+    const min = num('min', kind === 'log' ? 1 : 0);
+    const max = num('max', kind === 'log' ? 1000 : 100);
+    const error = validateRange(min, max, kind, base);
+    const step = num('step', 1) > 0 ? num('step', 1) : 1;
+    const outputStep = num('output-step', 0) > 0 ? num('output-step', 0) : 0;
+    const sc = error ? linearScale(0, 1) : kind === 'log' ? logScale(min, max, base) : linearScale(min, max, step);
+
+    /* ticks: attribute, <option> children, or a log preset */
+    let ticks = parseStops(this.getAttribute('ticks'));
+    if (!ticks.length) {
+      ticks = [...this.querySelectorAll('option')]
+        .map(o => ({ value: Number(o.value), label: o.getAttribute('label') || o.textContent.trim() || undefined }))
+        .filter(t => Number.isFinite(t.value)).sort((a, b) => a.value - b.value);
+    }
+    /* author-given ticks drive tick-to-tick keys; auto log-preset ticks are only visual */
+    const explicitTicks = ticks.length > 0;
+    if (!ticks.length && kind === 'log' && !error) ticks = logTicks(min, max, this.getAttribute('tick-preset') || 'powers', base);
+    ticks = error ? [] : ticks.filter(t => t.value >= min && t.value <= max);
+
+    /* snap stops */
+    const snap = (this.getAttribute('snap') || '').trim();
+    let stops = null;
+    if (snap === 'ticks') stops = sortedStops(ticks.map(t => t.value));
+    else if (['1-2-5', 'e3', 'e6', 'e12'].includes(snap)) stops = seriesStops(min, max, snap, base);
+    else if (snap && snap !== 'step') stops = sortedStops(snap.split(',').map(Number)).filter(v => v >= min && v <= max);
+    if (stops && !stops.length) stops = null;
+
+    const labels = (this.getAttribute('thumb-labels') || '').split(',').map(s => s.trim()).filter(Boolean);
+    this._config = {
+      kind, base, min, max, step, outputStep, sc, ticks, stops, error, labels,
+      mode: this.getAttribute('keyboard-mode') || (stops ? 'snap' : explicitTicks ? 'tick' : 'step'),
+      minGap: Math.max(0, num('min-gap', 0)),
+      mult: num('key-step-multiplier', 10),
+    };
+    if (error && this._warned !== error) { this._warned = error; console.warn(`<forgo-slider>: ${error}`); }
+    return this._config;
+  }
+
+  /* ── value pipeline: snap → output-step → step → exact ends ── */
+  _finalize(v) {
+    const c = this._cfg;
+    if (c.error || !Number.isFinite(v)) return v;
+    if (c.stops) v = snapToNearest(v, c.stops);
+    else if (c.outputStep) v = quantize(v, c.outputStep, c.min);
+    else if (c.kind === 'linear') v = quantize(v, c.step, c.min);
+    else v = clean(v);
+    return snapEnds(clamp(v, c.min, c.max), c.min, c.max);
+  }
+
+  _parseValues(text) {
+    const c = this._cfg;
+    const n = this._isRange ? 2 : 1;
+    let vals = (text == null ? '' : String(text)).split(',').map(s => parseFloat(s)).filter(Number.isFinite);
+    /* defaults: midpoint (single, like <input type=range>) or the full span (range) */
+    if (!vals.length) vals = n === 2 ? [c.min, c.max] : [c.error ? 0 : c.sc.fromPos(0.5)];
+    if (n === 2 && vals.length === 1) vals.push(c.max);
+    return this._normalize(vals.slice(0, n));
+  }
+
+  _normalize(vals) {
+    const c = this._cfg;
+    if (c.error) return vals;
+    const out = vals.map(v => this._finalize(v));
+    if (out.length === 2) {
+      out.sort((a, b) => a - b);
+      if (out[1] - out[0] < c.minGap) out[1] = Math.min(c.max, out[0] + c.minGap);
+      if (out[1] - out[0] < c.minGap) out[0] = Math.max(c.min, out[1] - c.minGap);
+    }
+    return out;
+  }
+
+  /* bounds for thumb i: range thumbs block each other, min-gap apart */
+  _bounds(i, vals) {
+    const c = this._cfg;
+    if (vals.length < 2) return [c.min, c.max];
+    return i === 0 ? [c.min, vals[1] - c.minGap] : [vals[0] + c.minGap, c.max];
+  }
+
+  /* move thumb i toward v; returns whether the value changed */
+  _setThumb(i, v) {
+    const base = this._draft || this._values;
+    const [lo, hi] = this._bounds(i, base);
+    const next = [...base];
+    next[i] = clamp(this._finalize(v), lo, hi);
+    if (nearlyEqual(next[i], base[i])) return false;
+    if (this._dragging && this.getAttribute('emit') === 'release') {
+      this._draft = next;               // display only; emitted on release
+      this._paint();
+      return true;
+    }
+    this._values = next;
+    this._render();
+    this._emit('input');
+    return true;
+  }
+
+  _emit(type) {
+    if (type === 'change') {
+      const key = this._values.join(',');
+      if (this._lastEmit === key) return;     // de-duplicate commits
+      this._lastEmit = key;
+    }
+    this.dispatchEvent(new Event(type, { bubbles: true, composed: type === 'input' }));
+  }
+
+  _text(v) {
+    if (this._formatter) return String(this._formatter(v));
+    const c = this._cfg;
+    const shown = c.kind === 'log' ? +v.toPrecision(4) : +v.toFixed(decimalsOf(c.outputStep || c.step));
+    const tpl = this.getAttribute('value-text');
+    return tpl ? valueText(tpl, shown) : String(shown);
+  }
+
+  /* display position (0..1 along the visual axis) */
+  _disp(v) {
+    const p = this._cfg.sc.toPos(v);
+    return this.hasAttribute('reverse') ? 1 - p : p;
+  }
+
+  /* ── rendering ── */
+  _render() {
+    if (!this._values) return;
+    const c = this._cfg;
+    this.toggleAttribute('data-invalid', !!c.error);
+    const n = this._values.length;
+    while (this._thumbs.length < n) this._thumbs.push(this._makeThumb(this._thumbs.length));
+    while (this._thumbs.length > n) this._thumbs.pop().remove();
+    this._renderTicks();
+    this._paint();
+    /* form value: one entry per thumb */
+    if (n === 2) {
+      const fd = new FormData();
+      const name = this.getAttribute('name') || '';
+      for (const v of this._values) fd.append(name, String(v));
+      this._internals.setFormValue(fd, this._values.join(','));
+    } else {
+      this._internals.setFormValue(String(this._values[0]), String(this._values[0]));
+    }
+  }
+
+  _makeThumb(i) {
+    const t = document.createElement('div');
+    t.className = 'thumb';
+    t.setAttribute('part', 'thumb');
+    t.setAttribute('role', 'slider');
+    t.dataset.index = i;
+    const tip = document.createElement('span');
+    tip.className = 'tip';
+    tip.setAttribute('part', 'tooltip');
+    tip.setAttribute('aria-hidden', 'true');
+    t.appendChild(tip);
+    t.addEventListener('keydown', e => this._onKey(e, i));
+    t.addEventListener('pointerdown', e => this._onThumbDown(e, i));
+    this._track.appendChild(t);
+    return t;
+  }
+
+  /* hot path: CSS variables + ARIA + text only — no layout-dependent work */
+  _paint() {
+    const c = this._cfg;
+    const vals = this.values;
+    const disabled = isDisabled(this) || !!c.error;
+    const reverse = this.hasAttribute('reverse');
+    const pos = vals.map(v => this._disp(v));
+    this._fill.classList.toggle('from-start', vals.length === 1 && !reverse);
+    this._fill.classList.toggle('to-end', vals.length === 1 && reverse);
+    const [a, b] = vals.length === 2 ? [Math.min(...pos), Math.max(...pos)] : reverse ? [pos[0], 1] : [0, pos[0]];
+    this._fill.style.setProperty('--a', String(a));
+    this._fill.style.setProperty('--b', String(b));
+    const hostLabel = this.getAttribute('aria-label') || '';
+    vals.forEach((v, i) => {
+      const t = this._thumbs[i];
+      const [lo, hi] = this._bounds(i, vals);
+      t.style.setProperty('--p', String(pos[i]));
+      t.setAttribute('aria-valuemin', String(lo));
+      t.setAttribute('aria-valuemax', String(hi));
+      t.setAttribute('aria-valuenow', String(v));
+      t.setAttribute('aria-valuetext', this._text(v));
+      t.setAttribute('aria-orientation', this.hasAttribute('vertical') ? 'vertical' : 'horizontal');
+      t.tabIndex = disabled ? -1 : 0;
+      if (disabled) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
+      t.firstChild.textContent = this._text(v);
+      if (vals.length === 2) {
+        const own = DEFAULT_THUMB_LABELS[i];
+        t.setAttribute('aria-label', c.labels[i] || (hostLabel ? `${hostLabel} ${own.toLowerCase()}` : own));
+      }
+    });
+    if (vals.length === 1) syncLabel(this, this._internals, this._thumbs[0]);
+    this._out.textContent = vals.map(v => this._text(v)).join(' – ');
+    for (const el of this._ticksEl.children) {
+      const tv = Number(el.dataset.value);
+      el.classList.toggle('active', vals.length === 2 ? tv >= vals[0] && tv <= vals[1] : tv <= vals[0]);
+    }
+  }
+
+  /* ticks are laid out only when the configuration changes */
+  _renderTicks() {
+    const c = this._cfg;
+    const key = JSON.stringify([c.ticks, c.kind, c.min, c.max, c.base, this.hasAttribute('reverse')]);
+    if (key === this._ticksKey) return;
+    this._ticksKey = key;
+    this._ticksEl.textContent = '';
+    let labelled = false;
+    for (const t of c.ticks) {
+      const el = document.createElement('span');
+      el.className = 'tick';
+      el.setAttribute('part', 'tick');
+      el.dataset.value = t.value;
+      el.style.setProperty('--t', String(this._disp(t.value)));
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      el.appendChild(mark);
+      if (t.label) {
+        labelled = true;
+        const label = document.createElement('span');
+        label.className = 'tick-label';
+        label.setAttribute('part', 'tick-label');
+        label.textContent = t.label;
+        el.appendChild(label);
+      }
+      this._ticksEl.appendChild(el);
+    }
+    /* custom states (no classes sprouted on the author's element) */
+    this._state('ticks', c.ticks.length > 0);
+    this._state('tick-labels', labelled);
+  }
+
+  _state(name, on) {
+    try { this._internals.states[on ? 'add' : 'delete'](name); } catch { /* :state() unsupported */ }
+  }
+
+  /* ── pointer ── */
+  /* client point → value; the rect is read fresh (scrolling mid-drag is fine) */
+  _valueAt(clientX, clientY) {
+    const c = this._cfg;
+    const r = this._track.getBoundingClientRect();
+    const t = this._thumbs[0]?.getBoundingClientRect() || { width: 16, height: 16 };
+    const vertical = this.hasAttribute('vertical');
+    const rail = vertical ? r.height - (parseFloat(getComputedStyle(this._track).paddingBottom) || 0) : r.width;
+    const len = vertical ? r.height - t.height : rail - t.width;
+    let p = vertical ? (r.bottom - clientY - t.height / 2) / len : (clientX - r.left - t.width / 2) / len;
+    p = clamp(len > 0 ? p : 0, 0, 1);
+    if (this.hasAttribute('reverse')) p = 1 - p;
+    if (c.kind === 'log') p = quantize(p, c.sc.step);     // log detents in position space
+    return c.sc.fromPos(p);
+  }
+
+  _nearestThumb(v) {
+    const vals = this.values;
+    if (vals.length < 2) return 0;
+    const d0 = Math.abs(this._disp(vals[0]) - this._disp(v)), d1 = Math.abs(this._disp(vals[1]) - this._disp(v));
+    if (Math.abs(d0 - d1) < 1e-9) return v > vals[1] ? 1 : 0;
+    return d0 < d1 ? 0 : 1;
+  }
+
+  _beginDrag(e, i, offset) {
+    e.preventDefault();
+    this._thumbs[i].focus();
+    this._dragging = true;
+    this._setDragClass(i, true);
+    const start = [...this._values];
+    this._drag = startDrag(null, {
+      surface: this._track,
+      offset,
+      onMove: p => this._setThumb(i, this._valueAt(p.x, p.y)),
+      onEnd: ({ cancelled }) => {
+        this._dragging = false;
+        this._drag = null;
+        this._setDragClass(i, false);
+        if (cancelled) { this._draft = null; this._values = start; this._render(); return; }
+        if (this._draft) { this._values = this._draft; this._draft = null; this._render(); }
+        if (this._values.join(',') !== start.join(',')) {
+          if (this.getAttribute('emit') === 'release') this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+          this._emit('change');
+        }
+      },
+    });
+  }
+
+  _setDragClass(i, on) {
+    this._track.classList.toggle('dragging', on);
+    this._thumbs.forEach((t, k) => t.classList.toggle('active', on && k === i));
+  }
+
+  _canInteract(e) { return !isDisabled(this) && !this._cfg.error && e.button === 0; }
+
+  _onThumbDown(e, i) {
+    e.stopPropagation();
+    if (!this._canInteract(e)) return;
+    /* keep the grab offset: pressing off-center doesn't jump the thumb */
+    const r = this._thumbs[i].getBoundingClientRect();
+    this._beginDrag(e, i, { x: e.clientX - (r.left + r.width / 2), y: e.clientY - (r.top + r.height / 2) });
+  }
+
+  _onTrackDown(e) {
+    if (!this._canInteract(e)) return;
+    const v = this._valueAt(e.clientX, e.clientY);
+    const i = this._nearestThumb(v);
+    this._beginDrag(e, i, null);
+    this._setThumb(i, v);
+  }
+
+  _onTickDown(e) {
+    const tick = e.target.closest('.tick');
+    if (!tick || !this._canInteract(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const v = Number(tick.dataset.value);
+    const i = this._nearestThumb(v);
+    this._thumbs[i].focus();
+    if (this._setThumb(i, v)) this._emit('change');
+  }
+
+  /* ── keyboard ── */
+  _onKey(e, i) {
+    if (isDisabled(this) || this._cfg.error) return;
+    const c = this._cfg;
+    const vals = this.values;
+    const v = vals[i];
+    const arrow = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    const page = e.key === 'PageUp' ? 1 : e.key === 'PageDown' ? -1 : 0;
+    let next;
+    if (e.key === 'Home') next = this._bounds(i, vals)[0];
+    else if (e.key === 'End') next = this._bounds(i, vals)[1];
+    else if (arrow || page) {
+      /* reverse flips arrows so they follow the visual direction */
+      const dir = (arrow || page) * (arrow && this.hasAttribute('reverse') ? -1 : 1);
+      const units = page ? 0 : (e.shiftKey ? c.mult : 1);
+      const stops = c.mode === 'snap' ? c.stops : c.mode === 'tick' ? c.ticks.map(t => t.value) : null;
+      if (stops?.length) {
+        /* stop to stop (page: ~10% of the stops) */
+        const k = page ? Math.max(1, Math.round(stops.length / 10)) : units;
+        const idx = nearestIndex(v, stops);
+        const on = nearlyEqual(stops[idx], v);
+        const from = on ? idx : dir > 0 ? (stops[idx] > v ? idx - 1 : idx) : (stops[idx] < v ? idx + 1 : idx);
+        next = stops[clamp(from + dir * k, 0, stops.length - 1)];
+      } else if (c.mode === 'output' && c.outputStep) {
+        next = v + dir * (page ? Math.max(c.outputStep, (c.max - c.min) / 10) : units * c.outputStep);
+      } else if (c.kind === 'log') {
+        next = c.sc.fromPos(c.sc.toPos(v) + dir * (page ? 0.1 : units * c.sc.step));
+      } else {
+        next = v + dir * (page ? Math.max(c.step, quantize((c.max - c.min) / 10, c.step)) : units * c.step);
+      }
+    } else return;
+    e.preventDefault();
+    if (this._setThumb(i, next)) this._emit('change');
+  }
 }
 
 customElements.define('forgo-slider', ForgoSlider);

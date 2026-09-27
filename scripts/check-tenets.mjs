@@ -13,6 +13,7 @@
  *                    cancels the event (this silently broke typing in select's search)
  *   aria-toggle      toggleAttribute('aria-…') writes aria-x="" — ARIA states need "true"/"false"
  *   spec             every src/components/<name>/ has test/specs/<name>.spec.js
+ *   shared-spec      every src/shared/<name>.js has test/specs/shared-<name>.spec.js
  *   spec-manifest    every test/specs/*.spec.js is imported by test/specs/index.js
  *
  * Ratchet: existing violations live in scripts/tenets-baseline.json as
@@ -172,6 +173,12 @@ for (const e of fs.readdirSync(compDir, { withFileTypes: true })) {
   if (!e.isDirectory()) continue;
   const spec = path.join(ROOT, 'test', 'specs', `${e.name}.spec.js`);
   if (!fs.existsSync(spec)) report('spec', `src/components/${e.name}/`, `no test/specs/${e.name}.spec.js`);
+}
+
+/* Every shared module has its own pure-function spec (shared-<name>.spec.js). */
+for (const f of fs.readdirSync(path.join(ROOT, 'src', 'shared')).filter(f => f.endsWith('.js'))) {
+  const spec = path.join(ROOT, 'test', 'specs', `shared-${f.replace(/\.js$/, '')}.spec.js`);
+  if (!fs.existsSync(spec)) report('shared-spec', `src/shared/${f}`, `no test/specs/shared-${f.replace(/\.js$/, '')}.spec.js`);
 }
 
 /* Every spec file must be imported by the manifest (static hosts can't list dirs). */

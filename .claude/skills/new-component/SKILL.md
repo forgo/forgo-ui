@@ -13,8 +13,11 @@ Read `CLAUDE.md` first — its tenets and contracts are the acceptance criteria.
 - Modal surface? → native `<dialog>` + `showModal()` + `wrapTab()` (`src/shared/tabbables.js`); see drawer/modal
 - Radio-style group? → `src/shared/radio-keys.js`
 - Option list? → `src/components/select/listbox.js` (select family only)
-Never import another component's element module. If two components need the same
-logic, promote it to `src/shared/`.
+- Math / snapping / scales / drag / formatting / color / clipboard? → check `src/shared/`
+  first (numeric, scale, series, pointer-drag, format, color, clipboard…).
+Never import another component's element module. Logic another component could use
+goes in a small `src/shared/<name>.js` with `test/specs/shared-<name>.spec.js`
+(pure-function tests); retrofit any existing copies rather than duplicating.
 
 ## 2. Files
 - `src/components/<name>/<name>.js`:

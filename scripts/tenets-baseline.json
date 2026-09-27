@@ -1,1 +1,11 @@
-{}
+{
+  "shared-spec|src/shared/dismiss-controller.js": 1,
+  "shared-spec|src/shared/escape.js": 1,
+  "shared-spec|src/shared/floating-controller.js": 1,
+  "shared-spec|src/shared/focus-trap.js": 1,
+  "shared-spec|src/shared/positioning.js": 1,
+  "shared-spec|src/shared/radio-keys.js": 1,
+  "shared-spec|src/shared/roving-focus.js": 1,
+  "shared-spec|src/shared/tabbables.js": 1,
+  "shared-spec|src/shared/trigger.js": 1
+}

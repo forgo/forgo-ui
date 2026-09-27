@@ -80,6 +80,13 @@ test/specs/<name>.spec.js  one spec per component
 scripts/                   lint-tokens.mjs, check-tenets.mjs
 ```
 
+**Shared utilities first.** Logic another component could use (numeric
+quantize/snap/clamp, scales, series/ticks, pointer drag, value formatting,
+color, clipboard, menu panels…) lives in a small single-purpose
+`src/shared/<name>.js` with a pure-function spec `test/specs/shared-<name>.spec.js`
+(`check-tenets` enforces the spec). Reuse or extend a shared module before writing
+component-local math/drag/format code; never copy one — retrofit instead.
+
 Reuse the shared layer before writing new logic: `FloatingController` for any
 anchored panel (`topLayer: true` to keep the panel inside the component's shadow
 root, next to its control), `DismissController` for outside-click/Esc,
