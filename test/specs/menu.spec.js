@@ -1,6 +1,7 @@
 import '../../src/components/menu/menu.js';
 import '../../src/components/icon-button/icon-button.js';
 import { suite } from '../harness/core.js';
+import { focusFlowContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const markup = `<forgo-menu>
@@ -15,6 +16,12 @@ const open = () => !!menu()?.classList.contains('open');
 const item = label => () => [...(menu()?.shadowRoot.querySelectorAll('[role=menuitem]') || [])].find(e => e.textContent === label);
 
 suite('forgo-menu', ({ test }) => {
+  focusFlowContract({ test }, {
+    markup,
+    isOpen: () => open(),
+    open: async ({ user, expect }) => { await user.click(btn); await expect(item('Edit')).toBeFocused(); },
+  });
+
   test('menu-button ARIA on the real control, before first open', async ({ mount, user, expect }) => {
     await mount(markup);
     await expect(btn).toHaveAttribute('aria-haspopup', 'menu');

@@ -102,6 +102,7 @@ export class ForgoIconButton extends ForgoBase {
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
   get button() { return this._btn; }
+  focus(opts) { this._btn.focus(opts); }
 }
 
 customElements.define('forgo-icon-button', ForgoIconButton);

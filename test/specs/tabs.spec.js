@@ -140,6 +140,22 @@ suite('forgo-tabs', ({ test, each }) => {
     await expect(selected).toBeFocused();
   });
 
+  test('overflow: Tab / Shift+Tab from the open overflow menu reach the neighbours', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<button id=before>before</button><div style="width:220px">
+      <forgo-tabs-line overflow value="t1">
+        ${Array.from({ length: 8 }, (_, i) => `<forgo-tab value="t${i + 1}">Tab number ${i + 1}</forgo-tab>`).join('')}
+      </forgo-tabs-line></div><button id=after>after</button>`);
+    const host = document.querySelector('forgo-tabs-line');
+    const more = () => host.shadowRoot.querySelector('.overflow');
+    await user.click(more);
+    await user.press('Tab');
+    await expect(() => document.activeElement?.id).toBe('after');
+    await user.click(more);
+    await user.press('Shift+Tab');
+    await expect(() => document.activeElement?.getAttribute('aria-selected')).toBe('true');   // back to the selected tab
+    void wrap;
+  });
+
   test('tabs-line: line-width attribute sets the rule thickness', async ({ mount, expect }) => {
     const wrap = await mount('<div><forgo-tabs-line line-width="3" value="a"><forgo-tab value="a">A</forgo-tab></forgo-tabs-line></div>');
     const host = wrap.querySelector('forgo-tabs-line');

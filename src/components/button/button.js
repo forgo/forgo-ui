@@ -153,6 +153,7 @@ export class ForgoButton extends ForgoBase {
 
   get form() { return this._internals.form; }
   get button() { return this._btn; }
+  focus(opts) { this._btn.focus(opts); }
 }
 
 customElements.define('forgo-button', ForgoButton);

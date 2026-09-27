@@ -102,6 +102,9 @@ export class ForgoTags extends ForgoBase {
         e.preventDefault();
         const v = this._input.value.trim();
         if (v) this._add(v, true);
+      } else if (e.key === 'Tab') {
+        /* focus is leaving: close suggestions, let the browser move focus */
+        if (this._listbox.isOpen) this._closeList();
       } else if (e.key === 'Escape' && this._listbox.isOpen) {
         e.preventDefault();
         this._closeList();

@@ -113,6 +113,7 @@ export class ForgoCreatable extends ForgoBase {
     floatingParent(this).appendChild(this._dropdown);
     this._floating = new FloatingController(this._wrap, this._dropdown, {
       placement: 'bottom-start', offset: 2, matchWidth: true,
+      restoreFocus: false,   // creatable parks focus on its trigger itself (Tab / Escape / close)
     });
     this._dismiss = new DismissController({
       isInside: t => this.contains(t) || this._dropdown.contains(t),
@@ -418,7 +419,10 @@ export class ForgoCreatable extends ForgoBase {
     this._syncPlaceholder();
     this.dispatchEvent(new Event('change', { bubbles: true }));
     this._announce(val + ' removed. ' + this._values.length + ' remaining.');
-    this._input.focus();
+    /* keep focus where the user is: the entry while open, else the trigger
+       (the removed pill's × may have held it) */
+    if (this._isOpen) this._input.focus();
+    else this._trigger.focus();
   }
 
   /* -- Pill DOM ---------------------------------------------------- */

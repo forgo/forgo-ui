@@ -52,8 +52,20 @@ custom properties.
 - Every interactive part has an accessible name.
 - Never rebuild `innerHTML` on state changes — update in place so focus survives.
 - Focus rings via `:focus-visible` (not `:focus`/`:focus-within`).
-- Floating panels: trigger exposes `aria-expanded`/`aria-haspopup`; Esc closes
-  and returns focus.
+- Floating panels: trigger exposes `aria-expanded`/`aria-haspopup` on its *real
+  control* (`controlOf()` in `shared/trigger.js`); Esc closes and returns focus.
+- **Focus is never lost.** Panels live at the end of `<body>`, so:
+  - `FloatingController.close()` returns focus to the anchor when it was inside
+    the panel — close popups through it (or through the owner) on Tab, don't
+    `preventDefault` the Tab: the browser then continues from the anchor, so
+    Tab / Shift+Tab reach the component's real neighbours.
+  - Popups close when focus leaves them.
+  - Removing the focused node (a pill's ×, a closing panel) must move focus to
+    a sensible neighbour first.
+  - An outside click closes without stealing focus back.
+  - The harness enforces this: any key press that drops focus to `<body>`
+    fails; apply `focusFlowContract` to every component with a popup.
+- Focusable forgo hosts override `focus()` to delegate to their inner control.
 
 ## Layout
 

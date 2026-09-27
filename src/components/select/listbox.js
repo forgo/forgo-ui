@@ -96,7 +96,10 @@ export class ForgoListbox {
       onHighlight: idx => { this.idx = idx; this._applyHighlight(); },
       onActivate: o => { if (!o.disabled) this.onPick(o.value, o.label); },
       onEscape: () => { if (this._onEscape) this._onEscape(); else this.close(); },
-      onTab: () => this.close(),
+      /* Tab: close via the owner (so it updates aria-expanded). The floating
+         controller returns focus to the owner, and the browser's Tab then
+         moves on from there — to the owner's real neighbours. */
+      onTab: () => { if (this._onClose) this._onClose(); else this.close(); },
     });
     this.viewport.addEventListener('scroll', () => { if (this._virt) this._renderVirtual(); });
   }

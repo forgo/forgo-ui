@@ -1,6 +1,6 @@
 import '../../src/components/tags/tags.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const field = host => host.shadowRoot.querySelector('input');
@@ -17,6 +17,16 @@ async function addTag({ user }, host, text) {
 
 suite('forgo-tags', api => {
   const { test } = api;
+
+  focusFlowContract(api, {
+    markup: `<forgo-tags aria-label="Tags">${SUGGEST}</forgo-tags>`,
+    isOpen: () => panelOpen(),
+    open: async ({ user, expect }, host) => {
+      await user.click(field(host));
+      await user.press('ArrowDown');
+      await expect(() => panelOpen()).toBe(true);
+    },
+  });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Tags" ${a}`), part: field, state: h => h.value,

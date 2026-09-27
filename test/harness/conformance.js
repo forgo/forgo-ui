@@ -202,3 +202,37 @@ function focusRingVisible() {
     return (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none');
   });
 }
+
+/* ── focus flow ──────────────────────────────────────────────────────── */
+
+/**
+ * focusFlowContract(api, {
+ *   markup: '<forgo-select …>',
+ *   open: async (ctx, host) => { … },      // user steps that open the popup (focus ends inside it)
+ *   isOpen: () => boolean,                  // optional: the popup must be closed once focus leaves
+ * })
+ * Popups live at the end of <body>; Tab / Shift+Tab from inside must still
+ * reach the component's real neighbours — never the page's end or the browser UI.
+ */
+export function focusFlowContract(api, cfg) {
+  const { markup, open, fixme } = cfg;
+  const t = (n, fn) => register(api, fixme, n, fn);
+  const page = `<button id=before>before</button>${markup}<button id=after>after</button>`;
+  const host = () => document.getElementById('before').nextElementSibling;
+
+  t('focus: Tab from the open popup moves to the next element', async ctx => {
+    await ctx.mount(page);
+    await open(ctx, host());
+    await ctx.user.press('Tab');
+    await ctx.expect(() => document.activeElement?.id).toBe('after');
+    if (cfg.isOpen) await ctx.expect(cfg.isOpen).toBe(false);
+  });
+
+  t('focus: Shift+Tab from the open popup moves to the previous element', async ctx => {
+    await ctx.mount(page);
+    await open(ctx, host());
+    await ctx.user.press('Shift+Tab');
+    await ctx.expect(() => document.activeElement?.id).toBe('before');
+    if (cfg.isOpen) await ctx.expect(cfg.isOpen).toBe(false);
+  });
+}
