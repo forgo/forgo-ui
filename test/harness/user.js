@@ -4,7 +4,7 @@
  *   await user.click(el)                     // actionability-checked, center of el
  *   await user.click([host, '.control'])     // path into a shadow root
  *   await user.hover(el) / user.unhover()
- *   await user.press('Tab') / press('Shift+Tab') / press('Space')
+ *   await user.press('Tab') / press('Shift+Tab') / press('Space')   (fails if focus drops to <body>)
  *   await user.type('hello')                 // into the focused element
  *   await user.fill(el, 'hello')             // click el, select all, type
  *   await user.tab() / user.tab({ shift: true })
@@ -71,13 +71,24 @@ export function createUser(ctx, driver) {
       return action('move pointer away', { point: { x: 1, y: 1 }, gesture: 'move' }, () => driver.move(1, 1));
     },
 
-    press(combo) {
+    /**
+     * Invariant: a key press never drops focus from an element to <body> — that's
+     * how focus "escapes" to the browser UI. Opt out with { allowFocusLoss: true }.
+     */
+    press(combo, { allowFocusLoss = false } = {}) {
       const t = deepActiveElement();
-      return action(`press ${combo}${t && t !== document.body ? ` on ${describe(t)}` : ''}`, { key: combo, target: t }, () => pressCombo(combo));
+      return action(`press ${combo}${t && t !== document.body ? ` on ${describe(t)}` : ''}`, { key: combo, target: t }, async () => {
+        const before = deepActiveElement();
+        await pressCombo(combo);
+        await settle();
+        const after = deepActiveElement();
+        if (!allowFocusLoss && before && before !== document.body && (!after || after === document.body))
+          throw new Error(`focus lost: pressing ${combo} on ${describe(before)} left focus on <body>`);
+      });
     },
 
-    tab({ shift = false } = {}) {
-      return user.press(shift ? 'Shift+Tab' : 'Tab');
+    tab({ shift = false, ...opts } = {}) {
+      return user.press(shift ? 'Shift+Tab' : 'Tab', opts);
     },
 
     type(text) {

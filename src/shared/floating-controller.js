@@ -8,7 +8,15 @@
  * position → reveal → autoUpdate(onHide)" dance.
  *
  * The component still creates and owns the panel element; this controller just
- * drives it. Every managed panel is stamped with `data-forgo-floating` so the
+ * drives it.
+ *
+ * Focus safety: panels are appended to <body>, far from their anchor in
+ * document order. If a panel closes while focus is inside it, focus would be
+ * stranded (it drops to <body>, and the next Tab leaves the page for the
+ * browser UI). close() therefore returns focus to the anchor's control. When
+ * that happens during a Tab keydown, the browser's default Tab then continues
+ * from the anchor — so Tab / Shift+Tab out of a panel reach the anchor's real
+ * neighbours. Opt out with `restoreFocus: false`. Every managed panel is stamped with `data-forgo-floating` so the
  * focus trap (and anything else) can recognise body-appended floating panels by
  * marker instead of by hard-coded class name.
  *
@@ -22,6 +30,7 @@
  *   this._floating.destroy();
  */
 import { position, autoUpdate } from './positioning.js';
+import { focusControl, focusIsWithin } from './trigger.js';
 
 export class FloatingController {
   /**
@@ -76,12 +85,14 @@ export class FloatingController {
     );
   }
 
-  /** Hide the panel and stop tracking position. */
+  /** Hide the panel and stop tracking position; never strand focus inside it. */
   close() {
     if (!this._isOpen) return;
+    const hadFocus = this.opts.restoreFocus !== false && focusIsWithin(this.panel);
     this._isOpen = false;
     this.panel.classList.remove(this._openClass);
     if (this._cleanup) { this._cleanup(); this._cleanup = null; }
+    if (hadFocus) focusControl(this.anchor, { preventScroll: true });
   }
 
   destroy() {

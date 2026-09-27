@@ -8,6 +8,11 @@
  *   aria-expanded / aria-haspopup must go here — set on a custom-element host
  *   with no role, it's invisible to assistive tech.
  *
+ * focusControl(el, opts) — move focus to el's control: a custom element's own
+ *   focus() when it overrides it (forgo components delegate to their inner
+ *   control), else controlOf(el). controlOf alone would pick e.g. a pill's
+ *   remove button inside a multiselect.
+ *
  * whenUpgraded(el) — resolves once `el` (if it's a custom element) is defined
  *   and upgraded. A parent's connectedCallback can run before its child
  *   element's definition loads; controlOf() only sees the inner control after.
@@ -37,4 +42,10 @@ export function focusIsWithin(...els) {
 export function whenUpgraded(el) {
   if (!el || !el.localName.includes('-')) return Promise.resolve(el);
   return customElements.whenDefined(el.localName).then(() => el);
+}
+
+export function focusControl(el, opts) {
+  if (!el) return;
+  const own = el.localName.includes('-') && el.focus !== HTMLElement.prototype.focus;
+  (own ? el : controlOf(el)).focus(opts);
 }

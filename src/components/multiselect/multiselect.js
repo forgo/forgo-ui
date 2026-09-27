@@ -157,8 +157,11 @@ export class ForgoMultiselect extends ForgoBase {
 
   _remove(val, user) {
     if (isDisabled(this)) return;
+    /* the pill being removed may hold focus (its × button) — don't strand it */
+    const hadFocus = this._pillArea.contains(this.shadowRoot.activeElement);
     this._selected = this._selected.filter(v => v !== val);
     this._renderPills();
+    if (hadFocus) this._trigger.focus();
     this._syncState();
     if (this._listbox.isOpen)
       this._listbox.filter(this._listbox.searchInput ? this._listbox.searchInput.value : '', new Set(this._selected));
