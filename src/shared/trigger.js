@@ -17,8 +17,8 @@
  *   and upgraded. A parent's connectedCallback can run before its child
  *   element's definition loads; controlOf() only sees the inner control after.
  *
- * focusIsWithin(...els) — is the deep active element inside any of `els`
- *   (crossing shadow roots)? Used to restore focus to the trigger only when
+ * focusIsWithin(...els) — is the deep active element inside any of `els` in the
+ *   composed tree (crossing shadow roots and slots)? Used to restore focus to the trigger only when
  *   focus was actually in the panel, never after an outside click.
  */
 export function controlOf(el) {
@@ -31,12 +31,17 @@ export function controlOf(el) {
 
 export function focusIsWithin(...els) {
   let a = document.activeElement;
-  const chain = [];
-  while (a) {
-    chain.push(a);
-    a = a.shadowRoot?.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  return !!a && els.some(el => el && composedContains(el, a));
+}
+
+/* Containment in the composed (flattened) tree: follows slot assignment and
+   shadow hosts — slotted content rendered inside `ancestor` counts as inside. */
+export function composedContains(ancestor, node) {
+  for (let n = node; n; n = n.assignedSlot || n.parentNode || (n instanceof ShadowRoot ? n.host : null)) {
+    if (n === ancestor) return true;
   }
-  return chain.some(n => els.some(el => el && (el === n || el.contains(n))));
+  return false;
 }
 
 export function whenUpgraded(el) {

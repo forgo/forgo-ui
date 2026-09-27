@@ -13,7 +13,7 @@ const markup = `<forgo-menu>
 const btn = () => document.querySelector('forgo-icon-button').shadowRoot.querySelector('button');
 const menu = () => deepQuery('[role=menu]');
 const open = () => !!menu()?.classList.contains('open');
-const item = label => () => [...(menu()?.shadowRoot.querySelectorAll('[role=menuitem]') || [])].find(e => e.textContent === label);
+const item = label => () => [...(menu()?.querySelectorAll('[role=menuitem]') || [])].find(e => e.textContent === label);
 
 suite('forgo-menu', ({ test }) => {
   focusFlowContract({ test }, {

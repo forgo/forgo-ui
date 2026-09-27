@@ -5,7 +5,7 @@ import { deepQuery } from '../harness/dom.js';
 
 const trigger = host => host.shadowRoot.querySelector('.trigger');
 const tip = () => deepQuery('[role=tooltip]');
-const tipText = () => tip()?.shadowRoot.textContent;
+const tipText = () => tip()?.textContent;
 const open = () => !!tip()?.classList.contains('open');
 const markup = attrs => `<forgo-tooltip text="Rotates every 90 days" ${attrs}></forgo-tooltip>`;
 
