@@ -10,13 +10,16 @@ const _SIDE_OPP = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
 /** Collect scrollable ancestors of an element */
 export function scrollParents(el) {
+  /* composed ancestors: cross shadow boundaries so anchors inside a
+     component's shadow root still see the page's scroll containers */
+  const up = n => n.parentElement || (n.parentNode instanceof ShadowRoot ? n.parentNode.host : null);
   const out = [];
-  let n = el.parentElement;
+  let n = up(el);
   while (n) {
     const s = getComputedStyle(n);
     if (/(auto|scroll|overlay)/.test(s.overflow + s.overflowX + s.overflowY))
       out.push(n);
-    n = n.parentElement;
+    n = up(n);
   }
   return out;
 }

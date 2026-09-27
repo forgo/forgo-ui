@@ -16,7 +16,15 @@
  * browser UI). close() therefore returns focus to the anchor's control. When
  * that happens during a Tab keydown, the browser's default Tab then continues
  * from the anchor — so Tab / Shift+Tab out of a panel reach the anchor's real
- * neighbours. Opt out with `restoreFocus: false`. Every managed panel is stamped with `data-forgo-floating` so the
+ * neighbours. Opt out with `restoreFocus: false`.
+ *
+ * `topLayer: true` renders the panel in the browser's top layer via the
+ * Popover API (the panel gets popover="manual"). The panel can then live
+ * anywhere — e.g. inside a component's shadow root, next to its input, so
+ * aria-controls / aria-activedescendant resolve — and still escape clipping
+ * and stacking contexts. Falls back to plain fixed positioning where the
+ * Popover API is unavailable. The panel's CSS must reset the UA popover box
+ * (inset: auto; margin: 0). Every managed panel is stamped with `data-forgo-floating` so the
  * focus trap (and anything else) can recognise body-appended floating panels by
  * marker instead of by hard-coded class name.
  *
@@ -50,6 +58,8 @@ export class FloatingController {
     this._cleanup = null;
     this._isOpen = false;
     panel.setAttribute('data-forgo-floating', '');
+    this._topLayer = !!this.opts.topLayer && typeof panel.showPopover === 'function';
+    if (this._topLayer) panel.setAttribute('popover', 'manual');
   }
 
   get isOpen() { return this._isOpen; }
@@ -75,6 +85,7 @@ export class FloatingController {
     this._isOpen = true;
     /* Measure with visibility:hidden so offsetWidth/Height are real but no flash. */
     this.panel.style.visibility = 'hidden';
+    if (this._topLayer && !this.panel.matches(':popover-open')) this.panel.showPopover();
     this.panel.classList.add(this._openClass);
     this.reposition();
     this.panel.style.visibility = '';
@@ -91,6 +102,7 @@ export class FloatingController {
     const hadFocus = this.opts.restoreFocus !== false && focusIsWithin(this.panel);
     this._isOpen = false;
     this.panel.classList.remove(this._openClass);
+    if (this._topLayer && this.panel.matches(':popover-open')) this.panel.hidePopover();
     if (this._cleanup) { this._cleanup(); this._cleanup = null; }
     if (hadFocus) focusControl(this.anchor, { preventScroll: true });
   }

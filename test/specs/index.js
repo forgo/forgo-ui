@@ -5,6 +5,7 @@
  */
 import './button.spec.js';
 import './checkbox.spec.js';
+import './combobox.spec.js';
 import './creatable.spec.js';
 import './icon-button.spec.js';
 import './icon.spec.js';
@@ -13,9 +14,12 @@ import './menu.spec.js';
 import './modal.spec.js';
 import './multiselect.spec.js';
 import './popover.spec.js';
+import './radio-group.spec.js';
 import './segmented.spec.js';
 import './select.spec.js';
+import './switch.spec.js';
 import './tabs.spec.js';
 import './tags.spec.js';
+import './textarea.spec.js';
 import './toast.spec.js';
 import './tooltip.spec.js';

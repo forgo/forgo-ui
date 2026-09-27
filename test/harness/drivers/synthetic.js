@@ -84,7 +84,13 @@ export function syntheticDriver(win = window) {
   function editText(el, inputType, data) {
     if (!fire(el, InputEvent, 'beforeinput', { bubbles: true, cancelable: true, composed: true, inputType, data })) return;
     const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
-    if (inputType === 'insertText') el.setRangeText(data, s, e, 'end');
+    if (inputType === 'insertText' || inputType === 'insertLineBreak') {
+      /* like the browser: user input can't exceed maxlength */
+      const max = el.maxLength > -1 ? el.maxLength : Infinity;
+      const room = max - (el.value.length - (e - s));
+      if (room <= 0) return;
+      el.setRangeText(data.slice(0, room), s, e, 'end');
+    }
     else if (inputType === 'deleteContentBackward') {
       if (s !== e) el.setRangeText('', s, e, 'end');
       else if (s > 0) el.setRangeText('', s - 1, s, 'end');
@@ -112,6 +118,7 @@ export function syntheticDriver(win = window) {
       return;
     }
     if (isTextControl(t) && !t.readOnly && !t.disabled) {
+      if (key === 'Enter' && t.localName === 'textarea') return editText(t, 'insertLineBreak', '\n');
       if (k.text && key !== 'Enter' && !mods.has('Control') && !mods.has('Meta')) return editText(t, 'insertText', k.text);
       if (key === 'Backspace') return editText(t, 'deleteContentBackward', null);
       if (key === 'Delete') return editText(t, 'deleteContentForward', null);

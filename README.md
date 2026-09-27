@@ -8,7 +8,8 @@ element you can drop onto a page and skin with CSS custom properties.
 forgo-button  forgo-icon  forgo-icon-button  forgo-checkbox  forgo-segmented
 forgo-tabs-line / -box / -folder (+ forgo-tab)  forgo-tooltip  forgo-popover
 forgo-menu  forgo-modal/confirm/prompt  forgo-toast  forgo-input  forgo-select
-forgo-multiselect  forgo-tags  forgo-creatable
+forgo-multiselect  forgo-tags  forgo-creatable  forgo-combobox  forgo-switch
+forgo-radio-group  forgo-textarea
 ```
 
 ## Preview the demo locally

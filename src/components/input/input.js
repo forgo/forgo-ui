@@ -18,7 +18,7 @@
  * host focuses and names the inner field; form.reset() restores the `value`
  * attribute; disabled (or inside <fieldset disabled>) submits nothing.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -114,6 +114,10 @@ export class ForgoInput extends ForgoBase {
     root.appendChild(this._error);
 
     this._input.addEventListener('input', () => this._sync());
+    /* the inner field isn't a form member, so do implicit submission ourselves */
+    this._input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing && !e.defaultPrevented) implicitSubmit(this._internals);
+    });
     this._input.addEventListener('change', () => this.dispatchEvent(new Event('change', { bubbles: true })));
 
     if (this.hasAttribute('autofocus')) requestAnimationFrame(() => this._input.focus());

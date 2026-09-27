@@ -22,14 +22,18 @@ import './components/tabs/tabs-box.js';
 import './components/tabs/tabs-folder.js';
 import './components/checkbox/checkbox.js';
 import './components/segmented/segmented.js';
+import './components/switch/switch.js';
+import './components/radio-group/radio-group.js';
 import './components/tooltip/tooltip.js';
 import './components/popover/popover.js';
 import './components/menu/menu.js';
 import './components/input/input.js';
+import './components/textarea/textarea.js';
 import './components/select/select.js';
 import './components/multiselect/multiselect.js';
 import './components/tags/tags.js';
 import './components/creatable/creatable.js';
+import './components/combobox/combobox.js';
 
 /* ── non-element APIs ─────────────────────────────────────────────── */
 export { ForgoModal, ForgoConfirm, ForgoPrompt } from './components/modal/modal.js';

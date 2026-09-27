@@ -95,6 +95,15 @@ export function syncLabel(host, internals, target) {
   else target.removeAttribute('aria-label');
 }
 
+/* ── Implicit submission ─────────────────────────────────────────────
+   Enter in a text field submits its form — but only for fields that are
+   *form members*. A field inside a shadow root isn't (its form-associated
+   host is), so text-entry components call this on a plain Enter. Goes
+   through requestSubmit(), so validation and the submit event run. */
+export function implicitSubmit(internals) {
+  internals?.form?.requestSubmit();
+}
+
 /* ── Base class ──────────────────────────────────────────────────── */
 
 export class ForgoBase extends HTMLElement {
