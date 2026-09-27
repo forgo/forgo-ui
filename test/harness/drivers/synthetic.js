@@ -142,6 +142,24 @@ export function syntheticDriver(win = window) {
     }
     if (key === 'Enter' && (t.localName === 'button' || t.localName === 'summary' || (t.localName === 'a' && t.href) ||
         (t.localName === 'input' && /^(submit|reset|button|image)$/.test(t.type)))) activate(t);
+    if (SCROLL_KEYS.has(key) && !(key === ' ' && SPACE_ACTIVATES(t))) scrollByKey(t, key);
+  }
+
+  /* browser default: scroll keys scroll the nearest scrollable ancestor */
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  function scrollByKey(t, key) {
+    const x = key === 'ArrowLeft' || key === 'ArrowRight';
+    const can = el => {
+      const cs = getComputedStyle(el);
+      return x ? /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth
+        : /auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight;
+    };
+    const el = ancestors(t).find(can) || doc.scrollingElement;
+    const page = (x ? el.clientWidth : el.clientHeight) * 0.875;
+    const d = { ArrowUp: -40, ArrowDown: 40, ArrowLeft: -40, ArrowRight: 40, PageUp: -page, PageDown: page, ' ': mods.has('Shift') ? -page : page }[key];
+    if (key === 'Home') el.scrollTop = 0;
+    else if (key === 'End') el.scrollTop = el.scrollHeight;
+    else if (x) el.scrollLeft += d; else el.scrollTop += d;
   }
 
   const SPACE_ACTIVATES = t => t && (t.localName === 'button' || t.localName === 'summary' ||

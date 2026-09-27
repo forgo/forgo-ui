@@ -11,11 +11,12 @@
  * - window listeners (works for trusted input and synthetic test events;
  *   no pointer capture needed)
  * - the surface rect is read fresh for every move (scrolling mid-drag is fine)
- * - moves are coalesced to one per animation frame, leading-edge: the first
- *   move of a frame is applied immediately, later ones in the same frame are
- *   batched; pointerup flushes the latest so the final position is exact
+ * - moves are coalesced to one per animation frame (shared/frame
+ *   frameThrottle, leading-edge); pointerup applies the release point so the
+ *   final position is exact
  * - Escape or window blur cancels (onEnd({ cancelled: true }))
  */
+import { frameThrottle } from './frame.js';
 
 export function fractionsFor(surface, clientX, clientY, offset) {
   const r = surface.getBoundingClientRect();
@@ -26,22 +27,11 @@ export function fractionsFor(surface, clientX, clientY, offset) {
 }
 
 export function startDrag(down, { surface, onMove, onEnd, offset } = {}) {
-  let latest = null, raf = 0, done = false, frameOpen = false;
-
+  let done = false;
   const apply = ev => onMove?.(fractionsFor(surface, ev.clientX, ev.clientY, offset), ev);
-  const flush = () => { raf = 0; frameOpen = false; if (latest) { const ev = latest; latest = null; apply(ev); } };
+  const move = frameThrottle(apply);
 
-  const move = ev => {
-    if (!frameOpen) {                 // leading edge: apply now, open a frame window
-      frameOpen = true;
-      apply(ev);
-      raf = requestAnimationFrame(flush);
-    } else {
-      latest = ev;                    // coalesce within the frame
-    }
-  };
-
-  const finish = cancelled => {
+  const finish = (cancelled, last) => {
     if (done) return;
     done = true;
     window.removeEventListener('pointermove', move);
@@ -49,12 +39,11 @@ export function startDrag(down, { surface, onMove, onEnd, offset } = {}) {
     window.removeEventListener('pointercancel', cancel);
     window.removeEventListener('keydown', key, true);
     window.removeEventListener('blur', cancel);
-    if (raf) cancelAnimationFrame(raf);
-    if (!cancelled && latest) apply(latest);
-    latest = null;
+    move.cancel();
+    if (!cancelled && last) apply(last);   // the release point is exact
     onEnd?.({ cancelled });
   };
-  const up = ev => { latest = ev; finish(false); };
+  const up = ev => finish(false, ev);
   const cancel = () => finish(true);
   const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(true); } };
 

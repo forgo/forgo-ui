@@ -642,3 +642,10 @@
   color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-sm, 0.8125rem); user-select: none;
 }
 .context-target:focus-visible { outline: 2px solid var(--forgo-focus-ring, #60a5fa); outline-offset: 2px; }
+
+.split-pane {
+  display: grid; place-items: center; height: 100%; box-sizing: border-box; padding: 12px;
+  color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-sm, 0.8125rem);
+}
+.split-demo { width: 100%; height: 260px; border: 1px solid var(--forgo-border, #27272a); border-radius: 6px; }
+.scroll-count-out { margin: 8px 0 0; color: var(--forgo-text-muted, #71717a); font-size: var(--forgo-text-xs, 0.6875rem); }

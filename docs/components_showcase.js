@@ -548,7 +548,7 @@ customElements.whenDefined("forgo-slider").then(function () {
     "switch": "switch/switch.js", "radio-group": "radio-group/radio-group.js", textarea: "textarea/textarea.js",
     combobox: "combobox/combobox.js", "date-picker": "date-picker/date-picker.js", slider: "slider/slider.js",
     "number-field": "number-field/number-field.js", select: "select/select.js", segmented: "segmented/segmented.js",
-    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js", toolbar: "toolbar/toolbar.js", tree: "tree/tree.js",
+    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js", toolbar: "toolbar/toolbar.js", tree: "tree/tree.js", "scroll-area": "scroll-area/scroll-area.js", splitter: "splitter/splitter.js",
     tooltip: "tooltip/tooltip.js", "popover-menu": "popover/popover.js", modal: "modal/modal.js", drawer: "drawer/drawer.js",
   };
   Object.keys(IMPORTS).forEach(function (id) {
@@ -587,5 +587,14 @@ customElements.whenDefined("forgo-slider").then(function () {
         item.append(child);
       });
     }, 700);
+  });
+})();
+
+/* ── scroll area: hidden-item counter ───────────────────────────────── */
+(function () {
+  document.addEventListener("overflow", function (e) {
+    if (!e.target.matches || !e.target.matches("#scroll-count")) return;
+    var out = e.target.parentElement.querySelector(".scroll-count-out");
+    if (out) out.textContent = e.detail.hiddenStart + " hidden before · " + e.detail.hiddenEnd + " hidden after";
   });
 })();
