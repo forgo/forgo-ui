@@ -79,6 +79,7 @@
           <div class="showcase-nav-heading">Navigation</div>
           <a class="showcase-nav-link" href="#tabs">forgo-tabs (line / box / folder)</a>
           <a class="showcase-nav-link" href="#accordion">forgo-accordion</a>
+          <a class="showcase-nav-link" href="#toolbar">forgo-toolbar</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Overlays</div>
@@ -1034,6 +1035,73 @@ s.addEventListener("change", () => console.log(s.value));
   <forgo-accordion-item heading="Warranty" disabled>Covered for two years.</forgo-accordion-item>
   <forgo-accordion-item heading="Contact">Email support@example.com.</forgo-accordion-item>
 </forgo-accordion>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="section" id="toolbar">
+          <h2>Toolbar</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-toolbar&gt;</code> makes a group of controls a single <kbd>Tab</kbd> stop:
+            <kbd>←</kbd>/<kbd>→</kbd> (or <kbd>↑</kbd>/<kbd>↓</kbd> when vertical) move between them,
+            <kbd>Home</kbd>/<kbd>End</kbd> jump, and tabbing back in returns to the last control used.
+            Controls that need a key keep it — a text field keeps its caret keys, a segmented control
+            its arrows. <code>&lt;hr&gt;</code> is a separator; <code>toggle</code> icon buttons expose
+            <code>aria-pressed</code>.
+          </p>
+
+          <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label": "Formatting", "data-variant": "surface"}'
+               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button data-size="sm" data-variant="primary">Publish</forgo-button>'
+               data-controls='[{"attr": "orientation", "type": "segmented", "options": ["horizontal", "vertical"]}, {"attr": "data-variant", "type": "segmented", "options": ["", "surface"]}]'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Editor toolbar</div>
+              <div class="example">
+                <template class="src">
+<forgo-toolbar aria-label="Text formatting" data-variant="surface">
+  <forgo-icon-button icon="undo" label="Undo"></forgo-icon-button>
+  <forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button>
+  <hr>
+  <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+  <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+  <forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button>
+  <hr>
+  <forgo-segmented aria-label="Block" values="Text,H1,H2" value="Text"></forgo-segmented>
+  <hr>
+  <forgo-button data-size="sm" data-variant="primary">Publish</forgo-button>
+</forgo-toolbar>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">With a search field</div>
+              <div class="example">
+                <template class="src">
+<forgo-toolbar aria-label="Find in page">
+  <forgo-input aria-label="Find" placeholder="Find…" width="180"></forgo-input>
+  <forgo-icon-button icon="chevron-left" label="Previous match"></forgo-icon-button>
+  <forgo-icon-button icon="chevron-right" label="Next match"></forgo-icon-button>
+  <forgo-icon-button icon="x" label="Close"></forgo-icon-button>
+</forgo-toolbar>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Vertical</div>
+              <div class="example">
+                <template class="src">
+<forgo-toolbar aria-label="Tools" orientation="vertical" data-variant="surface">
+  <forgo-icon-button icon="pencil" label="Draw"></forgo-icon-button>
+  <forgo-icon-button icon="copy" label="Duplicate"></forgo-icon-button>
+  <hr>
+  <forgo-icon-button icon="trash" label="Delete"></forgo-icon-button>
+</forgo-toolbar>
                 </template>
               </div>
             </div>

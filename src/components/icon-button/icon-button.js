@@ -16,12 +16,15 @@
  *   --forgo-icon-button-bg-hover  — background on hover.
  *   --forgo-icon-button-border    — border color (transparent by default).
  *   --forgo-icon-button-focus-ring — focus ring shadow.
+ *   --forgo-icon-button-bg-pressed / -fg-pressed — the pressed (on) state.
  *   --forgo-icon-button-transition — transition timing.
  *
  * Attributes:
  *   icon      — required, name of the registered icon to render.
  *   label     — required, aria-label text.
  *   disabled  — boolean, propagates to the inner <button>.
+ *   pressed   — boolean; exposes aria-pressed (a toggle button's on state).
+ *   toggle    — boolean; clicks flip `pressed` and fire `change`.
  *
  * No vocabulary attributes — sizes/variants/colors are styling concerns,
  * set via CSS variables or a theme stylesheet.
@@ -66,6 +69,10 @@ const styles = css`
     background: var(--forgo-icon-button-bg-hover, #1a1a1f);
     color: var(--forgo-icon-button-fg-hover, #fafafa);
   }
+  :host([pressed]) button {
+    background: var(--forgo-icon-button-bg-pressed, color-mix(in srgb, var(--forgo-accent, #6d9cff) 18%, transparent));
+    color: var(--forgo-icon-button-fg-pressed, var(--forgo-accent, #6d9cff));
+  }
   button:focus-visible {
     box-shadow: var(--forgo-icon-button-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
     outline: none;
@@ -73,7 +80,7 @@ const styles = css`
 `;
 
 export class ForgoIconButton extends ForgoBase {
-  static observedAttributes = ['icon', 'label', 'disabled'];
+  static observedAttributes = ['icon', 'label', 'disabled', 'pressed', 'toggle'];
 
   constructor() {
     super();
@@ -83,12 +90,18 @@ export class ForgoIconButton extends ForgoBase {
     this._btn.type = 'button';
     this._btn.setAttribute('part', 'button');
     root.appendChild(this._btn);
+    this._btn.addEventListener('click', () => {
+      if (!this.hasAttribute('toggle') || isDisabled(this)) return;
+      this.pressed = !this.pressed;
+      this.dispatchEvent(new Event('change', { bubbles: true }));
+    });
   }
 
   connectedCallback() {
     this._sync('icon');
     this._sync('label');
     this._sync('disabled');
+    this._sync('pressed');
   }
 
   attributeChangedCallback(name) { this._sync(name); }
@@ -97,10 +110,17 @@ export class ForgoIconButton extends ForgoBase {
     if (name === 'icon') this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); // tenet-ok: registry SVG
     else if (name === 'label') this._btn.setAttribute('aria-label', this.getAttribute('label') || '');
     else if (name === 'disabled') this._btn.disabled = isDisabled(this);
+    else if (name === 'pressed' || name === 'toggle') {
+      const on = this.hasAttribute('toggle') || this.hasAttribute('pressed');
+      if (on) this._btn.setAttribute('aria-pressed', String(this.pressed));
+      else this._btn.removeAttribute('aria-pressed');
+    }
   }
 
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get pressed() { return this.hasAttribute('pressed'); }
+  set pressed(v) { this.toggleAttribute('pressed', !!v); }
   get button() { return this._btn; }
   focus(opts) { this._btn.focus(opts); }
 }
