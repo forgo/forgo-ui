@@ -651,3 +651,5 @@
 .scroll-count-out { margin: 8px 0 0; color: var(--forgo-text-muted, #71717a); font-size: var(--forgo-text-xs, 0.6875rem); }
 
 .example-preview > forgo-file-drop { width: 100%; }
+
+.swatch-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

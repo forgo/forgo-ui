@@ -14,6 +14,8 @@ Read `CLAUDE.md` first — its tenets and contracts are the acceptance criteria.
 - Radio-style group? → `src/shared/radio-keys.js`
 - Option list? → `src/components/select/listbox.js` (select family only)
 - Action menu? → `src/components/menu/menu-panel.js` (menu family only)
+- Color UI? → `src/components/color-picker/color-panel.js` (color family only)
+- Slider-like keys / typeahead / file checks / color math? → `src/shared/range-keys.js`, `typeahead.js`, `file-type.js`, `color.js`
 - Math / snapping / scales / drag / formatting / color / clipboard? → check `src/shared/`
   first (numeric, scale, series, pointer-drag, format, color, clipboard…).
 Never import another component's element module. Logic another component could use
