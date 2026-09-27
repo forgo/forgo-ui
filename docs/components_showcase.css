@@ -616,6 +616,7 @@
 }
 .pg-stage > * { max-width: 100%; }
 .pg-stage > forgo-slider:not([vertical]), .pg-stage > forgo-input { width: 100%; }
+.pg-stage > forgo-tree { width: min(100%, 320px); }
 .pg-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pg-controls { display: flex; flex-direction: column; gap: 8px; }
 .pg-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }

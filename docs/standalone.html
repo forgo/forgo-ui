@@ -146,6 +146,15 @@
     <forgo-button data-size="sm">Publish</forgo-button>
   </forgo-toolbar>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tree</h2>
+  <forgo-tree aria-label="Files" style="max-width:280px">
+    <forgo-tree-item expanded>src
+      <forgo-tree-item selected>index.js</forgo-tree-item>
+      <forgo-tree-item>app.js</forgo-tree-item>
+    </forgo-tree-item>
+    <forgo-tree-item lazy>docs</forgo-tree-item>
+  </forgo-tree>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-context-menu</h2>
   <div tabindex="0" style="padding:24px;border:1px dashed #52525b">Right-click (or Shift+F10) here
     <forgo-context-menu>

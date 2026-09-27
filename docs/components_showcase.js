@@ -548,7 +548,7 @@ customElements.whenDefined("forgo-slider").then(function () {
     "switch": "switch/switch.js", "radio-group": "radio-group/radio-group.js", textarea: "textarea/textarea.js",
     combobox: "combobox/combobox.js", "date-picker": "date-picker/date-picker.js", slider: "slider/slider.js",
     "number-field": "number-field/number-field.js", select: "select/select.js", segmented: "segmented/segmented.js",
-    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js", toolbar: "toolbar/toolbar.js",
+    creatable: "creatable/creatable.js", icon: "icon/icon.js", tabs: "tabs/tabs-line.js", accordion: "accordion/accordion.js", toolbar: "toolbar/toolbar.js", tree: "tree/tree.js",
     tooltip: "tooltip/tooltip.js", "popover-menu": "popover/popover.js", modal: "modal/modal.js", drawer: "drawer/drawer.js",
   };
   Object.keys(IMPORTS).forEach(function (id) {
@@ -570,5 +570,22 @@ customElements.whenDefined("forgo-slider").then(function () {
     });
     box.append(code, btn);
     h2.after(box);
+  });
+})();
+
+/* ── tree: lazy children demo (simulated fetch) ─────────────────────── */
+(function () {
+  document.addEventListener("toggle", function (e) {
+    var item = e.target;
+    if (!item.closest || !item.closest("#tree-lazy") || !e.detail || !e.detail.expanded || item.items.length) return;
+    setTimeout(function () {
+      ["alpha.txt", "beta.txt", "gamma.txt"].forEach(function (name) {
+        var child = document.createElement("forgo-tree-item");
+        var icon = document.createElement("forgo-icon");
+        icon.setAttribute("slot", "icon"); icon.setAttribute("name", "file"); icon.setAttribute("fit", "");
+        child.append(icon, name);
+        item.append(child);
+      });
+    }, 700);
   });
 })();
