@@ -24,65 +24,28 @@
  *   -focus-ring
  * Parts: picker, area, hue, alpha, preview, inputs, format, palette, eyedropper
  */
-import { FormControl, css, isDisabled } from '../base.js';
-import { colorPanelStyles, ColorPanel } from './color-panel.js';
-import { readPalette } from './palette.js';
+import { FormControl, css } from '../base.js';
+import { colorPanelStyles } from './color-panel.js';
+import { ColorHost, COLOR_ATTRS } from './color-host.js';
 
 const styles = css`
   :host { display: inline-block; }
 `;
 
-export class ForgoColorPicker extends FormControl {
-  static observedAttributes = ['value', 'alpha', 'palette', 'eyedropper', 'format', 'disabled'];
+export class ForgoColorPicker extends ColorHost(FormControl) {
+  static observedAttributes = COLOR_ATTRS;
 
   constructor() {
     super();
     this._internals.role = 'group';
     const root = this.createShadow(styles);
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, colorPanelStyles];
-    this._panel = new ColorPanel(root, {
-      onInput: () => { this._touched = true; this._syncForm(); this.dispatchEvent(new Event('input', { bubbles: true })); },
-      onChange: () => this.dispatchEvent(new Event('change', { bubbles: true })),
-    });
-    this._mo = new MutationObserver(() => this._configure());
+    this._initColor(root);
   }
 
-  connectedCallback() {
-    this._mo.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['value', 'label'] });
-    this._configure();
-    if (!this._touched) this._panel.set(this.getAttribute('value') || '#000000');
-    this._syncForm();
-  }
-
-  disconnectedCallback() { this._mo.disconnect(); }
-
-  attributeChangedCallback(name) {
-    if (name === 'value') { if (!this._touched) { this._panel.set(this.getAttribute('value') || '#000000'); this._syncForm(); } return; }
-    this._configure();
-  }
-
-  formDisabledCallback() { this._configure(); }
-  formResetCallback() { this._touched = false; this._panel.set(this.getAttribute('value') || '#000000'); this._syncForm(); }
-  formStateRestoreCallback(state) { if (state) { this._panel.set(state); this._syncForm(); } }
-
-  get value() { return this._panel.hex; }
-  set value(v) { if (this._panel.set(v)) { this._touched = true; this._syncForm(); } }
   focus(opts) { this._panel.focus(opts); }
 
-  _configure() {
-    this._panel.configure({
-      alpha: this.hasAttribute('alpha'),
-      palette: readPalette(this),
-      eyedropper: this.hasAttribute('eyedropper'),
-      format: this.getAttribute('format') || undefined,
-      disabled: isDisabled(this),
-    });
-    this._syncForm();
-  }
-
-  /* `_touched`: the user (or the value property) chose a color, so the
-     value attribute is only the reset default from then on */
-  _syncForm() { this._internals.setFormValue(this._panel.hex, this._panel.hex); }
+  _render() { this._internals.setFormValue(this._panel.hex, this._panel.hex); }
 }
 
 customElements.define('forgo-color-picker', ForgoColorPicker);

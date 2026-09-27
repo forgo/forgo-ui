@@ -17,6 +17,10 @@
  *   and upgraded. A parent's connectedCallback can run before its child
  *   element's definition loads; controlOf() only sees the inner control after.
  *
+ * onFocusLeave(host, fn) — call fn when focus moves somewhere outside host
+ *   (composed: slotted and shadow content count as inside). For popups that
+ *   close once focus leaves trigger + panel.
+ *
  * focusIsWithin(...els) — is the deep active element inside any of `els` in the
  *   composed tree (crossing shadow roots and slots)? Used to restore focus to the trigger only when
  *   focus was actually in the panel, never after an outside click.
@@ -53,4 +57,10 @@ export function focusControl(el, opts) {
   if (!el) return;
   const own = el.localName.includes('-') && el.focus !== HTMLElement.prototype.focus;
   (own ? el : controlOf(el)).focus(opts);
+}
+
+export function onFocusLeave(host, fn) {
+  host.addEventListener('focusout', e => {
+    if (!(e.relatedTarget && composedContains(host, e.relatedTarget))) fn(e);
+  });
 }

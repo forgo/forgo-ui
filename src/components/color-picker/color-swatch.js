@@ -28,8 +28,9 @@
 import { FormControl, css, isDisabled, labelText } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
-import { colorPanelStyles, ColorPanel } from './color-panel.js';
-import { readPalette } from './palette.js';
+import { colorPanelStyles } from './color-panel.js';
+import { ColorHost, COLOR_ATTRS } from './color-host.js';
+import { onFocusLeave } from '../../shared/trigger.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
@@ -62,8 +63,8 @@ const styles = css`
   .panel.open { display: block; }
 `;
 
-export class ForgoColorSwatch extends FormControl {
-  static observedAttributes = ['value', 'label', 'alpha', 'palette', 'eyedropper', 'format', 'disabled', 'placement', 'aria-label'];
+export class ForgoColorSwatch extends ColorHost(FormControl) {
+  static observedAttributes = [...COLOR_ATTRS, 'label', 'aria-label', 'placement'];
 
   constructor() {
     super();
@@ -74,42 +75,22 @@ export class ForgoColorSwatch extends FormControl {
       + '<div class="panel" part="panel" role="dialog"></div>';
     this._btn = root.querySelector('.trigger');
     this._panelEl = root.querySelector('.panel');
-    this._panel = new ColorPanel(this._panelEl, {
-      onInput: () => { this._touched = true; this._sync(); this.dispatchEvent(new Event('input', { bubbles: true })); },
-      onChange: () => this.dispatchEvent(new Event('change', { bubbles: true })),
-    });
+    this._initColor(this._panelEl);
     this._floating = new FloatingController(this._btn, this._panelEl, {
       placement: 'bottom-start', offset: 6, topLayer: true, onHide: () => this.hide(),
     });
     this._dismiss = new DismissController({ isInside: t => this.contains(t), onDismiss: () => this.hide(), group: 'color' });
     this._btn.addEventListener('click', () => (this.open ? this.hide() : this.show()));
-    this.addEventListener('focusout', e => {
-      if (this.open && !(e.relatedTarget && this.contains(e.relatedTarget))) this.hide();
-    });
-    this._mo = new MutationObserver(() => this._configure());
+    onFocusLeave(this, () => { if (this.open) this.hide(); });
   }
 
-  connectedCallback() {
-    this._mo.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['value', 'label'] });
-    this._configure();
-    if (!this._touched) this._panel.set(this.getAttribute('value') || '#000000');
-    this._sync();
-  }
-
-  disconnectedCallback() { this._mo.disconnect(); this.hide(); }
+  disconnectedCallback() { super.disconnectedCallback(); this.hide(); }
 
   attributeChangedCallback(name) {
-    if (name === 'value') { if (!this._touched) this._panel.set(this.getAttribute('value') || '#000000'); this._sync(); return; }
-    if (name === 'placement') this._floating.opts.placement = this.getAttribute('placement') || 'bottom-start';
-    this._configure();
+    if (name === 'placement') { this._floating.opts.placement = this.getAttribute('placement') || 'bottom-start'; return; }
+    super.attributeChangedCallback(name);
   }
 
-  formDisabledCallback() { this._configure(); }
-  formResetCallback() { this._touched = false; this._panel.set(this.getAttribute('value') || '#000000'); this._sync(); }
-  formStateRestoreCallback(state) { if (state) { this._panel.set(state); this._sync(); } }
-
-  get value() { return this._panel.hex; }
-  set value(v) { if (this._panel.set(v)) { this._touched = true; this._sync(); } }
   get open() { return !!this._floating.isOpen; }
   focus(opts) { this._btn.focus(opts); }
 
@@ -131,20 +112,9 @@ export class ForgoColorSwatch extends FormControl {
     this.dispatchEvent(new Event('close', { bubbles: true }));
   }
 
-  _configure() {
-    this._panel.configure({
-      alpha: this.hasAttribute('alpha'),
-      palette: readPalette(this),
-      eyedropper: this.hasAttribute('eyedropper'),
-      format: this.getAttribute('format') || undefined,
-      disabled: isDisabled(this),
-    });
+  _render() {
     this._btn.disabled = isDisabled(this);
     if (isDisabled(this)) this.hide();
-    this._sync();
-  }
-
-  _sync() {
     const hex = this._panel.hex;
     const label = labelText(this, this._internals, { attr: 'label', fallback: 'Color' });
     this._btn.style.setProperty('--_c', hex);

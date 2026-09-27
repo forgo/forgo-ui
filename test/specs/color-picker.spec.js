@@ -106,6 +106,15 @@ suite('forgo-color-picker', api => {
     await expect(() => [h.value, sw()[1].matches(':focus')]).toEqual(['#00ff00', true]);
   });
 
+  test('palette options added or changed after connect show up', async ({ mount, expect }) => {
+    const h = await mount(`<forgo-color-picker aria-label="C" value="#000000"><option value="#ff0000">Red</option></forgo-color-picker>`);
+    const names = () => [...sr(h).querySelectorAll('.swatch')].map(s => s.getAttribute('aria-label'));
+    await expect(names).toEqual(['Red']);
+    h.insertAdjacentHTML('beforeend', '<option value="#00ff00">Green</option>');
+    h.querySelector('option').textContent = 'Crimson';
+    await expect(names).toEqual(['Crimson', 'Green']);
+  });
+
   test('disabled: nothing is focusable or draggable', async ({ mount, user, expect }) => {
     const h = await mount(markup('aria-label="C" value="#336699" disabled'));
     await expect(() => [area(h).tabIndex, hue(h).tabIndex, input(h, 'hex').disabled]).toEqual([-1, -1, true]);

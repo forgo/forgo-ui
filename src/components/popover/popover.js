@@ -26,7 +26,7 @@
 import { css } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
-import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
+import { controlOf, focusIsWithin, whenUpgraded, onFocusLeave } from '../../shared/trigger.js';
 
 const styles = css`
   :host { display: inline-block; }
@@ -91,10 +91,7 @@ export class ForgoPopover extends HTMLElement {
       this.addEventListener('mouseleave', () => { clearTimeout(timer); timer = setTimeout(() => this.hide(), closeDelay); });
     }
     /* close when focus leaves the popover (trigger + panel) */
-    this.addEventListener('focusout', e => {
-      if (this.isOpen && !(e.relatedTarget && this.contains(e.relatedTarget)))
-        this.hide({ restoreFocus: false });
-    });
+    onFocusLeave(this, () => { if (this.isOpen) this.hide({ restoreFocus: false }); });
   }
 
   disconnectedCallback() {
