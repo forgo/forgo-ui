@@ -42,6 +42,7 @@ import './shared-frame.spec.js';
 import './shared-ids.spec.js';
 import './shared-key-owner.spec.js';
 import './shared-list-keys.spec.js';
+import './shared-menu-panel.spec.js';
 import './shared-numeric.spec.js';
 import './shared-options.spec.js';
 import './shared-pointer-drag.spec.js';
