@@ -83,6 +83,11 @@
           <a class="showcase-nav-link" href="#tree">forgo-tree</a>
         </div>
         <div class="showcase-nav-group">
+          <div class="showcase-nav-heading">Layout</div>
+          <a class="showcase-nav-link" href="#scroll-area">forgo-scroll-area</a>
+          <a class="showcase-nav-link" href="#splitter">forgo-splitter</a>
+        </div>
+        <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Overlays</div>
           <a class="showcase-nav-link" href="#tooltip">forgo-tooltip</a>
           <a class="showcase-nav-link" href="#popover-menu">forgo-popover &amp; menu</a>
@@ -1160,6 +1165,86 @@ s.addEventListener("change", () => console.log(s.value));
   if (!e.detail.expanded || item.items.length) return;   // loading… until children arrive
   fetchChildren(item).then(names => item.append(...names.map(toTreeItem)));
 });"></forgo-code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scroll area -->
+        <div class="section" id="scroll-area">
+          <h2>Scroll area</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-scroll-area&gt;</code> fades the edges that hide content (a mask, so it works over any
+            background), maps the vertical wheel to horizontal scrolling for rows, and reports hidden items in
+            <code>overflow</code> events. A <code>label</code>led region that overflows with nothing focusable inside
+            becomes a <kbd>Tab</kbd> stop so the keyboard can scroll it.
+          </p>
+
+          <div class="playground" data-tag="forgo-scroll-area" data-attrs='{"orientation": "horizontal", "buttons": true, "track-items": true, "style": "width: min(100%, 420px)"}'
+               data-content='<forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge><forgo-badge variant="outline">buildless</forgo-badge><forgo-badge variant="outline">themes</forgo-badge><forgo-badge variant="outline">tests</forgo-badge>'
+               data-controls='[{"attr": "orientation", "type": "segmented", "options": ["vertical", "horizontal"]}, {"attr": "buttons", "type": "boolean"}, {"attr": "no-fade", "type": "boolean"}, {"attr": "native-wheel", "type": "boolean"}, {"attr": "scrollbar", "type": "segmented", "options": ["thin", "hidden", "auto"]}]'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Vertical, labelled region</div>
+              <div class="example">
+                <template class="src">
+<forgo-scroll-area label="Changelog" style="max-height:180px">
+  <p>1. Tree view with typeahead and lazy children.</p>
+  <p>2. Toolbar: one Tab stop across controls.</p>
+  <p>3. Context menu at the pointer.</p>
+  <p>4. Scroll area with edge fades.</p>
+  <p>5. Splitter with keyboard and drag.</p>
+  <p>6. Shared typeahead, frame throttle, scroll helpers.</p>
+  <p>7. Harness: modifier clicks, context clicks.</p>
+  <p>8. Icon button toggles.</p>
+  <p>9. Docs: collapsed-branch aware checks.</p>
+  <p>10. Menu engine shared by menu and context menu.</p>
+</forgo-scroll-area>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Hidden-item counter</div>
+              <div class="example">
+                <template class="src">
+<forgo-scroll-area id="scroll-count" orientation="horizontal" track-items scrollbar="hidden" style="width:100%">
+  <forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge><forgo-badge variant="outline">buildless</forgo-badge><forgo-badge variant="outline">themes</forgo-badge><forgo-badge variant="outline">tests</forgo-badge>
+</forgo-scroll-area>
+<p class="scroll-count-out" aria-live="polite"></p>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Splitter -->
+        <div class="section" id="splitter">
+          <h2>Splitter</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-splitter&gt;</code> puts a draggable divider between two panes (WAI-ARIA window splitter):
+            focus it and use the arrows (<kbd>Shift</kbd> for bigger steps), <kbd>Home</kbd>/<kbd>End</kbd>, or
+            <kbd>Enter</kbd> to collapse. <kbd>Esc</kbd> mid-drag puts it back.
+          </p>
+
+          <div class="playground" data-tag="forgo-splitter" data-attrs='{"value": "35", "min": "15", "max": "75", "label": "Sidebar width", "collapsible": true, "style": "height: 200px; width: min(100%, 520px); border: 1px solid var(--forgo-border); border-radius: 6px"}'
+               data-content='<div slot="start" class="split-pane">Sidebar</div><div slot="end" class="split-pane">Content</div>'
+               data-controls='[{"attr": "value", "type": "number", "min": 0, "max": 100, "step": "1"}, {"attr": "min", "type": "number"}, {"attr": "max", "type": "number"}, {"attr": "vertical", "type": "boolean"}, {"attr": "collapsible", "type": "boolean"}, {"attr": "disabled", "type": "boolean"}]'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Nested: sidebar | (editor / terminal)</div>
+              <div class="example">
+                <template class="src">
+<forgo-splitter value="28" min="15" max="50" label="Sidebar width" collapsible class="split-demo">
+  <div slot="start" class="split-pane">Explorer</div>
+  <forgo-splitter slot="end" vertical value="65" min="20" max="90" label="Terminal height">
+    <div slot="start" class="split-pane">Editor</div>
+    <div slot="end" class="split-pane">Terminal</div>
+  </forgo-splitter>
+</forgo-splitter>
+                </template>
+              </div>
             </div>
           </div>
         </div>

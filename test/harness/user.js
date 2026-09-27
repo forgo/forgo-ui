@@ -101,6 +101,7 @@ export function createUser(ctx, driver) {
     /**
      * Press on `target`, move to `to` (element, or { x, y } offset from the
      * target's center) in a few steps, release. Logged as one step.
+     * `opts.beforeRelease(driver)` runs with the button still down (e.g. press Escape).
      */
     async drag(target, to, opts = {}) {
       await stable(target);
@@ -116,6 +117,7 @@ export function createUser(ctx, driver) {
           for (let i = 1; i <= steps; i++) {
             await driver.move(from.x + (dest.x - from.x) * i / steps, from.y + (dest.y - from.y) * i / steps);
           }
+          await opts.beforeRelease?.(driver);
           await driver.up(dest.x, dest.y);
         });
     },
