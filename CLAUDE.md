@@ -22,11 +22,22 @@ custom properties.
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet.
 5. **Theme through custom properties.** Every visual value is
-   `var(--forgo-<component>-<role>, var(--forgo-<tier2>, <literal>))`. It must
+   `var(--forgo-<tag>-<role>, var(--forgo-<tier2>, <literal>))`. It must
    render correctly with **no stylesheet loaded** (`docs/standalone.html`).
-   Tier 1 = primitives (`--forgo-color-*`, `--forgo-space-*` …), tier 2 =
-   semantic aliases (`--forgo-surface-*`, `--forgo-border` …), tier 3 =
-   component variables. Run `npm run tokens` after touching any `var()`.
+   Tier 1 = primitives (`--forgo-color-*`, `--forgo-space-*`, `--forgo-control-h-*`,
+   `--forgo-glyph-*` …), tier 2 = semantic aliases (`--forgo-surface*`,
+   `--forgo-text*`, `--forgo-border*`, `--forgo-hover-bg`, `--forgo-accent-soft`,
+   `--forgo-<status>(-soft|-border|-hover)`, `--forgo-ring`, `--forgo-radius-control`
+   / `-panel` …), tier 3 = component variables named after the tag. `npm run lint`
+   (`scripts/lint-tokens.mjs`) enforces: tier-1/2 names exist in
+   `theme/tokens.css`; literal fallbacks equal the token's value; components use
+   tier-2, never tier-1 colors or `--forgo-focus-ring`; tier-3 names start with
+   `--forgo-<tag>-`; no stray color literals (mark deliberate ones — gradients,
+   masks — with `lint-ok:`). Run `npm run tokens` after touching any `var()`.
+   **Sizes:** every inline control honours `data-size="sm" | (md) | "lg"` via
+   base.js `sizeStyles` (read `--_size-h/-pad/-text/-glyph` *behind* your tier-3
+   name); `"xs"` is only for things inside controls (icons, badges). Rows of
+   analogous controls at one size must line up (`test/specs/sizes.spec.js`).
 6. **Safe markup.** Never interpolate caller-supplied strings into `innerHTML`
    without `esc()` (`src/shared/escape.js`). Prefer `textContent`.
 
@@ -41,12 +52,17 @@ custom properties.
 - Form controls implement `formDisabledCallback` (so `<fieldset disabled>`
   works) and submit nothing while disabled.
 
-**Form control** (`static formAssociated = true`):
+**Form control** (`extends FormControl` from base.js — internals, `form`,
+`name`, `validity`, `checkValidity()`… come with it):
 - `setFormValue` on every value change; `setValidity` for `required` and
-  constraint errors, anchored to the inner focusable.
+  constraint errors, anchored to the inner focusable (`_applyValidity`).
 - `formResetCallback`, `formStateRestoreCallback`, `formDisabledCallback`.
 - `<label for="id">` and `aria-label` on the host yield the accessible name of
-  the inner control.
+  the inner control (`syncLabel` / `labelText`).
+- Properties set before upgrade or before the first connect win over
+  attributes: ForgoBase replays pre-upgrade properties; setters park early
+  values with `_early()` and the first build calls `_replayEarly()`.
+- `<option>` children stay live (`shared/options.js` `observeOptions`).
 
 **Accessibility:**
 - Correct role + states per the WAI-ARIA APG pattern; keyboard fully operable.
@@ -61,19 +77,34 @@ custom properties.
     `preventDefault` the Tab: the browser then continues from the anchor, so
     Tab / Shift+Tab reach the component's real neighbours.
   - Popups close when focus leaves them.
-  - Removing the focused node (a pill's ×, a closing panel) must move focus to
-    a sensible neighbour first.
+  - Removing the focused node (a pill's ×, a closing panel, a removed tab or
+    tree item) must move focus to a sensible neighbour.
+  - Disabling a control while its popup is open closes the popup; focus is
+    never stranded inside it.
   - An outside click closes without stealing focus back.
   - The harness enforces this: any key press that drops focus to `<body>`
     fails; apply `focusFlowContract` to every component with a popup.
 - Focusable forgo hosts override `focus()` to delegate to their inner control.
+- Arrow keys that map to a direction mirror in RTL (`shared/dir.js` `isRtl`,
+  `shared/list-keys.js` `rtl`); motion honours `prefers-reduced-motion`
+  (base.js `motionStyles`, adopted by every shadow root).
+
+**Lifecycle:** removing a component (idle or open) leaves nothing behind — no
+body nodes, document/window listeners, scroll lock or `inert` — and a removed
+component works again when re-inserted or moved (`lifecycleContract`).
 
 ## Layout
 
 ```
-src/components/base.js     css``, html``, esc, tokens sheet, ForgoBase, panelHost
+src/components/base.js     css``, esc, ForgoBase, FormControl, baseSheets (tokens, sizes,
+                           disabled, .sr utility, reduced motion), syncLabel/labelText, panelHost
 src/components/<name>/     one folder per component
-src/shared/                positioning, floating-/dismiss-controller, roving-focus, focus-trap, escape
+src/shared/                behaviour shared across components — each with a spec:
+                           positioning, floating-/dismiss-controller, trigger, tabbables,
+                           roving-focus, list-keys, radio-keys, key-owner, range-keys,
+                           typeahead, menu-panel, options, states, dir, ids, slots,
+                           announce, clipboard, scroll, frame, pointer-drag, numeric,
+                           scale, series, format, color, file-type, text, escape
 theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
@@ -91,7 +122,10 @@ component-local math/drag/format code; never copy one — retrofit instead.
 Reuse the shared layer before writing new logic: `FloatingController` for any
 anchored panel (`topLayer: true` to keep the panel inside the component's shadow
 root, next to its control), `DismissController` for outside-click/Esc,
-`RovingFocus` for arrow-key lists, `radio-keys` for radio groups, and for modal
+`RovingFocus` / `nextIndex` for arrow-key lists, `radio-keys` for radio groups,
+`rangeKey` for slider-like keys, `Typeahead` for type-to-jump, `MenuPanel` for
+action menus, `readOptions` / `observeOptions` for `<option>` children,
+`setState` for `:state()`, `announce` for live regions, and for modal
 surfaces the native `<dialog>` + `showModal()` with `wrapTab()` from
 `shared/tabbables.js` (see drawer / modal). `trapFocus` is legacy (kept only as
 a public export).
@@ -114,8 +148,13 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
 
 - [ ] `test/specs/<name>.spec.js` (imported in `test/specs/index.js`) covers states,
       permutations (`each(matrix(…))`), and the contracts above via
-      `test/harness/conformance.js`; passes under both drivers. Known bugs are
-      `test.fixme` (never delete a failing test to go green).
+      `test/harness/conformance.js` — `a11yContract`, `disabledContract` (with
+      `open` for popups), `formControlContract` (with `restore`),
+      `upgradeContract`, `lifecycleContract`, `focusFlowContract` for popups —
+      plus RTL, mutation (children added/removed after connect) and content
+      (long / empty) cases where they apply; add the tag to `theme.spec.js`
+      (islands) and, if inline, `sizes.spec.js`. Passes under both drivers.
+      Known bugs are `test.fixme` (never delete a failing test to go green).
 - [ ] `npm run check` passes
 - [ ] Showcase entry (`docs/components_showcase.html`) and `docs/standalone.html` updated
 - [ ] Registered in `src/index.js`; README component list updated
