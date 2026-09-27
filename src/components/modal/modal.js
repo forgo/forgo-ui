@@ -2,33 +2,34 @@
  * <forgo-modal> + ForgoConfirm + ForgoPrompt -- modal dialog system.
  *
  * Usage:
- *   <forgo-modal title="Delete?" danger>Are you sure?</forgo-modal>
+ *   <forgo-modal title="Delete?" danger>Are you sure?</forgo-modal>   → modal.open() → Promise<boolean>
  *   const ok  = await ForgoConfirm.show('Delete this?', { danger: true });
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
- * Shadow DOM -- the overlay is a self-shadowed host appended to document.body.
- * Focus is trapped within the dialog (shared/focus-trap, shadow-aware); Escape
- * cancels and focus returns to the element that opened it. The dialog is
- * named by its title and described by its body. Caller-supplied strings are
- * always rendered as text, never markup.
+ * Built on the native <dialog> (showModal), like <forgo-drawer>: top layer,
+ * the rest of the page inert, Escape → cancel. Each dialog lives in a
+ * self-shadowed host appended to document.body. Focus goes to the initial
+ * control, Tab / Shift+Tab stay inside, and focus returns to the element that
+ * opened it. The dialog is named by its title and described by its body.
+ * Caller-supplied strings are always rendered as text, never markup.
+ *
+ * CSS custom properties: --forgo-dialog-width / -bg / -border / -radius,
+ *   --forgo-overlay-bg (backdrop)
  */
 import { css, panelHost } from '../base.js';
-import { trapFocus } from '../../shared/focus-trap.js';
+import { wrapTab, deepActive } from '../../shared/tabbables.js';
 
-const overlayStyles = css`
-  .overlay {
-    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: var(--forgo-overlay-bg, rgba(0,0,0,0.6));
-    z-index: var(--forgo-z-overlay, 9999);
-  }
-  .dialog {
+const styles = css`
+  dialog {
     box-sizing: border-box; max-width: var(--forgo-dialog-width, 400px); width: 90%;
+    margin: auto; padding: var(--forgo-space-5, 20px);
     background: var(--forgo-dialog-bg, var(--forgo-surface-sunken, #111113));
+    color: var(--forgo-text, #fafafa);
     border: 1px solid var(--forgo-dialog-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-dialog-radius, var(--forgo-radius, 8px));
     box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5));
-    padding: var(--forgo-space-5, 20px);
   }
+  dialog::backdrop { background: var(--forgo-overlay-bg, rgba(0,0,0,0.6)); }
   h3 { margin: 0 0 var(--forgo-space-3, 12px); font-size: var(--forgo-text-lg, 1.1rem); color: var(--forgo-text, #fafafa); }
   .body { color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-base, 0.875rem); margin-bottom: var(--forgo-space-5, 20px); }
   .body p { margin: 0; }
@@ -39,7 +40,7 @@ const overlayStyles = css`
     background: var(--forgo-bg, #09090b); color: var(--forgo-text, #fafafa);
     font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif); font-size: var(--forgo-text-base, 0.875rem); outline: none;
   }
-  input:focus { border-color: var(--forgo-accent, #6d9cff); }
+  input:focus-visible { border-color: var(--forgo-accent, #6d9cff); box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   .actions { display: flex; gap: var(--forgo-space-2, 8px); justify-content: flex-end; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--forgo-space-1, 4px);
@@ -61,36 +62,6 @@ const overlayStyles = css`
   .btn-danger:hover { background: var(--forgo-danger, #ef4444); color: #fff; border-color: var(--forgo-danger, #ef4444); }
 `;
 
-/* Build a self-shadowed overlay host with a dialog card. Returns refs.
-   `bodyNode` is appended into the dialog body; `buttons` are appended to actions. */
-function buildOverlay(title, onBackdrop) {
-  const host = panelHost(overlayStyles);
-  host.setAttribute('data-forgo-floating', ''); /* keep interactive; not inerted */
-  const root = host.shadowRoot;
-  const overlay = document.createElement('div');
-  overlay.className = 'overlay';
-  const dialog = document.createElement('div');
-  dialog.className = 'dialog';
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-labelledby', 'dialog-title');
-  dialog.setAttribute('aria-describedby', 'dialog-body');
-  const h = document.createElement('h3');
-  h.id = 'dialog-title';
-  h.textContent = title;
-  dialog.appendChild(h);
-  const body = document.createElement('div');
-  body.className = 'body';
-  body.id = 'dialog-body';
-  dialog.appendChild(body);
-  const actions = document.createElement('div');
-  actions.className = 'actions';
-  dialog.appendChild(actions);
-  overlay.appendChild(dialog);
-  root.appendChild(overlay);
-  overlay.addEventListener('click', e => { if (e.target === overlay) onBackdrop(); });
-  return { host, overlay, dialog, body, actions };
-}
-
 function mkButton(label, cls) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -99,47 +70,73 @@ function mkButton(label, cls) {
   return b;
 }
 
+/**
+ * Open a native modal dialog and resolve with `settle(value)`'s argument.
+ *   build(parts) populates parts.body / parts.dialog / parts.actions and returns
+ *     { initialFocus, cancelValue } — cancelValue is what Escape/backdrop resolve with.
+ * Returns Promise<any>.
+ */
+function openDialog(title, build) {
+  const opener = deepActive();
+  const host = panelHost(styles);
+  host.setAttribute('data-forgo-floating', '');
+  const root = host.shadowRoot;
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-labelledby', 'dialog-title');
+  dialog.setAttribute('aria-describedby', 'dialog-body');
+  const h = document.createElement('h3');
+  h.id = 'dialog-title';
+  h.textContent = title;
+  const body = document.createElement('div');
+  body.className = 'body';
+  body.id = 'dialog-body';
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  dialog.append(h, body, actions);
+  root.appendChild(dialog);
+
+  return new Promise(resolve => {
+    let settled = false;
+    const settle = value => {
+      if (settled) return;
+      settled = true;
+      dialog.close();
+      host.remove();
+      if (opener?.isConnected && opener.focus) opener.focus();
+      resolve(value);
+    };
+    const { initialFocus, cancelValue } = build({ dialog, body, actions, settle });
+    /* Escape → cancel; backdrop click (lands on <dialog> outside its box) → cancel */
+    dialog.addEventListener('cancel', e => { e.preventDefault(); settle(cancelValue); });
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) settle(cancelValue);
+    });
+    dialog.addEventListener('keydown', e => wrapTab(e, dialog));
+    document.body.appendChild(host);
+    dialog.showModal();
+    (initialFocus || actions.querySelector('button'))?.focus();
+  });
+}
+
 /* ── <forgo-modal> ───────────────────────────────────────────────────── */
 export class ForgoModal extends HTMLElement {
   connectedCallback() { this.style.display = 'none'; }
 
-  disconnectedCallback() {
-    if (this._keyHandler) { document.removeEventListener('keydown', this._keyHandler); this._keyHandler = null; }
-    if (this._releaseTrap) { this._releaseTrap(); this._releaseTrap = null; }
-    if (this._host) { this._host.remove(); this._host = null; }
-  }
-
+  /** @returns {Promise<boolean>} true = confirm, false = cancel */
   open() {
-    this._triggerEl = document.activeElement;
-    return new Promise(resolve => {
-      this._resolve = resolve;
-      const danger = this.hasAttribute('danger');
-      const title = this.getAttribute('title') || 'Confirm';
-      const { host, overlay, dialog, body, actions } = buildOverlay(title, () => this._close(false));
+    const danger = this.hasAttribute('danger');
+    return openDialog(this.getAttribute('title') || 'Confirm', ({ body, actions, settle }) => {
       /* author content, cloned so the template stays intact for the next open */
       for (const n of this.childNodes) body.appendChild(n.cloneNode(true));
-
       const cancel = mkButton('Cancel', 'btn');
-      cancel.onclick = () => { this._close(false); };
       const confirm = mkButton('Confirm', danger ? 'btn btn-danger' : 'btn btn-primary');
-      confirm.onclick = () => { this._close(true); };
-      actions.appendChild(cancel);
-      actions.appendChild(confirm);
-
-      this._keyHandler = e => { if (e.key === 'Escape') this._close(false); };
-      document.addEventListener('keydown', this._keyHandler);
-      document.body.appendChild(host);
-      this._host = host;
-      this._releaseTrap = trapFocus(overlay, dialog, cancel);
+      cancel.addEventListener('click', () => settle(false));
+      confirm.addEventListener('click', () => settle(true));
+      actions.append(cancel, confirm);
+      return { initialFocus: cancel, cancelValue: false };
     });
-  }
-
-  _close(result) {
-    if (this._keyHandler) { document.removeEventListener('keydown', this._keyHandler); this._keyHandler = null; }
-    if (this._releaseTrap) { this._releaseTrap(); this._releaseTrap = null; }
-    if (this._host) { this._host.remove(); this._host = null; }
-    if (this._triggerEl && this._triggerEl.focus) { this._triggerEl.focus(); this._triggerEl = null; }
-    if (this._resolve) { this._resolve(result); this._resolve = null; }
   }
 }
 
@@ -147,54 +144,41 @@ customElements.define('forgo-modal', ForgoModal);
 
 /* ── ForgoConfirm -- quick confirmation helper ───────────────────────── */
 export class ForgoConfirm {
-  static show(message, opts) {
-    const modal = document.createElement('forgo-modal');
-    modal.setAttribute('title', (opts && opts.title) || 'Confirm');
-    if (opts && opts.danger) modal.setAttribute('danger', '');
-    const p = document.createElement('p');
-    p.textContent = message;
-    modal.appendChild(p);
-    document.body.appendChild(modal);
-    return modal.open().then(result => { modal.remove(); return result; });
+  /** @returns {Promise<boolean>} */
+  static show(message, opts = {}) {
+    return openDialog(opts.title || 'Confirm', ({ body, actions, settle }) => {
+      const p = document.createElement('p');
+      p.textContent = message;
+      body.appendChild(p);
+      const cancel = mkButton(opts.cancelText || 'Cancel', 'btn');
+      const confirm = mkButton(opts.confirmText || 'Confirm', opts.danger ? 'btn btn-danger' : 'btn btn-primary');
+      cancel.addEventListener('click', () => settle(false));
+      confirm.addEventListener('click', () => settle(true));
+      actions.append(cancel, confirm);
+      return { initialFocus: cancel, cancelValue: false };
+    });
   }
 }
 
 /* ── ForgoPrompt -- input dialog ─────────────────────────────────────── */
 export class ForgoPrompt {
-  static show(message, opts) {
-    opts = opts || {};
-    var triggerEl = document.activeElement;
-    return new Promise(resolve => {
-      const { host, overlay, dialog, body, actions } = buildOverlay(opts.title || 'Input', () => done(false));
+  /** @returns {Promise<string|null>} the entered text, or null if cancelled */
+  static show(message, opts = {}) {
+    return openDialog(opts.title || 'Input', ({ dialog, body, actions, settle }) => {
       if (message) { const p = document.createElement('p'); p.textContent = message; body.appendChild(p); }
-
       const input = document.createElement('input');
       input.value = opts.value || '';
       input.placeholder = opts.placeholder || '';
       input.setAttribute('aria-label', message || opts.title || 'Input');
-      input.onkeydown = e => { if (e.key === 'Enter') done(true); };
+      input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) settle(input.value); });
       /* input sits above the actions, inside the dialog */
       dialog.insertBefore(input, actions);
-
-      const cancel = mkButton('Cancel', 'btn');
-      cancel.onclick = () => { done(false); };
+      const cancel = mkButton(opts.cancelText || 'Cancel', 'btn');
       const ok = mkButton(opts.confirmText || 'OK', 'btn btn-primary');
-      ok.onclick = () => { done(true); };
-      actions.appendChild(cancel);
-      actions.appendChild(ok);
-
-      const keyHandler = e => { if (e.key === 'Escape') done(false); };
-      document.addEventListener('keydown', keyHandler);
-      var releaseTrap;
-      function done(accept) {
-        document.removeEventListener('keydown', keyHandler);
-        if (releaseTrap) releaseTrap();
-        host.remove();
-        if (triggerEl && triggerEl.focus) triggerEl.focus();
-        resolve(accept ? input.value : null);
-      }
-      document.body.appendChild(host);
-      releaseTrap = trapFocus(overlay, dialog, input);
+      cancel.addEventListener('click', () => settle(null));
+      ok.addEventListener('click', () => settle(input.value));
+      actions.append(cancel, ok);
+      return { initialFocus: input, cancelValue: null };
     });
   }
 }

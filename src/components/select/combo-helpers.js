@@ -94,17 +94,21 @@ export const comboTriggerStyles = css`
   }
 `;
 
-/* Dropdown panel, adopted into the ForgoListbox panel host's shadow root. */
+/* Dropdown panel, adopted into the owner's shadow root next to the trigger styles. */
 export const comboDropdownStyles = css`
-  :host {
-    position: fixed; display: none; flex-direction: column; overflow: hidden;
+  /* The panel lives in the owner's shadow root and renders in the top layer
+     (popover): reset the UA popover box; FloatingController sets left/top. */
+  .forgo-combo-dropdown {
+    position: fixed; inset: auto; margin: 0; padding: 0; box-sizing: border-box;
+    color: var(--forgo-text, #fafafa);
+    display: none; flex-direction: column; overflow: hidden;
     background: var(--forgo-combo-dropdown-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-combo-dropdown-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-combo-dropdown-radius, var(--forgo-radius-control, 4px));
     box-shadow: var(--forgo-combo-dropdown-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     z-index: var(--forgo-z-dropdown, 10000);
   }
-  :host(.open) { display: flex; }
+  .forgo-combo-dropdown.open { display: flex; }
   .forgo-combo-search { padding: var(--forgo-space-1, 4px); flex-shrink: 0; border-bottom: 1px solid var(--forgo-border, #27272a); }
   .forgo-combo-search input {
     width: 100%; box-sizing: border-box; min-height: var(--forgo-control-h-sm, 24px);

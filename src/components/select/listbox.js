@@ -7,8 +7,6 @@
  *
  * Not a custom element -- used as a class by forgo-select, forgo-multiselect, forgo-tags.
  */
-import { floatingParent } from '../../shared/positioning.js';
-import { panelHost } from '../base.js';
 import { comboDropdownStyles } from './combo-helpers.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
@@ -23,7 +21,12 @@ export class ForgoListbox {
   /**
    * @param {HTMLElement} owner - The component element that owns this listbox
    * @param {Function} onPick - Callback(value, label) when an option is selected
-   * @param {{ searchable?: boolean, onClose?: () => void, onEscape?: () => void }} [opts]
+   * @param {{ searchable?: boolean, onClose?: () => void, onEscape?: () => void,
+   *           combobox?: HTMLElement }} [opts]
+   *   combobox — the owner's focused control when there's no search field (e.g. a
+   *              select trigger, the tags input): it gets aria-controls and
+   *              aria-activedescendant, which resolve because the list lives in
+   *              the same shadow root.
    *   onClose  — outside click (focus stays where the user clicked)
    *   onEscape — Escape in the panel (owner should close and restore focus)
    */
@@ -42,11 +45,18 @@ export class ForgoListbox {
     this._debounce = 0;
     this._debounceTimer = null;
     this._searchable = !(opts && opts.searchable === false);
+    this._combobox = opts && opts.combobox;
 
-    /* Build self-shadowed dropdown panel (escapes stacking contexts, no global CSS) */
-    this.dropdown = panelHost(comboDropdownStyles);
+    /* The panel lives in the owner's shadow root, next to its trigger, and is
+       shown in the top layer (Popover API) — it escapes clipping / stacking
+       contexts while ARIA id references between trigger and options resolve. */
+    const ownerRoot = owner.shadowRoot;
+    if (!ownerRoot.adoptedStyleSheets.includes(comboDropdownStyles))
+      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, comboDropdownStyles];
+    this.dropdown = document.createElement('div');
+    this.dropdown.className = 'forgo-combo-dropdown';
     this.dropdown.id = this.uid;
-    this._root = this.dropdown.shadowRoot;
+    this._root = this.dropdown;
 
     /* Search input at top of dropdown (optional) */
     if (this._searchable) {
@@ -61,7 +71,7 @@ export class ForgoListbox {
       this.searchInput.setAttribute('role', 'combobox');
       this.searchInput.setAttribute('aria-autocomplete', 'list');
       this.searchInput.setAttribute('aria-expanded', 'true');
-      this.searchInput.setAttribute('aria-controls', 'listbox');
+      this.searchInput.setAttribute('aria-controls', this.uid + '-listbox');
       this.searchInput.oninput = () => { this.filter(this.searchInput.value, this._excludeSet); };
       /* Block body: an on* handler that returns false cancels the event, and
          handleKey() returns false for keys it doesn't handle (e.g. letters). */
@@ -72,15 +82,16 @@ export class ForgoListbox {
 
     this.viewport = document.createElement('div');
     this.viewport.className = 'forgo-combo-viewport';
-    this.viewport.id = 'listbox';
+    this.viewport.id = this.uid + '-listbox';
     this.viewport.setAttribute('role', 'listbox');
     this._root.appendChild(this.viewport);
 
-    floatingParent(owner).appendChild(this.dropdown);
+    ownerRoot.appendChild(this.dropdown);
+    if (this._combobox) this._combobox.setAttribute('aria-controls', this.viewport.id);
 
     this._virt = false;
     this._floating = new FloatingController(owner, this.dropdown, {
-      placement: 'bottom-start', offset: 2, matchWidth: true,
+      placement: 'bottom-start', offset: 2, matchWidth: true, topLayer: true,
     });
     /* Outside-click dismissal, centralised here so every combo shares it.
        Escape is handled per-component on the trigger/search keydown. */
@@ -180,6 +191,7 @@ export class ForgoListbox {
     this._floating.close();
     this._dismiss.disable();
     this.idx = -1;
+    this._applyHighlight();   // clears aria-activedescendant on the controls
   }
 
   destroy() {
@@ -270,9 +282,10 @@ export class ForgoListbox {
     this._activeId = this.idx < 0 ? null : this.uid + '-' + this.idx;
     const el = this._activeId && this.viewport.querySelector('#' + CSS.escape(this._activeId));
     if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); el.scrollIntoView({ block: 'nearest' }); }
-    if (this.searchInput) {
-      if (el) this.searchInput.setAttribute('aria-activedescendant', el.id);
-      else this.searchInput.removeAttribute('aria-activedescendant');
+    for (const ctl of [this.searchInput, this._combobox]) {
+      if (!ctl) continue;
+      if (el) ctl.setAttribute('aria-activedescendant', el.id);
+      else ctl.removeAttribute('aria-activedescendant');
     }
   }
 }
