@@ -21,7 +21,7 @@
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-helpers.js';
-import { readOptions } from '../../shared/options.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
 import { Typeahead } from '../../shared/typeahead.js';
 
 /* this component's theming surface → the shared combo trigger styles */
@@ -51,6 +51,8 @@ export class ForgoSelect extends FormControl {
   }
 
   connectedCallback() {
+    /* <option> children stay live (options set from code are left alone) */
+    this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
@@ -115,7 +117,7 @@ export class ForgoSelect extends FormControl {
   }
 
   /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
-  disconnectedCallback() { if (this._listbox) this._listbox.close(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }

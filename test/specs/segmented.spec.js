@@ -107,4 +107,15 @@ suite('forgo-segmented', api => {
     await user.press('ArrowRight');
     await expect(() => h.value).toBe('A');
   });
+
+  test('mutations: options added, relabelled or removed after connect are reflected', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-segmented aria-label="S" value="a"><option value="a">A</option><option value="b">B</option></forgo-segmented>');
+    const labels = () => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(b => b.textContent);
+    host.insertAdjacentHTML('beforeend', '<option value="c">C</option>');
+    host.querySelector('option').textContent = 'Alpha';
+    await expect(labels).toEqual(['Alpha', 'B', 'C']);
+    host.querySelector('option[value="a"]').remove();
+    await expect(labels).toEqual(['B', 'C']);
+    await expect(() => ['b', ''].includes(host.value)).toBe(true);
+  });
 });

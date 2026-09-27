@@ -177,4 +177,16 @@ suite('forgo-tabs', api => {
     await user.press('ArrowRight');
     await expect(() => host.value).toBe('b');
   });
+
+  test('mutations: an added tab is reachable; removing the selected tab selects another', async ({ mount, user, expect }) => {
+    await mount(tabsMarkup('forgo-tabs-line'));
+    const host = document.querySelector('forgo-tabs-line');
+    host.insertAdjacentHTML('beforeend', '<forgo-tab value="e">Epsilon</forgo-tab>');
+    await user.click(tab('d'));
+    await user.press('ArrowRight');
+    await expect(() => host.value).toBe('e');
+    tab('e')().remove();
+    await expect(() => ['a', 'b', 'd'].includes(host.value)).toBe(true);
+    await expect(() => document.activeElement === document.body).toBe(false);
+  });
 });

@@ -21,7 +21,7 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
-import { readOptions, splitList } from '../../shared/options.js';
+import { readOptions, observeOptions, splitList } from '../../shared/options.js';
 
 const styles = css`
   :host {
@@ -99,15 +99,26 @@ export class ForgoSegmented extends FormControl {
   }
 
   connectedCallback() {
+    /* <option> children stay live: added / relabelled / removed options re-render */
+    this._stopOptions ||= observeOptions(this, () => { this._renderOptions(); this._sync(); });
     if (this._built) { this._sync(); return; }
     this._built = true;
-    /* Parse options from <option> children or the values attribute */
-    this._options = readOptions(this);
-    if (!this._options.length) this._options = splitList(this.getAttribute('values')).map(v => ({ value: v, label: v }));
-
+    this._renderOptions();
     this._default = this.getAttribute('value') ?? this._options.find(o => o.selected)?.value ?? this._firstEnabled()?.value ?? '';
     this._value = this._default;
     this._replayEarly();
+    this._sync();
+  }
+
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; }
+
+  /* options from <option> children, else the values attribute */
+  _renderOptions() {
+    this._options = readOptions(this);
+    if (!this._options.length) this._options = splitList(this.getAttribute('values')).map(v => ({ value: v, label: v }));
+    const focused = this._buttons.find(b => b.el === this.shadowRoot.activeElement)?.value;
+    this._wrap.textContent = '';
+    this._buttons = [];
     for (const opt of this._options) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -119,7 +130,9 @@ export class ForgoSegmented extends FormControl {
       this._wrap.appendChild(btn);
       this._buttons.push({ el: btn, value: opt.value, disabled: !!opt.disabled });
     }
-    this._sync();
+    /* the selected option went away: fall back to the first enabled one */
+    if (this._value && !this._options.some(o => o.value === this._value)) this._value = this._firstEnabled()?.value ?? '';
+    if (focused !== undefined) (this._buttons.find(b => b.value === focused) || this._buttons.find(b => b.value === this._value))?.el.focus();
   }
 
   attributeChangedCallback(name, _old, val) {

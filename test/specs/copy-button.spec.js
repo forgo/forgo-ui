@@ -51,4 +51,17 @@ suite('forgo-copy-button', api => {
     });
     await expect(() => btn(host).classList.contains('done')).toBe(false);
   });
+
+  test('repeat clicks restart the "copied" timer; it clears once', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-copy-button value="x"></forgo-copy-button>');
+    const btn = () => host.shadowRoot.querySelector('button');
+    await withClipboard({ writeText: async () => {} }, async () => {
+      await user.click(btn);
+      await new Promise(r => setTimeout(r, 900));
+      await user.click(btn);
+      await new Promise(r => setTimeout(r, 900));
+      await expect(() => btn().classList.contains('done')).toBe(true);    // 1.8s after the first click, 0.9s after the second
+    });
+    await expect(() => btn().classList.contains('done')).toBe(false);
+  });
 });

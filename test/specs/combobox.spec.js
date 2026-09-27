@@ -170,4 +170,12 @@ suite('forgo-combobox', api => {
     await user.click('#elsewhere');
     await expect(isOpen(host)).toBe(false);
   });
+
+  test('mutations: options added after connect are suggested', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City"'));
+    host.insertAdjacentHTML('beforeend', '<option value="zrh">Zurich</option>');
+    await user.click(field(host));
+    await user.type('Zu');
+    await expect(() => [...list(host).querySelectorAll('[role=option]')].map(o => o.textContent)).toEqual(['Zurich']);
+  });
 });

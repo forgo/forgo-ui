@@ -207,4 +207,14 @@ suite('forgo-select', api => {
     await expect(() => vp.scrollTop > 0).toBe(true);
     await expect(() => window.scrollY).toBe(y);
   });
+
+  test('mutations: options added after connect appear in the list', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-select aria-label="F" search="false"><option value="a">A</option></forgo-select>');
+    host.insertAdjacentHTML('beforeend', '<option value="z">Zed</option>');
+    host.focus();
+    await user.press('ArrowDown');
+    const opts = () => [...host.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent.trim());
+    await expect(opts).toEqual(['A', 'Zed']);
+    await user.press('Escape');
+  });
 });

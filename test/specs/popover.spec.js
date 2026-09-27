@@ -89,4 +89,14 @@ suite('forgo-popover', api => {
     await user.unhover();
     await expect(() => open()).toBe(false);
   });
+
+  test('rapid open/close settles on the last state; focus never drops to body', async ({ mount, user, expect }) => {
+    await mount(markup);
+    for (let i = 0; i < 6; i++) await user.click('#trigger');
+    await expect(open).toBe(false);
+    await user.click('#trigger');
+    await expect(open).toBe(true);
+    await user.press('Escape');
+    await expect(() => document.activeElement?.id).toBe('trigger');
+  });
 });
