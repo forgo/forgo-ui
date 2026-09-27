@@ -50,6 +50,7 @@ suite('docs', ({ test, each }) => {
       for (const el of section.querySelectorAll('.example-preview *')) {
         if (!el.localName.startsWith('forgo-') || INVISIBLE.has(el.localName) || el.closest('[hidden]')) continue;
         if (el.parentElement?.closest(CLOSED_CONTAINERS)) continue;      // content of a closed overlay
+        if (el.parentElement?.closest('forgo-tree-item:not([expanded])')) continue;  // inside a collapsed branch
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) problems.push(`#${id} <${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
         if (el.matches(FIELDS) && r.width < 60) problems.push(`#${id} <${el.localName}> is only ${Math.round(r.width)}px wide`);

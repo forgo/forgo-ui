@@ -79,8 +79,14 @@ export function createUser(ctx, driver) {
   }
 
   const user = {
+    /** `{ modifiers: ['Shift', 'Control', …] }` holds those keys during the click. */
     click(target, opts = {}) {
-      return pointer('click', target, opts, p => driver.click(p.x, p.y));
+      const mods = opts.modifiers || [];
+      return pointer('click', target, opts, async p => {
+        for (const m of mods) await driver.keyDown(m);
+        await driver.click(p.x, p.y);
+        for (const m of [...mods].reverse()) await driver.keyUp(m);
+      });
     },
 
     /** Secondary-button click (opens context menus). */

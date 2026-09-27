@@ -80,6 +80,7 @@
           <a class="showcase-nav-link" href="#tabs">forgo-tabs (line / box / folder)</a>
           <a class="showcase-nav-link" href="#accordion">forgo-accordion</a>
           <a class="showcase-nav-link" href="#toolbar">forgo-toolbar</a>
+          <a class="showcase-nav-link" href="#tree">forgo-tree</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Overlays</div>
@@ -1104,6 +1105,61 @@ s.addEventListener("change", () => console.log(s.value));
 </forgo-toolbar>
                 </template>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tree -->
+        <div class="section" id="tree">
+          <h2>Tree</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-tree&gt;</code> + nested <code>&lt;forgo-tree-item&gt;</code>s (WAI-ARIA tree view).
+            <kbd>↓</kbd>/<kbd>↑</kbd> move, <kbd>→</kbd> expands then enters, <kbd>←</kbd> collapses then
+            climbs, <kbd>*</kbd> expands siblings, and typing jumps to a label. <code>selection</code> is
+            <code>single</code>, <code>multiple</code> (<kbd>Shift</kbd>/<kbd>⌘</kbd>-click, <kbd>Shift</kbd>+arrows,
+            <kbd>⌘</kbd>+<kbd>A</kbd>) or <code>none</code> (navigation). <code>lazy</code> items load children on demand.
+          </p>
+
+          <div class="playground" data-tag="forgo-tree" data-attrs='{"aria-label": "Project files"}'
+               data-content='<forgo-tree-item value="src" expanded><forgo-icon slot="icon" name="folder" fit></forgo-icon>src<forgo-tree-item value="src/index.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.js</forgo-tree-item><forgo-tree-item value="src/components"><forgo-icon slot="icon" name="folder" fit></forgo-icon>components<forgo-tree-item value="src/components/tree.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>tree.js</forgo-tree-item><forgo-tree-item value="src/components/toolbar.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>toolbar.js</forgo-tree-item></forgo-tree-item></forgo-tree-item><forgo-tree-item value="docs"><forgo-icon slot="icon" name="folder" fit></forgo-icon>docs<forgo-tree-item value="docs/index.html"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.html</forgo-tree-item></forgo-tree-item><forgo-tree-item value="package.json"><forgo-icon slot="icon" name="file" fit></forgo-icon>package.json</forgo-tree-item>'
+               data-controls='[{"attr": "selection", "type": "segmented", "options": ["single", "multiple", "none"]}, {"attr": "value", "type": "text", "prop": true}]'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Settings navigation (selection="none")</div>
+              <div class="example">
+                <template class="src">
+<forgo-tree aria-label="Settings" selection="none">
+  <forgo-tree-item expanded>Account
+    <forgo-tree-item><forgo-icon slot="icon" name="user" fit></forgo-icon>Profile</forgo-tree-item>
+    <forgo-tree-item><forgo-icon slot="icon" name="key" fit></forgo-icon>Security
+      <forgo-badge slot="end" data-color="warn" data-size="sm">2</forgo-badge>
+    </forgo-tree-item>
+  </forgo-tree-item>
+  <forgo-tree-item>Workspace
+    <forgo-tree-item><forgo-icon slot="icon" name="shield" fit></forgo-icon>Permissions</forgo-tree-item>
+    <forgo-tree-item disabled>Billing</forgo-tree-item>
+  </forgo-tree-item>
+</forgo-tree>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Lazy children</div>
+              <div class="example">
+                <template class="src">
+<forgo-tree id="tree-lazy" aria-label="Remote folders">
+  <forgo-tree-item lazy><forgo-icon slot="icon" name="folder" fit></forgo-icon>Remote A</forgo-tree-item>
+  <forgo-tree-item lazy><forgo-icon slot="icon" name="folder" fit></forgo-icon>Remote B</forgo-tree-item>
+</forgo-tree>
+                </template>
+              </div>
+              <forgo-code class="example-code" language="js" code="tree.addEventListener('toggle', e => {
+  const item = e.target;
+  if (!e.detail.expanded || item.items.length) return;   // loading… until children arrive
+  fetchChildren(item).then(names => item.append(...names.map(toTreeItem)));
+});"></forgo-code>
             </div>
           </div>
         </div>

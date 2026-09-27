@@ -26,9 +26,13 @@ export function serializeNodes(nodes) {
   return out;
 }
 
+/* A component's own focus management (roving tabindex on tree items, the
+   tree's Tab entry point) isn't markup the author writes. */
+const managed = (el, name) => name === 'tabindex' && el.localName.includes('-');
+
 export function serializeElement(el, inner) {
   const tag = el.localName;
-  const attrs = [...el.attributes].map(a => attr(a.name, a.value)).join('');
+  const attrs = [...el.attributes].filter(a => !managed(el, a.name)).map(a => attr(a.name, a.value)).join('');
   if (VOID.has(tag)) return `<${tag}${attrs}>`;
   const kids = inner ?? serializeNodes(tag === 'template' ? el.content.childNodes : el.childNodes);
   return `<${tag}${attrs}>${kids}</${tag}>`;

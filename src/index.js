@@ -30,6 +30,7 @@ import './components/popover/popover.js';
 import './components/menu/menu.js';
 import './components/menu/context-menu.js';
 import './components/toolbar/toolbar.js';
+import './components/tree/tree.js';
 import './components/input/input.js';
 import './components/textarea/textarea.js';
 import './components/number-field/number-field.js';
