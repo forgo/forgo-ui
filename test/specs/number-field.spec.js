@@ -1,6 +1,7 @@
+import { ForgoNumberField } from '../../src/components/number-field/number-field.js';
 import '../../src/components/number-field/number-field.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const field = host => host.shadowRoot.querySelector('.field');
 const inc = host => host.shadowRoot.querySelector('.inc');
@@ -9,6 +10,7 @@ const markup = attrs => `<forgo-number-field ${attrs}></forgo-number-field>`;
 
 suite('forgo-number-field', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoNumberField, props: { value: '5' }, read: el => String(el.value), attrs: { 'aria-label': 'N' } });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Qty" value="3" ${a}`), part: field, state: h => h.value,

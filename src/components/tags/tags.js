@@ -103,6 +103,7 @@ export class ForgoTags extends FormControl {
 
     this._default = splitList(this.getAttribute('value'));
     this._setValues(this._default);
+    this._replayEarly();
 
     this._input.oninput = () => {
       const exclude = new Set(this._values);
@@ -152,7 +153,7 @@ export class ForgoTags extends FormControl {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._values ? this._values.join(',') : ''; }
-  set value(v) { this._setValues(Array.isArray(v) ? v : splitList(v)); }
+  set value(v) { if (this._early('value', v)) return; this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._values || [])]; }
   focus(opts) { if (this._input) this._input.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); }

@@ -104,6 +104,7 @@ export class ForgoSegmented extends FormControl {
 
     this._default = this.getAttribute('value') ?? this._options.find(o => o.selected)?.value ?? this._firstEnabled()?.value ?? '';
     this._value = this._default;
+    this._replayEarly();
     for (const opt of this._options) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -175,7 +176,7 @@ export class ForgoSegmented extends FormControl {
   }
 
   get value() { return this._value; }
-  set value(v) { this._value = v == null ? '' : String(v); if (this._built) this._sync(); }
+  set value(v) { if (this._early('value', v)) return; this._value = v == null ? '' : String(v); this._sync(); }
   focus(opts) { (this._buttons.find(b => b.el.tabIndex === 0)?.el)?.focus(opts); }
 }
 

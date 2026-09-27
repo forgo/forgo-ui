@@ -1,6 +1,6 @@
 import '../../src/components/tree/tree.js';
 import { suite } from '../harness/core.js';
-import { a11yContract } from '../harness/conformance.js';
+import { a11yContract, lifecycleContract } from '../harness/conformance.js';
 
 const FILES = (attrs = '') => `<forgo-tree aria-label="Files" ${attrs}>
   <forgo-tree-item id=src value="src" expanded>src
@@ -25,6 +25,7 @@ const CMD = /Mac/.test(navigator.platform) ? 'Meta' : 'Control';
 
 suite('forgo-tree', api => {
   const { test } = api;
+  lifecycleContract(api, { markup: FILES() });
 
   a11yContract(api, {
     variants: { single: FILES(), multiple: FILES('selection="multiple"'), none: FILES('selection="none"') },

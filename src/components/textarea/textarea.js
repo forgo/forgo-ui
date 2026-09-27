@@ -110,6 +110,7 @@ export class ForgoTextarea extends FormControl {
       this._built = true;
       for (const a of FWD) this._fwd(a);
       this._field.value = this.getAttribute('value') || '';
+      this._replayEarly();
       if (this.hasAttribute('show-count')) this._meta.appendChild(this._count);
     }
     this._syncDisabled();
@@ -194,7 +195,7 @@ export class ForgoTextarea extends FormControl {
   }
 
   get value() { return this._field.value; }
-  set value(v) { this._field.value = v ?? ''; this._grow(); this._sync(); }
+  set value(v) { if (this._early('value', v)) return; this._field.value = v ?? ''; this._grow(); this._sync(); }
   focus(opts) { this._field.focus(opts); }
 }
 

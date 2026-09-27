@@ -248,6 +248,7 @@ export class ForgoCreatable extends FormControl {
     /* Pre-populate (no validation, no change event) — also the reset target */
     this._default = this._split(this.getAttribute('value') || '');
     this._setValues(this._default);
+    this._replayEarly();
     this._syncState();
   }
 
@@ -538,6 +539,7 @@ export class ForgoCreatable extends FormControl {
   /* -- Public API -------------------------------------------------- */
 
   get value() { return this._values.join(this._delim || ','); }
+  set value(v) { if (this._early('value', v)) return; this._setValues(Array.isArray(v) ? v : this._split(String(v ?? ''))); }
   get selectedValues() { return this._values.slice(); }
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }
 

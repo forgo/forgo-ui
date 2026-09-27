@@ -1,6 +1,7 @@
+import { ForgoCombobox } from '../../src/components/combobox/combobox.js';
 import '../../src/components/combobox/combobox.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 
 const OPTS = '<option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option><option value="la" disabled>Los Angeles</option>';
 const markup = attrs => `<forgo-combobox ${attrs}>${OPTS}</forgo-combobox>`;
@@ -12,6 +13,7 @@ const isOpen = host => () => list(host).classList.contains('open');
 
 suite('forgo-combobox', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoCombobox, props: { value: 'Paris' }, read: el => el.value, attrs: { 'aria-label': 'C' } });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="City" ${a}`), part: field, state: h => h.value,
@@ -32,11 +34,13 @@ suite('forgo-combobox', api => {
     part: field, role: 'combobox', name: 'City',
   });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: markup('aria-label="City"'),
-    isOpen: () => list(document.querySelector('forgo-combobox')).classList.contains('open'),
+    isOpen: host => list(host || document.querySelector('forgo-combobox')).classList.contains('open'),
     open: async ({ user, expect }, host) => { await user.click(field(host)); await user.press('ArrowDown'); await expect(isOpen(host)).toBe(true); },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   test('typing filters, opens, and highlights the match', async ({ mount, user, expect }) => {
     const host = await mount(markup('aria-label="City"'));

@@ -1,6 +1,7 @@
+import { ForgoTags } from '../../src/components/tags/tags.js';
 import '../../src/components/tags/tags.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const field = host => host.shadowRoot.querySelector('input');
@@ -17,8 +18,9 @@ async function addTag({ user }, host, text) {
 
 suite('forgo-tags', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoTags, props: { value: ['x', 'y'] }, read: el => el.value, expect: 'x,y', attrs: { 'aria-label': 'T' } });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: `<forgo-tags aria-label="Tags">${SUGGEST}</forgo-tags>`,
     isOpen: () => panelOpen(),
     open: async ({ user, expect }, host) => {
@@ -26,7 +28,9 @@ suite('forgo-tags', api => {
       await user.press('ArrowDown');
       await expect(() => panelOpen()).toBe(true);
     },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Tags" ${a}`), part: field, state: h => h.value,

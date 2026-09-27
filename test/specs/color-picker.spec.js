@@ -1,7 +1,8 @@
+import { ForgoColorPicker } from '../../src/components/color-picker/color-picker.js';
 import '../../src/components/color-picker/color-picker.js';
 import '../../src/components/color-picker/color-swatch.js';
 import { suite } from '../harness/core.js';
-import { a11yContract, formControlContract } from '../harness/conformance.js';
+import { a11yContract, formControlContract, upgradeContract, lifecycleContract } from '../harness/conformance.js';
 
 const sr = h => h.shadowRoot;
 const area = h => sr(h).querySelector('.area');
@@ -13,6 +14,7 @@ const swatch = () => document.querySelector('forgo-color-swatch');
 
 suite('forgo-color-picker', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoColorPicker, props: { value: '#ff0000' }, read: el => el.value, attrs: { 'aria-label': 'C' } });
   const markup = a => `<forgo-color-picker ${a}></forgo-color-picker>`;
 
   formControlContract(api, {
@@ -127,6 +129,13 @@ suite('forgo-color-swatch', api => {
   const { test } = api;
   const markup = a => `<forgo-color-swatch ${a}></forgo-color-swatch>`;
   const btn = h => sr(h).querySelector('.trigger');
+
+  lifecycleContract(api, {
+    markup: markup('label="C" value="#123456"'),
+    open: async ({ user, expect }, host) => { await user.click(btn(host)); await expect(() => host.open).toBe(true); },
+    isOpen: host => host.open,
+    works: async ({ user, expect }, host) => { await user.click(btn(host)); await expect(() => host.open).toBe(true); await user.press('Escape'); await expect(() => host.open).toBe(false); },
+  });
 
   formControlContract(api, {
     markup, name: 'bg',

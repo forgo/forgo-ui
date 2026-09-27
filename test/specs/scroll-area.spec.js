@@ -1,6 +1,6 @@
 import '../../src/components/scroll-area/scroll-area.js';
 import { suite } from '../harness/core.js';
-import { a11yContract } from '../harness/conformance.js';
+import { a11yContract, lifecycleContract } from '../harness/conformance.js';
 
 const rows = n => Array.from({ length: n }, (_, i) => `<p id=r${i} style="margin:0;height:30px">Row ${i}</p>`).join('');
 const chips = n => Array.from({ length: n }, (_, i) => `<span id=c${i} style="display:inline-block;width:80px;height:24px">Chip ${i}</span>`).join('');
@@ -12,6 +12,7 @@ const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimati
 
 suite('forgo-scroll-area', api => {
   const { test } = api;
+  lifecycleContract(api, { markup: V() });
 
   a11yContract(api, {
     variants: { vertical: V(), horizontal: H('buttons'), fits: V('', 2) },

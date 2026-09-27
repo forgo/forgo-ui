@@ -1,7 +1,8 @@
+import { ForgoCreatable } from '../../src/components/creatable/creatable.js';
 import '../../src/components/creatable/creatable.js';
 import '../../src/components/icon/icon.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const trigger = host => host.shadowRoot.querySelector('.forgo-combo-trigger');
@@ -18,12 +19,15 @@ async function add({ user, expect }, host, text) {
 
 suite('forgo-creatable', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoCreatable, props: { value: ['a@x.io'] }, read: el => el.value, expect: 'a@x.io', attrs: { 'aria-label': 'E' } });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: markup('aria-label="Emails" value="a@x.io"'),
     isOpen: () => !!deepQuery('.forgo-combo-search input')?.closest('.forgo-combo-dropdown')?.classList.contains('open'),
     open: async ({ user, expect }, host) => { await user.click(trigger(host)); await expect(entry).toBeFocused(); },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   test('removing a pill with its × (closed) keeps focus on the trigger', async ({ mount, user, expect }) => {
     const host = await mount(markup('aria-label="Emails" value="a,b"'));

@@ -88,10 +88,12 @@ export class ForgoNumberField extends FormControl {
   }
 
   connectedCallback() {
-    if (this._default === undefined) {
+    if (!this._built) {
+      this._built = true;
       this._default = this.getAttribute('value') || '';
       this._field.value = this._default;
       this._committed = this._default;
+      this._replayEarly();
     }
     this._sync();
   }
@@ -186,7 +188,7 @@ export class ForgoNumberField extends FormControl {
   }
 
   get value() { const v = this._parse(this._field.value); return Number.isFinite(v) ? this._field.value.trim() : ''; }
-  set value(v) { this._field.value = v == null ? '' : String(v); this._committed = this._field.value; this._sync(); }
+  set value(v) { if (this._early('value', v)) return; this._field.value = v == null ? '' : String(v); this._committed = this._field.value; this._sync(); }
   get valueAsNumber() { return this._parse(this._field.value); }
   stepUp(n = 1) { this._stepBy(n); }
   stepDown(n = 1) { this._stepBy(-n); }

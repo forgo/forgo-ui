@@ -1,6 +1,7 @@
 import '../../src/components/drawer/drawer.js';
 import '../../src/components/button/button.js';
 import { suite } from '../harness/core.js';
+import { lifecycleContract } from '../harness/conformance.js';
 
 const markup = (attrs = '') => `<button id=opener>Open settings</button>
 <forgo-drawer ${attrs}>
@@ -20,7 +21,24 @@ async function openFromButton({ mount, user, expect }, attrs) {
   await expect(() => dialog().open).toBe(true);
 }
 
-suite('forgo-drawer', ({ test, each }) => {
+suite('forgo-drawer', api => {
+  const { test, each } = api;
+  lifecycleContract(api, {
+    markup: `<forgo-drawer><span slot="header">Settings</span><button id=inner>Inner</button></forgo-drawer>`,
+    open: async ({ expect }, host) => { host.show(); await expect(() => host.hasAttribute('open')).toBe(true); },
+    isOpen: host => host.hasAttribute('open'),
+    works: async ({ user, expect }, host) => {
+      /* opened from a focused control, as a user would: Escape returns focus there */
+      const opener = Object.assign(document.createElement('button'), { textContent: 'open', id: 'lc-opener' });
+      host.before(opener);
+      opener.addEventListener('click', () => host.show());
+      await user.click(opener);
+      await expect(() => host.hasAttribute('open')).toBe(true);
+      await user.press('Escape');
+      await expect(() => host.hasAttribute('open')).toBe(false);
+      await expect(() => document.activeElement).toBe(opener);
+    },
+  });
   test('a named modal dialog; audits clean', async (ctx) => {
     await openFromButton(ctx);
     await ctx.expect(dialog).toHaveRole('dialog');

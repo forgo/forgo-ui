@@ -3,7 +3,7 @@ import '../../src/components/tabs/tabs-line.js';
 import '../../src/components/tabs/tabs-box.js';
 import '../../src/components/tabs/tabs-folder.js';
 import { suite } from '../harness/core.js';
-import { cursorAt } from '../harness/conformance.js';
+import { cursorAt, lifecycleContract } from '../harness/conformance.js';
 
 const VARIANTS = ['forgo-tabs-line', 'forgo-tabs-box', 'forgo-tabs-folder'];
 const tabsMarkup = (tag, attrs = '') => `<div>
@@ -19,7 +19,9 @@ const tab = v => () => document.querySelector(`forgo-tab[value="${v}"]`);
 const panel = id => () => document.getElementById(id);
 const tablist = host => host.shadowRoot.querySelector('[role=tablist]');
 
-suite('forgo-tabs', ({ test, each }) => {
+suite('forgo-tabs', api => {
+  const { test, each } = api;
+  lifecycleContract(api, { markup: tabsMarkup('forgo-tabs-line') });
   each(VARIANTS.map(tag => ({ tag })), r => `${r.tag}: tablist/tab/tabpanel semantics audit clean`, async ({ mount, expect }, { tag }) => {
     const wrap = await mount(tabsMarkup(tag));
     const host = wrap.querySelector(tag);

@@ -1,6 +1,6 @@
 import '../../src/components/file-drop/file-drop.js';
 import { suite } from '../harness/core.js';
-import { a11yContract, disabledContract, formControlContract } from '../harness/conformance.js';
+import { a11yContract, disabledContract, formControlContract, lifecycleContract } from '../harness/conformance.js';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 const ZIP = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0]);
@@ -29,6 +29,7 @@ function drop(h, files, type = 'drop') {
 suite('forgo-file-drop', api => {
   const { test } = api;
   const markup = a => `<forgo-file-drop ${a}></forgo-file-drop>`;
+  lifecycleContract(api, { markup: markup('aria-label="Docs"') });
 
   formControlContract(api, {
     markup, name: 'upload',

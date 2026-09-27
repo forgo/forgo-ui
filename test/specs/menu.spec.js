@@ -1,7 +1,7 @@
 import '../../src/components/menu/menu.js';
 import '../../src/components/icon-button/icon-button.js';
 import { suite } from '../harness/core.js';
-import { focusFlowContract } from '../harness/conformance.js';
+import { focusFlowContract, lifecycleContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const markup = `<forgo-menu>
@@ -15,7 +15,14 @@ const menu = () => deepQuery('[role=menu]');
 const open = () => !!menu()?.classList.contains('open');
 const item = label => () => [...(menu()?.querySelectorAll('[role=menuitem]') || [])].find(e => e.textContent === label);
 
-suite('forgo-menu', ({ test }) => {
+suite('forgo-menu', api => {
+  const { test } = api;
+  lifecycleContract(api, {
+    markup,
+    open: async ({ user, expect }) => { await user.click(btn); await expect(open).toBe(true); },
+    isOpen: host => host.shadowRoot.querySelector('.panel').classList.contains('open'),
+    works: async ({ user, expect }) => { await user.click(btn); await expect(open).toBe(true); await user.press('Escape'); },
+  });
   focusFlowContract({ test }, {
     markup,
     isOpen: () => open(),

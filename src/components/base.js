@@ -222,15 +222,15 @@ export class ForgoBase extends HTMLElement {
 function liftUpgradeProps(el) {
   const pending = [];
   for (const key of Object.keys(el)) {
-    let proto = Object.getPrototypeOf(el), accessor = false;
-    while (proto && proto !== HTMLElement.prototype) {
-      const d = Object.getOwnPropertyDescriptor(proto, key);
-      if (d) { accessor = !!d.set; break; }
+    let proto = Object.getPrototypeOf(el), d = null;
+    while (proto && proto !== HTMLElement.prototype && !d) {
+      d = Object.getOwnPropertyDescriptor(proto, key);
       proto = Object.getPrototypeOf(proto);
     }
-    if (!accessor) continue;
-    pending.push([key, el[key]]);
-    delete el[key];
+    if (!d || !(d.get || d.set)) continue;      // not one of ours: leave it
+    const v = el[key];
+    delete el[key];                             // never shadow the accessor
+    if (d.set) pending.push([key, v]);          // read-only: dropped, like native
   }
   if (pending.length) queueMicrotask(() => { for (const [k, v] of pending) el[k] = v; });
 }
@@ -281,6 +281,26 @@ export class FormControl extends ForgoBase {
     this._committed = value;
     this.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
+  }
+
+  /**
+   * Properties set before the first build (createElement → el.value = x →
+   * append): components build in connectedCallback and apply the attribute
+   * default there, which would overwrite the property. Setters park the value
+   * (`if (this._early('value', v)) return;`) and the first build replays it
+   * after applying defaults (`this._replayEarly()`) — the property wins, as for
+   * native elements. Components flag their first build with `_built`.
+   */
+  _early(name, v) {
+    if (this._built) return false;
+    (this._earlyProps ||= new Map()).set(name, v);
+    return true;
+  }
+
+  _replayEarly() {
+    const props = this._earlyProps;
+    this._earlyProps = null;
+    if (props) for (const [k, v] of props) this[k] = v;
   }
 
   /** Mirror `required` onto the inner control for AT. */
