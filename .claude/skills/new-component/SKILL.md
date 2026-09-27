@@ -13,7 +13,7 @@ Read `CLAUDE.md` first — its tenets and contracts are the acceptance criteria.
 - Modal surface? → native `<dialog>` + `showModal()` + `wrapTab()` (`src/shared/tabbables.js`); see drawer/modal
 - Radio-style group? → `src/shared/radio-keys.js`
 - Option list? → `src/components/select/listbox.js` (select family only)
-- Action menu? → `src/components/menu/menu-panel.js` (menu family only)
+- Action menu? → `src/shared/menu-panel.js` (`MenuPanel` + `menuPanelStyles`)
 - Color UI? → `src/components/color-picker/color-panel.js` (color family only)
 - Slider-like keys / typeahead / file checks / color math? → `src/shared/range-keys.js`, `typeahead.js`, `file-type.js`, `color.js`
 - Math / snapping / scales / drag / formatting / color / clipboard? → check `src/shared/`

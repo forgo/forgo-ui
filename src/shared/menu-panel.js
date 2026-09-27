@@ -1,40 +1,38 @@
 /**
- * menu-panel — the menu family's shared engine (used by <forgo-menu> and
- * <forgo-context-menu>; like the select family's listbox.js).
+ * MenuPanel — the action-menu engine (WAI-ARIA menu), shared by every
+ * component that pops a list of commands: <forgo-menu>, <forgo-context-menu>,
+ * the tabs overflow menu.
  *
- *   ensureMenuItem()                 define <forgo-menu-item> (idempotent)
- *   menuPanelStyles                  panel + entry styles (.panel / .forgo-menu-entry)
- *   new MenuPanel(panel, { onActivate(item), onClose({ restoreFocus }) })
- *     .build(items)                  entries from <forgo-menu-item> elements
- *     .start(focusLast)              keyboard on; focus first/last enabled entry
+ *   menuPanelStyles                  adopt into the owner's shadow root
+ *   new MenuPanel(panel, {
+ *     onActivate(item),               an entry was chosen (item = the source element)
+ *     onClose({ restoreFocus }),      Escape / Tab asked to close
+ *     renderIcon(name),               optional: SVG markup for an item's `icon`
+ *   })
+ *     .build(items)                  entries from source elements: text = label,
+ *                                    [disabled], data-variant="danger", icon="…";
+ *                                    <hr> → separator
+ *     .start(focusLast)              keyboard on; focus the first/last enabled entry
  *     .stop()                        keyboard off
  *
- * <forgo-menu-item> attributes: icon, data-variant (danger), disabled.
- * Activating an entry closes the menu and re-dispatches `click` on the
- * original <forgo-menu-item>, so ordinary event delegation works.
- * Keys (WAI-ARIA menu): ArrowUp/Down, Home/End (skip disabled), Enter/Space
- * activate, Escape closes (focus back), Tab closes and moves on.
+ * Keys: ↑ ↓ Home End (skip disabled), Enter/Space activate, typing jumps to a
+ * label (shared/typeahead), Escape closes (focus back), Tab closes and moves on.
+ * Themed by --forgo-menu-* (one family of variables for every menu).
  */
-import { css } from '../base.js';
-import { renderIcon } from '../icon/registry.js';
-import { RovingFocus } from '../../shared/roving-focus.js';
+import { RovingFocus } from './roving-focus.js';
+import { Typeahead } from './typeahead.js';
 
 const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
-/* A data holder: an empty shadow root keeps its light content from rendering. */
-export function ensureMenuItem() {
-  if (customElements.get('forgo-menu-item')) return;
-  customElements.define('forgo-menu-item', class ForgoMenuItem extends HTMLElement {
-    constructor() { super(); this.attachShadow({ mode: 'open' }); }
-  });
-}
+const sheet = text => { const s = new CSSStyleSheet(); s.replaceSync(text); return s; };
 
-export const menuPanelStyles = css`
-  /* the panel lives in the owner's shadow root and renders in the top layer */
+export const menuPanelStyles = sheet(`
+  /* the panel lives in the owner's shadow root (usually in the top layer) */
   .panel {
     position: fixed; inset: auto; margin: 0; box-sizing: border-box; color: inherit;
     display: none; flex-direction: column;
     min-width: var(--forgo-menu-min-width, 160px);
+    max-height: var(--forgo-menu-max-h, 60vh); overflow-y: auto;
     padding: var(--forgo-menu-pad, 4px) 0;
     background: var(--forgo-menu-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-menu-border, var(--forgo-border, #27272a));
@@ -44,8 +42,8 @@ export const menuPanelStyles = css`
   }
   .panel.open { display: flex; }
   .forgo-menu-entry {
-    display: flex; align-items: center; gap: var(--forgo-space-2, 8px);
-    padding: 0 var(--forgo-space-3, 12px); height: 28px;
+    display: flex; align-items: center; gap: var(--forgo-space-2, 8px); flex-shrink: 0;
+    padding: 0 var(--forgo-space-3, 12px); height: var(--forgo-menu-item-h, var(--forgo-control-h, 28px));
     font-size: var(--forgo-menu-text, var(--forgo-text-sm, 0.8125rem));
     color: var(--forgo-menu-fg, var(--forgo-text-2, #a1a1aa));
     cursor: pointer; white-space: nowrap; outline: none;
@@ -66,32 +64,40 @@ export const menuPanelStyles = css`
     background: var(--forgo-menu-bg-danger, var(--forgo-color-danger-bg, #ef444418));
     color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444));
   }
-  .forgo-menu-sep { height: 1px; margin: 4px 0; background: var(--forgo-menu-border, var(--forgo-border, #27272a)); }
-`;
+  .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: 4px 0; background: var(--forgo-menu-border, var(--forgo-border, #27272a)); }
+`);
 
 const isDisabledEntry = el => el.getAttribute('aria-disabled') === 'true';
 
 export class MenuPanel {
-  constructor(panel, { onActivate, onClose }) {
+  constructor(panel, { onActivate, onClose, renderIcon } = {}) {
     this.panel = panel;
     this.entries = [];
     this._onActivate = onActivate;
-    this._onClose = onClose;
+    this._renderIcon = renderIcon;
+    this._ta = new Typeahead();
     this._roving = new RovingFocus({
       getItems: () => this.entries,
       isDisabled: isDisabledEntry,
       onHighlight: idx => this._highlight(idx),
       onActivate: entry => entry.click(),
-      onEscape: () => onClose({ restoreFocus: true }),
-      onTab: () => onClose({ restoreFocus: true }),   // park on the trigger; the browser's Tab continues
+      onEscape: () => onClose?.({ restoreFocus: true }),
+      onTab: () => onClose?.({ restoreFocus: true }),   // park on the trigger; the browser's Tab continues
     });
     this._keys = e => {
+      if (Typeahead.isChar(e, this._ta)) {
+        const labels = this.entries.map(el => (isDisabledEntry(el) ? '' : el.textContent));
+        const i = this._ta.next(e.key, labels, this._roving.index);
+        e.preventDefault();
+        if (i >= 0) { this._roving.setIndex(i); this.entries[i].focus(); }
+        return;
+      }
       this._roving.handleKey(e);
       if (NAV_KEYS.includes(e.key)) this.entries[this._roving.index]?.focus();
     };
   }
 
-  /** Build entries from <forgo-menu-item> elements (<hr> items become separators). */
+  /** Build entries from source elements (<hr> items become separators). */
   build(items) {
     this.panel.textContent = '';
     this.entries = [];
@@ -103,24 +109,25 @@ export class MenuPanel {
       const entry = document.createElement('div');
       entry.className = 'forgo-menu-entry';
       entry.setAttribute('role', 'menuitem');
+      entry.setAttribute('part', 'item');
       entry.tabIndex = -1;
       if (item.hasAttribute('disabled')) entry.setAttribute('aria-disabled', 'true');
-      if (item.dataset.variant === 'danger') entry.classList.add('forgo-menu-entry-danger');
+      if (item.dataset?.variant === 'danger') entry.classList.add('forgo-menu-entry-danger');
       const iconName = item.getAttribute('icon');
-      if (iconName) {
+      if (iconName && this._renderIcon) {
         const icon = document.createElement('span');
         icon.className = 'forgo-menu-entry-icon';
-        icon.innerHTML = renderIcon(iconName); // tenet-ok: registry SVG
+        icon.innerHTML = this._renderIcon(iconName); // tenet-ok: the owner's registry SVG
         entry.appendChild(icon);
       }
       const label = document.createElement('span');
-      label.textContent = item.textContent.trim();
+      label.textContent = item.textContent.replace(/\s+/g, ' ').trim() || item.getAttribute('value') || '';
       entry.appendChild(label);
       const index = this.entries.length;
       entry.addEventListener('click', e => {
         e.stopPropagation();
         if (isDisabledEntry(entry)) return;
-        this._onActivate(item);
+        this._onActivate?.(item);
       });
       entry.addEventListener('mouseenter', () => this._roving.setIndex(index));
       this.panel.appendChild(entry);
@@ -132,6 +139,7 @@ export class MenuPanel {
   /** Keyboard on; focus the first (or last) enabled entry. */
   start(focusLast = false) {
     document.addEventListener('keydown', this._keys);
+    this._ta.reset();
     const enabled = this.entries.map((el, i) => [el, i]).filter(([el]) => !isDisabledEntry(el));
     const pick = focusLast ? enabled[enabled.length - 1] : enabled[0];
     if (pick) { this._roving.setIndex(pick[1]); pick[0].focus(); }
