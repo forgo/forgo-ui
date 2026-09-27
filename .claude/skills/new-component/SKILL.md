@@ -13,6 +13,7 @@ Read `CLAUDE.md` first — its tenets and contracts are the acceptance criteria.
 - Modal surface? → native `<dialog>` + `showModal()` + `wrapTab()` (`src/shared/tabbables.js`); see drawer/modal
 - Radio-style group? → `src/shared/radio-keys.js`
 - Option list? → `src/components/select/listbox.js` (select family only)
+- Action menu? → `src/components/menu/menu-panel.js` (menu family only)
 - Math / snapping / scales / drag / formatting / color / clipboard? → check `src/shared/`
   first (numeric, scale, series, pointer-drag, format, color, clipboard…).
 Never import another component's element module. Logic another component could use

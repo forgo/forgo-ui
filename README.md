@@ -7,7 +7,7 @@ element you can drop onto a page and skin with CSS custom properties.
 ```
 forgo-button  forgo-icon  forgo-icon-button  forgo-checkbox  forgo-segmented
 forgo-tabs-line / -box / -folder (+ forgo-tab)  forgo-tooltip  forgo-popover
-forgo-menu  forgo-modal/confirm/prompt  forgo-toast  forgo-input  forgo-select
+forgo-menu  forgo-context-menu  forgo-modal/confirm/prompt  forgo-toast  forgo-input  forgo-select
 forgo-multiselect  forgo-tags  forgo-creatable  forgo-combobox  forgo-switch
 forgo-radio-group  forgo-textarea  forgo-date-picker  forgo-drawer
 forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field

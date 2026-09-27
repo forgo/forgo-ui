@@ -1113,7 +1113,9 @@ s.addEventListener("change", () => console.log(s.value));
           <p class="section-desc">
             <code>&lt;forgo-popover&gt;</code> floats arbitrary content (kept in the light
             tree via a slot); <code>&lt;forgo-menu&gt;</code> builds a keyboard-navigable
-            action menu. Both escape stacking contexts and dismiss on outside-click /
+            action menu, and <code>&lt;forgo-context-menu&gt;</code> opens the same menu at the
+            pointer on right-click (or <kbd>Shift</kbd>+<kbd>F10</kbd> / the Menu key on a
+            focused target). All escape stacking contexts and dismiss on outside-click /
             <kbd>Esc</kbd>.
           </p>
 
@@ -1168,6 +1170,22 @@ s.addEventListener("change", () => console.log(s.value));
   <forgo-menu-item icon="check">Approve</forgo-menu-item>
   <forgo-menu-item icon="x" data-variant="danger">Reject</forgo-menu-item>
 </forgo-menu>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Context menu (right-click, Shift+F10)</div>
+              <div class="example">
+                <template class="src">
+<div id="ctx-target" class="context-target" tabindex="0">Right-click anywhere in here</div>
+<forgo-context-menu for="ctx-target">
+  <forgo-menu-item icon="copy">Copy</forgo-menu-item>
+  <forgo-menu-item icon="pencil">Rename</forgo-menu-item>
+  <forgo-menu-item icon="key" disabled>Permissions</forgo-menu-item>
+  <hr>
+  <forgo-menu-item icon="trash" data-variant="danger">Delete</forgo-menu-item>
+</forgo-context-menu>
                 </template>
               </div>
             </div>

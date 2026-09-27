@@ -142,7 +142,7 @@ function inputBridge(cdp, session) {
       /* `buttons` is the state *after* this event: a release must report 0, or
          Chrome thinks the button is still held and the next move starts a drag
          (headless then waits forever on drag-and-drop). */
-      if (type === 'mousePressed') buttons = 1;
+      if (type === 'mousePressed') buttons = button === 'right' ? 2 : 1;
       if (type === 'mouseReleased') buttons = 0;
       await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : button, buttons, clickCount, modifiers });
     },

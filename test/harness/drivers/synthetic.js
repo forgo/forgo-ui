@@ -195,6 +195,19 @@ export function syntheticDriver(win = window) {
       await this.up(x, y);
     },
 
+    /* secondary button: down/up with button 2, then `contextmenu` (no click) */
+    async contextClick(x, y) {
+      await this.move(x, y);
+      const t = deepElementFromPoint(x, y, doc);
+      if (!t) return;
+      const init = extra => mouseInit(x, y, { button: 2, ...extra });
+      fire(t, PointerEvent, 'pointerdown', init({ pointerType: 'mouse', buttons: 2 }));
+      if (fire(t, MouseEvent, 'mousedown', init({ buttons: 2 }))) focusEl(mouseFocusTarget(t));
+      fire(t, PointerEvent, 'pointerup', init({ pointerType: 'mouse' }));
+      fire(t, MouseEvent, 'mouseup', init({}));
+      fire(t, MouseEvent, 'contextmenu', init({}));
+    },
+
     async keyDown(name) {
       const k = keyDef(name);
       if (MODIFIERS[k.key]) mods.add(k.key);
