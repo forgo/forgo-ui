@@ -5,56 +5,31 @@
 import { ForgoToast, ForgoConfirm, ForgoPrompt } from "../src/index.js";
 import { icons } from "../src/components/icon/registry.js";
 import { units } from "../src/shared/format.js";
+import { dedent } from "../src/shared/text.js";
+import { serializeNodes } from "./serialize.js";
 
 /* ── Live examples with copyable code ──────────────────────────────────
    Each `.example` holds a <template class="src"> with the authoring markup.
-   We clone it into a live preview and render the same source (dedented +
-   escaped) into a copyable code block — single source, no drift. */
+   We clone it into a live preview and render the same source (dedented) in a
+   <forgo-code> block — single source, no drift. */
 (function () {
-  function dedent(s) {
-    s = s.replace(/^\n/, "").replace(/\s+$/, "");
-    var lines = s.split("\n");
-    var indent = lines
-      .filter(function (l) { return l.trim(); })
-      .reduce(function (min, l) {
-        var m = l.match(/^[ \t]*/)[0].length;
-        return m < min ? m : min;
-      }, Infinity);
-    if (!isFinite(indent)) indent = 0;
-    return lines.map(function (l) { return l.slice(indent); }).join("\n");
-  }
-  function escapeHtml(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
   function build(ex) {
     var tpl = ex.querySelector("template.src");
     if (!tpl) return;
-    /* innerHTML serializes boolean attributes as `checked=""` — tidy those
-       back to bare `checked` so the snippet reads like hand-authored markup. */
-    var src = dedent(tpl.innerHTML).replace(/=""(?=[\s>])/g, "");
+    /* serializeNodes (not innerHTML): raw text, bare booleans, sensible quotes */
+    var src = dedent(serializeNodes(tpl.content.childNodes));
 
     var preview = document.createElement("div");
     preview.className = "example-preview";
     preview.appendChild(tpl.content.cloneNode(true));
 
-    var code = document.createElement("div");
+    /* dogfooding: every snippet is a <forgo-code> (copy built in) */
+    var code = document.createElement("forgo-code");
     code.className = "example-code";
-    var pre = document.createElement("pre");
-    var codeEl = document.createElement("code");
-    codeEl.innerHTML = escapeHtml(src);
-    pre.appendChild(codeEl);
-    var copy = document.createElement("button");
-    copy.type = "button";
-    copy.className = "copy-btn";
-    copy.textContent = "Copy";
-    copy.addEventListener("click", function () {
-      navigator.clipboard.writeText(src).then(function () {
-        copy.textContent = "Copied";
-        setTimeout(function () { copy.textContent = "Copy"; }, 1200);
-      }).catch(function () { copy.textContent = "Press ⌘C"; });
-    });
-    code.appendChild(copy);
-    code.appendChild(pre);
+    code.setAttribute("language", "html");
+    /* the attribute, not the property: setting a property before the element
+       upgrades would shadow its accessor forever */
+    code.setAttribute("code", src);
 
     ex.insertBefore(preview, tpl);
     ex.appendChild(code);

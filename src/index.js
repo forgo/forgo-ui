@@ -38,6 +38,11 @@ import './components/creatable/creatable.js';
 import './components/combobox/combobox.js';
 import './components/drawer/drawer.js';
 import './components/accordion/accordion.js';
+import './components/badge/badge.js';
+import './components/alert/alert.js';
+import './components/progress/progress.js';
+import './components/copy-button/copy-button.js';
+import './components/code/code.js';
 import './components/date-picker/date-picker.js';
 
 /* ── non-element APIs ─────────────────────────────────────────────── */

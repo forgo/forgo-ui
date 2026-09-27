@@ -30,6 +30,8 @@
  *        data-states='["","disabled"]'></div>
  */
 
+import { serializeElement } from './serialize.js';
+
 const EVENTS = ['input', 'change', 'toggle', 'open', 'close', 'select'];
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -42,8 +44,6 @@ const el = (tag, attrs = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
 /* ── playground ─────────────────────────────────────────────────────── */
 
@@ -110,12 +110,7 @@ function buildPlayground(root) {
   /* live snippet */
   const code = el('code');
   const copy = el('button', { type: 'button', class: 'copy-btn', text: 'Copy' });
-  const snippet = () => {
-    const a = [...target.attributes]
-      .filter(x => !x.name.startsWith('data-pg'))
-      .map(x => (x.value === '' ? ` ${x.name}` : ` ${x.name}="${esc(x.value)}"`)).join('');
-    return `<${tag}${a}>${content}</${tag}>`;
-  };
+  const snippet = () => serializeElement(target, content);
   copy.addEventListener('click', () => {
     navigator.clipboard?.writeText(snippet()).then(() => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1200); }, () => {});
   });

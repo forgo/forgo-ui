@@ -529,7 +529,7 @@
   gap: var(--forgo-space-2, 8px);
   align-items: flex-start;
 }
-.example-code {
+.example-code:not(forgo-code) {
   position: relative;
   background: var(--forgo-color-bg, #09090b);
   border: 1px solid var(--forgo-color-border, #27272a);

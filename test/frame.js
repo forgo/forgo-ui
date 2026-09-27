@@ -33,6 +33,7 @@ if (params.get('mode') === 'ci') {
   const grep = params.get('grep');
   const report = msg => window.top.__forgoReport?.(JSON.stringify(msg));
   const slim = r => ({ ...r, steps: r.steps.map(s => ({ index: s.index, kind: s.kind, label: s.label, status: s.status, error: s.error, t: s.t })) });
+  runner.addEventListener('test-start', e => report({ type: 'test-start', id: e.detail.test.id }));
   runner.addEventListener('test-end', e => report({ type: 'test-end', result: slim(e.detail.result) }));
   /* grep: a regex when it parses as one (e.g. "Tab stays|Escape"), else a substring */
   let match = null;

@@ -133,4 +133,13 @@ suite('docs', ({ test, each }) => {
     await expect(() => doc.documentElement.hasAttribute('data-theme')).toBe(false);
     win.forgoTheme.set('system');
   });
+
+  test('snippets are readable source (no entity soup) and render through <forgo-code>', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html', '#code');
+    const snippets = () => [...doc.querySelectorAll('forgo-code.example-code')].map(c => c.code);
+    await expect(() => snippets().length > 20).toBe(true);
+    await expect(() => snippets().some(t => t.includes('=&gt;') || t.includes('&quot;'))).toBe(false);
+    await expect(() => snippets().some(t => t.includes('() => console.log'))).toBe(true);
+    await expect(() => snippets().some(t => t.includes(`data-rows='{"variant"`))).toBe(true);
+  });
 });
