@@ -30,7 +30,7 @@
  *   --forgo-textarea-placeholder  placeholder color
  * Parts: field, count, error
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
@@ -75,13 +75,11 @@ const styles = css`
 
 const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
 
-export class ForgoTextarea extends ForgoBase {
-  static formAssociated = true;
+export class ForgoTextarea extends FormControl {
   static observedAttributes = ['value', 'disabled', 'aria-label', 'max-rows', ...FWD];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     this._field = document.createElement('textarea');
     this._field.className = 'field';
@@ -195,12 +193,6 @@ export class ForgoTextarea extends ForgoBase {
 
   get value() { return this._field.value; }
   set value(v) { this._field.value = v ?? ''; this._grow(); this._sync(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._field.focus(opts); }
 }
 

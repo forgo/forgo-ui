@@ -129,6 +129,7 @@ export class ForgoBase extends HTMLElement {
   constructor() {
     super();
     guardDisabled(this);
+    liftUpgradeProps(this);
   }
 
   /* Attach shadow DOM with shared tokens + the disabled contract */
@@ -138,6 +139,63 @@ export class ForgoBase extends HTMLElement {
     if (componentStyles) sheets.push(componentStyles);
     this.shadowRoot.adoptedStyleSheets = sheets;
     return this.shadowRoot;
+  }
+}
+
+/* ── Properties set before upgrade ───────────────────────────────────
+   `document.createElement('forgo-x')` before the definition loads gives a
+   plain element; `el.value = 'a'` then lands as an *own* property that
+   would shadow the class accessor forever after upgrade. Lift such own
+   properties off during construction and re-apply them through the real
+   setters once the subclass constructor has built its DOM (a microtask
+   later) — the property wins over any attribute, as for native elements. */
+function liftUpgradeProps(el) {
+  const pending = [];
+  for (const key of Object.keys(el)) {
+    let proto = Object.getPrototypeOf(el), accessor = false;
+    while (proto && proto !== HTMLElement.prototype) {
+      const d = Object.getOwnPropertyDescriptor(proto, key);
+      if (d) { accessor = !!d.set; break; }
+      proto = Object.getPrototypeOf(proto);
+    }
+    if (!accessor) continue;
+    pending.push([key, el[key]]);
+    delete el[key];
+  }
+  if (pending.length) queueMicrotask(() => { for (const [k, v] of pending) el[k] = v; });
+}
+
+/* ── Form controls ───────────────────────────────────────────────────
+   Every form-associated component extends this: ElementInternals, and the
+   API a native control has (form, name, validity, checkValidity…). The
+   component keeps its own formResetCallback / formStateRestoreCallback /
+   formDisabledCallback and calls setFormValue + setValidity itself. */
+export class FormControl extends ForgoBase {
+  static formAssociated = true;
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+  }
+
+  get form() { return this._internals.form; }
+  get labels() { return this._internals.labels; }
+  get name() { return this.getAttribute('name') || ''; }
+  set name(v) { this.setAttribute('name', v); }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get required() { return this.hasAttribute('required'); }
+  set required(v) { this.toggleAttribute('required', !!v); }
+  get validity() { return this._internals.validity; }
+  get validationMessage() { return this._internals.validationMessage; }
+  get willValidate() { return this._internals.willValidate; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
+
+  /** Mirror `required` onto the inner control for AT. */
+  _syncRequired(target) {
+    if (this.required) target.setAttribute('aria-required', 'true');
+    else target.removeAttribute('aria-required');
   }
 }
 

@@ -1,11 +1,13 @@
+import { ForgoInput } from '../../src/components/input/input.js';
 import '../../src/components/input/input.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const field = host => host.shadowRoot.querySelector('input');
 const markup = attrs => `<forgo-input ${attrs}></forgo-input>`;
 
 suite('forgo-input', api => {
+  upgradeContract(api, { cls: ForgoInput, props: { value: 'hello' }, read: el => el.value });
   const { test } = api;
 
   disabledContract(api, {

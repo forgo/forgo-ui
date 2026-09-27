@@ -23,7 +23,7 @@
  *   -h / -focus-ring / -button-fg
  * Parts: field, decrement, increment
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 import { setState } from '../../shared/states.js';
@@ -60,13 +60,11 @@ const styles = css`
 
 const MINUS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 
-export class ForgoNumberField extends ForgoBase {
-  static formAssociated = true;
+export class ForgoNumberField extends FormControl {
   static observedAttributes = ['value', 'min', 'max', 'step', 'placeholder', 'disabled', 'readonly', 'required', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.innerHTML =
       '<div class="control">' +
@@ -175,7 +173,7 @@ export class ForgoNumberField extends ForgoBase {
     set('aria-valuemin', min);
     set('aria-valuemax', max);
     set('aria-valuenow', Number.isFinite(v) ? v : null);
-    if (this.required) this._field.setAttribute('aria-required', 'true'); else this._field.removeAttribute('aria-required');
+    this._syncRequired(this._field);
     this._dec.disabled = disabled || readonly || (Number.isFinite(v) && min !== null && v <= min);
     this._inc.disabled = disabled || readonly || (Number.isFinite(v) && max !== null && v >= max);
 
@@ -198,14 +196,6 @@ export class ForgoNumberField extends ForgoBase {
   get value() { const v = this._parse(this._field.value); return Number.isFinite(v) ? this._field.value.trim() : ''; }
   set value(v) { this._field.value = v == null ? '' : String(v); this._committed = this._field.value; this._sync(); }
   get valueAsNumber() { return this._parse(this._field.value); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   stepUp(n = 1) { this._stepBy(n); }
   stepDown(n = 1) { this._stepBy(-n); }
   focus(opts) { this._field.focus(opts); }

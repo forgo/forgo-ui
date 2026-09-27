@@ -27,7 +27,7 @@
  *   --forgo-switch-transition      thumb/track timing
  * Parts: track, thumb, label
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
@@ -87,13 +87,11 @@ const styles = css`
   }
 `;
 
-export class ForgoSwitch extends ForgoBase {
-  static formAssociated = true;
+export class ForgoSwitch extends FormControl {
   static observedAttributes = ['checked', 'disabled', 'required', 'value', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
 
     this._track = document.createElement('button');
@@ -159,8 +157,7 @@ export class ForgoSwitch extends ForgoBase {
     const on = this.checked;
     this._track.setAttribute('aria-checked', String(on));
     this._track.disabled = isDisabled(this);
-    if (this.required) this._track.setAttribute('aria-required', 'true');
-    else this._track.removeAttribute('aria-required');
+    this._syncRequired(this._track);
     this._internals.setFormValue(on ? this.value : null, on ? 'on' : 'off');
     if (this.required && !on)
       this._internals.setValidity({ valueMissing: true }, 'Please turn this on to continue.', this._track);
@@ -170,16 +167,8 @@ export class ForgoSwitch extends ForgoBase {
 
   get checked() { return this.hasAttribute('checked'); }
   set checked(v) { this.toggleAttribute('checked', !!v); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
   get value() { return this.getAttribute('value') || 'on'; }
   set value(v) { this.setAttribute('value', v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._track.focus(opts); }
 }
 

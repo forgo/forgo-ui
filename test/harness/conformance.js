@@ -240,3 +240,45 @@ export function focusFlowContract(api, cfg) {
     if (cfg.isOpen) await ctx.expect(cfg.isOpen).toBe(false);
   });
 }
+
+/* ── upgrade order ───────────────────────────────────────────────────── */
+
+let upgradeSeq = 0;
+
+/**
+ * upgradeContract(api, {
+ *   cls: ForgoInput,                    // the element class (subclassed under a fresh tag)
+ *   props: { value: 'hello' },          // set before the definition exists
+ *   read: el => el.value,               // → must equal props' value(s) after upgrade
+ *   expect: 'hello',                    // what read() returns (default: first prop value)
+ * })
+ * `createElement` before `customElements.define` gives a plain element; the
+ * properties set on it must survive the upgrade (not shadow the accessors).
+ */
+export function upgradeContract(api, cfg) {
+  const { cls, props, read, fixme } = cfg;
+  const want = 'expect' in cfg ? cfg.expect : Object.values(props)[0];
+  const t = (n, fn) => register(api, fixme, n, fn);
+  const fresh = () => `x-upgrade-${Date.now().toString(36)}-${++upgradeSeq}`;
+
+  t('upgrade: properties set before the definition survive (connected first)', async ({ mount, expect }) => {
+    const tag = fresh();
+    const wrap = await mount('<div></div>');
+    const el = document.createElement(tag);
+    Object.assign(el, props);
+    wrap.appendChild(el);
+    customElements.define(tag, class extends cls {});
+    await expect(() => read(el)).toEqual(want);
+    await expect(() => Object.keys(props).filter(k => Object.prototype.hasOwnProperty.call(el, k))).toEqual([]);
+  });
+
+  t('upgrade: properties set before the definition survive (defined, then connected)', async ({ mount, expect }) => {
+    const tag = fresh();
+    const el = document.createElement(tag);
+    Object.assign(el, props);
+    customElements.define(tag, class extends cls {});
+    customElements.upgrade(el);
+    (await mount('<div></div>')).appendChild(el);
+    await expect(() => read(el)).toEqual(want);
+  });
+}

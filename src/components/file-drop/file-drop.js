@@ -33,7 +33,7 @@
  *   -focus-ring / -row-bg / -error-fg
  * Parts: zone, icon, prompt, hint, list, file, file-name, file-size, remove, errors
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { checkFile, parseSize } from '../../shared/file-type.js';
 import { units } from '../../shared/format.js';
@@ -100,13 +100,11 @@ const MESSAGES = {
 
 const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
-export class ForgoFileDrop extends ForgoBase {
-  static formAssociated = true;
+export class ForgoFileDrop extends FormControl {
   static observedAttributes = ['accept', 'multiple', 'max-size', 'max-files', 'required', 'disabled', 'aria-label', 'label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.innerHTML = `
       <button type="button" class="zone" part="zone" aria-describedby="hint">
@@ -154,7 +152,6 @@ export class ForgoFileDrop extends ForgoBase {
 
   get files() { return this._files.slice(); }
   get value() { return this.files; }
-  get name() { return this.getAttribute('name') || ''; }
   get multiple() { return this.hasAttribute('multiple'); }
   get maxSize() { return parseSize(this.getAttribute('max-size')); }
   get maxFiles() {
@@ -162,11 +159,6 @@ export class ForgoFileDrop extends ForgoBase {
     const n = parseInt(this.getAttribute('max-files'), 10);
     return n > 0 ? n : Infinity;
   }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  get validationMessage() { return this._internals.validationMessage; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._zone.focus(opts); }
 
   clear() { if (this._files.length) { this._files = []; this._render(); this._changed(); } }
@@ -298,8 +290,8 @@ export class ForgoFileDrop extends ForgoBase {
     this._input.multiple = this.multiple;
     if (this.hasAttribute('label')) this._zone.setAttribute('aria-label', this.getAttribute('label'));
     else syncLabel(this, this._internals, this._zone);
-    const required = this.hasAttribute('required');
-    if (required) this._zone.setAttribute('aria-required', 'true'); else this._zone.removeAttribute('aria-required');
+    const required = this.required;
+    this._syncRequired(this._zone);
 
     const fd = new FormData();
     const state = new FormData();

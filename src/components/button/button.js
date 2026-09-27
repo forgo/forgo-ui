@@ -41,7 +41,7 @@
  * the owning <form> (form.requestSubmit(), so validation and `submit` run);
  * type=reset resets it.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 
 const styles = css`
   :host {
@@ -98,13 +98,11 @@ const styles = css`
   }
 `;
 
-export class ForgoButton extends ForgoBase {
-  static formAssociated = true;
+export class ForgoButton extends FormControl {
   static observedAttributes = ['disabled', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     root.innerHTML =
       '<button type="button">' +
@@ -148,10 +146,7 @@ export class ForgoButton extends ForgoBase {
   }
   set type(v) { this.setAttribute('type', v); }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
 
-  get form() { return this._internals.form; }
   get button() { return this._btn; }
   focus(opts) { this._btn.focus(opts); }
 }

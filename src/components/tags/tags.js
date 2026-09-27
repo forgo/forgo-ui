@@ -20,20 +20,18 @@
  * suggestions. `required` blocks submit while empty; form.reset() restores
  * the initial tags; <label for> and aria-label name the field.
  */
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
 import { _comboMkPill, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
-export class ForgoTags extends ForgoBase {
-  static formAssociated = true;
+export class ForgoTags extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
   }
 
@@ -138,14 +136,6 @@ export class ForgoTags extends ForgoBase {
   get value() { return this._values ? this._values.join(',') : ''; }
   set value(v) { this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._values || [])]; }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { if (this._input) this._input.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); }
   clear() { this._setValues([]); this._input.value = ''; }
@@ -197,8 +187,7 @@ export class ForgoTags extends ForgoBase {
     const disabled = isDisabled(this);
     this._input.disabled = disabled;
     if (disabled && this._listbox.isOpen) this._closeList();
-    if (this.required) this._input.setAttribute('aria-required', 'true');
-    else this._input.removeAttribute('aria-required');
+    this._syncRequired(this._input);
     syncLabel(this, this._internals, this._input);
     this._listbox.setLabel(this._input.getAttribute('aria-label') || this._ph);
     _comboFormSync(this, this._internals, this._values, this._input);
