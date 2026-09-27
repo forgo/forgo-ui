@@ -16,6 +16,7 @@ suite('forgo-input', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'restored', value: 'restored' },
     markup, name: 'q',
     initial: { attrs: 'value="initial"', value: 'initial' },
     change: ({ user }, host) => user.fill(field(host), 'typed'),

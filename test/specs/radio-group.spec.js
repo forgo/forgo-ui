@@ -19,6 +19,7 @@ suite('forgo-radio-group', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'free', value: 'free' },
     markup, name: 'plan',
     initial: { attrs: 'value="pro"', value: 'pro' },
     change: ({ user }, host) => user.click(radio(host, 'Team')),

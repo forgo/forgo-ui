@@ -53,6 +53,9 @@ const styles = css`
   }
   :host([data-variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
   :host([data-variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
+  :host { max-width: 100%; }
+  .badge { max-width: 100%; }
+  .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="left"]), ::slotted([slot="right"]) { display: inline-flex; font-size: 1.1em; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_c); display: none; }
   :host([dot]) .dot { display: block; }
@@ -67,7 +70,7 @@ export class ForgoBadge extends ForgoBase {
     const root = this.createShadow(styles);
     root.innerHTML =
       '<span class="badge" part="badge"><span class="dot" part="dot"></span><slot name="left"></slot>' +
-      '<span class="count" aria-hidden="true"></span><slot></slot><slot name="right"></slot>' +
+      '<span class="count" aria-hidden="true"></span><span class="text" part="text"><slot></slot></span><slot name="right"></slot>' +
       '<span class="sr" part="label"></span></span>';
     this._count = root.querySelector('.count');
     this._sr = root.querySelector('.sr');

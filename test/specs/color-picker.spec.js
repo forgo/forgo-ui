@@ -19,6 +19,7 @@ suite('forgo-color-picker', api => {
 
   formControlContract(api, {
     markup, name: 'accent',
+    restore: { state: '#00ff00', value: '#00ff00' },
     initial: { attrs: 'value="#336699"', value: '#336699' },
     change: async ({ user }, h) => { hue(h).focus(); await user.press('Home'); },   // hue 210° → 0°
     changed: '#993333',
@@ -151,6 +152,7 @@ suite('forgo-color-swatch', api => {
 
   formControlContract(api, {
     markup, name: 'bg',
+    restore: { state: '#ff8800', value: '#ff8800' },
     initial: { attrs: 'label="Background" value="#1e293b"', value: '#1e293b' },
     change: async ({ user }, h) => { await user.click(btn(h)); await user.press('Shift+ArrowUp'); await user.press('Escape'); },
     changed: '#2b3a54',                          // brightness 23% → 33%

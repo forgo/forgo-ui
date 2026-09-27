@@ -18,6 +18,7 @@ suite('forgo-number-field', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '7', value: '7' },
     markup, name: 'qty',
     initial: { attrs: 'value="3"', value: '3' },
     change: async ({ user }, host) => { await user.click(field(host)); await user.press('ArrowUp'); },

@@ -141,6 +141,16 @@ export function formControlContract(api, cfg) {
     await ctx.expect(ctx.fixture.form).toHaveFormValue(name, initial.value);
   });
 
+  if (cfg.restore) {
+    /* the browser hands back the state from setFormValue(value, state) on
+       history navigation / autofill; the control must come back to it */
+    t('form: formStateRestoreCallback brings the saved state back', async ({ mount, fixture, expect }) => {
+      const host = await mount(markup(`name="${name}" ${initial.attrs}`), { form: true });
+      host.formStateRestoreCallback(cfg.restore.state, 'restore');
+      await expect(fixture.form).toHaveFormValue(name, cfg.restore.value);
+    });
+  }
+
   if (label) {
     t('form: <label for> names the control', async ({ mount, expect }) => {
       await mount(`<div><label for="fc-under-test">Field label</label>${markup(`id="fc-under-test" name="${name}" ${initial.attrs}`)}</div>`);

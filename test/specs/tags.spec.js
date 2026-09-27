@@ -38,6 +38,7 @@ suite('forgo-tags', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '["z"]', value: ['z'] },
     markup, name: 't',
     initial: { attrs: 'value="x,y"', value: ['x', 'y'] },
     change: (ctx, host) => addTag(ctx, host, 'z'),

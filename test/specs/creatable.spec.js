@@ -44,6 +44,7 @@ suite('forgo-creatable', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '["b@x.io","c@x.io"]', value: 'b@x.io,c@x.io' },
     markup, name: 'e',
     initial: { attrs: 'value="a@x.io"', value: 'a@x.io' },
     change: (ctx, host) => add(ctx, host, 'b@x.io'),

@@ -11,6 +11,7 @@ import './checkbox.spec.js';
 import './code.spec.js';
 import './color-picker.spec.js';
 import './combobox.spec.js';
+import './content.spec.js';
 import './context-menu.spec.js';
 import './copy-button.spec.js';
 import './creatable.spec.js';

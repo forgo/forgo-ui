@@ -81,7 +81,9 @@ const styles = css`
     outline: none;
     box-shadow: var(--forgo-switch-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
+  :host { max-width: 100%; }
   .label {
+    min-width: 0; overflow-wrap: anywhere;
     font-size: var(--forgo-switch-text, var(--_size-text, 0.8125rem));
     color: var(--forgo-switch-fg, var(--forgo-text, #fafafa));
   }

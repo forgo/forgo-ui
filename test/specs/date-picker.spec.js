@@ -36,6 +36,7 @@ suite('forgo-date-picker', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '2026-05-01', value: '2026-05-01' },
     markup, name: 'due',
     initial: { attrs: 'value="2026-03-15"', value: '2026-03-15' },
     change: async (ctx, host) => { await openVia(ctx, host); await ctx.user.press('ArrowRight'); await ctx.user.press('Enter'); },
