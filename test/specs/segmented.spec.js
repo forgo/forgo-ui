@@ -19,6 +19,7 @@ suite('forgo-segmented', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'L', value: 'L' },
     markup, name: 'size',
     initial: { attrs: SML, value: 'M' },
     change: ({ user }, host) => user.click(radio(host, 'L')),

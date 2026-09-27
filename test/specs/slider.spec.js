@@ -24,6 +24,7 @@ suite('forgo-slider', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '75', value: '75' },
     markup, name: 'vol',
     initial: { attrs: 'value="40"', value: '40' },
     change: async ({ user }, host) => { await user.click(thumb(host)); await user.press('End'); },

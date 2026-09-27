@@ -23,6 +23,7 @@ suite('forgo-combobox', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'sf', value: 'sf' },
     markup, name: 'city',
     initial: { attrs: 'value="nyc"', value: 'nyc' },
     change: async ({ user }, host) => { await user.fill(field(host), 'sea'); await user.click(option(host, 'Seattle')); },

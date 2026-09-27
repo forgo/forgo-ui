@@ -17,6 +17,7 @@ suite('forgo-textarea', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'restored', value: 'restored' },
     markup, name: 'notes',
     initial: { attrs: 'value="hello"', value: 'hello' },
     change: ({ user }, host) => user.fill(field(host), 'rewritten'),

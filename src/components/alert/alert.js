@@ -49,7 +49,7 @@ const styles = css`
   :host([data-color="neutral"]) { --_c: var(--forgo-alert-accent, var(--forgo-text-2, #a1a1aa)); --_soft: var(--forgo-surface, #1a1a1f); --_line: var(--forgo-border, #27272a); }
   :host([hidden]) { display: none; }
   .alert {
-    display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: start;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start;
     padding: var(--forgo-alert-pad, 12px 14px);
     border: 1px solid var(--forgo-alert-border, var(--_line));
     border-left: 3px solid var(--_c);
@@ -61,9 +61,9 @@ const styles = css`
   .icon { color: var(--_c); line-height: 0; padding-top: 1px; }
   .icon svg { width: 16px; height: 16px; }
   :host([icon="none"]) .icon { display: none; }
-  :host([icon="none"]) .alert { grid-template-columns: 1fr auto; }
-  .heading { margin: 0 0 2px; font-weight: 600; font-size: inherit; }
-  .body { color: var(--forgo-text-2, #a1a1aa); line-height: 1.5; }
+  :host([icon="none"]) .alert { grid-template-columns: minmax(0, 1fr) auto; }
+  .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; overflow-wrap: anywhere; }
+  .body { color: var(--forgo-text-2, #a1a1aa); line-height: 1.5; overflow-wrap: anywhere; }
   .actions { display: flex; gap: 8px; margin-top: 8px; }
   .actions:not(.has) { display: none; }
   .dismiss {

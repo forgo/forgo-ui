@@ -16,6 +16,7 @@ suite('forgo-checkbox', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'unchecked', value: null },
     markup, name: 'agree',
     initial: { attrs: 'checked', value: 'on' },
     change: ({ user }, host) => user.click(host),

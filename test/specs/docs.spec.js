@@ -62,6 +62,20 @@ suite('docs', ({ test, each }) => {
     await expect(() => problems).toEqual([]);
   });
 
+  test('standalone (no stylesheet): every component renders at a usable size', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'standalone.html');
+    await expect(() => [...doc.querySelectorAll('link[rel=stylesheet]')].length).toBe(0);
+    const problems = [];
+    for (const el of doc.querySelectorAll('body *')) {
+      if (!el.localName.startsWith('forgo-') || INVISIBLE.has(el.localName) || el.closest('[hidden]')) continue;
+      if (el.parentElement?.closest(CLOSED_CONTAINERS) || el.parentElement?.closest('forgo-tree-item:not([expanded])')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) problems.push(`<${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
+      if (el.matches(FIELDS) && r.width < 60) problems.push(`<${el.localName}> is only ${Math.round(r.width)}px wide`);
+    }
+    await expect(() => problems).toEqual([]);
+  });
+
   test('showcase: the width demo sizes inputs and they accept typing', async ({ mount, expect }) => {
     const { doc } = await load(mount, 'components_showcase.html', '#input');
     const sized = [...doc.querySelectorAll('#input .example-preview forgo-input[width]')];

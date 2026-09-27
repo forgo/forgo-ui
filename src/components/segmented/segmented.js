@@ -26,6 +26,7 @@ import { readOptions, splitList } from '../../shared/options.js';
 const styles = css`
   :host {
     display: inline-flex;
+    max-width: 100%;
     /* labels run one step smaller than other controls' text */
     --_seg-text: var(--forgo-text-xs, 0.6875rem);
   }
@@ -37,6 +38,7 @@ const styles = css`
     border-radius: var(--forgo-segmented-radius, var(--forgo-radius-control, 4px));
     padding: 2px;
     box-sizing: border-box;
+    max-width: 100%; min-width: 0;
     min-height: var(--forgo-segmented-h, var(--_size-h, 28px));
     gap: 1px;
   }
@@ -59,6 +61,7 @@ const styles = css`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0; flex-shrink: 1;
   }
   button:hover {
     color: var(--forgo-text-2, #a1a1aa);

@@ -16,6 +16,7 @@ suite('forgo-switch', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'on', value: 'on' },
     markup, name: 'alerts',
     initial: { attrs: '', value: [] },
     change: ({ user }, host) => user.click(host),

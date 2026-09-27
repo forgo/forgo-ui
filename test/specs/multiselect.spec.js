@@ -42,6 +42,7 @@ suite('forgo-multiselect', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '["c"]', value: ['c'] },
     markup, name: 'r',
     initial: { attrs: 'value="a,b"', value: ['a', 'b'] },
     change: async ({ user }, host) => { await user.click(trigger(host)); await user.click(option('c')); },

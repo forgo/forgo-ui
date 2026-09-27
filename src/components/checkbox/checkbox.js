@@ -101,7 +101,9 @@ const styles = css`
   :host([indeterminate]) .check { display: none; }
 
   .text:not(.has-content) { display: none; }
+  :host { max-width: 100%; }
   .text {
+    min-width: 0; overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 2px;

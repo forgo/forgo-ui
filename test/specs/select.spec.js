@@ -36,6 +36,7 @@ suite('forgo-select', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'c', value: 'c' },
     markup, name: 's',
     initial: { attrs: 'value="a"', value: 'a' },
     change: (ctx, host) => pick(ctx, host, 'b'),

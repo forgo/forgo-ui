@@ -47,6 +47,7 @@ const styles = css`
   :host {
     display: inline-flex;
     vertical-align: middle;
+    max-width: 100%;
   }
   :host([full-width]) {
     display: flex;
@@ -89,6 +90,9 @@ const styles = css`
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }
+  button { max-width: 100%; min-width: 0; }
+  /* a long label ellipsizes instead of overflowing the layout */
+  .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
@@ -107,7 +111,7 @@ export class ForgoButton extends FormControl {
     root.innerHTML =
       '<button type="button">' +
       '<slot name="left"></slot>' +
-      '<slot></slot>' +
+      '<span class="label" part="label"><slot></slot></span>' +
       '<slot name="right"></slot>' +
       '</button>';
     this._btn = root.querySelector('button');
