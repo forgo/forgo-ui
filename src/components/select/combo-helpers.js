@@ -56,7 +56,7 @@ export const comboTriggerStyles = css`
   }
   .forgo-combo-pill {
     display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; height: 18px;
-    background: var(--_combo-pill-bg, var(--forgo-accent-soft, #6d9cff18));
+    background: var(--_combo-pill-bg, var(--forgo-accent-soft, #6d9cff26));
     color: var(--_combo-pill-fg, var(--forgo-accent, #6d9cff));
     border-radius: 3px; font-size: var(--forgo-text-xs, 0.6875rem);
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
@@ -103,7 +103,7 @@ export const comboDropdownStyles = css`
     display: none; flex-direction: column; overflow: hidden;
     background: var(--forgo-listbox-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-listbox-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-listbox-radius, var(--forgo-radius-control, 4px));
+    border-radius: var(--forgo-listbox-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-listbox-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     z-index: var(--forgo-z-dropdown, 10000);
   }

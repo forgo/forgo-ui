@@ -61,23 +61,23 @@ const styles = css`
     justify-content: center;
     gap: var(--forgo-button-gap, 8px);
     width: auto;
-    min-height: var(--forgo-button-h, 28px);
+    min-height: var(--forgo-button-h, var(--forgo-control-h, 28px));
     padding: 0 var(--forgo-button-pad-x, 14px);
     border: 1px solid var(--forgo-button-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-button-radius, 6px);
+    border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f));
     color: var(--forgo-button-fg, var(--forgo-text, #fafafa));
     box-shadow: var(--forgo-button-shadow, none);
     font-family: inherit;
     font-size: var(--forgo-button-font-size, var(--forgo-text-sm, 0.8125rem));
-    font-weight: var(--forgo-button-font-weight, 550);
+    font-weight: var(--forgo-button-font-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
-    transition: background var(--forgo-button-transition, 150ms ease),
-                border-color var(--forgo-button-transition, 150ms ease),
-                color var(--forgo-button-transition, 150ms ease),
-                box-shadow var(--forgo-button-transition, 150ms ease);
+    transition: background var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
+                border-color var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
+                color var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
+                box-shadow var(--forgo-button-transition, var(--forgo-transition, 150ms ease));
   }
   button:hover {
     background: var(--forgo-button-bg-hover, var(--forgo-surface-2, #232329));

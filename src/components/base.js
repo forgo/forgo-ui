@@ -75,6 +75,21 @@ export const utilityStyles = css`
   }
 `;
 
+/* ── Reduced motion ──────────────────────────────────────────────────
+   One switch for every component: with prefers-reduced-motion, transitions
+   and animations settle at once (1ms, so transitionend/animationend still
+   fire for code that waits on them). */
+export const motionStyles = css`
+  @media (prefers-reduced-motion: reduce) {
+    :host, *, *::before, *::after {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+`;
+
 /** Disabled by attribute, or (form-associated) by a disabled fieldset. */
 export function isDisabled(el) {
   return el.hasAttribute('disabled') || el.matches(':disabled');
@@ -134,6 +149,10 @@ export function implicitSubmit(internals) {
 
 /* ── Base class ──────────────────────────────────────────────────── */
 
+/** The sheets every component shadow adopts (createShadow does it; classes
+    that can't extend ForgoBase spread these themselves). */
+export const baseSheets = [tokens, disabledStyles, utilityStyles, motionStyles];
+
 export class ForgoBase extends HTMLElement {
   constructor() {
     super();
@@ -141,12 +160,12 @@ export class ForgoBase extends HTMLElement {
     liftUpgradeProps(this);
   }
 
-  /* Attach shadow DOM with shared tokens + the disabled contract */
-  createShadow(componentStyles) {
-    this.attachShadow({ mode: 'open' });
-    const sheets = [tokens, disabledStyles, utilityStyles];
-    if (componentStyles) sheets.push(componentStyles);
-    this.shadowRoot.adoptedStyleSheets = sheets;
+  /* Attach shadow DOM with the shared sheets (tokens, disabled contract,
+     utilities, reduced motion) + the component's own. `opts` go to
+     attachShadow (e.g. { slotAssignment: 'manual' }). */
+  createShadow(componentStyles, opts = {}) {
+    this.attachShadow({ mode: 'open', ...opts });
+    this.shadowRoot.adoptedStyleSheets = [...baseSheets, ...[componentStyles].flat().filter(Boolean)];
     return this.shadowRoot;
   }
 }
@@ -240,6 +259,6 @@ export class FormControl extends ForgoBase {
 export function panelHost(...componentStyles) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
-  root.adoptedStyleSheets = [tokens, ...componentStyles];
+  root.adoptedStyleSheets = [tokens, motionStyles, ...componentStyles];
   return host;
 }

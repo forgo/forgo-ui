@@ -92,7 +92,7 @@ const styles = css`
   .thumb {
     position: absolute; z-index: 2;
     width: var(--_thumb); height: var(--_thumb); box-sizing: border-box; border-radius: 50%;
-    background: var(--forgo-slider-thumb-bg, #fff);
+    background: var(--forgo-slider-thumb-bg, var(--forgo-accent-fg, #ffffff));
     border: 2px solid var(--forgo-slider-thumb-border, var(--_accent));
     box-shadow: var(--forgo-slider-thumb-shadow, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
     cursor: grab; outline: none; touch-action: none;

@@ -44,7 +44,7 @@ const panelStyles = css`
     padding: var(--forgo-tooltip-pad-y, 8px) var(--forgo-tooltip-pad-x, 12px);
     background: var(--forgo-tooltip-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-tooltip-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-control, 4px));
+    border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-tooltip-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     font-size: var(--forgo-tooltip-text, var(--forgo-text-xs, 0.6875rem));
     color: var(--forgo-tooltip-fg, var(--forgo-text-2, #a1a1aa));

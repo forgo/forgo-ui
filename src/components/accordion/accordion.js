@@ -50,18 +50,18 @@ const itemStyles = css`
   .trigger:hover { background: var(--forgo-accordion-bg-hover, var(--forgo-surface-2, #232329)); }
   .trigger:focus-visible { outline: none; box-shadow: var(--forgo-accordion-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
   .label { flex: 1; }
-  .icon { display: inline-flex; color: var(--forgo-text-muted, #71717a); transition: transform var(--forgo-accordion-transition, 200ms ease); }
+  .icon { display: inline-flex; color: var(--forgo-text-muted, #71717a); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
   .icon svg { width: 16px; height: 16px; }
   :host([open]) .icon { transform: rotate(180deg); }
   /* height animation: 0fr → 1fr; visibility keeps collapsed content out of tab order / AT */
   .panel {
     display: grid; grid-template-rows: 0fr; visibility: hidden;
-    transition: grid-template-rows var(--forgo-accordion-transition, 200ms ease),
-                visibility 0s linear var(--forgo-accordion-transition, 200ms);
+    transition: grid-template-rows var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)),
+                visibility 0s linear var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease));
   }
   :host([open]) .panel {
     grid-template-rows: 1fr; visibility: visible;
-    transition: grid-template-rows var(--forgo-accordion-transition, 200ms ease), visibility 0s;
+    transition: grid-template-rows var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)), visibility 0s;
   }
   .content { overflow: hidden; }
   .inner { padding: 0 var(--forgo-space-2, 8px) var(--forgo-accordion-pad, var(--forgo-space-3, 12px)); color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-sm, 0.8125rem); }

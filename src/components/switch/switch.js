@@ -50,8 +50,8 @@ const styles = css`
     border-radius: 999px;
     background: var(--forgo-switch-bg, var(--forgo-surface-2, #232329));
     cursor: pointer;
-    transition: background var(--forgo-switch-transition, 150ms ease),
-                border-color var(--forgo-switch-transition, 150ms ease);
+    transition: background var(--forgo-switch-transition, var(--forgo-transition, 150ms ease)),
+                border-color var(--forgo-switch-transition, var(--forgo-transition, 150ms ease));
   }
   .thumb {
     position: absolute;
@@ -62,8 +62,8 @@ const styles = css`
     border-radius: 50%;
     background: var(--forgo-switch-thumb, var(--forgo-text-2, #a1a1aa));
     transform: translateY(-50%);
-    transition: left var(--forgo-switch-transition, 150ms ease),
-                background var(--forgo-switch-transition, 150ms ease);
+    transition: left var(--forgo-switch-transition, var(--forgo-transition, 150ms ease)),
+                background var(--forgo-switch-transition, var(--forgo-transition, 150ms ease));
   }
   :host([checked]) .track {
     background: var(--forgo-switch-bg-checked, var(--forgo-accent, #6d9cff));
@@ -71,7 +71,7 @@ const styles = css`
   }
   :host([checked]) .thumb {
     left: calc(100% - var(--forgo-switch-h, 18px) + 4px);
-    background: var(--forgo-switch-thumb-checked, #fff);
+    background: var(--forgo-switch-thumb-checked, var(--forgo-accent-fg, #ffffff));
   }
   .track:focus-visible {
     outline: none;

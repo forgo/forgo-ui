@@ -42,7 +42,7 @@ const styles = css`
     background: var(--forgo-badge-bg, color-mix(in srgb, var(--_c) 14%, transparent));
     border: 1px solid var(--forgo-badge-border, color-mix(in srgb, var(--_c) 30%, transparent));
   }
-  :host([variant="solid"]) .badge { color: var(--forgo-badge-fg, #fff); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
+  :host([variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
   :host([variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
   :host([data-size="sm"]) .badge { min-height: var(--forgo-badge-h, 16px); padding: 0 5px; font-size: var(--forgo-text-2xs, 0.65rem); }
   :host([data-size="lg"]) .badge { min-height: var(--forgo-badge-h, 24px); padding: 0 10px; font-size: var(--forgo-text-sm, 0.8125rem); }

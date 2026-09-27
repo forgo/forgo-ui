@@ -23,7 +23,7 @@
  * re-dispatches `click` on its <forgo-menu-item>. An outside click closes
  * without stealing focus.
  */
-import { css } from '../base.js';
+import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
@@ -41,7 +41,7 @@ export class ForgoMenu extends HTMLElement {
     super();
     /* manual slotting: only the trigger renders; <forgo-menu-item>s are data */
     const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.adoptedStyleSheets = [hostStyles, menuPanelStyles];
+    root.adoptedStyleSheets = [motionStyles, hostStyles, menuPanelStyles];
     root.innerHTML = '<slot></slot><div class="panel" part="panel" role="menu"></div>';
     this._slot = root.querySelector('slot');
     this._panel = root.querySelector('.panel');
