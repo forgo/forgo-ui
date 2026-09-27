@@ -1,26 +1,33 @@
 /**
- * <forgo-code> — a code block with a language label, optional line numbers
- * and a copy button. No highlighter is bundled; bring your own.
+ * A code block with a language label, optional line numbers and a copy button.
  *
- * Usage:
- *   <forgo-code language="js"><template>const x = 1;
- * console.log(x);</template></forgo-code>
- *   <forgo-code language="sh" code="npm i forgo-ui"></forgo-code>
- *   el.highlighter = (text, language) => nodes;   // returns a Node / DocumentFragment / Node[]
+ *   <forgo-code language="js" code="const x = 1;"></forgo-code>
+ *   <forgo-code language="html"><template><forgo-badge>New</forgo-badge></template></forgo-code>
+ *   el.highlighter = (text, language) => nodes;   // Node / DocumentFragment / Node[]
  *
- * Source: the `code` attribute, else a child <template>'s content text, else
- * the element's text. Leading/trailing blank lines are trimmed and common
- * indentation removed (dedent), so markup can be indented naturally.
+ * Source: the `code` attribute, else a child <template>'s content, else the
+ * element's text — trimmed and dedented, so markup can be indented naturally.
+ * Highlighting is opt-in and never parses HTML strings: a highlighter returns
+ * nodes, which are appended as-is.
  *
- * Attributes: language (label + data attribute), code, line-numbers, no-copy,
- *   wrap (soft-wrap long lines), label (accessible name for the region)
- * Properties: code (text), highlighter (text, lang) → Node(s) — nodes are
- *   appended as-is, so no HTML strings are parsed (no innerHTML).
- * Uses shared/clipboard for copying and shared/text dedent.
- *
- * CSS custom properties: --forgo-code-bg / -fg / -border / -radius / -text /
- *   -gutter-fg / -max-h
- * Parts: frame, header, language, copy, pre, code, gutter
+ * @tag forgo-code
+ * @attr {string} code - The source text.
+ * @attr {string} language - Shown in the header; picks the built-in highlighter.
+ * @attr {boolean} line-numbers - Show a line-number gutter.
+ * @attr {boolean} wrap - Soft-wrap long lines.
+ * @attr {boolean} no-copy - Hide the copy button.
+ * @attr {string} label - Accessible name of the code region.
+ * @prop {string} code - The source text.
+ * @prop {Function} highlighter - (text, language) → Node | Node[]; wins over the built-in one.
+ * @event copy - Copied (detail { text }).
+ * @event copy-error - Copying failed.
+ * @csspart frame - The outer box.
+ * @csspart header - The language / copy bar.
+ * @csspart language - The language label.
+ * @csspart copy - The copy button.
+ * @csspart pre - The scrolling <pre>.
+ * @csspart gutter - Line numbers.
+ * @csspart code - The <code>.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

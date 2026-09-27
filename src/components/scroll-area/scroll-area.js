@@ -1,38 +1,37 @@
 /**
- * <forgo-scroll-area> — a scroll container that fades the edges where more
- * content waits, maps the vertical wheel to horizontal scrolling, and
- * reports what's hidden.
+ * A scroll container that fades the edges where more content waits, maps the
+ * vertical wheel to horizontal scrolling, and reports what's hidden.
  *
- * Usage:
- *   <forgo-scroll-area style="max-height:240px" label="Release notes">…long content…</forgo-scroll-area>
+ *   <forgo-scroll-area label="Release notes" style="max-height:240px">…</forgo-scroll-area>
  *   <forgo-scroll-area orientation="horizontal" buttons track-items>
- *     <forgo-badge>One</forgo-badge> <forgo-badge>Two</forgo-badge> …
+ *     <forgo-badge>One</forgo-badge>
+ *     <forgo-badge>Two</forgo-badge>
  *   </forgo-scroll-area>
  *
- * Size it like any block (height / max-height / width on the host).
+ * Size it like any block (height / max-height / width on the host). A labelled
+ * region that overflows with nothing focusable inside becomes a Tab stop so the
+ * keyboard can scroll it.
  *
- * Attributes:
- *   orientation  vertical (default) | horizontal (children in a row) | both
- *   no-fade      no edge fades
- *   scrollbar    thin (default) | hidden | auto
- *   native-wheel horizontal: leave the wheel alone (default maps ↕ to ↔,
- *                handing the wheel back to the page at either end)
- *   buttons      horizontal: ‹ › pointer buttons at overflowing edges
- *                (keyboard users scroll the region or tab through it)
- *   track-items  count fully hidden children in `overflow` events
- *   label        names the scroll region; when it overflows and holds
- *                nothing focusable it becomes a focusable region so the
- *                keyboard can scroll it
- * Events: overflow — detail { start, end, hiddenStart, hiddenEnd } whenever
- *   any of them changes (start/end: content hidden before/after the view)
- * States: :state(overflowing), :state(start), :state(end)
- * Methods: scrollToItem(indexOrElement, { behavior }), scrollByPage(±1);
- *   viewport (the scrolling element)
- *
- * CSS custom properties: --forgo-scroll-area-fade (edge fade size),
- *   --forgo-scroll-area-gap (horizontal item gap), --forgo-scroll-area-thumb,
- *   --forgo-scroll-area-button-bg / -button-fg / -button-size, --forgo-scroll-area-focus-ring
- * Parts: viewport, content, button, button-start, button-end
+ * @tag forgo-scroll-area
+ * @attr {'vertical'|'horizontal'|'both'} [orientation=vertical] - Scroll axis (horizontal lays children in a row).
+ * @attr {boolean} no-fade - No edge fades.
+ * @attr {'thin'|'hidden'|'auto'} [scrollbar=thin] - Scrollbar style.
+ * @attr {boolean} native-wheel - Horizontal: leave the wheel alone (default maps ↕ to ↔).
+ * @attr {boolean} buttons - Horizontal: ‹ › buttons at overflowing edges.
+ * @attr {boolean} track-items - Count fully hidden children in overflow events.
+ * @attr {string} label - Names the scroll region.
+ * @prop {HTMLElement} viewport - The scrolling element.
+ * @method scrollToItem(indexOrElement, options) - Reveal a child (also scrollByPage(±1)).
+ * @event overflow - Edges or hidden counts changed (detail { start, end, hiddenStart, hiddenEnd }).
+ * @slot - The content.
+ * @csspart viewport - The scrolling element.
+ * @csspart content - The content box.
+ * @csspart button - Both scroll buttons.
+ * @csspart button-start - The start button.
+ * @csspart button-end - The end button.
+ * @cssstate overflowing - Content overflows.
+ * @cssstate start - Content hidden before the view.
+ * @cssstate end - Content hidden after the view.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

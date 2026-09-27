@@ -1,27 +1,25 @@
 /**
- * <forgo-menu-item> + <forgo-menu> -- dropdown action menu.
+ * A dropdown action menu (WAI-ARIA menu button).
  *
- * Usage:
  *   <forgo-menu>
  *     <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
  *     <forgo-menu-item icon="pencil">Edit</forgo-menu-item>
+ *     <hr>
  *     <forgo-menu-item icon="trash" data-variant="danger">Delete</forgo-menu-item>
  *   </forgo-menu>
  *
- * ForgoMenu attributes: placement (default bottom-end)
- * ForgoMenuItem attributes: icon, data-variant (danger), disabled
+ * The first child is the trigger (it stays in the light DOM); its real control
+ * gets aria-haspopup="menu" + aria-expanded. Enter / Space / ↓ open on the first
+ * item, ↑ on the last; arrows and Home/End move (skipping disabled), typing jumps
+ * to an item, Enter/Space activate, Escape closes and returns focus, Tab closes
+ * and moves on. Choosing an item re-dispatches `click` on its <forgo-menu-item>.
+ * The panel renders in the top layer.
  *
- * The trigger stays in the light DOM (manually slotted); the menu panel lives
- * in this element's shadow root and renders in the top layer (Popover API),
- * so it escapes clipping / stacking contexts.
- *
- * WAI-ARIA menu button: the trigger's real control (e.g. the <button> inside
- * <forgo-icon-button>) gets aria-haspopup="menu" + aria-expanded. Enter /
- * Space / ArrowDown open on the first item, ArrowUp on the last; arrows,
- * Home/End move (skipping disabled items); Enter/Space activate; Escape
- * closes and returns focus; Tab closes and moves on. Clicking an item
- * re-dispatches `click` on its <forgo-menu-item>. An outside click closes
- * without stealing focus.
+ * @tag forgo-menu
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens (read once).
+ * @slot - The trigger (the first child); <forgo-menu-item>s and <hr> separators are read, not rendered.
+ * @csspart panel - The menu.
+ * @csspart item - Each entry.
  */
 import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';

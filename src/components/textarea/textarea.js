@@ -1,34 +1,38 @@
 /**
- * <forgo-textarea> — multi-line text field, optionally auto-growing.
+ * A multi-line text field, optionally auto-growing, with a character counter.
  *
- * Usage:
  *   <forgo-textarea name="bio" aria-label="Bio" rows="3"></forgo-textarea>
  *   <forgo-textarea name="note" autogrow max-rows="8" placeholder="Write a note…"></forgo-textarea>
  *   <forgo-textarea name="tweet" maxlength="280" show-count></forgo-textarea>
  *
- * Attributes: name, value, placeholder, rows (default 3), autogrow, max-rows,
- *   maxlength, minlength, required, readonly, disabled, show-count,
- *   autocomplete, spellcheck, wrap, aria-label
- * Properties: value, disabled, form, validity, checkValidity(), reportValidity(),
- *   setError(msg), clearError(), focus()
- * Events: input / change (from the inner field; change fires on commit)
+ * The counter ("n / max") is the field's description and is announced only near
+ * the limit. Autogrow uses CSS field-sizing where supported (a measurement
+ * fallback otherwise); max-rows caps the height.
  *
- * Form-associated: submits its value under `name`, validates natively
- * (required / minlength / maxlength); form.reset() restores the `value`
- * attribute; <label for> / aria-label name the field. `show-count` renders
- * "n / max", tied to the field as its description and announced politely
- * only near the limit (not on every keystroke).
- *
- * Autogrow uses CSS `field-sizing: content` where supported, with a JS
- * measurement fallback; `max-rows` caps the height (then it scrolls).
- *
- * CSS custom properties:
- *   --forgo-textarea-bg / -fg / -border / -border-focus / -radius
- *   --forgo-textarea-pad          inner padding
- *   --forgo-textarea-text         font size
- *   --forgo-textarea-focus-ring   focus ring
- *   --forgo-textarea-placeholder  placeholder color
- * Parts: field, count, error
+ * @tag forgo-textarea
+ * @attr {string} value - The value; also the reset default.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {number} [rows=3] - Visible rows.
+ * @attr {boolean} autogrow - Grow with the content.
+ * @attr {number} max-rows - Cap for autogrow (then it scrolls).
+ * @attr {number} minlength - Minimum length.
+ * @attr {number} maxlength - Maximum length.
+ * @attr {boolean} show-count - Show "n / max".
+ * @attr {boolean} readonly - Read-only.
+ * @attr {string} autocomplete - Autofill hint.
+ * @attr {boolean} spellcheck - Spell checking.
+ * @attr {'soft'|'hard'|'off'} wrap - Line wrapping (native).
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Must have a value to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The value.
+ * @method setError(message) - Show an error and mark it invalid (also clearError()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Committed (like a native textarea's change).
+ * @csspart field - The <textarea>.
+ * @csspart count - The counter.
+ * @csspart error - The error message.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';

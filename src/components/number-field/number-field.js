@@ -1,27 +1,36 @@
 /**
- * <forgo-number-field> — numeric input with stepper buttons (WAI-ARIA spinbutton).
+ * A number input with stepper buttons (WAI-ARIA spinbutton).
  *
- * Usage:
  *   <forgo-number-field name="qty" aria-label="Quantity" value="1" min="1" max="99"></forgo-number-field>
  *   <forgo-number-field name="price" step="0.01" min="0" placeholder="0.00"></forgo-number-field>
  *
- * Attributes: name, value, min, max, step (1), placeholder, disabled,
- *   readonly, required, aria-label
- * Properties: value (string, '' when empty), valueAsNumber (NaN when empty),
- *   disabled, form, validity, checkValidity(), reportValidity(), stepUp(n), stepDown(n)
- * Events: input (typing / stepping), change (committed: blur/Enter after
- *   typing, each step)
+ * ↑/↓ ±step, PageUp/PageDown ±10 steps, Home/End → min/max. The −/+ buttons are
+ * named, out of the tab order and disabled at the bounds. Stepping clamps and
+ * snaps; typed values aren't silently changed — validity reports badInput,
+ * range under/overflow, stepMismatch, valueMissing. Enter submits the form.
  *
- * Keyboard: ArrowUp/ArrowDown ±step, PageUp/PageDown ±10 steps, Home/End →
- * min/max (when set). The −/+ buttons are named, kept out of the tab order
- * (the keys cover them) and disabled at the bounds. Stepping clamps to
- * min/max and snaps to step; typed values are *not* silently changed — like
- * <input type=number>, validity reports badInput, rangeUnderflow /
- * rangeOverflow, stepMismatch and valueMissing. Enter submits the form.
- *
- * CSS custom properties: --forgo-number-field-bg / -fg / -border / -radius /
- *   -h / -focus-ring / -button-fg
- * Parts: field, decrement, increment
+ * @tag forgo-number-field
+ * @attr {string} value - The value.
+ * @attr {number} min - Minimum.
+ * @attr {number} max - Maximum.
+ * @attr {number} [step=1] - Step.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {boolean} readonly - Read-only.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Must have a value to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The value ('' when empty).
+ * @prop {number} valueAsNumber - The value (NaN when empty).
+ * @method stepUp(n) - Step up n steps (also stepDown(n)).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - Typing or stepping.
+ * @event change - Committed (blur / Enter after typing, each step).
+ * @csspart field - The text field.
+ * @csspart decrement - The − button.
+ * @csspart increment - The + button.
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

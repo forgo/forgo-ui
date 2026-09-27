@@ -1,26 +1,32 @@
 /**
- * <forgo-badge> — small status / count label.
+ * A small status / count label.
  *
- * Usage:
  *   <forgo-badge>Draft</forgo-badge>
  *   <forgo-badge data-color="success" data-variant="solid">Live</forgo-badge>
  *   <forgo-badge data-color="danger" count="120" max="99" label="unread messages"></forgo-badge>
  *   <forgo-badge dot data-color="success" label="Online"></forgo-badge>
- *   <forgo-badge><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
+ *   <forgo-badge><forgo-icon slot="left" name="check"></forgo-icon>Verified</forgo-badge>
  *
- * Attributes: data-variant (soft | solid | outline; default soft), data-color
- *   (neutral | accent | success | warn | danger | confidential), data-size
- *   (xs | sm | md | lg — its own scale, md fits inside a control),
- *   count + max (renders "99+"), dot (status dot only), label (accessible
- *   text for counts/dots — "120 unread messages")
- * Slots: default (text), left / right (icons)
+ * Presentational: text is read as-is. A count or dot has no visible words, so
+ * `label` supplies them (an sr-only span, not aria-label on a generic element,
+ * which screen readers may ignore). Empty slots and pieces take no space.
  *
- * Presentational: text is read as-is. A count or dot has no visible words,
- * so `label` supplies them (exposed via an sr-only span, not aria-label on a
- * generic element, which screen readers may ignore).
- *
- * CSS custom properties: --forgo-badge-bg / -fg / -border / -radius / -h / -pad-x / -text
- * Parts: badge, dot, label
+ * @tag forgo-badge
+ * @attr {'soft'|'solid'|'outline'} [data-variant=soft] - Fill style.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [data-color=neutral] - Color.
+ * @attr {'xs'|'sm'|'md'|'lg'} [data-size=md] - Its own scale: md fits inside a control.
+ * @attr {number} count - A number to show (with max: "99+").
+ * @attr {number} max - Cap for count.
+ * @attr {boolean} dot - Only a status dot.
+ * @attr {string} label - Words for AT ("unread messages" → "120 unread messages").
+ * @slot - The text.
+ * @slot left - Leading icon.
+ * @slot right - Trailing icon.
+ * @csspart badge - The pill.
+ * @csspart dot - The status dot.
+ * @csspart text - The text wrapper.
+ * @csspart label - The screen-reader-only label.
+ * @cssstate slot-default - Has text.
  */
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';

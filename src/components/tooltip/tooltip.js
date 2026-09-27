@@ -1,18 +1,21 @@
 /**
- * <forgo-tooltip> -- info icon with hover/focus tooltip.
+ * An info icon with a hover / focus tooltip (a toggletip).
  *
- * Usage:
- *   <forgo-tooltip text="Helpful information" placement="top"></forgo-tooltip>
+ *   <forgo-tooltip text="Keys rotate every 90 days" placement="top"></forgo-tooltip>
  *
- * Attributes: text, label (trigger name, default "More info"), placement
- *   (top|bottom|left|right), offset
- * Methods: show(), hide(); property isOpen
+ * Opens on hover and focus, toggles on click / Enter / Space, and meets WCAG
+ * 1.4.13: Escape dismisses and the tip stays open while hovered. The tip lives
+ * in this shadow root (top layer), described by aria-describedby.
  *
- * Shadow DOM: trigger and tip both live in this element's shadow root.
- * Opens on hover and focus, toggles on click / Enter / Space (toggletip), and
- * meets WCAG 1.4.13: Escape dismisses, and the tip stays open while hovered.
- * The tip lives in this element's shadow root (top layer via the Popover
- * API), so the trigger references it with aria-describedby.
+ * @tag forgo-tooltip
+ * @attr {string} text - The tip text.
+ * @attr {string} [label=More info] - The trigger's accessible name.
+ * @attr {'top'|'bottom'|'left'|'right'} [placement=top] - Where the tip opens (read on open).
+ * @attr {number} [offset=6] - Gap in px (read on open).
+ * @prop {boolean} isOpen - Open.
+ * @method show() - Open (also hide()).
+ * @csspart trigger - The info button.
+ * @csspart tip - The tooltip.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

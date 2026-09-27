@@ -1,8 +1,7 @@
 /**
- * <forgo-file-drop> — pick or drop files; validates them by content, not
- * just by name; submits them with its form.
+ * Pick or drop files; they're validated by content, not just by name, and submit
+ * with the form.
  *
- * Usage:
  *   <label for="avatar">Avatar</label>
  *   <forgo-file-drop id="avatar" name="avatar" accept="image/*" max-size="2MB"></forgo-file-drop>
  *
@@ -11,27 +10,39 @@
  *     <span slot="hint">PDF, Word or images · up to 5 files</span>
  *   </forgo-file-drop>
  *
- * Attributes: name, accept (HTML accept syntax), multiple, max-files,
- *   max-size ("5MB", "500kB", bytes), required, disabled, no-sniff (trust the
- *   browser's type instead of reading each file's first bytes), label
- * Properties: files (File[]), value (same), clear(), remove(file)
- * Events: change (the list changed), reject (detail { file, reason, message };
- *   reason: 'type' | 'size' | 'empty' | 'too-many' | 'duplicate')
- * Slots: default (prompt), hint (below the prompt; default: from accept / max-size)
+ * The drop zone is a button: click, Enter or Space open the picker. Each file
+ * lists with a remove button; removing moves focus to the next one, else back to
+ * the zone. Additions and rejections are announced. Content sniffing rejects a
+ * zip renamed .png; unknown content (text, CSV…) falls back to type/extension.
  *
- * The drop zone is a button: click, Enter or Space open the file picker.
- * Each chosen file lists with a remove button; removing moves focus to the
- * next remove button, else back to the drop zone. Additions and rejections
- * are announced politely. Content sniffing (shared/file-type) rejects a zip
- * renamed .png; unknown content (text, CSV…) falls back to type/extension.
- *
- * Form: submits every file under `name` (FormData); required + none →
- *   valueMissing; form.reset() clears; disabled / <fieldset disabled>.
- *
- * CSS custom properties: --forgo-file-drop-bg / -bg-hover / -bg-active /
- *   -border / -border-active / -radius / -pad / -fg / -hint-fg / -icon-fg /
- *   -focus-ring / -row-bg / -error-fg
- * Parts: zone, icon, prompt, hint, list, file, file-name, file-size, remove, errors
+ * @tag forgo-file-drop
+ * @attr {string} accept - HTML accept syntax (".pdf,image/*").
+ * @attr {boolean} multiple - Accept several files.
+ * @attr {number} max-files - Cap (multiple).
+ * @attr {string} max-size - "5MB", "500kB" or bytes.
+ * @attr {boolean} no-sniff - Trust the browser's type instead of reading each file's first bytes.
+ * @attr {string} label - Accessible name of the drop zone.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a file to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {File[]} files - The chosen files (also value).
+ * @method remove(file) - Remove one (also clear()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - The list changed.
+ * @event reject - A file was refused (detail { file, reason, message }; reason: type | size | empty | too-many | duplicate).
+ * @slot - The prompt ("Drop files here or browse").
+ * @slot hint - Under the prompt (default: from accept / max-size).
+ * @csspart zone - The drop zone button.
+ * @csspart icon - The upload icon.
+ * @csspart prompt - The prompt.
+ * @csspart hint - The hint.
+ * @csspart list - The chosen files.
+ * @csspart file - Each file row.
+ * @csspart file-name - A file's name.
+ * @csspart file-size - A file's size.
+ * @csspart remove - A file's remove button.
+ * @csspart errors - Rejection messages.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

@@ -1,40 +1,41 @@
 /**
- * <forgo-combobox> — editable text field with a filtered suggestion list
- * (WAI-ARIA "editable combobox with list autocomplete").
+ * An editable text field with a filtered suggestion list (WAI-ARIA editable
+ * combobox with list autocomplete).
  *
- * Usage:
  *   <forgo-combobox name="city" aria-label="City" placeholder="Start typing…">
  *     <option value="nyc">New York</option>
  *     <option value="sf">San Francisco</option>
  *   </forgo-combobox>
- *
  *   <forgo-combobox name="user" strict async debounce="200"></forgo-combobox>
  *   el.addEventListener('search', e => fetchUsers(e.detail.query).then(u => el.setOptions(u)));
  *
- * Attributes: name, value (option value or free text), placeholder, disabled,
- *   required, strict (value must be an option), async (filtering is the app's
- *   job: `search` events + setOptions), debounce (ms, async), aria-label
- * Properties: value, text (what's in the field), disabled, required, form,
- *   validity, checkValidity(), reportValidity(), setOptions([{value,label,disabled}])
- * Events: input (typing), change (committed: option picked, or text changed
- *   on blur), search (async: { detail: { query } })
+ * Keyboard: typing filters and opens; ↓/↑ move the highlight (focus stays in the
+ * field — aria-activedescendant); Enter picks; Escape closes, or clears when
+ * closed; Alt+↓ opens without moving. The list lives in this shadow root and
+ * renders in the top layer. Form value: the picked option's value, else the text
+ * (unless strict, which reports customError until an option is chosen).
  *
- * Keyboard: typing filters and opens; ArrowDown/ArrowUp open and move the
- * highlighted option (focus stays in the field — aria-activedescendant);
- * Enter picks it; Escape closes, or clears the field when already closed;
- * Alt+ArrowDown opens without moving; Tab leaves normally.
- *
- * The list lives in this element's shadow root next to the field (so
- * aria-controls / aria-activedescendant resolve) and renders in the top
- * layer via the Popover API, so it escapes clipping and stacking contexts.
- *
- * Form value: the picked option's value; free text otherwise (unless
- * `strict`, which then reports customError until an option is chosen).
- *
- * CSS custom properties: --forgo-combobox-bg / -fg / -border / -border-focus /
- *   -radius / -h / -focus-ring / -placeholder, --forgo-combobox-list-bg /
- *   -list-border / -list-shadow / -list-max-h, --forgo-combobox-option-bg-active
- * Parts: field, list, option
+ * @tag forgo-combobox
+ * @attr {string} value - An option value, or free text.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {boolean} strict - The value must be one of the options.
+ * @attr {boolean} async - Filtering is the app's job: listen for search, call setOptions().
+ * @attr {number} [debounce=200] - Search debounce in ms (async).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Must have a value to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The committed value.
+ * @prop {string} text - What's in the field.
+ * @method setOptions(options) - Replace the options ([{ value, label, disabled }]).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - Typing.
+ * @event change - Committed: an option picked, or the text changed on blur.
+ * @event search - Async mode: filter for detail.query.
+ * @csspart field - The text input.
+ * @csspart list - The suggestion list.
+ * @csspart option - Each suggestion.
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';

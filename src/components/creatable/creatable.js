@@ -1,25 +1,29 @@
 /**
- * <forgo-creatable> -- accessible free-form multi-value pill input.
+ * A free-form multi-value field: typed entries become removable pills.
  *
- * Enter commits text as a pill. Configurable delimiter character
- * (default ",") also commits on keystroke. Paste splits on delimiter
- * + newlines. Backspace in the empty field removes the last pill; Tab commits
- * any pending text and moves on.
- *
- * Usage:
  *   <forgo-creatable name="emails" placeholder="Add email" delimiter=","></forgo-creatable>
  *
- * Attributes: placeholder, delimiter, value (initial values), name, width,
- *   aria-label, disabled, required
- * Properties: value (delimiter-separated), selectedValues (array), disabled,
- *   required, form, validity
- * Methods: setValidate(fn, opts), clear()
- * Events: change (bubbles: true) — user adds/removals only, never init or API calls
+ * Enter (or the delimiter) commits text as a pill; paste splits on the delimiter
+ * and newlines; Backspace in the empty field removes the last pill; Tab commits
+ * pending text and moves on. Submits one delimiter-joined entry under `name`.
  *
- * Shadow DOM + form-associated. Values submit as one delimiter-joined entry
- * under `name` (ElementInternals), no hidden input. `required` blocks submit
- * while empty; form.reset() restores the initial values; <label for> and
- * aria-label name the trigger.
+ * @tag forgo-creatable
+ * @attr {string} value - Initial values, delimiter-separated.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {string} [delimiter=,] - Commits an entry as it's typed.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs at least one value to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The values, delimiter-joined (set a string or an array).
+ * @prop {string[]} selectedValues - The values.
+ * @method setValidate(fn, opts) - Validate entries (sync or async; returns an error message).
+ * @method clear() - Remove every value.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - The pending text changed.
+ * @event change - Values added or removed by the user.
  */
 import { esc } from '../../shared/escape.js';
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';

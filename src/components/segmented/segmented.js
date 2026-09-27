@@ -1,7 +1,6 @@
 /**
- * <forgo-segmented> — segmented button control (radio group).
+ * A segmented button control (WAI-ARIA radio group).
  *
- * Usage:
  *   <forgo-segmented values="Public,Confidential" value="Public" aria-label="Visibility"></forgo-segmented>
  *   <forgo-segmented name="size" aria-label="Size">
  *     <option value="s">Small</option>
@@ -9,14 +8,22 @@
  *     <option value="l" disabled>Large</option>
  *   </forgo-segmented>
  *
- * Attributes: values (comma-separated), value, name, disabled, aria-label
- * Properties: value (string), disabled, form
- * Events: change (bubbles: true) — user selections only
+ * One Tab stop (the checked option); arrows move *and* select, wrapping and
+ * skipping disabled options (mirrored in RTL); Home/End jump. Options come from
+ * <option> children or `values`, and stay live.
  *
- * WAI-ARIA radio group: one Tab stop (the checked option); Arrow keys move
- * *and* select, wrapping and skipping disabled options; Home/End jump.
- * Form-associated: submits `value` under `name`; form.reset() restores the
- * initial value; <label for> / aria-label name the group.
+ * @tag forgo-segmented
+ * @attr {string} values - Options as a comma list (when there are no <option> children).
+ * @attr {string} value - The selected value.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The selected value.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Selected by the user.
+ * @csspart group - The button group.
+ * @csspart option - Each option.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
@@ -82,7 +89,7 @@ const styles = css`
 `;
 
 export class ForgoSegmented extends FormControl {
-  static observedAttributes = ['disabled', 'aria-label', 'value'];
+  static observedAttributes = ['disabled', 'aria-label', 'value', 'values'];
 
   constructor() {
     super();
@@ -138,6 +145,7 @@ export class ForgoSegmented extends FormControl {
   attributeChangedCallback(name, _old, val) {
     if (!this._built) return;
     if (name === 'value') { this.value = val ?? ''; return; }
+    if (name === 'values') { this._renderOptions(); this._sync(); return; }
     this._sync();
   }
 

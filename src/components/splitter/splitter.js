@@ -1,35 +1,36 @@
 /**
- * <forgo-splitter> — two panes and a draggable, keyboard-operable divider
- * (WAI-ARIA APG window splitter).
+ * Two panes and a draggable, keyboard-operable divider (WAI-ARIA window splitter).
  *
- * Usage:
  *   <forgo-splitter value="30" min="15" max="60" label="Sidebar width" collapsible style="height:320px">
  *     <nav slot="start">Sidebar</nav>
  *     <main slot="end">Content</main>
  *   </forgo-splitter>
  *
- * Attributes:
- *   value        the start pane's share, 0–100 (%; default 50)
- *   min / max    limits in % (default 0 / 100)
- *   step         keyboard step in % (default 1; Shift / PageUp / PageDown ×10)
- *   vertical     panes stacked (start on top) instead of side by side
- *   collapsible  Enter or double-click collapses the start pane to `min`
- *                and restores it
- *   label        the divider's accessible name (default "Resize")
- *   disabled
- * Properties: value (number), collapsed; toggleCollapse()
- * Events: input (while dragging / on each key), change (committed)
- * States: :state(dragging), :state(collapsed)
+ * On the divider: ←/→ (↑/↓ when vertical; mirrored in RTL) move it, Shift and
+ * PageUp/PageDown ×10, Home/End jump to min/max, Enter toggles collapse. Escape
+ * mid-drag restores the size. Nested splitters fill their panes.
  *
- * Keyboard (on the divider): ← → (↑ ↓ when vertical; mirrored in RTL) move
- *   it, Home/End jump to min/max, Enter toggles collapse. Dragging uses
- *   shared/pointer-drag: Escape (or losing the window) cancels and restores.
- *
- * CSS custom properties: --forgo-splitter-size (divider thickness),
- *   --forgo-splitter-hit (grab area), --forgo-splitter-color,
- *   --forgo-splitter-color-active, --forgo-splitter-focus-ring,
- *   --forgo-splitter-pane-min (pane min size, e.g. 120px)
- * Parts: start, end, divider
+ * @tag forgo-splitter
+ * @attr {number} [value=50] - The start pane's share, 0–100 (%).
+ * @attr {number} [min=0] - Minimum share (%).
+ * @attr {number} [max=100] - Maximum share (%).
+ * @attr {number} [step=1] - Keyboard step (%).
+ * @attr {boolean} vertical - Panes stacked (start on top).
+ * @attr {boolean} collapsible - Enter / double-click collapses the start pane to min and restores it.
+ * @attr {string} [label=Resize] - The divider's accessible name.
+ * @attr {boolean} disabled - Disabled.
+ * @prop {number} value - The start pane's share.
+ * @prop {boolean} collapsed - Collapsed to min.
+ * @method toggleCollapse() - Collapse or restore.
+ * @event input - Moving (drag, each key).
+ * @event change - Committed.
+ * @slot start - The first pane.
+ * @slot end - The second pane.
+ * @csspart start - The first pane.
+ * @csspart end - The second pane.
+ * @csspart divider - The divider.
+ * @cssstate dragging - Being dragged.
+ * @cssstate collapsed - Collapsed.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';

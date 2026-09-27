@@ -1,22 +1,24 @@
 /**
- * <forgo-copy-button> — copies text to the clipboard with visible and
- * announced confirmation.
+ * Copies text to the clipboard, with visible and announced confirmation.
  *
- * Usage:
  *   <forgo-copy-button value="npm i forgo-ui"></forgo-copy-button>
  *   <forgo-copy-button for="api-key" label="Copy API key"></forgo-copy-button>
- *   <forgo-copy-button value="…">Copy link</forgo-copy-button>      (text button)
+ *   <forgo-copy-button value="https://…">Copy link</forgo-copy-button>
  *
- * Attributes: value (text to copy) or for (id of an element whose value /
- *   textContent is copied), label (accessible name; default "Copy"),
- *   copied-label ("Copied"), disabled
- * Events: copy (detail { text }), copy-error
+ * After copying, the icon becomes a check for 1.5s and "Copied" is announced.
  *
- * Uses shared/clipboard (Clipboard API with a legacy fallback). After copying,
- * the icon becomes a check for 1.5s and "Copied" is announced politely.
- *
- * CSS custom properties: --forgo-copy-button-size / -fg / -fg-hover / -bg-hover / -success
- * Parts: button
+ * @tag forgo-copy-button
+ * @attr {string} value - The text to copy.
+ * @attr {string} for - Or: id of an element whose value / text is copied.
+ * @attr {string} [label=Copy] - Accessible name.
+ * @attr {string} [copied-label=Copied] - Announced after copying.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {boolean} disabled - Disabled.
+ * @method copy() - Copy now.
+ * @event copy - Copied (detail { text }).
+ * @event copy-error - Copying failed.
+ * @slot - Optional text: makes it a text button.
+ * @csspart button - The button.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

@@ -1,21 +1,28 @@
 /**
- * <forgo-tabs-line> — underline tabs.
+ * Underline tabs: tabs sit on a baseline rule, the active one marked by an
+ * indicator. ←/→ (↑/↓ vertical; mirrored in RTL), Home/End; one Tab stop.
  *
- * Tabs sit on a baseline rule; the active tab is marked by an accent
- * indicator. Independent of the box/folder variants (shares only
- * <forgo-tab> and ForgoTabsBase).
+ *   <forgo-tabs-line value="a" aria-label="Sections">
+ *     <forgo-tab value="a" panel="pa">Overview</forgo-tab>
+ *     <forgo-tab value="b" panel="pb">Activity</forgo-tab>
+ *   </forgo-tabs-line>
  *
- * Attributes: value, orientation(vertical), tab-position(top|bottom for
- * horizontal, left|right for vertical), span(fill|fit-content),
- * justify(left|right), overflow, line-width, data-color, data-size.
- *
- * Line thickness:
- *   --forgo-tabs-line-width  baseline rule thickness (default 1px). The
- *                            indicator is max(2px, line width) so it always
- *                            covers the rule.
- *   line-width="<n>"         shortcut: sets --forgo-tabs-line-width to <n>px
- *                            inline. Whole pixels ("3" or "3px"); anything
- *                            else is ignored and the default applies.
+ * @tag forgo-tabs-line
+ * @attr {string} value - The selected tab's value.
+ * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
+ * @attr {'fill'|'fit-content'} span - Tab widths.
+ * @attr {'left'|'right'} justify - Align the tabs.
+ * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} data-color - Selected color (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale (passed to the tabs).
+ * @event change - Selected by the user (detail { value }).
+ * @slot - The <forgo-tab>s.
+ * @csspart tablist - The tab row.
+ * @csspart overflow - The ⋯ button.
+ * @csspart overflow-panel - The overflow menu.
+ * @csspart item - Each overflow menu entry.
+ * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
+ * @attr {number} line-width - Baseline thickness in px (sets --forgo-tabs-line-width).
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';

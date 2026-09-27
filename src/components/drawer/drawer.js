@@ -1,7 +1,6 @@
 /**
- * <forgo-drawer> — modal side sheet built on the native <dialog>.
+ * A modal side sheet built on the native <dialog>.
  *
- * Usage:
  *   <forgo-drawer id="settings" side="right" label="Settings">
  *     <span slot="header">Settings</span>
  *     …content…
@@ -9,26 +8,31 @@
  *   </forgo-drawer>
  *   document.getElementById('settings').show();
  *
- * Attributes: open (reflects state), side (right|left|top|bottom), label
- *   (accessible name when there's no header), persistent (backdrop click and
- *   Escape don't close), no-close-button
- * Methods: show(), close(returnValue?), toggle(); property returnValue
- * Events: open, close (detail: { returnValue }), cancel (cancelable — fired
- *   for Escape / backdrop / close button; preventDefault keeps it open)
+ * A real modal (showModal): top layer, the rest of the page inert, named by the
+ * header (or label). Focus moves to the first focusable (or the close button),
+ * Tab stays inside, and on close focus returns to the element that opened it.
+ * Page scroll is locked while open.
  *
- * Accessibility: a real modal dialog (showModal) — top layer, the rest of the
- * page inert, named by the header slot (or `label`). Focus moves to the first
- * focusable (or the close button), Tab / Shift+Tab stay inside (the browser
- * alone would let Tab escape to its UI), and on close focus returns to the
- * element that opened it. Page scroll is locked while open.
- *
- * CSS custom properties:
- *   --forgo-drawer-size         width (left/right) or height (top/bottom), default min(420px, 90vw)
- *   --forgo-drawer-bg / -fg / -border / -shadow
- *   --forgo-drawer-pad          body padding
- *   --forgo-drawer-backdrop     backdrop color
- *   --forgo-drawer-transition   slide timing
- * Parts: panel, header, title, close, body, footer
+ * @tag forgo-drawer
+ * @attr {boolean} open - Open (reflects state).
+ * @attr {'right'|'left'|'top'|'bottom'} [side=right] - Which edge it slides from.
+ * @attr {string} label - Accessible name when there's no header.
+ * @attr {boolean} persistent - Backdrop clicks and Escape don't close it.
+ * @attr {boolean} no-close-button - Hide the × button.
+ * @prop {string} returnValue - Set by close(returnValue).
+ * @method show() - Open (also close(returnValue?), toggle()).
+ * @event open - Opened.
+ * @event close - Closed (detail { returnValue }).
+ * @event cancel - Escape / backdrop / × (cancelable — preventDefault keeps it open).
+ * @slot - The body.
+ * @slot header - The title row (also names the dialog).
+ * @slot footer - Actions at the bottom.
+ * @csspart panel - The sheet.
+ * @csspart header - The header row.
+ * @csspart title - The title.
+ * @csspart close - The × button.
+ * @csspart body - The scrolling body.
+ * @csspart footer - The footer row.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';

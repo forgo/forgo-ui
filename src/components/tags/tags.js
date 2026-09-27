@@ -1,24 +1,30 @@
 /**
- * <forgo-tags> -- free-form pill input with optional suggestions.
+ * A free-form tag field with optional suggestions.
  *
- * Usage:
  *   <forgo-tags name="tags" placeholder="Add tag">
  *     <option value="bug">bug</option>
  *     <option value="feature">feature</option>
  *   </forgo-tags>
  *
- * Attributes: name, placeholder, width, value (comma-separated initial tags),
- *   disabled, required, aria-label
- * Properties: value (comma-separated; settable), selectedValues (array), disabled,
- *   required, form, validity
- * Methods: setOptions(opts), clear()
- * Events: change (bubbles: true) — user adds/removals only, never init or API calls
+ * The text field is the control: Enter adds, Backspace on an empty field removes
+ * the last tag, arrows move through suggestions. Each tag submits as its own
+ * FormData entry. Suggestion <option>s stay live.
  *
- * Shadow DOM + form-associated. Each value submits as its own entry under
- * `name` (FormData), no hidden input. The text field is the control: Enter
- * adds, Backspace on an empty field removes the last tag, arrows move through
- * suggestions. `required` blocks submit while empty; form.reset() restores
- * the initial tags; <label for> and aria-label name the field.
+ * @tag forgo-tags
+ * @attr {string} value - Initial tags, comma-separated.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a tag to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - Tags, comma-joined (set a string or an array).
+ * @prop {string[]} selectedValues - The tags.
+ * @method setOptions(options) - Replace the suggestions (also clear()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Added or removed by the user.
+ * @event search - Async mode: filter for detail.query.
  */
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';

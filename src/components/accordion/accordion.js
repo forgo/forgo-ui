@@ -1,34 +1,23 @@
 /**
- * <forgo-accordion> + <forgo-accordion-item> — stacked disclosure sections
- * (WAI-ARIA accordion pattern).
+ * Stacked disclosure sections (WAI-ARIA accordion pattern).
  *
- * Usage:
  *   <forgo-accordion single>
  *     <forgo-accordion-item heading="Shipping" open>Ships in 2–3 days.</forgo-accordion-item>
  *     <forgo-accordion-item heading="Returns">30-day returns.</forgo-accordion-item>
  *     <forgo-accordion-item><span slot="heading">Rich <b>heading</b></span>…</forgo-accordion-item>
  *   </forgo-accordion>
  *
- * <forgo-accordion> attributes: single (at most one item open), heading-level
- *   (1–6, default 3; items may override)
- * <forgo-accordion-item> attributes: heading (text) or slot="heading", open,
- *   disabled, heading-level
- * Properties: item.open, item.toggle(force?); Events: toggle (bubbles; detail { open })
+ * Each item is a heading (role=heading, aria-level) holding a button with
+ * aria-expanded + aria-controls; the panel is a region labelled by the button.
+ * Enter/Space toggle; in the accordion ↑/↓ move between headers (wrapping),
+ * Home/End jump. Collapsed content is inert at once (out of the tab order and
+ * hidden from AT) while its height animates; focus inside a closing panel moves
+ * to its header. An item works on its own too (a single disclosure).
  *
- * Each item is a heading (role=heading, aria-level) containing a button with
- * aria-expanded + aria-controls; the panel is role=region labelled by the
- * button. Enter/Space toggle (native button); in the accordion, ArrowDown /
- * ArrowUp move between headers (wrapping), Home/End jump. Collapsed content
- * is inert at once (out of the tab order and hidden from AT) while the height
- * animates (reduced-motion aware); focus inside a closing panel moves to its
- * header.
- *
- * An item works on its own too (a single disclosure).
- *
- * CSS custom properties: --forgo-accordion-border, --forgo-accordion-pad,
- *   --forgo-accordion-fg, --forgo-accordion-bg-hover, --forgo-accordion-focus-ring,
- *   --forgo-accordion-transition
- * Parts: heading, trigger, icon, panel, content
+ * @tag forgo-accordion
+ * @attr {boolean} single - At most one item open at a time.
+ * @attr {number} [heading-level=3] - Heading level (1–6) for every item; items may override.
+ * @slot - The <forgo-accordion-item>s.
  */
 import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
@@ -69,6 +58,25 @@ const itemStyles = css`
 `;
 
 
+/**
+ * One section of a <forgo-accordion> — or a standalone disclosure.
+ *
+ * @tag forgo-accordion-item
+ * @attr {string} heading - Heading text (or use the heading slot for rich content).
+ * @attr {boolean} open - Expanded.
+ * @attr {boolean} disabled - Can't be toggled.
+ * @attr {number} heading-level - Heading level (1–6); defaults to the accordion's.
+ * @prop {boolean} open - Expanded.
+ * @method toggle(force?) - Open, close, or flip; fires toggle.
+ * @event toggle - Opened or closed (bubbles; detail { open }).
+ * @slot - The panel content.
+ * @slot heading - Rich heading content (instead of the heading attribute).
+ * @csspart heading - The heading element.
+ * @csspart trigger - The button that toggles.
+ * @csspart icon - The chevron.
+ * @csspart panel - The collapsible region.
+ * @csspart content - The panel's inner content box.
+ */
 export class ForgoAccordionItem extends ForgoBase {
   static observedAttributes = ['open', 'heading', 'disabled', 'heading-level'];
 

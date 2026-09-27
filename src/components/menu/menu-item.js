@@ -1,8 +1,12 @@
 /**
- * <forgo-menu-item> — a data holder for <forgo-menu> / <forgo-context-menu>
- * entries (attributes: icon, data-variant="danger", disabled). An empty
- * shadow root keeps its light content from rendering; the menu reads it.
- * Defined on demand by the menu family (idempotent).
+ * An entry of <forgo-menu> / <forgo-context-menu>: a data holder the menu reads
+ * (its content doesn't render in place). Defined on demand by the menu family.
+ *
+ * @tag forgo-menu-item
+ * @attr {string} icon - Registered icon name.
+ * @attr {'danger'} data-variant - Destructive styling.
+ * @attr {boolean} disabled - Shown but not selectable.
+ * @event click - The entry was chosen (re-dispatched by the menu).
  */
 export function ensureMenuItem() {
   if (customElements.get('forgo-menu-item')) return;

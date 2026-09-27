@@ -1,33 +1,33 @@
 /**
- * <forgo-radio-group> — a labelled set of radio options (WAI-ARIA radio group).
+ * A labelled set of radio options (WAI-ARIA radio group).
  *
- * Usage:
  *   <forgo-radio-group name="plan" aria-label="Plan" value="pro">
  *     <option value="free">Free</option>
  *     <option value="pro" description="Unlimited projects">Pro</option>
  *     <option value="ent" disabled>Enterprise</option>
  *   </forgo-radio-group>
  *
- * Attributes: name, value, disabled, required, orientation (vertical|horizontal),
- *   aria-label. Options: value, label (text), description, disabled, selected.
- * Properties: value, disabled, required, form, validity, checkValidity(),
- *   reportValidity()
- * Events: change (bubbles: true) — user selections only
+ * One Tab stop (the checked option, else the first enabled); arrows move *and*
+ * select, wrapping and skipping disabled options (mirrored in RTL); Home/End
+ * jump; Space selects. Options come from <option> children (value, label or
+ * text, description, disabled, selected) and stay live.
  *
- * One Tab stop (the checked option, else the first enabled); Arrow keys move
- * *and* select, wrapping and skipping disabled options; Home/End jump; Space
- * selects the focused option. Form-associated: submits `value` under `name`;
- * `required` blocks submit with nothing selected; form.reset() restores the
- * initial value; <label for> / aria-label name the group; descriptions are
- * each option's accessible description.
- *
- * CSS custom properties:
- *   --forgo-radio-group-size          dot diameter (16px)
- *   --forgo-radio-group-border        ring color
- *   --forgo-radio-group-checked       checked color
- *   --forgo-radio-group-gap           space between options
- *   --forgo-radio-group-focus-ring    keyboard focus ring
- * Parts: group, option, dot, label, description
+ * @tag forgo-radio-group
+ * @attr {string} value - The selected option's value.
+ * @attr {'vertical'|'horizontal'} [orientation=vertical] - Layout.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a selection to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The selected value.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Selected by the user.
+ * @csspart group - The radio group.
+ * @csspart option - Each option.
+ * @csspart dot - Each option's circle.
+ * @csspart label - Each option's label.
+ * @csspart description - Each option's description.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';

@@ -118,4 +118,10 @@ suite('forgo-segmented', api => {
     await expect(labels).toEqual(['B', 'C']);
     await expect(() => ['b', ''].includes(host.value)).toBe(true);
   });
+
+  test('values changed after connect re-renders the options', async ({ mount, expect }) => {
+    const host = await mount('<forgo-segmented aria-label="S" values="A,B" value="A"></forgo-segmented>');
+    host.setAttribute('values', 'A,B,C');
+    await expect(() => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(b => b.textContent)).toEqual(['A', 'B', 'C']);
+  });
 });

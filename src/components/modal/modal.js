@@ -1,20 +1,22 @@
 /**
- * <forgo-modal> + ForgoConfirm + ForgoPrompt -- modal dialog system.
+ * Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt
+ * helpers that return promises.
  *
- * Usage:
- *   <forgo-modal title="Delete?" danger>Are you sure?</forgo-modal>   → modal.open() → Promise<boolean>
+ *   <forgo-modal id="del" title="Delete?" danger>Are you sure?</forgo-modal>
+ *   const ok  = await document.getElementById('del').open();
  *   const ok  = await ForgoConfirm.show('Delete this?', { danger: true });
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
- * Built on the native <dialog> (showModal), like <forgo-drawer>: top layer,
- * the rest of the page inert, Escape → cancel. Each dialog lives in a
- * self-shadowed host appended to document.body. Focus goes to the initial
- * control, Tab / Shift+Tab stay inside, and focus returns to the element that
- * opened it. The dialog is named by its title and described by its body.
- * Caller-supplied strings are always rendered as text, never markup.
+ * Built on the native <dialog> (showModal): top layer, the rest of the page inert,
+ * Escape cancels. Focus goes to the initial control, Tab stays inside, and focus
+ * returns to the element that opened it. Named by the title, described by the
+ * body; caller strings are always rendered as text. A <forgo-modal>'s content
+ * isn't rendered in place: it is cloned into the dialog body each time it opens.
  *
- * CSS custom properties: --forgo-modal-width / -bg / -border / -radius,
- *   --forgo-overlay-bg (backdrop)
+ * @tag forgo-modal
+ * @attr {string} [title=Confirm] - The dialog title.
+ * @attr {boolean} danger - The confirm button is destructive.
+ * @method open() - Show it; resolves true (confirm) or false (cancel).
  */
 import { css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';

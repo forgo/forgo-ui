@@ -1,22 +1,40 @@
 /**
- * <forgo-input> -- styled text input with prefix and password toggle.
+ * A text input with an optional prefix and a password reveal toggle.
  *
- * Usage:
- *   <forgo-input name="email" placeholder="Email" type="text"></forgo-input>
+ *   <forgo-input name="email" type="email" placeholder="you@example.com"></forgo-input>
  *   <forgo-input name="pass" type="password"></forgo-input>
  *   <forgo-input prefix="https://" name="url" placeholder="example.com"></forgo-input>
  *
- * Attributes: type, prefix, name, placeholder, value, required, pattern,
- *   maxlength, minlength, readonly, autocomplete, inputmode, min, max,
- *   step, title, autofocus, width, disabled
+ * Form-associated with native validation (pattern, min/max…). <label for>
+ * focuses and names the inner field. setError() adds an author error that holds
+ * until clearError().
  *
- * Properties: value, focus()
- * Methods: setError(msg), clearError()
- *
- * Shadow DOM + form-associated (ElementInternals): participates in <form>
- * submission and native validation without a hidden input. <label for> on the
- * host focuses and names the inner field; form.reset() restores the `value`
- * attribute; disabled (or inside <fieldset disabled>) submits nothing.
+ * @tag forgo-input
+ * @attr {'text'|'email'|'password'|'search'|'url'|'tel'|'number'} [type=text] - Input type (read once, at connect).
+ * @attr {string} prefix - Fixed leading text (read once).
+ * @attr {string} value - The value; also the reset default.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {string} pattern - Regex the value must match.
+ * @attr {number} minlength - Minimum length.
+ * @attr {number} maxlength - Maximum length.
+ * @attr {string} min - Minimum (number / date types).
+ * @attr {string} max - Maximum (number / date types).
+ * @attr {string} step - Step (number / date types).
+ * @attr {boolean} readonly - Read-only.
+ * @attr {string} autocomplete - Autofill hint.
+ * @attr {string} inputmode - Virtual keyboard hint.
+ * @attr {string} title - Tooltip / pattern hint.
+ * @attr {boolean} autofocus - Focus on connect.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Must have a value to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The value.
+ * @method setError(message) - Show an error and mark it invalid (also clearError()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Committed (like a native input's change).
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { setState } from '../../shared/states.js';

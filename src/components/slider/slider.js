@@ -1,47 +1,63 @@
 /**
- * <forgo-slider> — single or range slider with linear/log scales, snapping,
- * ticks and precise emission control (WAI-ARIA slider / multi-thumb slider).
+ * A single or range slider: linear or log scales, snapping, ticks and precise
+ * emission control (WAI-ARIA slider / multi-thumb slider).
  *
- * Usage:
  *   <forgo-slider aria-label="Volume" value="40" show-value></forgo-slider>
  *   <forgo-slider aria-label="Frequency" scale="log" min="1" max="1e10" tick-preset="powers" tooltip="drag"></forgo-slider>
- *   <forgo-slider aria-label="Resistor" scale="log" min="1" max="1e7" snap="e3"></forgo-slider>
- *   <forgo-slider aria-label="Level" ticks="0:Off,25:Low,50:Med,75:High,100:Max" snap="ticks"></forgo-slider>
+ *   <forgo-slider aria-label="Level" ticks="0:Off,50:Half,100:Max" snap="ticks"></forgo-slider>
  *   <forgo-slider aria-label="Price" range value="20,80" min-gap="5" thumb-labels="Min price,Max price"></forgo-slider>
- *   el.formatter = v => `${v} Hz`;      // aria-valuetext / tooltip / shown value
+ *   el.formatter = v => `${v} Hz`;      // aria-valuetext, tooltip, shown value
  *
- * Value & range:  min (0), max (100), value ("40" or "20,80" with `range`), range, min-gap,
- *   name (form), disabled
- * Scale & steps:  scale (linear|log), log-base (10), step (1; internal granularity),
- *   output-step (quantizes only the emitted value)
- * Snapping:       snap = ticks | step | 1-2-5 | e3 | e6 | e12 | "1,2,3,5,8"
- * Ticks:          ticks = "0,50:Half,100" (value[:label]) or <option value label> children;
- *   tick-preset = powers | decades | fine | none (log scale, when no ticks given).
- *   Pressing a tick moves the nearest thumb there.
- * Emission:       emit = change (input while dragging + change on release) |
- *   release (the display follows the pointer; input + change fire once on release)
- * Keyboard:       arrows ±1 unit, Shift × key-step-multiplier (10), PageUp/PageDown ±10%,
- *   Home/End. keyboard-mode = step | snap | tick | output (default: snap if snap
- *   stops, tick if author-given ticks, else step) — snap/tick modes move stop
- *   to stop. Auto log-preset ticks are visual only (arrows stay fine-grained).
- * Layout:         vertical, reverse
- * Display:        tooltip = none | always | drag | focus, tooltip-placement
- *   (top|bottom|left|right), show-value, value-text ("{value}%") or the
- *   `formatter` property; thumb-labels ("Minimum,Maximum")
- * Theming:        data-size (sm|md|lg), data-color (neutral|accent|success|warn|danger|confidential),
- *   no-fill, a `track` slot + ::part(rail) for custom (e.g. gradient) tracks
- * Properties:     value (number; [a, b] for range), values (always an array),
- *   formatter, disabled, form
- * Events:         input, change
+ * Keys: arrows ±1 unit (←/→ mirrored in RTL), Shift × key-step-multiplier,
+ * PageUp/PageDown ±10%, Home/End; in snap/tick keyboard modes they move stop to
+ * stop. Pressing a tick moves the nearest thumb there. An invalid configuration
+ * (max ≤ min, log with min ≤ 0) renders disabled with [data-invalid].
  *
- * Built on shared/numeric, shared/scale, shared/series, shared/format and
- * shared/pointer-drag. An invalid configuration (max ≤ min, log with min ≤ 0)
- * renders disabled with [data-invalid] and a console warning.
- *
- * CSS custom properties: --forgo-slider-thumb-size, -track-h, -track-bg, -fill-bg,
- *   -thumb-bg, -thumb-border, -focus-ring, -length (vertical height, 200px),
- *   -tick-fg, -tooltip-bg, -tooltip-fg
- * Parts: track, rail, fill, thumb, tick, tick-label, tooltip, value
+ * @tag forgo-slider
+ * @attr {string} value - "40", or "20,80" with range.
+ * @attr {number} [min=0] - Minimum.
+ * @attr {number} [max=100] - Maximum.
+ * @attr {number} [step=1] - Internal granularity.
+ * @attr {number} output-step - Quantizes only the emitted value.
+ * @attr {'linear'|'log'} [scale=linear] - Scale.
+ * @attr {number} [log-base=10] - Log scale base.
+ * @attr {string} snap - ticks | step | 1-2-5 | e3 | e6 | e12 | a comma list of values.
+ * @attr {string} ticks - "0,50:Half,100" (value[:label]), or <option> children.
+ * @attr {'powers'|'decades'|'fine'|'none'} tick-preset - Log-scale ticks when none are given.
+ * @attr {'change'|'release'} [emit=change] - release: input + change fire once, on release.
+ * @attr {'step'|'snap'|'tick'|'output'} keyboard-mode - What arrow keys move by.
+ * @attr {number} [key-step-multiplier=10] - Shift multiplier.
+ * @attr {boolean} range - Two thumbs.
+ * @attr {number} min-gap - Minimum distance between range thumbs.
+ * @attr {string} thumb-labels - Names for range thumbs ("Minimum,Maximum").
+ * @attr {boolean} vertical - Vertical layout.
+ * @attr {boolean} reverse - Runs max → min.
+ * @attr {'none'|'always'|'drag'|'focus'} [tooltip=none] - When the value bubble shows.
+ * @attr {'top'|'bottom'|'left'|'right'} [tooltip-placement=top] - Bubble side.
+ * @attr {boolean} show-value - Show the value beside the track.
+ * @attr {string} value-text - Template for the shown / announced value ("{value}%").
+ * @attr {boolean} no-fill - No fill between min and the thumb.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Thumb and track size.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [data-color=accent] - Fill color.
+ * @attr {string} name - Form field name (range submits two entries).
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {number|number[]} value - The value ([a, b] with range).
+ * @prop {number[]} values - Always an array.
+ * @prop {Function} formatter - value → string for the shown and announced value.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @event input - The value is changing.
+ * @event change - The value was committed.
+ * @slot track - Custom track content (e.g. a gradient) behind the thumbs.
+ * @csspart track - The track area.
+ * @csspart rail - The rail.
+ * @csspart fill - The fill.
+ * @csspart thumb - Each thumb.
+ * @csspart tick - Each tick.
+ * @csspart tick-label - Each tick label.
+ * @csspart tooltip - The value bubble.
+ * @csspart value - The shown value.
+ * @cssstate ticks - Has ticks.
+ * @cssstate tick-labels - Ticks have labels.
  */
 import { FormControl, css, isDisabled, syncLabel, labelText } from '../base.js';
 import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';

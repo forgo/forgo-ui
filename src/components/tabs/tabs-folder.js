@@ -1,14 +1,29 @@
 /**
- * <forgo-tabs-folder> — file-folder tabs.
+ * File-folder tabs: the active tab joins a content surface; `separator` draws the
+ * rail the tabs hang from. Always fit-content. Same keys and API as
+ * <forgo-tabs-line>.
  *
- * The active tab joins a content surface like a folder file tab; an
- * optional `separator` draws the rail the tabs hang from. Always
- * fit-content (no span). Independent of the line/box variants (shares
- * only <forgo-tab> and ForgoTabsBase).
+ *   <forgo-tabs-folder value="a" separator aria-label="Files">
+ *     <forgo-tab value="a">index.html</forgo-tab>
+ *     <forgo-tab value="b">app.js</forgo-tab>
+ *   </forgo-tabs-folder>
  *
- * Attributes: value, orientation(vertical), tab-position(top|bottom for
- * horizontal, left|right for vertical), justify(left|right), separator,
- * overflow, data-color, data-size.
+ * @tag forgo-tabs-folder
+ * @attr {string} value - The selected tab's value.
+ * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
+ * @attr {'fill'|'fit-content'} span - Tab widths.
+ * @attr {'left'|'right'} justify - Align the tabs.
+ * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} data-color - Selected color (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale (passed to the tabs).
+ * @event change - Selected by the user (detail { value }).
+ * @slot - The <forgo-tab>s.
+ * @csspart tablist - The tab row.
+ * @csspart overflow - The ⋯ button.
+ * @csspart overflow-panel - The overflow menu.
+ * @csspart item - Each overflow menu entry.
+ * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
+ * @attr {boolean} separator - Draw the rail.
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';

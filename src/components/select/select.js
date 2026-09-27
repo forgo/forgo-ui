@@ -1,22 +1,30 @@
 /**
- * <forgo-select> -- single searchable select (replaces <select>).
+ * A single select with an optional search box (replaces <select>).
  *
- * Usage:
  *   <forgo-select name="role" placeholder="Choose role" value="admin">
  *     <option value="admin">Admin</option>
  *     <option value="user">User</option>
  *   </forgo-select>
  *
- * Attributes: name, value, placeholder, width, search (true|false), disabled, required
- * Properties: value, disabled, required, form, validity
- * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms)
- * Events: change (bubbles: true), search (for async mode)
+ * The list lives in this shadow root and renders in the top layer. Without a
+ * search box (search="false") typing jumps to an option, like a native select.
+ * <option> children stay live.
  *
- * Shadow DOM + form-associated (ElementInternals) -- submits its value with the
- * form, no hidden input. The trigger lives in the shadow root; the dropdown is
- * a self-shadowed panel managed by ForgoListbox. `required` blocks submit while
- * empty; form.reset() restores the `value` attribute; <label for> and
- * aria-label name the trigger.
+ * @tag forgo-select
+ * @attr {string} value - The selected value.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {boolean} [search=true] - Show a search box ("false" hides it).
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a selection to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The selected value.
+ * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Selected by the user.
+ * @event search - Async mode: filter for detail.query.
  */
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';

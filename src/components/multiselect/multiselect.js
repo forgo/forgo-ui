@@ -1,24 +1,29 @@
 /**
- * <forgo-multiselect> -- multiple selection with pills.
+ * A multiple-choice select: chosen options show as removable pills.
  *
- * Usage:
  *   <forgo-multiselect name="roles" placeholder="Select roles">
  *     <option value="admin">Admin</option>
- *     <option value="user">User</option>
+ *     <option value="user" selected>User</option>
  *   </forgo-multiselect>
  *
- * Attributes: name, placeholder, width, value (comma-separated initial selection),
- *   disabled, required, aria-label. <option selected> also preselects.
- * Properties: value (comma-separated; settable), selectedValues (array), disabled,
- *   required, form, validity
- * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms), clear()
- * Events: change (bubbles: true) — user picks/removals only, never init or API calls;
- *   search (async mode)
+ * Each selected value submits as its own FormData entry under `name`.
+ * Backspace on the trigger removes the last pill. <option> children stay live.
  *
- * Shadow DOM + form-associated. Each selected value submits as its own entry
- * under `name` (FormData), no hidden input. `required` blocks submit while
- * empty; form.reset() restores the initial selection; <label for> and
- * aria-label name the trigger. Backspace on the trigger removes the last pill.
+ * @tag forgo-multiselect
+ * @attr {string} value - Initial selection, comma-separated (<option selected> also preselects).
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a selection to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - Selected values, comma-joined (set a string or an array).
+ * @prop {string[]} selectedValues - Selected values.
+ * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync, clear).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Picked or removed by the user.
+ * @event search - Async mode: filter for detail.query.
  */
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
