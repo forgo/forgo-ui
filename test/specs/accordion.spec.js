@@ -1,5 +1,6 @@
 import '../../src/components/accordion/accordion.js';
 import { suite } from '../harness/core.js';
+import { a11yContract } from '../harness/conformance.js';
 
 const markup = (attrs = '') => `<forgo-accordion ${attrs}>
   <forgo-accordion-item heading="Shipping" open><a href="#x" id=ship-link>Rates</a> and times.</forgo-accordion-item>
@@ -11,7 +12,12 @@ const item = label => () => [...document.querySelectorAll('forgo-accordion-item'
 const btn = label => () => item(label)().shadowRoot.querySelector('.trigger');
 const panel = label => () => item(label)().shadowRoot.querySelector('[role=region]');
 
-suite('forgo-accordion', ({ test }) => {
+suite('forgo-accordion', api => {
+  const { test } = api;
+  a11yContract(api, {
+    variants: { default: markup(), single: markup('single') },
+    part: h => h.querySelector('forgo-accordion-item').shadowRoot.querySelector('.trigger'), role: 'button', name: 'Shipping',
+  });
   test('semantics: heading > button[aria-expanded,aria-controls] → region labelled by it', async ({ mount, expect }) => {
     const acc = await mount(markup());
     await expect(btn('Shipping')).toHaveRole('button');

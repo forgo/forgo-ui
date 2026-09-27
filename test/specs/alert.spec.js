@@ -1,10 +1,19 @@
 import '../../src/components/alert/alert.js';
 import { suite } from '../harness/core.js';
+import { a11yContract } from '../harness/conformance.js';
 
 const box = h => h.shadowRoot.querySelector('.alert');
 const dismissBtn = h => h.shadowRoot.querySelector('.dismiss');
 
-suite('forgo-alert', ({ test, each }) => {
+suite('forgo-alert', api => {
+  const { test, each } = api;
+  a11yContract(api, {
+    variants: {
+      dismissible: '<forgo-alert kind="warn" heading="Heads up" dismissible>Body</forgo-alert>',
+      live: '<forgo-alert kind="danger" heading="Failed" live>Body</forgo-alert>',
+      info: '<forgo-alert heading="Note">Body</forgo-alert>',
+    },
+  });
   test('static alert: a region named by its heading; audits clean', async ({ mount, expect }) => {
     const host = await mount('<forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>');
     await expect(box(host)).toHaveRole('region');

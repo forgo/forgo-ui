@@ -309,4 +309,18 @@ suite('forgo-slider', api => {
     await expect(() => thumbs(host).length).toBe(1);
     await expect(() => host.value).toBe(40);
   });
+
+  test('RTL: a horizontal slider runs right-to-left; ← increases, pointer maps mirrored', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl" style="width:300px">' + markup('aria-label="V" value="50"') + '</div>');
+    const h = document.querySelector('forgo-slider');
+    h.shadowRoot.querySelector('.thumb').focus();
+    await user.press('ArrowLeft');
+    await expect(() => h.value).toBe(51);
+    await user.press('ArrowRight');
+    await expect(() => h.value).toBe(50);
+    const t = h.shadowRoot.querySelector('.thumb').getBoundingClientRect(), r = h.getBoundingClientRect();
+    await expect(() => t.left + t.width / 2 > r.left + r.width / 2 - 2).toBe(true);   // min at the right: 50 sits at centre
+    h.value = 80;
+    await expect(() => h.shadowRoot.querySelector('.thumb').getBoundingClientRect().left < r.left + r.width / 2).toBe(true);
+  });
 });

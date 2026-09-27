@@ -1,7 +1,7 @@
 import '../../src/components/drawer/drawer.js';
 import '../../src/components/button/button.js';
 import { suite } from '../harness/core.js';
-import { lifecycleContract } from '../harness/conformance.js';
+import { lifecycleContract, a11yContract } from '../harness/conformance.js';
 
 const markup = (attrs = '') => `<button id=opener>Open settings</button>
 <forgo-drawer ${attrs}>
@@ -23,6 +23,7 @@ async function openFromButton({ mount, user, expect }, attrs) {
 
 suite('forgo-drawer', api => {
   const { test, each } = api;
+  a11yContract(api, { variants: { closed: markup() } });
   lifecycleContract(api, {
     markup: `<forgo-drawer><span slot="header">Settings</span><button id=inner>Inner</button></forgo-drawer>`,
     open: async ({ expect }, host) => { host.show(); await expect(() => host.hasAttribute('open')).toBe(true); },

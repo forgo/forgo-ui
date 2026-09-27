@@ -3,7 +3,7 @@ import '../../src/components/tabs/tabs-line.js';
 import '../../src/components/tabs/tabs-box.js';
 import '../../src/components/tabs/tabs-folder.js';
 import { suite } from '../harness/core.js';
-import { cursorAt, lifecycleContract } from '../harness/conformance.js';
+import { cursorAt, lifecycleContract, a11yContract } from '../harness/conformance.js';
 
 const VARIANTS = ['forgo-tabs-line', 'forgo-tabs-box', 'forgo-tabs-folder'];
 const tabsMarkup = (tag, attrs = '') => `<div>
@@ -21,6 +21,10 @@ const tablist = host => host.shadowRoot.querySelector('[role=tablist]');
 
 suite('forgo-tabs', api => {
   const { test, each } = api;
+  a11yContract(api, {
+    variants: Object.fromEntries(VARIANTS.map(tag => [tag, tabsMarkup(tag)])),
+    part: h => h.querySelector('forgo-tab[value="b"]'), role: 'tab', name: 'Beta',
+  });
   lifecycleContract(api, { markup: tabsMarkup('forgo-tabs-line') });
   each(VARIANTS.map(tag => ({ tag })), r => `${r.tag}: tablist/tab/tabpanel semantics audit clean`, async ({ mount, expect }, { tag }) => {
     const wrap = await mount(tabsMarkup(tag));
@@ -162,5 +166,15 @@ suite('forgo-tabs', api => {
     const wrap = await mount('<div><forgo-tabs-line line-width="3" value="a"><forgo-tab value="a">A</forgo-tab></forgo-tabs-line></div>');
     const host = wrap.querySelector('forgo-tabs-line');
     await expect(() => host.style.getPropertyValue('--forgo-tabs-line-width')).toBe('3px');
+  });
+
+  test('RTL: horizontal tabs mirror ← →', async ({ mount, user, expect }) => {
+    await mount(`<div dir="rtl">${tabsMarkup('forgo-tabs-line')}</div>`);
+    const host = document.querySelector('forgo-tabs-line');
+    await user.click(tab('b'));
+    await user.press('ArrowLeft');
+    await expect(() => host.value).toBe('d');                 // next enabled (c is disabled)
+    await user.press('ArrowRight');
+    await expect(() => host.value).toBe('b');
   });
 });

@@ -31,6 +31,8 @@ suite('forgo-date-picker', api => {
   disabledContract(api, {
     markup: a => markup(`aria-label="Due" value="2026-03-15" ${a}`), part: field, state: h => h.value,
     form: { name: 'due', valueAttrs: 'value="2026-03-15"' },
+    open: async ({ user }, h) => { await user.click(button(h)); },
+    isOpen: h => dialog(h).classList.contains('open'),
   });
 
   formControlContract(api, {
@@ -198,4 +200,16 @@ suite('forgo-date-picker', api => {
       await openVia(ctx, host);
       await ctx.expect(() => host.shadowRoot.querySelector('th').textContent.replace('.', '')).toBe(first);
     });
+
+  test('RTL: the calendar grid mirrors ← →', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl">' + markup('aria-label="D" value="2026-03-15"') + '</div>');
+    const h = document.querySelector('forgo-date-picker');
+    await user.click(button(h));
+    await expect(() => focusedDate(h)).toBe('2026-03-15');
+    await user.press('ArrowLeft');
+    await expect(() => focusedDate(h)).toBe('2026-03-16');
+    await user.press('ArrowRight');
+    await expect(() => focusedDate(h)).toBe('2026-03-15');
+    await user.press('Escape');
+  });
 });

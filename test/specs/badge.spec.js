@@ -1,10 +1,16 @@
 import '../../src/components/badge/badge.js';
 import '../../src/components/icon/icon.js';
 import { suite, matrix } from '../harness/core.js';
+import { a11yContract } from '../harness/conformance.js';
 
 const box = h => h.shadowRoot.querySelector('.badge');
 
-suite('forgo-badge', ({ test, each }) => {
+suite('forgo-badge', api => {
+  const { test, each } = api;
+  a11yContract(api, {
+    variants: { text: '<forgo-badge>Draft</forgo-badge>', count: '<forgo-badge count="7" label="unread"></forgo-badge>', dot: '<forgo-badge dot label="Online"></forgo-badge>' },
+    focusVisible: false,
+  });
   test('renders its text as-is (read as plain text)', async ({ mount, expect }) => {
     const wrap = await mount('<p>Status: <forgo-badge>Draft</forgo-badge></p>');
     await expect(wrap).toHaveNoA11yViolations();

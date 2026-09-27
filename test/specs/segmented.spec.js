@@ -96,4 +96,14 @@ suite('forgo-segmented', api => {
     const host = await mount('<forgo-segmented aria-label="Size"><option value="s">Small</option><option value="m" selected>Medium</option></forgo-segmented>');
     await expect(() => host.value).toBe('m');
   });
+
+  test('RTL: ← moves to the next option', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl"><forgo-segmented aria-label="S" values="A,B,C" value="A"></forgo-segmented></div>');
+    const h = document.querySelector('forgo-segmented');
+    h.focus();
+    await user.press('ArrowLeft');
+    await expect(() => h.value).toBe('B');
+    await user.press('ArrowRight');
+    await expect(() => h.value).toBe('A');
+  });
 });

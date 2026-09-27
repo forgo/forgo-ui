@@ -1,10 +1,16 @@
 import '../../src/components/progress/progress.js';
 import { suite } from '../harness/core.js';
+import { a11yContract } from '../harness/conformance.js';
 
 const bar = h => h.shadowRoot.querySelector('.track');
 const fillW = h => h.shadowRoot.querySelector('.fill').getBoundingClientRect().width / bar(h).getBoundingClientRect().width;
 
-suite('forgo-progress', ({ test }) => {
+suite('forgo-progress', api => {
+  const { test } = api;
+  a11yContract(api, {
+    variants: { progress: '<forgo-progress aria-label="Upload" value="40"></forgo-progress>', indeterminate: '<forgo-progress aria-label="Loading"></forgo-progress>', meter: '<forgo-meter aria-label="Disk" value="0.6"></forgo-meter>' },
+    part: h => h.shadowRoot.querySelector('[role]'), role: 'progressbar', name: 'Upload', focusVisible: false,
+  });
   test('progressbar: now / min / max / text, named by aria-label', async ({ mount, expect }) => {
     const host = await mount('<forgo-progress aria-label="Uploading" value="40"></forgo-progress>');
     await expect(bar(host)).toHaveRole('progressbar');

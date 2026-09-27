@@ -96,4 +96,12 @@ suite('forgo-radio-group', api => {
     const host = await mount(markup('aria-label="Plan" orientation="horizontal"'));
     await expect(() => Math.round(radio(host, 'Free')().getBoundingClientRect().top) === Math.round(radio(host, 'Team')().getBoundingClientRect().top)).toBe(true);
   });
+
+  test('RTL: ← selects the next option', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl"><forgo-radio-group aria-label="R" orientation="horizontal" value="a"><option value="a">A</option><option value="b">B</option></forgo-radio-group></div>');
+    const h = document.querySelector('forgo-radio-group');
+    h.shadowRoot.querySelector('[aria-checked="true"]').focus();
+    await user.press('ArrowLeft');
+    await expect(() => h.value).toBe('b');
+  });
 });

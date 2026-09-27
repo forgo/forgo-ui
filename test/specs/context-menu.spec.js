@@ -1,6 +1,6 @@
 import '../../src/components/menu/context-menu.js';
 import { suite } from '../harness/core.js';
-import { focusFlowContract, lifecycleContract } from '../harness/conformance.js';
+import { focusFlowContract, lifecycleContract, a11yContract } from '../harness/conformance.js';
 
 const markup = `<div id=area tabindex="0" style="width:300px;height:120px;background:#222">Area</div>
 <forgo-context-menu for="area">
@@ -16,6 +16,7 @@ const item = label => () => [...panel().querySelectorAll('[role=menuitem]')].fin
 
 suite('forgo-context-menu', api => {
   const { test } = api;
+  a11yContract(api, { variants: { default: markup }, focusVisible: false });
   lifecycleContract(api, {
     markup: `<div id=area tabindex="0">Area<forgo-context-menu><forgo-menu-item>Copy</forgo-menu-item></forgo-context-menu></div>`,
     open: async ({ user, expect }, host) => { await user.click(host); await user.press('Shift+F10'); await expect(() => host.querySelector('forgo-context-menu').isOpen).toBe(true); },

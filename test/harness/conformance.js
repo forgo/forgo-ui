@@ -7,6 +7,7 @@
  *     part: host => host.shadowRoot.querySelector('.control'),   // the interactive part
  *     state: host => host.checked,                               // must not change when disabled
  *     form: { name: 'agree' },                                   // form control? (optional)
+ *     open: async (ctx, host) => {…}, isOpen: host => boolean,   // popup? (optional)
  *   });
  *
  * `api` is the object a suite body receives ({ test, each }). `fixme` lists
@@ -64,6 +65,27 @@ export function disabledContract(api, cfg) {
     await expect(() => clicks > 0).toBe(true);
     await expect(part(host)).not.toBeDisabled();
   });
+
+  if (cfg.open) {
+    /* Disabling the focused control sends focus to <body> (the browser's focus
+       fixup, as for native controls); what must never happen is focus left
+       on something hidden inside the closed popup. */
+    t('disabled: disabling while open closes the popup; focus not stranded in it', async ctx => {
+      const host = await ctx.mount(markup(''));
+      await cfg.open(ctx, host);
+      await ctx.note('set disabled while open');
+      host.setAttribute('disabled', '');
+      await ctx.expect(() => cfg.isOpen(host)).toBe(false);
+      await ctx.expect(() => {
+        let a = document.activeElement;
+        while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+        return a === document.body || a.checkVisibility();
+      }).toBe(true);
+      host.removeAttribute('disabled');
+      await cfg.open(ctx, host);
+      await ctx.expect(() => cfg.isOpen(host)).toBe(true);
+    });
+  }
 
   if (form) {
     t('disabled: submits nothing', async ({ mount, fixture, expect }) => {

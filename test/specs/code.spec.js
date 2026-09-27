@@ -1,10 +1,15 @@
 import '../../src/components/code/code.js';
 import { suite } from '../harness/core.js';
+import { a11yContract } from '../harness/conformance.js';
 import { withClipboard, recordingClipboard } from '../harness/stubs.js';
 
 const codeEl = h => h.shadowRoot.querySelector('code');
 
-suite('forgo-code', ({ test }) => {
+suite('forgo-code', api => {
+  const { test } = api;
+  a11yContract(api, {
+    variants: { default: '<forgo-code language="js" code="const a = 1;"></forgo-code>', plain: '<forgo-code code="x" no-copy></forgo-code>' },
+  });
   test('source from a <template>, dedented; language label; focusable, named region', async ({ mount, expect }) => {
     const host = await mount(`<forgo-code language="js"><template>
         const x = 1;
