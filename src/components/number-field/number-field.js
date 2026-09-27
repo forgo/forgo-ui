@@ -26,7 +26,6 @@
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
-import { setState } from '../../shared/states.js';
 
 const styles = css`
   :host { display: inline-block; }
@@ -137,11 +136,7 @@ export class ForgoNumberField extends FormControl {
     this._commit();
   }
 
-  _commit() {
-    if (this._committed === this._field.value) return;
-    this._committed = this._field.value;
-    this.dispatchEvent(new Event('change', { bubbles: true }));
-  }
+  _commit() { this._commitChange(this._field.value); }
 
   _onKey(e) {
     if (e.key === 'Enter' && !e.isComposing) { this._commit(); implicitSubmit(this._internals); return; }
@@ -186,11 +181,8 @@ export class ForgoNumberField extends FormControl {
     else if (isStepMismatch(v, step, min ?? 0)) {
       flags = { stepMismatch: true }; msg = `Please enter a multiple of ${step}.`;
     }
-    this._internals.setValidity(flags, msg, this._field);
     this._internals.setFormValue(Number.isFinite(v) ? text : '', this._field.value);
-    const invalid = !!msg && !flags.valueMissing;
-    if (invalid) this._field.setAttribute('aria-invalid', 'true'); else this._field.removeAttribute('aria-invalid');
-    setState(this._internals, 'invalid', invalid);
+    this._applyValidity(flags, msg, this._field);
   }
 
   get value() { const v = this._parse(this._field.value); return Number.isFinite(v) ? this._field.value.trim() : ''; }

@@ -35,7 +35,6 @@ import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
-import { setState } from '../../shared/states.js';
 import { uid } from '../../shared/ids.js';
 import { isRtl } from '../../shared/dir.js';
 
@@ -271,10 +270,7 @@ export class ForgoDatePicker extends FormControl {
     if (d) this._field.value = toISO(d);
     this._text = this._field.value;
     this._sync();
-    if (this._committed !== this.value) {
-      this._committed = this.value;
-      this.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    this._commitChange(this.value);
   }
 
   _pick(d) {
@@ -283,10 +279,7 @@ export class ForgoDatePicker extends FormControl {
     this._text = this._field.value;
     this._sync();
     this.close();
-    if (this._committed !== this.value) {
-      this._committed = this.value;
-      this.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    this._commitChange(this.value);
   }
 
   _syncAttrs() {
@@ -311,11 +304,7 @@ export class ForgoDatePicker extends FormControl {
     else if (text && !d) { flags = { badInput: true }; msg = 'Enter a date as YYYY-MM-DD.'; }
     else if (d && this._min && d < this._min) { flags = { rangeUnderflow: true }; msg = `Choose ${toISO(this._min)} or later.`; }
     else if (d && this._max && d > this._max) { flags = { rangeOverflow: true }; msg = `Choose ${toISO(this._max)} or earlier.`; }
-    this._internals.setValidity(flags, msg, this._field);
-    const invalid = !!msg && !(flags.valueMissing);
-    if (invalid) this._field.setAttribute('aria-invalid', 'true');
-    else this._field.removeAttribute('aria-invalid');
-    setState(this._internals, 'invalid', invalid);
+    this._applyValidity(flags, msg, this._field);
     /* APG: the button's name says what it does and the current choice */
     const fmt = d ? new Intl.DateTimeFormat(this._locale, { dateStyle: 'full' }).format(d) : '';
     this._btn.setAttribute('aria-label', d ? `Change date, ${fmt}` : 'Choose date');

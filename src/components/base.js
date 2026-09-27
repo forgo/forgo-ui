@@ -28,6 +28,7 @@ export function html(strings, ...values) {
    components can keep importing `esc` from the base module. */
 
 export { esc } from '../shared/escape.js';
+import { setState } from '../shared/states.js';
 
 /* ── Design tokens as adoptable stylesheet ───────────────────────── */
 
@@ -191,6 +192,27 @@ export class FormControl extends ForgoBase {
   get willValidate() { return this._internals.willValidate; }
   checkValidity() { return this._internals.checkValidity(); }
   reportValidity() { return this._internals.reportValidity(); }
+
+  /**
+   * One validity ladder result → validity (anchored to the inner control),
+   * aria-invalid and :state(invalid). `valueMissing` alone (an untouched
+   * required field) isn't shown as an error — like native :user-invalid.
+   */
+  _applyValidity(flags, message, anchor) {
+    this._internals.setValidity(message ? flags : {}, message || '', anchor);
+    const invalid = !!message && !flags.valueMissing;
+    if (invalid) anchor.setAttribute('aria-invalid', 'true'); else anchor.removeAttribute('aria-invalid');
+    setState(this._internals, 'invalid', invalid);
+    return invalid;
+  }
+
+  /** Fire `change` when the committed value moved (blur, Enter, pick…). */
+  _commitChange(value) {
+    if (this._committed === value) return false;
+    this._committed = value;
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
 
   /** Mirror `required` onto the inner control for AT. */
   _syncRequired(target) {

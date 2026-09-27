@@ -19,6 +19,7 @@
  * attribute; disabled (or inside <fieldset disabled>) submits nothing.
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { setState } from '../../shared/states.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -39,8 +40,8 @@ const styles = css`
     border-color: var(--forgo-input-border-focus, var(--forgo-accent, #6d9cff));
     box-shadow: var(--forgo-input-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
-  :host(.has-error) { border-color: var(--forgo-danger, #ef4444); }
-  :host(.has-error:focus-within) {
+  :host(:state(invalid)) { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid):focus-within) {
     box-shadow: var(--forgo-input-focus-ring-danger, var(--forgo-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444));
   }
   .field {
@@ -73,11 +74,12 @@ const styles = css`
     position: absolute; top: 100%; left: 0; margin-top: 4px;
     color: var(--forgo-danger, #ef4444); font-size: 0.85em; display: none;
   }
-  :host(.has-error) .error { display: block; }
+  :host(:state(invalid)) .error { display: block; }
 `;
 
 export class ForgoInput extends FormControl {
-  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly', 'aria-label', 'width']; }
+  /* forwarded attributes stay live after connect */
+  static get observedAttributes() { return [...new Set([...FWD, 'disabled', 'aria-label', 'width'])]; }
 
   constructor() {
     super();
@@ -149,8 +151,9 @@ export class ForgoInput extends FormControl {
     if (name === 'disabled') this._syncDisabled();
     else if (name === 'aria-label') syncLabel(this, this._internals, this._input);
     else if (name === 'value') { if (this._input.value !== val) this._input.value = val || ''; this._sync(); }
-    else if (name === 'placeholder' || name === 'required' || name === 'readonly') {
+    else if (FWD.includes(name)) {
       if (val == null) this._input.removeAttribute(name); else this._input.setAttribute(name, val);
+      this._sync();
     }
   }
 
@@ -165,8 +168,9 @@ export class ForgoInput extends FormControl {
   _sync() {
     if (!this._input) return;
     this._internals.setFormValue(this._input.value);
-    this._internals.setValidity(
-      this._input.validity, this._input.validationMessage, this._input);
+    /* an author error (setError) holds until clearError(); else native validity */
+    if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._input);
+    else this._internals.setValidity(this._input.validity, this._input.validationMessage, this._input);
   }
 
   get value() { return this._input ? this._input.value : (this.getAttribute('value') || ''); }
@@ -175,17 +179,19 @@ export class ForgoInput extends FormControl {
 
   setError(msg) {
     if (!this._error) return;
+    this._customError = msg;
     this._error.textContent = msg;
-    this.classList.add('has-error');
+    setState(this._internals, 'invalid', true);
     this._input.setAttribute('aria-invalid', 'true');
     this._input.setAttribute('aria-describedby', 'error');
-    this._internals.setValidity({ customError: true }, msg, this._input);
+    this._sync();
   }
 
   clearError() {
     if (!this._error) return;
+    this._customError = '';
     this._error.textContent = '';
-    this.classList.remove('has-error');
+    setState(this._internals, 'invalid', false);
     this._input.removeAttribute('aria-invalid');
     this._input.removeAttribute('aria-describedby');
     this._sync();
