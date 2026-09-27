@@ -18,7 +18,7 @@
  * CSS custom properties: --forgo-copy-button-size / -fg / -fg-hover / -bg-hover / -success
  * Parts: button
  */
-import { ForgoBase, css, isDisabled } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
 
@@ -38,7 +38,7 @@ const styles = css`
 `;
 
 export class ForgoCopyButton extends ForgoBase {
-  static observedAttributes = ['label', 'disabled'];
+  static observedAttributes = ['label', 'aria-label', 'disabled'];
 
   constructor() {
     super();
@@ -55,7 +55,7 @@ export class ForgoCopyButton extends ForgoBase {
   attributeChangedCallback() { this._sync(); }
 
   _sync() {
-    this._btn.setAttribute('aria-label', this.getAttribute('label') || 'Copy');
+    syncLabel(this, null, this._btn, { attr: 'label', fallback: 'Copy' });
     this._btn.disabled = isDisabled(this);
   }
 

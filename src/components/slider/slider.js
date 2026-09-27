@@ -43,7 +43,7 @@
  *   -tick-fg, -tooltip-bg, -tooltip-fg
  * Parts: track, rail, fill, thumb, tick, tick-label, tooltip, value
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, labelText } from '../base.js';
 import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';
 import { linearScale, logScale, validateRange } from '../../shared/scale.js';
 import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
@@ -385,7 +385,7 @@ export class ForgoSlider extends FormControl {
     const [a, b] = vals.length === 2 ? [Math.min(...pos), Math.max(...pos)] : reverse ? [pos[0], 1] : [0, pos[0]];
     this._fill.style.setProperty('--a', String(a));
     this._fill.style.setProperty('--b', String(b));
-    const hostLabel = this.getAttribute('aria-label') || '';
+    const hostLabel = labelText(this, this._internals);
     vals.forEach((v, i) => {
       const t = this._thumbs[i];
       const [lo, hi] = this._bounds(i, vals);

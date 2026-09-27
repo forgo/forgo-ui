@@ -95,12 +95,20 @@ export function guardDisabled(host) {
    <label for> and aria-label name the *host*; the focusable control lives
    in the shadow root, where those associations can't reach. Mirror the
    host's name onto the inner control. `internals` is optional
-   (form-associated hosts get their <label>s from internals.labels). */
-export function syncLabel(host, internals, target) {
+   (form-associated hosts get their <label>s from internals.labels).
+
+   Order: host aria-label → the component's own `label` attribute (opt.
+   `attr`) → <label for> → `fallback`. labelText() returns the text;
+   syncLabel() writes it (or removes aria-label when there is none). */
+export function labelText(host, internals, { attr, fallback = '' } = {}) {
   /* internals.labels throws unless the host is form-associated */
   const labels = internals && host.constructor.formAssociated ? [...internals.labels] : [];
-  const text = (host.getAttribute('aria-label') ||
-    labels.map(l => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).trim();
+  return (host.getAttribute('aria-label') || (attr && host.getAttribute(attr)) ||
+    labels.map(l => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ') || fallback).trim();
+}
+
+export function syncLabel(host, internals, target, opts) {
+  const text = labelText(host, internals, opts);
   if (text) target.setAttribute('aria-label', text);
   else target.removeAttribute('aria-label');
 }

@@ -21,7 +21,7 @@
  *
  * Attributes:
  *   icon      — required, name of the registered icon to render.
- *   label     — required, aria-label text.
+ *   label     — required: the button's accessible name (host aria-label wins).
  *   disabled  — boolean, propagates to the inner <button>.
  *   pressed   — boolean; exposes aria-pressed (a toggle button's on state).
  *   toggle    — boolean; clicks flip `pressed` and fire `change`.
@@ -35,7 +35,7 @@
  *   <forgo-icon-button icon="trash" label="Delete" data-variant="danger"
  *                       data-size="sm"></forgo-icon-button>
  */
-import { ForgoBase, css, isDisabled } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 
 const styles = css`
@@ -80,7 +80,7 @@ const styles = css`
 `;
 
 export class ForgoIconButton extends ForgoBase {
-  static observedAttributes = ['icon', 'label', 'disabled', 'pressed', 'toggle'];
+  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle'];
 
   constructor() {
     super();
@@ -108,7 +108,7 @@ export class ForgoIconButton extends ForgoBase {
 
   _sync(name) {
     if (name === 'icon') this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); // tenet-ok: registry SVG
-    else if (name === 'label') this._btn.setAttribute('aria-label', this.getAttribute('label') || '');
+    else if (name === 'label' || name === 'aria-label') syncLabel(this, null, this._btn, { attr: 'label' });
     else if (name === 'disabled') this._btn.disabled = isDisabled(this);
     else if (name === 'pressed' || name === 'toggle') {
       const on = this.hasAttribute('toggle') || this.hasAttribute('pressed');

@@ -55,4 +55,13 @@ suite('forgo-icon-button', api => {
     await expect(() => !!host.shadowRoot.querySelector('svg')).toBe(true);
     await expect(() => host.shadowRoot.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
   });
+
+  test('host aria-label wins over label; no name at all leaves no empty aria-label', async ({ mount, expect }) => {
+    const host = await mount('<forgo-icon-button icon="x" label="Close" aria-label="Dismiss dialog"></forgo-icon-button>');
+    await expect(() => host.button).toHaveAccessibleName('Dismiss dialog');
+    host.removeAttribute('aria-label');
+    await expect(() => host.button).toHaveAccessibleName('Close');
+    host.removeAttribute('label');
+    await expect(() => host.button.hasAttribute('aria-label')).toBe(false);
+  });
 });

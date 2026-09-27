@@ -288,8 +288,7 @@ export class ForgoFileDrop extends FormControl {
     for (const rm of this._list.querySelectorAll('.remove')) rm.disabled = disabled;
     this._input.accept = this.getAttribute('accept') || '';
     this._input.multiple = this.multiple;
-    if (this.hasAttribute('label')) this._zone.setAttribute('aria-label', this.getAttribute('label'));
-    else syncLabel(this, this._internals, this._zone);
+    syncLabel(this, this._internals, this._zone, { attr: 'label' });
     const required = this.required;
     this._syncRequired(this._zone);
 

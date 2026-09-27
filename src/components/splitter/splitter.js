@@ -31,7 +31,7 @@
  *   --forgo-splitter-pane-min (pane min size, e.g. 120px)
  * Parts: start, end, divider
  */
-import { ForgoBase, css, isDisabled } from '../base.js';
+import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
 import { rangeKey, axisKeys } from '../../shared/range-keys.js';
 import { startDrag } from '../../shared/pointer-drag.js';
@@ -84,7 +84,7 @@ const styles = css`
 const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
 
 export class ForgoSplitter extends ForgoBase {
-  static observedAttributes = ['value', 'min', 'max', 'vertical', 'label', 'disabled'];
+  static observedAttributes = ['value', 'min', 'max', 'vertical', 'label', 'aria-label', 'disabled'];
 
   constructor() {
     super();
@@ -121,7 +121,7 @@ export class ForgoSplitter extends ForgoBase {
     d.setAttribute('aria-valuemax', String(this.max));
     /* the divider's line runs across the split: panes side by side → a vertical separator */
     d.setAttribute('aria-orientation', this.hasAttribute('vertical') ? 'horizontal' : 'vertical');
-    d.setAttribute('aria-label', this.getAttribute('label') || 'Resize');
+    syncLabel(this, null, d, { attr: 'label', fallback: 'Resize' });
     const off = isDisabled(this);
     d.tabIndex = off ? -1 : 0;
     if (off) d.setAttribute('aria-disabled', 'true'); else d.removeAttribute('aria-disabled');
