@@ -32,6 +32,7 @@
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
+import { setState } from '../../shared/states.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -63,7 +64,7 @@ const styles = css`
   @supports (field-sizing: content) {
     :host([autogrow]) .field { field-sizing: content; }
   }
-  :host(.has-error) .field { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .field { border-color: var(--forgo-danger, #ef4444); }
   .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 0; }
   .meta:empty { display: none; }
   .error { color: var(--forgo-danger, #ef4444); font-size: 0.85em; }
@@ -156,11 +157,11 @@ export class ForgoTextarea extends FormControl {
 
   _sync() {
     this._internals.setFormValue(this._field.value, this._field.value);
-    if (!this.classList.contains('has-error'))
-      this._internals.setValidity(this._field.validity, this._field.validationMessage, this._field);
+    if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._field);
+    else this._internals.setValidity(this._field.validity, this._field.validationMessage, this._field);
     const max = parseInt(this.getAttribute('maxlength'), 10);
     const describedBy = [];
-    if (this.classList.contains('has-error')) describedBy.push('error');
+    if (this._customError) describedBy.push('error');
     if (this.hasAttribute('show-count')) {
       const n = this._field.value.length;
       this._count.textContent = max > 0 ? `${n} / ${max}` : String(n);
@@ -177,16 +178,17 @@ export class ForgoTextarea extends FormControl {
   }
 
   setError(msg) {
+    this._customError = msg;
     this._error.textContent = msg;
-    this.classList.add('has-error');
+    setState(this._internals, 'invalid', true);
     this._field.setAttribute('aria-invalid', 'true');
-    this._internals.setValidity({ customError: true }, msg, this._field);
     this._sync();
   }
 
   clearError() {
+    this._customError = '';
     this._error.textContent = '';
-    this.classList.remove('has-error');
+    setState(this._internals, 'invalid', false);
     this._field.removeAttribute('aria-invalid');
     this._sync();
   }

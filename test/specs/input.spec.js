@@ -119,4 +119,26 @@ suite('forgo-input', api => {
     host.removeAttribute('width');
     await expect(() => host.style.width).toBe('');
   });
+
+  test('setError holds while typing, until clearError', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-input aria-label="Email"></forgo-input>');
+    host.setError('Taken');
+    await user.click(host);
+    await user.type('abc');
+    await expect(() => [host.validity.customError, host.validationMessage, host.matches(':state(invalid)')]).toEqual([true, 'Taken', true]);
+    host.clearError();
+    await expect(() => [host.validity.valid, host.matches(':state(invalid)')]).toEqual([true, false]);
+  });
+
+  test('forwarded attributes stay live after connect (pattern, maxlength)', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-input aria-label="Code"></forgo-input>');
+    host.setAttribute('pattern', '[0-9]+');
+    await user.click(host);
+    await user.type('ab');
+    await expect(() => host.validity.patternMismatch).toBe(true);
+    host.removeAttribute('pattern');
+    await expect(() => host.validity.valid).toBe(true);
+    host.setAttribute('maxlength', '3');
+    await expect(() => host.shadowRoot.querySelector('input').maxLength).toBe(3);
+  });
 });

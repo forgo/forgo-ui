@@ -39,7 +39,6 @@
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
-import { setState } from '../../shared/states.js';
 import { uid } from '../../shared/ids.js';
 import { readOptions } from '../../shared/options.js';
 
@@ -332,19 +331,15 @@ export class ForgoCombobox extends FormControl {
     this.close();
     this._syncState();
     this._field.setSelectionRange(opt.label.length, opt.label.length);
-    if (this._committed !== this._field.value) {
-      this._committed = this._field.value;
-      this.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    this._commitChange(this._field.value);
   }
 
   /* Blur with edited text → commit (change) like a native input. */
   _commitText() {
     if (this._committed === this._field.value) return;
-    this._committed = this._field.value;
     this._picked = this._match(this._field.value);
     this._syncState();
-    this.dispatchEvent(new Event('change', { bubbles: true }));
+    this._commitChange(this._field.value);
   }
 
   _syncState() {
@@ -359,15 +354,9 @@ export class ForgoCombobox extends FormControl {
     const value = this._picked ? this._picked.value : text;
     const strictMiss = this.hasAttribute('strict') && text && !this._picked;
     this._internals.setFormValue(strictMiss ? '' : value, value);
-    if (this.required && !text)
-      this._internals.setValidity({ valueMissing: true }, 'Please fill out this field.', this._field);
-    else if (strictMiss)
-      this._internals.setValidity({ customError: true }, 'Please choose an option from the list.', this._field);
-    else
-      this._internals.setValidity({});
-    if (strictMiss) this._field.setAttribute('aria-invalid', 'true');
-    else this._field.removeAttribute('aria-invalid');
-    setState(this._internals, 'invalid', strictMiss);
+    if (this.required && !text) this._applyValidity({ valueMissing: true }, 'Please fill out this field.', this._field);
+    else if (strictMiss) this._applyValidity({ customError: true }, 'Please choose an option from the list.', this._field);
+    else this._applyValidity({}, '', this._field);
   }
 }
 
