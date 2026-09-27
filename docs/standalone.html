@@ -116,6 +116,18 @@
   <button onclick="document.getElementById('sa-drawer').show()">Open drawer</button>
   <forgo-drawer id="sa-drawer"><span slot="header">Standalone drawer</span><p>No stylesheet loaded.</p></forgo-drawer>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-slider</h2>
+  <forgo-slider aria-label="Volume" value="40" show-value></forgo-slider>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-number-field</h2>
+  <forgo-number-field aria-label="Quantity" value="2" min="1" max="9"></forgo-number-field>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-accordion</h2>
+  <forgo-accordion>
+    <forgo-accordion-item heading="First" open>Open by default.</forgo-accordion-item>
+    <forgo-accordion-item heading="Second">Collapsed.</forgo-accordion-item>
+  </forgo-accordion>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-checkbox</h2>
   <div style="display:flex;flex-direction:column;gap:8px">
     <forgo-checkbox label="I agree" description="Optional description text"></forgo-checkbox>

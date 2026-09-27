@@ -59,6 +59,8 @@
           <a class="showcase-nav-link" href="#textarea">forgo-textarea</a>
           <a class="showcase-nav-link" href="#combobox">forgo-combobox</a>
           <a class="showcase-nav-link" href="#date-picker">forgo-date-picker</a>
+          <a class="showcase-nav-link" href="#slider">forgo-slider</a>
+          <a class="showcase-nav-link" href="#number-field">forgo-number-field</a>
           <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
           <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
@@ -70,6 +72,7 @@
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Navigation</div>
           <a class="showcase-nav-link" href="#tabs">forgo-tabs (line / box / folder)</a>
+          <a class="showcase-nav-link" href="#accordion">forgo-accordion</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Overlays</div>
@@ -491,6 +494,62 @@
           </div>
         </div>
 
+        <!-- Slider -->
+        <div class="section" id="slider">
+          <h2>Slider</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-slider&gt;</code> (<code>role="slider"</code>): arrows by <code>step</code>, <kbd>PageUp</kbd>/<kbd>PageDown</kbd>
+            by 10%, <kbd>Home</kbd>/<kbd>End</kbd>; click or drag the track. <code>value-text</code> gives screen readers a
+            meaningful value. Form-associated.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Basic</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Volume" value="40" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Range, step &amp; value text</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Zoom" min="50" max="200" step="10" value="100" value-text="{value}%" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Number field -->
+        <div class="section" id="number-field">
+          <h2>Number field</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-number-field&gt;</code> (<code>role="spinbutton"</code>): arrows by <code>step</code>,
+            <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by ten steps, <kbd>Home</kbd>/<kbd>End</kbd> to the bounds. Typed values are
+            validated like <code>&lt;input type="number"&gt;</code>, never silently changed.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Bounded quantity</div>
+              <div class="example">
+                <template class="src">
+<forgo-number-field aria-label="Quantity" value="1" min="1" max="10"></forgo-number-field>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Decimal step</div>
+              <div class="example">
+                <template class="src">
+<forgo-number-field aria-label="Price" value="9.99" min="0" step="0.01"></forgo-number-field>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Select / Multiselect / Tags -->
         <div class="section" id="select">
           <h2>Select, Multiselect &amp; Tags</h2>
@@ -710,6 +769,32 @@
             <div id="tabs-demo-stage" class="tabs-demo-stage"></div>
             <div class="tabs-demo-readout">
               Selected: <code id="tabs-demo-readout">—</code>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Accordion -->
+        <div class="section" id="accordion">
+          <h2>Accordion</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-accordion&gt;</code> + <code>&lt;forgo-accordion-item&gt;</code>: headings with
+            <code>aria-expanded</code> buttons controlling labelled regions. <kbd>↑</kbd>/<kbd>↓</kbd>/<kbd>Home</kbd>/<kbd>End</kbd>
+            move between headers; <code>single</code> keeps one section open. Collapsed content is out of the tab order.
+          </p>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Single</div>
+              <div class="example">
+                <template class="src">
+<forgo-accordion single>
+  <forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item>
+  <forgo-accordion-item heading="Returns">30-day returns. <a href="#accordion">Start a return</a>.</forgo-accordion-item>
+  <forgo-accordion-item heading="Warranty" disabled>Covered for two years.</forgo-accordion-item>
+  <forgo-accordion-item heading="Contact">Email support@example.com.</forgo-accordion-item>
+</forgo-accordion>
+                </template>
+              </div>
             </div>
           </div>
         </div>

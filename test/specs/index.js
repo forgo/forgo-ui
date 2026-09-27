@@ -3,6 +3,7 @@
  * imported here explicitly (check-tenets verifies none is missing).
  * Keep alphabetical.
  */
+import './accordion.spec.js';
 import './button.spec.js';
 import './checkbox.spec.js';
 import './combobox.spec.js';
@@ -16,10 +17,12 @@ import './input.spec.js';
 import './menu.spec.js';
 import './modal.spec.js';
 import './multiselect.spec.js';
+import './number-field.spec.js';
 import './popover.spec.js';
 import './radio-group.spec.js';
 import './segmented.spec.js';
 import './select.spec.js';
+import './slider.spec.js';
 import './switch.spec.js';
 import './tabs.spec.js';
 import './tags.spec.js';
