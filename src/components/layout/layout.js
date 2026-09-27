@@ -1,0 +1,355 @@
+/**
+ * An application shell: header, footer, left / right side columns and a main
+ * column, each with its own header, footer and scroll area — so every region
+ * is exactly as big as it needs to be and only the right things scroll.
+ *
+ *   <forgo-layout resizable="left">
+ *     <header slot="header">…</header>
+ *     <nav slot="left" aria-label="Sections">…</nav>
+ *     <main>…</main>
+ *     <aside slot="right" aria-label="Details">…</aside>
+ *     <footer slot="footer">…</footer>
+ *   </forgo-layout>
+ *
+ * By default it fills the window (fixed to the viewport, dvh-sized), so the
+ * document itself never scrolls whatever the page CSS says; `fill="container"`
+ * fills its parent instead (a panel, a demo). Empty regions take no space.
+ * Landmarks come from your content (<header>, <nav>, <main>…): the layout's
+ * own wrappers carry no roles.
+ *
+ * Side columns can be resized (a WAI-ARIA window-splitter handle: arrows,
+ * Shift/PageUp/PageDown, Home/End, drag, Escape to cancel) and collapsed
+ * (Enter / double-click on the handle, the *-collapsed attributes or toggle()).
+ * A collapsed side keeps its handle, so the keyboard can reopen it.
+ *
+ * For overlays it publishes (inherited by everything inside it):
+ *   --forgo-layout-header-size / -footer-size      measured row heights
+ *   --forgo-layout-left-size / -right-size         configured side widths — while the column exists
+ *                                                  (even collapsed) or its *-size is set
+ *   --forgo-layout-left-current / -right-current   the widths now
+ *   --forgo-layout-body-top|right|bottom|left      viewport insets of the area between header and footer
+ *   --forgo-layout-main-top|right|bottom|left      viewport insets of the main column
+ * forgo-drawer's `within="body" | "main"` uses them.
+ *
+ * @tag forgo-layout
+ * @attr {'viewport'|'container'} [fill=viewport] - Fill the window, or the parent element.
+ * @attr {number} [left-size=240] - Left column width (px).
+ * @attr {number} [right-size=240] - Right column width (px).
+ * @attr {number} [left-min=120] - Smallest left width when resizing (px).
+ * @attr {number} [left-max=480] - Largest left width when resizing (px).
+ * @attr {number} [right-min=120] - Smallest right width when resizing (px).
+ * @attr {number} [right-max=480] - Largest right width when resizing (px).
+ * @attr {'left'|'right'|'both'} resizable - Which side columns get a resize handle (a bare attribute = both).
+ * @attr {boolean} left-collapsed - The left column is collapsed.
+ * @attr {boolean} right-collapsed - The right column is collapsed.
+ * @method toggle(side, force) - Collapse or restore a side ('left' | 'right'); force true collapses.
+ * @method scrollerOf(region) - The scrolling element of 'main', 'left' or 'right'.
+ * @event input - A side is being resized (detail { side, size }).
+ * @event change - A resize was committed (detail { side, size }).
+ * @event toggle - A side collapsed or reopened (detail { side, collapsed }).
+ * @slot - The main content.
+ * @slot header - The top bar, full width.
+ * @slot footer - The bottom bar, full width.
+ * @slot left - The left column's content (scrolls on its own).
+ * @slot right - The right column's content (scrolls on its own).
+ * @slot left-header - Pinned above the left column's content.
+ * @slot left-footer - Pinned below the left column's content.
+ * @slot main-header - Pinned above the main content.
+ * @slot main-footer - Pinned below the main content.
+ * @slot right-header - Pinned above the right column's content.
+ * @slot right-footer - Pinned below the right column's content.
+ * @csspart header - The top row.
+ * @csspart footer - The bottom row.
+ * @csspart body - The row between them.
+ * @csspart left - The left column.
+ * @csspart main - The main column.
+ * @csspart right - The right column.
+ * @csspart left-header - Left column header.
+ * @csspart left-footer - Left column footer.
+ * @csspart main-header - Main column header.
+ * @csspart main-footer - Main column footer.
+ * @csspart right-header - Right column header.
+ * @csspart right-footer - Right column footer.
+ * @csspart scroller - Each column's scroll area.
+ * @csspart left-handle - The left resize handle / border.
+ * @csspart right-handle - The right resize handle / border.
+ * @cssstate resizing - A handle is being dragged.
+ * @cssstate left-collapsed - The left column is collapsed.
+ * @cssstate right-collapsed - The right column is collapsed.
+ */
+import { ForgoBase, css } from '../base.js';
+import { trackSlots, slotHasContent } from '../../shared/slots.js';
+import { setState } from '../../shared/states.js';
+import { resizeHandle } from '../../shared/resize-handle.js';
+import { insetsOf, insetProps } from '../../shared/insets.js';
+import { frameThrottle } from '../../shared/frame.js';
+import { clamp } from '../../shared/numeric.js';
+import { scrollParents } from '../../shared/positioning.js';
+
+const styles = css`
+  :host {
+    --_hs: var(--forgo-layout-handle-size, 1px);
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+    position: fixed; inset: 0; width: 100dvw; height: 100dvh; z-index: 0;
+    /* clip, not hidden: a hidden box is still a scroll container that hash
+       navigation / scrollIntoView can scroll — only the column scrollers may */
+    box-sizing: border-box; overflow: clip;
+    background: var(--forgo-layout-bg, var(--forgo-bg, #09090b));
+    color: var(--forgo-layout-fg, var(--forgo-text, #fafafa));
+  }
+  :host([fill="container"]) { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; }
+  :host([hidden]) { display: none; }
+
+  .row { min-width: 0; }
+  .header { background: var(--forgo-layout-header-bg, var(--forgo-surface-sunken, #111113)); border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  .footer { background: var(--forgo-layout-footer-bg, var(--forgo-surface-sunken, #111113)); border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  :host(:not(:state(slot-header))) .header, :host(:not(:state(slot-footer))) .footer { display: none; }
+
+  /* left | handle | main | handle | right — widths from JS (0 when absent) */
+  .body {
+    display: grid; min-height: 0; min-width: 0; overflow: clip;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns:
+      min(var(--_lw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - var(--_rw, 0px) - 2 * var(--_hs))))
+      var(--_lh, 0px) minmax(0, 1fr) var(--_rh, 0px)
+      min(var(--_rw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - 2 * var(--_hs))));
+  }
+  .col { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: clip; }
+  .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, #111113)); }
+  .col-header { border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  .col-footer { border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  .scroller { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  :host(:not(:state(slot-left-header))) .left > .col-header,
+  :host(:not(:state(slot-left-footer))) .left > .col-footer,
+  :host(:not(:state(slot-main-header))) .main > .col-header,
+  :host(:not(:state(slot-main-footer))) .main > .col-footer,
+  :host(:not(:state(slot-right-header))) .right > .col-header,
+  :host(:not(:state(slot-right-footer))) .right > .col-footer { display: none; }
+  .col[data-collapsed] { visibility: hidden; }
+
+  .handle {
+    position: relative; z-index: 1; outline: none; touch-action: none;
+    background: var(--forgo-layout-handle-color, var(--forgo-border, #27272a));
+    transition: background var(--forgo-transition, 150ms ease);
+  }
+  .handle[role="separator"] { cursor: col-resize; }
+  /* a grab area wider than the line */
+  .handle[role="separator"]::before {
+    content: ''; position: absolute; inset: 0 calc((var(--forgo-layout-handle-hit, 9px) - var(--_hs)) / -2);
+  }
+  .handle[role="separator"]:hover, .handle[data-dragging], .handle[role="separator"]:focus-visible {
+    background: var(--forgo-layout-handle-color-active, var(--forgo-accent, #6d9cff));
+  }
+  .handle:focus-visible { box-shadow: var(--forgo-layout-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  :host(:state(resizing)) { user-select: none; cursor: col-resize; }
+  @media (prefers-reduced-motion: reduce) { .handle { transition: none; } }
+`;
+
+const SIDES = ['left', 'right'];
+const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+
+export class ForgoLayout extends ForgoBase {
+  static observedAttributes = ['fill', 'left-size', 'right-size', 'left-min', 'left-max', 'right-min', 'right-max',
+    'resizable', 'left-collapsed', 'right-collapsed'];
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    const root = this.createShadow(styles);
+    /* the published contract lives in its own :host sheet — never in the host's style attribute */
+    this._vars = new CSSStyleSheet();
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, this._vars];
+    root.innerHTML =
+      '<div class="row header" part="header"><slot name="header"></slot></div>' +
+      '<div class="body" part="body">' +
+        '<div class="col left" part="left">' +
+          '<div class="col-header" part="left-header"><slot name="left-header"></slot></div>' +
+          '<div class="scroller" part="scroller"><slot name="left"></slot></div>' +
+          '<div class="col-footer" part="left-footer"><slot name="left-footer"></slot></div>' +
+        '</div>' +
+        '<div class="handle" part="left-handle"></div>' +
+        '<div class="col main" part="main">' +
+          '<div class="col-header" part="main-header"><slot name="main-header"></slot></div>' +
+          '<div class="scroller" part="scroller"><slot></slot></div>' +
+          '<div class="col-footer" part="main-footer"><slot name="main-footer"></slot></div>' +
+        '</div>' +
+        '<div class="handle" part="right-handle"></div>' +
+        '<div class="col right" part="right">' +
+          '<div class="col-header" part="right-header"><slot name="right-header"></slot></div>' +
+          '<div class="scroller" part="scroller"><slot name="right"></slot></div>' +
+          '<div class="col-footer" part="right-footer"><slot name="right-footer"></slot></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="row footer" part="footer"><slot name="footer"></slot></div>';
+    this._body = root.querySelector('.body');
+    this._cols = { left: root.querySelector('.left'), main: root.querySelector('.main'), right: root.querySelector('.right') };
+    this._rows = { header: root.querySelector('.header'), footer: root.querySelector('.footer') };
+    this._handleEls = { left: root.querySelector('[part="left-handle"]'), right: root.querySelector('[part="right-handle"]') };
+    this._handles = {};
+    this._committed = {};
+    this._syncSlots = trackSlots(this, this._internals);
+    for (const slot of root.querySelectorAll('slot')) slot.addEventListener('slotchange', () => this._sync());
+    this._measure = frameThrottle(() => this._publish());
+    this._onWindow = () => this._measure();
+  }
+
+  connectedCallback() {
+    this._sync();
+    this._ro = new ResizeObserver(() => this._measure());
+    for (const el of [this, this._body, ...Object.values(this._rows), ...Object.values(this._cols)]) this._ro.observe(el);
+    window.addEventListener('resize', this._onWindow);
+    this._syncScrollListener();
+  }
+
+  disconnectedCallback() {
+    this._ro?.disconnect();
+    this._ro = null;
+    window.removeEventListener('resize', this._onWindow);
+    for (const el of this._scrollers || []) el.removeEventListener('scroll', this._onWindow);
+    this._scrollers = null;
+    this._measure.cancel();
+    for (const side of SIDES) { this._handles[side]?.destroy(); this._handles[side] = null; }
+  }
+
+  attributeChangedCallback(name) {
+    if (name === 'fill') this._syncScrollListener();
+    this._sync();
+  }
+
+  /* ── API ── */
+
+  /** The scrolling element of a region: 'main' (default), 'left' or 'right'. */
+  scrollerOf(region = 'main') { return this._cols[region]?.querySelector('.scroller') || null; }
+
+  /** Collapse (force true) or restore (force false) a side; toggles without force. */
+  toggle(side, force) {
+    if (!SIDES.includes(side)) return;
+    const collapsed = force === undefined ? !this.hasAttribute(`${side}-collapsed`) : !!force;
+    this.toggleAttribute(`${side}-collapsed`, collapsed);
+  }
+
+  _sizeOf(side) { return clamp(num(this.getAttribute(`${side}-size`), 240), this._min(side), this._max(side)); }
+  _min(side) { return num(this.getAttribute(`${side}-min`), 120); }
+  _max(side) { return Math.max(this._min(side), num(this.getAttribute(`${side}-max`), 480)); }
+  _present(side) { return [side, `${side}-header`, `${side}-footer`].some(n => slotHasContent(this.shadowRoot.querySelector(`slot[name="${n}"]`))); }
+  _resizable(side) {
+    if (!this.hasAttribute('resizable')) return false;
+    const v = this.getAttribute('resizable');
+    return v === '' || v === 'both' || v === side;
+  }
+
+  /* ── state → layout ── */
+
+  _sync() {
+    if (!this._body) return;
+    const s = this._body.style;
+    for (const side of SIDES) {
+      const present = this._present(side);
+      const collapsed = this.hasAttribute(`${side}-collapsed`);
+      const resizable = present && this._resizable(side);
+      const colEl = this._cols[side];
+      const wasCollapsed = colEl.hasAttribute('data-collapsed');
+      if (collapsed && !wasCollapsed) this._rescueFocus(side);
+      colEl.toggleAttribute('data-collapsed', collapsed);
+      colEl.inert = collapsed;
+      s.setProperty(`--_${side[0]}w`, present && !collapsed ? `${this._sizeOf(side)}px` : '0px');
+      /* the handle: a border when there's a column, a real separator when resizable (kept while collapsed) */
+      s.setProperty(`--_${side[0]}h`, present && (!collapsed || resizable) ? 'var(--_hs)' : '0px');
+      this._syncHandle(side, resizable);
+      setState(this._internals, `${side}-collapsed`, collapsed);
+      if (collapsed !== wasCollapsed && this.isConnected && this._synced) {
+        this.dispatchEvent(new CustomEvent('toggle', { bubbles: true, detail: { side, collapsed } }));
+      }
+    }
+    this._synced = true;
+    this._measure();
+  }
+
+  _syncHandle(side, resizable) {
+    const el = this._handleEls[side];
+    if (resizable && !this._handles[side]) {
+      const label = () => `Resize ${side} column`;
+      this._handles[side] = resizeHandle(el, {
+        get: () => (this.hasAttribute(`${side}-collapsed`) ? this._min(side) : this._sizeOf(side)),
+        set: (v, { commit }) => this._resize(side, v, commit),
+        min: () => this._min(side), max: () => this._max(side), step: () => 10,
+        reverse: side === 'right',
+        label,
+        begin: () => { this._committed[side] = this._sizeOf(side); },
+        cancel: before => { this._committed[side] = before; },
+        toggle: () => this.toggle(side),
+        dragging: on => { el.toggleAttribute('data-dragging', on); setState(this._internals, 'resizing', on); },
+      });
+    } else if (!resizable && this._handles[side]) {
+      this._handles[side].destroy();
+      this._handles[side] = null;
+      for (const a of ['role', 'tabindex', 'aria-orientation', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-label', 'aria-disabled']) el.removeAttribute(a);
+    }
+    if (this._handles[side]) {
+      this._handles[side].sync();
+      el.removeAttribute('aria-hidden');
+      if ('ariaControlsElements' in el) el.ariaControlsElements = [this._cols[side]];
+    } else {
+      el.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  _resize(side, v, commit) {
+    const next = Math.round(clamp(v, this._min(side), this._max(side)));
+    if (this.hasAttribute(`${side}-collapsed`)) this.removeAttribute(`${side}-collapsed`);   // resizing reopens
+    if (next !== this._sizeOf(side)) {
+      this.setAttribute(`${side}-size`, String(next));
+      this.dispatchEvent(new CustomEvent('input', { bubbles: true, detail: { side, size: next } }));
+    }
+    if (commit && this._committed[side] !== next) {
+      this._committed[side] = next;
+      this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { side, size: next } }));
+    }
+  }
+
+  /* focus inside a side that's collapsing moves to its handle (or main) — never to <body> */
+  _rescueFocus(side) {
+    let top = document.activeElement;
+    if (!top || top === this || !this.contains(top)) return;
+    while (top.parentElement !== this) top = top.parentElement;
+    if (![side, `${side}-header`, `${side}-footer`].includes(top.slot)) return;
+    const handle = this._handles[side] && this._handleEls[side];
+    if (handle) { handle.focus(); return; }
+    const main = this.scrollerOf('main');
+    main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+  }
+
+  /* embedded (fill="container"), its viewport position moves when any
+     scroll ancestor scrolls — including shadow scrollers (scroll events
+     aren't composed, so listen on each ancestor, found through the flat tree) */
+  _syncScrollListener() {
+    for (const el of this._scrollers || []) el.removeEventListener('scroll', this._onWindow);
+    this._scrollers = null;
+    if (this.getAttribute('fill') !== 'container' || !this.isConnected) return;
+    this._scrollers = [...scrollParents(this), document];
+    for (const el of this._scrollers) el.addEventListener('scroll', this._onWindow, { passive: true });
+  }
+
+  /* publish the geometry contract (see the header) */
+  _publish() {
+    if (!this.isConnected) return;
+    const h = el => (getComputedStyle(el).display === 'none' ? 0 : Math.round(el.getBoundingClientRect().height));
+    const w = side => Math.round(this._cols[side].getBoundingClientRect().width);
+    const props = {
+      '--forgo-layout-header-size': `${h(this._rows.header)}px`,
+      '--forgo-layout-footer-size': `${h(this._rows.footer)}px`,
+      /* a side's size is a promise only when it has a column (or an explicit size) */
+      ...Object.fromEntries(SIDES.filter(side => this._present(side) || this.hasAttribute(`${side}-size`))
+        .map(side => [`--forgo-layout-${side}-size`, `${this._sizeOf(side)}px`])),
+      '--forgo-layout-left-current': `${w('left')}px`,
+      '--forgo-layout-right-current': `${w('right')}px`,
+      ...insetProps('--forgo-layout-body', insetsOf(this._body.getBoundingClientRect())),
+      ...insetProps('--forgo-layout-main', insetsOf(this._cols.main.getBoundingClientRect())),
+    };
+    const text = `:host { ${Object.entries(props).map(([k, v]) => `${k}: ${v};`).join(' ')} }`;
+    if (text !== this._published) { this._published = text; this._vars.replaceSync(text); }
+  }
+}
+
+customElements.define('forgo-layout', ForgoLayout);

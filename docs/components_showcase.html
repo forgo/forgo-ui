@@ -12,39 +12,26 @@
 </head>
 
 <body>
-  <div class="showcase">
-    <div class="showcase-header">
-      <div class="showcase-topbar">
-        <a class="showcase-brand" href="./index.html">
-          <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
-          <span class="brand">components</span>
-        </a>
-        <div class="showcase-topbar-actions">
-          <a class="showcase-toplink" href="./index.html">Overview</a>
-          <a class="showcase-toplink" href="./forms-test.html">Forms</a>
-          <forgo-segmented id="theme-mode" aria-label="Theme" value="system">
-            <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
-          </forgo-segmented>
-        </div>
+  <!-- The page shell is a <forgo-layout>: it fills the window, so the document
+       never scrolls — the nav and the content each scroll on their own. -->
+  <forgo-layout id="shell" resizable="left" left-size="240" left-min="180" left-max="420">
+    <header slot="header" class="showcase-topbar">
+      <forgo-icon-button id="nav-toggle" class="showcase-nav-toggle" icon="menu" label="Component navigation"
+                         data-variant="ghost"></forgo-icon-button>
+      <a class="showcase-brand" href="./index.html">
+        <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
+        <span class="brand">components</span>
+      </a>
+      <div class="showcase-topbar-actions">
+        <a class="showcase-toplink" href="./index.html">Overview</a>
+        <a class="showcase-toplink" href="./forms-test.html">Forms</a>
+        <forgo-segmented id="theme-mode" aria-label="Theme" value="system">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </forgo-segmented>
       </div>
-      <p>
-        Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
-        exposes its surface entirely through CSS custom properties. Each example
-        below ships copyable markup. Flip the dark/light toggle above, or the
-        <strong>Starter theme</strong> switch under
-        <a class="showcase-toplink" href="#tokens-colors">Tokens</a> to see the
-        bare-primitive baseline (components with no theme loaded).
-      </p>
-    </div>
+    </header>
 
-    <!-- Mobile/narrow nav: a select that mirrors the sidebar. -->
-    <div class="showcase-nav-mobile">
-      <label for="showcase-nav-select" class="demo-label">Component</label>
-      <select id="showcase-nav-select" aria-label="Component navigation"></select>
-    </div>
-
-    <div class="showcase-body">
-      <nav class="showcase-nav" aria-label="Component navigation">
+      <nav slot="left" class="showcase-nav" aria-label="Component navigation">
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Tokens</div>
           <a class="showcase-nav-link" href="#tokens-colors">Colors</a>
@@ -88,6 +75,7 @@
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Layout</div>
+          <a class="showcase-nav-link" href="#layout">forgo-layout</a>
           <a class="showcase-nav-link" href="#scroll-area">forgo-scroll-area</a>
           <a class="showcase-nav-link" href="#splitter">forgo-splitter</a>
         </div>
@@ -101,6 +89,14 @@
       </nav>
 
       <main class="showcase-main">
+        <p class="showcase-intro">
+          Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
+          exposes its surface entirely through CSS custom properties. Each example
+          below ships copyable markup. Flip the dark/light toggle above, or the
+          <strong>Starter theme</strong> switch under
+          <a class="showcase-toplink" href="#tokens-colors">Tokens</a> to see the
+          bare-primitive baseline (components with no theme loaded).
+        </p>
 
         <!-- Colors -->
         <div class="section" id="tokens-colors">
@@ -1465,6 +1461,75 @@ s.addEventListener("change", () => console.log(s.value));
           </div>
         </div>
 
+        <!-- Layout -->
+        <div class="section" id="layout" data-api="forgo-layout">
+          <h2>Layout</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-layout&gt;</code> is the application shell: header, footer, left / right columns and
+            the main column, each with its own pinned header / footer and its own scroll area — every region is
+            exactly as big as it needs to be. By default it <strong>fills the window</strong> (this page is one);
+            <code>fill="container"</code> embeds it. Empty regions take no space; <code>resizable</code> sides get a
+            keyboard- and pointer-operable handle, and <kbd>Enter</kbd> / double-click collapses them. It publishes its
+            region geometry as CSS variables, so a <code>&lt;forgo-drawer within="body"&gt;</code> slides in between
+            the header and footer, sized like the column on its side — without either importing the other.
+          </p>
+          <div class="playground" data-tag="forgo-layout" data-attrs='{"fill":"container","resizable":"left"}' data-style="height: 320px; width: 100%"
+               data-content='<div slot="header" class="lo-bar">Header</div><nav slot="left" class="lo-pad" aria-label="Demo nav">Left column</nav><div class="lo-pad">Main content</div><div slot="footer" class="lo-bar">Footer</div>'
+               data-controls='[{"attr":"fill","hide":true}]'
+               data-slots='{"header":"<div slot=\"header\" class=\"lo-bar\">Header</div>","footer":"<div slot=\"footer\" class=\"lo-bar\">Footer</div>","left":"<nav slot=\"left\" class=\"lo-pad\" aria-label=\"Demo nav\">Left column</nav>","right":"<aside slot=\"right\" class=\"lo-pad\" aria-label=\"Demo details\">Right column</aside>","left-header":"<div slot=\"left-header\" class=\"lo-bar\">Left header</div>","left-footer":"<div slot=\"left-footer\" class=\"lo-bar\">Left footer</div>","main-header":"<div slot=\"main-header\" class=\"lo-bar\">Main header</div>","main-footer":"<div slot=\"main-footer\" class=\"lo-bar\">Main footer</div>","right-header":"<div slot=\"right-header\" class=\"lo-bar\">Right header</div>","right-footer":"<div slot=\"right-footer\" class=\"lo-bar\">Right footer</div>"}'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">App shell (embedded here with fill="container"; drop the attribute to fill the window)</div>
+              <div class="example">
+                <template class="src">
+<div class="lo-frame">
+  <forgo-layout fill="container" resizable="left">
+    <header slot="header" class="lo-bar">Acme · Projects</header>
+    <nav slot="left" class="lo-pad" aria-label="Projects">
+      <a href="#layout">Overview</a><br><a href="#layout">Billing</a><br><a href="#layout">Settings</a>
+    </nav>
+    <div slot="left-footer" class="lo-bar">v2.4</div>
+    <div slot="main-header" class="lo-bar">Projects › Overview</div>
+    <main class="lo-pad lo-long">Scroll me — only this column moves.</main>
+    <footer slot="footer" class="lo-bar">3 projects</footer>
+  </forgo-layout>
+</div>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">A drawer confined to the layout (within="body" / "main")</div>
+              <div class="example">
+                <template class="src">
+<div class="lo-frame">
+  <forgo-layout fill="container" right-size="280">
+    <header slot="header" class="lo-bar">
+      <forgo-button data-size="sm" data-action="demo-drawer" data-id="lo-drawer-body">Details (body)</forgo-button>
+      <forgo-button data-size="sm" data-action="demo-drawer" data-id="lo-drawer-main">Filters (main)</forgo-button>
+    </header>
+    <nav slot="left" class="lo-pad" aria-label="Demo nav">Nav</nav>
+    <main class="lo-pad">
+      The right drawer takes the layout's right-size (280px) and stays between header and footer.
+      <forgo-drawer id="lo-drawer-body" within="body" side="right">
+        <span slot="header">Details</span>
+        <p>Header and footer stay visible.</p>
+      </forgo-drawer>
+      <forgo-drawer id="lo-drawer-main" within="main" side="left" style="--forgo-drawer-size: 220px">
+        <span slot="header">Filters</span>
+        <p>Only over the main column.</p>
+      </forgo-drawer>
+    </main>
+    <footer slot="footer" class="lo-bar">Footer</footer>
+  </forgo-layout>
+</div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Icons (interactive playground) -->
         <div class="section" id="icon" data-api="forgo-icon, forgo-icon-button">
           <h2>Icons</h2>
@@ -1697,7 +1762,8 @@ ForgoToast.err("Something went wrong");</code></pre>
           <p class="section-desc">
             <code>&lt;forgo-drawer&gt;</code> is a modal side sheet on the native <code>&lt;dialog&gt;</code>: top layer, the
             page behind inert, <kbd>Esc</kbd> / backdrop / close button to dismiss (<code>persistent</code> keeps it open),
-            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge.
+            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge; inside a
+            <a href="#layout"><code>&lt;forgo-layout&gt;</code></a>, <code>within="body"</code> / <code>"main"</code> confine it to a region.
           </p>
           <div class="playground" data-tag="forgo-drawer" data-attrs='{"label":"Settings"}'
                data-content='<p>Drawer content.</p>'></div>
@@ -1732,8 +1798,10 @@ ForgoToast.err("Something went wrong");</code></pre>
           </div>
         </div>
       </main>
-    </div>
-  </div>
+
+      <!-- narrow windows: the same nav in a drawer under the header (built by the page JS) -->
+      <forgo-drawer id="nav-drawer" side="left" within="body"><span slot="header">Components</span></forgo-drawer>
+  </forgo-layout>
 
   <script type="module" src="../src/index.js"></script>
   <script type="module" src="./components_showcase.js"></script>

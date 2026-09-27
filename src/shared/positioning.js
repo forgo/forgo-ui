@@ -10,9 +10,10 @@ const _SIDE_OPP = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
 /** Collect scrollable ancestors of an element */
 export function scrollParents(el) {
-  /* composed ancestors: cross shadow boundaries so anchors inside a
-     component's shadow root still see the page's scroll containers */
-  const up = n => n.parentElement || (n.parentNode instanceof ShadowRoot ? n.parentNode.host : null);
+  /* flat-tree ancestors: slotted content goes up through its slot (so a
+     component's shadow scroller that renders it counts), shadow content up
+     through its host */
+  const up = n => n.assignedSlot || n.parentElement || (n.parentNode instanceof ShadowRoot ? n.parentNode.host : null);
   const out = [];
   let n = up(el);
   while (n) {

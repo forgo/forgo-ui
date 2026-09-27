@@ -2247,7 +2247,7 @@
           "tagName": "forgo-drawer",
           "customElement": true,
           "summary": "A modal side sheet built on the native <dialog>.",
-          "description": "<forgo-drawer id=\"settings\" side=\"right\" label=\"Settings\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nA real modal (showModal): top layer, the rest of the page inert, named by the\nheader (or label). Focus moves to the first focusable (or the close button),\nTab stays inside, and on close focus returns to the element that opened it.\nPage scroll is locked while open.",
+          "description": "<forgo-drawer id=\"settings\" side=\"right\" label=\"Settings\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nA real modal (showModal): top layer, the rest of the page inert, named by the\nheader (or label). Focus moves to the first focusable (or the close button),\nTab stays inside, and on close focus returns to the element that opened it.\nPage scroll is locked while open.\n\nInside a <forgo-layout> it can be confined to part of the app: `within=\"body\"`\nkeeps it between the layout's header and footer, `within=\"main\"` over the\nmain column (the rest stays visible, undimmed but inert; clicking it closes\nthe drawer). A side drawer also takes the layout's column width for that\nside, when there is one. Both read the layout's published CSS variables —\nno import — so a drawer outside the layout's DOM points at it with\n`layout=\"<id>\"`, and with no layout at all `within` is simply the viewport.",
           "attributes": [
             {
               "name": "open",
@@ -2263,6 +2263,20 @@
               },
               "default": "right",
               "description": "Which edge it slides from."
+            },
+            {
+              "name": "within",
+              "type": {
+                "text": "'body'|'main'"
+              },
+              "description": "Confine it to a forgo-layout region (default: the whole viewport)."
+            },
+            {
+              "name": "layout",
+              "type": {
+                "text": "string"
+              },
+              "description": "Id of the forgo-layout to confine it to when it isn't inside one."
             },
             {
               "name": "label",
@@ -3101,6 +3115,309 @@
           "declaration": {
             "name": "ForgoInput",
             "module": "src/components/input/input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/layout/layout.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoLayout",
+          "tagName": "forgo-layout",
+          "customElement": true,
+          "summary": "An application shell: header, footer, left / right side columns and a main column, each with its own header, footer and scroll area — so every region is exactly as big as it needs to be and only the right things scroll.",
+          "description": "<forgo-layout resizable=\"left\">\n    <header slot=\"header\">…</header>\n    <nav slot=\"left\" aria-label=\"Sections\">…</nav>\n    <main>…</main>\n    <aside slot=\"right\" aria-label=\"Details\">…</aside>\n    <footer slot=\"footer\">…</footer>\n  </forgo-layout>\n\nBy default it fills the window (fixed to the viewport, dvh-sized), so the\ndocument itself never scrolls whatever the page CSS says; `fill=\"container\"`\nfills its parent instead (a panel, a demo). Empty regions take no space.\nLandmarks come from your content (<header>, <nav>, <main>…): the layout's\nown wrappers carry no roles.\n\nSide columns can be resized (a WAI-ARIA window-splitter handle: arrows,\nShift/PageUp/PageDown, Home/End, drag, Escape to cancel) and collapsed\n(Enter / double-click on the handle, the *-collapsed attributes or toggle()).\nA collapsed side keeps its handle, so the keyboard can reopen it.\n\nFor overlays it publishes (inherited by everything inside it):\n  --forgo-layout-header-size / -footer-size      measured row heights\n  --forgo-layout-left-size / -right-size         configured side widths — while the column exists\n                                                 (even collapsed) or its *-size is set\n  --forgo-layout-left-current / -right-current   the widths now\n  --forgo-layout-body-top|right|bottom|left      viewport insets of the area between header and footer\n  --forgo-layout-main-top|right|bottom|left      viewport insets of the main column\nforgo-drawer's `within=\"body\" | \"main\"` uses them.",
+          "attributes": [
+            {
+              "name": "fill",
+              "type": {
+                "text": "'viewport'|'container'"
+              },
+              "default": "viewport",
+              "description": "Fill the window, or the parent element."
+            },
+            {
+              "name": "left-size",
+              "type": {
+                "text": "number"
+              },
+              "default": "240",
+              "description": "Left column width (px)."
+            },
+            {
+              "name": "right-size",
+              "type": {
+                "text": "number"
+              },
+              "default": "240",
+              "description": "Right column width (px)."
+            },
+            {
+              "name": "left-min",
+              "type": {
+                "text": "number"
+              },
+              "default": "120",
+              "description": "Smallest left width when resizing (px)."
+            },
+            {
+              "name": "left-max",
+              "type": {
+                "text": "number"
+              },
+              "default": "480",
+              "description": "Largest left width when resizing (px)."
+            },
+            {
+              "name": "right-min",
+              "type": {
+                "text": "number"
+              },
+              "default": "120",
+              "description": "Smallest right width when resizing (px)."
+            },
+            {
+              "name": "right-max",
+              "type": {
+                "text": "number"
+              },
+              "default": "480",
+              "description": "Largest right width when resizing (px)."
+            },
+            {
+              "name": "resizable",
+              "type": {
+                "text": "'left'|'right'|'both'"
+              },
+              "description": "Which side columns get a resize handle (a bare attribute = both)."
+            },
+            {
+              "name": "left-collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The left column is collapsed."
+            },
+            {
+              "name": "right-collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The right column is collapsed."
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(side,",
+              "description": "force) - Collapse or restore a side ('left' | 'right'); force true collapses."
+            },
+            {
+              "kind": "method",
+              "name": "scrollerOf",
+              "signature": "scrollerOf(region)",
+              "description": "The scrolling element of 'main', 'left' or 'right'."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "A side is being resized (detail { side, size })."
+            },
+            {
+              "name": "change",
+              "description": "A resize was committed (detail { side, size })."
+            },
+            {
+              "name": "toggle",
+              "description": "A side collapsed or reopened (detail { side, collapsed })."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The main content."
+            },
+            {
+              "name": "header",
+              "description": "The top bar, full width."
+            },
+            {
+              "name": "footer",
+              "description": "The bottom bar, full width."
+            },
+            {
+              "name": "left",
+              "description": "The left column's content (scrolls on its own)."
+            },
+            {
+              "name": "right",
+              "description": "The right column's content (scrolls on its own)."
+            },
+            {
+              "name": "left-header",
+              "description": "Pinned above the left column's content."
+            },
+            {
+              "name": "left-footer",
+              "description": "Pinned below the left column's content."
+            },
+            {
+              "name": "main-header",
+              "description": "Pinned above the main content."
+            },
+            {
+              "name": "main-footer",
+              "description": "Pinned below the main content."
+            },
+            {
+              "name": "right-header",
+              "description": "Pinned above the right column's content."
+            },
+            {
+              "name": "right-footer",
+              "description": "Pinned below the right column's content."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "header",
+              "description": "The top row."
+            },
+            {
+              "name": "footer",
+              "description": "The bottom row."
+            },
+            {
+              "name": "body",
+              "description": "The row between them."
+            },
+            {
+              "name": "left",
+              "description": "The left column."
+            },
+            {
+              "name": "main",
+              "description": "The main column."
+            },
+            {
+              "name": "right",
+              "description": "The right column."
+            },
+            {
+              "name": "left-header",
+              "description": "Left column header."
+            },
+            {
+              "name": "left-footer",
+              "description": "Left column footer."
+            },
+            {
+              "name": "main-header",
+              "description": "Main column header."
+            },
+            {
+              "name": "main-footer",
+              "description": "Main column footer."
+            },
+            {
+              "name": "right-header",
+              "description": "Right column header."
+            },
+            {
+              "name": "right-footer",
+              "description": "Right column footer."
+            },
+            {
+              "name": "scroller",
+              "description": "Each column's scroll area."
+            },
+            {
+              "name": "left-handle",
+              "description": "The left resize handle / border."
+            },
+            {
+              "name": "right-handle",
+              "description": "The right resize handle / border."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-layout-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-focus-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-footer-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-handle-color",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-handle-color-active",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-handle-hit",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-handle-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-header-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-main-min",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-side-bg",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "resizing",
+              "description": "A handle is being dragged."
+            },
+            {
+              "name": "left-collapsed",
+              "description": "The left column is collapsed."
+            },
+            {
+              "name": "right-collapsed",
+              "description": "The right column is collapsed."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-layout",
+          "declaration": {
+            "name": "ForgoLayout",
+            "module": "src/components/layout/layout.js"
           }
         }
       ]

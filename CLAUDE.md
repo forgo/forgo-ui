@@ -103,7 +103,8 @@ src/shared/                behaviour shared across components — each with a sp
                            positioning, floating-/dismiss-controller, trigger, tabbables,
                            roving-focus, list-keys, radio-keys, key-owner, range-keys,
                            typeahead, menu-panel, options, states, dir, ids, slots,
-                           announce, clipboard, scroll, frame, pointer-drag, numeric,
+                           announce, clipboard, scroll, frame, pointer-drag, resize-handle,
+                           insets, numeric,
                            scale, series, format, color, file-type, text, escape
 theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
@@ -137,10 +138,19 @@ root, next to its control), `DismissController` for outside-click/Esc,
 `RovingFocus` / `nextIndex` for arrow-key lists, `radio-keys` for radio groups,
 `rangeKey` for slider-like keys, `Typeahead` for type-to-jump, `MenuPanel` for
 action menus, `readOptions` / `observeOptions` for `<option>` children,
-`setState` for `:state()`, `announce` for live regions, and for modal
+`setState` for `:state()`, `announce` for live regions, `resizeHandle` for any
+draggable pane edge (splitter divider, layout sides), and for modal
 surfaces the native `<dialog>` + `showModal()` with `wrapTab()` from
 `shared/tabbables.js` (see drawer / modal). `trapFocus` is legacy (kept only as
 a public export).
+
+**Physical vs floating.** `forgo-layout` owns physical space (regions that take
+room, exact scroll areas; it fills the window by default). Overlays float
+(`forgo-drawer`, popups). They meet only through the layout's *published*
+geometry — `--forgo-layout-body-*`, `-main-*`, `-left-size`… (the `PUBLISHED`
+list in `scripts/lint-tokens.mjs`): readable by any component, never imported,
+and every reader falls back to the viewport when there's no layout. Use this
+pattern for any future cross-component geometry; never import another element.
 
 ## Commands
 

@@ -66,6 +66,7 @@ suite('theme', ({ test, each }) => {
     'forgo-tree': '<forgo-tree aria-label="T"><forgo-tree-item selected>Item</forgo-tree-item></forgo-tree>',
     'forgo-scroll-area': '<forgo-scroll-area label="S" style="height:40px"><p style="height:200px">x</p></forgo-scroll-area>',
     'forgo-splitter': '<forgo-splitter style="height:60px"><div slot="start">a</div><div slot="end">b</div></forgo-splitter>',
+    'forgo-layout': '<div style="height:80px"><forgo-layout fill="container"><div slot="header">h</div><div slot="left">l</div>m</forgo-layout></div>',
     'forgo-file-drop': '<forgo-file-drop aria-label="F"></forgo-file-drop>',
     'forgo-color-picker': '<forgo-color-picker aria-label="C" value="#336699"></forgo-color-picker>',
     'forgo-color-swatch': '<forgo-color-swatch label="C" value="#336699"></forgo-color-swatch>',

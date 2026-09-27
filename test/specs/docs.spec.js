@@ -212,4 +212,46 @@ suite('docs', ({ test, each }) => {
     max.dispatchEvent(new Event('change'));
     await expect(() => pg.querySelector('.pg-stage > forgo-meter').getAttribute('max')).toBe('2');
   });
+
+  each(['components_showcase.html', 'index.html', 'forms-test.html'].map(page => ({ page })), r => `${r.page}: the page is a forgo-layout — the document never scrolls`,
+    async ({ mount, expect }, { page }) => {
+      const { doc, win } = await load(mount, page, page === 'components_showcase.html' ? '#slider' : '');
+      const shell = doc.querySelector('forgo-layout');
+      await expect(() => !!shell).toBe(true);
+      await expect(() => doc.documentElement.scrollHeight <= win.innerHeight).toBe(true);
+      await expect(() => shell.scrollTop).toBe(0);                                  // the shell itself never scrolls
+      await expect(() => shell.scrollerOf('main').scrollHeight > shell.scrollerOf('main').clientHeight).toBe(true);
+    });
+
+  test('showcase: nav and main scroll independently; changing section scrolls main to the top', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'components_showcase.html', '#slider');
+    const shell = doc.getElementById('shell');
+    const main = shell.scrollerOf('main'), nav = shell.scrollerOf('left');
+    main.scrollTop = 400;
+    nav.scrollTop = 200;
+    await expect(() => [main.scrollTop > 0, nav.scrollTop > 0, win.scrollY]).toEqual([true, true, 0]);
+    win.location.hash = 'badge';
+    await expect(() => main.scrollTop).toBe(0);
+    await expect(() => nav.scrollTop > 0).toBe(true);                               // the nav keeps its place
+    await expect(() => doc.querySelector('.showcase-nav .active')?.getAttribute('aria-current')).toBe('page');
+  });
+
+  test('showcase (narrow): the nav collapses and opens as a drawer under the header, as wide as the nav column', async ({ mount, expect }) => {
+    const frame = await mount(`<iframe title="narrow" style="width:600px;height:700px;border:0"></iframe>`);
+    await new Promise(r => { frame.addEventListener('load', r, { once: true }); frame.src = '../docs/components_showcase.html#badge'; });
+    const doc = frame.contentDocument, win = frame.contentWindow;
+    await win.customElements.whenDefined('forgo-layout');
+    const shell = doc.getElementById('shell');
+    await expect(() => shell.hasAttribute('left-collapsed')).toBe(true);
+    const drawer = doc.getElementById('nav-drawer');
+    doc.getElementById('nav-toggle').click();
+    await expect(() => drawer.open).toBe(true);
+    await new Promise(r => setTimeout(r, 350));
+    const d = drawer.shadowRoot.querySelector('dialog').getBoundingClientRect();
+    const header = shell.shadowRoot.querySelector('[part="header"]').getBoundingClientRect();
+    await expect(() => [Math.round(d.top), Math.round(d.left), Math.round(d.width), Math.round(d.bottom)])
+      .toEqual([Math.round(header.bottom), 0, 240, win.innerHeight]);
+    drawer.querySelector('a[href="#button"]').click();                               // picking a section closes it
+    await expect(() => drawer.open).toBe(false);
+  });
 });

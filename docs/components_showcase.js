@@ -36,33 +36,32 @@ import { renderApiPanels } from "./api-panel.js";
 })();
 
 /* Hash router — single-page nav: only the section matching window.location.hash
-   is visible at a time. Updates active link in the sidebar and the mobile
-   select. Defaults to the first nav link if no hash (or unknown hash). */
+   is visible at a time. Updates the active link in the nav (and in the narrow
+   windows' nav drawer). Defaults to the first nav link if no hash (or unknown).
+   The page is a <forgo-layout>: the main column scrolls, never the document. */
 (function () {
+  var shell = document.getElementById("shell");
   var nav = document.querySelector(".showcase-nav");
-  var mobile = document.getElementById("showcase-nav-select");
   var sections = document.querySelectorAll(".showcase-main .section");
   if (!nav || !sections.length) return;
 
-  /* Build the mobile select to mirror the sidebar nav. */
-  if (mobile) {
-    var groups = nav.querySelectorAll(".showcase-nav-group");
-    groups.forEach(function (g) {
-      var heading = g.querySelector(".showcase-nav-heading");
-      var optgroup = document.createElement("optgroup");
-      optgroup.label = heading ? heading.textContent.trim() : "";
-      g.querySelectorAll(".showcase-nav-link").forEach(function (link) {
-        var opt = document.createElement("option");
-        opt.value = link.getAttribute("href").replace(/^#/, "");
-        opt.textContent = link.textContent.trim();
-        optgroup.appendChild(opt);
-      });
-      mobile.appendChild(optgroup);
-    });
-    mobile.addEventListener("change", function () {
-      window.location.hash = "#" + mobile.value;
-    });
+  /* narrow windows: the left column collapses; the header button opens the
+     same nav in a drawer confined under the header (within="body") — it takes
+     the nav column's width from the layout */
+  var drawer = document.getElementById("nav-drawer");
+  var toggle = document.getElementById("nav-toggle");
+  var drawerNav = nav.cloneNode(true);
+  drawerNav.removeAttribute("slot");
+  drawer.appendChild(drawerNav);
+  toggle.addEventListener("click", function () { drawer.toggle(); });
+  drawerNav.addEventListener("click", function (e) { if (e.target.closest("a")) drawer.close(); });
+  var narrow = window.matchMedia("(max-width: 720px)");
+  function fit() {
+    shell.toggle("left", narrow.matches);
+    if (!narrow.matches && drawer.open) drawer.close();
   }
+  narrow.addEventListener("change", fit);
+  fit();
 
   function firstNavId() {
     var first = nav.querySelector(".showcase-nav-link");
@@ -80,13 +79,16 @@ import { renderApiPanels } from "./api-panel.js";
       if (s === target) s.setAttribute("data-active", "");
       else s.removeAttribute("data-active");
     });
-    nav.querySelectorAll(".showcase-nav-link").forEach(function (link) {
-      var match = link.getAttribute("href") === "#" + id;
-      link.classList.toggle("active", match);
+    [nav, drawerNav].forEach(function (n) {
+      n.querySelectorAll(".showcase-nav-link").forEach(function (link) {
+        var match = link.getAttribute("href") === "#" + id;
+        link.classList.toggle("active", match);
+        if (match) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+      });
     });
-    if (mobile && mobile.value !== id) mobile.value = id;
     /* Reset scroll on section change so users don't land halfway down. */
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    var main = shell.scrollerOf ? shell.scrollerOf("main") : null;
+    if (main) main.scrollTop = 0;
   }
 
   function fromHash() {
@@ -95,7 +97,7 @@ import { renderApiPanels } from "./api-panel.js";
   }
 
   window.addEventListener("hashchange", function () { activate(fromHash()); });
-  activate(fromHash());
+  customElements.whenDefined("forgo-layout").then(function () { activate(fromHash()); });
 })();
 
 /* Theme toggle — disable/enable the forgo-theme.css link tag so the
