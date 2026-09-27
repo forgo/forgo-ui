@@ -65,6 +65,7 @@ import './shared-trigger.spec.js';
 import './shared-typeahead.spec.js';
 import './sizes.spec.js';
 import './slider.spec.js';
+import './slots.spec.js';
 import './splitter.spec.js';
 import './switch.spec.js';
 import './tabs.spec.js';

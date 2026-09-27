@@ -23,6 +23,7 @@
  * Parts: badge, dot, label
  */
 import { ForgoBase, css } from '../base.js';
+import { trackSlots } from '../../shared/slots.js';
 
 const styles = css`
   :host {
@@ -60,6 +61,10 @@ const styles = css`
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_c); display: none; }
   :host([dot]) .dot { display: block; }
   :host([dot]) .badge { padding: 0; min-height: 0; border: 0; background: none; }
+  /* empty pieces take no space (flex gap would count them) */
+  .count:empty,
+  :host(:not(:state(slot-default))) .text,
+  :host([dot]) .text { display: none; }
 `;
 
 export class ForgoBadge extends ForgoBase {
@@ -74,6 +79,8 @@ export class ForgoBadge extends ForgoBase {
       '<span class="sr" part="label"></span></span>';
     this._count = root.querySelector('.count');
     this._sr = root.querySelector('.sr');
+    this._internals = this.attachInternals();
+    trackSlots(this, this._internals);
   }
 
   connectedCallback() { this._sync(); }

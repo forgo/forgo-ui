@@ -23,6 +23,7 @@
  * Parts: alert, icon, heading, body, actions, dismiss
  */
 import { ForgoBase, css } from '../base.js';
+import { trackSlots } from '../../shared/slots.js';
 import { renderIcon } from '../icon/registry.js';
 import { neighborTabbable } from '../../shared/tabbables.js';
 import { focusIsWithin } from '../../shared/trigger.js';
@@ -62,10 +63,14 @@ const styles = css`
   .icon svg { width: 16px; height: 16px; }
   :host([icon="none"]) .icon { display: none; }
   :host([icon="none"]) .alert { grid-template-columns: minmax(0, 1fr) auto; }
+  /* no dismiss button → no third column (its gap would pad the right edge) */
+  :host(:not([dismissible])) .alert { grid-template-columns: auto minmax(0, 1fr); }
+  :host(:not([dismissible])[icon="none"]) .alert { grid-template-columns: minmax(0, 1fr); }
+  :host(:not([heading]):not(:state(slot-heading))) .heading { display: none; }
   .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; overflow-wrap: anywhere; }
   .body { color: var(--forgo-text-2, #a1a1aa); line-height: 1.5; overflow-wrap: anywhere; }
   .actions { display: flex; gap: 8px; margin-top: 8px; }
-  .actions:not(.has) { display: none; }
+  :host(:not(:state(slot-actions))) .actions { display: none; }
   .dismiss {
     display: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
     background: transparent; color: var(--forgo-text-2, #a1a1aa); cursor: pointer; line-height: 0;
@@ -95,13 +100,11 @@ export class ForgoAlert extends ForgoBase {
     this._headingSlot = root.querySelector('slot[name=heading]');
     this._headingEl = root.querySelector('.heading');
     this._headingSlot.addEventListener('slotchange', () => this._sync());
-    this._actions = root.querySelector('.actions');
     const dismiss = root.querySelector('.dismiss');
     dismiss.innerHTML = renderIcon('x'); // tenet-ok: registry SVG
     dismiss.addEventListener('click', () => this.dismiss());
-    root.querySelector('slot[name=actions]').addEventListener('slotchange', e => {
-      this._actions.classList.toggle('has', e.target.assignedNodes().length > 0);
-    });
+    this._internals = this.attachInternals();
+    trackSlots(this, this._internals);
   }
 
   connectedCallback() { this._sync(); }
