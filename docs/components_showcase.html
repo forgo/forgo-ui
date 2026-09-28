@@ -1545,7 +1545,7 @@ s.addEventListener("change", () => console.log(s.value));
                   <header slot="header" class="lo-bar">App header</header>
                   <nav slot="left" class="lo-pad" aria-label="Demo nav">Left column<br><small>(a main-column drawer docked left slides out from under it)</small></nav>
                   <main class="lo-pad">Main column
-                    <forgo-drawer id="lo-drawer" side="left" within style="--forgo-drawer-size: 220px">
+                    <forgo-drawer id="lo-drawer" side="left" within size="220">
                       <span slot="header">Filters</span>
                       <p>Region, side, direction and modality come from the controls above.</p>
                     </forgo-drawer>
@@ -1833,7 +1833,7 @@ ForgoToast.err("Something went wrong");</code></pre>
   <forgo-button data-size="sm" data-action="demo-drawer" data-id="demo-drawer-card">Filter</forgo-button>
   <p>The card clips its content: a drawer inside it with a bare
      <code>within</code> covers just the card.</p>
-  <forgo-drawer id="demo-drawer-card" within side="bottom" style="--forgo-drawer-size: 60%">
+  <forgo-drawer id="demo-drawer-card" within side="bottom" size="60%">
     <span slot="header">Filters</span>
     <p>Only this card is covered.</p>
   </forgo-drawer>

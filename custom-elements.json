@@ -2265,6 +2265,13 @@
               "description": "The edge it docks to."
             },
             {
+              "name": "size",
+              "type": {
+                "text": "string"
+              },
+              "description": "Width (left / right) or height (top / bottom): a number (px) or any CSS length (e.g. \"40%\"); overrides --forgo-drawer-size. Never beyond the region."
+            },
+            {
               "name": "slide-from",
               "type": {
                 "text": "'right'|'left'|'top'|'bottom'|'none'"

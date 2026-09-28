@@ -28,6 +28,7 @@ export function html(strings, ...values) {
    components can keep importing `esc` from the base module. */
 
 export { esc } from '../shared/escape.js';
+import { cssLength } from '../shared/css-length.js';
 import { setState } from '../shared/states.js';
 
 /* ── Design tokens as adoptable stylesheet ───────────────────────── */
@@ -175,8 +176,8 @@ export function syncLabel(host, internals, target, opts) {
    sizes the host instead. Components list 'width' in observedAttributes and
    call this from connected/attributeChanged. */
 export function syncWidth(host) {
-  const w = host.getAttribute('width');
-  if (w) host.style.width = /^\d+(\.\d+)?$/.test(w) ? w + 'px' : w;
+  const w = cssLength(host.getAttribute('width'));
+  if (w) host.style.width = w;
   else host.style.removeProperty('width');
 }
 

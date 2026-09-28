@@ -573,6 +573,7 @@ customElements.whenDefined("forgo-slider").then(function () {
            insets into the drawer (.app-body-drawer in components_showcase.css) */
         drawer.classList.toggle("app-body-drawer", v === "body");
         if (!drawer.classList.length) drawer.removeAttribute("class");
+        drawer.removeAttribute("style");
       } else if (v) drawer.setAttribute(k, v);
       else drawer.removeAttribute(k);
     });
