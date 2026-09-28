@@ -101,6 +101,10 @@ const styles = css`
   :host([hidden]) { display: none; }
 
   .row { min-width: 0; }
+  /* explicit rows: a hidden (empty) header / footer must not let the next
+     item auto-place into its auto-sized track */
+  .header { grid-row: 1; } .body { grid-row: 2; } .footer { grid-row: 3; }
+  .col-header { grid-row: 1; } .scroller { grid-row: 2; } .col-footer { grid-row: 3; }
   .header { background: var(--forgo-layout-header-bg, var(--forgo-surface-sunken, #111113)); border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
   .footer { background: var(--forgo-layout-footer-bg, var(--forgo-surface-sunken, #111113)); border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
   :host(:not(:state(slot-header))) .header, :host(:not(:state(slot-footer))) .footer { display: none; }

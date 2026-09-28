@@ -283,7 +283,11 @@ export class ForgoDrawer extends ForgoBase {
     this._regionScrollers = null;
     window.removeEventListener('resize', this._measure);
     this._measure.cancel();
-    const target = on ? this._regionTarget() : null;
+    /* closing: stop following, but keep the last region — the sheet slides
+       out where it is (clearing now would jump the frame to the viewport
+       mid-transition) */
+    if (!on) { this._region = null; return; }
+    const target = this._regionTarget();
     this._region = target;
     if (!target) { for (const k of ['--_t', '--_r', '--_b', '--_l']) this._dialog.style.removeProperty(k); if (!this._dialog.getAttribute('style')) this._dialog.removeAttribute('style'); return; }
     this._placeInRegion();
