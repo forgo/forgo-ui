@@ -133,6 +133,15 @@ suite('forgo-layout', api => {
     await expect(() => host().getAttribute('right-size')).toBe('250');
   });
 
+  test('step sets the keyboard increment; left-label / right-label name the handles (i18n)', async ({ mount, user, expect }) => {
+    await mount(L('resizable step="25" left-label="Seitenleiste anpassen" right-label="Details anpassen"', FULL));
+    await expect(handle('left')).toHaveAccessibleName('Seitenleiste anpassen');
+    await expect(handle('right')).toHaveAccessibleName('Details anpassen');
+    handle('left').focus();
+    await user.press('ArrowRight');
+    await expect(() => host().getAttribute('left-size')).toBe('275');                // 240 + 25, onto the step grid
+  });
+
   test('RTL mirrors the arrow keys', async ({ mount, user, expect }) => {
     await mount(`<div dir="rtl">${L('resizable', FULL)}</div>`);
     handle('left').focus();
@@ -188,6 +197,16 @@ suite('forgo-layout', api => {
     document.getElementById('nav-a').focus();
     host().toggle('left', true);
     await expect(() => host().shadowRoot.activeElement).toBe(handle('left'));
+  });
+
+  test('focus rescue works when the layout itself is inside a shadow root', async ({ mount, expect }) => {
+    const outer = await mount('<div style="width:800px;height:400px;flex:none"></div>');
+    const root = outer.attachShadow({ mode: 'open' });
+    root.innerHTML = `<forgo-layout fill="container" resizable>${FULL}</forgo-layout>`;
+    const layout = root.querySelector('forgo-layout');
+    layout.querySelector('#nav-a').focus();
+    layout.toggle('left', true);
+    await expect(() => layout.shadowRoot.activeElement).toBe(layout.shadowRoot.querySelector('[part="left-handle"]'));
   });
 
   test('collapsing without a handle moves focus to main', async ({ mount, expect }) => {

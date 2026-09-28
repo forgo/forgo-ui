@@ -20,16 +20,21 @@
  * Side columns can be resized (a WAI-ARIA window-splitter handle: arrows,
  * Shift/PageUp/PageDown, Home/End, drag, Escape to cancel) and collapsed
  * (Enter / double-click on the handle, the *-collapsed attributes or toggle()).
- * A collapsed side keeps its handle, so the keyboard can reopen it.
+ * A collapsed side keeps its handle, so the keyboard can reopen it; collapsed
+ * content is inert, and focus inside it moves to the handle first.
+ * In RTL the columns follow the writing direction: "left" is the start side.
  *
- * For overlays it publishes (inherited by everything inside it):
+ * It publishes its geometry, for your CSS (inherited by everything inside it;
+ * written to its own :host sheet, never to its style attribute):
  *   --forgo-layout-header-size / -footer-size      measured row heights
  *   --forgo-layout-left-size / -right-size         configured side widths — while the column exists
  *                                                  (even collapsed) or its *-size is set
  *   --forgo-layout-left-current / -right-current   the widths now
  *   --forgo-layout-body-top|right|bottom|left      viewport insets of the area between header and footer
  *   --forgo-layout-main-top|right|bottom|left      viewport insets of the main column
- * forgo-drawer's `within="body" | "main"` uses them.
+ * e.g. confine a drawer between the header and footer:
+ *   .app-drawer { --forgo-drawer-inset-top: var(--forgo-layout-body-top); … }
+ * (a drawer placed *in* a column needs none of this: `within` measures it).
  *
  * @tag forgo-layout
  * @attr {'viewport'|'container'} [fill=viewport] - Fill the window, or the parent element.
@@ -40,6 +45,9 @@
  * @attr {number} [right-min=120] - Smallest right width when resizing (px).
  * @attr {number} [right-max=480] - Largest right width when resizing (px).
  * @attr {'left'|'right'|'both'} resizable - Which side columns get a resize handle (a bare attribute = both).
+ * @attr {number} [step=10] - Keyboard resize step (px); Shift / PageUp / PageDown move ten steps.
+ * @attr {string} [left-label=Resize left column] - The left handle's accessible name.
+ * @attr {string} [right-label=Resize right column] - The right handle's accessible name.
  * @attr {boolean} left-collapsed - The left column is collapsed.
  * @attr {boolean} right-collapsed - The right column is collapsed.
  * @method toggle(side, force) - Collapse or restore a side ('left' | 'right'); force true collapses.
@@ -90,14 +98,15 @@ const styles = css`
   :host {
     --_hs: var(--forgo-layout-handle-size, 1px);
     display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
-    position: fixed; inset: 0; width: 100dvw; height: 100dvh; z-index: 0;
+    /* the window: fixed to the viewport, its height the dynamic viewport (mobile browser bars) */
+    position: fixed; inset: 0 0 auto 0; height: 100dvh; z-index: 0;
     /* clip, not hidden: a hidden box is still a scroll container that hash
        navigation / scrollIntoView can scroll — only the column scrollers may */
     box-sizing: border-box; overflow: clip;
     background: var(--forgo-layout-bg, var(--forgo-bg, #09090b));
     color: var(--forgo-layout-fg, var(--forgo-text, #fafafa));
   }
-  :host([fill="container"]) { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; }
+  :host([fill="container"]) { position: relative; inset: auto; height: 100%; min-height: 0; }
   :host([hidden]) { display: none; }
 
   .row { min-width: 0; }
@@ -154,7 +163,7 @@ const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n :
 
 export class ForgoLayout extends ForgoBase {
   static observedAttributes = ['fill', 'left-size', 'right-size', 'left-min', 'left-max', 'right-min', 'right-max',
-    'resizable', 'left-collapsed', 'right-collapsed'];
+    'resizable', 'left-collapsed', 'right-collapsed', 'step', 'left-label', 'right-label'];
 
   constructor() {
     super();
@@ -191,32 +200,31 @@ export class ForgoLayout extends ForgoBase {
     this._handleEls = { left: root.querySelector('[part="left-handle"]'), right: root.querySelector('[part="right-handle"]') };
     this._handles = {};
     this._committed = {};
-    this._syncSlots = trackSlots(this, this._internals);
+    /* a side's slots (its content, header, footer), for "does this column exist?" */
+    this._sideSlots = Object.fromEntries(SIDES.map(side =>
+      [side, [side, `${side}-header`, `${side}-footer`].map(n => root.querySelector(`slot[name="${n}"]`))]));
+    trackSlots(this, this._internals);
     for (const slot of root.querySelectorAll('slot')) slot.addEventListener('slotchange', () => this._sync());
     this._measure = frameThrottle(() => this._publish());
-    this._onWindow = () => this._measure();
   }
 
   connectedCallback() {
     this._sync();
-    this._ro = new ResizeObserver(() => this._measure());
+    this._ro = new ResizeObserver(this._measure);
     for (const el of [this, this._body, ...Object.values(this._rows), ...Object.values(this._cols)]) this._ro.observe(el);
-    window.addEventListener('resize', this._onWindow);
-    this._syncScrollListener();
+    this._syncFollow();
   }
 
   disconnectedCallback() {
     this._ro?.disconnect();
     this._ro = null;
-    window.removeEventListener('resize', this._onWindow);
-    for (const el of this._scrollers || []) el.removeEventListener('scroll', this._onWindow);
-    this._scrollers = null;
+    this._syncFollow();
     this._measure.cancel();
     for (const side of SIDES) { this._handles[side]?.destroy(); this._handles[side] = null; }
   }
 
   attributeChangedCallback(name) {
-    if (name === 'fill') this._syncScrollListener();
+    if (name === 'fill') this._syncFollow();
     this._sync();
   }
 
@@ -235,7 +243,8 @@ export class ForgoLayout extends ForgoBase {
   _sizeOf(side) { return clamp(num(this.getAttribute(`${side}-size`), 240), this._min(side), this._max(side)); }
   _min(side) { return num(this.getAttribute(`${side}-min`), 120); }
   _max(side) { return Math.max(this._min(side), num(this.getAttribute(`${side}-max`), 480)); }
-  _present(side) { return [side, `${side}-header`, `${side}-footer`].some(n => slotHasContent(this.shadowRoot.querySelector(`slot[name="${n}"]`))); }
+  _present(side) { return this._sideSlots[side].some(slotHasContent); }
+  _label(side) { return this.getAttribute(`${side}-label`) || `Resize ${side} column`; }
   _resizable(side) {
     if (!this.hasAttribute('resizable')) return false;
     const v = this.getAttribute('resizable');
@@ -272,30 +281,29 @@ export class ForgoLayout extends ForgoBase {
   _syncHandle(side, resizable) {
     const el = this._handleEls[side];
     if (resizable && !this._handles[side]) {
-      const label = () => `Resize ${side} column`;
       this._handles[side] = resizeHandle(el, {
         get: () => (this.hasAttribute(`${side}-collapsed`) ? this._min(side) : this._sizeOf(side)),
         set: (v, { commit }) => this._resize(side, v, commit),
-        min: () => this._min(side), max: () => this._max(side), step: () => 10,
+        min: () => this._min(side), max: () => this._max(side),
+        step: () => Math.max(1, num(this.getAttribute('step'), 10)),
         reverse: side === 'right',
-        label,
+        label: () => this._label(side),
         begin: () => { this._committed[side] = this._sizeOf(side); },
         cancel: before => { this._committed[side] = before; },
         toggle: () => this.toggle(side),
         dragging: on => { el.toggleAttribute('data-dragging', on); setState(this._internals, 'resizing', on); },
       });
+      if ('ariaControlsElements' in el) el.ariaControlsElements = [this._cols[side]];
+      el.removeAttribute('aria-hidden');
     } else if (!resizable && this._handles[side]) {
       this._handles[side].destroy();
       this._handles[side] = null;
       for (const a of ['role', 'tabindex', 'aria-orientation', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-label', 'aria-disabled']) el.removeAttribute(a);
+      if ('ariaControlsElements' in el) el.ariaControlsElements = null;
     }
-    if (this._handles[side]) {
-      this._handles[side].sync();
-      el.removeAttribute('aria-hidden');
-      if ('ariaControlsElements' in el) el.ariaControlsElements = [this._cols[side]];
-    } else {
-      el.setAttribute('aria-hidden', 'true');
-    }
+    /* not resizable: a presentational border */
+    if (this._handles[side]) this._handles[side].sync();
+    else el.setAttribute('aria-hidden', 'true');
   }
 
   _resize(side, v, commit) {
@@ -313,7 +321,8 @@ export class ForgoLayout extends ForgoBase {
 
   /* focus inside a side that's collapsing moves to its handle (or main) — never to <body> */
   _rescueFocus(side) {
-    let top = document.activeElement;
+    /* the focused element as seen from our tree (the layout may itself be in a shadow root) */
+    let top = this.getRootNode().activeElement;
     if (!top || top === this || !this.contains(top)) return;
     while (top.parentElement !== this) top = top.parentElement;
     if (![side, `${side}-header`, `${side}-footer`].includes(top.slot)) return;
@@ -324,15 +333,17 @@ export class ForgoLayout extends ForgoBase {
     main.focus({ preventScroll: true });
   }
 
-  /* embedded (fill="container"), its viewport position moves when any
-     scroll ancestor scrolls — including shadow scrollers (scroll events
-     aren't composed, so listen on each ancestor, found through the flat tree) */
-  _syncScrollListener() {
-    for (const el of this._scrollers || []) el.removeEventListener('scroll', this._onWindow);
-    this._scrollers = null;
+  /* Filling the window, the viewport insets change only with its size (the
+     ResizeObserver sees that). Embedded (fill="container"), its position also
+     moves when the window resizes or any scroll ancestor scrolls — including
+     shadow scrollers (scroll events aren't composed, so listen on each
+     ancestor, found through the flat tree). */
+  _syncFollow() {
+    for (const el of this._followed || []) el.removeEventListener(el === window ? 'resize' : 'scroll', this._measure);
+    this._followed = null;
     if (this.getAttribute('fill') !== 'container' || !this.isConnected) return;
-    this._scrollers = [...scrollParents(this), document];
-    for (const el of this._scrollers) el.addEventListener('scroll', this._onWindow, { passive: true });
+    this._followed = [...scrollParents(this), document, window];
+    for (const el of this._followed) el.addEventListener(el === window ? 'resize' : 'scroll', this._measure, { passive: true });
   }
 
   /* publish the geometry contract (see the header) */

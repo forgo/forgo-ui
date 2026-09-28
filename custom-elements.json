@@ -2247,14 +2247,14 @@
           "tagName": "forgo-drawer",
           "customElement": true,
           "summary": "A side sheet built on the native <dialog>.",
-          "description": "<forgo-drawer id=\"settings\" side=\"right\" label=\"Settings\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nModal by default (showModal): top layer, the rest of the page inert, named\nby the header (or label). Focus moves to the first focusable (or the close\nbutton), Tab stays inside, and on close focus returns to the opener. Page\nscroll is locked while open. `modal=\"false\"` makes it a non-modal dialog:\nthe page stays usable, Tab may leave, it layers by --forgo-drawer-z.\n\nWhere it lives — the region it covers, docks in and slides within:\n- by default, the viewport;\n- `within`: the box it is rendered inside — its nearest clipping / scrolling\n  ancestor (through slots and shadow roots), e.g. the main column of an app\n  shell when the drawer is part of that column's content;\n- `within=\"<id>\"`: that element's visible box;\n- or any region you compute: --forgo-drawer-inset-top / -right / -bottom / -left.\nIt measures the region itself while open, so it needs to know nothing about\nwhat owns it. Outside the sheet, the region is dimmed (modal); the rest of\nthe page is not, but is still inert, and clicking anywhere outside the sheet\ncloses it (unless persistent).\n\nIt slides in from `side` (or `slide-from`), clipped to its region — so in a\nregion next to other content it appears from under that content's edge.",
+          "description": "<forgo-drawer id=\"settings\" side=\"right\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nModal by default (showModal): top layer, the rest of the page inert and its\nscroll locked, named by the header (or `label`). Focus moves to the content's\n[autofocus] or first focusable (else the close button), Tab stays inside, and\non close focus returns to the opener. `modal=\"false\"` (read when it opens)\nmakes it a non-modal dialog: the page stays usable, Tab may leave, focus is\nreturned only if it was still inside, and it stacks by --forgo-drawer-z\nwithin its stacking context (a modal one is always on top: that is what\nkeeps the rest of the page inert).\n\nThe region it covers, docks in and slides within — it never needs to know\nwhat owns that region:\n  (default)       the viewport\n  within          the box it is rendered inside: its nearest clipping or\n                  scrolling ancestor, through slots and shadow roots (e.g.\n                  the app-shell column whose content it is part of)\n  within=\"<id>\"   that element's visible box\n  --forgo-drawer-inset-top|right|bottom|left   any region you compute in CSS\n                  (e.g. from forgo-layout's published geometry)\nA measured region follows its element (resize, scroll) while open; if it is\nscrolled out of view the region is empty. Modal: outside the sheet the\nregion is dimmed and the rest of the page is not — but all of it is inert,\nand a click anywhere outside the sheet closes it (unless persistent).\n\nIt slides in from `side` (or `slide-from`; `none` fades), clipped to its\nregion — next to other content it appears from under that content's edge.\nReduced motion: no slide.",
           "attributes": [
             {
               "name": "open",
               "type": {
                 "text": "boolean"
               },
-              "description": "Open (reflects state)."
+              "description": "Open (reflects state; also the open property)."
             },
             {
               "name": "side",
@@ -2284,7 +2284,7 @@
                 "text": "'true'|'false'"
               },
               "default": "true",
-              "description": "\"false\": a non-modal dialog (page stays usable, no backdrop)."
+              "description": "\"false\": a non-modal dialog (read when it opens)."
             },
             {
               "name": "label",
@@ -2292,6 +2292,14 @@
                 "text": "string"
               },
               "description": "Accessible name when there's no header."
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Close",
+              "description": "The close button's accessible name."
             },
             {
               "name": "persistent",
@@ -2309,6 +2317,14 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open or close it."
+            },
             {
               "kind": "field",
               "name": "returnValue",
@@ -3161,7 +3177,7 @@
           "tagName": "forgo-layout",
           "customElement": true,
           "summary": "An application shell: header, footer, left / right side columns and a main column, each with its own header, footer and scroll area — so every region is exactly as big as it needs to be and only the right things scroll.",
-          "description": "<forgo-layout resizable=\"left\">\n    <header slot=\"header\">…</header>\n    <nav slot=\"left\" aria-label=\"Sections\">…</nav>\n    <main>…</main>\n    <aside slot=\"right\" aria-label=\"Details\">…</aside>\n    <footer slot=\"footer\">…</footer>\n  </forgo-layout>\n\nBy default it fills the window (fixed to the viewport, dvh-sized), so the\ndocument itself never scrolls whatever the page CSS says; `fill=\"container\"`\nfills its parent instead (a panel, a demo). Empty regions take no space.\nLandmarks come from your content (<header>, <nav>, <main>…): the layout's\nown wrappers carry no roles.\n\nSide columns can be resized (a WAI-ARIA window-splitter handle: arrows,\nShift/PageUp/PageDown, Home/End, drag, Escape to cancel) and collapsed\n(Enter / double-click on the handle, the *-collapsed attributes or toggle()).\nA collapsed side keeps its handle, so the keyboard can reopen it.\n\nFor overlays it publishes (inherited by everything inside it):\n  --forgo-layout-header-size / -footer-size      measured row heights\n  --forgo-layout-left-size / -right-size         configured side widths — while the column exists\n                                                 (even collapsed) or its *-size is set\n  --forgo-layout-left-current / -right-current   the widths now\n  --forgo-layout-body-top|right|bottom|left      viewport insets of the area between header and footer\n  --forgo-layout-main-top|right|bottom|left      viewport insets of the main column\nforgo-drawer's `within=\"body\" | \"main\"` uses them.",
+          "description": "<forgo-layout resizable=\"left\">\n    <header slot=\"header\">…</header>\n    <nav slot=\"left\" aria-label=\"Sections\">…</nav>\n    <main>…</main>\n    <aside slot=\"right\" aria-label=\"Details\">…</aside>\n    <footer slot=\"footer\">…</footer>\n  </forgo-layout>\n\nBy default it fills the window (fixed to the viewport, dvh-sized), so the\ndocument itself never scrolls whatever the page CSS says; `fill=\"container\"`\nfills its parent instead (a panel, a demo). Empty regions take no space.\nLandmarks come from your content (<header>, <nav>, <main>…): the layout's\nown wrappers carry no roles.\n\nSide columns can be resized (a WAI-ARIA window-splitter handle: arrows,\nShift/PageUp/PageDown, Home/End, drag, Escape to cancel) and collapsed\n(Enter / double-click on the handle, the *-collapsed attributes or toggle()).\nA collapsed side keeps its handle, so the keyboard can reopen it; collapsed\ncontent is inert, and focus inside it moves to the handle first.\nIn RTL the columns follow the writing direction: \"left\" is the start side.\n\nIt publishes its geometry, for your CSS (inherited by everything inside it;\nwritten to its own :host sheet, never to its style attribute):\n  --forgo-layout-header-size / -footer-size      measured row heights\n  --forgo-layout-left-size / -right-size         configured side widths — while the column exists\n                                                 (even collapsed) or its *-size is set\n  --forgo-layout-left-current / -right-current   the widths now\n  --forgo-layout-body-top|right|bottom|left      viewport insets of the area between header and footer\n  --forgo-layout-main-top|right|bottom|left      viewport insets of the main column\ne.g. confine a drawer between the header and footer:\n  .app-drawer { --forgo-drawer-inset-top: var(--forgo-layout-body-top); … }\n(a drawer placed *in* a column needs none of this: `within` measures it).",
           "attributes": [
             {
               "name": "fill",
@@ -3225,6 +3241,30 @@
                 "text": "'left'|'right'|'both'"
               },
               "description": "Which side columns get a resize handle (a bare attribute = both)."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "10",
+              "description": "Keyboard resize step (px); Shift / PageUp / PageDown move ten steps."
+            },
+            {
+              "name": "left-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Resize left column",
+              "description": "The left handle's accessible name."
+            },
+            {
+              "name": "right-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Resize right column",
+              "description": "The right handle's accessible name."
             },
             {
               "name": "left-collapsed",

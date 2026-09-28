@@ -1,43 +1,51 @@
 /**
  * A side sheet built on the native <dialog>.
  *
- *   <forgo-drawer id="settings" side="right" label="Settings">
+ *   <forgo-drawer id="settings" side="right">
  *     <span slot="header">Settings</span>
  *     …content…
  *     <div slot="footer"><forgo-button>Save</forgo-button></div>
  *   </forgo-drawer>
  *   document.getElementById('settings').show();
  *
- * Modal by default (showModal): top layer, the rest of the page inert, named
- * by the header (or label). Focus moves to the first focusable (or the close
- * button), Tab stays inside, and on close focus returns to the opener. Page
- * scroll is locked while open. `modal="false"` makes it a non-modal dialog:
- * the page stays usable, Tab may leave, it layers by --forgo-drawer-z.
+ * Modal by default (showModal): top layer, the rest of the page inert and its
+ * scroll locked, named by the header (or `label`). Focus moves to the content's
+ * [autofocus] or first focusable (else the close button), Tab stays inside, and
+ * on close focus returns to the opener. `modal="false"` (read when it opens)
+ * makes it a non-modal dialog: the page stays usable, Tab may leave, focus is
+ * returned only if it was still inside, and it stacks by --forgo-drawer-z
+ * within its stacking context (a modal one is always on top: that is what
+ * keeps the rest of the page inert).
  *
- * Where it lives — the region it covers, docks in and slides within:
- * - by default, the viewport;
- * - `within`: the box it is rendered inside — its nearest clipping / scrolling
- *   ancestor (through slots and shadow roots), e.g. the main column of an app
- *   shell when the drawer is part of that column's content;
- * - `within="<id>"`: that element's visible box;
- * - or any region you compute: --forgo-drawer-inset-top / -right / -bottom / -left.
- * It measures the region itself while open, so it needs to know nothing about
- * what owns it. Outside the sheet, the region is dimmed (modal); the rest of
- * the page is not, but is still inert, and clicking anywhere outside the sheet
- * closes it (unless persistent).
+ * The region it covers, docks in and slides within — it never needs to know
+ * what owns that region:
+ *   (default)       the viewport
+ *   within          the box it is rendered inside: its nearest clipping or
+ *                   scrolling ancestor, through slots and shadow roots (e.g.
+ *                   the app-shell column whose content it is part of)
+ *   within="<id>"   that element's visible box
+ *   --forgo-drawer-inset-top|right|bottom|left   any region you compute in CSS
+ *                   (e.g. from forgo-layout's published geometry)
+ * A measured region follows its element (resize, scroll) while open; if it is
+ * scrolled out of view the region is empty. Modal: outside the sheet the
+ * region is dimmed and the rest of the page is not — but all of it is inert,
+ * and a click anywhere outside the sheet closes it (unless persistent).
  *
- * It slides in from `side` (or `slide-from`), clipped to its region — so in a
- * region next to other content it appears from under that content's edge.
+ * It slides in from `side` (or `slide-from`; `none` fades), clipped to its
+ * region — next to other content it appears from under that content's edge.
+ * Reduced motion: no slide.
  *
  * @tag forgo-drawer
- * @attr {boolean} open - Open (reflects state).
+ * @attr {boolean} open - Open (reflects state; also the open property).
  * @attr {'right'|'left'|'top'|'bottom'} [side=right] - The edge it docks to.
  * @attr {'right'|'left'|'top'|'bottom'|'none'} slide-from - Direction it slides in from (default: its side; none = fade).
  * @attr {string} within - Confine it to a region: empty = the box it's rendered in, or an element id.
- * @attr {'true'|'false'} [modal=true] - "false": a non-modal dialog (page stays usable, no backdrop).
+ * @attr {'true'|'false'} [modal=true] - "false": a non-modal dialog (read when it opens).
  * @attr {string} label - Accessible name when there's no header.
+ * @attr {string} [close-label=Close] - The close button's accessible name.
  * @attr {boolean} persistent - Backdrop clicks and Escape don't close it.
  * @attr {boolean} no-close-button - Hide the × button.
+ * @prop {boolean} open - Open or close it.
  * @prop {string} returnValue - Set by close(returnValue).
  * @method show() - Open (also close(returnValue?), toggle()).
  * @event open - Opened.
@@ -61,6 +69,7 @@ import { slotHasText } from '../../shared/slots.js';
 import { insetsOf, regionOf, visibleRect } from '../../shared/insets.js';
 import { scrollParents } from '../../shared/positioning.js';
 import { frameThrottle } from '../../shared/frame.js';
+import { lockScroll } from '../../shared/scroll-lock.js';
 
 const D = 'var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease))';
 const styles = css`
@@ -150,8 +159,10 @@ const styles = css`
   .footer.empty { display: none; }
 `;
 
+const INSETS = ['--_t', '--_r', '--_b', '--_l'];
+
 export class ForgoDrawer extends ForgoBase {
-  static observedAttributes = ['open', 'label', 'within'];
+  static observedAttributes = ['open', 'label', 'within', 'close-label'];
 
   constructor() {
     super();
@@ -166,43 +177,53 @@ export class ForgoDrawer extends ForgoBase {
         '<div class="footer" part="footer"><slot name="footer"></slot></div>' +
       '</div></dialog>';
     this._dialog = root.querySelector('dialog');
-    this._sheet = root.querySelector('.sheet');
-    this._measure = frameThrottle(() => this._placeInRegion());
+    this._header = root.querySelector('.header');
+    this._footer = root.querySelector('.footer');
     this._title = root.querySelector('.title');
     this._closeBtn = root.querySelector('.close');
     this._closeBtn.innerHTML = renderIcon('x') || '×'; // tenet-ok: registry SVG / literal
     this.returnValue = '';
+    this._measure = frameThrottle(() => this._placeInRegion());
 
     const [headerSlot, , footerSlot] = root.querySelectorAll('slot');
     headerSlot.addEventListener('slotchange', () => this._syncName());
-    footerSlot.addEventListener('slotchange', () => {
-      root.querySelector('.footer').classList.toggle('empty', !footerSlot.assignedNodes().length);
-    });
-    root.querySelector('.footer').classList.add('empty');
+    footerSlot.addEventListener('slotchange', () => this._footer.classList.toggle('empty', !footerSlot.assignedNodes().length));
+    this._footer.classList.add('empty');
 
     this._closeBtn.addEventListener('click', () => this._requestClose());
-    /* Escape → the dialog's cancel event; route it through our cancel/persistent logic */
+    /* modal Escape → the dialog's cancel event; route it through cancel / persistent */
     this._dialog.addEventListener('cancel', e => {
       e.preventDefault();
       if (!this.hasAttribute('persistent')) this._requestClose();
     });
-    /* a click outside the sheet lands on the frame / backdrop (the <dialog> itself) */
+    /* a click outside the sheet lands on the frame or the backdrop — the <dialog> itself */
     this._dialog.addEventListener('click', e => {
       if (e.target === this._dialog && !this.hasAttribute('persistent')) this._requestClose();
     });
     this._dialog.addEventListener('keydown', e => {
       if (this._modal) { wrapTab(e, this._dialog); return; }
-      /* non-modal: no native cancel on Escape — do it here; Tab may leave */
+      /* non-modal: no native cancel on Escape; Tab may leave */
       if (e.key === 'Escape' && !this.hasAttribute('persistent')) { e.preventDefault(); this._requestClose(); }
     });
     this._dialog.addEventListener('close', () => this._afterClose());
   }
 
-  connectedCallback() { this._syncName(); if (this.hasAttribute('open')) this.show(); }
-  disconnectedCallback() { if (this._dialog.open) this._dialog.close(); this._unlockScroll(); this._watchRegion(false); }
+  connectedCallback() {
+    this._syncName();
+    this._syncCloseLabel();
+    if (this.hasAttribute('open')) this.show();
+  }
+
+  disconnectedCallback() {
+    if (this._dialog.open) this._dialog.close();
+    this._release?.();
+    this._release = null;
+    this._watchRegion(false);
+  }
 
   attributeChangedCallback(name) {
     if (name === 'label') { this._syncName(); return; }
+    if (name === 'close-label') { this._syncCloseLabel(); return; }
     if (name === 'within') { if (this._dialog.open) this._watchRegion(true); return; }
     if (!this.isConnected) return;
     const want = this.hasAttribute('open');
@@ -211,17 +232,28 @@ export class ForgoDrawer extends ForgoBase {
   }
 
   get open() { return this._dialog.open; }
+  set open(v) { this.toggleAttribute('open', !!v); }
 
   show() {
     if (this._dialog.open) return;
+    /* a <dialog> can only open in the document: remember the wish, open on connect */
+    if (!this.isConnected) { this.setAttribute('open', ''); return; }
     this._opener = deepActive();
     this.returnValue = '';
     this._modal = this.getAttribute('modal') !== 'false';
     this._watchRegion(true);
-    if (this._modal) { this._dialog.showModal(); this._lockScroll(); } else this._dialog.show();
+    if (this._modal) {
+      this._dialog.showModal();
+      this._release ??= lockScroll();   // a lock still held (close → reopen before the close event) is reused
+    } else {
+      this._dialog.show();
+      this._release?.();
+      this._release = null;
+    }
     if (!this.hasAttribute('open')) this.setAttribute('open', '');
-    /* focus: first focusable in the content, else the close button */
-    const first = tabbables(this._dialog).find(el => el !== this._closeBtn) || this._closeBtn;
+    /* focus: [autofocus] in the content, else its first focusable, else the close button */
+    const auto = this.querySelector('[autofocus]');
+    const first = auto || tabbables(this._dialog).find(el => el !== this._closeBtn) || this._closeBtn;
     first.focus();
     this.dispatchEvent(new Event('open', { bubbles: true }));
   }
@@ -234,29 +266,31 @@ export class ForgoDrawer extends ForgoBase {
 
   toggle() { this._dialog.open ? this.close() : this.show(); }
 
-  /* Escape / backdrop / close button: cancelable, and blocked by `persistent` for Escape+backdrop. */
+  /* Escape / backdrop / close button: a cancelable cancel event first */
   _requestClose() {
-    const ev = new Event('cancel', { bubbles: true, cancelable: true });
-    if (!this.dispatchEvent(ev)) return;
+    if (!this.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }))) return;
     this.close();
   }
 
   _afterClose() {
-    this._unlockScroll();
+    /* the close event is async: reopened before it arrived → it's stale */
+    if (this._dialog.open) return;
+    this._release?.();
+    this._release = null;
     this._watchRegion(false);
     if (this.hasAttribute('open')) this.removeAttribute('open');
-    /* return focus to the opener (the native dialog does this too, but not
-       reliably across shadow roots) — non-modal: only if focus was still ours */
-    const ours = this._modal || !document.activeElement || document.activeElement === document.body || this.contains(document.activeElement);
-    if (ours && this._opener?.isConnected && this._opener.focus) this._opener.focus();
+    /* return focus to the opener (the native dialog does too, but not reliably
+       across shadow roots) — non-modal: only if focus was still ours */
+    const active = document.activeElement;
+    const ours = this._modal || !active || active === document.body || this.contains(active);
+    if (ours && this._opener?.isConnected) this._opener.focus?.();
     this._opener = null;
     this.dispatchEvent(new CustomEvent('close', { bubbles: true, detail: { returnValue: this.returnValue } }));
   }
 
   _syncName() {
-    const slot = this._title.querySelector('slot');
-    const hasHeader = slotHasText(slot);
-    this.shadowRoot.querySelector('.header').classList.toggle('empty', !hasHeader);
+    const hasHeader = slotHasText(this._title.querySelector('slot'));
+    this._header.classList.toggle('empty', !hasHeader);
     if (hasHeader) {
       this._dialog.setAttribute('aria-labelledby', 'title');
       this._dialog.removeAttribute('aria-label');
@@ -266,9 +300,13 @@ export class ForgoDrawer extends ForgoBase {
     }
   }
 
-  /* the region: `within` (empty → the box it renders in; else an element id).
-     Measured while open and written to the frame's own style — the drawer
-     needs to know nothing about what owns the region. */
+  _syncCloseLabel() { this._closeBtn.setAttribute('aria-label', this.getAttribute('close-label') || 'Close'); }
+
+  /* ── the region ──
+     `within` (empty → the box it renders in; else an element id), measured
+     while open into the frame's own style. Closing stops following but keeps
+     the last region, so the sheet slides out where it is. */
+
   _regionTarget() {
     if (!this.hasAttribute('within')) return null;
     const id = this.getAttribute('within').trim();
@@ -283,45 +321,25 @@ export class ForgoDrawer extends ForgoBase {
     this._regionScrollers = null;
     window.removeEventListener('resize', this._measure);
     this._measure.cancel();
-    /* closing: stop following, but keep the last region — the sheet slides
-       out where it is (clearing now would jump the frame to the viewport
-       mid-transition) */
-    if (!on) { this._region = null; return; }
-    const target = this._regionTarget();
-    this._region = target;
-    if (!target) { for (const k of ['--_t', '--_r', '--_b', '--_l']) this._dialog.style.removeProperty(k); if (!this._dialog.getAttribute('style')) this._dialog.removeAttribute('style'); return; }
+    this._region = on ? this._regionTarget() : null;
+    if (!on) return;
+    if (!this._region) {
+      for (const k of INSETS) this._dialog.style.removeProperty(k);
+      if (!this._dialog.getAttribute('style')) this._dialog.removeAttribute('style');
+      return;
+    }
     this._placeInRegion();
     this._regionRO = new ResizeObserver(this._measure);
-    this._regionRO.observe(target);
-    this._regionScrollers = [...scrollParents(target), document];
+    this._regionRO.observe(this._region);
+    this._regionScrollers = [...scrollParents(this._region), document];
     for (const el of this._regionScrollers) el.addEventListener('scroll', this._measure, { passive: true });
     window.addEventListener('resize', this._measure);
   }
 
   _placeInRegion() {
     if (!this._region?.isConnected) return;
-    const ins = insetsOf(visibleRect(this._region));
-    for (const [k, v] of [['--_t', ins.top], ['--_r', ins.right], ['--_b', ins.bottom], ['--_l', ins.left]]) this._dialog.style.setProperty(k, `${v}px`);
-  }
-
-  /* lock the page's scroll; keep its scrollbar's room so nothing shifts sideways */
-  _lockScroll() {
-    if (this._scrollLocked) return;
-    this._scrollLocked = true;
-    const html = document.documentElement;
-    this._prevOverflow = html.style.overflow;
-    this._prevGutter = html.style.scrollbarGutter;
-    if (html.scrollHeight > html.clientHeight) html.style.scrollbarGutter = 'stable';
-    html.style.overflow = 'hidden';
-  }
-
-  _unlockScroll() {
-    if (!this._scrollLocked) return;
-    this._scrollLocked = false;
-    const html = document.documentElement;
-    html.style.overflow = this._prevOverflow || '';
-    html.style.scrollbarGutter = this._prevGutter || '';
-    if (!html.getAttribute('style')) html.removeAttribute('style');
+    const { top, right, bottom, left } = insetsOf(visibleRect(this._region));
+    [top, right, bottom, left].forEach((v, i) => this._dialog.style.setProperty(INSETS[i], `${v}px`));
   }
 }
 
