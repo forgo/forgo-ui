@@ -38,6 +38,7 @@
  * @tag forgo-drawer
  * @attr {boolean} open - Open (reflects state; also the open property).
  * @attr {'right'|'left'|'top'|'bottom'} [side=right] - The edge it docks to.
+ * @attr {string} size - Width (left / right) or height (top / bottom): a number (px) or any CSS length (e.g. "40%"); overrides --forgo-drawer-size. Never beyond the region.
  * @attr {'right'|'left'|'top'|'bottom'|'none'} slide-from - Direction it slides in from (default: its side; none = fade).
  * @attr {string} within - Confine it to a region: empty = the box it's rendered in, or an element id.
  * @attr {'true'|'false'} [modal=true] - "false": a non-modal dialog (read when it opens).
@@ -70,6 +71,7 @@ import { insetsOf, regionOf, visibleRect } from '../../shared/insets.js';
 import { scrollParents } from '../../shared/positioning.js';
 import { frameThrottle } from '../../shared/frame.js';
 import { lockScroll } from '../../shared/scroll-lock.js';
+import { cssLength } from '../../shared/css-length.js';
 
 const D = 'var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease))';
 const styles = css`
@@ -108,21 +110,21 @@ const styles = css`
     --_off: translateX(100%);
     transition: transform ${D}, opacity ${D};
   }
-  /* docked to its side; sized by --forgo-drawer-size, never beyond the region */
+  /* docked to its side; sized by the size attribute (--_size), else --forgo-drawer-size, never beyond the region */
   :host(:not([side])) .sheet, :host([side="right"]) .sheet {
-    top: 0; bottom: 0; right: 0; width: var(--forgo-drawer-size, min(420px, 90%)); max-width: 100%;
+    top: 0; bottom: 0; right: 0; width: var(--_size, var(--forgo-drawer-size, min(420px, 90%))); max-width: 100%;
     border-left: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
   }
   :host([side="left"]) .sheet {
-    top: 0; bottom: 0; left: 0; width: var(--forgo-drawer-size, min(420px, 90%)); max-width: 100%;
+    top: 0; bottom: 0; left: 0; width: var(--_size, var(--forgo-drawer-size, min(420px, 90%))); max-width: 100%;
     border-right: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateX(-100%);
   }
   :host([side="top"]) .sheet {
-    left: 0; right: 0; top: 0; height: var(--forgo-drawer-size, min(420px, 70%)); max-height: 100%;
+    left: 0; right: 0; top: 0; height: var(--_size, var(--forgo-drawer-size, min(420px, 70%))); max-height: 100%;
     border-bottom: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateY(-100%);
   }
   :host([side="bottom"]) .sheet {
-    left: 0; right: 0; bottom: 0; height: var(--forgo-drawer-size, min(420px, 70%)); max-height: 100%;
+    left: 0; right: 0; bottom: 0; height: var(--_size, var(--forgo-drawer-size, min(420px, 70%))); max-height: 100%;
     border-top: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateY(100%);
   }
   /* slide-from overrides the direction (the frame clips it to the region) */
@@ -162,7 +164,7 @@ const styles = css`
 const INSETS = ['--_t', '--_r', '--_b', '--_l'];
 
 export class ForgoDrawer extends ForgoBase {
-  static observedAttributes = ['open', 'label', 'within', 'close-label'];
+  static observedAttributes = ['open', 'label', 'within', 'close-label', 'size'];
 
   constructor() {
     super();
@@ -177,6 +179,7 @@ export class ForgoDrawer extends ForgoBase {
         '<div class="footer" part="footer"><slot name="footer"></slot></div>' +
       '</div></dialog>';
     this._dialog = root.querySelector('dialog');
+    this._sheet = root.querySelector('.sheet');
     this._header = root.querySelector('.header');
     this._footer = root.querySelector('.footer');
     this._title = root.querySelector('.title');
@@ -224,6 +227,7 @@ export class ForgoDrawer extends ForgoBase {
   attributeChangedCallback(name) {
     if (name === 'label') { this._syncName(); return; }
     if (name === 'close-label') { this._syncCloseLabel(); return; }
+    if (name === 'size') { this._syncSize(); return; }
     if (name === 'within') { if (this._dialog.open) this._watchRegion(true); return; }
     if (!this.isConnected) return;
     const want = this.hasAttribute('open');
@@ -298,6 +302,13 @@ export class ForgoDrawer extends ForgoBase {
       this._dialog.removeAttribute('aria-labelledby');
       this._dialog.setAttribute('aria-label', this.getAttribute('label') || 'Dialog');
     }
+  }
+
+  /* size="220" / "40%": a private variable on the sheet — the host's style stays the author's */
+  _syncSize() {
+    const size = cssLength(this.getAttribute('size'));
+    if (size) this._sheet.style.setProperty('--_size', size);
+    else this._sheet.style.removeProperty('--_size');
   }
 
   _syncCloseLabel() { this._closeBtn.setAttribute('aria-label', this.getAttribute('close-label') || 'Close'); }

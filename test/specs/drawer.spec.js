@@ -184,7 +184,7 @@ suite('forgo-drawer', api => {
   const settle = () => new Promise(r => setTimeout(r, 320));   // slide-in + a measured frame
 
   test('within (empty): the box it is rendered in — here the layout main column — measured, not known', async ({ mount, expect }) => {
-    await mount(inLayout('within style="--forgo-drawer-size:300px"'));
+    await mount(inLayout('within size="300"'));
     const scroller = document.getElementById('app').scrollerOf('main');
     drawer().show();
     await settle();
@@ -225,7 +225,7 @@ suite('forgo-drawer', api => {
     { side: 'top', edge: s => s[0], regionEdge: r => r[0], span: 'width' },
     { side: 'bottom', edge: s => s[2], regionEdge: r => r[2], span: 'width' },
   ], r => `within a column with no column header: side=${r.side} docks to that edge and spans the region`, async ({ mount, expect }, r) => {
-    await mount(inLayout(`within side="${r.side}" style="--forgo-drawer-size:120px"`));
+    await mount(inLayout(`within side="${r.side}" size="120"`));
     drawer().show();
     await settle();
     const region = visible(document.getElementById('app').scrollerOf('main'));
@@ -348,5 +348,20 @@ suite('forgo-drawer', api => {
     await expect(() => [dialog().open, drawer().hasAttribute('open')]).toEqual([true, true]);
     drawer().close();
     await expect(() => html.getAttribute('style')).toBe(before);
+  });
+
+  each([
+    { size: '220', side: 'right', want: 220 },
+    { size: '25%', side: 'left', want: () => Math.round(document.documentElement.clientWidth * 0.25) },
+    { size: '150', side: 'top', want: 150, dim: 'height' },
+    { size: 'nonsense', side: 'right', want: 300 },                             // invalid → the CSS variable
+  ], r => `size="${r.size}" (side=${r.side})`, async ({ mount, expect }, r) => {
+    await mount(markup(`side="${r.side}" size="${r.size}" style="--forgo-drawer-size: 300px"`));
+    drawer().show();
+    const want = typeof r.want === 'function' ? r.want() : r.want;
+    await expect(() => Math.round(sheet().getBoundingClientRect()[r.dim || 'width'])).toBe(want);
+    drawer().removeAttribute('size');                                           // back to --forgo-drawer-size
+    await expect(() => Math.round(sheet().getBoundingClientRect()[r.dim || 'width'])).toBe(300);
+    drawer().close();
   });
 });
