@@ -5,24 +5,18 @@
  * All floating elements are appended to document.body to escape stacking contexts.
  * Supports 12 placements with auto-flip and viewport clamping.
  */
+import { flatAncestors } from './flat-tree.js';
 
 const _SIDE_OPP = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 /** Collect scrollable ancestors of an element */
 export function scrollParents(el) {
-  /* flat-tree ancestors: slotted content goes up through its slot (so a
-     component's shadow scroller that renders it counts), shadow content up
-     through its host */
-  const up = n => n.assignedSlot || n.parentElement || (n.parentNode instanceof ShadowRoot ? n.parentNode.host : null);
-  const out = [];
-  let n = up(el);
-  while (n) {
+  /* flat-tree ancestors (shared/flat-tree): slotted content sees the shadow
+     scroller that renders it, shadow content its host's scroll containers */
+  return flatAncestors(el).filter(n => {
     const s = getComputedStyle(n);
-    if (/(auto|scroll|overlay)/.test(s.overflow + s.overflowX + s.overflowY))
-      out.push(n);
-    n = up(n);
-  }
-  return out;
+    return /(auto|scroll|overlay)/.test(s.overflow + s.overflowX + s.overflowY);
+  });
 }
 
 /** Check if anchor rect is visible within scroll ancestors + viewport */

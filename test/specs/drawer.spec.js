@@ -12,7 +12,8 @@ const markup = (attrs = '') => `<button id=opener>Open settings</button>
   <div slot="footer"><button id=save>Save</button></div>
 </forgo-drawer><button id=after>after</button>`;
 const drawer = () => document.querySelector('forgo-drawer');
-const dialog = () => drawer().shadowRoot.querySelector('dialog');
+const dialog = () => drawer().shadowRoot.querySelector('dialog');          // the region frame
+const sheet = () => drawer().shadowRoot.querySelector('.sheet');             // the panel
 const closeBtn = () => drawer().shadowRoot.querySelector('.close');
 
 async function openFromButton({ mount, user, expect }, attrs) {
@@ -97,14 +98,14 @@ suite('forgo-drawer', api => {
 
   test('backdrop click closes', async (ctx) => {
     await openFromButton(ctx);
-    await ctx.user.click(dialog, { force: true, position: { x: -40, y: 20 } });
+    await ctx.user.click(sheet, { force: true, position: { x: -40, y: 20 } });  // outside the sheet
     await ctx.expect(() => dialog().open).toBe(false);
   });
 
   test('persistent: Escape and backdrop do not close; the close button does', async (ctx) => {
     await openFromButton(ctx, 'persistent');
     await ctx.user.press('Escape');
-    await ctx.user.click(dialog, { force: true, position: { x: -40, y: 20 } });
+    await ctx.user.click(sheet, { force: true, position: { x: -40, y: 20 } });
     await ctx.expect(() => dialog().open).toBe(true);
     await ctx.user.click(closeBtn);
     await ctx.expect(() => dialog().open).toBe(false);
@@ -145,7 +146,7 @@ suite('forgo-drawer', api => {
       await note('show()');
       drawer().show();
       await new Promise(r => setTimeout(r, 300));   // let the slide-in finish
-      const r = () => dialog().getBoundingClientRect();
+      const r = () => sheet().getBoundingClientRect();
       const edge = { right: () => Math.round(r().right) === innerWidth, left: () => Math.round(r().left) === 0,
         top: () => Math.round(r().top) === 0, bottom: () => Math.round(r().bottom) === innerHeight }[side];
       await expect(edge).toBe(true);
@@ -157,7 +158,7 @@ suite('forgo-drawer', api => {
       <div slot="footer" style="height:60px">Tall footer</div></forgo-drawer>`);
     drawer().show();
     const body = drawer().shadowRoot.querySelector('.body');
-    await expect(() => [dialog().scrollHeight <= dialog().clientHeight, getComputedStyle(dialog()).overflowY]).toEqual([true, 'hidden']);
+    await expect(() => [sheet().scrollHeight <= sheet().clientHeight, getComputedStyle(sheet()).overflowY]).toEqual([true, 'hidden']);
     await expect(() => body.scrollHeight > body.clientHeight).toBe(true);           // the body is the one scroller
     await expect(() => getComputedStyle(body).overscrollBehaviorY).toBe('contain');
     drawer().close();
@@ -170,42 +171,55 @@ suite('forgo-drawer', api => {
     await ctx.expect(() => document.documentElement.getAttribute('style')).toBe(had);
   });
 
-  /* a drawer inside an 800×400 layout: 40px header, 30px footer, 300px right column */
+  /* regions: a drawer inside an 800×400 layout (40px header, 30px footer, a right column) */
   const inLayout = (attrs, extra = '') => `<div style="width:800px;height:400px;margin:20px;flex:none">
-    <forgo-layout fill="container" id="app" right-size="300">
+    <forgo-layout fill="container" id="app">
       <div slot="header" style="height:40px">Top</div>
       <aside slot="right">Details</aside>
-      <main>Main<forgo-drawer ${attrs}><span slot="header">Panel</span><button>Inside</button></forgo-drawer></main>
+      <main id="content">Main<forgo-drawer ${attrs}><span slot="header">Panel</span><button>Inside</button></forgo-drawer></main>
       <div slot="footer" style="height:30px">Bottom</div>${extra}
     </forgo-layout></div>`;
   const rect = el => { const r = el.getBoundingClientRect(); return [r.top, r.right, r.bottom, r.left].map(Math.round); };
-  const settle = () => new Promise(r => setTimeout(r, 320));   // slide-in + a published frame
+  const visible = el => { const [t, r, b, l] = rect(el); const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight; return [Math.max(t, 0), Math.min(r, vw), Math.min(b, vh), Math.max(l, 0)]; };
+  const settle = () => new Promise(r => setTimeout(r, 320));   // slide-in + a measured frame
 
-  test('within="body": between the layout header and footer, sized like the layout column for that side', async ({ mount, expect }) => {
-    await mount(inLayout('within="body"'));
-    const layout = document.getElementById('app');
-    const body = layout.shadowRoot.querySelector('[part="body"]');
+  test('within (empty): the box it is rendered in — here the layout main column — measured, not known', async ({ mount, expect }) => {
+    await mount(inLayout('within style="--forgo-drawer-size:300px"'));
+    const scroller = document.getElementById('app').scrollerOf('main');
     drawer().show();
     await settle();
-    const [bt, br, bb] = rect(body);
-    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    await expect(() => { const [t, r, b] = rect(dialog()); return [t, r, b]; }).toEqual([bt, Math.min(br, vw), Math.min(bb, vh)]);
-    await expect(() => Math.round(dialog().getBoundingClientRect().width)).toBe(300);        // the layout's right-size
+    await expect(() => rect(dialog())).toEqual(visible(scroller));
+    await expect(() => [Math.round(sheet().getBoundingClientRect().width), rect(sheet())[1]]).toEqual([300, rect(dialog())[1]]);
     drawer().close();
   });
 
-  test('within="main": over the main column only', async ({ mount, expect }) => {
-    await mount(inLayout('within="main" side="left" style="--forgo-drawer-size:200px"'));
-    const main = document.getElementById('app').shadowRoot.querySelector('[part="main"]');
+  test('within="<id>": any element — and it follows that element (resize, scroll)', async ({ mount, expect }) => {
+    await mount(`<div style="height:300px;overflow:auto;flex:none;width:600px" id="scroll">
+      <div style="height:100px"></div><section id="target" style="height:150px;width:400px"></section><div style="height:600px"></div></div>
+      <forgo-drawer within="target" side="left"><button>x</button></forgo-drawer>`);
+    const target = document.getElementById('target');
     drawer().show();
     await settle();
-    await expect(() => { const [t, , b, l] = rect(dialog()); return [t, b, l]; }).toEqual((([t, , b, l]) => [t, b, l])(rect(main)));
-    await expect(() => Math.round(dialog().getBoundingClientRect().width)).toBe(200);        // --forgo-drawer-size wins
+    await expect(() => rect(dialog())).toEqual(visible(target));
+    target.style.width = '300px';
+    await expect(() => rect(dialog())[1]).toBe(visible(target)[1]);
+    document.getElementById('scroll').scrollTop = 60;
+    await expect(() => rect(dialog())[0]).toBe(visible(target)[0]);
+    drawer().close();
+    await expect(() => dialog().getAttribute('style')).toBe(null);
+  });
+
+  test('any region by CSS: --forgo-drawer-inset-* (e.g. an app wiring in the layout\'s published geometry)', async ({ mount, expect }) => {
+    await mount(inLayout('style="--forgo-drawer-inset-top: var(--forgo-layout-body-top); --forgo-drawer-inset-bottom: var(--forgo-layout-body-bottom)"'));
+    const body = document.getElementById('app').shadowRoot.querySelector('[part="body"]');
+    drawer().show();
+    await settle();
+    await expect(() => [rect(dialog())[0], rect(dialog())[2]]).toEqual([visible(body)[0], visible(body)[2]]);
     drawer().close();
   });
 
-  test('clicking the undimmed region outside (e.g. the layout header) closes it', async ({ mount, expect }) => {
-    await mount(inLayout('within="body"'));
+  test('clicking outside the sheet (the undimmed rest of the page) closes it', async ({ mount, expect }) => {
+    await mount(inLayout('within'));
     drawer().show();
     await settle();
     const header = document.querySelector('[slot="header"]').getBoundingClientRect();
@@ -213,24 +227,50 @@ suite('forgo-drawer', api => {
     await expect(() => dialog().open).toBe(false);
   });
 
-  test('layout="id": a drawer outside the layout still confines itself to it', async ({ mount, expect }) => {
-    await mount(inLayout('') + '<forgo-drawer id="outside" within="body" layout="app"><button>x</button></forgo-drawer>');
-    const out = document.getElementById('outside');
-    const body = document.getElementById('app').shadowRoot.querySelector('[part="body"]');
-    out.show();
-    await settle();
-    const d = out.shadowRoot.querySelector('dialog');
-    await expect(() => { const [t, , b] = rect(d); return [t, b]; }).toEqual((([t, , b]) => [t, b])(rect(body)));
-    out.close();
-    await expect(() => d.getAttribute('style')).toBe(null);
-  });
-
-  test('no layout: within falls back to the whole viewport', async ({ mount, expect }) => {
-    await mount(markup('within="body"'));
+  test('no clipping ancestor: within is the viewport', async ({ mount, expect }) => {
+    await mount(markup('within'));
     drawer().show();
     await settle();
-    await expect(() => [Math.round(dialog().getBoundingClientRect().top), Math.round(dialog().getBoundingClientRect().height)])
-      .toEqual([0, document.documentElement.clientHeight]);
+    await expect(() => [rect(dialog())[0], rect(dialog())[2]]).toEqual([0, document.documentElement.clientHeight]);
     drawer().close();
+  });
+
+  each([
+    { side: 'right', from: null, off: 'translateX(100%)' },
+    { side: 'left', from: null, off: 'translateX(-100%)' },
+    { side: 'right', from: 'bottom', off: 'translateY(100%)' },
+    { side: 'left', from: 'top', off: 'translateY(-100%)' },
+    { side: 'bottom', from: 'none', off: 'none' },
+  ], r => `slide-from: side=${r.side}${r.from ? ` slide-from=${r.from}` : ''} → ${r.off}`, async ({ mount, expect }, r) => {
+    await mount(markup(`side="${r.side}"${r.from ? ` slide-from="${r.from}"` : ''}`));
+    await expect(() => getComputedStyle(sheet()).getPropertyValue('--_off').trim()).toBe(r.off);
+  });
+
+  test('the frame clips the slide to the region (it appears from under the region edge)', async ({ mount, expect }) => {
+    await mount(inLayout('within side="left"'));
+    await expect(() => getComputedStyle(dialog()).overflow).toBe('clip');
+  });
+
+  test('modal="false": the page stays usable, no backdrop or scroll lock, Escape closes, layers by --forgo-drawer-z', async ({ mount, user, expect }) => {
+    await mount(markup('modal="false" style="--forgo-drawer-z: 42"'));
+    document.getElementById('opener').addEventListener('click', () => drawer().show());
+    await user.click('#opener');
+    await expect(() => [dialog().open, dialog().matches(':modal'), getComputedStyle(dialog()).zIndex]).toEqual([true, false, '42']);
+    await expect(() => document.documentElement.style.overflow).toBe('');
+    await expect(() => document.activeElement?.id).toBe('name');               // focus still moves in
+    await user.click('#after');                                                // the page is usable
+    await expect(() => [document.activeElement?.id, dialog().open]).toEqual(['after', true]);
+    document.getElementById('name').focus();
+    await user.press('Escape');
+    await expect(() => dialog().open).toBe(false);
+    await expect(() => document.activeElement?.id).toBe('opener');
+  });
+
+  test('modal="false": focus that already left is not pulled back on close', async ({ mount, user, expect }) => {
+    await mount(markup('modal="false"'));
+    drawer().show();
+    await user.click('#after');
+    drawer().close();
+    await expect(() => document.activeElement?.id).toBe('after');
   });
 });
