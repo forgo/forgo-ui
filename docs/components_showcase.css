@@ -542,9 +542,25 @@ forgo-code.section-import { display: block; margin: -2px 0 10px; max-width: 640p
 .api-type { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
 .api-sep { color: var(--forgo-color-fg-3, #71717a); }
 
+/* the narrow-window nav drawer is as wide as the nav column (the app wires
+   the layout's published size into the drawer — neither knows the other) */
+#nav-drawer { --forgo-drawer-size: var(--forgo-layout-left-size, 240px); }
+
+/* a drawer between the layout's header and footer: app CSS connects the
+   layout's published geometry to the drawer's region knobs */
+.app-body-drawer {
+  --forgo-drawer-inset-top: var(--forgo-layout-body-top);
+  --forgo-drawer-inset-right: var(--forgo-layout-body-right);
+  --forgo-drawer-inset-bottom: var(--forgo-layout-body-bottom);
+  --forgo-drawer-inset-left: var(--forgo-layout-body-left);
+}
+
 /* ── forgo-layout demos ──────────────────────────────────────────── */
 .lo-frame { height: 300px; width: 100%; border: 1px solid var(--forgo-color-border, #27272a); border-radius: var(--forgo-radius, 4px); overflow: hidden; }
 .lo-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: var(--forgo-text-xs, 0.75rem); color: var(--forgo-color-fg-2, #a1a1aa); }
 .lo-pad { display: block; padding: 12px; font-size: var(--forgo-text-sm, 0.8rem); }
 .lo-long { min-height: 900px; }
 .pg-stage > forgo-layout { width: 100%; }
+.lo-drawer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+.lo-drawer-controls label { display: inline-flex; align-items: center; gap: 6px; font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-color-fg-2, #a1a1aa); }
+.lo-drawer-controls + .lo-frame + forgo-code { margin-top: 10px; }

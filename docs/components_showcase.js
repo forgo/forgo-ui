@@ -46,8 +46,9 @@ import { renderApiPanels } from "./api-panel.js";
   if (!nav || !sections.length) return;
 
   /* narrow windows: the left column collapses; the header button opens the
-     same nav in a drawer confined under the header (within="body") — it takes
-     the nav column's width from the layout */
+     same nav in a drawer confined to the main column it's rendered in
+     (`within`), as wide as the nav column (page CSS wires the layout's
+     published size into --forgo-drawer-size) */
   var drawer = document.getElementById("nav-drawer");
   var toggle = document.getElementById("nav-toggle");
   var drawerNav = nav.cloneNode(true);
@@ -552,6 +553,33 @@ customElements.whenDefined("forgo-slider").then(function () {
     }
   }));
   await renderApiPanels();
+})();
+
+/* ── layout: one drawer, configured by the controls, with its live markup ── */
+(function () {
+  var controls = document.getElementById("lo-drawer-controls");
+  var drawer = document.getElementById("lo-drawer");
+  var code = document.getElementById("lo-drawer-code");
+  if (!controls || !drawer) return;
+  function apply() {
+    controls.querySelectorAll("forgo-segmented[data-k]").forEach(function (seg) {
+      var k = seg.dataset.k, v = seg.value;
+      if (k === "region") {
+        drawer.toggleAttribute("within", v === "main");
+        /* "header → footer": the page CSS wires the layout's published body
+           insets into the drawer (.app-body-drawer in components_showcase.css) */
+        drawer.classList.toggle("app-body-drawer", v === "body");
+        if (!drawer.classList.length) drawer.removeAttribute("class");
+      } else if (v) drawer.setAttribute(k, v);
+      else drawer.removeAttribute(k);
+    });
+    var clone = drawer.cloneNode(true);
+    clone.removeAttribute("id");
+    code.setAttribute("code", formatSnippet(clone));
+  }
+  controls.addEventListener("change", apply);
+  document.getElementById("lo-drawer-open").addEventListener("click", function () { drawer.show(); });
+  customElements.whenDefined("forgo-segmented").then(apply);
 })();
 
 /* ── tree: lazy children demo (simulated fetch) ─────────────────────── */

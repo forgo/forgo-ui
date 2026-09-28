@@ -1,5 +1,5 @@
 /**
- * A modal side sheet built on the native <dialog>.
+ * A side sheet built on the native <dialog>.
  *
  *   <forgo-drawer id="settings" side="right" label="Settings">
  *     <span slot="header">Settings</span>
@@ -8,24 +8,33 @@
  *   </forgo-drawer>
  *   document.getElementById('settings').show();
  *
- * A real modal (showModal): top layer, the rest of the page inert, named by the
- * header (or label). Focus moves to the first focusable (or the close button),
- * Tab stays inside, and on close focus returns to the element that opened it.
- * Page scroll is locked while open.
+ * Modal by default (showModal): top layer, the rest of the page inert, named
+ * by the header (or label). Focus moves to the first focusable (or the close
+ * button), Tab stays inside, and on close focus returns to the opener. Page
+ * scroll is locked while open. `modal="false"` makes it a non-modal dialog:
+ * the page stays usable, Tab may leave, it layers by --forgo-drawer-z.
  *
- * Inside a <forgo-layout> it can be confined to part of the app: `within="body"`
- * keeps it between the layout's header and footer, `within="main"` over the
- * main column (the rest stays visible, undimmed but inert; clicking it closes
- * the drawer). A side drawer also takes the layout's column width for that
- * side, when there is one. Both read the layout's published CSS variables —
- * no import — so a drawer outside the layout's DOM points at it with
- * `layout="<id>"`, and with no layout at all `within` is simply the viewport.
+ * Where it lives — the region it covers, docks in and slides within:
+ * - by default, the viewport;
+ * - `within`: the box it is rendered inside — its nearest clipping / scrolling
+ *   ancestor (through slots and shadow roots), e.g. the main column of an app
+ *   shell when the drawer is part of that column's content;
+ * - `within="<id>"`: that element's visible box;
+ * - or any region you compute: --forgo-drawer-inset-top / -right / -bottom / -left.
+ * It measures the region itself while open, so it needs to know nothing about
+ * what owns it. Outside the sheet, the region is dimmed (modal); the rest of
+ * the page is not, but is still inert, and clicking anywhere outside the sheet
+ * closes it (unless persistent).
+ *
+ * It slides in from `side` (or `slide-from`), clipped to its region — so in a
+ * region next to other content it appears from under that content's edge.
  *
  * @tag forgo-drawer
  * @attr {boolean} open - Open (reflects state).
- * @attr {'right'|'left'|'top'|'bottom'} [side=right] - Which edge it slides from.
- * @attr {'body'|'main'} within - Confine it to a forgo-layout region (default: the whole viewport).
- * @attr {string} layout - Id of the forgo-layout to confine it to when it isn't inside one.
+ * @attr {'right'|'left'|'top'|'bottom'} [side=right] - The edge it docks to.
+ * @attr {'right'|'left'|'top'|'bottom'|'none'} slide-from - Direction it slides in from (default: its side; none = fade).
+ * @attr {string} within - Confine it to a region: empty = the box it's rendered in, or an element id.
+ * @attr {'true'|'false'} [modal=true] - "false": a non-modal dialog (page stays usable, no backdrop).
  * @attr {string} label - Accessible name when there's no header.
  * @attr {boolean} persistent - Backdrop clicks and Escape don't close it.
  * @attr {boolean} no-close-button - Hide the × button.
@@ -37,6 +46,7 @@
  * @slot - The body.
  * @slot header - The title row (also names the dialog).
  * @slot footer - Actions at the bottom.
+ * @csspart frame - The region it covers (transparent; clips the slide).
  * @csspart panel - The sheet.
  * @csspart header - The header row.
  * @csspart title - The title.
@@ -48,81 +58,75 @@ import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { tabbables, wrapTab, deepActive } from '../../shared/tabbables.js';
 import { slotHasText } from '../../shared/slots.js';
+import { insetsOf, regionOf, visibleRect } from '../../shared/insets.js';
+import { scrollParents } from '../../shared/positioning.js';
+import { frameThrottle } from '../../shared/frame.js';
 
-const LAYOUT_VARS = ['body', 'main'].flatMap(r => ['top', 'right', 'bottom', 'left'].map(e => `--forgo-layout-${r}-${e}`))
-  .concat('--forgo-layout-left-size', '--forgo-layout-right-size');
-
+const D = 'var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease))';
 const styles = css`
   :host { display: contents; }
-  /* the region it lives in: the viewport, or a forgo-layout region (see within) */
-  dialog { --_t: 0px; --_r: 0px; --_b: 0px; --_l: 0px; }
-  :host([within="body"]) dialog {
-    --_t: var(--forgo-layout-body-top, 0px); --_r: var(--forgo-layout-body-right, 0px);
-    --_b: var(--forgo-layout-body-bottom, 0px); --_l: var(--forgo-layout-body-left, 0px);
-  }
-  :host([within="main"]) dialog {
-    --_t: var(--forgo-layout-main-top, 0px); --_r: var(--forgo-layout-main-right, 0px);
-    --_b: var(--forgo-layout-main-bottom, 0px); --_l: var(--forgo-layout-main-left, 0px);
-  }
+  /* the frame is the region (viewport, a measured element, or the inset
+     variables); it is transparent — the sheet docks in it. Modal: a click on
+     it (or the backdrop) is a click outside the sheet. Non-modal: clicks pass
+     through to the page. */
   dialog {
-    position: fixed; margin: 0; padding: 0; border: 0; max-width: none; max-height: none;
-    box-sizing: border-box;
-    /* only the body scrolls — never the sheet itself */
-    display: flex; flex-direction: column; overflow: hidden;
-    background: var(--forgo-drawer-bg, var(--forgo-surface-sunken, #111113));
-    color: var(--forgo-drawer-fg, var(--forgo-text, #fafafa));
-    box-shadow: var(--forgo-drawer-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5)));
-    transition: transform var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)), opacity var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)),
-                overlay var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)) allow-discrete, display var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease)) allow-discrete;
+    --_t: var(--forgo-drawer-inset-top, 0px); --_r: var(--forgo-drawer-inset-right, 0px);
+    --_b: var(--forgo-drawer-inset-bottom, 0px); --_l: var(--forgo-drawer-inset-left, 0px);
+    position: fixed; inset: var(--_t) var(--_r) var(--_b) var(--_l);
+    width: auto; height: auto; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; box-sizing: border-box;
+    background: transparent; color: var(--forgo-drawer-fg, var(--forgo-text, #fafafa));
+    overflow: clip;
+    transition: display ${D} allow-discrete, overlay ${D} allow-discrete;
   }
   dialog:not([open]) { display: none; }
-  /* the dimming covers the region only; the transparent border still catches clicks outside it */
+  dialog[open] { display: block; }
+  /* non-modal: not in the top layer — it layers like any fixed element */
+  :host([modal="false"]) dialog { z-index: var(--forgo-drawer-z, var(--forgo-z-overlay, 9999)); pointer-events: none; }
+  /* modal: dim the region only; the transparent border still catches clicks outside it */
   dialog::backdrop {
     box-sizing: border-box; inset: 0; border-style: solid; border-color: transparent;
     border-width: var(--_t) var(--_r) var(--_b) var(--_l); background-clip: padding-box;
     background-color: var(--forgo-drawer-backdrop, var(--forgo-overlay-bg, rgba(0, 0, 0, 0.6)));
   }
 
-  /* size: --forgo-drawer-size, else the layout's column for that side, else a default — never beyond the region */
-  :host(:not([side])) dialog, :host([side="right"]) dialog {
-    inset: var(--_t) var(--_r) var(--_b) auto; height: auto;
-    width: var(--forgo-drawer-size, var(--forgo-layout-right-size, min(420px, 90vw)));
-    max-width: calc(100vw - var(--_l) - var(--_r));
+  .sheet {
+    position: absolute; box-sizing: border-box; pointer-events: auto;
+    /* only the body scrolls — never the sheet itself */
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--forgo-drawer-bg, var(--forgo-surface-sunken, #111113));
+    box-shadow: var(--forgo-drawer-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5)));
+    --_off: translateX(100%);
+    transition: transform ${D}, opacity ${D};
+  }
+  /* docked to its side; sized by --forgo-drawer-size, never beyond the region */
+  :host(:not([side])) .sheet, :host([side="right"]) .sheet {
+    top: 0; bottom: 0; right: 0; width: var(--forgo-drawer-size, min(420px, 90%)); max-width: 100%;
     border-left: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
   }
-  :host([side="left"]) dialog {
-    inset: var(--_t) auto var(--_b) var(--_l); height: auto;
-    width: var(--forgo-drawer-size, var(--forgo-layout-left-size, min(420px, 90vw)));
-    max-width: calc(100vw - var(--_l) - var(--_r));
-    border-right: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
+  :host([side="left"]) .sheet {
+    top: 0; bottom: 0; left: 0; width: var(--forgo-drawer-size, min(420px, 90%)); max-width: 100%;
+    border-right: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateX(-100%);
   }
-  :host([side="top"]) dialog {
-    inset: var(--_t) var(--_r) auto var(--_l); width: auto;
-    height: var(--forgo-drawer-size, min(420px, 70dvh));
-    max-height: calc(100dvh - var(--_t) - var(--_b));
-    border-bottom: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
+  :host([side="top"]) .sheet {
+    left: 0; right: 0; top: 0; height: var(--forgo-drawer-size, min(420px, 70%)); max-height: 100%;
+    border-bottom: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateY(-100%);
   }
-  :host([side="bottom"]) dialog {
-    inset: auto var(--_r) var(--_b) var(--_l); width: auto;
-    height: var(--forgo-drawer-size, min(420px, 70dvh));
-    max-height: calc(100dvh - var(--_t) - var(--_b));
-    border-top: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
+  :host([side="bottom"]) .sheet {
+    left: 0; right: 0; bottom: 0; height: var(--forgo-drawer-size, min(420px, 70%)); max-height: 100%;
+    border-top: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateY(100%);
   }
-
-  /* slide in from the chosen side, and back out */
-  @starting-style {
-    :host(:not([side])) dialog[open], :host([side="right"]) dialog[open] { transform: translateX(100%); }
-    :host([side="left"]) dialog[open] { transform: translateX(-100%); }
-    :host([side="top"]) dialog[open] { transform: translateY(-100%); }
-    :host([side="bottom"]) dialog[open] { transform: translateY(100%); }
-  }
-  :host(:not([side])) dialog:not([open]), :host([side="right"]) dialog:not([open]) { transform: translateX(100%); }
-  :host([side="left"]) dialog:not([open]) { transform: translateX(-100%); }
-  :host([side="top"]) dialog:not([open]) { transform: translateY(-100%); }
-  :host([side="bottom"]) dialog:not([open]) { transform: translateY(100%); }
-  /* inside a region, slide from its edge rather than the screen's */
-  :host([within]) dialog { clip-path: inset(0); }
-  @media (prefers-reduced-motion: reduce) { dialog { transition: none; } }
+  /* slide-from overrides the direction (the frame clips it to the region) */
+  :host([slide-from="right"]) .sheet { --_off: translateX(100%); }
+  :host([slide-from="left"]) .sheet { --_off: translateX(-100%); }
+  :host([slide-from="top"]) .sheet { --_off: translateY(-100%); }
+  :host([slide-from="bottom"]) .sheet { --_off: translateY(100%); }
+  :host([slide-from="none"]) .sheet { --_off: none; }
+  @starting-style { dialog[open] .sheet { transform: var(--_off); } }
+  dialog:not([open]) .sheet { transform: var(--_off); }
+  @starting-style { :host([slide-from="none"]) dialog[open] .sheet { opacity: 0; } }
+  :host([slide-from="none"]) dialog:not([open]) .sheet { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { dialog, .sheet { transition: none; } }
 
   .header {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px);
@@ -147,21 +151,23 @@ const styles = css`
 `;
 
 export class ForgoDrawer extends ForgoBase {
-  static observedAttributes = ['open', 'label', 'layout'];
+  static observedAttributes = ['open', 'label', 'within'];
 
   constructor() {
     super();
     const root = this.createShadow(styles);
     root.innerHTML =
-      '<dialog part="panel" aria-labelledby="title">' +
+      '<dialog part="frame" aria-labelledby="title"><div class="sheet" part="panel">' +
         '<div class="header" part="header">' +
           '<h2 class="title" id="title" part="title"><slot name="header"></slot></h2>' +
           '<button class="close" part="close" type="button" aria-label="Close"></button>' +
         '</div>' +
         '<div class="body" part="body"><slot></slot></div>' +
         '<div class="footer" part="footer"><slot name="footer"></slot></div>' +
-      '</dialog>';
+      '</div></dialog>';
     this._dialog = root.querySelector('dialog');
+    this._sheet = root.querySelector('.sheet');
+    this._measure = frameThrottle(() => this._placeInRegion());
     this._title = root.querySelector('.title');
     this._closeBtn = root.querySelector('.close');
     this._closeBtn.innerHTML = renderIcon('x') || '×'; // tenet-ok: registry SVG / literal
@@ -180,23 +186,24 @@ export class ForgoDrawer extends ForgoBase {
       e.preventDefault();
       if (!this.hasAttribute('persistent')) this._requestClose();
     });
-    /* backdrop click: the click lands on the <dialog> itself, outside its box */
+    /* a click outside the sheet lands on the frame / backdrop (the <dialog> itself) */
     this._dialog.addEventListener('click', e => {
-      if (e.target !== this._dialog) return;
-      const r = this._dialog.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      if (!inside && !this.hasAttribute('persistent')) this._requestClose();
+      if (e.target === this._dialog && !this.hasAttribute('persistent')) this._requestClose();
     });
-    this._dialog.addEventListener('keydown', e => wrapTab(e, this._dialog));
+    this._dialog.addEventListener('keydown', e => {
+      if (this._modal) { wrapTab(e, this._dialog); return; }
+      /* non-modal: no native cancel on Escape — do it here; Tab may leave */
+      if (e.key === 'Escape' && !this.hasAttribute('persistent')) { e.preventDefault(); this._requestClose(); }
+    });
     this._dialog.addEventListener('close', () => this._afterClose());
   }
 
   connectedCallback() { this._syncName(); if (this.hasAttribute('open')) this.show(); }
-  disconnectedCallback() { if (this._dialog.open) this._dialog.close(); this._unlockScroll(); this._followLayout(false); }
+  disconnectedCallback() { if (this._dialog.open) this._dialog.close(); this._unlockScroll(); this._watchRegion(false); }
 
   attributeChangedCallback(name) {
     if (name === 'label') { this._syncName(); return; }
-    if (name === 'layout') { if (this._dialog.open) this._followLayout(true); return; }
+    if (name === 'within') { if (this._dialog.open) this._watchRegion(true); return; }
     if (!this.isConnected) return;
     const want = this.hasAttribute('open');
     if (want && !this._dialog.open) this.show();
@@ -209,9 +216,9 @@ export class ForgoDrawer extends ForgoBase {
     if (this._dialog.open) return;
     this._opener = deepActive();
     this.returnValue = '';
-    this._followLayout(true);
-    this._dialog.showModal();
-    this._lockScroll();
+    this._modal = this.getAttribute('modal') !== 'false';
+    this._watchRegion(true);
+    if (this._modal) { this._dialog.showModal(); this._lockScroll(); } else this._dialog.show();
     if (!this.hasAttribute('open')) this.setAttribute('open', '');
     /* focus: first focusable in the content, else the close button */
     const first = tabbables(this._dialog).find(el => el !== this._closeBtn) || this._closeBtn;
@@ -236,11 +243,12 @@ export class ForgoDrawer extends ForgoBase {
 
   _afterClose() {
     this._unlockScroll();
-    this._followLayout(false);
+    this._watchRegion(false);
     if (this.hasAttribute('open')) this.removeAttribute('open');
     /* return focus to the opener (the native dialog does this too, but not
-       reliably across shadow roots) */
-    if (this._opener?.isConnected && this._opener.focus) this._opener.focus();
+       reliably across shadow roots) — non-modal: only if focus was still ours */
+    const ours = this._modal || !document.activeElement || document.activeElement === document.body || this.contains(document.activeElement);
+    if (ours && this._opener?.isConnected && this._opener.focus) this._opener.focus();
     this._opener = null;
     this.dispatchEvent(new CustomEvent('close', { bubbles: true, detail: { returnValue: this.returnValue } }));
   }
@@ -258,26 +266,38 @@ export class ForgoDrawer extends ForgoBase {
     }
   }
 
-  /* layout="id": a drawer outside the layout's DOM copies its published
-     variables while open (inside it, they're simply inherited) */
-  _followLayout(on) {
-    this._layoutRO?.disconnect();
-    this._layoutRO = null;
-    if (this._onLayoutChange) window.removeEventListener('resize', this._onLayoutChange);
-    const id = this.getAttribute('layout');
-    const layout = on && id ? document.getElementById(id) : null;
-    if (!layout) { this._dialog.removeAttribute('style'); return; }
-    this._onLayoutChange = () => requestAnimationFrame(() => {
-      const cs = getComputedStyle(layout);
-      for (const name of LAYOUT_VARS) {
-        const v = cs.getPropertyValue(name).trim();
-        if (v) this._dialog.style.setProperty(name, v); else this._dialog.style.removeProperty(name);
-      }
-    });
-    this._onLayoutChange();
-    this._layoutRO = new ResizeObserver(this._onLayoutChange);
-    this._layoutRO.observe(layout);
-    window.addEventListener('resize', this._onLayoutChange);
+  /* the region: `within` (empty → the box it renders in; else an element id).
+     Measured while open and written to the frame's own style — the drawer
+     needs to know nothing about what owns the region. */
+  _regionTarget() {
+    if (!this.hasAttribute('within')) return null;
+    const id = this.getAttribute('within').trim();
+    if (!id) return regionOf(this);
+    return this.getRootNode().getElementById?.(id) || document.getElementById(id);
+  }
+
+  _watchRegion(on) {
+    this._regionRO?.disconnect();
+    this._regionRO = null;
+    for (const el of this._regionScrollers || []) el.removeEventListener('scroll', this._measure);
+    this._regionScrollers = null;
+    window.removeEventListener('resize', this._measure);
+    this._measure.cancel();
+    const target = on ? this._regionTarget() : null;
+    this._region = target;
+    if (!target) { for (const k of ['--_t', '--_r', '--_b', '--_l']) this._dialog.style.removeProperty(k); if (!this._dialog.getAttribute('style')) this._dialog.removeAttribute('style'); return; }
+    this._placeInRegion();
+    this._regionRO = new ResizeObserver(this._measure);
+    this._regionRO.observe(target);
+    this._regionScrollers = [...scrollParents(target), document];
+    for (const el of this._regionScrollers) el.addEventListener('scroll', this._measure, { passive: true });
+    window.addEventListener('resize', this._measure);
+  }
+
+  _placeInRegion() {
+    if (!this._region?.isConnected) return;
+    const ins = insetsOf(visibleRect(this._region));
+    for (const [k, v] of [['--_t', ins.top], ['--_r', ins.right], ['--_b', ins.bottom], ['--_l', ins.left]]) this._dialog.style.setProperty(k, `${v}px`);
   }
 
   /* lock the page's scroll; keep its scrollbar's room so nothing shifts sideways */

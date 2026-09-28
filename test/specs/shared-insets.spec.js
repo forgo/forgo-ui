@@ -1,5 +1,5 @@
 import { suite } from '../harness/core.js';
-import { insetsOf, insetProps } from '../../src/shared/insets.js';
+import { insetsOf, insetProps, clientRect, clips, regionOf, visibleRect } from '../../src/shared/insets.js';
 
 suite('shared/insets', ({ test }) => {
   test('insetsOf: distance from each viewport edge, rounded and never negative', async ({ expect }) => {
@@ -17,5 +17,34 @@ suite('shared/insets', ({ test }) => {
     const el = await mount('<div style="position:fixed;top:5px;left:5px;width:50px;height:50px"></div>');
     const ins = insetsOf(el.getBoundingClientRect());
     await expect(() => [ins.top, ins.left, ins.right]).toEqual([5, 5, document.documentElement.clientWidth - 55]);
+  });
+
+  test('clientRect: the padding box minus borders and scrollbars', async ({ mount, expect }) => {
+    const el = await mount('<div style="position:fixed;top:10px;left:20px;width:100px;height:50px;border:5px solid;overflow:scroll;scrollbar-width:auto"></div>');
+    const r = clientRect(el);
+    await expect(() => [r.top, r.left, Math.round(r.right - r.left), Math.round(r.bottom - r.top)])
+      .toEqual([15, 25, el.clientWidth, el.clientHeight]);
+  });
+
+  test('regionOf: the nearest clipping ancestor it renders in — through slots and shadow roots', async ({ mount, expect }) => {
+    const host = await mount('<div style="overflow:hidden;height:80px" id=outer><div id=host><b id=kid>x</b></div></div>');
+    const inner = host.querySelector('#host');
+    const root = inner.attachShadow({ mode: 'open' });
+    root.innerHTML = '<div id=scroller style="overflow:auto;height:40px"><slot></slot></div>';
+    await expect(() => regionOf(host.querySelector('#kid'))).toBe(root.getElementById('scroller'));
+    await expect(() => regionOf(root.getElementById('scroller'))).toBe(host);
+    await expect(() => [clips(host), clips(inner)]).toEqual([true, false]);
+    const loose = await mount('<p>no clipping ancestor</p>');
+    await expect(() => regionOf(loose)).toBe(null);
+  });
+
+  test('visibleRect: clipped by every clipping ancestor and the viewport', async ({ mount, expect }) => {
+    const wrap = await mount(`<div style="position:fixed;top:50px;left:50px;width:200px;height:100px;overflow:hidden">
+      <div id=big style="margin-top:60px;width:400px;height:400px"></div></div>`);
+    const v = visibleRect(wrap.querySelector('#big'));
+    await expect(() => [v.top, v.left, v.right, v.bottom].map(Math.round)).toEqual([110, 50, 250, 150]);
+    wrap.style.top = '-500px';                                                      // scrolled away: empty
+    const gone = visibleRect(wrap.querySelector('#big'));
+    await expect(() => gone.bottom - gone.top).toBe(0);
   });
 });

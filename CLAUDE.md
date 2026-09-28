@@ -104,7 +104,7 @@ src/shared/                behaviour shared across components — each with a sp
                            roving-focus, list-keys, radio-keys, key-owner, range-keys,
                            typeahead, menu-panel, options, states, dir, ids, slots,
                            announce, clipboard, scroll, frame, pointer-drag, resize-handle,
-                           insets, numeric,
+                           insets, flat-tree, numeric,
                            scale, series, format, color, file-type, text, escape
 theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
@@ -146,11 +146,14 @@ a public export).
 
 **Physical vs floating.** `forgo-layout` owns physical space (regions that take
 room, exact scroll areas; it fills the window by default). Overlays float
-(`forgo-drawer`, popups). They meet only through the layout's *published*
-geometry — `--forgo-layout-body-*`, `-main-*`, `-left-size`… (the `PUBLISHED`
-list in `scripts/lint-tokens.mjs`): readable by any component, never imported,
-and every reader falls back to the viewport when there's no layout. Use this
-pattern for any future cross-component geometry; never import another element.
+(`forgo-drawer`, popups) and never know who owns the space they sit in: a
+drawer's `within` measures the box it's rendered in (or an element id) via
+`shared/insets` `regionOf` / `visibleRect`, and exposes generic knobs
+(`--forgo-drawer-inset-*`, `-size`, `-z`). The layout *publishes* facts
+(`--forgo-layout-body-*`, `-left-size`… — the `PUBLISHED` list in
+`scripts/lint-tokens.mjs`); the *app's* CSS wires facts to knobs. Components
+never read another component's variables or import it — keep it that way for
+any future cross-component geometry.
 
 ## Commands
 

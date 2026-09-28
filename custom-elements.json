@@ -2246,8 +2246,8 @@
           "name": "ForgoDrawer",
           "tagName": "forgo-drawer",
           "customElement": true,
-          "summary": "A modal side sheet built on the native <dialog>.",
-          "description": "<forgo-drawer id=\"settings\" side=\"right\" label=\"Settings\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nA real modal (showModal): top layer, the rest of the page inert, named by the\nheader (or label). Focus moves to the first focusable (or the close button),\nTab stays inside, and on close focus returns to the element that opened it.\nPage scroll is locked while open.\n\nInside a <forgo-layout> it can be confined to part of the app: `within=\"body\"`\nkeeps it between the layout's header and footer, `within=\"main\"` over the\nmain column (the rest stays visible, undimmed but inert; clicking it closes\nthe drawer). A side drawer also takes the layout's column width for that\nside, when there is one. Both read the layout's published CSS variables —\nno import — so a drawer outside the layout's DOM points at it with\n`layout=\"<id>\"`, and with no layout at all `within` is simply the viewport.",
+          "summary": "A side sheet built on the native <dialog>.",
+          "description": "<forgo-drawer id=\"settings\" side=\"right\" label=\"Settings\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nModal by default (showModal): top layer, the rest of the page inert, named\nby the header (or label). Focus moves to the first focusable (or the close\nbutton), Tab stays inside, and on close focus returns to the opener. Page\nscroll is locked while open. `modal=\"false\"` makes it a non-modal dialog:\nthe page stays usable, Tab may leave, it layers by --forgo-drawer-z.\n\nWhere it lives — the region it covers, docks in and slides within:\n- by default, the viewport;\n- `within`: the box it is rendered inside — its nearest clipping / scrolling\n  ancestor (through slots and shadow roots), e.g. the main column of an app\n  shell when the drawer is part of that column's content;\n- `within=\"<id>\"`: that element's visible box;\n- or any region you compute: --forgo-drawer-inset-top / -right / -bottom / -left.\nIt measures the region itself while open, so it needs to know nothing about\nwhat owns it. Outside the sheet, the region is dimmed (modal); the rest of\nthe page is not, but is still inert, and clicking anywhere outside the sheet\ncloses it (unless persistent).\n\nIt slides in from `side` (or `slide-from`), clipped to its region — so in a\nregion next to other content it appears from under that content's edge.",
           "attributes": [
             {
               "name": "open",
@@ -2262,21 +2262,29 @@
                 "text": "'right'|'left'|'top'|'bottom'"
               },
               "default": "right",
-              "description": "Which edge it slides from."
+              "description": "The edge it docks to."
+            },
+            {
+              "name": "slide-from",
+              "type": {
+                "text": "'right'|'left'|'top'|'bottom'|'none'"
+              },
+              "description": "Direction it slides in from (default: its side; none = fade)."
             },
             {
               "name": "within",
               "type": {
-                "text": "'body'|'main'"
-              },
-              "description": "Confine it to a forgo-layout region (default: the whole viewport)."
-            },
-            {
-              "name": "layout",
-              "type": {
                 "text": "string"
               },
-              "description": "Id of the forgo-layout to confine it to when it isn't inside one."
+              "description": "Confine it to a region: empty = the box it's rendered in, or an element id."
+            },
+            {
+              "name": "modal",
+              "type": {
+                "text": "'true'|'false'"
+              },
+              "default": "true",
+              "description": "\"false\": a non-modal dialog (page stays usable, no backdrop)."
             },
             {
               "name": "label",
@@ -2346,6 +2354,10 @@
           ],
           "cssParts": [
             {
+              "name": "frame",
+              "description": "The region it covers (transparent; clips the slide)."
+            },
+            {
               "name": "panel",
               "description": "The sheet."
             },
@@ -2388,6 +2400,22 @@
               "description": ""
             },
             {
+              "name": "--forgo-drawer-inset-bottom",
+              "description": ""
+            },
+            {
+              "name": "--forgo-drawer-inset-left",
+              "description": ""
+            },
+            {
+              "name": "--forgo-drawer-inset-right",
+              "description": ""
+            },
+            {
+              "name": "--forgo-drawer-inset-top",
+              "description": ""
+            },
+            {
               "name": "--forgo-drawer-pad",
               "description": ""
             },
@@ -2401,6 +2429,10 @@
             },
             {
               "name": "--forgo-drawer-transition",
+              "description": ""
+            },
+            {
+              "name": "--forgo-drawer-z",
               "description": ""
             }
           ],

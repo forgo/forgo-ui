@@ -1470,8 +1470,10 @@ s.addEventListener("change", () => console.log(s.value));
             exactly as big as it needs to be. By default it <strong>fills the window</strong> (this page is one);
             <code>fill="container"</code> embeds it. Empty regions take no space; <code>resizable</code> sides get a
             keyboard- and pointer-operable handle, and <kbd>Enter</kbd> / double-click collapses them. It publishes its
-            region geometry as CSS variables, so a <code>&lt;forgo-drawer within="body"&gt;</code> slides in between
-            the header and footer, sized like the column on its side — without either importing the other.
+            region geometry as CSS variables for your CSS to use. A <code>&lt;forgo-drawer within&gt;</code> placed in a column
+            confines itself to that column (it measures the box it's rendered in); for a region with no element of its own —
+            say, between the header and footer — wire the layout's published variables into the drawer's
+            <code>--forgo-drawer-inset-*</code>. Neither component knows about the other.
           </p>
           <div class="playground" data-tag="forgo-layout" data-attrs='{"fill":"container","resizable":"left"}' data-style="height: 320px; width: 100%"
                data-content='<div slot="header" class="lo-bar">Header</div><nav slot="left" class="lo-pad" aria-label="Demo nav">Left column</nav><div class="lo-pad">Main content</div><div slot="footer" class="lo-bar">Footer</div>'
@@ -1500,32 +1502,36 @@ s.addEventListener("change", () => console.log(s.value));
             </div>
 
             <div class="demo-box demo-box-wide">
-              <div class="demo-label">A drawer confined to the layout (within="body" / "main")</div>
-              <div class="example">
-                <template class="src">
-<div class="lo-frame">
-  <forgo-layout fill="container" right-size="280">
-    <header slot="header" class="lo-bar">
-      <forgo-button data-size="sm" data-action="demo-drawer" data-id="lo-drawer-body">Details (body)</forgo-button>
-      <forgo-button data-size="sm" data-action="demo-drawer" data-id="lo-drawer-main">Filters (main)</forgo-button>
-    </header>
-    <nav slot="left" class="lo-pad" aria-label="Demo nav">Nav</nav>
-    <main class="lo-pad">
-      The right drawer takes the layout's right-size (280px) and stays between header and footer.
-      <forgo-drawer id="lo-drawer-body" within="body" side="right">
-        <span slot="header">Details</span>
-        <p>Header and footer stay visible.</p>
-      </forgo-drawer>
-      <forgo-drawer id="lo-drawer-main" within="main" side="left" style="--forgo-drawer-size: 220px">
-        <span slot="header">Filters</span>
-        <p>Only over the main column.</p>
-      </forgo-drawer>
-    </main>
-    <footer slot="footer" class="lo-bar">Footer</footer>
-  </forgo-layout>
-</div>
-                </template>
+              <div class="demo-label">Drawers in a layout — region, docking side, slide direction, modality</div>
+              <div class="lo-drawer-controls" id="lo-drawer-controls">
+                <label>Region <forgo-segmented data-k="region" data-size="sm" value="main">
+                  <option value="main">main column</option><option value="body">header → footer</option><option value="viewport">viewport</option>
+                </forgo-segmented></label>
+                <label>side <forgo-segmented data-k="side" data-size="sm" value="left">
+                  <option value="left">left</option><option value="right">right</option><option value="top">top</option><option value="bottom">bottom</option>
+                </forgo-segmented></label>
+                <label>slide-from <forgo-segmented data-k="slide-from" data-size="sm" value="">
+                  <option value="">side</option><option value="left">left</option><option value="right">right</option><option value="top">top</option><option value="bottom">bottom</option><option value="none">none</option>
+                </forgo-segmented></label>
+                <label>modal <forgo-segmented data-k="modal" data-size="sm" value="">
+                  <option value="">modal</option><option value="false">non-modal</option>
+                </forgo-segmented></label>
+                <forgo-button data-size="sm" data-variant="primary" id="lo-drawer-open">Open</forgo-button>
               </div>
+              <div class="lo-frame">
+                <forgo-layout fill="container" resizable="left" left-size="180" id="lo-app">
+                  <header slot="header" class="lo-bar">App header</header>
+                  <nav slot="left" class="lo-pad" aria-label="Demo nav">Left column<br><small>(a main-column drawer docked left slides out from under it)</small></nav>
+                  <main class="lo-pad">Main column
+                    <forgo-drawer id="lo-drawer" side="left" within style="--forgo-drawer-size: 220px">
+                      <span slot="header">Filters</span>
+                      <p>Region, side, direction and modality come from the controls above.</p>
+                    </forgo-drawer>
+                  </main>
+                  <footer slot="footer" class="lo-bar">App footer</footer>
+                </forgo-layout>
+              </div>
+              <forgo-code class="example-code" id="lo-drawer-code" language="html" highlight label="The drawer's markup"></forgo-code>
             </div>
           </div>
         </div>
@@ -1762,8 +1768,10 @@ ForgoToast.err("Something went wrong");</code></pre>
           <p class="section-desc">
             <code>&lt;forgo-drawer&gt;</code> is a modal side sheet on the native <code>&lt;dialog&gt;</code>: top layer, the
             page behind inert, <kbd>Esc</kbd> / backdrop / close button to dismiss (<code>persistent</code> keeps it open),
-            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge; inside a
-            <a href="#layout"><code>&lt;forgo-layout&gt;</code></a>, <code>within="body"</code> / <code>"main"</code> confine it to a region.
+            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge and <code>slide-from</code> picks the
+            direction. <code>within</code> confines it to the box it's rendered in (or an element id, or
+            <code>--forgo-drawer-inset-*</code>) — see <a href="#layout"><code>&lt;forgo-layout&gt;</code></a>.
+            <code>modal="false"</code> leaves the page usable and layers by <code>--forgo-drawer-z</code>.
           </p>
           <div class="playground" data-tag="forgo-drawer" data-attrs='{"label":"Settings"}'
                data-content='<p>Drawer content.</p>'></div>
@@ -1800,7 +1808,7 @@ ForgoToast.err("Something went wrong");</code></pre>
       </main>
 
       <!-- narrow windows: the same nav in a drawer under the header (built by the page JS) -->
-      <forgo-drawer id="nav-drawer" side="left" within="body"><span slot="header">Components</span></forgo-drawer>
+      <forgo-drawer id="nav-drawer" side="left" within><span slot="header">Components</span></forgo-drawer>
   </forgo-layout>
 
   <script type="module" src="../src/index.js"></script>

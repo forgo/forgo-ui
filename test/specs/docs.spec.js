@@ -247,10 +247,11 @@ suite('docs', ({ test, each }) => {
     doc.getElementById('nav-toggle').click();
     await expect(() => drawer.open).toBe(true);
     await new Promise(r => setTimeout(r, 350));
-    const d = drawer.shadowRoot.querySelector('dialog').getBoundingClientRect();
+    const d = drawer.shadowRoot.querySelector('.sheet').getBoundingClientRect();
     const header = shell.shadowRoot.querySelector('[part="header"]').getBoundingClientRect();
+    const main = shell.scrollerOf('main').getBoundingClientRect();               // `within`: the column it's rendered in
     await expect(() => [Math.round(d.top), Math.round(d.left), Math.round(d.width), Math.round(d.bottom)])
-      .toEqual([Math.round(header.bottom), 0, 240, win.innerHeight]);
+      .toEqual([Math.round(header.bottom), Math.round(main.left), 240, win.innerHeight]);
     drawer.querySelector('a[href="#button"]').click();                               // picking a section closes it
     await expect(() => drawer.open).toBe(false);
   });
