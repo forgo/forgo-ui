@@ -69,6 +69,15 @@ suite('forgo-layout', api => {
     await expect(() => Math.round(box('main').width)).toBe(800 - r.left - r.right - (r.left ? 1 : 0) - (r.right ? 1 : 0));
   });
 
+  test('with no header / footer (row or column), the scroll area still fills its whole column', async ({ mount, expect }) => {
+    await mount(L('', '<nav slot="left">n</nav><main>short</main>'));
+    const main = host().scrollerOf('main'), left = host().scrollerOf('left');
+    await expect(() => [Math.round(main.getBoundingClientRect().height), Math.round(left.getBoundingClientRect().height)]).toEqual([400, 400]);
+    await expect(() => Math.round(box('body').top)).toBe(Math.round(host().getBoundingClientRect().top));
+    host().insertAdjacentHTML('beforeend', '<div slot="main-footer" style="height:20px">f</div>');
+    await expect(() => Math.round(main.getBoundingClientRect().height)).toBe(400 - 21);
+  });
+
   test('column headers and footers pin around their scroll area', async ({ mount, expect }) => {
     await mount(L('', `<nav slot="left">${LONG}</nav><div slot="left-header" style="height:24px">Title</div>
       <div slot="left-footer" style="height:20px">v1</div><main>x</main><div slot="main-header" style="height:30px">Crumbs</div>`));

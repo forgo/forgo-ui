@@ -206,7 +206,35 @@ suite('forgo-drawer', api => {
     document.getElementById('scroll').scrollTop = 60;
     await expect(() => rect(dialog())[0]).toBe(visible(target)[0]);
     drawer().close();
-    await expect(() => dialog().getAttribute('style')).toBe(null);
+  });
+
+  test('closing slides out inside its region (no jump to the viewport mid-transition)', async ({ mount, expect }) => {
+    await mount(inLayout('within side="left"'));
+    drawer().show();
+    await settle();
+    const region = rect(dialog());
+    drawer().close();
+    await new Promise(r => requestAnimationFrame(r));
+    await expect(() => rect(dialog())).toEqual(region);
+    await expect(() => rect(sheet())[0]).toBe(region[0]);
+  });
+
+  each([
+    { side: 'left', edge: s => s[3], regionEdge: r => r[3], span: 'height' },
+    { side: 'right', edge: s => s[1], regionEdge: r => r[1], span: 'height' },
+    { side: 'top', edge: s => s[0], regionEdge: r => r[0], span: 'width' },
+    { side: 'bottom', edge: s => s[2], regionEdge: r => r[2], span: 'width' },
+  ], r => `within a column with no column header: side=${r.side} docks to that edge and spans the region`, async ({ mount, expect }, r) => {
+    await mount(inLayout(`within side="${r.side}" style="--forgo-drawer-size:120px"`));
+    drawer().show();
+    await settle();
+    const region = visible(document.getElementById('app').scrollerOf('main'));
+    const column = visible(document.getElementById('app').shadowRoot.querySelector('[part="main"]'));
+    await expect(() => [rect(dialog()), region]).toEqual([column, column]);        // the whole column, not the content's height
+    await expect(() => r.edge(rect(sheet()))).toBe(r.regionEdge(region));
+    const full = r.span === 'height' ? region[2] - region[0] : region[1] - region[3];
+    await expect(() => Math.round(sheet().getBoundingClientRect()[r.span])).toBe(full);
+    drawer().close();
   });
 
   test('any region by CSS: --forgo-drawer-inset-* (e.g. an app wiring in the layout\'s published geometry)', async ({ mount, expect }) => {
