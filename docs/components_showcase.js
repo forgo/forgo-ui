@@ -470,6 +470,9 @@ document.addEventListener("click", function (e) {
     case "demo-drawer":
       document.getElementById(id).show();
       break;
+    case "layout-toggle":
+      document.getElementById(id).toggle(el.dataset.side);
+      break;
     case "demo-toast-ok":
       ForgoToast.ok(id);
       break;
@@ -580,6 +583,19 @@ customElements.whenDefined("forgo-slider").then(function () {
   controls.addEventListener("change", apply);
   document.getElementById("lo-drawer-open").addEventListener("click", function () { drawer.show(); });
   customElements.whenDefined("forgo-segmented").then(apply);
+})();
+
+/* ── layout: show its events (input / change while resizing, toggle) ── */
+(function () {
+  var layout = document.getElementById("lo-three");
+  var out = layout && document.querySelector('output[for="lo-three"]');
+  if (!out) return;
+  ["input", "change", "toggle"].forEach(function (type) {
+    layout.addEventListener(type, function (e) {
+      if (e.target !== layout) return;
+      out.textContent = type + " → " + JSON.stringify(e.detail);
+    });
+  });
 })();
 
 /* ── tree: lazy children demo (simulated fetch) ─────────────────────── */

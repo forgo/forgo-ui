@@ -1502,6 +1502,28 @@ s.addEventListener("change", () => console.log(s.value));
             </div>
 
             <div class="demo-box demo-box-wide">
+              <div class="demo-label">Three columns — both sides resizable and collapsible (toggle(), events)</div>
+              <div class="example">
+                <template class="src">
+<div class="lo-frame">
+  <forgo-layout id="lo-three" fill="container" resizable left-size="160" right-size="200">
+    <header slot="header" class="lo-bar">
+      <forgo-button data-size="sm" data-action="layout-toggle" data-id="lo-three" data-side="left">Toggle left</forgo-button>
+      <forgo-button data-size="sm" data-action="layout-toggle" data-id="lo-three" data-side="right">Toggle right</forgo-button>
+      <output class="lo-events" for="lo-three">Drag a handle, or focus one and use ← → / Enter</output>
+    </header>
+    <nav slot="left" class="lo-pad" aria-label="Folders">Folders</nav>
+    <div slot="left-header" class="lo-bar">Mail</div>
+    <main class="lo-pad">Inbox</main>
+    <aside slot="right" class="lo-pad" aria-label="Message details">Details</aside>
+    <div slot="right-header" class="lo-bar">Details</div>
+  </forgo-layout>
+</div>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box demo-box-wide">
               <div class="demo-label">Drawers in a layout — region, docking side, slide direction, modality</div>
               <div class="lo-drawer-controls" id="lo-drawer-controls">
                 <label>Region <forgo-segmented data-k="region" data-size="sm" value="main">
@@ -1789,6 +1811,33 @@ ForgoToast.err("Something went wrong");</code></pre>
   </div>
   <div slot="footer"><forgo-button data-variant="primary">Save</forgo-button></div>
 </forgo-drawer>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Non-modal inspector (the page stays usable), fading in</div>
+              <div class="example">
+                <template class="src">
+<forgo-button data-action="demo-drawer" data-id="demo-drawer-inspector">Inspect</forgo-button>
+<forgo-drawer id="demo-drawer-inspector" modal="false" slide-from="none" label="Inspector">
+  <p>Keep working on the page — Escape or × closes this.</p>
+</forgo-drawer>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Confined to any element — no layout needed (within)</div>
+              <div class="example">
+                <template class="src">
+<div class="drawer-card">
+  <forgo-button data-size="sm" data-action="demo-drawer" data-id="demo-drawer-card">Filter</forgo-button>
+  <p>The card clips its content: a drawer inside it with a bare
+     <code>within</code> covers just the card.</p>
+  <forgo-drawer id="demo-drawer-card" within side="bottom" style="--forgo-drawer-size: 60%">
+    <span slot="header">Filters</span>
+    <p>Only this card is covered.</p>
+  </forgo-drawer>
+</div>
                 </template>
               </div>
             </div>

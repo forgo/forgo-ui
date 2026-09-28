@@ -301,4 +301,52 @@ suite('forgo-drawer', api => {
     drawer().close();
     await expect(() => document.activeElement?.id).toBe('after');
   });
+
+  test('open property; show() before it is in the document opens it on connect', async ({ mount, expect }) => {
+    const d = document.createElement('forgo-drawer');
+    d.innerHTML = '<button>x</button>';
+    d.show();                                                                   // not connected: no throw
+    await expect(() => d.hasAttribute('open')).toBe(true);
+    await mount('<div id=holder></div>');
+    document.getElementById('holder').append(d);
+    await expect(() => d.open).toBe(true);
+    d.open = false;
+    await expect(() => d.open).toBe(false);
+    d.open = true;
+    await expect(() => d.hasAttribute('open')).toBe(true);
+    d.close();
+  });
+
+  test('close-label names the close button; [autofocus] content gets focus', async ({ mount, expect }) => {
+    await mount(`<forgo-drawer close-label="Schließen"><span slot="header">Einstellungen</span>
+      <button id=first>First</button><input id=auto autofocus aria-label="Search"></forgo-drawer>`);
+    drawer().show();
+    await expect(closeBtn()).toHaveAccessibleName('Schließen');
+    await expect(() => document.activeElement?.id).toBe('auto');
+    drawer().close();
+  });
+
+  test('stacked modal drawers: the page unlocks only when the last one closes, in any order', async ({ mount, expect }) => {
+    await mount(`<forgo-drawer id=a><button>a</button></forgo-drawer><forgo-drawer id=b><button>b</button></forgo-drawer>`);
+    const html = document.documentElement, a = document.getElementById('a'), b = document.getElementById('b');
+    const before = html.getAttribute('style');
+    a.show();
+    b.show();
+    a.close();
+    await expect(() => html.style.overflow).toBe('hidden');
+    b.close();
+    await expect(() => html.getAttribute('style')).toBe(before);
+  });
+
+  test('close then reopen at once: the late close event neither closes it again nor leaks the scroll lock', async ({ mount, expect }) => {
+    await mount(`<forgo-drawer><button>x</button></forgo-drawer>`);
+    const html = document.documentElement, before = html.getAttribute('style');
+    drawer().show();
+    drawer().close();
+    drawer().show();                                          // before the first close event is delivered
+    await new Promise(r => setTimeout(r, 50));
+    await expect(() => [dialog().open, drawer().hasAttribute('open')]).toEqual([true, true]);
+    drawer().close();
+    await expect(() => html.getAttribute('style')).toBe(before);
+  });
 });

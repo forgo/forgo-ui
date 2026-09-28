@@ -60,6 +60,7 @@ import './shared-resize-handle.spec.js';
 import './shared-roving-focus.spec.js';
 import './shared-scale.spec.js';
 import './shared-scroll.spec.js';
+import './shared-scroll-lock.spec.js';
 import './shared-series.spec.js';
 import './shared-slots.spec.js';
 import './shared-states.spec.js';
