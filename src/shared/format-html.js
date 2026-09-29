@@ -23,6 +23,8 @@
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const PHRASING = new Set(['a', 'abbr', 'b', 'br', 'button', 'code', 'em', 'i', 'img', 'input', 'kbd', 'label', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr']);
 const RAW = new Set(['pre', 'textarea', 'script', 'style']);
+/* raw-text elements: their content is never entity-decoded, so never escape it */
+const RAW_TEXT = new Set(['script', 'style']);
 
 const escText = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function attrText(name, value) {
@@ -65,7 +67,7 @@ export function formatHTML(input, { width = 80, indent = 2, omit = () => false }
     const tag = n.localName, a = attrs(n);
     const open = `<${tag}${a.length ? ' ' + a.join(' ') : ''}>`;
     if (VOID.has(tag)) return open;
-    const inner = isRaw(n) ? escText(rawText(n)) : childrenOf(n).map(inline).join('');
+    const inner = isRaw(n) ? (RAW_TEXT.has(tag) ? rawText(n) : escText(rawText(n))) : childrenOf(n).map(inline).join('');
     return `${open}${inner}</${tag}>`;
   };
 
@@ -88,7 +90,7 @@ export function formatHTML(input, { width = 80, indent = 2, omit = () => false }
     if (VOID.has(tag)) return open;
     const kids = childrenOf(n);
     if (isRaw(n)) {
-      const text = escText(rawText(n));
+      const text = RAW_TEXT.has(tag) ? rawText(n) : escText(rawText(n));
       return text.includes('\n') ? [...open, text, `</${tag}>`] : [...open.slice(0, -1), open.at(-1) + text + `</${tag}>`];
     }
     /* empty, or inline content that fits: keep it on the tag's line */

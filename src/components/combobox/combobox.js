@@ -1,13 +1,21 @@
 /**
- * An editable text field with a filtered suggestion list (WAI-ARIA editable
- * combobox with list autocomplete).
+ * An editable text field with a suggestion list (WAI-ARIA editable combobox
+ * with list autocomplete).
  *
- *   <forgo-combobox name="city" aria-label="City" placeholder="Start typing…">
+ *   <forgo-combobox name="city" aria-label="City" placeholder="Pick or type a city">
  *     <option value="nyc">New York</option>
  *     <option value="sf">San Francisco</option>
  *   </forgo-combobox>
- *   <forgo-combobox name="user" strict async debounce="200"></forgo-combobox>
- *   el.addEventListener('search', e => fetchUsers(e.detail.query).then(u => el.setOptions(u)));
+ *   cities.source = (query, { signal, limit }) =>
+ *     fetch(`/api/cities?q=${encodeURIComponent(query)}&limit=${limit}`, { signal }).then(r => r.json());
+ *
+ * Focusing or clicking the field shows suggestions straight away (capped by
+ * `limit`, ranked by `sort`); typing narrows them. Suggestions come from
+ * <option> children or setOptions() — filtered here, case- and
+ * accent-insensitively — or from a `source` function the app provides (sync or
+ * async; debounced, and a newer query aborts the older request via `signal`).
+ * Loading, empty, error and "showing 50 of 1234" states are shown and
+ * announced. Long lists are virtualized (shared/virtual-list).
  *
  * Keyboard: typing filters and opens; ↓/↑ move the highlight (focus stays in the
  * field — aria-activedescendant); Enter picks; Escape closes, or clears when
@@ -20,23 +28,29 @@
  * @attr {string} value - Native: An option value, or free text.
  * @attr {string} placeholder - Native: Placeholder text.
  * @attr {boolean} strict - The value must be one of the options.
- * @attr {boolean} async - Filtering is the app's job: listen for search, call setOptions().
- * @attr {number} [debounce=200] - Search debounce in ms (async).
+ * @attr {'focus'|'input'} [open-on=focus] - Show suggestions on focus / click, or only once the user types.
+ * @attr {number} [limit=50] - Most suggestions shown at once (the rest: "type to narrow"); 0 = no limit.
+ * @attr {'relevance'|'label'|'none'} [sort=relevance] - Local ranking: starts-with first / alphabetical / as given.
+ * @attr {boolean} async - Filtering is the app's job via the search event + setOptions() (or use the source property).
+ * @attr {number} [debounce=200] - Delay (ms) before asking a source / firing search.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The committed value.
  * @prop {string} text - What's in the field.
- * @method setOptions(options) - Replace the options ([{ value, label, disabled }]).
+ * @prop {Function|null} source - (query, { signal, limit }) → options | Promise<options>; replaces local filtering.
+ * @method setOptions(options) - Replace the options (strings or { value, label, disabled }).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - Typing.
  * @event change - Committed: an option picked, or the text changed on blur.
- * @event search - Async mode: filter for detail.query.
+ * @event search - async mode: filter for detail.query.
  * @csspart field - The text input.
- * @csspart list - The suggestion list.
+ * @csspart list - The suggestion panel.
+ * @csspart listbox - The option list inside it.
  * @csspart option - Each suggestion.
+ * @csspart message - Loading / empty / "showing n of m" line.
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
@@ -44,7 +58,11 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { uid } from '../../shared/ids.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { nextIndex } from '../../shared/list-keys.js';
-import { revealIn } from '../../shared/scroll.js';
+import { VirtualList } from '../../shared/virtual-list.js';
+import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
+
+const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
+const VIRTUAL_AT = 100;   // virtualize longer lists
 
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
@@ -71,8 +89,6 @@ const styles = css`
     /* reset the UA popover box; FloatingController sets left/top/width */
     position: fixed; inset: auto; margin: 0; padding: 4px 0;
     box-sizing: border-box;
-    max-height: var(--forgo-combobox-list-max-h, 240px);
-    overflow-y: auto;
     background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-combobox-list-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
@@ -82,8 +98,13 @@ const styles = css`
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .list.open { display: block; }
+  .listbox { max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
+  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); }
+  .message:empty { display: none; }
+  .listbox:empty + .message { padding-block: 6px; }
   .option {
-    display: flex; align-items: center; min-height: 26px;
+    display: flex; align-items: center; min-height: 26px; box-sizing: border-box;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     padding: 0 var(--forgo-space-2, 8px);
     font-size: var(--forgo-text-sm, 0.8125rem);
     cursor: pointer;
@@ -98,7 +119,7 @@ const styles = css`
 
 
 export class ForgoCombobox extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict', 'open-on', 'limit', 'sort'];
 
   constructor() {
     super();
@@ -115,25 +136,38 @@ export class ForgoCombobox extends FormControl {
     this._field.setAttribute('aria-controls', id + '-list');
     this._field.setAttribute('autocomplete', 'off');
 
+    /* the popover panel: the listbox, then a message line (loading / empty /
+       "showing n of m") — a listbox may only contain options */
+    this._panel = document.createElement('div');
+    this._panel.className = 'list';
+    this._panel.setAttribute('part', 'list');
     this._list = document.createElement('div');
-    this._list.className = 'list';
+    this._list.className = 'listbox';
     this._list.id = id + '-list';
     this._list.setAttribute('role', 'listbox');
-    this._list.setAttribute('part', 'list');
+    this._list.setAttribute('part', 'listbox');
+    this._msg = document.createElement('div');
+    this._msg.className = 'message';
+    this._msg.setAttribute('part', 'message');
+    this._panel.append(this._list, this._msg);
     this._uidPrefix = id + '-opt-';
 
     this._status = document.createElement('span');
     this._status.className = 'sr';
     this._status.setAttribute('role', 'status');
 
-    root.append(this._field, this._list, this._status);
+    root.append(this._field, this._panel, this._status);
 
     this._options = [];     // { value, label, disabled }
-    this._shown = [];       // filtered, in display order
+    this._shown = [];       // the current suggestions, in display order
     this._active = -1;      // index into _shown
     this._picked = null;    // option matching the committed text, if any
+    this._source = null;
+    this._text = '';        // the text the current suggestions answer
+    this._vlist = new VirtualList(this._list, { render: i => this._row(i), itemHeight: ROW_H, threshold: VIRTUAL_AT });
+    this._query = new OptionQuery({ options: () => this._options, onResult: r => this._onResult(r) });
 
-    this._floating = new FloatingController(this._field, this._list, {
+    this._floating = new FloatingController(this._field, this._panel, {
       placement: 'bottom-start', offset: 2, matchWidth: true, topLayer: true,
       onHide: () => this.close(),
     });
@@ -146,7 +180,10 @@ export class ForgoCombobox extends FormControl {
     this._field.addEventListener('input', () => this._onInput());
     this._field.addEventListener('keydown', e => this._onKey(e));
     this._field.addEventListener('blur', () => { this.close(); this._commitText(); });
-    this._list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field
+    /* open-on="focus": focusing or clicking the field shows suggestions */
+    this._field.addEventListener('focus', () => this._suggest());
+    this._field.addEventListener('click', () => this._suggest());
+    this._panel.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field
     this._list.addEventListener('click', e => {
       const el = e.target.closest('[role=option]');
       if (el) this._pick(this._shown[+el.dataset.index]);
@@ -156,12 +193,12 @@ export class ForgoCombobox extends FormControl {
   connectedCallback() {
     /* <option> children stay live; an open list re-filters against them */
     this._stopOptions ||= observeOptions(this, () => {
-      this._options = readOptions(this);
-      if (this._floating.isOpen) this._render(this._field.value, true);
+      this._options = normalizeOptions(readOptions(this));
+      if (this._floating.isOpen) this._run(this._queryText(), { immediate: true });
     });
     if (!this._built) {
       this._built = true;
-      this._options = readOptions(this);
+      this._options = normalizeOptions(readOptions(this));
       this._default = this.getAttribute('value') || '';
       this._setValue(this._default);
       this._replayEarly();
@@ -169,7 +206,7 @@ export class ForgoCombobox extends FormControl {
     this._syncState();
   }
 
-  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.close(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.close(); this._query.cancel(); }
 
   attributeChangedCallback(name, _old, val) {
     if (!this._built) return;
@@ -187,25 +224,33 @@ export class ForgoCombobox extends FormControl {
 
   /* ── public API ── */
   setOptions(opts) {
-    this._options = (opts || []).map(o => (typeof o === 'string' ? { value: o, label: o } : { value: String(o.value), label: o.label ?? String(o.value), disabled: !!o.disabled }));
+    this._options = normalizeOptions(opts);
     this._picked = this._match(this._field.value);
     this._syncState();
-    if (this.shadowRoot.activeElement === this._field) this._render(this._field.value, true);
+    if (this.shadowRoot.activeElement === this._field) this._run(this._queryText(), { immediate: true, open: true });
   }
   get value() { return this._picked ? this._picked.value : this._field.value; }
   set value(v) { if (this._early('value', v)) return; this._setValue(v ?? ''); }
   get text() { return this._field.value; }
+  get source() { return this._source; }
+  set source(fn) {
+    if (this._early('source', fn)) return;
+    this._source = typeof fn === 'function' ? fn : null;
+    if (this._floating.isOpen) this._run(this._queryText(), { immediate: true });
+  }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
   open() {
-    if (isDisabled(this) || this._floating.isOpen || !this._shown.length) return;
+    if (isDisabled(this) || this._floating.isOpen || !this._hasContent()) return;
     this._floating.open();
     this._dismiss.enable();
     this._field.setAttribute('aria-expanded', 'true');
   }
 
   close() {
+    this._wantOpen = false;
+    this._query.cancel();
     if (!this._floating.isOpen) return;
     this._floating.close();
     this._dismiss.disable();
@@ -234,53 +279,89 @@ export class ForgoCombobox extends FormControl {
     if (this.hasAttribute('async')) {
       clearTimeout(this._debounce);
       const q = this._field.value;
-      this._debounce = setTimeout(() => this.dispatchEvent(new CustomEvent('search', { detail: { query: q }, bubbles: true })),
-        parseInt(this.getAttribute('debounce'), 10) || 200);
+      this._debounce = setTimeout(() => this.dispatchEvent(new CustomEvent('search', { detail: { query: q }, bubbles: true })), this._debounceMs());
     }
-    this._render(this._field.value, true);
+    this._run(this._field.value, { open: true });
   }
 
-  _render(query, openIfAny) {
-    const q = query.trim().toLowerCase();
-    this._shown = this.hasAttribute('async') || !q ? this._options.slice() : this._options.filter(o => o.label.toLowerCase().includes(q));
-    this._list.textContent = '';
-    this._shown.forEach((o, i) => {
-      const el = document.createElement('div');
-      el.className = 'option';
-      el.id = this._uidPrefix + i;
-      el.dataset.index = i;
-      el.setAttribute('role', 'option');
-      el.setAttribute('part', 'option');
-      el.setAttribute('aria-selected', 'false');
-      if (o.disabled) el.setAttribute('aria-disabled', 'true');
-      /* highlight the matched substring (text nodes only — never markup) */
-      const at = q ? o.label.toLowerCase().indexOf(q) : -1;
-      if (at >= 0) {
-        const mark = document.createElement('mark');
-        mark.textContent = o.label.slice(at, at + q.length);
-        el.append(o.label.slice(0, at), mark, o.label.slice(at + q.length));
-      } else {
-        el.textContent = o.label;
-      }
-      this._list.appendChild(el);
-    });
+  _debounceMs() { const n = parseInt(this.getAttribute('debounce'), 10); return Number.isFinite(n) && n >= 0 ? n : 200; }
+  _limit() { const n = parseInt(this.getAttribute('limit'), 10); return !Number.isFinite(n) ? 50 : n > 0 ? n : Infinity; }
+
+  /* the query to show on open: everything when the field holds the committed pick */
+  _queryText() {
+    const t = this._field.value;
+    return this._picked && t === this._picked.label ? '' : t;
+  }
+
+  /* open-on="focus": focus / click opens with suggestions for what's there */
+  _suggest() {
+    if (this.getAttribute('open-on') === 'input' || isDisabled(this) || this._floating.isOpen) return;
+    if (this.hasAttribute('async') && !this._source)
+      this.dispatchEvent(new CustomEvent('search', { detail: { query: this._queryText() }, bubbles: true }));
+    this._run(this._queryText(), { open: true, immediate: true });
+  }
+
+  /* one pipeline for every source of suggestions (shared/option-query) */
+  _run(text, { open = false, immediate = false } = {}) {
+    const q = this._query;
+    q.source = this._source;
+    q.limit = this._limit();
+    q.sort = this.getAttribute('sort') || 'relevance';
+    q.debounce = this._debounceMs();
+    if (open) this._wantOpen = true;
+    this._text = text;
+    /* async (event) mode: the app already filtered what it set */
+    q.run(this.hasAttribute('async') && !this._source ? '' : text, { immediate });
+  }
+
+  _onResult({ query, items, total, loading, error }) {
+    this._shown = items;
     this._active = -1;
     this._field.removeAttribute('aria-activedescendant');
-    this._status.textContent = q ? (this._shown.length ? `${this._shown.length} suggestion${this._shown.length === 1 ? '' : 's'}` : 'No matches') : '';
-    if (!this._shown.length) this.close();
-    else if (openIfAny) this.open();
+    this._vlist.setCount(items.length);
+    const typed = this._text.trim() !== '';
+    const more = total > items.length ? `Showing ${items.length} of ${total} — type to narrow` : '';
+    const msg = error ? "Couldn't load suggestions" : loading ? 'Loading…'
+      : !items.length ? (typed ? 'No matches' : (this._source || this._options.length ? '' : 'No options')) : more;
+    this._msg.textContent = msg;
+    const count = `${total} suggestion${total === 1 ? '' : 's'}`;
+    this._status.textContent = error ? msg : loading ? msg : !items.length ? (typed ? 'No matches' : '') : typed ? count : '';
+    if (this._wantOpen && this._hasContent()) this.open();
+    else if (!this._hasContent()) this.close();
     else if (this._floating.isOpen) this._floating.reposition();
   }
 
+  _hasContent() { return this._shown.length > 0 || this._msg.textContent !== ''; }
+
+  _row(i) {
+    const o = this._shown[i];
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.id = this._uidPrefix + i;
+    el.dataset.index = i;
+    el.setAttribute('role', 'option');
+    el.setAttribute('part', 'option');
+    el.setAttribute('aria-selected', String(i === this._active));
+    if (o.disabled) el.setAttribute('aria-disabled', 'true');
+    /* highlight the matched text (text nodes only — never markup) */
+    const hit = matchRange(o.label, this._text);
+    if (hit) {
+      const mark = document.createElement('mark');
+      mark.textContent = o.label.slice(hit[0], hit[1]);
+      el.append(o.label.slice(0, hit[0]), mark, o.label.slice(hit[1]));
+    } else {
+      el.textContent = o.label;
+    }
+    return el;
+  }
+
   _setActive(i) {
-    const prev = this._list.querySelector('[aria-selected="true"]');
-    if (prev) prev.setAttribute('aria-selected', 'false');
+    this._vlist.itemAt(this._active)?.setAttribute('aria-selected', 'false');
     this._active = i;
-    const el = i >= 0 ? this._list.children[i] : null;
+    const el = i >= 0 ? this._vlist.scrollToIndex(i) : null;   // renders it if virtualized away
     if (el) {
       el.setAttribute('aria-selected', 'true');
       this._field.setAttribute('aria-activedescendant', el.id);
-      revealIn(this._list, el);
     } else {
       this._field.removeAttribute('aria-activedescendant');
     }
@@ -298,9 +379,9 @@ export class ForgoCombobox extends FormControl {
       case 'ArrowUp': {
         e.preventDefault();
         if (!this._floating.isOpen) {
-          if (!this._shown.length) this._render(this._field.value, false);
+          this._run(this._queryText(), { open: true, immediate: true });
           this.open();
-          if (e.altKey) return;
+          if (e.altKey || !this._floating.isOpen) return;
         }
         this._step(e.key);
         return;
@@ -353,6 +434,7 @@ export class ForgoCombobox extends FormControl {
     this._syncRequired(this._field);
     syncLabel(this, this._internals, this._field);
     this._list.setAttribute('aria-label', this._field.getAttribute('aria-label') || 'Suggestions');
+    this._field.setAttribute('aria-controls', this._list.id);
 
     const text = this._field.value;
     const value = this._picked ? this._picked.value : text;

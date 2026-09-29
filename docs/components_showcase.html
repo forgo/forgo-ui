@@ -548,10 +548,12 @@
         <div class="section" id="combobox" data-api="forgo-combobox">
           <h2>Combobox</h2>
           <p class="section-desc">
-            <code>&lt;forgo-combobox&gt;</code>: an editable field with filtered suggestions. Focus stays in the field
-            while arrows move through the list (<code>aria-activedescendant</code>); the list renders in the top layer
-            via the Popover API. <code>strict</code> requires an option; <code>async</code> emits <code>search</code>
-            events for server-side suggestions.
+            <code>&lt;forgo-combobox&gt;</code>: an editable field with suggestions. Focus or click shows them straight
+            away — ranked (starts-with first) and capped by <code>limit</code> — and typing narrows them, case- and
+            accent-insensitively. Suggestions come from <code>&lt;option&gt;</code>s, <code>setOptions()</code>, or a
+            <code>source</code> function (sync or async: debounced, stale requests aborted, loading / empty / error shown).
+            Long lists are virtualized. Focus stays in the field while arrows move through the list
+            (<code>aria-activedescendant</code>); <code>strict</code> requires an option.
           </p>
           <div class="playground" data-tag="forgo-combobox" data-attrs='{"aria-label":"City","placeholder":"Start typing a city…"}'
                data-content='<option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option><option value="aus">Austin</option>'></div>
@@ -567,6 +569,32 @@
   <option value="aus">Austin</option>
   <option value="bos">Boston</option>
 </forgo-combobox>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Async source (a simulated API: 300 ms, 1–2 s for "slow")</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox id="demo-cb-source" aria-label="Country" placeholder="Search countries" limit="8"></forgo-combobox>
+<script type="module">
+  document.getElementById("demo-cb-source").source = (query, { signal, limit }) =>
+    fetch(`/api/countries?q=${encodeURIComponent(query)}&limit=${limit}`, { signal })
+      .then(r => r.json());
+</script>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">5,000 options, virtualized (limit="0": no cap)</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox id="demo-cb-big" aria-label="Part number" limit="0" placeholder="Part #"></forgo-combobox>
+<script type="module">
+  document.getElementById("demo-cb-big").setOptions(
+    Array.from({ length: 5000 }, (_, i) => `PN-${String(i).padStart(5, "0")}`)
+  );
+</script>
                 </template>
               </div>
             </div>
