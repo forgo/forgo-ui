@@ -255,4 +255,17 @@ suite('docs', ({ test, each }) => {
     drawer.querySelector('a[href="#button"]').click();                               // picking a section closes it
     await expect(() => drawer.open).toBe(false);
   });
+
+  test('showcase nav: components are alphabetical within each group (Tokens keep their teaching order)', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html');
+    const unsorted = [];
+    for (const group of doc.querySelectorAll('.showcase-nav .showcase-nav-group')) {
+      const heading = group.querySelector('.showcase-nav-heading').textContent.trim();
+      if (heading === 'Tokens') continue;
+      const labels = [...group.querySelectorAll('.showcase-nav-link')].map(a => a.textContent.trim());
+      const sorted = [...labels].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+      if (labels.join('|') !== sorted.join('|')) unsorted.push(`${heading}: ${labels.join(', ')}`);
+    }
+    await expect(() => unsorted).toEqual([]);
+  });
 });
