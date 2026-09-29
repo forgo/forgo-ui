@@ -11,16 +11,17 @@
  * disabled. Validity: valueMissing, badInput, rangeUnderflow, rangeOverflow.
  *
  * @tag forgo-date-picker
- * @attr {string} value - YYYY-MM-DD.
- * @attr {string} min - Earliest allowed date.
- * @attr {string} max - Latest allowed date.
+ * @wraps input
+ * @attr {string} value - Native: YYYY-MM-DD.
+ * @attr {string} min - Native: Earliest allowed date.
+ * @attr {string} max - Native: Latest allowed date.
  * @attr {string} locale - Month/weekday names (default: page / browser).
  * @attr {number} first-day - First weekday, 0 = Sunday … 6 (default from the locale).
- * @attr {string} placeholder - Placeholder text.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Must have a date to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a date to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - ISO date ('' when empty or invalid).
  * @prop {Date|null} valueAsDate - The date.
  * @method open() - Open the calendar (also close()).

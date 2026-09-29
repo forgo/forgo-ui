@@ -4,7 +4,7 @@
  *   <forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>
  *   <forgo-alert kind="danger" heading="Payment failed" dismissible live>
  *     Update your card to continue.
- *     <forgo-button slot="actions" data-size="sm">Update card</forgo-button>
+ *     <forgo-button slot="actions" size="sm">Update card</forgo-button>
  *   </forgo-alert>
  *
  * Static alerts are plain regions named by their heading; only `live` ones get a
@@ -14,7 +14,7 @@
  *
  * @tag forgo-alert
  * @attr {'info'|'success'|'warn'|'danger'} [kind=info] - Meaning: sets the icon, the default color and (with live) the role.
- * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} data-color - Color override (kind keeps the role).
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} color - Color override (kind keeps the role).
  * @attr {string} heading - Heading text (or use the heading slot).
  * @attr {boolean} dismissible - Shows a dismiss button.
  * @attr {boolean} live - Announce it: danger/warn → role=alert, others → role=status.
@@ -42,7 +42,7 @@ import { focusIsWithin } from '../../shared/trigger.js';
 const ICONS = { info: 'info', success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
 
 const styles = css`
-  /* kind sets the role and, by default, the color; data-color overrides the
+  /* kind sets the role and, by default, the color; color overrides the
      color alone (the library-wide color set) */
   :host {
     --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff));
@@ -53,12 +53,12 @@ const styles = css`
   :host([kind="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
   :host([kind="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
   :host([kind="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
-  :host([data-color="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
-  :host([data-color="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
-  :host([data-color="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
-  :host([data-color="accent"]) { --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff)); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
-  :host([data-color="confidential"]) { --_c: var(--forgo-alert-accent, var(--forgo-confidential, #a78bfa)); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
-  :host([data-color="neutral"]) { --_c: var(--forgo-alert-accent, var(--forgo-text-2, #a1a1aa)); --_soft: var(--forgo-surface, #1a1a1f); --_line: var(--forgo-border, #27272a); }
+  :host([color="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
+  :host([color="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
+  :host([color="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
+  :host([color="accent"]) { --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff)); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
+  :host([color="confidential"]) { --_c: var(--forgo-alert-accent, var(--forgo-confidential, #a78bfa)); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
+  :host([color="neutral"]) { --_c: var(--forgo-alert-accent, var(--forgo-text-2, #a1a1aa)); --_soft: var(--forgo-surface, #1a1a1f); --_line: var(--forgo-border, #27272a); }
   :host([hidden]) { display: none; }
   .alert {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start;

@@ -10,8 +10,8 @@ suite('forgo-icon', ({ test }) => {
     await expect(() => Math.round(host.getBoundingClientRect().width)).toBe(16);   // md glyph
   });
 
-  test('data-size maps to the glyph scale: xs 12 · sm 14 · md 16 · lg 20', async ({ mount, expect }) => {
-    const wrap = await mount('<p>' + ['xs', 'sm', '', 'lg'].map(s => `<forgo-icon name="check" ${s ? `data-size="${s}"` : ''}></forgo-icon>`).join('') + '</p>');
+  test('size maps to the glyph scale: xs 12 · sm 14 · md 16 · lg 20', async ({ mount, expect }) => {
+    const wrap = await mount('<p>' + ['xs', 'sm', '', 'lg'].map(s => `<forgo-icon name="check" ${s ? `size="${s}"` : ''}></forgo-icon>`).join('') + '</p>');
     await expect(() => [...wrap.querySelectorAll('forgo-icon')].map(i => Math.round(i.getBoundingClientRect().width))).toEqual([12, 14, 16, 20]);
   });
 

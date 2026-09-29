@@ -1,7 +1,7 @@
 /**
  * A button: wraps a native <button> and submits/resets its form.
  *
- *   <forgo-button data-variant="primary">Save</forgo-button>
+ *   <forgo-button variant="primary">Save</forgo-button>
  *   <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New</forgo-button>
  *   <forgo-button aria-label="Add"><forgo-icon slot="left" name="plus"></forgo-icon></forgo-button>
  *
@@ -10,17 +10,18 @@
  * inner button. An icon-only button is centred (the empty label takes no space).
  *
  * @tag forgo-button
- * @attr {'primary'|'success'|'warn'|'danger'|'ghost'} data-variant - Style (theme/vocabulary.css).
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {'submit'|'reset'|'button'} [type=submit] - Form behaviour, like native.
+ * @wraps button
+ * @attr {'primary'|'success'|'warn'|'danger'|'ghost'} variant - Style (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {'submit'|'reset'|'button'} [type=submit] - Native: Form behaviour, like native.
  * @attr {'left'|'right'} justify - Align the content (default centred).
  * @attr {boolean} full-width - Fill the container's inline size.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @slot - The label.
  * @slot left - Leading adornment (icon, svg, emoji).
  * @slot right - Trailing adornment.
  * @csspart label - The label wrapper.
- * @cssprop --forgo-button-h - Height (defaults to the data-size height).
+ * @cssprop --forgo-button-h - Height (defaults to the size height).
  * @cssprop --forgo-button-bg - Background.
  * @cssprop --forgo-button-bg-hover - Background on hover.
  * @cssprop --forgo-button-fg - Text color.

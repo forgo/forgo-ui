@@ -294,8 +294,8 @@ suite('forgo-slider', api => {
     await expect(() => getComputedStyle(host.shadowRoot.querySelector('.fill')).display).toBe('none');
   });
 
-  each([{ size: 'sm', px: 12 }, { size: 'lg', px: 22 }], r => `data-size="${r.size}" sets the thumb to ${r.px}px`, async ({ mount, expect }, { size, px }) => {
-    const host = await mount(markup(`aria-label="S" data-size="${size}"`));
+  each([{ size: 'sm', px: 12 }, { size: 'lg', px: 22 }], r => `size="${r.size}" sets the thumb to ${r.px}px`, async ({ mount, expect }, { size, px }) => {
+    const host = await mount(markup(`aria-label="S" size="${size}"`));
     await expect(() => Math.round(thumb(host).getBoundingClientRect().width)).toBe(px);
   });
 

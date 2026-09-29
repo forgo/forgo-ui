@@ -10,7 +10,7 @@
  *     renderIcon(name),               optional: SVG markup for an item's `icon`
  *   })
  *     .build(items)                  entries from source elements: text = label,
- *                                    [disabled], data-variant="danger", icon="…";
+ *                                    [disabled], variant="danger", icon="…";
  *                                    <hr> → separator
  *     .start(focusLast)              keyboard on; focus the first/last enabled entry
  *     .stop()                        keyboard off
@@ -112,7 +112,7 @@ export class MenuPanel {
       entry.setAttribute('part', 'item');
       entry.tabIndex = -1;
       if (item.hasAttribute('disabled')) entry.setAttribute('aria-disabled', 'true');
-      if (item.dataset?.variant === 'danger') entry.classList.add('forgo-menu-entry-danger');
+      if (item.getAttribute?.('variant') === 'danger') entry.classList.add('forgo-menu-entry-danger');
       const iconName = item.getAttribute('icon');
       if (iconName && this._renderIcon) {
         const icon = document.createElement('span');

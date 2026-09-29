@@ -16,15 +16,16 @@
  * (unless strict, which reports customError until an option is chosen).
  *
  * @tag forgo-combobox
- * @attr {string} value - An option value, or free text.
- * @attr {string} placeholder - Placeholder text.
+ * @wraps input
+ * @attr {string} value - Native: An option value, or free text.
+ * @attr {string} placeholder - Native: Placeholder text.
  * @attr {boolean} strict - The value must be one of the options.
  * @attr {boolean} async - Filtering is the app's job: listen for search, call setOptions().
  * @attr {number} [debounce=200] - Search debounce in ms (async).
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Must have a value to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The committed value.
  * @prop {string} text - What's in the field.
  * @method setOptions(options) - Replace the options ([{ value, label, disabled }]).

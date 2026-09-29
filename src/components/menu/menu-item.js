@@ -4,7 +4,7 @@
  *
  * @tag forgo-menu-item
  * @attr {string} icon - Registered icon name.
- * @attr {'danger'} data-variant - Destructive styling.
+ * @attr {'danger'} variant - Destructive styling.
  * @attr {boolean} disabled - Shown but not selectable.
  * @event click - The entry was chosen (re-dispatched by the menu).
  */

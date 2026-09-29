@@ -6,7 +6,7 @@
  *     <forgo-icon-button toggle icon="bold" label="Bold"></forgo-icon-button>
  *     <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
  *     <hr>
- *     <forgo-button data-size="sm">Publish</forgo-button>
+ *     <forgo-button size="sm">Publish</forgo-button>
  *   </forgo-toolbar>
  *
  * ←/→ (↑/↓ vertical; mirrored in RTL) move and wrap, Home/End jump; Tab leaves,
@@ -17,8 +17,8 @@
  *
  * @tag forgo-toolbar
  * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
- * @attr {'surface'} data-variant - A filled, bordered bar.
- * @attr {'sm'|'md'|'lg'} data-size - Passed to unsized controls inside.
+ * @attr {'surface'} variant - A filled, bordered bar.
+ * @attr {'sm'|'md'|'lg'} size - Passed to unsized controls inside.
  * @slot - The controls; <hr> becomes a separator.
  */
 import { ForgoBase, css, isDisabled, sizeInheritStyles } from '../base.js';
@@ -37,7 +37,7 @@ const styles = css`
     border: 1px solid var(--forgo-toolbar-border, transparent);
     border-radius: var(--forgo-toolbar-radius, var(--forgo-radius-control, 4px));
   }
-  :host([data-variant="surface"]) {
+  :host([variant="surface"]) {
     padding: var(--forgo-toolbar-pad, 4px);
     background: var(--forgo-toolbar-bg, var(--forgo-surface, #1a1a1f));
     border-color: var(--forgo-toolbar-border, var(--forgo-border, #27272a));

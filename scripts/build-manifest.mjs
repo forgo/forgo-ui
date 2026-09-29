@@ -12,7 +12,7 @@
  *    *
  *    * @tag forgo-badge
  *    * @summary A small status / count label.        (optional; else 1st paragraph)
- *    * @attr {'soft'|'solid'|'outline'} [data-variant=soft] - Fill style.
+ *    * @attr {'soft'|'solid'|'outline'} [variant=soft] - Fill style.
  *    * @attr {boolean} dot - Status dot only.
  *    * @prop {string} value - The current value.
  *    * @method show() - Open it.
@@ -33,6 +33,15 @@
  *   - every observedAttributes entry is an @attr (aria-* excepted)
  *   - every event the file dispatches is an @event (forgo-* internal events excepted)
  *   - every @cssprop exists in the code
+ *   - attribute names (a component owns its names, so it must not borrow HTML's):
+ *       · no HTML global attribute name (title, hidden, popover…) unless it is
+ *         forwarded with its native meaning, documented "- Native: …"
+ *       · never data-* (the page author's namespace)
+ *       · a component that wraps a native control says so (`@wraps input`);
+ *         every documented attribute that also exists on that control must
+ *         state which it is: "Native: …" (forwarded, same meaning) or
+ *         "… (not the native <name>)" (ours, deliberately different)
+ *       · "Native:" only on a global or an attribute of the wrapped control
  * CSS custom properties themselves are derived from the code (the file and the
  * family modules it imports), so that list can never go stale.
  *
@@ -45,8 +54,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'custom-elements.json');
 const { parseVars, RESERVED, PUBLISHED } = await import(pathToFileURL(path.join(ROOT, 'scripts', 'lint-tokens.mjs')).href);
+const { attributeProblems } = await import(pathToFileURL(path.join(ROOT, 'scripts', 'attribute-rules.mjs')).href);
 
 const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
+
 const read = p => fs.readFileSync(p, 'utf8');
 function walk(dir) {
   const out = [];
@@ -148,7 +159,7 @@ function parseBlock(raw) {
     else if (doc.tags.length) doc.tags[doc.tags.length - 1] += line.trim() ? ' ' + line.trim() : '';
     else doc.free.push(line);
   }
-  const out = { tag: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], internalSlots: [] };
+  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], internalSlots: [] };
   const free = doc.free.join('\n').trim();
   const [first, ...rest] = free.split(/\n\s*\n/);
   out.summary = (first || '').replace(/\s+/g, ' ').trim();
@@ -165,6 +176,7 @@ function parseBlock(raw) {
     const description = splitDesc(nm[2] || '');
     switch (name) {
       case 'tag': case 'tagname': out.tag = id; break;
+      case 'wraps': out.wraps = id; break;
       case 'summary': out.summary = body.trim(); break;
       case 'attr': case 'attribute':
         out.attributes.push({ name: id, ...(type && { type: { text: type } }), ...(dflt !== undefined && { default: dflt }), description }); break;
@@ -218,6 +230,7 @@ export function buildManifest() {
         return owners.length ? owners[0].tag === tag : facts.tags[0].tag === tag;
       });
       for (const p of d.cssProperties) if (!mine.includes(p.name)) problems.push(`${where}: <${tag}> @cssprop ${p.name} is not used by the code`);
+      for (const msg of attributeProblems(d)) problems.push(`${where}: <${tag}> ${msg}`);
       const described = Object.fromEntries(d.cssProperties.map(p => [p.name, p]));
       declarations.push({
         kind: 'class', name: cls, tagName: tag, customElement: true,

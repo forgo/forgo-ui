@@ -14,8 +14,8 @@
  * @attr {'fill'|'fit-content'} span - Tab widths.
  * @attr {'left'|'right'} justify - Align the tabs.
  * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
- * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} data-color - Selected color (theme/vocabulary.css).
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale (passed to the tabs).
+ * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} color - Selected color (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
  * @csspart tablist - The tab row.

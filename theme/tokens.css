@@ -28,7 +28,7 @@
   --forgo-weight-medium: 500;
   --forgo-weight-strong: 600;
 
-  /* ── control sizing (data-size="sm" | md | "lg") ────────────────────
+  /* ── control sizing (size="sm" | md | "lg") ────────────────────
      Every inline control shares these heights, so a row of analogous
      controls at one size aligns. xs is for things that sit *inside* a
      control (icons, count badges) — never a control's own size. */

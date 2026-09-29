@@ -37,8 +37,8 @@
  * @attr {boolean} show-value - Show the value beside the track.
  * @attr {string} value-text - Template for the shown / announced value ("{value}%").
  * @attr {boolean} no-fill - No fill between min and the thumb.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Thumb and track size.
- * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [data-color=accent] - Fill color.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Thumb and track size.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [color=accent] - Fill color.
  * @attr {string} name - Form field name (range submits two entries).
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {number|number[]} value - The value ([a, b] with range).
@@ -77,13 +77,13 @@ const styles = css`
     display: flex; align-items: center; gap: var(--forgo-space-3, 12px);
     width: 100%; min-width: 120px; box-sizing: border-box; touch-action: none;
   }
-  :host([data-size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
-  :host([data-size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); }
-  :host([data-color="success"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-success, #22c55e)); }
-  :host([data-color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-warn, #f59e0b)); }
-  :host([data-color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-danger, #ef4444)); }
-  :host([data-color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-text-2, #a1a1aa)); }
-  :host([data-color="confidential"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-confidential, #a78bfa)); }
+  :host([size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
+  :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); }
+  :host([color="success"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-success, #22c55e)); }
+  :host([color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-warn, #f59e0b)); }
+  :host([color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-danger, #ef4444)); }
+  :host([color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-text-2, #a1a1aa)); }
+  :host([color="confidential"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-confidential, #a78bfa)); }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 

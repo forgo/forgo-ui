@@ -2,9 +2,9 @@
  * A small status / count label.
  *
  *   <forgo-badge>Draft</forgo-badge>
- *   <forgo-badge data-color="success" data-variant="solid">Live</forgo-badge>
- *   <forgo-badge data-color="danger" count="120" max="99" label="unread messages"></forgo-badge>
- *   <forgo-badge dot data-color="success" label="Online"></forgo-badge>
+ *   <forgo-badge color="success" variant="solid">Live</forgo-badge>
+ *   <forgo-badge color="danger" count="120" max="99" label="unread messages"></forgo-badge>
+ *   <forgo-badge dot color="success" label="Online"></forgo-badge>
  *   <forgo-badge><forgo-icon slot="left" name="check"></forgo-icon>Verified</forgo-badge>
  *
  * Presentational: text is read as-is. A count or dot has no visible words, so
@@ -12,9 +12,9 @@
  * which screen readers may ignore). Empty slots and pieces take no space.
  *
  * @tag forgo-badge
- * @attr {'soft'|'solid'|'outline'} [data-variant=soft] - Fill style.
- * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [data-color=neutral] - Color.
- * @attr {'xs'|'sm'|'md'|'lg'} [data-size=md] - Its own scale: md fits inside a control.
+ * @attr {'soft'|'solid'|'outline'} [variant=soft] - Fill style.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [color=neutral] - Color.
+ * @attr {'xs'|'sm'|'md'|'lg'} [size=md] - Its own scale: md fits inside a control.
  * @attr {number} count - A number to show (with max: "99+").
  * @attr {number} max - Cap for count.
  * @attr {boolean} dot - Only a status dot.
@@ -38,16 +38,16 @@ const styles = css`
     --_line: var(--forgo-border, #27272a);
     display: inline-flex; vertical-align: middle;
   }
-  :host([data-color="accent"]) { --_c: var(--forgo-accent, #6d9cff); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
-  :host([data-color="success"]) { --_c: var(--forgo-success, #22c55e); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
-  :host([data-color="warn"]) { --_c: var(--forgo-warn, #f59e0b); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
-  :host([data-color="danger"]) { --_c: var(--forgo-danger, #ef4444); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
-  :host([data-color="confidential"]) { --_c: var(--forgo-confidential, #a78bfa); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
+  :host([color="accent"]) { --_c: var(--forgo-accent, #6d9cff); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
+  :host([color="success"]) { --_c: var(--forgo-success, #22c55e); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
+  :host([color="warn"]) { --_c: var(--forgo-warn, #f59e0b); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
+  :host([color="danger"]) { --_c: var(--forgo-danger, #ef4444); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
+  :host([color="confidential"]) { --_c: var(--forgo-confidential, #a78bfa); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
   /* its own scale: a badge sits inside controls (md = the xs control height) */
   :host { --_badge-h: var(--forgo-control-h-xs, 20px); --_badge-pad: 7px; --_badge-text: var(--forgo-text-xs, 0.6875rem); }
-  :host([data-size="xs"]) { --_badge-h: 14px; --_badge-pad: 4px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
-  :host([data-size="sm"]) { --_badge-h: 16px; --_badge-pad: 5px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
-  :host([data-size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 24px); --_badge-pad: 10px; --_badge-text: var(--forgo-text-sm, 0.8125rem); }
+  :host([size="xs"]) { --_badge-h: 14px; --_badge-pad: 4px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([size="sm"]) { --_badge-h: 16px; --_badge-pad: 5px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 24px); --_badge-pad: 10px; --_badge-text: var(--forgo-text-sm, 0.8125rem); }
   .badge {
     display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box;
     min-height: var(--forgo-badge-h, var(--_badge-h)); padding: 0 var(--forgo-badge-pad-x, var(--_badge-pad));
@@ -58,8 +58,8 @@ const styles = css`
     background: var(--forgo-badge-bg, var(--_soft));
     border: 1px solid var(--forgo-badge-border, var(--_line));
   }
-  :host([data-variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
-  :host([data-variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
+  :host([variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
+  :host([variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
   :host { max-width: 100%; }
   .badge { max-width: 100%; }
   .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

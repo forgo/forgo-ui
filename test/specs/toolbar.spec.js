@@ -11,7 +11,7 @@ const bar = (attrs = '') => `<forgo-toolbar aria-label="Formatting" ${attrs}>
   <forgo-icon-button id=u toggle icon="underline" label="Underline" disabled></forgo-icon-button>
   <hr>
   <button id=n type="button">Native</button>
-  <forgo-button id=p data-size="sm">Publish</forgo-button>
+  <forgo-button id=p size="sm">Publish</forgo-button>
 </forgo-toolbar>`;
 const page = attrs => `<button id=before>before</button>${bar(attrs)}<button id=after>after</button>`;
 const $ = id => () => document.getElementById(id);
@@ -21,7 +21,7 @@ suite('forgo-toolbar', api => {
   lifecycleContract(api, { markup: bar() });
 
   a11yContract(api, {
-    variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('data-variant="surface"') },
+    variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('variant="surface"') },
     role: 'toolbar', name: 'Formatting', focusVisible: false,
   });
 

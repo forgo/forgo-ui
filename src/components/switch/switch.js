@@ -11,7 +11,7 @@
  * @tag forgo-switch
  * @attr {boolean} checked - On.
  * @attr {'right'|'left'} [label-position=right] - Which side the label sits on.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale (the track scales with it).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (the track scales with it).
  * @attr {string} name - Form field name.
  * @attr {string} [value=on] - Submitted while on.
  * @attr {boolean} required - Must be on to submit.

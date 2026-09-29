@@ -2,7 +2,7 @@
  * An SVG icon from the built-in registry.
  *
  *   <forgo-icon name="check"></forgo-icon>
- *   <forgo-icon name="pencil" data-size="lg"></forgo-icon>
+ *   <forgo-icon name="pencil" size="lg"></forgo-icon>
  *   <forgo-icon name="trash" fit></forgo-icon>      (follows the parent's font size)
  *
  * Sizes follow the glyph scale (xs 12 · sm 14 · md 16 · lg 20); inside a sized
@@ -11,7 +11,7 @@
  *
  * @tag forgo-icon
  * @attr {string} name - Registered icon name.
- * @attr {'xs'|'sm'|'md'|'lg'} [data-size=md] - Glyph size.
+ * @attr {'xs'|'sm'|'md'|'lg'} [size=md] - Glyph size.
  * @attr {'cover'|'contain'|'fill'} fit - Size to the parent's font (1em square).
  * @attr {string} label - Makes it meaningful: role="img" with this name.
  */

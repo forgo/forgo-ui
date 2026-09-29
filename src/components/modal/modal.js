@@ -2,19 +2,19 @@
  * Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt
  * helpers that return promises.
  *
- *   <forgo-modal id="del" title="Delete?" danger>Are you sure?</forgo-modal>
+ *   <forgo-modal id="del" heading="Delete?" danger>Are you sure?</forgo-modal>
  *   const ok  = await document.getElementById('del').open();
  *   const ok  = await ForgoConfirm.show('Delete this?', { danger: true });
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
  * Built on the native <dialog> (showModal): top layer, the rest of the page inert,
  * Escape cancels. Focus goes to the initial control, Tab stays inside, and focus
- * returns to the element that opened it. Named by the title, described by the
+ * returns to the element that opened it. Named by the heading, described by the
  * body; caller strings are always rendered as text. A <forgo-modal>'s content
  * isn't rendered in place: it is cloned into the dialog body each time it opens.
  *
  * @tag forgo-modal
- * @attr {string} [title=Confirm] - The dialog title.
+ * @attr {string} [heading=Confirm] - The dialog's heading (names it).
  * @attr {boolean} danger - The confirm button is destructive.
  * @method open() - Show it; resolves true (confirm) or false (cancel).
  */
@@ -135,7 +135,7 @@ export class ForgoModal extends ForgoBase {
   /** @returns {Promise<boolean>} true = confirm, false = cancel */
   open() {
     const danger = this.hasAttribute('danger');
-    return openDialog(this.getAttribute('title') || 'Confirm', ({ body, actions, settle }) => {
+    return openDialog(this.getAttribute('heading') || 'Confirm', ({ body, actions, settle }) => {
       /* author content, cloned so the template stays intact for the next open */
       for (const n of this.childNodes) body.appendChild(n.cloneNode(true));
       const cancel = mkButton('Cancel', 'btn');

@@ -2,14 +2,14 @@
  * An icon-only button.
  *
  *   <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
- *   <forgo-icon-button icon="trash" label="Delete" data-variant="danger" data-size="sm"></forgo-icon-button>
+ *   <forgo-icon-button icon="trash" label="Delete" variant="danger" size="sm"></forgo-icon-button>
  *   <forgo-icon-button toggle icon="bold" label="Bold"></forgo-icon-button>
  *
  * @tag forgo-icon-button
  * @attr {string} icon - Registered icon name.
  * @attr {string} label - Accessible name (required; host aria-label wins).
- * @attr {'primary'|'danger'|'ghost'} data-variant - Style (theme/vocabulary.css).
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'primary'|'danger'|'ghost'} variant - Style (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {boolean} toggle - Clicks flip pressed and fire change.
  * @attr {boolean} pressed - On (exposes aria-pressed).
  * @attr {boolean} disabled - Disabled.

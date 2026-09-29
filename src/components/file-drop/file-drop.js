@@ -16,15 +16,16 @@
  * zip renamed .png; unknown content (text, CSV…) falls back to type/extension.
  *
  * @tag forgo-file-drop
- * @attr {string} accept - HTML accept syntax (".pdf,image/*").
- * @attr {boolean} multiple - Accept several files.
+ * @wraps input
+ * @attr {string} accept - Native: HTML accept syntax (".pdf,image/*").
+ * @attr {boolean} multiple - Native: Accept several files.
  * @attr {number} max-files - Cap (multiple).
  * @attr {string} max-size - "5MB", "500kB" or bytes.
  * @attr {boolean} no-sniff - Trust the browser's type instead of reading each file's first bytes.
  * @attr {string} label - Accessible name of the drop zone.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Needs a file to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Needs a file to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {File[]} files - The chosen files (also value).
  * @method remove(file) - Remove one (also clear()).
  * @prop {HTMLFormElement|null} form - The owning form.

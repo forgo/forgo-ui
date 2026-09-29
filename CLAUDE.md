@@ -34,7 +34,7 @@ custom properties.
    tier-2, never tier-1 colors or `--forgo-focus-ring`; tier-3 names start with
    `--forgo-<tag>-`; no stray color literals (mark deliberate ones — gradients,
    masks — with `lint-ok:`). Run `npm run tokens` after touching any `var()`.
-   **Sizes:** every inline control honours `data-size="sm" | (md) | "lg"` via
+   **Sizes:** every inline control honours `size="sm" | (md) | "lg"` via
    base.js `sizeStyles` (read `--_size-h/-pad/-text/-glyph` *behind* your tier-3
    name); `"xs"` is only for things inside controls (icons, badges). Rows of
    analogous controls at one size must line up (`test/specs/sizes.spec.js`).
@@ -124,6 +124,18 @@ the header disagrees with the code (every `<slot>`, `part=`, observed attribute
 and dispatched event must be documented, and vice versa). CSS variables are
 derived from the code, not documented by hand. Optional slots use
 `trackSlots()` (`shared/slots.js`) so empty wrappers take no space.
+
+**Attribute names are ours — never HTML's** (`scripts/attribute-rules.mjs`,
+enforced by `npm run lint`): presentation switches are plain attributes with
+reflecting properties on ForgoBase — `size` (xs/sm/md/lg), `variant`, `color`
+— never `data-*` (the page author's namespace). No HTML global attribute name
+(`title`, `hidden`, `popover`…) unless forwarded with its native meaning and
+documented `- Native: …`. A component that wraps or stands in for a native
+control declares `@wraps input|textarea|button|select`; each documented
+attribute that also exists there says `Native: …` (forwarded, same meaning) or
+`(not the native x)` (ours, e.g. `size` is the control scale, not a character
+count). Theme / vocabulary selectors are always tag-qualified
+(`forgo-button[variant="primary"]`).
 
 **Shared utilities first.** Logic another component could use (numeric
 quantize/snap/clamp, scales, series/ticks, pointer drag, value formatting,

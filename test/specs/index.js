@@ -5,6 +5,7 @@
  */
 import './accordion.spec.js';
 import './alert.spec.js';
+import './attribute-rules.spec.js';
 import './badge.spec.js';
 import './button.spec.js';
 import './checkbox.spec.js';

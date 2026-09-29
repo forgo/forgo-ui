@@ -98,10 +98,10 @@ if (a.b?.c !== 0x1F && d ?? true) fn(n => n * 2e-3);`;
 
   test('highlight: built-in tokens render as spans; the text is unchanged', async ({ mount, expect }) => {
     const host = await mount('<forgo-code language="html" highlight></forgo-code>');
-    host.setAttribute('code', '<forgo-badge data-color="accent">New</forgo-badge>');
+    host.setAttribute('code', '<forgo-badge color="accent">New</forgo-badge>');
     const code = () => host.shadowRoot.querySelector('code');
     await expect(() => code().querySelectorAll('.tok-tag').length).toBe(2);
-    await expect(() => code().textContent).toBe('<forgo-badge data-color="accent">New</forgo-badge>');
+    await expect(() => code().textContent).toBe('<forgo-badge color="accent">New</forgo-badge>');
     await expect(() => getComputedStyle(code().querySelector('.tok-attr')).color !== getComputedStyle(code()).color).toBe(true);
   });
 

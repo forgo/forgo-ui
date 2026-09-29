@@ -10,26 +10,27 @@
  * until clearError().
  *
  * @tag forgo-input
- * @attr {'text'|'email'|'password'|'search'|'url'|'tel'|'number'} [type=text] - Input type (read once, at connect).
+ * @wraps input
+ * @attr {'text'|'email'|'password'|'search'|'url'|'tel'|'number'} [type=text] - Native: Input type (read once, at connect).
  * @attr {string} prefix - Fixed leading text (read once).
- * @attr {string} value - The value; also the reset default.
- * @attr {string} placeholder - Placeholder text.
- * @attr {string} pattern - Regex the value must match.
- * @attr {number} minlength - Minimum length.
- * @attr {number} maxlength - Maximum length.
- * @attr {string} min - Minimum (number / date types).
- * @attr {string} max - Maximum (number / date types).
- * @attr {string} step - Step (number / date types).
- * @attr {boolean} readonly - Read-only.
- * @attr {string} autocomplete - Autofill hint.
- * @attr {string} inputmode - Virtual keyboard hint.
- * @attr {string} title - Tooltip / pattern hint.
- * @attr {boolean} autofocus - Focus on connect.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Must have a value to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} value - Native: The value; also the reset default.
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {string} pattern - Native: Regex the value must match.
+ * @attr {number} minlength - Native: Minimum length.
+ * @attr {number} maxlength - Native: Maximum length.
+ * @attr {string} min - Native: Minimum (number / date types).
+ * @attr {string} max - Native: Maximum (number / date types).
+ * @attr {string} step - Native: Step (number / date types).
+ * @attr {boolean} readonly - Native: Read-only.
+ * @attr {string} autocomplete - Native: Autofill hint.
+ * @attr {string} inputmode - Native: Virtual keyboard hint.
+ * @attr {string} title - Native: Tooltip / pattern hint.
+ * @attr {boolean} autofocus - Native: Focus on connect.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The value.
  * @method setError(message) - Show an error and mark it invalid (also clearError()).
  * @prop {HTMLFormElement|null} form - The owning form.

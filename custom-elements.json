@@ -190,7 +190,7 @@
           "tagName": "forgo-alert",
           "customElement": true,
           "summary": "An inline status message (banner / callout).",
-          "description": "<forgo-alert kind=\"success\" heading=\"Saved\">Your changes are live.</forgo-alert>\n  <forgo-alert kind=\"danger\" heading=\"Payment failed\" dismissible live>\n    Update your card to continue.\n    <forgo-button slot=\"actions\" data-size=\"sm\">Update card</forgo-button>\n  </forgo-alert>\n\nStatic alerts are plain regions named by their heading; only `live` ones get a\nlive role, so page-load content isn't announced out of context. On dismiss the\nelement hides and focus — if it was inside — moves to the next tabbable element,\nnever to <body>.",
+          "description": "<forgo-alert kind=\"success\" heading=\"Saved\">Your changes are live.</forgo-alert>\n  <forgo-alert kind=\"danger\" heading=\"Payment failed\" dismissible live>\n    Update your card to continue.\n    <forgo-button slot=\"actions\" size=\"sm\">Update card</forgo-button>\n  </forgo-alert>\n\nStatic alerts are plain regions named by their heading; only `live` ones get a\nlive role, so page-load content isn't announced out of context. On dismiss the\nelement hides and focus — if it was inside — moves to the next tabbable element,\nnever to <body>.",
           "attributes": [
             {
               "name": "kind",
@@ -201,7 +201,7 @@
               "description": "Meaning: sets the icon, the default color and (with live) the role."
             },
             {
-              "name": "data-color",
+              "name": "color",
               "type": {
                 "text": "'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'"
               },
@@ -357,10 +357,10 @@
           "tagName": "forgo-badge",
           "customElement": true,
           "summary": "A small status / count label.",
-          "description": "<forgo-badge>Draft</forgo-badge>\n  <forgo-badge data-color=\"success\" data-variant=\"solid\">Live</forgo-badge>\n  <forgo-badge data-color=\"danger\" count=\"120\" max=\"99\" label=\"unread messages\"></forgo-badge>\n  <forgo-badge dot data-color=\"success\" label=\"Online\"></forgo-badge>\n  <forgo-badge><forgo-icon slot=\"left\" name=\"check\"></forgo-icon>Verified</forgo-badge>\n\nPresentational: text is read as-is. A count or dot has no visible words, so\n`label` supplies them (an sr-only span, not aria-label on a generic element,\nwhich screen readers may ignore). Empty slots and pieces take no space.",
+          "description": "<forgo-badge>Draft</forgo-badge>\n  <forgo-badge color=\"success\" variant=\"solid\">Live</forgo-badge>\n  <forgo-badge color=\"danger\" count=\"120\" max=\"99\" label=\"unread messages\"></forgo-badge>\n  <forgo-badge dot color=\"success\" label=\"Online\"></forgo-badge>\n  <forgo-badge><forgo-icon slot=\"left\" name=\"check\"></forgo-icon>Verified</forgo-badge>\n\nPresentational: text is read as-is. A count or dot has no visible words, so\n`label` supplies them (an sr-only span, not aria-label on a generic element,\nwhich screen readers may ignore). Empty slots and pieces take no space.",
           "attributes": [
             {
-              "name": "data-variant",
+              "name": "variant",
               "type": {
                 "text": "'soft'|'solid'|'outline'"
               },
@@ -368,7 +368,7 @@
               "description": "Fill style."
             },
             {
-              "name": "data-color",
+              "name": "color",
               "type": {
                 "text": "'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'"
               },
@@ -376,7 +376,7 @@
               "description": "Color."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'xs'|'sm'|'md'|'lg'"
               },
@@ -509,17 +509,17 @@
           "tagName": "forgo-button",
           "customElement": true,
           "summary": "A button: wraps a native <button> and submits/resets its form.",
-          "description": "<forgo-button data-variant=\"primary\">Save</forgo-button>\n  <forgo-button><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon>New</forgo-button>\n  <forgo-button aria-label=\"Add\"><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon></forgo-button>\n\nForm-associated: type=submit submits the owning <form> (requestSubmit, so\nvalidation and `submit` run); type=reset resets it. Clicks bubble from the\ninner button. An icon-only button is centred (the empty label takes no space).",
+          "description": "<forgo-button variant=\"primary\">Save</forgo-button>\n  <forgo-button><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon>New</forgo-button>\n  <forgo-button aria-label=\"Add\"><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon></forgo-button>\n\nForm-associated: type=submit submits the owning <form> (requestSubmit, so\nvalidation and `submit` run); type=reset resets it. Clicks bubble from the\ninner button. An icon-only button is centred (the empty label takes no space).",
           "attributes": [
             {
-              "name": "data-variant",
+              "name": "variant",
               "type": {
                 "text": "'primary'|'success'|'warn'|'danger'|'ghost'"
               },
               "description": "Style (theme/vocabulary.css)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -532,7 +532,7 @@
                 "text": "'submit'|'reset'|'button'"
               },
               "default": "submit",
-              "description": "Form behaviour, like native."
+              "description": "Native: Form behaviour, like native."
             },
             {
               "name": "justify",
@@ -553,7 +553,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [],
@@ -605,7 +605,7 @@
             },
             {
               "name": "--forgo-button-h",
-              "description": "Height (defaults to the data-size height)."
+              "description": "Height (defaults to the size height)."
             },
             {
               "name": "--forgo-button-pad-x",
@@ -700,7 +700,7 @@
               "description": "Which side the label sits on."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -1233,7 +1233,7 @@
               "description": "Popup placement."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -1467,14 +1467,14 @@
               "type": {
                 "text": "string"
               },
-              "description": "An option value, or free text."
+              "description": "Native: An option value, or free text."
             },
             {
               "name": "placeholder",
               "type": {
                 "text": "string"
               },
-              "description": "Placeholder text."
+              "description": "Native: Placeholder text."
             },
             {
               "name": "strict",
@@ -1499,33 +1499,33 @@
               "description": "Search debounce in ms (async)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "name",
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Must have a value to submit."
+              "description": "Native: Must have a value to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -1688,7 +1688,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The text to copy."
+              "description": "The text to copy (not the native value)."
             },
             {
               "name": "for",
@@ -1714,7 +1714,7 @@
               "description": "Announced after copying."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -1726,7 +1726,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled."
+              "description": "Native: Disabled."
             }
           ],
           "members": [
@@ -1812,14 +1812,14 @@
               "type": {
                 "text": "string"
               },
-              "description": "Initial values, delimiter-separated."
+              "description": "Native: Initial values, delimiter-separated."
             },
             {
               "name": "placeholder",
               "type": {
                 "text": "string"
               },
-              "description": "Placeholder text."
+              "description": "Native: Placeholder text."
             },
             {
               "name": "delimiter",
@@ -1830,40 +1830,40 @@
               "description": "Commits an entry as it's typed."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "width",
               "type": {
                 "text": "string"
               },
-              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default."
+              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
             },
             {
               "name": "name",
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Needs at least one value to submit."
+              "description": "Native: Needs at least one value to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -2015,21 +2015,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "YYYY-MM-DD."
+              "description": "Native: YYYY-MM-DD."
             },
             {
               "name": "min",
               "type": {
                 "text": "string"
               },
-              "description": "Earliest allowed date."
+              "description": "Native: Earliest allowed date."
             },
             {
               "name": "max",
               "type": {
                 "text": "string"
               },
-              "description": "Latest allowed date."
+              "description": "Native: Latest allowed date."
             },
             {
               "name": "locale",
@@ -2050,36 +2050,36 @@
               "type": {
                 "text": "string"
               },
-              "description": "Placeholder text."
+              "description": "Native: Placeholder text."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "name",
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Must have a date to submit."
+              "description": "Native: Must have a date to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -2490,14 +2490,14 @@
               "type": {
                 "text": "string"
               },
-              "description": "HTML accept syntax (\".pdf,image/*\")."
+              "description": "Native: HTML accept syntax (\".pdf,image/*\")."
             },
             {
               "name": "multiple",
               "type": {
                 "text": "boolean"
               },
-              "description": "Accept several files."
+              "description": "Native: Accept several files."
             },
             {
               "name": "max-files",
@@ -2532,21 +2532,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Needs a file to submit."
+              "description": "Native: Needs a file to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -2719,7 +2719,7 @@
           "tagName": "forgo-icon-button",
           "customElement": true,
           "summary": "An icon-only button.",
-          "description": "<forgo-icon-button icon=\"pencil\" label=\"Edit\"></forgo-icon-button>\n  <forgo-icon-button icon=\"trash\" label=\"Delete\" data-variant=\"danger\" data-size=\"sm\"></forgo-icon-button>\n  <forgo-icon-button toggle icon=\"bold\" label=\"Bold\"></forgo-icon-button>",
+          "description": "<forgo-icon-button icon=\"pencil\" label=\"Edit\"></forgo-icon-button>\n  <forgo-icon-button icon=\"trash\" label=\"Delete\" variant=\"danger\" size=\"sm\"></forgo-icon-button>\n  <forgo-icon-button toggle icon=\"bold\" label=\"Bold\"></forgo-icon-button>",
           "attributes": [
             {
               "name": "icon",
@@ -2736,14 +2736,14 @@
               "description": "Accessible name (required; host aria-label wins)."
             },
             {
-              "name": "data-variant",
+              "name": "variant",
               "type": {
                 "text": "'primary'|'danger'|'ghost'"
               },
               "description": "Style (theme/vocabulary.css)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -2869,7 +2869,7 @@
           "tagName": "forgo-icon",
           "customElement": true,
           "summary": "An SVG icon from the built-in registry.",
-          "description": "<forgo-icon name=\"check\"></forgo-icon>\n  <forgo-icon name=\"pencil\" data-size=\"lg\"></forgo-icon>\n  <forgo-icon name=\"trash\" fit></forgo-icon>      (follows the parent's font size)\n\nSizes follow the glyph scale (xs 12 · sm 14 · md 16 · lg 20); inside a sized\nbutton or toolbar an unsized icon takes the container's size. Decorative unless\n`label` is set (then role=\"img\" with that name, via ElementInternals).",
+          "description": "<forgo-icon name=\"check\"></forgo-icon>\n  <forgo-icon name=\"pencil\" size=\"lg\"></forgo-icon>\n  <forgo-icon name=\"trash\" fit></forgo-icon>      (follows the parent's font size)\n\nSizes follow the glyph scale (xs 12 · sm 14 · md 16 · lg 20); inside a sized\nbutton or toolbar an unsized icon takes the container's size. Decorative unless\n`label` is set (then role=\"img\" with that name, via ElementInternals).",
           "attributes": [
             {
               "name": "name",
@@ -2879,7 +2879,7 @@
               "description": "Registered icon name."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'xs'|'sm'|'md'|'lg'"
               },
@@ -2943,7 +2943,7 @@
                 "text": "'text'|'email'|'password'|'search'|'url'|'tel'|'number'"
               },
               "default": "text",
-              "description": "Input type (read once, at connect)."
+              "description": "Native: Input type (read once, at connect)."
             },
             {
               "name": "prefix",
@@ -2957,127 +2957,127 @@
               "type": {
                 "text": "string"
               },
-              "description": "The value; also the reset default."
+              "description": "Native: The value; also the reset default."
             },
             {
               "name": "placeholder",
               "type": {
                 "text": "string"
               },
-              "description": "Placeholder text."
+              "description": "Native: Placeholder text."
             },
             {
               "name": "pattern",
               "type": {
                 "text": "string"
               },
-              "description": "Regex the value must match."
+              "description": "Native: Regex the value must match."
             },
             {
               "name": "minlength",
               "type": {
                 "text": "number"
               },
-              "description": "Minimum length."
+              "description": "Native: Minimum length."
             },
             {
               "name": "maxlength",
               "type": {
                 "text": "number"
               },
-              "description": "Maximum length."
+              "description": "Native: Maximum length."
             },
             {
               "name": "min",
               "type": {
                 "text": "string"
               },
-              "description": "Minimum (number / date types)."
+              "description": "Native: Minimum (number / date types)."
             },
             {
               "name": "max",
               "type": {
                 "text": "string"
               },
-              "description": "Maximum (number / date types)."
+              "description": "Native: Maximum (number / date types)."
             },
             {
               "name": "step",
               "type": {
                 "text": "string"
               },
-              "description": "Step (number / date types)."
+              "description": "Native: Step (number / date types)."
             },
             {
               "name": "readonly",
               "type": {
                 "text": "boolean"
               },
-              "description": "Read-only."
+              "description": "Native: Read-only."
             },
             {
               "name": "autocomplete",
               "type": {
                 "text": "string"
               },
-              "description": "Autofill hint."
+              "description": "Native: Autofill hint."
             },
             {
               "name": "inputmode",
               "type": {
                 "text": "string"
               },
-              "description": "Virtual keyboard hint."
+              "description": "Native: Virtual keyboard hint."
             },
             {
               "name": "title",
               "type": {
                 "text": "string"
               },
-              "description": "Tooltip / pattern hint."
+              "description": "Native: Tooltip / pattern hint."
             },
             {
               "name": "autofocus",
               "type": {
                 "text": "boolean"
               },
-              "description": "Focus on connect."
+              "description": "Native: Focus on connect."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "width",
               "type": {
                 "text": "string"
               },
-              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default."
+              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
             },
             {
               "name": "name",
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Must have a value to submit."
+              "description": "Native: Must have a value to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -3511,7 +3511,7 @@
           "tagName": "forgo-context-menu",
           "customElement": true,
           "summary": "A menu opened on a target's context menu (right-click / long-press), or from the keyboard with Shift+F10 or the ContextMenu key.",
-          "description": "<div id=\"canvas\" tabindex=\"0\">Right-click me</div>\n  <forgo-context-menu for=\"canvas\">\n    <forgo-menu-item icon=\"copy\">Copy</forgo-menu-item>\n    <hr>\n    <forgo-menu-item icon=\"trash\" data-variant=\"danger\">Delete</forgo-menu-item>\n  </forgo-context-menu>\n\nThe pointer opens it at the pointer, the keyboard at the target. Focus moves\ninto the menu and returns to the target on close (make the target focusable\nfor keyboard users). Same keys and item events as <forgo-menu>.",
+          "description": "<div id=\"canvas\" tabindex=\"0\">Right-click me</div>\n  <forgo-context-menu for=\"canvas\">\n    <forgo-menu-item icon=\"copy\">Copy</forgo-menu-item>\n    <hr>\n    <forgo-menu-item icon=\"trash\" variant=\"danger\">Delete</forgo-menu-item>\n  </forgo-context-menu>\n\nThe pointer opens it at the pointer, the keyboard at the target. Focus moves\ninto the menu and returns to the target on close (make the target focusable\nfor keyboard users). Same keys and item events as <forgo-menu>.",
           "attributes": [
             {
               "name": "for",
@@ -3649,7 +3649,7 @@
               "description": "Registered icon name."
             },
             {
-              "name": "data-variant",
+              "name": "variant",
               "type": {
                 "text": "'danger'"
               },
@@ -3697,7 +3697,7 @@
           "tagName": "forgo-menu",
           "customElement": true,
           "summary": "A dropdown action menu (WAI-ARIA menu button).",
-          "description": "<forgo-menu>\n    <forgo-icon-button icon=\"dots-vertical\" label=\"Actions\"></forgo-icon-button>\n    <forgo-menu-item icon=\"pencil\">Edit</forgo-menu-item>\n    <hr>\n    <forgo-menu-item icon=\"trash\" data-variant=\"danger\">Delete</forgo-menu-item>\n  </forgo-menu>\n\nThe first child is the trigger (it stays in the light DOM); its real control\ngets aria-haspopup=\"menu\" + aria-expanded. Enter / Space / ↓ open on the first\nitem, ↑ on the last; arrows and Home/End move (skipping disabled), typing jumps\nto an item, Enter/Space activate, Escape closes and returns focus, Tab closes\nand moves on. Choosing an item re-dispatches `click` on its <forgo-menu-item>.\nThe panel renders in the top layer.",
+          "description": "<forgo-menu>\n    <forgo-icon-button icon=\"dots-vertical\" label=\"Actions\"></forgo-icon-button>\n    <forgo-menu-item icon=\"pencil\">Edit</forgo-menu-item>\n    <hr>\n    <forgo-menu-item icon=\"trash\" variant=\"danger\">Delete</forgo-menu-item>\n  </forgo-menu>\n\nThe first child is the trigger (it stays in the light DOM); its real control\ngets aria-haspopup=\"menu\" + aria-expanded. Enter / Space / ↓ open on the first\nitem, ↑ on the last; arrows and Home/End move (skipping disabled), typing jumps\nto an item, Enter/Space activate, Escape closes and returns focus, Tab closes\nand moves on. Choosing an item re-dispatches `click` on its <forgo-menu-item>.\nThe panel renders in the top layer.",
           "attributes": [
             {
               "name": "placement",
@@ -3808,15 +3808,15 @@
           "tagName": "forgo-modal",
           "customElement": true,
           "summary": "Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt helpers that return promises.",
-          "description": "<forgo-modal id=\"del\" title=\"Delete?\" danger>Are you sure?</forgo-modal>\n  const ok  = await document.getElementById('del').open();\n  const ok  = await ForgoConfirm.show('Delete this?', { danger: true });\n  const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });\n\nBuilt on the native <dialog> (showModal): top layer, the rest of the page inert,\nEscape cancels. Focus goes to the initial control, Tab stays inside, and focus\nreturns to the element that opened it. Named by the title, described by the\nbody; caller strings are always rendered as text. A <forgo-modal>'s content\nisn't rendered in place: it is cloned into the dialog body each time it opens.",
+          "description": "<forgo-modal id=\"del\" heading=\"Delete?\" danger>Are you sure?</forgo-modal>\n  const ok  = await document.getElementById('del').open();\n  const ok  = await ForgoConfirm.show('Delete this?', { danger: true });\n  const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });\n\nBuilt on the native <dialog> (showModal): top layer, the rest of the page inert,\nEscape cancels. Focus goes to the initial control, Tab stays inside, and focus\nreturns to the element that opened it. Named by the heading, described by the\nbody; caller strings are always rendered as text. A <forgo-modal>'s content\nisn't rendered in place: it is cloned into the dialog body each time it opens.",
           "attributes": [
             {
-              "name": "title",
+              "name": "heading",
               "type": {
                 "text": "string"
               },
               "default": "Confirm",
-              "description": "The dialog title."
+              "description": "The dialog's heading (names it)."
             },
             {
               "name": "danger",
@@ -3896,12 +3896,12 @@
               "description": "Placeholder text."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "width",
@@ -3915,21 +3915,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Needs a selection to submit."
+              "description": "Native: Needs a selection to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -4075,21 +4075,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "The value."
+              "description": "Native: The value."
             },
             {
               "name": "min",
               "type": {
                 "text": "number"
               },
-              "description": "Minimum."
+              "description": "Native: Minimum."
             },
             {
               "name": "max",
               "type": {
                 "text": "number"
               },
-              "description": "Maximum."
+              "description": "Native: Maximum."
             },
             {
               "name": "step",
@@ -4097,57 +4097,57 @@
                 "text": "string"
               },
               "default": "1",
-              "description": "Step, or \"any\" (like <input type=number>: any precision, ±1 steps, no step mismatch)."
+              "description": "Native: Step, or \"any\" (like <input type=number>: any precision, ±1 steps, no step mismatch)."
             },
             {
               "name": "placeholder",
               "type": {
                 "text": "string"
               },
-              "description": "Placeholder text."
+              "description": "Native: Placeholder text."
             },
             {
               "name": "readonly",
               "type": {
                 "text": "boolean"
               },
-              "description": "Read-only."
+              "description": "Native: Read-only."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "width",
               "type": {
                 "text": "string"
               },
-              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default."
+              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
             },
             {
               "name": "name",
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Must have a value to submit."
+              "description": "Native: Must have a value to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -4614,7 +4614,7 @@
               "description": "Layout."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -4934,7 +4934,7 @@
               "description": "The selected value."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -5076,12 +5076,12 @@
               "description": "Show a search box (\"false\" hides it)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale (not the native size)."
             },
             {
               "name": "width",
@@ -5095,21 +5095,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Needs a selection to submit."
+              "description": "Native: Needs a selection to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -5413,7 +5413,7 @@
               "description": "No fill between min and the thumb."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -5421,7 +5421,7 @@
               "description": "Thumb and track size."
             },
             {
-              "name": "data-color",
+              "name": "color",
               "type": {
                 "text": "'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'"
               },
@@ -5809,7 +5809,7 @@
               "description": "Which side the label sits on."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -6158,14 +6158,14 @@
               "description": "Tabs that don't fit move into a ⋯ menu."
             },
             {
-              "name": "data-color",
+              "name": "color",
               "type": {
                 "text": "'accent'|'success'|'warn'|'danger'|'confidential'"
               },
               "description": "Selected color (theme/vocabulary.css)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -6357,14 +6357,14 @@
               "description": "Tabs that don't fit move into a ⋯ menu."
             },
             {
-              "name": "data-color",
+              "name": "color",
               "type": {
                 "text": "'accent'|'success'|'warn'|'danger'|'confidential'"
               },
               "description": "Selected color (theme/vocabulary.css)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -6566,14 +6566,14 @@
               "description": "Tabs that don't fit move into a ⋯ menu."
             },
             {
-              "name": "data-color",
+              "name": "color",
               "type": {
                 "text": "'accent'|'success'|'warn'|'danger'|'confidential'"
               },
               "description": "Selected color (theme/vocabulary.css)."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -6757,7 +6757,7 @@
               "description": "Placeholder text."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },
@@ -6943,7 +6943,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Placeholder text."
+              "description": "Native: Placeholder text."
             },
             {
               "name": "rows",
@@ -6951,7 +6951,7 @@
                 "text": "number"
               },
               "default": "3",
-              "description": "Visible rows."
+              "description": "Native: Visible rows."
             },
             {
               "name": "autogrow",
@@ -6972,14 +6972,14 @@
               "type": {
                 "text": "number"
               },
-              "description": "Minimum length."
+              "description": "Native: Minimum length."
             },
             {
               "name": "maxlength",
               "type": {
                 "text": "number"
               },
-              "description": "Maximum length."
+              "description": "Native: Maximum length."
             },
             {
               "name": "show-count",
@@ -6993,49 +6993,49 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Read-only."
+              "description": "Native: Read-only."
             },
             {
               "name": "autocomplete",
               "type": {
                 "text": "string"
               },
-              "description": "Autofill hint."
+              "description": "Native: Autofill hint."
             },
             {
               "name": "spellcheck",
               "type": {
                 "text": "boolean"
               },
-              "description": "Spell checking."
+              "description": "Native: Spell checking."
             },
             {
               "name": "wrap",
               "type": {
                 "text": "'soft'|'hard'|'off'"
               },
-              "description": "Line wrapping (native)."
+              "description": "Native: Line wrapping (native)."
             },
             {
               "name": "name",
               "type": {
                 "text": "string"
               },
-              "description": "Form field name."
+              "description": "Native: Form field name."
             },
             {
               "name": "required",
               "type": {
                 "text": "boolean"
               },
-              "description": "Must have a value to submit."
+              "description": "Native: Must have a value to submit."
             },
             {
               "name": "disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Disabled (also via <fieldset disabled>)."
+              "description": "Native: Disabled (also via <fieldset disabled>)."
             }
           ],
           "members": [
@@ -7151,7 +7151,7 @@
           "tagName": "forgo-toolbar",
           "customElement": true,
           "summary": "Groups controls into one Tab stop; arrow keys move between them (WAI-ARIA toolbar).",
-          "description": "<forgo-toolbar aria-label=\"Formatting\">\n    <forgo-icon-button toggle icon=\"bold\" label=\"Bold\"></forgo-icon-button>\n    <forgo-icon-button toggle icon=\"italic\" label=\"Italic\"></forgo-icon-button>\n    <hr>\n    <forgo-button data-size=\"sm\">Publish</forgo-button>\n  </forgo-toolbar>\n\n←/→ (↑/↓ vertical; mirrored in RTL) move and wrap, Home/End jump; Tab leaves,\nand tabbing back returns to the control last used. Disabled controls and\nseparators are skipped; a control that uses a key itself keeps it (text fields\nkeep ←/→, sliders their arrows). Name it with aria-label when a page has more\nthan one.",
+          "description": "<forgo-toolbar aria-label=\"Formatting\">\n    <forgo-icon-button toggle icon=\"bold\" label=\"Bold\"></forgo-icon-button>\n    <forgo-icon-button toggle icon=\"italic\" label=\"Italic\"></forgo-icon-button>\n    <hr>\n    <forgo-button size=\"sm\">Publish</forgo-button>\n  </forgo-toolbar>\n\n←/→ (↑/↓ vertical; mirrored in RTL) move and wrap, Home/End jump; Tab leaves,\nand tabbing back returns to the control last used. Disabled controls and\nseparators are skipped; a control that uses a key itself keeps it (text fields\nkeep ←/→, sliders their arrows). Name it with aria-label when a page has more\nthan one.",
           "attributes": [
             {
               "name": "orientation",
@@ -7162,14 +7162,14 @@
               "description": "Layout (and arrow keys)."
             },
             {
-              "name": "data-variant",
+              "name": "variant",
               "type": {
                 "text": "'surface'"
               },
               "description": "A filled, bordered bar."
             },
             {
-              "name": "data-size",
+              "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
               },

@@ -2,9 +2,9 @@ import '../../src/index.js';
 import { suite } from '../harness/core.js';
 
 /* Every inline control shares one height scale (base.js sizeStyles), so a row
-   of analogous controls at one data-size lines up: same height, same bottom. */
+   of analogous controls at one size lines up: same height, same bottom. */
 const BOXES = size => {
-  const s = size ? `data-size="${size}"` : '';
+  const s = size ? `size="${size}"` : '';
   return [
     `<forgo-button ${s}>Button</forgo-button>`,
     `<forgo-icon-button ${s} icon="pencil" label="Edit"></forgo-icon-button>`,
@@ -22,13 +22,38 @@ const BOXES = size => {
   ];
 };
 const ROWS = size => {
-  const s = size ? `data-size="${size}"` : '';
+  const s = size ? `size="${size}"` : '';
   return [`<forgo-checkbox ${s}>Check</forgo-checkbox>`, `<forgo-switch ${s}>Switch</forgo-switch>`];
 };
 const H = { sm: 24, '': 28, lg: 36 };
 
-suite('sizes', ({ each }) => {
-  each(['sm', '', 'lg'].map(size => ({ size })), r => `data-size=${r.size || 'md'}: boxes share the control height and baseline`, async ({ mount, expect }, { size }) => {
+suite('sizes', ({ test, each }) => {
+  test('size / variant / color are reflecting properties (null or "" removes)', async ({ mount, expect }) => {
+    const b = await mount('<forgo-button>Save</forgo-button>');
+    b.size = 'sm';
+    b.variant = 'primary';
+    b.color = 'danger';
+    await expect(() => ['size', 'variant', 'color'].map(a => b.getAttribute(a))).toEqual(['sm', 'primary', 'danger']);
+    await expect(() => Math.round(b.getBoundingClientRect().height)).toBe(24);          // the sm control height
+    b.setAttribute('size', 'lg');
+    await expect(() => b.size).toBe('lg');
+    b.size = null;
+    b.variant = '';
+    await expect(() => [b.hasAttribute('size'), b.hasAttribute('variant')]).toEqual([false, false]);
+  });
+
+  test('set before the element upgrades, the property still applies', async ({ mount, expect }) => {
+    const host = await mount('<div></div>');
+    const tag = `forgo-future-size-${Math.random().toString(36).slice(2, 8)}`;   // unique: runs may repeat in one page
+    const el = document.createElement(tag);                                       // not defined yet
+    el.size = 'sm';
+    host.append(el);
+    const { ForgoBase } = await import('../../src/components/base.js');
+    customElements.define(tag, class extends ForgoBase { constructor() { super(); this.createShadow(); } });
+    await expect(() => [el.getAttribute('size'), el.size]).toEqual(['sm', 'sm']);
+  });
+
+  each(['sm', '', 'lg'].map(size => ({ size })), r => `size=${r.size || 'md'}: boxes share the control height and baseline`, async ({ mount, expect }, { size }) => {
     const row = await mount(`<div style="display:flex;align-items:flex-end;gap:6px;flex-wrap:nowrap">${BOXES(size).join('')}</div>`);
     const els = [...row.children];
     const measure = () => els.map(e => { const r = e.getBoundingClientRect(); return `${e.localName}:${Math.round(r.height)}@${Math.round(r.bottom)}`; });
@@ -36,7 +61,7 @@ suite('sizes', ({ each }) => {
     await expect(measure).toEqual(els.map(e => `${e.localName}:${H[size]}@${bottom}`));
   });
 
-  each(['sm', '', 'lg'].map(size => ({ size })), r => `data-size=${r.size || 'md'}: choice rows are one control high`, async ({ mount, expect }, { size }) => {
+  each(['sm', '', 'lg'].map(size => ({ size })), r => `size=${r.size || 'md'}: choice rows are one control high`, async ({ mount, expect }, { size }) => {
     const row = await mount(`<div style="display:flex;align-items:flex-start;gap:12px">${ROWS(size).join('')}</div>`);
     await expect(() => [...row.children].map(e => `${e.localName}:${Math.round(e.getBoundingClientRect().height)}`))
       .toEqual([...row.children].map(e => `${e.localName}:${H[size]}`));

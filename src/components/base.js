@@ -77,7 +77,7 @@ export const utilityStyles = css`
 `;
 
 /* ── Size vocabulary ─────────────────────────────────────────────────
-   data-size="sm" | (md) | "lg" on any control, "xs" on things that sit
+   size="sm" | (md) | "lg" on any control, "xs" on things that sit
    inside controls (icons, badges). One scale for the library, so a row of
    analogous controls at one size lines up; components read the private
    --_size-* variables *behind* their own tier-3 names, e.g.
@@ -91,19 +91,19 @@ export const sizeStyles = css`
     --_size-text: var(--forgo-text-sm, 0.8125rem);
     --_size-glyph: var(--forgo-glyph-md, 16px);
   }
-  :host([data-size="xs"]) {
+  :host([size="xs"]) {
     --_size-h: var(--forgo-control-h-xs, 20px);
     --_size-pad: var(--forgo-space-1, 4px);
     --_size-text: var(--forgo-text-2xs, 0.65rem);
     --_size-glyph: var(--forgo-glyph-xs, 12px);
   }
-  :host([data-size="sm"]) {
+  :host([size="sm"]) {
     --_size-h: var(--forgo-control-h-sm, 24px);
     --_size-pad: var(--forgo-space-2, 8px);
     --_size-text: var(--forgo-text-xs, 0.6875rem);
     --_size-glyph: var(--forgo-glyph-sm, 14px);
   }
-  :host([data-size="lg"]) {
+  :host([size="lg"]) {
     --_size-h: var(--forgo-control-h-lg, 36px);
     --_size-pad: var(--forgo-space-4, 16px);
     --_size-text: var(--forgo-text-base, 0.875rem);
@@ -113,7 +113,7 @@ export const sizeStyles = css`
 
 /** Inside a sized container: unsized slotted children take its size. */
 export const sizeInheritStyles = css`
-  ::slotted(:not([data-size])) {
+  ::slotted(:not([size])) {
     --_size-h: inherit; --_size-pad: inherit; --_size-text: inherit; --_size-glyph: inherit;
   }
 `;
@@ -211,6 +211,22 @@ export class ForgoBase extends HTMLElement {
     this.shadowRoot.adoptedStyleSheets = [...baseSheets, ...[componentStyles].flat().filter(Boolean)];
     return this.shadowRoot;
   }
+
+  /* The library-wide presentation switches, as reflecting properties so
+     frameworks and scripts can set them like any other property:
+     size (the control scale — or, on forgo-drawer, its length), variant and
+     color (theme/vocabulary.css). null / '' removes the attribute. */
+  get size() { return this.getAttribute('size'); }
+  set size(v) { reflect(this, 'size', v); }
+  get variant() { return this.getAttribute('variant'); }
+  set variant(v) { reflect(this, 'variant', v); }
+  get color() { return this.getAttribute('color'); }
+  set color(v) { reflect(this, 'color', v); }
+}
+
+function reflect(el, name, v) {
+  if (v == null || v === '') el.removeAttribute(name);
+  else el.setAttribute(name, String(v));
 }
 
 /* ── Properties set before upgrade ───────────────────────────────────

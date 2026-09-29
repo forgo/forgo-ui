@@ -14,7 +14,7 @@
  * @attr {boolean} show-value - Show the hex next to the chip.
  * @attr {'square'|'circle'} [shape=square] - Chip shape.
  * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'} [placement=bottom-start] - Popup placement.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} value - Any CSS color; also the reset default.
  * @attr {boolean} alpha - Adds the opacity channel (value may be #rrggbbaa).
  * @attr {'hex'|'rgb'|'hsl'} [format=hex] - Which inputs show first.

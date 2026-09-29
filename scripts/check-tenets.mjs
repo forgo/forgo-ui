@@ -13,6 +13,9 @@
  *   handler-return   `el.onX = e => expr` — an on* handler's return value leaks; `false`
  *                    cancels the event (this silently broke typing in select's search)
  *   aria-toggle      toggleAttribute('aria-…') writes aria-x="" — ARIA states need "true"/"false"
+ *   author-data      src/ and theme/ never use data-size / data-variant / data-color (or
+ *                    dataset.size…): the presentation switches are plain attributes
+ *                    (size, variant, color) and data-* is the page author's namespace
  *   spec             every src/components/<name>/ has test/specs/<name>.spec.js
  *   shared-spec      every src/shared/<name>.js has test/specs/shared-<name>.spec.js
  *   spec-manifest    every test/specs/*.spec.js is imported by test/specs/index.js
@@ -71,6 +74,14 @@ for (const file of browserFiles) {
   }
 }
 
+/* ── author-data (also in theme/*.css) ─────────────────────────────── */
+const AUTHOR_DATA = /\bdata-(size|variant|color)\b|dataset\??\.(size|variant|color)\b|dataset\[['"](size|variant|color)['"]\]/;
+for (const file of walk(path.join(ROOT, 'theme'), '.css')) {
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (AUTHOR_DATA.test(line)) report('author-data', rel(file), `L${i + 1}: ${line.trim().slice(0, 70)}`);
+  });
+}
+
 /* ── shadow / form-contract / html-sink ────────────────────────────── */
 const srcFiles = walk(path.join(ROOT, 'src'), '.js');
 for (const file of srcFiles) {
@@ -92,6 +103,10 @@ for (const file of srcFiles) {
 
   text.split('\n').forEach((line, i) => {
     if (/toggleAttribute\(\s*['"]aria-/.test(line)) report('aria-toggle', f, `L${i + 1}: ${line.trim().slice(0, 70)}`);
+  });
+
+  text.split('\n').forEach((line, i) => {
+    if (AUTHOR_DATA.test(line)) report('author-data', f, `L${i + 1}: ${line.trim().slice(0, 70)}`);
   });
 
   text.split('\n').forEach((line, i) => {
