@@ -4456,6 +4456,66 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/progress/level.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoLevel",
+          "tagName": "forgo-level",
+          "customElement": true,
+          "summary": "A level rule for <forgo-meter> / <forgo-progress>: when its condition holds, it colors, labels and names the gauge. Rules apply in order and the later one wins, property by property — so rules compose (a base rule, then an override), and overlaps resolve predictably.",
+          "description": "<forgo-meter aria-label=\"CPU\" value=\"92\" max=\"100\">\n    <forgo-level when=\"value < 60\" color=\"success\" name=\"ok\"></forgo-level>\n    <forgo-level when=\"60 <= value < 85\" color=\"warn\" label=\"Busy\" name=\"busy\"></forgo-level>\n    <forgo-level when=\"value >= 85\" color=\"danger\" label=\"Critical\" name=\"critical\"></forgo-level>\n  </forgo-meter>\n\nRenders nothing itself.",
+          "attributes": [
+            {
+              "name": "when",
+              "type": {
+                "text": "string"
+              },
+              "description": "The condition, as a CSS media-query range: \"value < 60\", \"60 <= value < 85\", \"percent >= 90\" (value / percent / ratio). No when = always."
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "A library color name (success, warn, danger, accent, confidential, neutral) or any CSS color."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Added to the announced value: \"92% — Critical\"."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Exposes :state(level-<name>) on the gauge, for CSS."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [],
+          "cssParts": [],
+          "cssProperties": [],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-level",
+          "declaration": {
+            "name": "ForgoLevel",
+            "module": "src/components/progress/level.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/progress/progress.js",
       "declarations": [
         {
@@ -4500,10 +4560,54 @@
                 "text": "boolean"
               },
               "description": "Show the value text."
+            },
+            {
+              "name": "levels",
+              "type": {
+                "text": "string"
+              },
+              "description": "Level rules: \"percent = 100: success\" (see forgo-level)."
+            },
+            {
+              "name": "color-scale",
+              "type": {
+                "text": "string"
+              },
+              "description": "A continuous fill color along the range: \"accent, success\"."
             }
           ],
-          "members": [],
-          "events": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "levels",
+              "type": {
+                "text": "Array"
+              },
+              "description": "Level rules from code: [{ when | test, color, label, name }]."
+            },
+            {
+              "kind": "field",
+              "name": "levelFor",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "({ value, min, max, ratio, percent }) → { color, label, name }: applied last."
+            },
+            {
+              "kind": "field",
+              "name": "level",
+              "type": {
+                "text": "Object"
+              },
+              "description": "The resolved level { color, label, name }."
+            }
+          ],
+          "events": [
+            {
+              "name": "levelchange",
+              "description": "The resolved level changed (detail { color, label, name, previous })."
+            }
+          ],
           "slots": [],
           "cssParts": [
             {
@@ -4544,7 +4648,7 @@
           "name": "ForgoMeter",
           "tagName": "forgo-meter",
           "customElement": true,
-          "summary": "A scalar gauge (role=meter). Like the HTML <meter>, low / high / optimum pick the optimum, sub-optimum or poor color.",
+          "summary": "A scalar gauge (role=meter), colored / labelled / named by level rules.",
           "attributes": [
             {
               "name": "value",
@@ -4570,27 +4674,6 @@
               "description": "Maximum."
             },
             {
-              "name": "low",
-              "type": {
-                "text": "number"
-              },
-              "description": "Upper bound of the low region."
-            },
-            {
-              "name": "high",
-              "type": {
-                "text": "number"
-              },
-              "description": "Lower bound of the high region."
-            },
-            {
-              "name": "optimum",
-              "type": {
-                "text": "number"
-              },
-              "description": "The best value."
-            },
-            {
               "name": "value-text",
               "type": {
                 "text": "string"
@@ -4603,40 +4686,71 @@
                 "text": "boolean"
               },
               "description": "Show the value text."
+            },
+            {
+              "name": "levels",
+              "type": {
+                "text": "string"
+              },
+              "description": "Level rules: \"value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger\"."
+            },
+            {
+              "name": "color-scale",
+              "type": {
+                "text": "string"
+              },
+              "description": "A continuous fill color along the range: \"success, warn, danger\" (stops may carry positions: \"success, warn 70%, danger\")."
             }
           ],
-          "members": [],
-          "events": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "levels",
+              "type": {
+                "text": "Array"
+              },
+              "description": "Level rules from code: [{ when | test, color, label, name }]."
+            },
+            {
+              "kind": "field",
+              "name": "levelFor",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "({ value, min, max, ratio, percent }) → { color, label, name }: applied last."
+            },
+            {
+              "kind": "field",
+              "name": "level",
+              "type": {
+                "text": "Object"
+              },
+              "description": "The resolved level { color, label, name }."
+            }
+          ],
+          "events": [
+            {
+              "name": "levelchange",
+              "description": "The resolved level changed (detail { color, label, name, previous })."
+            }
+          ],
           "slots": [],
-          "cssParts": [],
-          "cssProperties": [
+          "cssParts": [
             {
-              "name": "--forgo-meter-bad",
-              "description": ""
+              "name": "track",
+              "description": "The track."
             },
             {
-              "name": "--forgo-meter-good",
-              "description": ""
+              "name": "fill",
+              "description": "The fill."
             },
             {
-              "name": "--forgo-meter-ok",
-              "description": ""
+              "name": "value",
+              "description": "The value text."
             }
           ],
-          "cssStates": [
-            {
-              "name": "good",
-              "description": "In the optimum region."
-            },
-            {
-              "name": "ok",
-              "description": "Sub-optimum."
-            },
-            {
-              "name": "bad",
-              "description": "Poor."
-            }
-          ]
+          "cssProperties": [],
+          "cssStates": []
         }
       ],
       "exports": [

@@ -51,16 +51,76 @@ suite('forgo-meter', ({ test, each }) => {
     await expect(host).toHaveNoA11yViolations();
   });
 
-  /* HTML <meter> region rules: optimum low → low values good, high values bad */
+  const fill = h => h.shadowRoot.querySelector('.fill');
+  const levelColor = h => fill(h).style.getPropertyValue('--_level');
+  const vtext = h => h.shadowRoot.querySelector('[role]').getAttribute('aria-valuetext');
+  const LEVELS = 'value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger';
+
   each([
-    { value: 0.1, want: 'good' }, { value: 0.7, want: 'ok' }, { value: 0.95, want: 'bad' },
-  ], r => `optimum low: value ${r.value} → ${r.want}`, async ({ mount, expect }, { value, want }) => {
-    const host = await mount(`<forgo-meter aria-label="Disk" value="${value}" low="0.6" high="0.8" optimum="0.2"></forgo-meter>`);
-    await expect(() => host.matches(`:state(${want})`)).toBe(true);
+    { value: 0.59, want: 'success' }, { value: 0.6, want: 'warn' }, { value: 0.849, want: 'warn' },
+    { value: 0.85, want: 'danger' }, { value: 1, want: 'danger' },
+  ], r => `levels="…": value ${r.value} → ${r.want} (inclusivity is explicit)`, async ({ mount, expect }, { value, want }) => {
+    const host = await mount(`<forgo-meter aria-label="Disk" value="${value}" levels="${LEVELS}"></forgo-meter>`);
+    await expect(() => [levelColor(host), host.level.name]).toEqual([`var(--forgo-${want}, ${{ success: '#22c55e', warn: '#f59e0b', danger: '#ef4444' }[want]})`, want]);
+    await expect(() => host.matches(`:state(level-${want})`)).toBe(true);
   });
 
-  test('optimum in the middle: middle is good, either side ok', async ({ mount, expect }) => {
-    const host = await mount('<forgo-meter aria-label="Temp" value="0.9" low="0.3" high="0.7" optimum="0.5"></forgo-meter>');
-    await expect(() => host.matches(':state(ok)')).toBe(true);
+  test('<forgo-level> children: labels are announced, names become states, edits apply live', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-meter aria-label="CPU" value="92" max="100">
+      <forgo-level when="value < 95" color="success" name="ok"></forgo-level>
+      <forgo-level when="value >= 85" color="danger" label="Critical" name="critical"></forgo-level>
+    </forgo-meter>`);
+    await expect(() => vtext(host)).toBe('92% — Critical');
+    await expect(() => host.matches(':state(level-critical)')).toBe(true);
+    host.querySelector('[name=critical]').setAttribute('when', 'value >= 95');   // live edit
+    await expect(() => [vtext(host), host.level.name]).toEqual(['92%', 'ok']);
+    await expect(() => host.matches(':state(level-critical)')).toBe(false);
+    host.querySelector('[name=ok]').remove();                                   // live removal
+    await expect(() => host.level).toEqual({ color: null, label: null, name: null });
+  });
+
+  test('rules compose: every match applies in order, the later winning property by property', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-meter aria-label="Temp" value="0.9">
+      <forgo-level color="accent" label="Normal" name="normal"></forgo-level>
+      <forgo-level when="value > 0.8" color="#ff00aa"></forgo-level>
+    </forgo-meter>`);
+    await expect(() => host.level).toEqual({ color: '#ff00aa', label: 'Normal', name: 'normal' });   // color overridden, label / name kept
+  });
+
+  test('color-scale: a continuous color mixed by the browser; levels on top still win', async ({ mount, expect }) => {
+    const host = await mount('<forgo-meter aria-label="Load" value="0.25" color-scale="success, warn, danger"></forgo-meter>');
+    await expect(() => levelColor(host)).toBe('color-mix(in oklch, var(--forgo-success, #22c55e) 50%, var(--forgo-warn, #f59e0b))');
+    await expect(() => CSS.supports('color', levelColor(host))).toBe(true);
+    host.setAttribute('levels', 'value >= 0.2: #123456');
+    await expect(() => levelColor(host)).toBe('#123456');
+  });
+
+  test('levels / levelFor from code: tests, a generator, applied last; levelchange only on a real change', async ({ mount, expect }) => {
+    const host = await mount('<forgo-meter aria-label="Battery" value="0.5" levels="value <= 0.2: danger"></forgo-meter>');
+    const changes = [];
+    host.addEventListener('levelchange', e => changes.push([e.detail.name, e.detail.previous?.name ?? null]));
+    host.levels = [{ test: ({ percent }) => percent < 30, color: 'warn', label: 'Low', name: 'low' }];
+    await expect(() => host.level.name).toBe(null);
+    host.value = 0.25;
+    await expect(() => [host.level.name, vtext(host)]).toEqual(['low', '25% — Low']);
+    host.value = 0.26;                                                          // same level: no event
+    host.levelFor = ({ ratio }) => ({ color: `hsl(${Math.round(ratio * 120)} 70% 45%)`, name: ratio < 0.3 ? 'drain' : 'ok' });
+    await expect(() => [host.level.color, host.level.name]).toEqual(['hsl(31 70% 45%)', 'drain']);
+    await expect(() => changes).toEqual([['low', null], ['drain', 'low']]);
+  });
+
+  test('progress takes levels too: percent = 100 → success', async ({ mount, expect }) => {
+    const host = await mount('<forgo-progress aria-label="Upload" value="80" levels="percent = 100: success"></forgo-progress>');
+    await expect(() => levelColor(host)).toBe('');
+    host.value = 100;
+    await expect(() => [host.level.name, levelColor(host)]).toEqual(['success', 'var(--forgo-success, #22c55e)']);
+    host.setAttribute('indeterminate', '');
+    await expect(() => levelColor(host)).toBe('');
+  });
+
+  test('invalid rules and colors are ignored, never thrown', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-meter aria-label="X" value="0.5" levels="garbage; value >: warn; value > 0.1: not-a-color; value > 0.2: danger">
+      <forgo-level when="nonsense" color="accent"></forgo-level></forgo-meter>`);
+    await expect(() => host.level.color).toBe('var(--forgo-danger, #ef4444)');
   });
 });

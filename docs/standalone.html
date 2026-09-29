@@ -132,7 +132,7 @@
   <p><forgo-badge>Draft</forgo-badge> <forgo-badge color="success" variant="solid">Live</forgo-badge></p>
   <forgo-alert kind="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
   <forgo-progress aria-label="Progress" value="60" show-value></forgo-progress>
-  <forgo-meter aria-label="Meter" value="0.9" low="0.6" high="0.8" optimum="0.2"></forgo-meter>
+  <forgo-meter aria-label="Meter" value="0.9" levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-code / copy-button</h2>
   <forgo-code language="sh" code="npm i forgo-ui"></forgo-code>

@@ -3,7 +3,23 @@
  *
  *   <forgo-progress aria-label="Uploading" value="40"></forgo-progress>
  *   <forgo-progress aria-label="Loading" indeterminate></forgo-progress>
- *   <forgo-meter aria-label="Disk usage" value="0.82" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
+ *   <forgo-meter aria-label="Disk" value="0.82" show-value
+ *     levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+ *
+ * Levels color, label and name the gauge by its value — as rules, composed in
+ * order, the later winning property by property:
+ *   color-scale="success, warn, danger"      a continuous color along the range
+ *                                            (mixed by the browser: color-mix in oklch)
+ *   levels="cond: color; …"                   conditions as CSS range queries on
+ *                                            value / percent / ratio ("60 <= value < 85")
+ *   <forgo-level when color label name>      the same as child elements, with labels
+ *                                            (announced: "92% — Critical") and names
+ *                                            (:state(level-<name>) for CSS)
+ *   el.levels = [{ when, color, label, name } | { test: ctx => bool, … }]
+ *   el.levelFor = ({ value, min, max, ratio, percent }) => ({ color, label, name })
+ *                                            last and strongest: any generator you like
+ * A levelchange event fires when the resolved level changes. Colors are library
+ * names (success, warn, danger, accent, confidential, neutral) or any CSS color.
  *
  * Both are named by aria-label / <label for>. The indeterminate bar animates only
  * when motion is allowed.
@@ -12,6 +28,9 @@ import { ForgoBase, css, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
 import { valueText } from '../../shared/format.js';
 import { setState } from '../../shared/states.js';
+import { parseRange } from '../../shared/range-query.js';
+import { themeColor, colorScale } from '../../shared/color-scale.js';
+import './level.js';
 
 const styles = css`
   :host { display: flex; align-items: center; gap: var(--forgo-space-3, 12px); width: 100%; }
@@ -22,8 +41,9 @@ const styles = css`
   }
   .fill {
     height: 100%; width: calc(var(--f, 0) * 100%); border-radius: inherit;
-    background: var(--forgo-progress-fill-bg, var(--forgo-accent, #6d9cff));
-    transition: width var(--forgo-transition, 150ms ease);
+    /* a level's color (set per value) wins over the theme default */
+    background: var(--_level, var(--forgo-progress-fill-bg, var(--forgo-accent, #6d9cff)));
+    transition: width var(--forgo-transition, 150ms ease), background-color var(--forgo-transition, 150ms ease);
   }
   :host(:state(indeterminate)) .fill { width: 35%; position: absolute; animation: slide 1.4s ease-in-out infinite; }
   @keyframes slide { from { left: -35%; } to { left: 100%; } }
@@ -31,17 +51,34 @@ const styles = css`
     :host(:state(indeterminate)) .fill { animation: none; left: 0; width: 100%; opacity: 0.5; }
     .fill { transition: none; }
   }
-  :host(:state(good)) .fill { background: var(--forgo-meter-good, var(--forgo-success, #22c55e)); }
-  :host(:state(ok)) .fill { background: var(--forgo-meter-ok, var(--forgo-warn, #f59e0b)); }
-  :host(:state(bad)) .fill { background: var(--forgo-meter-bad, var(--forgo-danger, #ef4444)); }
   .value { min-width: 3ch; text-align: end; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 
 const num = (el, a, d) => { const v = parseFloat(el.getAttribute(a)); return Number.isFinite(v) ? v : d; };
 
+const LEVEL_ATTRS = ['when', 'color', 'label', 'name'];
+const stateName = n => String(n ?? '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+
+/* "cond: color; cond: color" → rules */
+function parseLevels(text) {
+  return String(text ?? '').split(';').map(part => {
+    const at = part.indexOf(':');
+    if (at < 0) return null;
+    const range = parseRange(part.slice(0, at));
+    const color = part.slice(at + 1).trim();
+    return range ? { test: range.test, color, name: color in { success: 1, warn: 1, danger: 1, accent: 1, confidential: 1, neutral: 1 } ? color : null } : null;
+  }).filter(Boolean);
+}
+
+/* a rule from an object ({ when | test, color, label, name }) or a <forgo-level> */
+function toRule({ when, test, color, label, name }) {
+  const t = typeof test === 'function' ? test : when == null || when === '' ? () => true : parseRange(when)?.test;
+  return t ? { test: t, color, label, name } : null;
+}
+
 class ForgoGauge extends ForgoBase {
-  static observedAttributes = ['value', 'min', 'max', 'low', 'high', 'optimum', 'indeterminate', 'value-text', 'aria-label'];
+  static observedAttributes = ['value', 'min', 'max', 'indeterminate', 'value-text', 'aria-label', 'levels', 'color-scale'];
 
   constructor() {
     super();
@@ -52,11 +89,33 @@ class ForgoGauge extends ForgoBase {
     this._fill = root.querySelector('.fill');
     this._out = root.querySelector('.value');
     this._bar.setAttribute('role', this.constructor.role);
+    this._levels = [];
+    this._levelFor = null;
+    this._level = null;
+    /* <forgo-level> children are live: added, removed or edited → re-resolve */
+    this._mo = new MutationObserver(() => this._sync());
   }
 
-  connectedCallback() { this._sync(); }
+  connectedCallback() {
+    this._mo.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: LEVEL_ATTRS });
+    this._sync();
+  }
+  disconnectedCallback() { this._mo.disconnect(); }
   attributeChangedCallback() { this._sync(); }
 
+  get value() { return num(this, 'value', NaN); }
+  set value(v) { if (v == null) this.removeAttribute('value'); else this.setAttribute('value', String(v)); }
+
+  /** Level rules from code: [{ when | test, color, label, name }]. */
+  get levels() { return this._levels; }
+  set levels(list) { this._levels = Array.isArray(list) ? list : []; this._sync(); }
+
+  /** ({ value, min, max, ratio, percent }) → { color, label, name } | null — applied last. */
+  get levelFor() { return this._levelFor; }
+  set levelFor(fn) { this._levelFor = typeof fn === 'function' ? fn : null; this._sync(); }
+
+  /** The resolved level: { color, label, name } (nulls when nothing applies). */
+  get level() { return { ...(this._level || { color: null, label: null, name: null }) }; }
 
   _text(value, min, max) {
     const pct = Math.round(((value - min) / (max - min)) * 100);
@@ -64,8 +123,42 @@ class ForgoGauge extends ForgoBase {
     return tpl ? valueText(tpl, value, { max, min, percent: pct }) : `${pct}%`;
   }
 
-  get value() { return num(this, 'value', NaN); }
-  set value(v) { if (v == null) this.removeAttribute('value'); else this.setAttribute('value', String(v)); }
+  /* color-scale, then levels="…", then <forgo-level>s, then .levels, then levelFor —
+     each applicable one sets what it has; later wins */
+  _resolve(value, min, max) {
+    const ratio = max > min ? (value - min) / (max - min) : 0;
+    const ctx = { value, min, max, ratio, percent: ratio * 100 };
+    const out = { color: null, label: null, name: null };
+    const merge = r => {
+      if (!r) return;
+      if (r.color != null && r.color !== '') { const c = themeColor(r.color); if (c) out.color = c; }
+      if (r.label != null && r.label !== '') out.label = String(r.label);
+      if (r.name != null && r.name !== '') out.name = stateName(r.name);
+    };
+    const scale = this.getAttribute('color-scale');
+    if (scale) out.color = colorScale(scale)(ratio);
+    const rules = [
+      ...parseLevels(this.getAttribute('levels')),
+      ...[...this.querySelectorAll(':scope > forgo-level')].map(el => toRule(Object.fromEntries(LEVEL_ATTRS.map(a => [a, el.getAttribute(a)])))),
+      ...this._levels.map(toRule),
+    ].filter(Boolean);
+    for (const r of rules) if (r.test(ctx)) merge(r);
+    if (this._levelFor) merge(this._levelFor(ctx));
+    return out;
+  }
+
+  _applyLevel(level) {
+    const prev = this._level;
+    if (level.color) this._fill.style.setProperty('--_level', level.color);
+    else this._fill.style.removeProperty('--_level');
+    if (prev?.name && prev.name !== level.name) setState(this._internals, `level-${prev.name}`, false);
+    if (level.name) setState(this._internals, `level-${level.name}`, true);
+    this._level = level;
+    const changed = prev && (prev.color !== level.color || prev.label !== level.label || prev.name !== level.name);
+    if (changed) this.dispatchEvent(new CustomEvent('levelchange', { bubbles: true, detail: { ...level, previous: prev } }));
+  }
+
+  _announce(text, level) { return level?.label ? `${text} — ${level.label}` : text; }
 }
 
 /**
@@ -77,6 +170,12 @@ class ForgoGauge extends ForgoBase {
  * @attr {boolean} indeterminate - Unknown progress.
  * @attr {string} value-text - Template: {value}, {max}, {percent}.
  * @attr {boolean} show-value - Show the value text.
+ * @attr {string} levels - Level rules: "percent = 100: success" (see forgo-level).
+ * @attr {string} color-scale - A continuous fill color along the range: "accent, success".
+ * @prop {Array} levels - Level rules from code: [{ when | test, color, label, name }].
+ * @prop {Function|null} levelFor - ({ value, min, max, ratio, percent }) → { color, label, name }: applied last.
+ * @prop {Object} level - The resolved level { color, label, name }.
+ * @event levelchange - The resolved level changed (detail { color, label, name, previous }).
  * @csspart track - The track.
  * @csspart fill - The fill.
  * @csspart value - The value text.
@@ -96,11 +195,14 @@ export class ForgoProgress extends ForgoGauge {
       this._bar.removeAttribute('aria-valuenow');
       this._bar.removeAttribute('aria-valuetext');
       this._out.textContent = '';
+      this._applyLevel({ color: null, label: null, name: null });
     } else {
       this._bar.setAttribute('aria-valuenow', String(v));
+      const level = this._resolve(v, 0, max);
       const text = this._text(v, 0, max);
-      this._bar.setAttribute('aria-valuetext', text);
+      this._bar.setAttribute('aria-valuetext', this._announce(text, level));
       this._out.textContent = text;
+      this._applyLevel(level);
     }
     this._fill.style.setProperty('--f', String(indeterminate ? 0 : v / max));
     syncLabel(this, this._internals, this._bar);
@@ -108,21 +210,23 @@ export class ForgoProgress extends ForgoGauge {
 }
 
 /**
- * A scalar gauge (role=meter). Like the HTML <meter>, low / high / optimum pick
- * the optimum, sub-optimum or poor color.
+ * A scalar gauge (role=meter), colored / labelled / named by level rules.
  *
  * @tag forgo-meter
  * @attr {number} value - The value.
  * @attr {number} [min=0] - Minimum.
  * @attr {number} [max=1] - Maximum.
- * @attr {number} low - Upper bound of the low region.
- * @attr {number} high - Lower bound of the high region.
- * @attr {number} optimum - The best value.
  * @attr {string} value-text - Template: {value}, {max}, {percent}.
  * @attr {boolean} show-value - Show the value text.
- * @cssstate good - In the optimum region.
- * @cssstate ok - Sub-optimum.
- * @cssstate bad - Poor.
+ * @attr {string} levels - Level rules: "value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger".
+ * @attr {string} color-scale - A continuous fill color along the range: "success, warn, danger" (stops may carry positions: "success, warn 70%, danger").
+ * @prop {Array} levels - Level rules from code: [{ when | test, color, label, name }].
+ * @prop {Function|null} levelFor - ({ value, min, max, ratio, percent }) → { color, label, name }: applied last.
+ * @prop {Object} level - The resolved level { color, label, name }.
+ * @event levelchange - The resolved level changed (detail { color, label, name, previous }).
+ * @csspart track - The track.
+ * @csspart fill - The fill.
+ * @csspart value - The value text.
  */
 export class ForgoMeter extends ForgoGauge {
   static role = 'meter';
@@ -131,21 +235,14 @@ export class ForgoMeter extends ForgoGauge {
     const min = num(this, 'min', 0);
     const max = num(this, 'max', 1) > min ? num(this, 'max', 1) : min + 1;
     const v = clamp(num(this, 'value', min), min, max);
-    /* HTML <meter> boundaries */
-    const low = clamp(num(this, 'low', min), min, max);
-    const high = clamp(num(this, 'high', max), low, max);
-    const optimum = clamp(num(this, 'optimum', (min + max) / 2), min, max);
-    const region = x => (x < low ? 0 : x > high ? 2 : 1);   // 0 low, 1 middle, 2 high
-    const ro = region(optimum), rv = region(v);
-    const dist = Math.abs(ro - rv);
-    const regionOf = ro === 1 ? (rv === 1 ? 'good' : 'ok') : dist === 0 ? 'good' : dist === 1 ? 'ok' : 'bad';
-    for (const r of ['good', 'ok', 'bad']) setState(this._internals, r, r === regionOf);
     this._bar.setAttribute('aria-valuemin', String(min));
     this._bar.setAttribute('aria-valuemax', String(max));
     this._bar.setAttribute('aria-valuenow', String(v));
+    const level = this._resolve(v, min, max);
     const text = this._text(v, min, max);
-    this._bar.setAttribute('aria-valuetext', text);
+    this._bar.setAttribute('aria-valuetext', this._announce(text, level));
     this._out.textContent = text;
+    this._applyLevel(level);
     this._fill.style.setProperty('--f', String((v - min) / (max - min)));
     syncLabel(this, this._internals, this._bar);
   }

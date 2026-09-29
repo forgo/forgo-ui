@@ -57,6 +57,11 @@ suite('shared/format-html', ({ test }) => {
     await expect(() => out).toBe('<script>if (a < b && c) go(`?q=1&x=2`);</script>\n<style>a > b { content: "&"; }</style>\n<pre>a &lt; b</pre>');
   });
 
+  test('attribute values keep < and > literal (only & and the quote are escaped)', async ({ expect }) => {
+    await expect(() => formatHTML('<forgo-meter levels="60 <= value < 85: warn" title=\'say "hi" & go\'></forgo-meter>'))
+      .toBe('<forgo-meter levels="60 <= value < 85: warn" title=\'say "hi" &amp; go\'></forgo-meter>');
+  });
+
   test('a wrapped tag with children closes its start tag on its own line', async ({ expect }) => {
     const out = formatHTML('<forgo-select aria-label="Fruit" placeholder="Pick a fruit"><option value="a">Apple</option></forgo-select>', { width: 40 });
     await expect(() => out).toBe('<forgo-select\n  aria-label="Fruit"\n  placeholder="Pick a fruit"\n>\n  <option value="a">Apple</option>\n</forgo-select>');

@@ -651,6 +651,17 @@ customElements.whenDefined("forgo-slider").then(function () {
   if (big) big.setOptions(Array.from({ length: 5000 }, function (_, i) { return "PN-" + String(i).padStart(5, "0"); }));
 })();
 
+/* ── meter: a live levelFor generator ── */
+(function () {
+  var meter = document.getElementById("demo-meter-live");
+  if (!meter) return;
+  meter.levelFor = function (ctx) {
+    return { color: "hsl(" + Math.round(ctx.ratio * 120) + " 70% 45%)", label: ctx.ratio < 0.25 ? "Weak" : null };
+  };
+  var t = 0;
+  setInterval(function () { t += 0.05; meter.value = (Math.sin(t) + 1) / 2; }, 120);
+})();
+
 /* ── tree: lazy children demo (simulated fetch) ─────────────────────── */
 (function () {
   document.addEventListener("toggle", function (e) {
