@@ -20,7 +20,11 @@ import { renderApiPanels } from "./api-panel.js";
     if (!tpl) return;
     var preview = document.createElement("div");
     preview.className = "example-preview";
-    preview.appendChild(tpl.content.cloneNode(true));
+    var live = tpl.content.cloneNode(true);
+    /* a snippet's <script> shows the real-world wiring; the page wires the
+       demo itself, so the copy in the preview must never run */
+    live.querySelectorAll("script").forEach(function (s) { s.remove(); });
+    preview.appendChild(live);
     ex.insertBefore(preview, tpl);
     /* wrap to the box: half-width demo boxes fit ~56 columns */
     var width = ex.closest(".demo-box") && !ex.closest(".demo-box-wide") ? 56 : 80;
@@ -597,6 +601,32 @@ customElements.whenDefined("forgo-slider").then(function () {
       out.textContent = type + " → " + JSON.stringify(e.detail);
     });
   });
+})();
+
+/* ── combobox demos: a simulated country API and a big list ──
+   (the <script> in the snippets shows the real-world code; template scripts
+   don't run, so the page wires the same thing up here) */
+(function () {
+  var COUNTRIES = ["Argentina", "Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile", "China", "Colombia",
+    "Côte d’Ivoire", "Czechia", "Denmark", "Egypt", "Finland", "France", "Germany", "Greece", "Iceland", "India",
+    "Indonesia", "Ireland", "Italy", "Japan", "Kenya", "México", "Morocco", "Netherlands", "New Zealand", "Nigeria",
+    "Norway", "Peru", "Poland", "Portugal", "South Africa", "South Korea", "Spain", "Sweden", "Switzerland",
+    "Thailand", "Türkiye", "Ukraine", "United Kingdom", "United States", "Uruguay", "Vietnam"];
+  var fold = function (t) { return t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase(); };
+  var source = document.getElementById("demo-cb-source");
+  if (source) {
+    source.source = function (query, ctx) {
+      return new Promise(function (resolve, reject) {
+        var ms = /slow/.test(query) ? 1000 + Math.random() * 1000 : 300;
+        var t = setTimeout(function () {
+          resolve(COUNTRIES.filter(function (c) { return fold(c).includes(fold(query)); }).slice(0, ctx.limit));
+        }, ms);
+        ctx.signal.addEventListener("abort", function () { clearTimeout(t); reject(new DOMException("aborted", "AbortError")); });
+      });
+    };
+  }
+  var big = document.getElementById("demo-cb-big");
+  if (big) big.setOptions(Array.from({ length: 5000 }, function (_, i) { return "PN-" + String(i).padStart(5, "0"); }));
 })();
 
 /* ── tree: lazy children demo (simulated fetch) ─────────────────────── */

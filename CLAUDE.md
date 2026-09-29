@@ -104,7 +104,8 @@ src/shared/                behaviour shared across components — each with a sp
                            roving-focus, list-keys, radio-keys, key-owner, range-keys,
                            typeahead, menu-panel, options, states, dir, ids, slots,
                            announce, clipboard, scroll, frame, pointer-drag, resize-handle,
-                           insets, flat-tree, numeric,
+                           insets, flat-tree, option-query, virtual-list, scroll-lock,
+                           css-length, numeric,
                            scale, series, format, color, file-type, text, escape
 theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
@@ -148,7 +149,9 @@ Reuse the shared layer before writing new logic: `FloatingController` for any
 anchored panel (`topLayer: true` to keep the panel inside the component's shadow
 root, next to its control), `DismissController` for outside-click/Esc,
 `RovingFocus` / `nextIndex` for arrow-key lists, `radio-keys` for radio groups,
-`rangeKey` for slider-like keys, `Typeahead` for type-to-jump, `MenuPanel` for
+`rangeKey` for slider-like keys, `OptionQuery` / `filterOptions` for suggestion
+lists (local matching, or a sync / async `source` with aborts), `VirtualList`
+for any long list, `Typeahead` for type-to-jump, `MenuPanel` for
 action menus, `readOptions` / `observeOptions` for `<option>` children,
 `setState` for `:state()`, `announce` for live regions, `resizeHandle` for any
 draggable pane edge (splitter divider, layout sides), and for modal

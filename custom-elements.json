@@ -1459,8 +1459,8 @@
           "name": "ForgoCombobox",
           "tagName": "forgo-combobox",
           "customElement": true,
-          "summary": "An editable text field with a filtered suggestion list (WAI-ARIA editable combobox with list autocomplete).",
-          "description": "<forgo-combobox name=\"city\" aria-label=\"City\" placeholder=\"Start typing…\">\n    <option value=\"nyc\">New York</option>\n    <option value=\"sf\">San Francisco</option>\n  </forgo-combobox>\n  <forgo-combobox name=\"user\" strict async debounce=\"200\"></forgo-combobox>\n  el.addEventListener('search', e => fetchUsers(e.detail.query).then(u => el.setOptions(u)));\n\nKeyboard: typing filters and opens; ↓/↑ move the highlight (focus stays in the\nfield — aria-activedescendant); Enter picks; Escape closes, or clears when\nclosed; Alt+↓ opens without moving. The list lives in this shadow root and\nrenders in the top layer. Form value: the picked option's value, else the text\n(unless strict, which reports customError until an option is chosen).",
+          "summary": "An editable text field with a suggestion list (WAI-ARIA editable combobox with list autocomplete).",
+          "description": "<forgo-combobox name=\"city\" aria-label=\"City\" placeholder=\"Pick or type a city\">\n    <option value=\"nyc\">New York</option>\n    <option value=\"sf\">San Francisco</option>\n  </forgo-combobox>\n  cities.source = (query, { signal, limit }) =>\n    fetch(`/api/cities?q=${encodeURIComponent(query)}&limit=${limit}`, { signal }).then(r => r.json());\n\nFocusing or clicking the field shows suggestions straight away (capped by\n`limit`, ranked by `sort`); typing narrows them. Suggestions come from\n<option> children or setOptions() — filtered here, case- and\naccent-insensitively — or from a `source` function the app provides (sync or\nasync; debounced, and a newer query aborts the older request via `signal`).\nLoading, empty, error and \"showing 50 of 1234\" states are shown and\nannounced. Long lists are virtualized (shared/virtual-list).\n\nKeyboard: typing filters and opens; ↓/↑ move the highlight (focus stays in the\nfield — aria-activedescendant); Enter picks; Escape closes, or clears when\nclosed; Alt+↓ opens without moving. The list lives in this shadow root and\nrenders in the top layer. Form value: the picked option's value, else the text\n(unless strict, which reports customError until an option is chosen).",
           "attributes": [
             {
               "name": "value",
@@ -1484,11 +1484,35 @@
               "description": "The value must be one of the options."
             },
             {
+              "name": "open-on",
+              "type": {
+                "text": "'focus'|'input'"
+              },
+              "default": "focus",
+              "description": "Show suggestions on focus / click, or only once the user types."
+            },
+            {
+              "name": "limit",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "Most suggestions shown at once (the rest: \"type to narrow\"); 0 = no limit."
+            },
+            {
+              "name": "sort",
+              "type": {
+                "text": "'relevance'|'label'|'none'"
+              },
+              "default": "relevance",
+              "description": "Local ranking: starts-with first / alphabetical / as given."
+            },
+            {
               "name": "async",
               "type": {
                 "text": "boolean"
               },
-              "description": "Filtering is the app's job: listen for search, call setOptions()."
+              "description": "Filtering is the app's job via the search event + setOptions() (or use the source property)."
             },
             {
               "name": "debounce",
@@ -1496,7 +1520,7 @@
                 "text": "number"
               },
               "default": "200",
-              "description": "Search debounce in ms (async)."
+              "description": "Delay (ms) before asking a source / firing search."
             },
             {
               "name": "size",
@@ -1546,10 +1570,18 @@
               "description": "What's in the field."
             },
             {
+              "kind": "field",
+              "name": "source",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(query, { signal, limit }) → options | Promise<options>; replaces local filtering."
+            },
+            {
               "kind": "method",
               "name": "setOptions",
               "signature": "setOptions(options)",
-              "description": "Replace the options ([{ value, label, disabled }])."
+              "description": "Replace the options (strings or { value, label, disabled })."
             },
             {
               "kind": "field",
@@ -1577,7 +1609,7 @@
             },
             {
               "name": "search",
-              "description": "Async mode: filter for detail.query."
+              "description": "async mode: filter for detail.query."
             }
           ],
           "slots": [],
@@ -1588,11 +1620,19 @@
             },
             {
               "name": "list",
-              "description": "The suggestion list."
+              "description": "The suggestion panel."
+            },
+            {
+              "name": "listbox",
+              "description": "The option list inside it."
             },
             {
               "name": "option",
               "description": "Each suggestion."
+            },
+            {
+              "name": "message",
+              "description": "Loading / empty / \"showing n of m\" line."
             }
           ],
           "cssProperties": [

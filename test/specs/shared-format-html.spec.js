@@ -52,6 +52,11 @@ suite('shared/format-html', ({ test }) => {
     await expect(() => formatHTML(out)).toBe(out);
   });
 
+  test('<script> / <style> content is raw text: never entity-escaped', async ({ expect }) => {
+    const out = formatHTML('<script>if (a < b && c) go(`?q=1&x=2`);</script><style>a > b { content: "&"; }</style><pre>a < b</pre>');
+    await expect(() => out).toBe('<script>if (a < b && c) go(`?q=1&x=2`);</script>\n<style>a > b { content: "&"; }</style>\n<pre>a &lt; b</pre>');
+  });
+
   test('a wrapped tag with children closes its start tag on its own line', async ({ expect }) => {
     const out = formatHTML('<forgo-select aria-label="Fruit" placeholder="Pick a fruit"><option value="a">Apple</option></forgo-select>', { width: 40 });
     await expect(() => out).toBe('<forgo-select\n  aria-label="Fruit"\n  placeholder="Pick a fruit"\n>\n  <option value="a">Apple</option>\n</forgo-select>');

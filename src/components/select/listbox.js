@@ -1,9 +1,10 @@
 /**
  * ForgoListbox -- internal dropdown engine for combo-style components.
  *
- * Owns the search input (inside the dropdown), option list, keyboard nav,
- * and virtual scroll. The TRIGGER is built by each component -- this only
- * manages the panel.
+ * Owns the search input (inside the dropdown), option list and keyboard nav;
+ * matching (case- and accent-insensitive) is shared/option-query, long lists
+ * are virtualized by shared/virtual-list. The TRIGGER is built by each
+ * component -- this only manages the panel.
  *
  * Not a custom element -- used as a class by forgo-select, forgo-multiselect, forgo-tags.
  */
@@ -13,11 +14,11 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { RovingFocus } from '../../shared/roving-focus.js';
 import { uid } from '../../shared/ids.js';
 import { Typeahead } from '../../shared/typeahead.js';
-import { revealIn } from '../../shared/scroll.js';
+import { VirtualList } from '../../shared/virtual-list.js';
+import { filterOptions } from '../../shared/option-query.js';
 
-const _OPT_H = 26;
-const _VIRT = 200;
-const _BUF = 10;
+const ROW_H = 26;         // px per option (virtual rows are exactly this tall)
+const VIRTUAL_AT = 200;   // virtualize longer lists
 
 export class ForgoListbox {
   /**
@@ -91,7 +92,6 @@ export class ForgoListbox {
     ownerRoot.appendChild(this.dropdown);
     if (this._combobox) this._combobox.setAttribute('aria-controls', this.viewport.id);
 
-    this._virt = false;
     this._floating = new FloatingController(owner, this.dropdown, {
       placement: 'bottom-start', offset: 2, matchWidth: true, topLayer: true,
     });
@@ -114,7 +114,19 @@ export class ForgoListbox {
          moves on from there — to the owner's real neighbours. */
       onTab: () => { if (this._onClose) this._onClose(); else this.close(); },
     });
-    this.viewport.addEventListener('scroll', () => { if (this._virt) this._renderVirtual(); });
+    this._vlist = new VirtualList(this.viewport, {
+      render: i => this._mkOpt(this.filtered[i], i),
+      itemHeight: ROW_H, threshold: VIRTUAL_AT,
+      /* group headings (plain mode — a virtualized list is flat) */
+      header: i => {
+        const o = this.filtered[i], prev = this.filtered[i - 1];
+        if (!o._group || (prev && prev._group === o._group)) return null;
+        const g = document.createElement('div');
+        g.className = 'forgo-combo-group';
+        g.textContent = o._group;
+        return g;
+      },
+    });
     this._ta = new Typeahead();
   }
 
@@ -156,14 +168,10 @@ export class ForgoListbox {
 
   filter(query, excludeSet) {
     this._excludeSet = excludeSet;
-    const q = (query || '').toLowerCase();
-    this.filtered = this.flat.filter(o => {
-      if (excludeSet && excludeSet.has(o.value)) return false;
-      if (this._async) return true;
-      return !q || o.value.toLowerCase().includes(q) || o.label.toLowerCase().includes(q);
-    });
+    const pool = excludeSet ? this.flat.filter(o => !excludeSet.has(o.value)) : this.flat;
+    /* async: the app already filtered; otherwise match label / value, keeping the given order (groups) */
+    this.filtered = this._async ? pool : filterOptions(pool, query, { sort: 'none' }).items;
     this._roving.setIndex(-1);
-    this._virt = this.filtered.length > _VIRT;
     this._render();
     if (this._async) {
       clearTimeout(this._debounceTimer);
@@ -198,6 +206,7 @@ export class ForgoListbox {
   }
 
   destroy() {
+    this._vlist.destroy();
     if (this._dismiss) this._dismiss.destroy();
     if (this._floating) this._floating.destroy();
     if (this.dropdown.parentNode) this.dropdown.remove();
@@ -220,30 +229,13 @@ export class ForgoListbox {
   }
 
   _render() {
-    this.viewport.innerHTML = '';
+    this._vlist.setCount(this.filtered.length);
     if (!this.filtered.length) {
       const el = document.createElement('div');
       el.className = 'forgo-combo-empty';
       el.textContent = this.flat.length ? 'No matches' : 'No options';
       this.viewport.appendChild(el);
-      return;
     }
-    if (this._virt) this._initVirtual();
-    else this._renderAll();
-  }
-
-  _renderAll() {
-    let grp = null;
-    this.filtered.forEach((o, i) => {
-      if (o._group && o._group !== grp) {
-        grp = o._group;
-        const g = document.createElement('div');
-        g.className = 'forgo-combo-group';
-        g.textContent = grp;
-        this.viewport.appendChild(g);
-      }
-      this.viewport.appendChild(this._mkOpt(o, i));
-    });
   }
 
   _mkOpt(o, i) {
@@ -253,6 +245,7 @@ export class ForgoListbox {
     el.setAttribute('role', 'option');
     el.id = this.uid + '-' + i;
     el.setAttribute('aria-selected', String(el.id === this._activeId));
+    if (el.id === this._activeId) el.classList.add('active');       // a row re-rendered by the virtual list
     el.textContent = o.label;
     el.dataset.value = o.value;
     /* mousemove, not mouseenter: a list opening under a resting pointer must
@@ -261,32 +254,6 @@ export class ForgoListbox {
     el.onmousedown = e => e.preventDefault();
     el.onclick = () => { if (!o.disabled) this.onPick(o.value, o.label); };
     return el;
-  }
-
-  _initVirtual() {
-    const totalH = this.filtered.length * _OPT_H;
-    const sentinel = document.createElement('div');
-    sentinel.style.height = totalH + 'px';
-    sentinel.style.position = 'relative';
-    this.viewport.appendChild(sentinel);
-    this._vC = document.createElement('div');
-    this._vC.style.cssText = 'position:absolute;left:0;right:0;top:0';
-    sentinel.appendChild(this._vC);
-    this.viewport.scrollTop = 0;
-    this._renderVirtual();
-  }
-
-  _renderVirtual() {
-    const st = this.viewport.scrollTop, vh = this.viewport.clientHeight;
-    const s = Math.max(0, Math.floor(st / _OPT_H) - _BUF);
-    const e = Math.min(this.filtered.length, Math.ceil((st + vh) / _OPT_H) + _BUF);
-    this._vC.innerHTML = '';
-    this._vC.style.transform = 'translateY(' + (s * _OPT_H) + 'px)';
-    for (let i = s; i < e; i++) {
-      const el = this._mkOpt(this.filtered[i], i);
-      el.style.height = _OPT_H + 'px';
-      this._vC.appendChild(el);
-    }
   }
 
   /** Label the option list (shown to AT as the listbox name). */
@@ -298,8 +265,8 @@ export class ForgoListbox {
       el.setAttribute('aria-selected', 'false');
     });
     this._activeId = this.idx < 0 ? null : this.uid + '-' + this.idx;
-    const el = this._activeId && this.viewport.querySelector('#' + CSS.escape(this._activeId));
-    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); revealIn(this.viewport, el); }
+    const el = this.idx >= 0 ? this._vlist.scrollToIndex(this.idx) : null;   // renders it if virtualized away
+    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); }
     for (const ctl of [this.searchInput, this._combobox]) {
       if (!ctl) continue;
       if (el) ctl.setAttribute('aria-activedescendant', el.id);
