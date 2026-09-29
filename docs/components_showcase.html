@@ -682,6 +682,19 @@
           <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label":"Playground slider","value":"40","show-value":true,"tooltip":"drag"}'></div>
 
           <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Where the value goes — the track never resizes as digits change (value-width, or a line of its own)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Beside, reserved" min="0" max="2000" step="0.5" value="999.5" show-value value-width="7ch"></forgo-slider>
+<forgo-slider aria-label="Before the track" value="40" show-value value-position="start" value-width="4ch"></forgo-slider>
+<forgo-slider aria-label="Above, start" value="40" show-value value-position="top" value-align="start"></forgo-slider>
+<forgo-slider aria-label="Above, on the thumb" value="65" show-value value-position="top" value-align="thumb"></forgo-slider>
+<forgo-slider aria-label="Range, below on the thumbs" range value="20,70" show-value value-position="bottom" value-align="thumb"></forgo-slider>
+<forgo-slider aria-label="Fixed width" value="40" show-value value-width="4ch" width="260"></forgo-slider>
+                </template>
+              </div>
+            </div>
             <div class="demo-box">
               <div class="demo-label">Basic</div>
               <div class="example">

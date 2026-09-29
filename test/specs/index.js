@@ -60,6 +60,7 @@ import './shared-options.spec.js';
 import './shared-pointer-drag.spec.js';
 import './shared-positioning.spec.js';
 import './shared-range-query.spec.js';
+import './shared-readout.spec.js';
 import './shared-radio-keys.spec.js';
 import './shared-range-keys.spec.js';
 import './shared-resize-handle.spec.js';

@@ -123,4 +123,17 @@ suite('forgo-meter', ({ test, each }) => {
       <forgo-level when="nonsense" color="accent"></forgo-level></forgo-meter>`);
     await expect(() => host.level.color).toBe('var(--forgo-danger, #ef4444)');
   });
+
+  test('readout placement: top / thumb-anchored at the fill end; value-width keeps the track still', async ({ mount, expect }) => {
+    const host = await mount('<div style="width:300px;flex:none"><forgo-meter aria-label="L" value="0.5" show-value value-position="top" value-align="thumb"></forgo-meter></div>');
+    const m = host.querySelector('forgo-meter');
+    const r = el => el.getBoundingClientRect();
+    const fill = () => m.shadowRoot.querySelector('.fill'), text = () => m.shadowRoot.querySelector('.value-text');
+    await expect(() => Math.abs(r(fill()).right - (r(text()).left + r(text()).right) / 2) < 1).toBe(true);
+    const m2 = await mount('<forgo-progress aria-label="P" value="5" show-value value-width="5ch"></forgo-progress>');
+    const tw = () => Math.round(m2.shadowRoot.querySelector('.track').getBoundingClientRect().width);
+    const before = tw();
+    m2.value = 100;
+    await expect(tw).toBe(before);
+  });
 });
