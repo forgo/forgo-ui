@@ -21,12 +21,15 @@
  * @prop {string} value - Selected values, comma-joined (set a string or an array).
  * @prop {string[]} selectedValues - Selected values.
  * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync, clear).
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} renderValue - (options[], ctx) → Node | string | null: replaces the pills (e.g. "3 selected"); ctx { placeholder, remove(value) }. null = the default pills.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Picked or removed by the user.
  * @event search - Async mode: filter for detail.query.
  */
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { setContent } from '../../shared/content.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
@@ -96,7 +99,9 @@ export class ForgoMultiselect extends FormControl {
       combobox: this._trigger,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
+      isSelected: v => this._selected.includes(v),
     });
+    this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
 
     /* initial selection: value="a,b" and/or <option selected> — also the reset target */
@@ -193,8 +198,22 @@ export class ForgoMultiselect extends FormControl {
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  get renderOption() { return this._renderOptionFn || null; }
+  set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
+  get renderValue() { return this._renderValueFn || null; }
+  set renderValue(fn) { this._renderValueFn = typeof fn === 'function' ? fn : null; if (this._pillArea) this._renderPills(); }
+
   _renderPills() {
-    this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());
+    this._pillArea.querySelectorAll('.forgo-combo-pill, .forgo-combo-summary').forEach(p => p.remove());
+    /* a custom summary replaces the pills */
+    const chosen = this._selected.map(v => this._listbox.flat.find(o => o.value === v) || { value: v, label: v });
+    const summary = document.createElement('span');
+    summary.className = 'forgo-combo-summary';
+    if (this._renderValueFn && setContent(summary, this._renderValueFn(chosen, { placeholder: this._ph, remove: v => this._remove(v, true) }))) {
+      this._pillArea.insertBefore(summary, this._phEl);
+      this._phEl.style.display = 'none';
+      return;
+    }
     for (const v of this._selected) {
       const opt = this._listbox.flat.find(o => o.value === v);
       this._pillArea.insertBefore(_comboMkPill(v, x => this._remove(x, true), opt ? opt.label : v), this._phEl);

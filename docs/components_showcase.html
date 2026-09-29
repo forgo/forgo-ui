@@ -599,6 +599,31 @@
               </div>
             </div>
             <div class="demo-box">
+              <div class="demo-label">Custom rows (renderOption) of varying height, virtualized; displayValue</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox id="demo-cb-people" aria-label="Assignee" limit="0" placeholder="Assign to…"></forgo-combobox>
+<script type="module">
+  const people = document.getElementById("demo-cb-people");
+  people.setOptions(team);                 // [{ value, label, role, note? }, …]
+  people.renderOption = (person, { selected, match }) => {
+    const row = document.createElement("div");
+    row.setAttribute("part", "person");          // rows live in the shadow root: style via ::part
+    const name = document.createElement("strong");
+    name.setAttribute("part", "person-name");
+    name.textContent = person.label + (selected ? " ✓" : "");
+    const role = document.createElement("small");
+    role.setAttribute("part", "person-role");
+    role.textContent = person.note ? `${person.role} — ${person.note}` : person.role;
+    row.append(name, role);
+    return row;                            // text via textContent: never HTML
+  };
+  people.displayValue = person => `${person.label} (${person.role})`;
+</script>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
               <div class="demo-label">Strict</div>
               <div class="example">
                 <template class="src">

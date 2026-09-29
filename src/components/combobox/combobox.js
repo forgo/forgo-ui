@@ -40,6 +40,8 @@
  * @prop {string} value - The committed value.
  * @prop {string} text - What's in the field.
  * @prop {Function|null} source - (query, { signal, limit }) → options | Promise<options>; replaces local filtering.
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom suggestion content; ctx { index, active, selected, disabled, query, match }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} displayValue - option → string: the field's text once it's picked (default: its label).
  * @method setOptions(options) - Replace the options (strings or { value, label, disabled }).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
@@ -60,6 +62,7 @@ import { readOptions, observeOptions } from '../../shared/options.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { VirtualList } from '../../shared/virtual-list.js';
 import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
+import { setContent } from '../../shared/content.js';
 
 const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
 const VIRTUAL_AT = 100;   // virtualize longer lists
@@ -238,6 +241,18 @@ export class ForgoCombobox extends FormControl {
     this._source = typeof fn === 'function' ? fn : null;
     if (this._floating.isOpen) this._run(this._queryText(), { immediate: true });
   }
+  get renderOption() { return this._renderOption || null; }
+  set renderOption(fn) {
+    if (this._early('renderOption', fn)) return;
+    this._renderOption = typeof fn === 'function' ? fn : null;
+    if (this._floating.isOpen) this._vlist.refresh();
+  }
+  get displayValue() { return this._displayValue || null; }
+  set displayValue(fn) {
+    if (this._early('displayValue', fn)) return;
+    this._displayValue = typeof fn === 'function' ? fn : null;
+    if (this._picked && this._built) { this._field.value = this._display(this._picked); this._committed = this._field.value; }
+  }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
@@ -259,15 +274,19 @@ export class ForgoCombobox extends FormControl {
   }
 
   /* ── internals ── */
+  /* the field's text for a picked option */
+  _display(o) { return this._displayValue ? String(this._displayValue(o) ?? o.label) : o.label; }
+
   _match(text) {
     const t = text.trim().toLowerCase();
-    return this._options.find(o => !o.disabled && (o.label.toLowerCase() === t || o.value.toLowerCase() === t)) || null;
+    return this._options.find(o => !o.disabled &&
+      (o.label.toLowerCase() === t || o.value.toLowerCase() === t || this._display(o).toLowerCase() === t)) || null;
   }
 
   /* Programmatic: set by option value (preferred) or free text. No events. */
   _setValue(v) {
     const opt = this._options.find(o => o.value === v);
-    this._field.value = opt ? opt.label : v;
+    this._field.value = opt ? this._display(opt) : v;
     this._picked = opt || this._match(v);
     this._committed = this._field.value;
     this._syncState();
@@ -290,7 +309,7 @@ export class ForgoCombobox extends FormControl {
   /* the query to show on open: everything when the field holds the committed pick */
   _queryText() {
     const t = this._field.value;
-    return this._picked && t === this._picked.label ? '' : t;
+    return this._picked && t === this._display(this._picked) ? '' : t;
   }
 
   /* open-on="focus": focus / click opens with suggestions for what's there */
@@ -345,6 +364,11 @@ export class ForgoCombobox extends FormControl {
     if (o.disabled) el.setAttribute('aria-disabled', 'true');
     /* highlight the matched text (text nodes only — never markup) */
     const hit = matchRange(o.label, this._text);
+    const custom = this._renderOption?.(o, {
+      index: i, active: i === this._active, selected: !!this._picked && this._picked.value === o.value,
+      disabled: !!o.disabled, query: this._text, match: hit,
+    });
+    if (setContent(el, custom)) return el;
     if (hit) {
       const mark = document.createElement('mark');
       mark.textContent = o.label.slice(hit[0], hit[1]);
@@ -411,11 +435,11 @@ export class ForgoCombobox extends FormControl {
 
   _pick(opt) {
     if (!opt || opt.disabled) return;
-    this._field.value = opt.label;
+    this._field.value = this._display(opt);
     this._picked = opt;
     this.close();
     this._syncState();
-    this._field.setSelectionRange(opt.label.length, opt.label.length);
+    this._field.setSelectionRange(this._field.value.length, this._field.value.length);
     this._commitChange(this._field.value);
   }
 

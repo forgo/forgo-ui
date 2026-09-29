@@ -217,4 +217,19 @@ suite('forgo-select', api => {
     await expect(opts).toEqual(['A', 'Zed']);
     await user.press('Escape');
   });
+
+  test('renderOption and renderValue: custom option rows and trigger — including nothing selected', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-select aria-label="Role" placeholder="Choose"><option value="a">Admin</option><option value="v">Viewer</option></forgo-select>');
+    const ctxs = [];
+    host.renderOption = (o, ctx) => { ctxs.push([o.value, ctx.selected, ctx.index]); return `★ ${o.label}`; };
+    host.renderValue = (o, ctx) => (o ? `Role: ${o.label}` : `(${ctx.placeholder})`);
+    const trigger = host.shadowRoot.querySelector('[role=combobox]');
+    await expect(() => trigger.textContent).toContain('(Choose)');
+    await user.click(trigger);
+    await expect(() => [...host.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent)).toEqual(['★ Admin', '★ Viewer']);
+    await user.click(() => [...host.shadowRoot.querySelectorAll('[role=option]')][1]);
+    await expect(() => [host.value, trigger.textContent.includes('Role: Viewer')]).toEqual(['v', true]);
+    await user.click(trigger);
+    await expect(() => ctxs.filter(c => c[0] === 'v').at(-1)[1]).toBe(true);    // ctx.selected
+  });
 });

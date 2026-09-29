@@ -625,6 +625,28 @@ customElements.whenDefined("forgo-slider").then(function () {
       });
     };
   }
+  var people = document.getElementById("demo-cb-people");
+  if (people) {
+    var FIRST = ["Ada", "Grace", "Alan", "Linus", "Margaret", "Ken", "Barbara", "Dennis", "Frances", "Tim", "Radia", "Guido"];
+    var ROLES = ["Engineer", "Designer", "Product", "Research"];
+    people.setOptions(Array.from({ length: 600 }, function (_, i) {
+      return { value: "p" + i, label: FIRST[i % FIRST.length] + " " + (i + 1), role: ROLES[i % ROLES.length],
+        note: i % 7 === 0 ? "on call this week — prefers async reviews, replies within a day" : "" };
+    }));
+    people.renderOption = function (person, ctx) {
+      var row = document.createElement("div");
+      row.setAttribute("part", "person");
+      var name = document.createElement("strong");
+      name.setAttribute("part", "person-name");
+      name.textContent = person.label + (ctx.selected ? " ✓" : "");
+      var role = document.createElement("small");
+      role.setAttribute("part", "person-role");
+      role.textContent = person.note ? person.role + " — " + person.note : person.role;
+      row.append(name, role);
+      return row;
+    };
+    people.displayValue = function (person) { return person.label + " (" + person.role + ")"; };
+  }
   var big = document.getElementById("demo-cb-big");
   if (big) big.setOptions(Array.from({ length: 5000 }, function (_, i) { return "PN-" + String(i).padStart(5, "0"); }));
 })();

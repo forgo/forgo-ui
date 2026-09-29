@@ -22,6 +22,8 @@
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The selected value.
  * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync).
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} renderValue - (option | null, ctx) → Node | string | null: what the trigger shows for the selection (null = nothing selected); ctx { placeholder, value }.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Selected by the user.
@@ -31,6 +33,7 @@ import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-helpers.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
+import { setContent } from '../../shared/content.js';
 import { Typeahead } from '../../shared/typeahead.js';
 
 /* this component's theming surface → the shared combo trigger styles */
@@ -93,7 +96,9 @@ export class ForgoSelect extends FormControl {
       searchable: searchable,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
+      isSelected: v => v === this._value,
     });
+    this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
 
     this._renderValue();
@@ -163,6 +168,11 @@ export class ForgoSelect extends FormControl {
   }
 
 
+  get renderOption() { return this._renderOptionFn || null; }
+  set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
+  get renderValue() { return this._renderValueFn || null; }
+  set renderValue(fn) { this._renderValueFn = typeof fn === 'function' ? fn : null; if (this._built) this._renderValue(); }
+
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderValue(); }
   setHeader(t) { this._listbox.setHeader(t); }
@@ -185,7 +195,10 @@ export class ForgoSelect extends FormControl {
   _renderValue() {
     const opt = this._listbox.flat.find(o => o.value === this._value);
     const label = opt ? opt.label : this._value;
-    if (label) {
+    const custom = this._renderValueFn?.(opt || (this._value ? { value: this._value, label: this._value } : null), { placeholder: this._ph, value: this._value });
+    if (setContent(this._valueEl, custom)) {
+      this._valueEl.className = label ? 'forgo-combo-value' : 'forgo-combo-value forgo-combo-placeholder';
+    } else if (label) {
       this._valueEl.className = 'forgo-combo-value';
       this._valueEl.textContent = label;
     } else {
