@@ -4562,6 +4562,35 @@
               "description": "Show the value text."
             },
             {
+              "name": "value-position",
+              "type": {
+                "text": "'end'|'start'|'top'|'bottom'"
+              },
+              "default": "end",
+              "description": "Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width)."
+            },
+            {
+              "name": "value-align",
+              "type": {
+                "text": "'start'|'center'|'end'|'thumb'"
+              },
+              "description": "Alignment on its own line (top / bottom); thumb follows the fill end."
+            },
+            {
+              "name": "value-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "A fixed width for the value beside the track (\"6ch\", \"80\" = px), so the track never resizes as the text changes."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed overall width (\"300\" = px, or any CSS length); the track takes what's left."
+            },
+            {
               "name": "levels",
               "type": {
                 "text": "string"
@@ -4686,6 +4715,35 @@
                 "text": "boolean"
               },
               "description": "Show the value text."
+            },
+            {
+              "name": "value-position",
+              "type": {
+                "text": "'end'|'start'|'top'|'bottom'"
+              },
+              "default": "end",
+              "description": "Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width)."
+            },
+            {
+              "name": "value-align",
+              "type": {
+                "text": "'start'|'center'|'end'|'thumb'"
+              },
+              "description": "Alignment on its own line (top / bottom); thumb follows the fill end."
+            },
+            {
+              "name": "value-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "A fixed width for the value beside the track (\"6ch\", \"80\" = px), so the track never resizes as the text changes."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed overall width (\"300\" = px, or any CSS length); the track takes what's left."
             },
             {
               "name": "levels",
@@ -5606,6 +5664,35 @@
                 "text": "string"
               },
               "description": "Template for the shown / announced value (\"{value}%\")."
+            },
+            {
+              "name": "value-position",
+              "type": {
+                "text": "'end'|'start'|'top'|'bottom'"
+              },
+              "default": "end",
+              "description": "Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width)."
+            },
+            {
+              "name": "value-align",
+              "type": {
+                "text": "'start'|'center'|'end'|'thumb'"
+              },
+              "description": "Alignment on its own line (top / bottom); thumb follows the thumb (the middle of a range)."
+            },
+            {
+              "name": "value-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "A fixed width for the value beside the track (\"6ch\", \"80\" = px), so the track never resizes as the text changes."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed overall width (\"300\" = px, or any CSS length); the track takes what's left."
             },
             {
               "name": "no-fill",

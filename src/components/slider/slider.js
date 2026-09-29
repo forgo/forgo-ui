@@ -36,6 +36,10 @@
  * @attr {'top'|'bottom'|'left'|'right'} [tooltip-placement=top] - Bubble side.
  * @attr {boolean} show-value - Show the value beside the track.
  * @attr {string} value-text - Template for the shown / announced value ("{value}%").
+ * @attr {'end'|'start'|'top'|'bottom'} [value-position=end] - Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width).
+ * @attr {'start'|'center'|'end'|'thumb'} value-align - Alignment on its own line (top / bottom); thumb follows the thumb (the middle of a range).
+ * @attr {string} value-width - A fixed width for the value beside the track ("6ch", "80" = px), so the track never resizes as the text changes.
+ * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {boolean} no-fill - No fill between min and the thumb.
  * @attr {'sm'|'md'|'lg'} [size=md] - Thumb and track size.
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [color=accent] - Fill color.
@@ -59,7 +63,8 @@
  * @cssstate ticks - Has ticks.
  * @cssstate tick-labels - Ticks have labels.
  */
-import { FormControl, css, isDisabled, syncLabel, labelText } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, labelText, syncWidth } from '../base.js';
+import { readoutStyles, syncReadout } from '../../shared/readout.js';
 import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';
 import { linearScale, logScale, validateRange } from '../../shared/scale.js';
 import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
@@ -150,7 +155,7 @@ const styles = css`
   :host(:state(tick-labels):not([vertical])) .track { padding-bottom: 24px; }
   :host(:state(tick-labels)[vertical]) .track { margin-right: 36px; }
 
-  .value { min-width: 3ch; text-align: end; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .value { font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 
@@ -159,19 +164,20 @@ const DEFAULT_THUMB_LABELS = ['Minimum', 'Maximum'];
 export class ForgoSlider extends FormControl {
   static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset',
     'value', 'range', 'min-gap', 'disabled', 'vertical', 'reverse', 'value-text', 'thumb-labels', 'keyboard-mode',
-    'key-step-multiplier', 'aria-label'];
+    'key-step-multiplier', 'aria-label', 'value-width', 'width'];
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([readoutStyles, styles]);
     root.innerHTML =
       '<div class="track" part="track"><div class="rail" part="rail"><slot name="track"></slot><div class="fill" part="fill"></div></div>' +
       '<div class="ticks" aria-hidden="true"></div></div>' +
-      '<span class="value" part="value" aria-hidden="true"></span>';
+      '<span class="value" part="value" aria-hidden="true"><span class="value-text"></span></span>';
     this._track = root.querySelector('.track');
     this._fill = root.querySelector('.fill');
     this._ticksEl = root.querySelector('.ticks');
     this._out = root.querySelector('.value');
+    this._outText = root.querySelector('.value-text');
     this._thumbs = [];
     this._values = null;          // committed values (what the form sees)
     this._draft = null;           // values shown while dragging with emit=release
@@ -193,6 +199,7 @@ export class ForgoSlider extends FormControl {
   disconnectedCallback() { this._mo.disconnect(); this._drag?.cancel(); }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     this._config = null;
     if (name === 'value') { this._values = this._parseValues(val); this._lastEmit = null; }
     /* toggling `range` changes the thumb count: re-parse (one value → [v, max]; two → the first) */
@@ -421,7 +428,8 @@ export class ForgoSlider extends FormControl {
       }
     });
     if (vals.length === 1) syncLabel(this, this._internals, this._thumbs[0]);
-    this._out.textContent = vals.map(v => this._text(v)).join(' – ');
+    this._outText.textContent = vals.map(v => this._text(v)).join(' – ');
+    syncReadout(this._out, this, { at: vals.length === 2 ? (pos[0] + pos[1]) / 2 : pos[0], inset: 'var(--_thumb)' });
     for (const el of this._ticksEl.children) {
       const tv = Number(el.dataset.value);
       el.classList.toggle('active', vals.length === 2 ? tv >= vals[0] && tv <= vals[1] : tv <= vals[0]);

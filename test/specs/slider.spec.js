@@ -324,4 +324,33 @@ suite('forgo-slider', api => {
     h.value = 80;
     await expect(() => h.shadowRoot.querySelector('.thumb').getBoundingClientRect().left < r.left + r.width / 2).toBe(true);
   });
+
+  /* the readout: the track must not resize as the value changes digits */
+  const trackW = h => Math.round(h.shadowRoot.querySelector('.track').getBoundingClientRect().width);
+  each([
+    { attrs: 'show-value value-width="6ch"', name: 'value-width reserves the readout' },
+    { attrs: 'show-value value-position="top"', name: 'value-position=top takes no track width' },
+    { attrs: 'show-value value-position="bottom" value-align="thumb"', name: 'bottom + thumb-anchored' },
+  ], r => `readout: ${r.name} — the track keeps its width from 1 to 1000.5`, async ({ mount, expect }, r) => {
+    const host = await mount(`<div style="width:400px;flex:none"><forgo-slider aria-label="Gain" min="0" max="2000" step="0.5" value="1" ${r.attrs}></forgo-slider></div>`);
+    const s = host.querySelector('forgo-slider');
+    const before = trackW(s);
+    for (const v of [9, 99.5, 1000.5, 1999.5]) { s.value = v; await expect(() => trackW(s)).toBe(before); }
+  });
+
+  test('value-align=thumb: the value text is centred on the thumb', async ({ mount, expect }) => {
+    const host = await mount('<div style="width:400px;flex:none"><forgo-slider aria-label="A" value="25" show-value value-position="top" value-align="thumb"></forgo-slider></div>');
+    const s = host.querySelector('forgo-slider');
+    const mid = el => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2; };
+    const thumb = () => s.shadowRoot.querySelector('.thumb'), text = () => s.shadowRoot.querySelector('.value-text');
+    await expect(() => Math.abs(mid(thumb()) - mid(text())) < 1).toBe(true);
+    s.value = 80;
+    await expect(() => Math.abs(mid(thumb()) - mid(text())) < 1).toBe(true);
+  });
+
+  test('width sets the whole slider; the track takes what the readout leaves', async ({ mount, expect }) => {
+    const s = await mount('<forgo-slider aria-label="A" value="5" show-value value-width="50" width="300"></forgo-slider>');
+    await expect(() => Math.round(s.getBoundingClientRect().width)).toBe(300);
+    await expect(() => trackW(s)).toBe(300 - 12 - 50);                          // minus the gap and the readout
+  });
 });

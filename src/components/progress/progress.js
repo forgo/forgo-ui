@@ -24,7 +24,8 @@
  * Both are named by aria-label / <label for>. The indeterminate bar animates only
  * when motion is allowed.
  */
-import { ForgoBase, css, syncLabel } from '../base.js';
+import { ForgoBase, css, syncLabel, syncWidth } from '../base.js';
+import { readoutStyles, syncReadout } from '../../shared/readout.js';
 import { clamp } from '../../shared/numeric.js';
 import { valueText } from '../../shared/format.js';
 import { setState } from '../../shared/states.js';
@@ -51,7 +52,7 @@ const styles = css`
     :host(:state(indeterminate)) .fill { animation: none; left: 0; width: 100%; opacity: 0.5; }
     .fill { transition: none; }
   }
-  .value { min-width: 3ch; text-align: end; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .value { font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 
@@ -78,16 +79,18 @@ function toRule({ when, test, color, label, name }) {
 }
 
 class ForgoGauge extends ForgoBase {
-  static observedAttributes = ['value', 'min', 'max', 'indeterminate', 'value-text', 'aria-label', 'levels', 'color-scale'];
+  static observedAttributes = ['value', 'min', 'max', 'indeterminate', 'value-text', 'aria-label', 'levels', 'color-scale', 'value-width', 'width'];
 
   constructor() {
     super();
     this._internals = this.attachInternals();
-    const root = this.createShadow(styles);
-    root.innerHTML = '<div class="track" part="track"><div class="fill" part="fill"></div></div><span class="value" part="value" aria-hidden="true"></span>';
+    const root = this.createShadow([readoutStyles, styles]);
+    root.innerHTML = '<div class="track" part="track"><div class="fill" part="fill"></div></div>' +
+      '<span class="value" part="value" aria-hidden="true"><span class="value-text"></span></span>';
     this._bar = root.querySelector('.track');
     this._fill = root.querySelector('.fill');
     this._out = root.querySelector('.value');
+    this._outText = root.querySelector('.value-text');
     this._bar.setAttribute('role', this.constructor.role);
     this._levels = [];
     this._levelFor = null;
@@ -101,7 +104,7 @@ class ForgoGauge extends ForgoBase {
     this._sync();
   }
   disconnectedCallback() { this._mo.disconnect(); }
-  attributeChangedCallback() { this._sync(); }
+  attributeChangedCallback(name) { if (name === 'width') syncWidth(this); this._sync(); }
 
   get value() { return num(this, 'value', NaN); }
   set value(v) { if (v == null) this.removeAttribute('value'); else this.setAttribute('value', String(v)); }
@@ -170,6 +173,10 @@ class ForgoGauge extends ForgoBase {
  * @attr {boolean} indeterminate - Unknown progress.
  * @attr {string} value-text - Template: {value}, {max}, {percent}.
  * @attr {boolean} show-value - Show the value text.
+ * @attr {'end'|'start'|'top'|'bottom'} [value-position=end] - Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width).
+ * @attr {'start'|'center'|'end'|'thumb'} value-align - Alignment on its own line (top / bottom); thumb follows the fill end.
+ * @attr {string} value-width - A fixed width for the value beside the track ("6ch", "80" = px), so the track never resizes as the text changes.
+ * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {string} levels - Level rules: "percent = 100: success" (see forgo-level).
  * @attr {string} color-scale - A continuous fill color along the range: "accent, success".
  * @prop {Array} levels - Level rules from code: [{ when | test, color, label, name }].
@@ -194,17 +201,18 @@ export class ForgoProgress extends ForgoGauge {
     if (indeterminate) {
       this._bar.removeAttribute('aria-valuenow');
       this._bar.removeAttribute('aria-valuetext');
-      this._out.textContent = '';
+      this._outText.textContent = '';
       this._applyLevel({ color: null, label: null, name: null });
     } else {
       this._bar.setAttribute('aria-valuenow', String(v));
       const level = this._resolve(v, 0, max);
       const text = this._text(v, 0, max);
       this._bar.setAttribute('aria-valuetext', this._announce(text, level));
-      this._out.textContent = text;
+      this._outText.textContent = text;
       this._applyLevel(level);
     }
     this._fill.style.setProperty('--f', String(indeterminate ? 0 : v / max));
+    syncReadout(this._out, this, { at: indeterminate ? 0 : v / max });
     syncLabel(this, this._internals, this._bar);
   }
 }
@@ -218,6 +226,10 @@ export class ForgoProgress extends ForgoGauge {
  * @attr {number} [max=1] - Maximum.
  * @attr {string} value-text - Template: {value}, {max}, {percent}.
  * @attr {boolean} show-value - Show the value text.
+ * @attr {'end'|'start'|'top'|'bottom'} [value-position=end] - Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width).
+ * @attr {'start'|'center'|'end'|'thumb'} value-align - Alignment on its own line (top / bottom); thumb follows the fill end.
+ * @attr {string} value-width - A fixed width for the value beside the track ("6ch", "80" = px), so the track never resizes as the text changes.
+ * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {string} levels - Level rules: "value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger".
  * @attr {string} color-scale - A continuous fill color along the range: "success, warn, danger" (stops may carry positions: "success, warn 70%, danger").
  * @prop {Array} levels - Level rules from code: [{ when | test, color, label, name }].
@@ -241,9 +253,10 @@ export class ForgoMeter extends ForgoGauge {
     const level = this._resolve(v, min, max);
     const text = this._text(v, min, max);
     this._bar.setAttribute('aria-valuetext', this._announce(text, level));
-    this._out.textContent = text;
+    this._outText.textContent = text;
     this._applyLevel(level);
     this._fill.style.setProperty('--f', String((v - min) / (max - min)));
+    syncReadout(this._out, this, { at: (v - min) / (max - min) });
     syncLabel(this, this._internals, this._bar);
   }
 }
