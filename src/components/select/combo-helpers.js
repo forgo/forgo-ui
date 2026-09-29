@@ -128,7 +128,7 @@ export const comboDropdownStyles = css`
   .forgo-combo-footer { border-top: 1px solid var(--forgo-border, #27272a); }
   .forgo-combo-viewport { overflow-y: auto; max-height: 192px; flex: 1; min-height: 0; }
   .forgo-combo-option {
-    display: flex; align-items: center; padding: 0 var(--forgo-space-2, 8px); height: 26px;
+    display: flex; align-items: center; padding: 0 var(--forgo-space-2, 8px); min-height: 26px; box-sizing: border-box;
     font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa);
     cursor: pointer; flex-shrink: 0;
   }

@@ -21,6 +21,7 @@
  * @prop {string} value - Tags, comma-joined (set a string or an array).
  * @prop {string[]} selectedValues - The tags.
  * @method setOptions(options) - Replace the suggestions (also clear()).
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Added or removed by the user.
@@ -100,7 +101,9 @@ export class ForgoTags extends FormControl {
       combobox: opts.length ? this._input : null,
       onClose: () => this._closeList(),
       onEscape: () => this._closeList(),
+      isSelected: v => this._values.includes(v),
     });
+    this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) {
       this._listbox.setOptions(opts);
       this._input.setAttribute('role', 'combobox');
@@ -203,6 +206,9 @@ export class ForgoTags extends FormControl {
     this._input.focus();
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
+
+  get renderOption() { return this._renderOptionFn || null; }
+  set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
 
   _renderPills() {
     this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());

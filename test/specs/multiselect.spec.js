@@ -118,4 +118,16 @@ suite('forgo-multiselect', api => {
     await expect(() => panelOpen()).toBe(false);
     await expect(trigger(host)).toBeFocused();
   });
+
+  test('renderValue replaces the pills with a summary (ctx.remove works); null brings the pills back', async ({ mount, expect }) => {
+    const host = await mount('<forgo-multiselect aria-label="Scopes" value="read,write"><option>read</option><option>write</option><option>delete</option></forgo-multiselect>');
+    let remove;
+    host.renderValue = (opts, ctx) => { remove = ctx.remove; return opts.length ? `${opts.length} selected` : null; };
+    const summary = () => host.shadowRoot.querySelector('.forgo-combo-summary')?.textContent;
+    await expect(() => [summary(), host.shadowRoot.querySelectorAll('.forgo-combo-pill').length]).toEqual(['2 selected', 0]);
+    remove('read');
+    await expect(() => [summary(), host.value]).toEqual(['1 selected', 'write']);
+    host.renderValue = null;
+    await expect(() => [summary(), host.shadowRoot.querySelectorAll('.forgo-combo-pill').length]).toEqual([undefined, 1]);
+  });
 });

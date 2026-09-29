@@ -36,6 +36,7 @@ import './select.spec.js';
 import './shared-announce.spec.js';
 import './shared-clipboard.spec.js';
 import './shared-color.spec.js';
+import './shared-content.spec.js';
 import './shared-css-length.spec.js';
 import './shared-dir.spec.js';
 import './shared-dismiss-controller.spec.js';

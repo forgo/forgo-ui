@@ -1578,6 +1578,22 @@
               "description": "(query, { signal, limit }) → options | Promise<options>; replaces local filtering."
             },
             {
+              "kind": "field",
+              "name": "renderOption",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: custom suggestion content; ctx { index, active, selected, disabled, query, match }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name))."
+            },
+            {
+              "kind": "field",
+              "name": "displayValue",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "option → string: the field's text once it's picked (default: its label)."
+            },
+            {
               "kind": "method",
               "name": "setOptions",
               "signature": "setOptions(options)",
@@ -3997,6 +4013,22 @@
             },
             {
               "kind": "field",
+              "name": "renderOption",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name))."
+            },
+            {
+              "kind": "field",
+              "name": "renderValue",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(options[], ctx) → Node | string | null: replaces the pills (e.g. \"3 selected\"); ctx { placeholder, remove(value) }. null = the default pills."
+            },
+            {
+              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement|null"
@@ -5166,6 +5198,22 @@
               "name": "setOptions",
               "signature": "setOptions(options)",
               "description": "Replace the options (also setHeader, setFooter, enableAsync)."
+            },
+            {
+              "kind": "field",
+              "name": "renderOption",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name))."
+            },
+            {
+              "kind": "field",
+              "name": "renderValue",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option | null, ctx) → Node | string | null: what the trigger shows for the selection (null = nothing selected); ctx { placeholder, value }."
             },
             {
               "kind": "field",
@@ -6855,6 +6903,14 @@
               "name": "setOptions",
               "signature": "setOptions(options)",
               "description": "Replace the suggestions (also clear())."
+            },
+            {
+              "kind": "field",
+              "name": "renderOption",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name))."
             },
             {
               "kind": "field",

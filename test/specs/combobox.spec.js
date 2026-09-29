@@ -266,4 +266,52 @@ suite('forgo-combobox', api => {
     await user.press('Enter');
     await expect(() => host.value).toBe('v4999');
   });
+
+  test('renderOption: custom content with a context payload; the row keeps its role and id', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City" value="sf"'));
+    const seen = [];
+    host.renderOption = (o, ctx) => {
+      seen.push({ label: o.label, selected: ctx.selected, index: ctx.index, match: ctx.match, query: ctx.query });
+      const b = document.createElement('b');
+      b.textContent = `${o.label}${ctx.selected ? ' ✓' : ''}`;
+      return b;
+    };
+    await user.click(field(host));
+    const sf = seen.find(x => x.label === 'San Francisco');
+    await expect(() => [sf.selected, sf.index]).toEqual([true, 1]);
+    const row = host.shadowRoot.querySelector('[role=option]');
+    await expect(() => [row.getAttribute('role'), row.id.length > 0, row.querySelector('b')?.textContent]).toEqual(['option', true, 'New York']);
+    await user.fill(field(host), 'se');
+    await expect(() => seen.at(-1).query).toBe('se');
+    host.renderOption = () => null;                                              // null → the default rendering
+    await expect(() => host.shadowRoot.querySelector('mark')?.textContent).toBe('Se');
+  });
+
+  test('renderOption with rows of different heights still virtualizes and reaches the last row', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="Item" limit="0"></forgo-combobox>');
+    host.setOptions(Array.from({ length: 1000 }, (_, i) => ({ value: `v${i}`, label: `Item ${i}` })));
+    host.renderOption = (o, { index }) => {
+      const d = document.createElement('div');
+      d.style.cssText = `padding:${index % 3 ? 2 : 14}px 0`;                    // two row heights
+      d.textContent = o.label;
+      return d;
+    };
+    await user.click(field(host));
+    await user.press('ArrowDown');
+    await user.press('ArrowUp');
+    const active = () => host.shadowRoot.getElementById(field(host).getAttribute('aria-activedescendant'));
+    await expect(() => active()?.textContent).toBe('Item 999');
+    const list = host.shadowRoot.querySelector('[role=listbox]'), r = active().getBoundingClientRect(), v = list.getBoundingClientRect();
+    await expect(() => r.bottom <= v.bottom + 1 && r.top >= v.top - 1).toBe(true);
+  });
+
+  test('displayValue: the field shows a custom text for the pick; typing it resolves the option', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City"'));
+    host.displayValue = o => `${o.label} (${o.value.toUpperCase()})`;
+    await user.click(field(host));
+    await user.click(option(host, 'Seattle'));
+    await expect(() => [field(host).value, host.value]).toEqual(['Seattle (SEA)', 'sea']);
+    host.value = 'nyc';
+    await expect(() => field(host).value).toBe('New York (NYC)');
+  });
 });

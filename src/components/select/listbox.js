@@ -15,7 +15,8 @@ import { RovingFocus } from '../../shared/roving-focus.js';
 import { uid } from '../../shared/ids.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { VirtualList } from '../../shared/virtual-list.js';
-import { filterOptions } from '../../shared/option-query.js';
+import { filterOptions, matchRange } from '../../shared/option-query.js';
+import { setContent } from '../../shared/content.js';
 
 const ROW_H = 26;         // px per option (virtual rows are exactly this tall)
 const VIRTUAL_AT = 200;   // virtualize longer lists
@@ -32,6 +33,9 @@ export class ForgoListbox {
    *              the same shadow root.
    *   onClose  — outside click (focus stays where the user clicked)
    *   onEscape — Escape in the panel (owner should close and restore focus)
+   *   isSelected — value → is it currently chosen? (for renderOption's ctx.selected)
+   * `renderOption` (set by the owner): (option, ctx) → Node | string | null —
+   * ctx { index, active, selected, disabled, query, match, group }.
    */
   constructor(owner, onPick, opts) {
     this.owner = owner;
@@ -49,6 +53,8 @@ export class ForgoListbox {
     this._debounceTimer = null;
     this._searchable = !(opts && opts.searchable === false);
     this._combobox = opts && opts.combobox;
+    this._isSelected = (opts && opts.isSelected) || (() => false);
+    this.renderOption = null;
 
     /* The panel lives in the owner's shadow root, next to its trigger, and is
        shown in the top layer (Popover API) — it escapes clipping / stacking
@@ -246,7 +252,12 @@ export class ForgoListbox {
     el.id = this.uid + '-' + i;
     el.setAttribute('aria-selected', String(el.id === this._activeId));
     if (el.id === this._activeId) el.classList.add('active');       // a row re-rendered by the virtual list
-    el.textContent = o.label;
+    const query = this.searchInput ? this.searchInput.value : '';
+    const custom = this.renderOption?.(o, {
+      index: i, active: el.id === this._activeId, selected: this._isSelected(o.value), disabled: !!o.disabled,
+      query, match: matchRange(o.label, query), group: o._group || null,
+    });
+    if (!setContent(el, custom)) el.textContent = o.label;
     el.dataset.value = o.value;
     /* mousemove, not mouseenter: a list opening under a resting pointer must
        not steal the keyboard's highlight */

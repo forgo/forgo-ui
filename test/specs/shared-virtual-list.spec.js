@@ -7,7 +7,14 @@ async function setup(mount, opts = {}) {
   const built = [];
   const list = new VirtualList(viewport, {
     itemHeight: 20, threshold: 50, overscan: 2,
-    render: i => { built.push(i); const el = document.createElement('div'); el.id = `row-${i}`; el.textContent = `Row ${i}`; return el; },
+    render: i => {
+      built.push(i);
+      const el = document.createElement('div');
+      el.id = `row-${i}`;
+      el.textContent = `Row ${i}`;
+      el.style.cssText = `height:${opts.heightOf ? opts.heightOf(i) : 20}px;box-sizing:border-box;overflow:hidden`;
+      return el;
+    },
     ...opts,
   });
   return { viewport, list, built };
@@ -60,6 +67,39 @@ suite('shared/virtual-list', ({ test }) => {
     const { viewport, list } = await setup(mount, { header: i => (i % 5 === 0 ? Object.assign(document.createElement('h4'), { textContent: `Group ${i / 5}` }) : null) });
     list.setCount(10);
     await expect(() => [...viewport.children].map(n => n.localName).join(',')).toBe('h4,div,div,div,div,div,h4,div,div,div,div,div');
+  });
+
+  test('variable heights: rows are measured; jumping to any row lands exactly', async ({ mount, expect }) => {
+    const heightOf = i => (i % 10 === 0 ? 60 : 20);                            // every 10th row is a tall "heading"
+    const { viewport, list } = await setup(mount, { heightOf });
+    list.setCount(3000);
+    for (const i of [1234, 50, 2999, 7]) {
+      const el = list.scrollToIndex(i);
+      const r = el.getBoundingClientRect(), v = viewport.getBoundingClientRect();
+      await expect(() => [el.id, r.top >= v.top - 0.5, r.bottom <= v.bottom + 0.5, Math.round(r.height)]).toEqual([`row-${i}`, true, true, heightOf(i)]);
+    }
+  });
+
+  test('an itemHeight(i) estimate that matches reality needs no correction: the spacer is exact up front', async ({ mount, expect }) => {
+    const heightOf = i => (i % 2 ? 30 : 20);
+    const { viewport, list } = await setup(mount, { heightOf, itemHeight: heightOf });
+    list.setCount(1000);
+    await expect(() => viewport.scrollHeight).toBe(500 * 30 + 500 * 20);
+  });
+
+  test('a row resizing after render (fonts, images) is re-measured; the row in view stays put', async ({ mount, expect }) => {
+    const { viewport, list } = await setup(mount);
+    list.setCount(2000);
+    list.scrollToIndex(500);
+    viewport.scrollTop = 500 * 20;                                              // row 500 at the top
+    await frame();
+    const top = () => Math.round(list.itemAt(500).getBoundingClientRect().top - viewport.getBoundingClientRect().top);
+    await expect(top).toBe(0);
+    list.itemAt(499).style.height = '80px';                                     // the row just above (overscan) grows by 60
+    await frame();
+    await frame();
+    await expect(top).toBe(0);
+    await expect(() => viewport.scrollHeight).toBe(2000 * 20 + 60);
   });
 
   test('refresh re-renders in place; destroy detaches the scroll listener', async ({ mount, expect }) => {
