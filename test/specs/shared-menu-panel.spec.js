@@ -24,7 +24,7 @@ async function setup(mount, items, opts = {}) {
 
 suite('shared/menu-panel', ({ test }) => {
   test('build: menuitems, separators, disabled, danger, icons via renderIcon', async ({ mount, expect }) => {
-    const { panel, menu } = await setup(mount, '<p icon="x">Cut</p><hr><p disabled>Paste</p><p data-variant="danger">Delete</p>',
+    const { panel, menu } = await setup(mount, '<p icon="x">Cut</p><hr><p disabled>Paste</p><p variant="danger">Delete</p>',
       { renderIcon: name => `<svg data-icon="${name}"></svg>` });
     await expect(() => menu.entries.map(e => e.getAttribute('role'))).toEqual(['menuitem', 'menuitem', 'menuitem']);
     await expect(() => panel.querySelector('[role=separator]') !== null).toBe(true);

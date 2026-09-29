@@ -93,7 +93,7 @@ suite('forgo-modal', ({ test }) => {
   });
 
   test('<forgo-modal> clones its content and can reopen', async ({ mount, note, user, expect }) => {
-    const modal = await mount('<forgo-modal title="Heads up"><p>Body <b>text</b></p></forgo-modal>');
+    const modal = await mount('<forgo-modal heading="Heads up"><p>Body <b>text</b></p></forgo-modal>');
     await note('modal.open()');
     let r = modal.open();
     await expect(() => dialog().querySelector('.body b')?.textContent).toBe('text');

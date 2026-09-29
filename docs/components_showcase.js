@@ -292,8 +292,8 @@ import { renderApiPanels } from "./api-panel.js";
     var color = COLOR_ATTR[ctls.color.value];
     var size = SIZE_ATTR[ctls.size.value];
 
-    if (color && color !== "clear") el.setAttribute("data-color", color);
-    if (size) el.setAttribute("data-size", size);
+    if (color && color !== "clear") el.setAttribute("color", color);
+    if (size) el.setAttribute("size", size);
     if (orient === "vertical") el.setAttribute("orientation", "vertical");
     if (ctls.overflow.value === "On") el.setAttribute("overflow", "");
 
@@ -426,7 +426,7 @@ import { renderApiPanels } from "./api-panel.js";
 
       var el = document.createElement(tag);
       el.setAttribute(iconAttr, name);
-      if (sizeAttr) el.setAttribute("data-size", sizeAttr);
+      if (sizeAttr) el.setAttribute("size", sizeAttr);
       if (kind === "Icon Button") el.setAttribute("label", name);
 
       if (color) {

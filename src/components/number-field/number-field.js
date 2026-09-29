@@ -10,17 +10,18 @@
  * range under/overflow, stepMismatch, valueMissing. Enter submits the form.
  *
  * @tag forgo-number-field
- * @attr {string} value - The value.
- * @attr {number} min - Minimum.
- * @attr {number} max - Maximum.
- * @attr {string} [step=1] - Step, or "any" (like <input type=number>: any precision, ±1 steps, no step mismatch).
- * @attr {string} placeholder - Placeholder text.
- * @attr {boolean} readonly - Read-only.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Must have a value to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @wraps input
+ * @attr {string} value - Native: The value.
+ * @attr {number} min - Native: Minimum.
+ * @attr {number} max - Native: Maximum.
+ * @attr {string} [step=1] - Native: Step, or "any" (like <input type=number>: any precision, ±1 steps, no step mismatch).
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {boolean} readonly - Native: Read-only.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The value ('' when empty).
  * @prop {number} valueAsNumber - The value (NaN when empty).
  * @method stepUp(n) - Step up n steps (also stepDown(n)).

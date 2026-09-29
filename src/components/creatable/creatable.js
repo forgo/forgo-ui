@@ -8,14 +8,15 @@
  * pending text and moves on. Submits one delimiter-joined entry under `name`.
  *
  * @tag forgo-creatable
- * @attr {string} value - Initial values, delimiter-separated.
- * @attr {string} placeholder - Placeholder text.
+ * @wraps input
+ * @attr {string} value - Native: Initial values, delimiter-separated.
+ * @attr {string} placeholder - Native: Placeholder text.
  * @attr {string} [delimiter=,] - Commits an entry as it's typed.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Needs at least one value to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Needs at least one value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The values, delimiter-joined (set a string or an array).
  * @prop {string[]} selectedValues - The values.
  * @method setValidate(fn, opts) - Validate entries (sync or async; returns an error message).

@@ -15,7 +15,7 @@
  * @tag forgo-radio-group
  * @attr {string} value - The selected option's value.
  * @attr {'vertical'|'horizontal'} [orientation=vertical] - Layout.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Needs a selection to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).

@@ -11,14 +11,15 @@
  * <option> children stay live.
  *
  * @tag forgo-select
+ * @wraps select
  * @attr {string} value - The selected value.
  * @attr {string} placeholder - Placeholder text.
  * @attr {boolean} [search=true] - Show a search box ("false" hides it).
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Needs a selection to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Needs a selection to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The selected value.
  * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync).
  * @prop {HTMLFormElement|null} form - The owning form.

@@ -10,21 +10,22 @@
  * fallback otherwise); max-rows caps the height.
  *
  * @tag forgo-textarea
+ * @wraps textarea
  * @attr {string} value - The value; also the reset default.
- * @attr {string} placeholder - Placeholder text.
- * @attr {number} [rows=3] - Visible rows.
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {number} [rows=3] - Native: Visible rows.
  * @attr {boolean} autogrow - Grow with the content.
  * @attr {number} max-rows - Cap for autogrow (then it scrolls).
- * @attr {number} minlength - Minimum length.
- * @attr {number} maxlength - Maximum length.
+ * @attr {number} minlength - Native: Minimum length.
+ * @attr {number} maxlength - Native: Maximum length.
  * @attr {boolean} show-count - Show "n / max".
- * @attr {boolean} readonly - Read-only.
- * @attr {string} autocomplete - Autofill hint.
- * @attr {boolean} spellcheck - Spell checking.
- * @attr {'soft'|'hard'|'off'} wrap - Line wrapping (native).
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Must have a value to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {boolean} readonly - Native: Read-only.
+ * @attr {string} autocomplete - Native: Autofill hint.
+ * @attr {boolean} spellcheck - Native: Spell checking.
+ * @attr {'soft'|'hard'|'off'} wrap - Native: Line wrapping (native).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - The value.
  * @method setError(message) - Show an error and mark it invalid (also clearError()).
  * @prop {HTMLFormElement|null} form - The owning form.

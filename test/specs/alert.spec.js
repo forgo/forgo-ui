@@ -66,8 +66,8 @@ suite('forgo-alert', api => {
     await expect(() => b.shadowRoot.querySelector('.actions')).toBeVisible();
   });
 
-  test('data-color overrides the color of any kind; kind keeps the role', async ({ mount, expect }) => {
-    const host = await mount('<forgo-alert kind="danger" data-color="success" heading="Mixed" live>Body</forgo-alert>');
+  test('color overrides the color of any kind; kind keeps the role', async ({ mount, expect }) => {
+    const host = await mount('<forgo-alert kind="danger" color="success" heading="Mixed" live>Body</forgo-alert>');
     const box = () => host.shadowRoot.querySelector('.alert');
     const ref = await mount('<forgo-alert kind="success" heading="Ref">Body</forgo-alert>');
     await expect(() => getComputedStyle(box()).borderLeftColor).toBe(getComputedStyle(ref.shadowRoot.querySelector('.alert')).borderLeftColor);

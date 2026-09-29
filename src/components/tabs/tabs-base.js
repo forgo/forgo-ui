@@ -23,7 +23,7 @@
  * Container attributes (see each subclass for which apply):
  *   value, orientation(vertical), tab-position(top|bottom|left|right),
  *   span(fill|fit-content), justify(left|right), separator, overflow,
- *   data-color, data-size.
+ *   color, size.
  */
 import { css, baseSheets, sizeInheritStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
@@ -124,7 +124,7 @@ export class ForgoTabsBase extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['value', 'orientation', 'overflow', 'span', 'data-size'];
+    return ['value', 'orientation', 'overflow', 'span', 'size'];
   }
 
   connectedCallback() {

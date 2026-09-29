@@ -18,14 +18,14 @@ suite('forgo-badge', api => {
   });
 
   test('count caps at max and carries a text label for AT', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge count="120" max="99" label="unread messages" data-color="danger"></forgo-badge>');
+    const host = await mount('<forgo-badge count="120" max="99" label="unread messages" color="danger"></forgo-badge>');
     await expect(() => host.shadowRoot.querySelector('.count').textContent).toBe('99+');
     await expect(() => host.shadowRoot.querySelector('.sr').textContent).toBe('120 unread messages');
     await expect(() => host.shadowRoot.querySelector('.count').getAttribute('aria-hidden')).toBe('true');
   });
 
   test('dot: a status dot with a label, no visible text', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge dot label="Online" data-color="success"></forgo-badge>');
+    const host = await mount('<forgo-badge dot label="Online" color="success"></forgo-badge>');
     await expect(() => host.shadowRoot.querySelector('.dot')).toBeVisible();
     await expect(() => host.shadowRoot.querySelector('.sr').textContent).toBe('Online');
   });
@@ -36,14 +36,14 @@ suite('forgo-badge', api => {
   });
 
   each(matrix({ variant: ['soft', 'solid', 'outline'], color: ['neutral', 'accent', 'success', 'warn', 'danger'] }),
-    r => `variant=${r.variant} data-color=${r.color} renders`,
+    r => `variant=${r.variant} color=${r.color} renders`,
     async ({ mount, expect }, { variant, color }) => {
-      const host = await mount(`<forgo-badge data-variant="${variant}" data-color="${color}">Tag</forgo-badge>`);
+      const host = await mount(`<forgo-badge variant="${variant}" color="${color}">Tag</forgo-badge>`);
       await expect(() => box(host).getBoundingClientRect().height >= 16).toBe(true);
     });
 
   test('solid uses the color as background', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge data-variant="solid" data-color="success">Live</forgo-badge>');
+    const host = await mount('<forgo-badge variant="solid" color="success">Live</forgo-badge>');
     await expect(() => getComputedStyle(box(host)).backgroundColor).toBe('rgb(34, 197, 94)');
   });
 });

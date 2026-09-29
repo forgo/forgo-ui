@@ -6,7 +6,7 @@
  * from the JSDoc headers), so every playground is complete by construction:
  *
  *   <div class="playground" data-tag="forgo-badge"
- *        data-attrs='{"data-color": "accent"}'    initial attributes (optional)
+ *        data-attrs='{"color": "accent"}'    initial attributes (optional)
  *        data-content="Beta"                      light-DOM content (optional, trusted demo markup)
  *        data-controls='[{"attr": "count", "min": 0}, {"attr": "max", "hide": true}]'
  *                                                 overrides / extras (optional)
@@ -33,8 +33,8 @@
  * Variant grid — rows × columns × states of one component:
  *
  *   <div class="variant-grid" data-tag="forgo-button" data-content="Label"
- *        data-rows='{"data-size":["sm","","lg"]}'
- *        data-cols='{"data-variant":["","primary","danger","ghost"]}'
+ *        data-rows='{"size":["sm","","lg"]}'
+ *        data-cols='{"variant":["","primary","danger","ghost"]}'
  *        data-states='["","disabled"]'></div>
  */
 import { meta, unionValues } from './api.js';
@@ -46,8 +46,8 @@ const SLOT_PRESETS = {
   left: '<forgo-icon slot="left" name="check"></forgo-icon>',
   right: '<forgo-icon slot="right" name="chevron-right"></forgo-icon>',
   icon: '<forgo-icon slot="icon" name="folder"></forgo-icon>',
-  end: '<forgo-badge slot="end" data-size="sm">3</forgo-badge>',
-  actions: '<forgo-button slot="actions" data-size="sm">Undo</forgo-button>',
+  end: '<forgo-badge slot="end" size="sm">3</forgo-badge>',
+  actions: '<forgo-button slot="actions" size="sm">Undo</forgo-button>',
   heading: '<span slot="heading">A <b>rich</b> heading</span>',
   hint: '<span slot="hint">PDF or images · 5 MB max</span>',
   header: '<span slot="header">Settings</span>',
@@ -107,20 +107,20 @@ function makeControl(c, target, changed) {
   const asText = v => (Array.isArray(v) ? v.join(',') : v == null ? '' : String(v));
   let ctl, read;
   if (c.type === 'boolean') {
-    ctl = el('forgo-switch', { id, 'data-size': 'sm' });
+    ctl = el('forgo-switch', { id, 'size': 'sm' });
     ctl.addEventListener('change', () => changed(c, ctl.checked));
     read = () => { ctl.checked = c.prop ? !!target[c.attr] : target.hasAttribute(c.attr); };
   } else if (c.type === 'select' || c.type === 'segmented') {
     const opts = c.options.map(o => el('option', { value: o, text: o === '' ? '—' : o }));
-    ctl = el(c.type === 'select' ? 'forgo-select' : 'forgo-segmented', { id, 'data-size': 'sm' }, ...opts);
+    ctl = el(c.type === 'select' ? 'forgo-select' : 'forgo-segmented', { id, 'size': 'sm' }, ...opts);
     ctl.addEventListener('change', () => changed(c, ctl.value));
     read = () => { const v = current() ?? c.fallback; if (ctl.value !== v) ctl.value = v; };
   } else if (c.type === 'number') {
-    ctl = el('forgo-number-field', { id, step: c.step ?? 'any', min: c.min, max: c.max, 'data-size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
+    ctl = el('forgo-number-field', { id, step: c.step ?? 'any', min: c.min, max: c.max, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
     ctl.addEventListener('change', () => changed(c, ctl.value));
     read = () => { const v = asText(current()); if (ctl.value !== v) ctl.value = v; };
   } else {
-    ctl = el('forgo-input', { id, 'data-size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
+    ctl = el('forgo-input', { id, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
     ctl.addEventListener('change', () => changed(c, ctl.value));
     read = () => { const v = asText(current()); if (ctl.value !== v) ctl.value = v; };
   }
@@ -137,7 +137,7 @@ function slotControls(m, target, slotDemos) {
     if (!slot.name) {
       const textOnly = ![...target.children].some(n => !n.slot);
       if (!textOnly) continue;
-      const input = el('forgo-input', { id, 'data-size': 'sm', 'data-slot': '' });
+      const input = el('forgo-input', { id, 'size': 'sm', 'data-slot': '' });
       input.addEventListener('change', () => {
         for (const n of [...target.childNodes]) if (n.nodeType === Node.TEXT_NODE) n.remove();
         if (input.value) target.prepend(input.value);
@@ -150,7 +150,7 @@ function slotControls(m, target, slotDemos) {
       continue;
     }
     const demo = slotDemos[slot.name];
-    const toggle = el('forgo-switch', { id, 'data-size': 'sm', 'data-slot': slot.name, disabled: !demo && !own(slot.name).length });
+    const toggle = el('forgo-switch', { id, 'size': 'sm', 'data-slot': slot.name, disabled: !demo && !own(slot.name).length });
     toggle.addEventListener('change', () => {
       if (!toggle.checked) { own(slot.name).forEach(n => n.remove()); return; }
       if (own(slot.name).length || !demo) return;
@@ -182,7 +182,7 @@ async function buildPlayground(root) {
   if (root.dataset.content) target.innerHTML = root.dataset.content; // tenet-ok: trusted demo markup from the page author
   const stage = el('div', { class: 'pg-stage' }, target);
 
-  const themeSwitch = el('forgo-segmented', { 'aria-label': 'Preview theme', class: 'pg-theme', 'data-size': 'sm' },
+  const themeSwitch = el('forgo-segmented', { 'aria-label': 'Preview theme', class: 'pg-theme', 'size': 'sm' },
     el('option', { value: '', text: 'Page' }), el('option', { value: 'dark', text: 'Dark' }), el('option', { value: 'light', text: 'Light' }));
   themeSwitch.addEventListener('change', () => {
     if (themeSwitch.value) stage.setAttribute('data-theme', themeSwitch.value);
@@ -211,7 +211,7 @@ async function buildPlayground(root) {
 
   /* methods: the documented ones that take no arguments */
   const methodRows = m.members.filter(x => x.kind === 'method' && /^\w+\(\)$/.test(x.signature || '')).map(x =>
-    el('forgo-button', { 'data-size': 'sm', 'data-method': x.name, title: x.description || null, text: `${x.name}()` }));
+    el('forgo-button', { 'size': 'sm', 'data-method': x.name, title: x.description || null, text: `${x.name}()` }));
   for (const b of methodRows) {
     b.addEventListener('click', async () => {
       const result = await target[b.dataset.method]();

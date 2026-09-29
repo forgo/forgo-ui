@@ -10,13 +10,14 @@
  * Backspace on the trigger removes the last pill. <option> children stay live.
  *
  * @tag forgo-multiselect
+ * @wraps select
  * @attr {string} value - Initial selection, comma-separated (<option selected> also preselects).
  * @attr {string} placeholder - Placeholder text.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
- * @attr {string} name - Form field name.
- * @attr {boolean} required - Needs a selection to submit.
- * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Needs a selection to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - Selected values, comma-joined (set a string or an array).
  * @prop {string[]} selectedValues - Selected values.
  * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync, clear).

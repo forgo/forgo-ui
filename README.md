@@ -79,7 +79,7 @@ src/
   shared/                positioning, controllers, focus-trap, escape (pulled in only when needed)
 theme/
   tokens.css             tier-1 primitives + tier-2 semantic aliases + light remap
-  vocabulary.css         data-variant / data-color mappings (sizes are built in)
+  vocabulary.css         variant / color mappings (sizes are built in)
   default-theme.css      @imports tokens + vocabulary (the batteries-included theme)
   forgo-theme.css        back-compat alias for default-theme.css
 docs/                    landing page + component gallery + forms-test.html
@@ -100,7 +100,7 @@ validation with no hidden inputs. There is no global component stylesheet.
 <link rel="stylesheet" href="theme/default-theme.css">
 <script type="module" src="src/index.js"></script>
 
-<forgo-button data-variant="primary">Save</forgo-button>
+<forgo-button variant="primary">Save</forgo-button>
 ```
 
 **Single component only** (per-component imports are free — this never loads the
@@ -147,17 +147,17 @@ a modern dark baseline with **no stylesheet at all**. Three tiers:
 - **Tier 3** — one component at a time: `--forgo-button-bg`, `--forgo-tree-bg-selected`,
   `--forgo-select-h`… (`theme/tokens.json` lists every one).
 
-Load `theme/default-theme.css` for the token layer plus the `data-variant` /
-`data-color` vocabulary and to make `[data-theme="light"]` live — on `<html>` or
+Load `theme/default-theme.css` for the token layer plus the `variant` /
+`color` vocabulary and to make `[data-theme="light"]` live — on `<html>` or
 any subtree (a light island inside a dark page works). Override any token on
 `:root` or any element.
 
-**Sizes.** Every inline control takes `data-size="sm"`, md (default) or `"lg"`
+**Sizes.** Every inline control takes `size="sm"`, md (default) or `"lg"`
 from one height scale, so rows of controls line up without CSS; `"xs"` is for
 things inside controls (icons, badges). A container (toolbar, button, tabs)
 passes its size to unsized children.
 
-**Colors.** Components with a color take `data-color` from one set: neutral,
+**Colors.** Components with a color take `color` from one set: neutral,
 accent, success, warn, danger, confidential.
 
 ## Status

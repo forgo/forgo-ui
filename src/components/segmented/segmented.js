@@ -15,7 +15,7 @@
  * @tag forgo-segmented
  * @attr {string} values - Options as a comma list (when there are no <option> children).
  * @attr {string} value - The selected value.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {string} value - The selected value.
@@ -37,8 +37,8 @@ const styles = css`
     /* labels run one step smaller than other controls' text */
     --_seg-text: var(--forgo-text-xs, 0.6875rem);
   }
-  :host([data-size="xs"]), :host([data-size="sm"]) { --_seg-text: var(--forgo-text-2xs, 0.65rem); }
-  :host([data-size="lg"]) { --_seg-text: var(--forgo-text-sm, 0.8125rem); }
+  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([size="lg"]) { --_seg-text: var(--forgo-text-sm, 0.8125rem); }
   .wrap {
     display: inline-flex;
     background: var(--forgo-segmented-bg, var(--forgo-surface-2, #232329));

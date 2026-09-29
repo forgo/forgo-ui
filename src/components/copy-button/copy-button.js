@@ -8,12 +8,13 @@
  * After copying, the icon becomes a check for 1.5s and "Copied" is announced.
  *
  * @tag forgo-copy-button
- * @attr {string} value - The text to copy.
+ * @wraps button
+ * @attr {string} value - The text to copy (not the native value).
  * @attr {string} for - Or: id of an element whose value / text is copied.
  * @attr {string} [label=Copy] - Accessible name.
  * @attr {string} [copied-label=Copied] - Announced after copying.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
- * @attr {boolean} disabled - Disabled.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {boolean} disabled - Native: Disabled.
  * @method copy() - Copy now.
  * @event copy - Copied (detail { text }).
  * @event copy-error - Copying failed.

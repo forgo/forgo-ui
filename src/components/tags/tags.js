@@ -13,7 +13,7 @@
  * @tag forgo-tags
  * @attr {string} value - Initial tags, comma-separated.
  * @attr {string} placeholder - Placeholder text.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Needs a tag to submit.

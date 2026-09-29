@@ -15,7 +15,7 @@
  * @attr {string} label - Label text (or use the content).
  * @attr {string} description - Secondary text under the label.
  * @attr {'right'|'left'} [label-position=right] - Which side the label sits on.
- * @attr {'sm'|'md'|'lg'} [data-size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} name - Form field name.
  * @attr {string} [value=on] - Submitted while checked.
  * @attr {boolean} required - Must be checked to submit.
