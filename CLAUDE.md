@@ -105,7 +105,7 @@ src/shared/                behaviour shared across components — each with a sp
                            typeahead, menu-panel, options, states, dir, ids, slots,
                            announce, clipboard, scroll, frame, pointer-drag, resize-handle,
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
-                           css-length, numeric,
+                           css-length, content, range-query, color-scale, numeric,
                            scale, series, format, color, file-type, text, escape
 theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone

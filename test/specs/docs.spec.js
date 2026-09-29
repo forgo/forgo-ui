@@ -28,7 +28,7 @@ async function load(mount, page, hash = '') {
 const undefinedForgo = doc => [...doc.querySelectorAll(':not(:defined)')].filter(n => n.localName.startsWith('forgo-')).map(n => n.localName);
 
 /* Elements that are legitimately zero-size (data holders, closed overlays). */
-const INVISIBLE = new Set(['forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu']);
+const INVISIBLE = new Set(['forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
 const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
@@ -60,7 +60,7 @@ suite('docs', ({ test, each }) => {
     }
     await note(`checked ${sections.length} sections`);
     await expect(() => problems).toEqual([]);
-  });
+  }, { timeout: 15000 });                                                     // visits every section
 
   test('standalone (no stylesheet): every component renders at a usable size', async ({ mount, expect }) => {
     const { doc } = await load(mount, 'standalone.html');
@@ -205,7 +205,7 @@ suite('docs', ({ test, each }) => {
     const { doc } = await load(mount, 'components_showcase.html', '#progress');
     const pg = doc.querySelector('.playground[data-tag="forgo-meter"]');
     const fields = () => [...pg.querySelectorAll('.pg-controls forgo-number-field')];
-    await expect(() => fields().length >= 6).toBe(true);
+    await expect(() => fields().length >= 3).toBe(true);
     await expect(() => fields().filter(f => !f.checkValidity()).map(f => f.dataset.attr)).toEqual([]);
     const max = fields().find(f => f.dataset.attr === 'max');
     max.value = '2';

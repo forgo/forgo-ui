@@ -13,7 +13,7 @@
  *   ends with `></tag>` there — custom elements have no self-closing form
  *   (`<x-y />` is an open tag in HTML), so the end tag is always written
  * - boolean (empty) attributes are bare; values use " (or ' when they hold ")
- *   with & < " escaped; text escapes & and <
+ *   with & and the quote escaped (< > stay literal); text escapes & and <
  * - whitespace-only text between blocks is dropped, runs of whitespace collapse
  *   (<pre> / <textarea> keep theirs); <template> content is formatted, and a
  *   text-only <template> (a code sample's source) is kept verbatim like <pre>
@@ -27,10 +27,12 @@ const RAW = new Set(['pre', 'textarea', 'script', 'style']);
 const RAW_TEXT = new Set(['script', 'style']);
 
 const escText = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+/* attribute values need only & and the quote escaped (< and > are literal
+   there — "60 <= value < 85" stays readable) */
 function attrText(name, value) {
   if (value === '') return name;
-  if (value.includes('"') && !value.includes("'")) return `${name}='${value.replace(/&/g, '&amp;').replace(/</g, '&lt;')}'`;
-  return `${name}="${value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')}"`;
+  if (value.includes('"') && !value.includes("'")) return `${name}='${value.replace(/&/g, '&amp;')}'`;
+  return `${name}="${value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
 }
 
 function toNodes(input) {

@@ -1150,10 +1150,10 @@
         <!-- Progress &amp; meter -->
         <div class="section" id="progress" data-api="forgo-progress, forgo-meter">
           <h2>Progress &amp; meter</h2>
-          <p class="section-desc"><code>&lt;forgo-progress&gt;</code> (<code>role="progressbar"</code>, determinate or indeterminate) and <code>&lt;forgo-meter&gt;</code> (<code>role="meter"</code>, with the HTML <code>&lt;meter&gt;</code> low / high / optimum coloring). <code>value-text</code> templates get <code>{value}</code>, <code>{max}</code>, <code>{percent}</code>.</p>
+          <p class="section-desc"><code>&lt;forgo-progress&gt;</code> (<code>role="progressbar"</code>, determinate or indeterminate) and <code>&lt;forgo-meter&gt;</code> (<code>role="meter"</code>). Both are colored, labelled and named by <strong>levels</strong>: rules written as CSS range queries (<code>60 &lt;= value &lt; 85</code>, <code>percent &gt;= 90</code> — inclusivity is always explicit) that compose in order, the later winning property by property. Use the <code>levels</code> attribute, <code>&lt;forgo-level&gt;</code> children (with announced labels and <code>:state(level-*)</code> names), a continuous <code>color-scale</code> mixed by the browser, or code: <code>.levels</code> and a <code>levelFor(ctx)</code> generator. <code>levelchange</code> fires when the level changes.</p>
           <div class="playground" data-tag="forgo-progress" data-attrs='{"aria-label":"Upload","value":"40","show-value":true}'></div>
-          <div class="playground" data-tag="forgo-meter" data-attrs='{"aria-label":"Disk","value":"0.7","low":"0.6","high":"0.8","optimum":"0.2","show-value":true}'
-               data-controls='[{"attr":"value","step":"0.01"},{"attr":"min","step":"0.01"},{"attr":"max","step":"0.01"},{"attr":"low","step":"0.01"},{"attr":"high","step":"0.01"},{"attr":"optimum","step":"0.01"}]'></div>
+          <div class="playground" data-tag="forgo-meter" data-attrs='{"aria-label":"Disk","value":"0.7","show-value":true,"levels":"value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"}'
+               data-controls='[{"attr":"value","step":"0.01"},{"attr":"min","step":"0.01"},{"attr":"max","step":"0.01"}]'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Progress</div>
@@ -1166,12 +1166,52 @@
               </div>
             </div>
             <div class="demo-box">
-              <div class="demo-label">Meter (optimum low: disk usage)</div>
+              <div class="demo-label">Meter — levels attribute (disk usage)</div>
               <div class="example">
                 <template class="src">
-<forgo-meter aria-label="Disk" value="0.3" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
-<forgo-meter aria-label="Disk" value="0.7" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
-<forgo-meter aria-label="Disk" value="0.92" low="0.6" high="0.8" optimum="0.2" show-value></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.3" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.7" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.92" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">&lt;forgo-level&gt; children: labels ("92% — Critical") and states</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter aria-label="CPU" value="92" max="100" show-value>
+  <forgo-level when="value < 60" color="success" name="ok"></forgo-level>
+  <forgo-level when="60 <= value < 85" color="warn" label="Busy" name="busy"></forgo-level>
+  <forgo-level when="value >= 85" color="danger" label="Critical" name="critical"></forgo-level>
+</forgo-meter>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">color-scale: a continuous color, mixed by the browser</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter aria-label="Load" value="0.15" color-scale="success, warn, danger"></forgo-meter>
+<forgo-meter aria-label="Load" value="0.5" color-scale="success, warn, danger"></forgo-meter>
+<forgo-meter aria-label="Load" value="0.8" color-scale="success, warn, danger"></forgo-meter>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">levelFor(ctx): a generator in code (live)</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter id="demo-meter-live" aria-label="Signal" value="0.4" show-value></forgo-meter>
+<script type="module">
+  const meter = document.getElementById("demo-meter-live");
+  meter.levelFor = ({ ratio }) => ({
+    color: `hsl(${Math.round(ratio * 120)} 70% 45%)`,     // red → green
+    label: ratio < 0.25 ? "Weak" : null,
+  });
+</script>
                 </template>
               </div>
             </div>
