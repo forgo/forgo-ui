@@ -6,7 +6,8 @@
  * optional there):
  *
  *   lineCount, line(i), text          the text
- *   lineTokens(i)*                    a line as [{ t: role, v: text }]
+ *   lineTokens(i)*                    a line as [{ t: role, v: text }], or with a theme [{ v, s: CSS declarations }]
+ *   theme* (get / set), themeColors*  a VS Code theme by name, or null; its editor colors by VS Code's names
  *   selections (get / set)            [{ anchor, head }], the primary first
  *   command(id, args)                 by VS Code's command IDs → whether the text changed
  *   takeEdits()                       edits since last asked: [{ from, to, text }]

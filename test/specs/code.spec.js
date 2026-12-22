@@ -41,6 +41,19 @@ suite('forgo-code', api => {
     await expect(() => codeEl(host).textContent).toBe('let a = 1');
   });
 
+  test('a highlighter’s colors are the block’s; without them, the page’s', async ({ mount, expect }) => {
+    const host = await mount('<forgo-code language="js" code="let a"></forgo-code>');
+    const bg = () => getComputedStyle(host.shadowRoot.querySelector('.frame')).backgroundColor;
+    const fg = () => getComputedStyle(host.shadowRoot.querySelector('pre')).color;
+    const [bg0, fg0] = [bg(), fg()];
+    const themed = text => [document.createTextNode(text)];
+    themed.colors = { background: '#102030', foreground: '#ffeedd' };
+    host.highlighter = themed;
+    await expect(() => [bg(), fg()]).toEqual(['rgb(16, 32, 48)', 'rgb(255, 238, 221)']);
+    host.highlighter = null;
+    await expect(() => [bg() === bg0, fg() === fg0]).toEqual([true, true]);
+  });
+
   test('line numbers', async ({ mount, expect }) => {
     const host = await mount('<forgo-code line-numbers code="a\nb\nc"></forgo-code>');
     await expect(() => host.shadowRoot.querySelector('.gutter').textContent).toBe('1\n2\n3');
