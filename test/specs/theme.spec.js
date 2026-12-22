@@ -61,6 +61,7 @@ suite('theme', ({ test, each }) => {
     'forgo-alert': '<forgo-alert heading="H">Body</forgo-alert>',
     'forgo-progress': '<forgo-progress aria-label="P" value="40"></forgo-progress>',
     'forgo-code': '<forgo-code code="x"></forgo-code>',
+    'forgo-code-editor': '<forgo-code-editor aria-label="C" value="x"></forgo-code-editor>',
     'forgo-copy-button': '<forgo-copy-button value="x"></forgo-copy-button>',
     'forgo-toolbar': '<forgo-toolbar aria-label="T" variant="surface"><button>x</button></forgo-toolbar>',
     'forgo-tree': '<forgo-tree aria-label="T"><forgo-tree-item selected>Item</forgo-tree-item></forgo-tree>',
