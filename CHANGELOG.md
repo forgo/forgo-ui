@@ -5,6 +5,7 @@
 ### New components
 `forgo-layout`, `forgo-accordion` (+ `forgo-accordion-item`), `forgo-number-field`,
 `forgo-badge`, `forgo-alert`, `forgo-progress`, `forgo-meter`, `forgo-copy-button`, `forgo-code`,
+`forgo-code-editor`,
 `forgo-context-menu`, `forgo-toolbar`, `forgo-tree` (+ `forgo-tree-item`), `forgo-scroll-area`,
 `forgo-splitter`, `forgo-file-drop`, `forgo-color-picker`, `forgo-color-swatch`, `forgo-slider`.
 
@@ -63,6 +64,8 @@ Attribute names are never HTML's or the page's (`data-*`): `npm run lint` checks
 - **`forgo-slider`, `forgo-progress`, `forgo-meter`:** `value-position`, `value-align` and
   `value-width` place the readout without the track resizing.
 - **`forgo-code`:** `highlight` uses the library's own html, css and js tokenizers, loaded on first use.
+- **`forgo-code-editor`:** many cursors, VS Code's keys and mouse, folding, sticky scroll. It draws;
+  an `engine` handed to it keeps the text, highlights and runs the commands. Its own is plain text.
 - Modals are native `<dialog>`s. Lists, menus, popovers and tooltips open in the top layer from
   inside their component, so ARIA references to them resolve.
 
