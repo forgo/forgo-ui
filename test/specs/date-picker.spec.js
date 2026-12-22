@@ -1,6 +1,7 @@
+import { ForgoDatePicker } from '../../src/components/date-picker/date-picker.js';
 import '../../src/components/date-picker/date-picker.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 
 const markup = attrs => `<forgo-date-picker ${attrs}></forgo-date-picker>`;
 const field = host => host.shadowRoot.querySelector('.field');
@@ -19,13 +20,23 @@ async function openVia({ user, expect }, host) {
 
 suite('forgo-date-picker', api => {
   const { test, each } = api;
+  upgradeContract(api, { cls: ForgoDatePicker, props: { value: '2026-03-01' }, read: el => el.value, attrs: { 'aria-label': 'D' } });
+  lifecycleContract(api, {
+    markup: markup('aria-label="Date"'),
+    open: async ({ user, expect }, host) => { await user.click(button(host)); await expect(isOpen(host)).toBe(true); },
+    isOpen: host => dialog(host).classList.contains('open'),
+    works: async ({ user, expect }, host) => { await user.click(button(host)); await expect(isOpen(host)).toBe(true); await user.press('Escape'); await expect(isOpen(host)).toBe(false); },
+  });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Due" value="2026-03-15" ${a}`), part: field, state: h => h.value,
     form: { name: 'due', valueAttrs: 'value="2026-03-15"' },
+    open: async ({ user }, h) => { await user.click(button(h)); },
+    isOpen: h => dialog(h).classList.contains('open'),
   });
 
   formControlContract(api, {
+    restore: { state: '2026-05-01', value: '2026-05-01' },
     markup, name: 'due',
     initial: { attrs: 'value="2026-03-15"', value: '2026-03-15' },
     change: async (ctx, host) => { await openVia(ctx, host); await ctx.user.press('ArrowRight'); await ctx.user.press('Enter'); },
@@ -190,4 +201,16 @@ suite('forgo-date-picker', api => {
       await openVia(ctx, host);
       await ctx.expect(() => host.shadowRoot.querySelector('th').textContent.replace('.', '')).toBe(first);
     });
+
+  test('RTL: the calendar grid mirrors ← →', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl">' + markup('aria-label="D" value="2026-03-15"') + '</div>');
+    const h = document.querySelector('forgo-date-picker');
+    await user.click(button(h));
+    await expect(() => focusedDate(h)).toBe('2026-03-15');
+    await user.press('ArrowLeft');
+    await expect(() => focusedDate(h)).toBe('2026-03-16');
+    await user.press('ArrowRight');
+    await expect(() => focusedDate(h)).toBe('2026-03-15');
+    await user.press('Escape');
+  });
 });

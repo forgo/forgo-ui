@@ -1,7 +1,6 @@
 /**
- * <forgo-segmented> — segmented button control (radio group).
+ * A segmented button control (WAI-ARIA radio group).
  *
- * Usage:
  *   <forgo-segmented values="Public,Confidential" value="Public" aria-label="Visibility"></forgo-segmented>
  *   <forgo-segmented name="size" aria-label="Size">
  *     <option value="s">Small</option>
@@ -9,42 +8,59 @@
  *     <option value="l" disabled>Large</option>
  *   </forgo-segmented>
  *
- * Attributes: values (comma-separated), value, name, disabled, aria-label
- * Properties: value (string), disabled, form
- * Events: change (bubbles: true) — user selections only
+ * One Tab stop (the checked option); arrows move *and* select, wrapping and
+ * skipping disabled options (mirrored in RTL); Home/End jump. Options come from
+ * <option> children or `values`, and stay live.
  *
- * WAI-ARIA radio group: one Tab stop (the checked option); Arrow keys move
- * *and* select, wrapping and skipping disabled options; Home/End jump.
- * Form-associated: submits `value` under `name`; form.reset() restores the
- * initial value; <label for> / aria-label name the group.
+ * @tag forgo-segmented
+ * @attr {string} values - Options as a comma list (when there are no <option> children).
+ * @attr {string} value - The selected value.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The selected value.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Selected by the user.
+ * @csspart group - The button group.
+ * @csspart option - Each option.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
+import { isRtl } from '../../shared/dir.js';
+import { readOptions, observeOptions, splitList } from '../../shared/options.js';
 
 const styles = css`
   :host {
     display: inline-flex;
+    max-width: 100%;
+    /* labels run one step smaller than other controls' text */
+    --_seg-text: var(--forgo-text-xs, 0.6875rem);
   }
+  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-text-2xs, 0.65rem); }
+  :host([size="lg"]) { --_seg-text: var(--forgo-text-sm, 0.8125rem); }
   .wrap {
     display: inline-flex;
-    background: var(--forgo-color-bg-3, #232329);
-    border-radius: var(--forgo-radius-sm, 4px);
+    background: var(--forgo-segmented-bg, var(--forgo-surface-2, #232329));
+    border-radius: var(--forgo-segmented-radius, var(--forgo-radius-control, 4px));
     padding: 2px;
+    box-sizing: border-box;
+    max-width: 100%; min-width: 0;
+    min-height: var(--forgo-segmented-h, var(--_size-h, 28px));
     gap: 1px;
   }
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 var(--forgo-space-2, 8px);
-    min-height: var(--forgo-control-h-sm, 24px);
+    padding: 0 var(--forgo-segmented-pad-x, var(--_size-pad, 12px));
     border: none;
-    border-radius: calc(var(--forgo-radius-sm, 4px) - 1px);
+    border-radius: calc(var(--forgo-segmented-radius, var(--forgo-radius-control, 4px)) - 1px);
     background: transparent;
-    color: var(--forgo-color-fg-3, #71717a);
+    color: var(--forgo-text-muted, #71717a);
     font-family: inherit;
-    font-size: var(--forgo-text-xs, 0.6875rem);
-    font-weight: 600;
+    font-size: var(--forgo-segmented-text, var(--_seg-text));
+    font-weight: var(--forgo-segmented-weight, var(--forgo-weight-strong, 600));
     letter-spacing: 0.04em;
     cursor: pointer;
     transition: color var(--forgo-transition, 150ms ease), background var(--forgo-transition, 150ms ease);
@@ -52,33 +68,31 @@ const styles = css`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-height: auto;
+    min-width: 0; flex-shrink: 1;
   }
   button:hover {
-    color: var(--forgo-color-fg-2, #a1a1aa);
+    color: var(--forgo-text-2, #a1a1aa);
   }
   button:disabled {
     opacity: var(--forgo-disabled-opacity, 0.5);
     cursor: var(--forgo-disabled-cursor, not-allowed);
   }
   button.active {
-    background: var(--forgo-color-bg-1, #111113);
-    color: var(--forgo-color-fg, #fafafa);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    background: var(--forgo-surface-sunken, #111113);
+    color: var(--forgo-text, #fafafa);
+    box-shadow: var(--forgo-segmented-shadow-selected, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
   }
   button:focus-visible {
-    box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
     outline: none;
   }
 `;
 
-export class ForgoSegmented extends ForgoBase {
-  static formAssociated = true;
-  static observedAttributes = ['disabled', 'aria-label', 'value'];
+export class ForgoSegmented extends FormControl {
+  static observedAttributes = ['disabled', 'aria-label', 'value', 'values'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(styles);
     this._options = [];
     this._buttons = [];
@@ -92,16 +106,26 @@ export class ForgoSegmented extends ForgoBase {
   }
 
   connectedCallback() {
+    /* <option> children stay live: added / relabelled / removed options re-render */
+    this._stopOptions ||= observeOptions(this, () => { this._renderOptions(); this._sync(); });
     if (this._built) { this._sync(); return; }
     this._built = true;
-    /* Parse options from <option> children or the values attribute */
-    for (const o of this.querySelectorAll('option'))
-      this._options.push({ value: o.value, label: o.textContent, disabled: o.disabled, selected: o.selected && o.hasAttribute('selected') });
-    if (!this._options.length && this.getAttribute('values'))
-      for (let v of this.getAttribute('values').split(',')) { v = v.trim(); this._options.push({ value: v, label: v }); }
-
+    this._renderOptions();
     this._default = this.getAttribute('value') ?? this._options.find(o => o.selected)?.value ?? this._firstEnabled()?.value ?? '';
     this._value = this._default;
+    this._replayEarly();
+    this._sync();
+  }
+
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; }
+
+  /* options from <option> children, else the values attribute */
+  _renderOptions() {
+    this._options = readOptions(this);
+    if (!this._options.length) this._options = splitList(this.getAttribute('values')).map(v => ({ value: v, label: v }));
+    const focused = this._buttons.find(b => b.el === this.shadowRoot.activeElement)?.value;
+    this._wrap.textContent = '';
+    this._buttons = [];
     for (const opt of this._options) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -113,12 +137,15 @@ export class ForgoSegmented extends ForgoBase {
       this._wrap.appendChild(btn);
       this._buttons.push({ el: btn, value: opt.value, disabled: !!opt.disabled });
     }
-    this._sync();
+    /* the selected option went away: fall back to the first enabled one */
+    if (this._value && !this._options.some(o => o.value === this._value)) this._value = this._firstEnabled()?.value ?? '';
+    if (focused !== undefined) (this._buttons.find(b => b.value === focused) || this._buttons.find(b => b.value === this._value))?.el.focus();
   }
 
   attributeChangedCallback(name, _old, val) {
     if (!this._built) return;
     if (name === 'value') { this.value = val ?? ''; return; }
+    if (name === 'values') { this._renderOptions(); this._sync(); return; }
     this._sync();
   }
 
@@ -147,7 +174,7 @@ export class ForgoSegmented extends ForgoBase {
     }
     let cur = this._buttons.findIndex(b => b.el === this.shadowRoot.activeElement);
     if (cur < 0) cur = this._buttons.findIndex(b => b.value === this._value);
-    const next = nextRadio(e.key, this._buttons, cur);
+    const next = nextRadio(e.key, this._buttons, cur, { rtl: isRtl(this) });
     if (next < 0) return;
     e.preventDefault();
     this._select(this._buttons[next].value, true);
@@ -173,10 +200,7 @@ export class ForgoSegmented extends ForgoBase {
   }
 
   get value() { return this._value; }
-  set value(v) { this._value = v == null ? '' : String(v); if (this._built) this._sync(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
+  set value(v) { if (this._early('value', v)) return; this._value = v == null ? '' : String(v); this._sync(); }
   focus(opts) { (this._buttons.find(b => b.el.tabIndex === 0)?.el)?.focus(opts); }
 }
 

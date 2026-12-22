@@ -18,6 +18,7 @@ export function syntheticDriver(win = window) {
   const mods = new Set();
   let hovered = null;
   let pressed = null;           // element that received mousedown
+  let suppressCompat = false;   // pointerdown was cancelled → no mousedown/mouseup
   const dirty = new WeakMap();  // text control → value at focus time
 
   const modProps = () => Object.fromEntries(Object.values(MODIFIERS).map(m => [m.prop, mods.has(m.key)]));
@@ -141,6 +142,24 @@ export function syntheticDriver(win = window) {
     }
     if (key === 'Enter' && (t.localName === 'button' || t.localName === 'summary' || (t.localName === 'a' && t.href) ||
         (t.localName === 'input' && /^(submit|reset|button|image)$/.test(t.type)))) activate(t);
+    if (SCROLL_KEYS.has(key) && !(key === ' ' && SPACE_ACTIVATES(t))) scrollByKey(t, key);
+  }
+
+  /* browser default: scroll keys scroll the nearest scrollable ancestor */
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  function scrollByKey(t, key) {
+    const x = key === 'ArrowLeft' || key === 'ArrowRight';
+    const can = el => {
+      const cs = getComputedStyle(el);
+      return x ? /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth
+        : /auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight;
+    };
+    const el = ancestors(t).find(can) || doc.scrollingElement;
+    const page = (x ? el.clientWidth : el.clientHeight) * 0.875;
+    const d = { ArrowUp: -40, ArrowDown: 40, ArrowLeft: -40, ArrowRight: 40, PageUp: -page, PageDown: page, ' ': mods.has('Shift') ? -page : page }[key];
+    if (key === 'Home') el.scrollTop = 0;
+    else if (key === 'End') el.scrollTop = el.scrollHeight;
+    else if (x) el.scrollLeft += d; else el.scrollTop += d;
   }
 
   const SPACE_ACTIVATES = t => t && (t.localName === 'button' || t.localName === 'summary' ||
@@ -153,7 +172,8 @@ export function syntheticDriver(win = window) {
     trusted: false,
 
     async move(x, y) {
-      const t = deepElementFromPoint(x, y, doc);
+      /* while a button is held the page keeps getting moves, even off its edges */
+      const t = deepElementFromPoint(x, y, doc) || (pressed ? doc.documentElement : null);
       setHover(t, x, y);
       if (t) {
         fire(t, PointerEvent, 'pointermove', mouseInit(x, y, { pointerType: 'mouse', buttons: pressed ? 1 : 0 }));
@@ -165,16 +185,20 @@ export function syntheticDriver(win = window) {
       const t = deepElementFromPoint(x, y, doc);
       if (!t) return;
       pressed = t;
-      fire(t, PointerEvent, 'pointerdown', mouseInit(x, y, { pointerType: 'mouse', buttons: 1, isPrimary: true }));
+      /* like browsers: a cancelled pointerdown suppresses the compatibility
+         mouse events (mousedown/mouseup) and their default focus change */
+      suppressCompat = !fire(t, PointerEvent, 'pointerdown', mouseInit(x, y, { pointerType: 'mouse', buttons: 1, isPrimary: true }));
+      if (suppressCompat) return;
       if (fire(t, MouseEvent, 'mousedown', mouseInit(x, y, { buttons: 1, detail: 1 })))
         focusEl(mouseFocusTarget(t));
     },
 
     async up(x, y) {
-      const t = deepElementFromPoint(x, y, doc);
+      const t = deepElementFromPoint(x, y, doc) || (pressed ? doc.documentElement : null);
       if (!t) { pressed = null; return; }
       fire(t, PointerEvent, 'pointerup', mouseInit(x, y, { pointerType: 'mouse', isPrimary: true }));
-      fire(t, MouseEvent, 'mouseup', mouseInit(x, y, { detail: 1 }));
+      if (!suppressCompat) fire(t, MouseEvent, 'mouseup', mouseInit(x, y, { detail: 1 }));
+      suppressCompat = false;
       /* click goes to the nearest common composed ancestor of down/up targets */
       const downChain = ancestors(pressed);
       const common = ancestors(t).find(n => downChain.includes(n));
@@ -188,6 +212,19 @@ export function syntheticDriver(win = window) {
       await this.move(x, y);
       await this.down(x, y);
       await this.up(x, y);
+    },
+
+    /* secondary button: down/up with button 2, then `contextmenu` (no click) */
+    async contextClick(x, y) {
+      await this.move(x, y);
+      const t = deepElementFromPoint(x, y, doc);
+      if (!t) return;
+      const init = extra => mouseInit(x, y, { button: 2, ...extra });
+      fire(t, PointerEvent, 'pointerdown', init({ pointerType: 'mouse', buttons: 2 }));
+      if (fire(t, MouseEvent, 'mousedown', init({ buttons: 2 }))) focusEl(mouseFocusTarget(t));
+      fire(t, PointerEvent, 'pointerup', init({ pointerType: 'mouse' }));
+      fire(t, MouseEvent, 'mouseup', init({}));
+      fire(t, MouseEvent, 'contextmenu', init({}));
     },
 
     async keyDown(name) {

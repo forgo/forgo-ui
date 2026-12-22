@@ -8,6 +8,7 @@
  *   node test/cli.mjs --headed            open the visual runner in a real window (trusted input)
  *   node test/cli.mjs --runner            run headless *through* the visual runner UI (self-test of the UI + iframe input)
  *   node test/cli.mjs --debug             log every trusted-input bridge call
+ *   --stuck-after=<ms>                    per-test watchdog (default 30000): names a test that never finishes
  *
  * Pieces:
  *   1. scripts/serve.mjs static server over the repo root (random port, no-store)
@@ -141,7 +142,7 @@ function inputBridge(cdp, session) {
       /* `buttons` is the state *after* this event: a release must report 0, or
          Chrome thinks the button is still held and the next move starts a drag
          (headless then waits forever on drag-and-drop). */
-      if (type === 'mousePressed') buttons = 1;
+      if (type === 'mousePressed') buttons = button === 'right' ? 2 : 1;
       if (type === 'mouseReleased') buttons = 0;
       await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : button, buttons, clickCount, modifiers });
     },
@@ -188,13 +189,21 @@ async function main() {
 
     const bridge = inputBridge(cdp, session);
     const consoleErrors = [];
-    cdp.on('Runtime.exceptionThrown', p => consoleErrors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text));
+    let started = false, finishEarly = () => {};
+    cdp.on('Runtime.exceptionThrown', p => {
+      const desc = p.exceptionDetails.exception?.description || p.exceptionDetails.text;
+      consoleErrors.push(desc);
+      /* a spec module that throws while loading never starts the run: fail now */
+      if (!started) finishEarly({ loadError: desc });
+    });
     cdp.on('Runtime.consoleAPICalled', p => {
       if (p.type === 'error') consoleErrors.push(p.args.map(a => a.value ?? a.description).join(' '));
     });
 
-    let finish;
+    let finish, watchdog, current = null;
+    const STUCK_MS = Number(args['stuck-after'] || 30_000);
     const finished = new Promise(r => { finish = r; });
+    finishEarly = r => finish(r);
     const failures = [];
 
     cdp.on('Runtime.bindingCalled', async ({ name, payload, executionContextId }) => {
@@ -215,7 +224,15 @@ async function main() {
       }
       if (name !== '__forgoReport') return;
       const msg = JSON.parse(payload);
-      if (msg.type === 'run-start') console.log(dim(`forgo-ui tests — ${msg.total} tests, ${msg.driver} driver\n`));
+      /* watchdog: a single test that never finishes (e.g. a runaway sync loop
+         freezing the page) is named and the run aborted, instead of a silent
+         whole-run timeout */
+      clearTimeout(watchdog);
+      if (msg.type === 'test-start') {
+        current = msg.id;
+        watchdog = setTimeout(() => finish({ stuck: current }), STUCK_MS);
+      }
+      if (msg.type === 'run-start') { started = true; clearTimeout(startTimer); console.log(dim(`forgo-ui tests — ${msg.total} tests, ${msg.driver} driver\n`)); }
       if (msg.type === 'test-end') printResult(msg.result, failures);
       if (msg.type === 'run-end') finish(msg);
     });
@@ -233,13 +250,22 @@ async function main() {
       ? `${base}/test/?${new URLSearchParams({ driver: DRIVER, autorun: '1', ...grep })}`
       : `${base}/test/frame.html?${new URLSearchParams({ mode: 'ci', driver: DRIVER, ...grep })}`;
     await send('Page.navigate', { url: target });
+    var startTimer = setTimeout(() => finish({ noStart: true }), 20_000);
 
     const timer = setTimeout(() => finish({ timeout: true }), TIMEOUT);
     const summary = await finished;
     clearTimeout(timer);
 
-    if (summary.timeout) {
+    clearTimeout(watchdog);
+    clearTimeout(startTimer);
+    if (summary.loadError || summary.noStart) {
+      console.log(red(`\n✗ the run never started${summary.loadError ? ' — a module threw while loading' : ' (no run-start in 20s)'}`));
+      exitCode = 1;
+    } else if (summary.stuck) {
+      console.log(red(`\n✗ stuck: "${summary.stuck}" did not finish within ${STUCK_MS}ms — the page may be frozen (e.g. an infinite loop)`));
+    } else if (summary.timeout) {
       console.log(red(`\n✗ run timed out after ${TIMEOUT}ms`));
+      exitCode = 1;
     } else {
       console.log(`\n${bold('Summary')}  ${green(`${summary.passed} passed`)}  ${summary.failed ? red(`${summary.failed} failed`) : dim('0 failed')}  ${summary.fixme ? yellow(`${summary.fixme} fixme`) : ''}  ${dim(`${summary.ms}ms`)}`);
       exitCode = summary.failed ? 1 : 0;

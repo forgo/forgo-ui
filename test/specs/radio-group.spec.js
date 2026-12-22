@@ -1,6 +1,7 @@
+import { ForgoRadioGroup } from '../../src/components/radio-group/radio-group.js';
 import '../../src/components/radio-group/radio-group.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const OPTS = '<option value="free">Free</option><option value="pro" description="Unlimited projects">Pro</option><option value="ent" disabled>Enterprise</option><option value="team">Team</option>';
 const markup = attrs => `<forgo-radio-group ${attrs}>${OPTS}</forgo-radio-group>`;
@@ -10,6 +11,7 @@ const checked = host => host.shadowRoot.querySelector('[aria-checked=true]') || 
 
 suite('forgo-radio-group', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoRadioGroup, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'R' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Plan" value="pro" ${a}`), part: checked, state: h => h.value,
@@ -17,6 +19,7 @@ suite('forgo-radio-group', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'free', value: 'free' },
     markup, name: 'plan',
     initial: { attrs: 'value="pro"', value: 'pro' },
     change: ({ user }, host) => user.click(radio(host, 'Team')),
@@ -93,5 +96,23 @@ suite('forgo-radio-group', api => {
   test('horizontal orientation lays options in a row', async ({ mount, expect }) => {
     const host = await mount(markup('aria-label="Plan" orientation="horizontal"'));
     await expect(() => Math.round(radio(host, 'Free')().getBoundingClientRect().top) === Math.round(radio(host, 'Team')().getBoundingClientRect().top)).toBe(true);
+  });
+
+  test('RTL: ← selects the next option', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl"><forgo-radio-group aria-label="R" orientation="horizontal" value="a"><option value="a">A</option><option value="b">B</option></forgo-radio-group></div>');
+    const h = document.querySelector('forgo-radio-group');
+    h.shadowRoot.querySelector('[aria-checked="true"]').focus();
+    await user.press('ArrowLeft');
+    await expect(() => h.value).toBe('b');
+  });
+
+  test('mutations: options added or removed after connect are reflected', async ({ mount, expect }) => {
+    const host = await mount('<forgo-radio-group aria-label="R" value="a"><option value="a">A</option><option value="b">B</option></forgo-radio-group>');
+    const labels = () => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(r => r.textContent.trim());
+    host.insertAdjacentHTML('beforeend', '<option value="c">C</option>');
+    await expect(labels).toEqual(['A', 'B', 'C']);
+    host.querySelector('option[value="b"]').remove();
+    await expect(labels).toEqual(['A', 'C']);
+    await expect(() => host.value).toBe('a');
   });
 });

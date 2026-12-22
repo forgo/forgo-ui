@@ -28,7 +28,9 @@ const NAMED = {
   End:        { code: 'End',        keyCode: 35 },
   PageUp:     { code: 'PageUp',     keyCode: 33 },
   PageDown:   { code: 'PageDown',   keyCode: 34 },
+  ContextMenu: { code: 'ContextMenu', keyCode: 93 },
 };
+for (let n = 1; n <= 12; n++) NAMED[`F${n}`] = { code: `F${n}`, keyCode: 111 + n };
 
 /* Printable punctuation → physical key + Windows VK. Deriving VK from the char
    code is wrong for these ('.' is 46 = VK_DELETE, so Chrome deleted instead of

@@ -12,75 +12,91 @@
 </head>
 
 <body>
-  <div class="showcase">
-    <div class="showcase-header">
-      <div class="showcase-topbar">
-        <a class="showcase-brand" href="./index.html">
-          <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
-          <span class="brand">components</span>
-        </a>
-        <div class="showcase-topbar-actions">
-          <a class="showcase-toplink" href="./index.html">Overview</a>
-          <a class="showcase-toplink" href="./forms-test.html">Forms</a>
-          <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">Light</button>
-        </div>
+  <!-- The page shell is a <forgo-layout>: it fills the window, so the document
+       never scrolls — the nav and the content each scroll on their own. -->
+  <forgo-layout id="shell" resizable="left" left-size="240" left-min="180" left-max="420">
+    <header slot="header" class="showcase-topbar">
+      <forgo-icon-button id="nav-toggle" class="showcase-nav-toggle" icon="menu" label="Component navigation"
+                         variant="ghost"></forgo-icon-button>
+      <a class="showcase-brand" href="./index.html">
+        <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
+        <span class="brand">components</span>
+      </a>
+      <div class="showcase-topbar-actions">
+        <a class="showcase-toplink" href="./index.html">Overview</a>
+        <a class="showcase-toplink" href="./forms-test.html">Forms</a>
+        <forgo-segmented id="theme-mode" aria-label="Theme" value="system">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </forgo-segmented>
       </div>
-      <p>
-        Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
-        exposes its surface entirely through CSS custom properties. Each example
-        below ships copyable markup. Flip the dark/light toggle above, or the
-        <strong>Starter theme</strong> switch under
-        <a class="showcase-toplink" href="#tokens-colors">Tokens</a> to see the
-        bare-primitive baseline (components with no theme loaded).
-      </p>
-    </div>
+    </header>
 
-    <!-- Mobile/narrow nav: a select that mirrors the sidebar. -->
-    <div class="showcase-nav-mobile">
-      <label for="showcase-nav-select" class="demo-label">Component</label>
-      <select id="showcase-nav-select" aria-label="Component navigation"></select>
-    </div>
-
-    <div class="showcase-body">
-      <nav class="showcase-nav" aria-label="Component navigation">
+      <nav slot="left" class="showcase-nav" aria-label="Component navigation">
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Tokens</div>
           <a class="showcase-nav-link" href="#tokens-colors">Colors</a>
           <a class="showcase-nav-link" href="#tokens-typography">Typography</a>
           <a class="showcase-nav-link" href="#tokens-spacing">Spacing</a>
+          <a class="showcase-nav-link" href="#tokens-sizes">Sizes &amp; alignment</a>
+          <a class="showcase-nav-link" href="#tokens-themes">Light / dark</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Form</div>
           <a class="showcase-nav-link" href="#button">forgo-button</a>
-          <a class="showcase-nav-link" href="#input">forgo-input</a>
           <a class="showcase-nav-link" href="#checkbox">forgo-checkbox</a>
-          <a class="showcase-nav-link" href="#switch">forgo-switch</a>
-          <a class="showcase-nav-link" href="#radio-group">forgo-radio-group</a>
-          <a class="showcase-nav-link" href="#textarea">forgo-textarea</a>
+          <a class="showcase-nav-link" href="#color">forgo-color-picker / swatch</a>
           <a class="showcase-nav-link" href="#combobox">forgo-combobox</a>
-          <a class="showcase-nav-link" href="#date-picker">forgo-date-picker</a>
-          <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
-          <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
+          <a class="showcase-nav-link" href="#date-picker">forgo-date-picker</a>
+          <a class="showcase-nav-link" href="#file-drop">forgo-file-drop</a>
+          <a class="showcase-nav-link" href="#input">forgo-input</a>
+          <a class="showcase-nav-link" href="#number-field">forgo-number-field</a>
+          <a class="showcase-nav-link" href="#radio-group">forgo-radio-group</a>
+          <a class="showcase-nav-link" href="#segmented">forgo-segmented</a>
+          <a class="showcase-nav-link" href="#select">forgo-select / multiselect / tags</a>
+          <a class="showcase-nav-link" href="#slider">forgo-slider</a>
+          <a class="showcase-nav-link" href="#switch">forgo-switch</a>
+          <a class="showcase-nav-link" href="#textarea">forgo-textarea</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Display</div>
+          <a class="showcase-nav-link" href="#alert">forgo-alert</a>
+          <a class="showcase-nav-link" href="#badge">forgo-badge</a>
+          <a class="showcase-nav-link" href="#code">forgo-code / copy-button</a>
           <a class="showcase-nav-link" href="#icon">forgo-icon / icon-button</a>
+          <a class="showcase-nav-link" href="#progress">forgo-progress / meter</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Navigation</div>
+          <a class="showcase-nav-link" href="#accordion">forgo-accordion</a>
           <a class="showcase-nav-link" href="#tabs">forgo-tabs (line / box / folder)</a>
+          <a class="showcase-nav-link" href="#toolbar">forgo-toolbar</a>
+          <a class="showcase-nav-link" href="#tree">forgo-tree</a>
+        </div>
+        <div class="showcase-nav-group">
+          <div class="showcase-nav-heading">Layout</div>
+          <a class="showcase-nav-link" href="#layout">forgo-layout</a>
+          <a class="showcase-nav-link" href="#scroll-area">forgo-scroll-area</a>
+          <a class="showcase-nav-link" href="#splitter">forgo-splitter</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Overlays</div>
-          <a class="showcase-nav-link" href="#tooltip">forgo-tooltip</a>
-          <a class="showcase-nav-link" href="#popover-menu">forgo-popover &amp; menu</a>
-          <a class="showcase-nav-link" href="#modal">modal / confirm / prompt / toast</a>
           <a class="showcase-nav-link" href="#drawer">forgo-drawer</a>
+          <a class="showcase-nav-link" href="#modal">forgo-modal / confirm / prompt / toast</a>
+          <a class="showcase-nav-link" href="#popover-menu">forgo-popover &amp; menu</a>
+          <a class="showcase-nav-link" href="#tooltip">forgo-tooltip</a>
         </div>
       </nav>
 
       <main class="showcase-main">
+        <p class="showcase-intro">
+          Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
+          exposes its surface entirely through CSS custom properties. Each example
+          below ships copyable markup. Flip the dark/light toggle above, or the
+          <strong>Starter theme</strong> switch under
+          <a class="showcase-toplink" href="#tokens-colors">Tokens</a> to see the
+          bare-primitive baseline (components with no theme loaded).
+        </p>
 
         <!-- Colors -->
         <div class="section" id="tokens-colors">
@@ -191,60 +207,157 @@
           </div>
         </div>
 
+        <!-- Sizes & alignment -->
+        <div class="section" id="tokens-sizes">
+          <h2>Sizes &amp; alignment</h2>
+          <p class="section-desc">
+            One size scale for the whole library: <code>size="sm"</code>, md (default) and <code>"lg"</code> on any
+            control give the same height (<code>--forgo-control-h-sm</code> / <code>--forgo-control-h</code> /
+            <code>--forgo-control-h-lg</code>), so a row of controls lines up with no CSS. <code>"xs"</code> is for things
+            that sit <em>inside</em> controls — icons (<code>--forgo-glyph-*</code>) and badges. A component's own
+            <code>--forgo-&lt;tag&gt;-h</code> still wins; toolbars, buttons and tabs pass their size to children.
+          </p>
+          <div class="demo-box demo-box-wide">
+            <div class="demo-label">sm · md · lg</div>
+            <div class="size-rows">
+<div class="size-row">
+  <forgo-button size="sm">Save</forgo-button>
+  <forgo-button size="sm" variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-icon-button size="sm" icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input size="sm" aria-label="Name" placeholder="Name" width="120"></forgo-input>
+  <forgo-select size="sm" aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
+  <forgo-number-field size="sm" aria-label="Seats" value="3" width="96"></forgo-number-field>
+  <forgo-segmented size="sm" aria-label="View" values="Grid,List"></forgo-segmented>
+  <forgo-color-swatch size="sm" label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch size="sm">Live</forgo-switch>
+  <forgo-checkbox size="sm">Notify</forgo-checkbox>
+  <forgo-badge size="xs" color="accent">new</forgo-badge>
+</div>
+<div class="size-row">
+  <forgo-button>Save</forgo-button>
+  <forgo-button variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input aria-label="Name" placeholder="Name" width="120"></forgo-input>
+  <forgo-select aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
+  <forgo-number-field aria-label="Seats" value="3" width="96"></forgo-number-field>
+  <forgo-segmented aria-label="View" values="Grid,List"></forgo-segmented>
+  <forgo-color-swatch label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch>Live</forgo-switch>
+  <forgo-checkbox>Notify</forgo-checkbox>
+  <forgo-badge size="sm" color="accent">new</forgo-badge>
+</div>
+<div class="size-row">
+  <forgo-button size="lg">Save</forgo-button>
+  <forgo-button size="lg" variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-icon-button size="lg" icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input size="lg" aria-label="Name" placeholder="Name" width="120"></forgo-input>
+  <forgo-select size="lg" aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
+  <forgo-number-field size="lg" aria-label="Seats" value="3" width="96"></forgo-number-field>
+  <forgo-segmented size="lg" aria-label="View" values="Grid,List"></forgo-segmented>
+  <forgo-color-swatch size="lg" label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch size="lg">Live</forgo-switch>
+  <forgo-checkbox size="lg">Notify</forgo-checkbox>
+  <forgo-badge size="sm" color="accent">new</forgo-badge>
+</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Light / dark -->
+        <div class="section" id="tokens-themes">
+          <h2>Light / dark</h2>
+          <p class="section-desc">
+            Every color resolves through tier-2 tokens (<code>--forgo-surface</code>, <code>--forgo-accent-soft</code>,
+            <code>--forgo-hover-bg</code>…), so a <code>data-theme</code> attribute on any subtree retheme its
+            components — side by side, independent of the page theme.
+          </p>
+          <div class="theme-panes">
+            <div class="theme-pane-wrap" data-theme="dark"><div class="demo-label">data-theme="dark"</div>
+<div class="theme-pane">
+  <forgo-toolbar aria-label="Formatting" variant="surface">
+    <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+    <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+    <hr>
+    <forgo-button variant="primary">Publish</forgo-button>
+  </forgo-toolbar>
+  <div class="theme-pane-row">
+    <forgo-input aria-label="Email" placeholder="you@example.com" width="170"></forgo-input>
+    <forgo-select aria-label="Role" width="120"><option value="dev">Developer</option></forgo-select>
+  </div>
+  <div class="theme-pane-row">
+    <forgo-checkbox checked>Checked</forgo-checkbox><forgo-switch checked>On</forgo-switch>
+    <forgo-segmented aria-label="Range" values="Day,Week,Month" value="Week"></forgo-segmented>
+  </div>
+  <forgo-slider aria-label="Volume" value="60"></forgo-slider>
+  <div class="theme-pane-row">
+    <forgo-badge>neutral</forgo-badge><forgo-badge color="accent">accent</forgo-badge><forgo-badge color="success">success</forgo-badge>
+    <forgo-badge color="warn">warn</forgo-badge><forgo-badge color="danger">danger</forgo-badge><forgo-badge color="confidential">confidential</forgo-badge>
+  </div>
+  <forgo-alert kind="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
+  <forgo-tabs-line value="a"><forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab></forgo-tabs-line>
+  <forgo-progress aria-label="Upload" value="70"></forgo-progress>
+</div></div>
+            <div class="theme-pane-wrap" data-theme="light"><div class="demo-label">data-theme="light"</div>
+<div class="theme-pane">
+  <forgo-toolbar aria-label="Formatting" variant="surface">
+    <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+    <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+    <hr>
+    <forgo-button variant="primary">Publish</forgo-button>
+  </forgo-toolbar>
+  <div class="theme-pane-row">
+    <forgo-input aria-label="Email" placeholder="you@example.com" width="170"></forgo-input>
+    <forgo-select aria-label="Role" width="120"><option value="dev">Developer</option></forgo-select>
+  </div>
+  <div class="theme-pane-row">
+    <forgo-checkbox checked>Checked</forgo-checkbox><forgo-switch checked>On</forgo-switch>
+    <forgo-segmented aria-label="Range" values="Day,Week,Month" value="Week"></forgo-segmented>
+  </div>
+  <forgo-slider aria-label="Volume" value="60"></forgo-slider>
+  <div class="theme-pane-row">
+    <forgo-badge>neutral</forgo-badge><forgo-badge color="accent">accent</forgo-badge><forgo-badge color="success">success</forgo-badge>
+    <forgo-badge color="warn">warn</forgo-badge><forgo-badge color="danger">danger</forgo-badge><forgo-badge color="confidential">confidential</forgo-badge>
+  </div>
+  <forgo-alert kind="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
+  <forgo-tabs-line value="a"><forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab></forgo-tabs-line>
+  <forgo-progress aria-label="Upload" value="70"></forgo-progress>
+</div></div>
+          </div>
+        </div>
+
         <!-- Button (interactive playground) -->
-        <div class="section" id="button">
+        <div class="section" id="button" data-api="forgo-button">
           <h2>Buttons</h2>
           <p class="section-desc">
             <code>&lt;forgo-button&gt;</code> wraps a native <code>button</code> and exposes
             its surface via <code>--forgo-button-*</code> properties. Three slots —
             <code>left</code>, default (label), <code>right</code> — accept any icon or
-            content. The starter theme adds <code>data-variant</code> and
-            <code>data-size</code> shortcuts.
+            content. The starter theme adds <code>variant</code> and
+            <code>size</code> shortcuts.
           </p>
 
-          <div class="demo-box demo-box-wide">
-            <div class="btn-demo-controls">
-              <div class="btn-demo-control">
-                <span class="demo-label">Variant</span>
-                <forgo-segmented id="btn-demo-variant" values="Default,Primary,Success,Warning,Danger,Ghost" value="Primary"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Size</span>
-                <forgo-segmented id="btn-demo-size" values="Small,Default,Large" value="Default"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">State</span>
-                <forgo-segmented id="btn-demo-state" values="Enabled,Disabled" value="Enabled"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Width</span>
-                <forgo-segmented id="btn-demo-width" values="Auto,Full" value="Auto"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Justify</span>
-                <forgo-segmented id="btn-demo-justify" values="Left,Center,Right" value="Center"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Left slot</span>
-                <forgo-segmented id="btn-demo-left" values="None,Icon" value="None"></forgo-segmented>
-              </div>
-              <div class="btn-demo-control">
-                <span class="demo-label">Right slot</span>
-                <forgo-segmented id="btn-demo-right" values="None,Icon" value="None"></forgo-segmented>
-              </div>
-            </div>
-            <div id="btn-demo-stage" class="btn-demo-stage"></div>
-          </div>
+          <div class="playground" data-tag="forgo-button" data-content='Save changes'></div>
+
+          <div class="variant-grid" data-tag="forgo-button" data-content="Label"
+               data-rows='{"size":["sm","","lg"]}'
+               data-cols='{"variant":["","primary","danger","ghost"]}'
+               data-states='["","disabled"]'></div>
+
+
+
         </div>
 
         <!-- Input -->
-        <div class="section" id="input">
+        <div class="section" id="input" data-api="forgo-input">
           <h2>Input</h2>
           <p class="section-desc">
             <code>&lt;forgo-input&gt;</code> is a Shadow-DOM, form-associated text input
             (<code>ElementInternals</code>) with prefix and password-toggle support —
             it submits with the form and validates natively, no hidden input.
           </p>
+
+          <div class="playground" data-tag="forgo-input" data-attrs='{"aria-label":"Playground input","placeholder":"Type here"}'></div>
+
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -292,7 +405,7 @@
         </div>
 
         <!-- Checkbox -->
-        <div class="section" id="checkbox">
+        <div class="section" id="checkbox" data-api="forgo-checkbox">
           <h2>Checkbox</h2>
           <p class="section-desc">
             <code>&lt;forgo-checkbox&gt;</code> supports <code>label</code>,
@@ -300,6 +413,9 @@
             <code>disabled</code>, <code>required</code> and <code>label-position</code>; the label can
             also be the element's content. Click or press <kbd>Space</kbd> to toggle.
           </p>
+
+          <div class="playground" data-tag="forgo-checkbox" data-content='Accept terms'></div>
+
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -329,13 +445,16 @@
         </div>
 
         <!-- Switch -->
-        <div class="section" id="switch">
+        <div class="section" id="switch" data-api="forgo-switch">
           <h2>Switch</h2>
           <p class="section-desc">
             <code>&lt;forgo-switch&gt;</code> is an on/off toggle (<code>role="switch"</code>). Click, <kbd>Space</kbd>
             or <kbd>Enter</kbd> toggles. Form-associated: submits <code>value</code> while on; supports
             <code>required</code>, <code>disabled</code> and <code>label-position</code>.
           </p>
+
+          <div class="playground" data-tag="forgo-switch" data-attrs='{"checked":true}' data-content='Email alerts'></div>
+
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">States</div>
@@ -360,12 +479,14 @@
         </div>
 
         <!-- Radio group -->
-        <div class="section" id="radio-group">
+        <div class="section" id="radio-group" data-api="forgo-radio-group">
           <h2>Radio group</h2>
           <p class="section-desc">
             <code>&lt;forgo-radio-group&gt;</code> renders <code>&lt;option&gt;</code> children as radios with optional
             <code>description</code>s. One <kbd>Tab</kbd> stop; arrow keys move and select, skipping disabled options.
           </p>
+          <div class="playground" data-tag="forgo-radio-group" data-attrs='{"aria-label":"Plan","value":"pro"}'
+               data-content='<option value="free">Free</option><option value="pro" description="Unlimited projects">Pro</option><option value="ent" description="Talk to sales">Enterprise</option>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Vertical</div>
@@ -395,13 +516,14 @@
         </div>
 
         <!-- Textarea -->
-        <div class="section" id="textarea">
+        <div class="section" id="textarea" data-api="forgo-textarea">
           <h2>Textarea</h2>
           <p class="section-desc">
             <code>&lt;forgo-textarea&gt;</code>: multi-line, form-associated, native validation. <code>autogrow</code>
             (with <code>max-rows</code>) grows with content; <code>show-count</code> adds a counter that is announced
             only near the <code>maxlength</code>.
           </p>
+          <div class="playground" data-tag="forgo-textarea" data-attrs='{"aria-label":"Note","placeholder":"Type a few lines…","maxlength":"140","show-count":true}'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Autogrow</div>
@@ -423,14 +545,18 @@
         </div>
 
         <!-- Combobox -->
-        <div class="section" id="combobox">
+        <div class="section" id="combobox" data-api="forgo-combobox">
           <h2>Combobox</h2>
           <p class="section-desc">
-            <code>&lt;forgo-combobox&gt;</code>: an editable field with filtered suggestions. Focus stays in the field
-            while arrows move through the list (<code>aria-activedescendant</code>); the list renders in the top layer
-            via the Popover API. <code>strict</code> requires an option; <code>async</code> emits <code>search</code>
-            events for server-side suggestions.
+            <code>&lt;forgo-combobox&gt;</code>: an editable field with suggestions. Focus or click shows them straight
+            away — ranked (starts-with first) and capped by <code>limit</code> — and typing narrows them, case- and
+            accent-insensitively. Suggestions come from <code>&lt;option&gt;</code>s, <code>setOptions()</code>, or a
+            <code>source</code> function (sync or async: debounced, stale requests aborted, loading / empty / error shown).
+            Long lists are virtualized. Focus stays in the field while arrows move through the list
+            (<code>aria-activedescendant</code>); <code>strict</code> requires an option.
           </p>
+          <div class="playground" data-tag="forgo-combobox" data-attrs='{"aria-label":"City","placeholder":"Start typing a city…"}'
+               data-content='<option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option><option value="aus">Austin</option>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Free text + suggestions</div>
@@ -443,6 +569,57 @@
   <option value="aus">Austin</option>
   <option value="bos">Boston</option>
 </forgo-combobox>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Async source (a simulated API: 300 ms, 1–2 s for "slow")</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox id="demo-cb-source" aria-label="Country" placeholder="Search countries" limit="8"></forgo-combobox>
+<script type="module">
+  document.getElementById("demo-cb-source").source = (query, { signal, limit }) =>
+    fetch(`/api/countries?q=${encodeURIComponent(query)}&limit=${limit}`, { signal })
+      .then(r => r.json());
+</script>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">5,000 options, virtualized (limit="0": no cap)</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox id="demo-cb-big" aria-label="Part number" limit="0" placeholder="Part #"></forgo-combobox>
+<script type="module">
+  document.getElementById("demo-cb-big").setOptions(
+    Array.from({ length: 5000 }, (_, i) => `PN-${String(i).padStart(5, "0")}`)
+  );
+</script>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Custom rows (renderOption) of varying height, virtualized; displayValue</div>
+              <div class="example">
+                <template class="src">
+<forgo-combobox id="demo-cb-people" aria-label="Assignee" limit="0" placeholder="Assign to…"></forgo-combobox>
+<script type="module">
+  const people = document.getElementById("demo-cb-people");
+  people.setOptions(team);                 // [{ value, label, role, note? }, …]
+  people.renderOption = (person, { selected, match }) => {
+    const row = document.createElement("div");
+    row.setAttribute("part", "person");          // rows live in the shadow root: style via ::part
+    const name = document.createElement("strong");
+    name.setAttribute("part", "person-name");
+    name.textContent = person.label + (selected ? " ✓" : "");
+    const role = document.createElement("small");
+    role.setAttribute("part", "person-role");
+    role.textContent = person.note ? `${person.role} — ${person.note}` : person.role;
+    row.append(name, role);
+    return row;                            // text via textContent: never HTML
+  };
+  people.displayValue = person => `${person.label} (${person.role})`;
+</script>
                 </template>
               </div>
             </div>
@@ -462,7 +639,7 @@
         </div>
 
         <!-- Date picker -->
-        <div class="section" id="date-picker">
+        <div class="section" id="date-picker" data-api="forgo-date-picker">
           <h2>Date picker</h2>
           <p class="section-desc">
             <code>&lt;forgo-date-picker&gt;</code>: a <code>YYYY-MM-DD</code> field plus a calendar dialog
@@ -470,6 +647,7 @@
             week's ends, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by month (+<kbd>Shift</kbd> by year), <kbd>Enter</kbd> picks,
             <kbd>Esc</kbd> closes. Month and weekday names follow <code>locale</code>; <code>min</code>/<code>max</code> disable days.
           </p>
+          <div class="playground" data-tag="forgo-date-picker" data-attrs='{"aria-label":"Due date","value":"2026-10-01"}'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Basic</div>
@@ -491,14 +669,219 @@
           </div>
         </div>
 
+        <!-- Slider -->
+        <div class="section" id="slider" data-api="forgo-slider">
+          <h2>Slider</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-slider&gt;</code>: single or <code>range</code>, linear or <code>scale="log"</code>, snapping to
+            <code>step</code>, ticks, E-series or any list, author ticks with labels, <code>emit="change|release"</code>,
+            keyboard modes, vertical/reversed, tooltips, formatters and custom tracks — built on the shared
+            <code>numeric</code> / <code>scale</code> / <code>series</code> / <code>format</code> / <code>pointer-drag</code> modules.
+          </p>
+
+          <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label":"Playground slider","value":"40","show-value":true,"tooltip":"drag"}'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Where the value goes — the track never resizes as digits change (value-width, or a line of its own)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Beside, reserved" min="0" max="2000" step="0.5" value="999.5" show-value value-width="7ch"></forgo-slider>
+<forgo-slider aria-label="Before the track" value="40" show-value value-position="start" value-width="4ch"></forgo-slider>
+<forgo-slider aria-label="Above, start" value="40" show-value value-position="top" value-align="start"></forgo-slider>
+<forgo-slider aria-label="Above, on the thumb" value="65" show-value value-position="top" value-align="thumb"></forgo-slider>
+<forgo-slider aria-label="Range, below on the thumbs" range value="20,70" show-value value-position="bottom" value-align="thumb"></forgo-slider>
+<forgo-slider aria-label="Fixed width" value="40" show-value value-width="4ch" width="260"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Basic</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Volume" value="40" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Range with a minimum gap</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Price" range min="0" max="500" step="10" value="100,350" min-gap="50" value-text="${value}" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Linear vs logarithmic (same 1–1000 range)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Linear" min="1" max="1000" value="100" ticks="1,250,500,750,1000" show-value></forgo-slider>
+<forgo-slider aria-label="Logarithmic" scale="log" min="1" max="1000" value="100" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Full spectrum: 1 Hz – 10 GHz (formatter = units.hz)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Frequency" scale="log" min="1" max="1e10" value="2.4e9" tooltip="drag" show-value data-formatter="hz"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Gain in dB (log, decades ticks)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Gain" scale="log" min="0.001" max="1" value="0.1" tick-preset="decades" show-value data-formatter="db"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Snap: E3 resistor values</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Resistance" scale="log" min="1" max="1e7" value="4700" snap="e3" tick-preset="powers" show-value data-formatter="ohm"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Snap: 1-2-5 gain</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Gain" scale="log" min="0.5" max="1000" value="20" snap="1-2-5" tick-preset="decades" show-value data-formatter="gain"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Snap: Fibonacci stops</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Fibonacci" min="1" max="89" value="13" snap="1,2,3,5,8,13,21,34,55,89" ticks="1,2,3,5,8,13,21,34,55,89" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Snap to labelled ticks</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Fan speed" value="50" ticks="0:Off,25:Low,50:Med,75:High,100:Max" snap="ticks"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Emission: change vs release (watch the counters)</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider id="emit-change" aria-label="Emits while dragging" value="30"></forgo-slider>
+<output class="emit-stats" data-for="emit-change"></output>
+<forgo-slider id="emit-release" aria-label="Emits on release" value="30" emit="release"></forgo-slider>
+<output class="emit-stats" data-for="emit-release"></output>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Keyboard modes: step · tick · snap</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Step by 5" step="5" value="50" show-value></forgo-slider>
+<forgo-slider aria-label="Tick to tick" value="50" ticks="0,25,50,75,100" keyboard-mode="tick" show-value></forgo-slider>
+<forgo-slider aria-label="Snap 1-2-5" scale="log" min="1" max="100" value="10" snap="1-2-5" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Orientation × direction</div>
+              <div class="example">
+                <template class="src">
+<div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+  <div style="display:flex;flex-direction:column;gap:20px;width:220px">
+    <forgo-slider aria-label="Horizontal" value="30" ticks="0,50,100"></forgo-slider>
+    <forgo-slider aria-label="Horizontal reversed" value="30" ticks="0,50,100" reverse></forgo-slider>
+  </div>
+  <forgo-slider aria-label="Vertical" vertical value="30" ticks="0:0,50:50,100:100" style="--forgo-slider-length:160px"></forgo-slider>
+  <forgo-slider aria-label="Vertical reversed" vertical reverse value="30" ticks="0:0,50:50,100:100" style="--forgo-slider-length:160px"></forgo-slider>
+</div>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Custom track: hue gradient</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Hue" min="0" max="360" value="200" no-fill tooltip="drag" value-text="{value}°" size="lg">
+  <span slot="track" style="background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></span>
+</forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Sizes × colors</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Small" size="sm" value="30" color="success"></forgo-slider>
+<forgo-slider aria-label="Medium" value="50" color="warn"></forgo-slider>
+<forgo-slider aria-label="Large" size="lg" value="70" color="danger"></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Disabled & invalid config</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Disabled" value="40" disabled></forgo-slider>
+<forgo-slider aria-label="Invalid (log, min 0)" scale="log" min="0" max="10"></forgo-slider>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Number field -->
+        <div class="section" id="number-field" data-api="forgo-number-field">
+          <h2>Number field</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-number-field&gt;</code> (<code>role="spinbutton"</code>): arrows by <code>step</code>,
+            <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by ten steps, <kbd>Home</kbd>/<kbd>End</kbd> to the bounds. Typed values are
+            validated like <code>&lt;input type="number"&gt;</code>, never silently changed.
+          </p>
+
+          <div class="playground" data-tag="forgo-number-field" data-attrs='{"aria-label":"Quantity","value":"1","min":"0","max":"10"}'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Bounded quantity</div>
+              <div class="example">
+                <template class="src">
+<forgo-number-field aria-label="Quantity" value="1" min="1" max="10"></forgo-number-field>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Decimal step</div>
+              <div class="example">
+                <template class="src">
+<forgo-number-field aria-label="Price" value="9.99" min="0" step="0.01"></forgo-number-field>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Select / Multiselect / Tags -->
-        <div class="section" id="select">
+        <div class="section" id="select" data-api="forgo-select, forgo-multiselect, forgo-tags">
           <h2>Select, Multiselect &amp; Tags</h2>
           <p class="section-desc">
             <code>&lt;forgo-select&gt;</code>, <code>&lt;forgo-multiselect&gt;</code> and
             <code>&lt;forgo-tags&gt;</code> are searchable, form-associated dropdowns sharing
             one listbox engine. Multiselect &amp; tags submit one entry per value.
           </p>
+          <div class="playground" data-tag="forgo-select" data-attrs='{"aria-label":"Fruit","placeholder":"Pick a fruit"}'
+               data-content='<option value="apple">Apple</option><option value="banana">Banana</option><option value="cherry">Cherry</option><option value="kiwi">Kiwi</option>'
+               data-controls='[{"attr":"search","type":"segmented","options":["","false"]}]'></div>
+          <div class="playground" data-tag="forgo-multiselect" data-attrs='{"aria-label":"Toppings","placeholder":"Toppings"}'
+               data-content='<option value="cheese">Cheese</option><option value="olives">Olives</option><option value="basil">Basil</option><option value="peppers">Peppers</option>'></div>
+          <div class="playground" data-tag="forgo-tags" data-attrs='{"aria-label":"Labels","placeholder":"Add labels"}'
+               data-content='<option value="bug">bug</option><option value="docs">docs</option><option value="feature">feature</option>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -546,7 +929,7 @@
               <div class="demo-label">Programmatic options</div>
               <div class="demo-col">
                 <forgo-select id="demo-dynamic" placeholder="Dynamic options…"></forgo-select>
-                <forgo-button data-size="sm" data-action="demo-load-options">Load options</forgo-button>
+                <forgo-button size="sm" data-action="demo-load-options">Load options</forgo-button>
               </div>
               <div class="example">
                 <template class="src">
@@ -565,13 +948,14 @@
         </div>
 
         <!-- Segmented -->
-        <div class="section" id="segmented">
+        <div class="section" id="segmented" data-api="forgo-segmented">
           <h2>Segmented control</h2>
           <p class="section-desc">
             <code>&lt;forgo-segmented&gt;</code> picks between 2+ mutually-exclusive
             options — from a <code>values</code> attribute or <code>&lt;option&gt;</code>
             children. Emits a <code>change</code> event; read <code>.value</code>.
           </p>
+          <div class="playground" data-tag="forgo-segmented" data-attrs='{"aria-label":"View","values":"Day,Week,Month","value":"Week"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -601,13 +985,92 @@
         </div>
 
         <!-- Creatable -->
-        <div class="section" id="creatable">
+        <!-- Color -->
+        <div class="section" id="color" data-api="forgo-color-picker, forgo-color-swatch">
+          <h2>Color picker &amp; swatch</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-color-picker&gt;</code> (inline) and <code>&lt;forgo-color-swatch&gt;</code> (a button that opens the
+            same picker in a popup) submit a hex value with their form. The saturation/brightness area is a 2D slider
+            (<kbd>←</kbd>/<kbd>→</kbd> saturation, <kbd>↑</kbd>/<kbd>↓</kbd> brightness, <kbd>Shift</kbd> ×10); hue and opacity are
+            sliders; the format button cycles HEX / RGB / HSL inputs; a palette is a radio group; the eyedropper appears
+            where the browser supports it.
+          </p>
+
+          <div class="playground" data-tag="forgo-color-picker" data-attrs='{"aria-label":"Accent color","name":"accent","value":"#6d9cff","palette":"#ef4444, #f59e0b, #22c55e, #0ea5e9, #6d9cff, #a855f7, #ec4899, #64748b"}'></div>
+          <div class="playground" data-tag="forgo-color-swatch" data-attrs='{"label":"Brand color","value":"#22c55e","show-value":true}'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Swatches with a shared palette</div>
+              <div class="example">
+                <template class="src">
+<div class="swatch-row">
+  <forgo-color-swatch label="Background" value="#0f172a" show-value></forgo-color-swatch>
+  <forgo-color-swatch label="Text" value="#f8fafc" show-value></forgo-color-swatch>
+  <forgo-color-swatch label="Accent" value="#6d9cff" shape="circle">
+    <option value="#ef4444">Red</option>
+    <option value="#22c55e">Green</option>
+    <option value="#6d9cff">Blue</option>
+  </forgo-color-swatch>
+</div>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">With opacity</div>
+              <div class="example">
+                <template class="src">
+<forgo-color-picker aria-label="Overlay" name="overlay" value="#0ea5e980" alpha format="rgb"></forgo-color-picker>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- File drop -->
+        <div class="section" id="file-drop" data-api="forgo-file-drop">
+          <h2>File drop</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-file-drop&gt;</code> takes files by click, keyboard or drag-and-drop and submits them with its
+            form. Files are checked by their <em>content</em> (magic bytes) against <code>accept</code>, so a zip renamed
+            <code>.png</code> is turned away; size, count and duplicate limits fire <code>reject</code> events with a reason.
+          </p>
+
+          <div class="playground" data-tag="forgo-file-drop" data-attrs='{"aria-label":"Attachments","name":"attachments","multiple":true,"accept":"image/*,.pdf","max-size":"5MB"}' data-style="width: min(100%, 420px)"></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Single image, custom prompt</div>
+              <div class="example">
+                <template class="src">
+<forgo-file-drop aria-label="Avatar" name="avatar" accept="image/png,image/jpeg,image/webp" max-size="2MB">
+  Drop an avatar or <u>choose one</u>
+  <span slot="hint">PNG, JPEG or WebP · 2 MB max</span>
+</forgo-file-drop>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Required, several files</div>
+              <div class="example">
+                <template class="src">
+<forgo-file-drop aria-label="Reports" name="reports" multiple max-files="3" accept=".pdf,.docx,.txt" required></forgo-file-drop>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" id="creatable" data-api="forgo-creatable">
           <h2>Creatable input</h2>
           <p class="section-desc">
             <code>&lt;forgo-creatable&gt;</code> is a form-associated free-form multi-value
             input. Press <kbd>Enter</kbd> to create pills; set <code>delimiter</code> for
             character-based splitting; paste splits on newlines.
           </p>
+          <div class="playground" data-tag="forgo-creatable" data-attrs='{"aria-label":"Keywords","placeholder":"Enter values…","value":"alpha,beta"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -648,16 +1111,178 @@
           </div>
         </div>
 
+        <!-- Badge -->
+        <div class="section" id="badge" data-api="forgo-badge">
+          <h2>Badge</h2>
+          <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>variant</code> soft / solid / outline, <code>color</code>, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
+          <div class="playground" data-tag="forgo-badge" data-attrs='{"color":"accent"}' data-content='Beta'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Variants × colors</div>
+              <div class="variant-grid" data-tag="forgo-badge" data-content="Label"
+                   data-rows='{"variant":["","solid","outline"]}'
+                   data-cols='{"color":["","accent","success","warn","danger"]}'></div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Counts, dots, icons</div>
+              <div class="example">
+                <template class="src">
+<forgo-badge color="danger" variant="solid" count="7" label="unread"></forgo-badge>
+<forgo-badge color="danger" variant="solid" count="120" max="99" label="unread"></forgo-badge>
+<forgo-badge dot color="success" label="Online"></forgo-badge>
+<forgo-badge color="success"><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert -->
+        <div class="section" id="alert" data-api="forgo-alert">
+          <h2>Alert</h2>
+          <p class="section-desc"><code>&lt;forgo-alert&gt;</code>: inline status messages. Static alerts are named regions; <code>live</code> ones announce (danger/warn as <code>alert</code>, others as <code>status</code>). Dismissing moves focus to the next control, never to the page.</p>
+          <div class="playground" data-tag="forgo-alert" data-attrs='{"kind":"info","heading":"Heads up","dismissible":true}' data-content='This is an inline message.'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Kinds</div>
+              <div class="example">
+                <template class="src">
+<forgo-alert kind="info" heading="Info">A new version is available.</forgo-alert>
+<forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>
+<forgo-alert kind="warn" heading="Almost full">You have used 90% of your storage.</forgo-alert>
+<forgo-alert kind="danger" heading="Payment failed" dismissible>
+  Update your card to continue.
+  <forgo-button slot="actions" size="sm" variant="danger">Update card</forgo-button>
+</forgo-alert>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress &amp; meter -->
+        <div class="section" id="progress" data-api="forgo-progress, forgo-meter">
+          <h2>Progress &amp; meter</h2>
+          <p class="section-desc"><code>&lt;forgo-progress&gt;</code> (<code>role="progressbar"</code>, determinate or indeterminate) and <code>&lt;forgo-meter&gt;</code> (<code>role="meter"</code>). Both are colored, labelled and named by <strong>levels</strong>: rules written as CSS range queries (<code>60 &lt;= value &lt; 85</code>, <code>percent &gt;= 90</code> — inclusivity is always explicit) that compose in order, the later winning property by property. Use the <code>levels</code> attribute, <code>&lt;forgo-level&gt;</code> children (with announced labels and <code>:state(level-*)</code> names), a continuous <code>color-scale</code> mixed by the browser, or code: <code>.levels</code> and a <code>levelFor(ctx)</code> generator. <code>levelchange</code> fires when the level changes.</p>
+          <div class="playground" data-tag="forgo-progress" data-attrs='{"aria-label":"Upload","value":"40","show-value":true}'></div>
+          <div class="playground" data-tag="forgo-meter" data-attrs='{"aria-label":"Disk","value":"0.7","show-value":true,"levels":"value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"}'
+               data-controls='[{"attr":"value","step":"0.01"},{"attr":"min","step":"0.01"},{"attr":"max","step":"0.01"}]'></div>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Progress</div>
+              <div class="example">
+                <template class="src">
+<forgo-progress aria-label="Uploading" value="65" show-value></forgo-progress>
+<forgo-progress aria-label="Copying" value="3" max="12" value-text="{value} of {max} files" show-value></forgo-progress>
+<forgo-progress aria-label="Loading"></forgo-progress>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Meter — levels attribute (disk usage)</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter aria-label="Disk" value="0.3" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.7" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+<forgo-meter aria-label="Disk" value="0.92" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">&lt;forgo-level&gt; children: labels ("92% — Critical") and states</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter aria-label="CPU" value="92" max="100" show-value>
+  <forgo-level when="value < 60" color="success" name="ok"></forgo-level>
+  <forgo-level when="60 <= value < 85" color="warn" label="Busy" name="busy"></forgo-level>
+  <forgo-level when="value >= 85" color="danger" label="Critical" name="critical"></forgo-level>
+</forgo-meter>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">color-scale: a continuous color, mixed by the browser</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter aria-label="Load" value="0.15" color-scale="success, warn, danger"></forgo-meter>
+<forgo-meter aria-label="Load" value="0.5" color-scale="success, warn, danger"></forgo-meter>
+<forgo-meter aria-label="Load" value="0.8" color-scale="success, warn, danger"></forgo-meter>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">levelFor(ctx): a generator in code (live)</div>
+              <div class="example">
+                <template class="src">
+<forgo-meter id="demo-meter-live" aria-label="Signal" value="0.4" show-value></forgo-meter>
+<script type="module">
+  const meter = document.getElementById("demo-meter-live");
+  meter.levelFor = ({ ratio }) => ({
+    color: `hsl(${Math.round(ratio * 120)} 70% 45%)`,     // red → green
+    label: ratio < 0.25 ? "Weak" : null,
+  });
+</script>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code &amp; copy button -->
+        <div class="section" id="code" data-api="forgo-code, forgo-copy-button">
+          <h2>Code &amp; copy button</h2>
+          <p class="section-desc"><code>&lt;forgo-code&gt;</code>: code blocks with a language label, line numbers and copy — bring your own highlighter (it returns nodes, so no HTML strings are parsed). <code>&lt;forgo-copy-button&gt;</code> copies a <code>value</code> or a <code>for</code> target, and announces it. Both use <code>shared/clipboard</code>. Every snippet on this page is a <code>&lt;forgo-code&gt;</code>.</p>
+          <div class="playground" data-tag="forgo-code" data-attrs='{"language":"css","highlight":true}'
+               data-content='<template>
+:root {
+  --forgo-accent: #6d9cff; /* brand */
+}
+</template>'
+               data-controls='[{"attr":"code","hide":true}]'></div>
+          <div class="playground" data-tag="forgo-copy-button" data-attrs='{"value":"npm i forgo-ui"}'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Code block</div>
+              <div class="example">
+                <template class="src">
+<forgo-code language="js" line-numbers><template>
+import "forgo-ui/components/slider/slider.js";
+const s = document.querySelector("forgo-slider");
+s.addEventListener("change", () => console.log(s.value));
+</template></forgo-code>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Copy button</div>
+              <div class="example">
+                <template class="src">
+<forgo-copy-button value="npm i forgo-ui"></forgo-copy-button>
+<input id="demo-key" value="sk-live-1234" aria-label="API key" readonly>
+<forgo-copy-button for="demo-key" label="Copy API key">Copy key</forgo-copy-button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Tabs (interactive playground) -->
-        <div class="section" id="tabs">
+        <div class="section" id="tabs" data-api="forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder, forgo-tab">
           <h2>Tabs</h2>
           <p class="section-desc">
             Three sibling containers — <code>&lt;forgo-tabs-line&gt;</code>,
             <code>&lt;forgo-tabs-box&gt;</code>, <code>&lt;forgo-tabs-folder&gt;</code> —
             share a single <code>&lt;forgo-tab&gt;</code> child. WAI-ARIA tablist
             semantics, roving tabindex, arrow-key nav, and an auto-detecting overflow
-            menu. The starter theme adds <code>data-color</code> and <code>data-size</code>.
+            menu. The starter theme adds <code>color</code> and <code>size</code>.
           </p>
+          <div class="playground" data-tag="forgo-tabs-line" data-attrs='{"aria-label":"Sections","value":"a"}'
+               data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
+          <div class="playground" data-tag="forgo-tab" data-attrs='{"value":"a"}'
+               data-content='Overview'></div>
 
           <div class="demo-box demo-box-wide">
             <div class="tabs-demo-controls">
@@ -714,14 +1339,342 @@
           </div>
         </div>
 
+
+        <!-- Accordion -->
+        <div class="section" id="accordion" data-api="forgo-accordion, forgo-accordion-item">
+          <h2>Accordion</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-accordion&gt;</code> + <code>&lt;forgo-accordion-item&gt;</code>: headings with
+            <code>aria-expanded</code> buttons controlling labelled regions. <kbd>↑</kbd>/<kbd>↓</kbd>/<kbd>Home</kbd>/<kbd>End</kbd>
+            move between headers; <code>single</code> keeps one section open. Collapsed content is out of the tab order.
+          </p>
+          <div class="playground" data-tag="forgo-accordion"
+               data-content='<forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item><forgo-accordion-item heading="Returns">Return anything within 30 days.</forgo-accordion-item>'></div>
+          <div class="playground" data-tag="forgo-accordion-item" data-attrs='{"heading":"Shipping","open":true}'
+               data-content='Orders ship within 2–3 business days.'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Single</div>
+              <div class="example">
+                <template class="src">
+<forgo-accordion single>
+  <forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item>
+  <forgo-accordion-item heading="Returns">30-day returns. <a href="#accordion">Start a return</a>.</forgo-accordion-item>
+  <forgo-accordion-item heading="Warranty" disabled>Covered for two years.</forgo-accordion-item>
+  <forgo-accordion-item heading="Contact">Email support@example.com.</forgo-accordion-item>
+</forgo-accordion>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="section" id="toolbar" data-api="forgo-toolbar">
+          <h2>Toolbar</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-toolbar&gt;</code> makes a group of controls a single <kbd>Tab</kbd> stop:
+            <kbd>←</kbd>/<kbd>→</kbd> (or <kbd>↑</kbd>/<kbd>↓</kbd> when vertical) move between them,
+            <kbd>Home</kbd>/<kbd>End</kbd> jump, and tabbing back in returns to the last control used.
+            Controls that need a key keep it — a text field keeps its caret keys, a segmented control
+            its arrows. <code>&lt;hr&gt;</code> is a separator; <code>toggle</code> icon buttons expose
+            <code>aria-pressed</code>.
+          </p>
+
+          <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label":"Formatting","variant":"surface"}'
+               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button size="sm" variant="primary">Publish</forgo-button>'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Editor toolbar</div>
+              <div class="example">
+                <template class="src">
+<forgo-toolbar aria-label="Text formatting" variant="surface">
+  <forgo-icon-button icon="undo" label="Undo"></forgo-icon-button>
+  <forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button>
+  <hr>
+  <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+  <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+  <forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button>
+  <hr>
+  <forgo-segmented aria-label="Block" values="Text,H1,H2" value="Text"></forgo-segmented>
+  <hr>
+  <forgo-button size="sm" variant="primary">Publish</forgo-button>
+</forgo-toolbar>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">With a search field</div>
+              <div class="example">
+                <template class="src">
+<forgo-toolbar aria-label="Find in page">
+  <forgo-input aria-label="Find" placeholder="Find…" width="180"></forgo-input>
+  <forgo-icon-button icon="chevron-left" label="Previous match"></forgo-icon-button>
+  <forgo-icon-button icon="chevron-right" label="Next match"></forgo-icon-button>
+  <forgo-icon-button icon="x" label="Close"></forgo-icon-button>
+</forgo-toolbar>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Vertical</div>
+              <div class="example">
+                <template class="src">
+<forgo-toolbar aria-label="Tools" orientation="vertical" variant="surface">
+  <forgo-icon-button icon="pencil" label="Draw"></forgo-icon-button>
+  <forgo-icon-button icon="copy" label="Duplicate"></forgo-icon-button>
+  <hr>
+  <forgo-icon-button icon="trash" label="Delete"></forgo-icon-button>
+</forgo-toolbar>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tree -->
+        <div class="section" id="tree" data-api="forgo-tree, forgo-tree-item">
+          <h2>Tree</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-tree&gt;</code> + nested <code>&lt;forgo-tree-item&gt;</code>s (WAI-ARIA tree view).
+            <kbd>↓</kbd>/<kbd>↑</kbd> move, <kbd>→</kbd> expands then enters, <kbd>←</kbd> collapses then
+            climbs, <kbd>*</kbd> expands siblings, and typing jumps to a label. <code>selection</code> is
+            <code>single</code>, <code>multiple</code> (<kbd>Shift</kbd>/<kbd>⌘</kbd>-click, <kbd>Shift</kbd>+arrows,
+            <kbd>⌘</kbd>+<kbd>A</kbd>) or <code>none</code> (navigation). <code>lazy</code> items load children on demand.
+          </p>
+
+          <div class="playground" data-tag="forgo-tree" data-attrs='{"aria-label":"Project files"}'
+               data-content='<forgo-tree-item value="src" expanded><forgo-icon slot="icon" name="folder" fit></forgo-icon>src<forgo-tree-item value="src/index.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.js</forgo-tree-item><forgo-tree-item value="src/components"><forgo-icon slot="icon" name="folder" fit></forgo-icon>components<forgo-tree-item value="src/components/tree.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>tree.js</forgo-tree-item><forgo-tree-item value="src/components/toolbar.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>toolbar.js</forgo-tree-item></forgo-tree-item></forgo-tree-item><forgo-tree-item value="docs"><forgo-icon slot="icon" name="folder" fit></forgo-icon>docs<forgo-tree-item value="docs/index.html"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.html</forgo-tree-item></forgo-tree-item><forgo-tree-item value="package.json"><forgo-icon slot="icon" name="file" fit></forgo-icon>package.json</forgo-tree-item>'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Settings navigation (selection="none")</div>
+              <div class="example">
+                <template class="src">
+<forgo-tree aria-label="Settings" selection="none">
+  <forgo-tree-item expanded>Account
+    <forgo-tree-item><forgo-icon slot="icon" name="user" fit></forgo-icon>Profile</forgo-tree-item>
+    <forgo-tree-item><forgo-icon slot="icon" name="key" fit></forgo-icon>Security
+      <forgo-badge slot="end" color="warn" size="sm">2</forgo-badge>
+    </forgo-tree-item>
+  </forgo-tree-item>
+  <forgo-tree-item>Workspace
+    <forgo-tree-item><forgo-icon slot="icon" name="shield" fit></forgo-icon>Permissions</forgo-tree-item>
+    <forgo-tree-item disabled>Billing</forgo-tree-item>
+  </forgo-tree-item>
+</forgo-tree>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Lazy children</div>
+              <div class="example">
+                <template class="src">
+<forgo-tree id="tree-lazy" aria-label="Remote folders">
+  <forgo-tree-item lazy><forgo-icon slot="icon" name="folder" fit></forgo-icon>Remote A</forgo-tree-item>
+  <forgo-tree-item lazy><forgo-icon slot="icon" name="folder" fit></forgo-icon>Remote B</forgo-tree-item>
+</forgo-tree>
+                </template>
+              </div>
+              <forgo-code class="example-code" language="js" code="tree.addEventListener('toggle', e => {
+  const item = e.target;
+  if (!e.detail.expanded || item.items.length) return;   // loading… until children arrive
+  fetchChildren(item).then(names => item.append(...names.map(toTreeItem)));
+});"></forgo-code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scroll area -->
+        <div class="section" id="scroll-area" data-api="forgo-scroll-area">
+          <h2>Scroll area</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-scroll-area&gt;</code> fades the edges that hide content (a mask, so it works over any
+            background), maps the vertical wheel to horizontal scrolling for rows, and reports hidden items in
+            <code>overflow</code> events. A <code>label</code>led region that overflows with nothing focusable inside
+            becomes a <kbd>Tab</kbd> stop so the keyboard can scroll it.
+          </p>
+
+          <div class="playground" data-tag="forgo-scroll-area" data-attrs='{"orientation":"horizontal","buttons":true,"track-items":true}' data-style="width: min(100%, 420px)"
+               data-content='<forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge><forgo-badge variant="outline">buildless</forgo-badge><forgo-badge variant="outline">themes</forgo-badge><forgo-badge variant="outline">tests</forgo-badge>'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">Vertical, labelled region</div>
+              <div class="example">
+                <template class="src">
+<forgo-scroll-area label="Changelog" style="max-height:180px">
+  <p>1. Tree view with typeahead and lazy children.</p>
+  <p>2. Toolbar: one Tab stop across controls.</p>
+  <p>3. Context menu at the pointer.</p>
+  <p>4. Scroll area with edge fades.</p>
+  <p>5. Splitter with keyboard and drag.</p>
+  <p>6. Shared typeahead, frame throttle, scroll helpers.</p>
+  <p>7. Harness: modifier clicks, context clicks.</p>
+  <p>8. Icon button toggles.</p>
+  <p>9. Docs: collapsed-branch aware checks.</p>
+  <p>10. Menu engine shared by menu and context menu.</p>
+</forgo-scroll-area>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Hidden-item counter</div>
+              <div class="example">
+                <template class="src">
+<forgo-scroll-area id="scroll-count" orientation="horizontal" track-items scrollbar="hidden" style="width:100%">
+  <forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge><forgo-badge variant="outline">buildless</forgo-badge><forgo-badge variant="outline">themes</forgo-badge><forgo-badge variant="outline">tests</forgo-badge>
+</forgo-scroll-area>
+<p class="scroll-count-out" aria-live="polite"></p>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Splitter -->
+        <div class="section" id="splitter" data-api="forgo-splitter">
+          <h2>Splitter</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-splitter&gt;</code> puts a draggable divider between two panes (WAI-ARIA window splitter):
+            focus it and use the arrows (<kbd>Shift</kbd> for bigger steps), <kbd>Home</kbd>/<kbd>End</kbd>, or
+            <kbd>Enter</kbd> to collapse. <kbd>Esc</kbd> mid-drag puts it back.
+          </p>
+
+          <div class="playground" data-tag="forgo-splitter" data-attrs='{"value":"35","min":"15","max":"75","label":"Sidebar width","collapsible":true}' data-style="height: 200px; width: min(100%, 520px); border: 1px solid var(--forgo-border); border-radius: 6px"
+               data-content='<div slot="start" class="split-pane">Sidebar</div><div slot="end" class="split-pane">Content</div>'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Nested: sidebar | (editor / terminal)</div>
+              <div class="example">
+                <template class="src">
+<forgo-splitter value="28" min="15" max="50" label="Sidebar width" collapsible class="split-demo">
+  <div slot="start" class="split-pane">Explorer</div>
+  <forgo-splitter slot="end" vertical value="65" min="20" max="90" label="Terminal height">
+    <div slot="start" class="split-pane">Editor</div>
+    <div slot="end" class="split-pane">Terminal</div>
+  </forgo-splitter>
+</forgo-splitter>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layout -->
+        <div class="section" id="layout" data-api="forgo-layout">
+          <h2>Layout</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-layout&gt;</code> is the application shell: header, footer, left / right columns and
+            the main column, each with its own pinned header / footer and its own scroll area — every region is
+            exactly as big as it needs to be. By default it <strong>fills the window</strong> (this page is one);
+            <code>fill="container"</code> embeds it. Empty regions take no space; <code>resizable</code> sides get a
+            keyboard- and pointer-operable handle, and <kbd>Enter</kbd> / double-click collapses them. It publishes its
+            region geometry as CSS variables for your CSS to use. A <code>&lt;forgo-drawer within&gt;</code> placed in a column
+            confines itself to that column (it measures the box it's rendered in); for a region with no element of its own —
+            say, between the header and footer — wire the layout's published variables into the drawer's
+            <code>--forgo-drawer-inset-*</code>. Neither component knows about the other.
+          </p>
+          <div class="playground" data-tag="forgo-layout" data-attrs='{"fill":"container","resizable":"left"}' data-style="height: 320px; width: 100%"
+               data-content='<div slot="header" class="lo-bar">Header</div><nav slot="left" class="lo-pad" aria-label="Demo nav">Left column</nav><div class="lo-pad">Main content</div><div slot="footer" class="lo-bar">Footer</div>'
+               data-controls='[{"attr":"fill","hide":true}]'
+               data-slots='{"header":"<div slot=\"header\" class=\"lo-bar\">Header</div>","footer":"<div slot=\"footer\" class=\"lo-bar\">Footer</div>","left":"<nav slot=\"left\" class=\"lo-pad\" aria-label=\"Demo nav\">Left column</nav>","right":"<aside slot=\"right\" class=\"lo-pad\" aria-label=\"Demo details\">Right column</aside>","left-header":"<div slot=\"left-header\" class=\"lo-bar\">Left header</div>","left-footer":"<div slot=\"left-footer\" class=\"lo-bar\">Left footer</div>","main-header":"<div slot=\"main-header\" class=\"lo-bar\">Main header</div>","main-footer":"<div slot=\"main-footer\" class=\"lo-bar\">Main footer</div>","right-header":"<div slot=\"right-header\" class=\"lo-bar\">Right header</div>","right-footer":"<div slot=\"right-footer\" class=\"lo-bar\">Right footer</div>"}'></div>
+
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">App shell (embedded here with fill="container"; drop the attribute to fill the window)</div>
+              <div class="example">
+                <template class="src">
+<div class="lo-frame">
+  <forgo-layout fill="container" resizable="left">
+    <header slot="header" class="lo-bar">Acme · Projects</header>
+    <nav slot="left" class="lo-pad" aria-label="Projects">
+      <a href="#layout">Overview</a><br><a href="#layout">Billing</a><br><a href="#layout">Settings</a>
+    </nav>
+    <div slot="left-footer" class="lo-bar">v2.4</div>
+    <div slot="main-header" class="lo-bar">Projects › Overview</div>
+    <main class="lo-pad lo-long">Scroll me — only this column moves.</main>
+    <footer slot="footer" class="lo-bar">3 projects</footer>
+  </forgo-layout>
+</div>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Three columns — both sides resizable and collapsible (toggle(), events)</div>
+              <div class="example">
+                <template class="src">
+<div class="lo-frame">
+  <forgo-layout id="lo-three" fill="container" resizable left-size="160" right-size="200">
+    <header slot="header" class="lo-bar">
+      <forgo-button size="sm" data-action="layout-toggle" data-id="lo-three" data-side="left">Toggle left</forgo-button>
+      <forgo-button size="sm" data-action="layout-toggle" data-id="lo-three" data-side="right">Toggle right</forgo-button>
+      <output class="lo-events" for="lo-three">Drag a handle, or focus one and use ← → / Enter</output>
+    </header>
+    <nav slot="left" class="lo-pad" aria-label="Folders">Folders</nav>
+    <div slot="left-header" class="lo-bar">Mail</div>
+    <main class="lo-pad">Inbox</main>
+    <aside slot="right" class="lo-pad" aria-label="Message details">Details</aside>
+    <div slot="right-header" class="lo-bar">Details</div>
+  </forgo-layout>
+</div>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Drawers in a layout — region, docking side, slide direction, modality</div>
+              <div class="lo-drawer-controls" id="lo-drawer-controls">
+                <label>Region <forgo-segmented data-k="region" size="sm" value="main">
+                  <option value="main">main column</option><option value="body">header → footer</option><option value="viewport">viewport</option>
+                </forgo-segmented></label>
+                <label>side <forgo-segmented data-k="side" size="sm" value="left">
+                  <option value="left">left</option><option value="right">right</option><option value="top">top</option><option value="bottom">bottom</option>
+                </forgo-segmented></label>
+                <label>slide-from <forgo-segmented data-k="slide-from" size="sm" value="">
+                  <option value="">side</option><option value="left">left</option><option value="right">right</option><option value="top">top</option><option value="bottom">bottom</option><option value="none">none</option>
+                </forgo-segmented></label>
+                <label>modal <forgo-segmented data-k="modal" size="sm" value="">
+                  <option value="">modal</option><option value="false">non-modal</option>
+                </forgo-segmented></label>
+                <forgo-button size="sm" variant="primary" id="lo-drawer-open">Open</forgo-button>
+              </div>
+              <div class="lo-frame">
+                <forgo-layout fill="container" resizable="left" left-size="180" id="lo-app">
+                  <header slot="header" class="lo-bar">App header</header>
+                  <nav slot="left" class="lo-pad" aria-label="Demo nav">Left column<br><small>(a main-column drawer docked left slides out from under it)</small></nav>
+                  <main class="lo-pad">Main column
+                    <forgo-drawer id="lo-drawer" side="left" within size="220">
+                      <span slot="header">Filters</span>
+                      <p>Region, side, direction and modality come from the controls above.</p>
+                    </forgo-drawer>
+                  </main>
+                  <footer slot="footer" class="lo-bar">App footer</footer>
+                </forgo-layout>
+              </div>
+              <forgo-code class="example-code" id="lo-drawer-code" language="html" highlight label="The drawer's markup"></forgo-code>
+            </div>
+          </div>
+        </div>
+
         <!-- Icons (interactive playground) -->
-        <div class="section" id="icon">
+        <div class="section" id="icon" data-api="forgo-icon, forgo-icon-button">
           <h2>Icons</h2>
           <p class="section-desc">
             <code>&lt;forgo-icon&gt;</code> renders SVG icons from the built-in registry;
             <code>&lt;forgo-icon-button&gt;</code> wraps one in an accessible button. Preview
             the full registry in any combination of component, size, and color.
           </p>
+          <div class="playground" data-tag="forgo-icon" data-attrs='{"name":"star"}'
+               data-controls='[{"attr":"name","type":"text"}]'></div>
+          <div class="playground" data-tag="forgo-icon-button" data-attrs='{"icon":"pencil","label":"Edit"}'></div>
 
           <div class="demo-box demo-box-wide">
             <div class="icon-demo-controls">
@@ -743,7 +1696,7 @@
         </div>
 
         <!-- Tooltip -->
-        <div class="section" id="tooltip">
+        <div class="section" id="tooltip" data-api="forgo-tooltip">
           <h2>Tooltip</h2>
           <p class="section-desc">
             <code>&lt;forgo-tooltip&gt;</code> shows a help-circle trigger with a
@@ -751,6 +1704,7 @@
             Attributes: <code>text</code>, <code>placement</code>
             (top/bottom/left/right), <code>offset</code>.
           </p>
+          <div class="playground" data-tag="forgo-tooltip" data-attrs='{"text":"Used to authenticate requests."}'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -782,14 +1736,20 @@
         </div>
 
         <!-- Popover & Menu -->
-        <div class="section" id="popover-menu">
+        <div class="section" id="popover-menu" data-api="forgo-popover, forgo-menu, forgo-menu-item, forgo-context-menu">
           <h2>Popover &amp; Menu</h2>
           <p class="section-desc">
             <code>&lt;forgo-popover&gt;</code> floats arbitrary content (kept in the light
             tree via a slot); <code>&lt;forgo-menu&gt;</code> builds a keyboard-navigable
-            action menu. Both escape stacking contexts and dismiss on outside-click /
+            action menu, and <code>&lt;forgo-context-menu&gt;</code> opens the same menu at the
+            pointer on right-click (or <kbd>Shift</kbd>+<kbd>F10</kbd> / the Menu key on a
+            focused target). All escape stacking contexts and dismiss on outside-click /
             <kbd>Esc</kbd>.
           </p>
+          <div class="playground" data-tag="forgo-popover" data-attrs='{"label":"Details"}'
+               data-content='<forgo-button>Open popover</forgo-button><div class="popover-body"><p>Any markup can go here.</p></div>'></div>
+          <div class="playground" data-tag="forgo-menu"
+               data-content='<forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button><forgo-menu-item icon="pencil">Edit</forgo-menu-item><forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -811,7 +1771,7 @@
               <div class="example">
                 <template class="src">
 <forgo-popover trigger="hover" placement="top">
-  <forgo-button data-variant="ghost" data-size="sm">Hover me</forgo-button>
+  <forgo-button variant="ghost" size="sm">Hover me</forgo-button>
   <div class="popover-body"><p>Opens on hover.</p></div>
 </forgo-popover>
                 </template>
@@ -827,7 +1787,7 @@
   <forgo-menu-item icon="pencil">Edit</forgo-menu-item>
   <forgo-menu-item icon="user">Profile</forgo-menu-item>
   <forgo-menu-item icon="key">Permissions</forgo-menu-item>
-  <forgo-menu-item icon="trash" data-variant="danger">Delete</forgo-menu-item>
+  <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
 </forgo-menu>
                 </template>
               </div>
@@ -838,10 +1798,26 @@
               <div class="example">
                 <template class="src">
 <forgo-menu placement="bottom-start">
-  <forgo-button data-size="sm">Review</forgo-button>
+  <forgo-button size="sm">Review</forgo-button>
   <forgo-menu-item icon="check">Approve</forgo-menu-item>
-  <forgo-menu-item icon="x" data-variant="danger">Reject</forgo-menu-item>
+  <forgo-menu-item icon="x" variant="danger">Reject</forgo-menu-item>
 </forgo-menu>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Context menu (right-click, Shift+F10)</div>
+              <div class="example">
+                <template class="src">
+<div id="ctx-target" class="context-target" tabindex="0">Right-click anywhere in here</div>
+<forgo-context-menu for="ctx-target">
+  <forgo-menu-item icon="copy">Copy</forgo-menu-item>
+  <forgo-menu-item icon="pencil">Rename</forgo-menu-item>
+  <forgo-menu-item icon="key" disabled>Permissions</forgo-menu-item>
+  <hr>
+  <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+</forgo-context-menu>
                 </template>
               </div>
             </div>
@@ -849,7 +1825,7 @@
         </div>
 
         <!-- Modal / Confirm / Prompt / Toast -->
-        <div class="section" id="modal">
+        <div class="section" id="modal" data-api="forgo-modal">
           <h2>Modal, Confirm, Prompt &amp; Toast</h2>
           <p class="section-desc">
             <code>ForgoConfirm</code>, <code>ForgoPrompt</code>, <code>ForgoToast</code> and
@@ -857,13 +1833,15 @@
             (<code>import { ForgoConfirm } from "forgo-ui"</code>). Each overlay is a
             self-shadowed host with a shadow-aware focus trap.
           </p>
+          <div class="playground" data-tag="forgo-modal" data-attrs='{"heading":"Custom modal"}'
+               data-content='<p>Arbitrary HTML content.</p>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Confirm</div>
               <div class="demo-col">
-                <forgo-button data-variant="primary" data-size="sm" data-action="demo-confirm">Confirm action</forgo-button>
-                <forgo-button data-variant="danger" data-size="sm" data-action="demo-confirm-danger">Danger confirm</forgo-button>
+                <forgo-button variant="primary" size="sm" data-action="demo-confirm">Confirm action</forgo-button>
+                <forgo-button variant="danger" size="sm" data-action="demo-confirm-danger">Danger confirm</forgo-button>
                 <div class="text-xs text-muted" id="confirm-result"></div>
               </div>
               <pre class="api-snippet"><code>const ok = await ForgoConfirm.show(
@@ -875,7 +1853,7 @@
             <div class="demo-box">
               <div class="demo-label">Prompt</div>
               <div class="demo-col">
-                <forgo-button data-size="sm" data-action="demo-prompt">Open prompt</forgo-button>
+                <forgo-button size="sm" data-action="demo-prompt">Open prompt</forgo-button>
                 <div class="text-xs text-muted" id="prompt-result"></div>
               </div>
               <pre class="api-snippet"><code>const name = await ForgoPrompt.show(
@@ -887,8 +1865,8 @@
             <div class="demo-box">
               <div class="demo-label">Toast</div>
               <div class="demo-row">
-                <forgo-button data-variant="success" data-size="sm" data-action="demo-toast-ok" data-id="Saved successfully">Success</forgo-button>
-                <forgo-button data-variant="danger" data-size="sm" data-action="demo-toast-err" data-id="Something went wrong">Error</forgo-button>
+                <forgo-button variant="success" size="sm" data-action="demo-toast-ok" data-id="Saved successfully">Success</forgo-button>
+                <forgo-button variant="danger" size="sm" data-action="demo-toast-err" data-id="Something went wrong">Error</forgo-button>
               </div>
               <pre class="api-snippet"><code>ForgoToast.ok("Saved successfully");
 ForgoToast.err("Something went wrong");</code></pre>
@@ -897,13 +1875,13 @@ ForgoToast.err("Something went wrong");</code></pre>
             <div class="demo-box">
               <div class="demo-label">Custom modal</div>
               <div class="demo-col">
-                <forgo-modal id="demo-modal" title="Custom modal">
+                <forgo-modal id="demo-modal" heading="Custom modal">
                   <p>
                     Arbitrary HTML content. <code>open()</code> returns a promise
                     resolving to <code>true</code> (confirm) or <code>false</code> (cancel).
                   </p>
                 </forgo-modal>
-                <forgo-button data-size="sm" data-action="demo-modal">Open modal</forgo-button>
+                <forgo-button size="sm" data-action="demo-modal">Open modal</forgo-button>
                 <div class="text-xs text-muted" id="modal-result"></div>
               </div>
             </div>
@@ -913,13 +1891,18 @@ ForgoToast.err("Something went wrong");</code></pre>
 
 
         <!-- Drawer -->
-        <div class="section" id="drawer">
+        <div class="section" id="drawer" data-api="forgo-drawer">
           <h2>Drawer</h2>
           <p class="section-desc">
             <code>&lt;forgo-drawer&gt;</code> is a modal side sheet on the native <code>&lt;dialog&gt;</code>: top layer, the
             page behind inert, <kbd>Esc</kbd> / backdrop / close button to dismiss (<code>persistent</code> keeps it open),
-            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge.
+            <kbd>Tab</kbd> stays inside, and focus returns to the opener. <code>side</code> docks it to any edge and <code>slide-from</code> picks the
+            direction. <code>within</code> confines it to the box it's rendered in (or an element id, or
+            <code>--forgo-drawer-inset-*</code>) — see <a href="#layout"><code>&lt;forgo-layout&gt;</code></a>.
+            <code>modal="false"</code> leaves the page usable and layers by <code>--forgo-drawer-z</code>.
           </p>
+          <div class="playground" data-tag="forgo-drawer" data-attrs='{"label":"Settings"}'
+               data-content='<p>Drawer content.</p>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Right (default)</div>
@@ -932,8 +1915,35 @@ ForgoToast.err("Something went wrong");</code></pre>
     <forgo-switch checked>Email alerts</forgo-switch>
     <forgo-switch>Weekly digest</forgo-switch>
   </div>
-  <div slot="footer"><forgo-button data-variant="primary">Save</forgo-button></div>
+  <div slot="footer"><forgo-button variant="primary">Save</forgo-button></div>
 </forgo-drawer>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Non-modal inspector (the page stays usable), fading in</div>
+              <div class="example">
+                <template class="src">
+<forgo-button data-action="demo-drawer" data-id="demo-drawer-inspector">Inspect</forgo-button>
+<forgo-drawer id="demo-drawer-inspector" modal="false" slide-from="none" label="Inspector">
+  <p>Keep working on the page — Escape or × closes this.</p>
+</forgo-drawer>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Confined to any element — no layout needed (within)</div>
+              <div class="example">
+                <template class="src">
+<div class="drawer-card">
+  <forgo-button size="sm" data-action="demo-drawer" data-id="demo-drawer-card">Filter</forgo-button>
+  <p>The card clips its content: a drawer inside it with a bare
+     <code>within</code> covers just the card.</p>
+  <forgo-drawer id="demo-drawer-card" within side="bottom" size="60%">
+    <span slot="header">Filters</span>
+    <p>Only this card is covered.</p>
+  </forgo-drawer>
+</div>
                 </template>
               </div>
             </div>
@@ -951,11 +1961,14 @@ ForgoToast.err("Something went wrong");</code></pre>
           </div>
         </div>
       </main>
-    </div>
-  </div>
+
+      <!-- narrow windows: the same nav in a drawer under the header (built by the page JS) -->
+      <forgo-drawer id="nav-drawer" side="left" within><span slot="header">Components</span></forgo-drawer>
+  </forgo-layout>
 
   <script type="module" src="../src/index.js"></script>
   <script type="module" src="./components_showcase.js"></script>
+  <script type="module" src="./playground.js"></script>
 </body>
 
 </html>

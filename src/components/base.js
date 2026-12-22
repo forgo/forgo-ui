@@ -28,6 +28,8 @@ export function html(strings, ...values) {
    components can keep importing `esc` from the base module. */
 
 export { esc } from '../shared/escape.js';
+import { cssLength } from '../shared/css-length.js';
+import { setState } from '../shared/states.js';
 
 /* ── Design tokens as adoptable stylesheet ───────────────────────── */
 
@@ -35,7 +37,7 @@ export const tokens = css`
   :host {
     /* Colors inherit from document-level CSS variables.
        Fallbacks match the dark theme defaults. */
-    color: var(--forgo-color-fg, #fafafa);
+    color: var(--forgo-text, #fafafa);
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-text-sm, 0.8125rem);
     line-height: 1.6;
@@ -65,6 +67,72 @@ export const disabledStyles = css`
   }
 `;
 
+/* ── Utilities available in every component shadow ──────────────────
+   .sr — visually hidden, still read by assistive tech. */
+export const utilityStyles = css`
+  .sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+`;
+
+/* ── Size vocabulary ─────────────────────────────────────────────────
+   size="sm" | (md) | "lg" on any control, "xs" on things that sit
+   inside controls (icons, badges). One scale for the library, so a row of
+   analogous controls at one size lines up; components read the private
+   --_size-* variables *behind* their own tier-3 names, e.g.
+     min-height: var(--forgo-input-h, var(--_size-h, 28px));
+   so --forgo-input-h still wins. Containers (toolbar, button) pass their
+   size to unsized children by letting them inherit --_size-*. */
+export const sizeStyles = css`
+  :host {
+    --_size-h: var(--forgo-control-h, 28px);
+    --_size-pad: var(--forgo-space-3, 12px);
+    --_size-text: var(--forgo-text-sm, 0.8125rem);
+    --_size-glyph: var(--forgo-glyph-md, 16px);
+  }
+  :host([size="xs"]) {
+    --_size-h: var(--forgo-control-h-xs, 20px);
+    --_size-pad: var(--forgo-space-1, 4px);
+    --_size-text: var(--forgo-text-2xs, 0.65rem);
+    --_size-glyph: var(--forgo-glyph-xs, 12px);
+  }
+  :host([size="sm"]) {
+    --_size-h: var(--forgo-control-h-sm, 24px);
+    --_size-pad: var(--forgo-space-2, 8px);
+    --_size-text: var(--forgo-text-xs, 0.6875rem);
+    --_size-glyph: var(--forgo-glyph-sm, 14px);
+  }
+  :host([size="lg"]) {
+    --_size-h: var(--forgo-control-h-lg, 36px);
+    --_size-pad: var(--forgo-space-4, 16px);
+    --_size-text: var(--forgo-text-base, 0.875rem);
+    --_size-glyph: var(--forgo-glyph-lg, 20px);
+  }
+`;
+
+/** Inside a sized container: unsized slotted children take its size. */
+export const sizeInheritStyles = css`
+  ::slotted(:not([size])) {
+    --_size-h: inherit; --_size-pad: inherit; --_size-text: inherit; --_size-glyph: inherit;
+  }
+`;
+
+/* ── Reduced motion ──────────────────────────────────────────────────
+   One switch for every component: with prefers-reduced-motion, transitions
+   and animations settle at once (1ms, so transitionend/animationend still
+   fire for code that waits on them). */
+export const motionStyles = css`
+  @media (prefers-reduced-motion: reduce) {
+    :host, *, *::before, *::after {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+`;
+
 /** Disabled by attribute, or (form-associated) by a disabled fieldset. */
 export function isDisabled(el) {
   return el.hasAttribute('disabled') || el.matches(':disabled');
@@ -85,12 +153,20 @@ export function guardDisabled(host) {
    <label for> and aria-label name the *host*; the focusable control lives
    in the shadow root, where those associations can't reach. Mirror the
    host's name onto the inner control. `internals` is optional
-   (form-associated hosts get their <label>s from internals.labels). */
-export function syncLabel(host, internals, target) {
+   (form-associated hosts get their <label>s from internals.labels).
+
+   Order: host aria-label → the component's own `label` attribute (opt.
+   `attr`) → <label for> → `fallback`. labelText() returns the text;
+   syncLabel() writes it (or removes aria-label when there is none). */
+export function labelText(host, internals, { attr, fallback = '' } = {}) {
   /* internals.labels throws unless the host is form-associated */
   const labels = internals && host.constructor.formAssociated ? [...internals.labels] : [];
-  const text = (host.getAttribute('aria-label') ||
-    labels.map(l => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).trim();
+  return (host.getAttribute('aria-label') || (attr && host.getAttribute(attr)) ||
+    labels.map(l => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ') || fallback).trim();
+}
+
+export function syncLabel(host, internals, target, opts) {
+  const text = labelText(host, internals, opts);
   if (text) target.setAttribute('aria-label', text);
   else target.removeAttribute('aria-label');
 }
@@ -100,8 +176,8 @@ export function syncLabel(host, internals, target) {
    sizes the host instead. Components list 'width' in observedAttributes and
    call this from connected/attributeChanged. */
 export function syncWidth(host) {
-  const w = host.getAttribute('width');
-  if (w) host.style.width = /^\d+(\.\d+)?$/.test(w) ? w + 'px' : w;
+  const w = cssLength(host.getAttribute('width'));
+  if (w) host.style.width = w;
   else host.style.removeProperty('width');
 }
 
@@ -116,19 +192,138 @@ export function implicitSubmit(internals) {
 
 /* ── Base class ──────────────────────────────────────────────────── */
 
+/** The sheets every component shadow adopts (createShadow does it; classes
+    that can't extend ForgoBase spread these themselves). */
+export const baseSheets = [tokens, sizeStyles, disabledStyles, utilityStyles, motionStyles];
+
 export class ForgoBase extends HTMLElement {
   constructor() {
     super();
     guardDisabled(this);
+    liftUpgradeProps(this);
   }
 
-  /* Attach shadow DOM with shared tokens + the disabled contract */
-  createShadow(componentStyles) {
-    this.attachShadow({ mode: 'open' });
-    const sheets = [tokens, disabledStyles];
-    if (componentStyles) sheets.push(componentStyles);
-    this.shadowRoot.adoptedStyleSheets = sheets;
+  /* Attach shadow DOM with the shared sheets (tokens, disabled contract,
+     utilities, reduced motion) + the component's own. `opts` go to
+     attachShadow (e.g. { slotAssignment: 'manual' }). */
+  createShadow(componentStyles, opts = {}) {
+    this.attachShadow({ mode: 'open', ...opts });
+    this.shadowRoot.adoptedStyleSheets = [...baseSheets, ...[componentStyles].flat().filter(Boolean)];
     return this.shadowRoot;
+  }
+
+  /* The library-wide presentation switches, as reflecting properties so
+     frameworks and scripts can set them like any other property:
+     size (the control scale — or, on forgo-drawer, its length), variant and
+     color (theme/vocabulary.css). null / '' removes the attribute. */
+  get size() { return this.getAttribute('size'); }
+  set size(v) { reflect(this, 'size', v); }
+  get variant() { return this.getAttribute('variant'); }
+  set variant(v) { reflect(this, 'variant', v); }
+  get color() { return this.getAttribute('color'); }
+  set color(v) { reflect(this, 'color', v); }
+}
+
+function reflect(el, name, v) {
+  if (v == null || v === '') el.removeAttribute(name);
+  else el.setAttribute(name, String(v));
+}
+
+/* ── Properties set before upgrade ───────────────────────────────────
+   `document.createElement('forgo-x')` before the definition loads gives a
+   plain element; `el.value = 'a'` then lands as an *own* property that
+   would shadow the class accessor forever after upgrade. Lift such own
+   properties off during construction and re-apply them through the real
+   setters once the subclass constructor has built its DOM (a microtask
+   later) — the property wins over any attribute, as for native elements. */
+function liftUpgradeProps(el) {
+  const pending = [];
+  for (const key of Object.keys(el)) {
+    let proto = Object.getPrototypeOf(el), d = null;
+    while (proto && proto !== HTMLElement.prototype && !d) {
+      d = Object.getOwnPropertyDescriptor(proto, key);
+      proto = Object.getPrototypeOf(proto);
+    }
+    if (!d || !(d.get || d.set)) continue;      // not one of ours: leave it
+    const v = el[key];
+    delete el[key];                             // never shadow the accessor
+    if (d.set) pending.push([key, v]);          // read-only: dropped, like native
+  }
+  if (pending.length) queueMicrotask(() => { for (const [k, v] of pending) el[k] = v; });
+}
+
+/* ── Form controls ───────────────────────────────────────────────────
+   Every form-associated component extends this: ElementInternals, and the
+   API a native control has (form, name, validity, checkValidity…). The
+   component keeps its own formResetCallback / formStateRestoreCallback /
+   formDisabledCallback and calls setFormValue + setValidity itself. */
+export class FormControl extends ForgoBase {
+  static formAssociated = true;
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+  }
+
+  get form() { return this._internals.form; }
+  get labels() { return this._internals.labels; }
+  get name() { return this.getAttribute('name') || ''; }
+  set name(v) { this.setAttribute('name', v); }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  get required() { return this.hasAttribute('required'); }
+  set required(v) { this.toggleAttribute('required', !!v); }
+  get validity() { return this._internals.validity; }
+  get validationMessage() { return this._internals.validationMessage; }
+  get willValidate() { return this._internals.willValidate; }
+  checkValidity() { return this._internals.checkValidity(); }
+  reportValidity() { return this._internals.reportValidity(); }
+
+  /**
+   * One validity ladder result → validity (anchored to the inner control),
+   * aria-invalid and :state(invalid). `valueMissing` alone (an untouched
+   * required field) isn't shown as an error — like native :user-invalid.
+   */
+  _applyValidity(flags, message, anchor) {
+    this._internals.setValidity(message ? flags : {}, message || '', anchor);
+    const invalid = !!message && !flags.valueMissing;
+    if (invalid) anchor.setAttribute('aria-invalid', 'true'); else anchor.removeAttribute('aria-invalid');
+    setState(this._internals, 'invalid', invalid);
+    return invalid;
+  }
+
+  /** Fire `change` when the committed value moved (blur, Enter, pick…). */
+  _commitChange(value) {
+    if (this._committed === value) return false;
+    this._committed = value;
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+
+  /**
+   * Properties set before the first build (createElement → el.value = x →
+   * append): components build in connectedCallback and apply the attribute
+   * default there, which would overwrite the property. Setters park the value
+   * (`if (this._early('value', v)) return;`) and the first build replays it
+   * after applying defaults (`this._replayEarly()`) — the property wins, as for
+   * native elements. Components flag their first build with `_built`.
+   */
+  _early(name, v) {
+    if (this._built) return false;
+    (this._earlyProps ||= new Map()).set(name, v);
+    return true;
+  }
+
+  _replayEarly() {
+    const props = this._earlyProps;
+    this._earlyProps = null;
+    if (props) for (const [k, v] of props) this[k] = v;
+  }
+
+  /** Mirror `required` onto the inner control for AT. */
+  _syncRequired(target) {
+    if (this.required) target.setAttribute('aria-required', 'true');
+    else target.removeAttribute('aria-required');
   }
 }
 
@@ -143,6 +338,6 @@ export class ForgoBase extends HTMLElement {
 export function panelHost(...componentStyles) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
-  root.adoptedStyleSheets = [tokens, ...componentStyles];
+  root.adoptedStyleSheets = [tokens, motionStyles, ...componentStyles];
   return host;
 }

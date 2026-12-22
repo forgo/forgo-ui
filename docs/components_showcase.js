@@ -4,92 +4,69 @@
    guarantees every custom element is registered before the demos run). */
 import { ForgoToast, ForgoConfirm, ForgoPrompt } from "../src/index.js";
 import { icons } from "../src/components/icon/registry.js";
+import { units } from "../src/shared/format.js";
+import { formatSnippet, codeBlock } from "./snippets.js";
+import { meta, importLine } from "./api.js";
+import { renderApiPanels } from "./api-panel.js";
 
 /* ── Live examples with copyable code ──────────────────────────────────
    Each `.example` holds a <template class="src"> with the authoring markup.
-   We clone it into a live preview and render the same source (dedented +
-   escaped) into a copyable code block — single source, no drift. */
+   We clone it into a live preview and render the same source — formatted by
+   the library's formatHTML, highlighted by <forgo-code highlight> — so the
+   code shown is exactly what runs (single source, no drift). */
 (function () {
-  function dedent(s) {
-    s = s.replace(/^\n/, "").replace(/\s+$/, "");
-    var lines = s.split("\n");
-    var indent = lines
-      .filter(function (l) { return l.trim(); })
-      .reduce(function (min, l) {
-        var m = l.match(/^[ \t]*/)[0].length;
-        return m < min ? m : min;
-      }, Infinity);
-    if (!isFinite(indent)) indent = 0;
-    return lines.map(function (l) { return l.slice(indent); }).join("\n");
-  }
-  function escapeHtml(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
   function build(ex) {
     var tpl = ex.querySelector("template.src");
     if (!tpl) return;
-    /* innerHTML serializes boolean attributes as `checked=""` — tidy those
-       back to bare `checked` so the snippet reads like hand-authored markup. */
-    var src = dedent(tpl.innerHTML).replace(/=""(?=[\s>])/g, "");
-
     var preview = document.createElement("div");
     preview.className = "example-preview";
-    preview.appendChild(tpl.content.cloneNode(true));
-
-    var code = document.createElement("div");
-    code.className = "example-code";
-    var pre = document.createElement("pre");
-    var codeEl = document.createElement("code");
-    codeEl.innerHTML = escapeHtml(src);
-    pre.appendChild(codeEl);
-    var copy = document.createElement("button");
-    copy.type = "button";
-    copy.className = "copy-btn";
-    copy.textContent = "Copy";
-    copy.addEventListener("click", function () {
-      navigator.clipboard.writeText(src).then(function () {
-        copy.textContent = "Copied";
-        setTimeout(function () { copy.textContent = "Copy"; }, 1200);
-      }).catch(function () { copy.textContent = "Press ⌘C"; });
-    });
-    code.appendChild(copy);
-    code.appendChild(pre);
-
+    var live = tpl.content.cloneNode(true);
+    /* a snippet's <script> shows the real-world wiring; the page wires the
+       demo itself, so the copy in the preview must never run */
+    live.querySelectorAll("script").forEach(function (s) { s.remove(); });
+    preview.appendChild(live);
     ex.insertBefore(preview, tpl);
-    ex.appendChild(code);
+    /* wrap to the box: half-width demo boxes fit ~56 columns */
+    var width = ex.closest(".demo-box") && !ex.closest(".demo-box-wide") ? 56 : 80;
+    ex.appendChild(codeBlock(formatSnippet(tpl.content, { width: width })));
     tpl.remove();
   }
   document.querySelectorAll(".example").forEach(build);
+
+  /* JS API snippets: <pre class="api-snippet"><code>…</code></pre> → highlighted js */
+  document.querySelectorAll("pre.api-snippet").forEach(function (pre) {
+    pre.replaceWith(codeBlock(pre.textContent.trim(), { language: "js", className: "example-code api-snippet" }));
+  });
 })();
 
 /* Hash router — single-page nav: only the section matching window.location.hash
-   is visible at a time. Updates active link in the sidebar and the mobile
-   select. Defaults to the first nav link if no hash (or unknown hash). */
+   is visible at a time. Updates the active link in the nav (and in the narrow
+   windows' nav drawer). Defaults to the first nav link if no hash (or unknown).
+   The page is a <forgo-layout>: the main column scrolls, never the document. */
 (function () {
+  var shell = document.getElementById("shell");
   var nav = document.querySelector(".showcase-nav");
-  var mobile = document.getElementById("showcase-nav-select");
   var sections = document.querySelectorAll(".showcase-main .section");
   if (!nav || !sections.length) return;
 
-  /* Build the mobile select to mirror the sidebar nav. */
-  if (mobile) {
-    var groups = nav.querySelectorAll(".showcase-nav-group");
-    groups.forEach(function (g) {
-      var heading = g.querySelector(".showcase-nav-heading");
-      var optgroup = document.createElement("optgroup");
-      optgroup.label = heading ? heading.textContent.trim() : "";
-      g.querySelectorAll(".showcase-nav-link").forEach(function (link) {
-        var opt = document.createElement("option");
-        opt.value = link.getAttribute("href").replace(/^#/, "");
-        opt.textContent = link.textContent.trim();
-        optgroup.appendChild(opt);
-      });
-      mobile.appendChild(optgroup);
-    });
-    mobile.addEventListener("change", function () {
-      window.location.hash = "#" + mobile.value;
-    });
+  /* narrow windows: the left column collapses; the header button opens the
+     same nav in a drawer confined to the main column it's rendered in
+     (`within`), as wide as the nav column (page CSS wires the layout's
+     published size into --forgo-drawer-size) */
+  var drawer = document.getElementById("nav-drawer");
+  var toggle = document.getElementById("nav-toggle");
+  var drawerNav = nav.cloneNode(true);
+  drawerNav.removeAttribute("slot");
+  drawer.appendChild(drawerNav);
+  toggle.addEventListener("click", function () { drawer.toggle(); });
+  drawerNav.addEventListener("click", function (e) { if (e.target.closest("a")) drawer.close(); });
+  var narrow = window.matchMedia("(max-width: 720px)");
+  function fit() {
+    shell.toggle("left", narrow.matches);
+    if (!narrow.matches && drawer.open) drawer.close();
   }
+  narrow.addEventListener("change", fit);
+  fit();
 
   function firstNavId() {
     var first = nav.querySelector(".showcase-nav-link");
@@ -107,13 +84,16 @@ import { icons } from "../src/components/icon/registry.js";
       if (s === target) s.setAttribute("data-active", "");
       else s.removeAttribute("data-active");
     });
-    nav.querySelectorAll(".showcase-nav-link").forEach(function (link) {
-      var match = link.getAttribute("href") === "#" + id;
-      link.classList.toggle("active", match);
+    [nav, drawerNav].forEach(function (n) {
+      n.querySelectorAll(".showcase-nav-link").forEach(function (link) {
+        var match = link.getAttribute("href") === "#" + id;
+        link.classList.toggle("active", match);
+        if (match) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+      });
     });
-    if (mobile && mobile.value !== id) mobile.value = id;
     /* Reset scroll on section change so users don't land halfway down. */
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    var main = shell.scrollerOf ? shell.scrollerOf("main") : null;
+    if (main) main.scrollTop = 0;
   }
 
   function fromHash() {
@@ -122,7 +102,7 @@ import { icons } from "../src/components/icon/registry.js";
   }
 
   window.addEventListener("hashchange", function () { activate(fromHash()); });
-  activate(fromHash());
+  customElements.whenDefined("forgo-layout").then(function () { activate(fromHash()); });
 })();
 
 /* Theme toggle — disable/enable the forgo-theme.css link tag so the
@@ -183,76 +163,6 @@ import { icons } from "../src/components/icon/registry.js";
 
   slider.addEventListener("input", render);
   render();
-})();
-
-/* Button demo — segmented controls drive every forgo-button axis */
-(function () {
-  var stage = document.getElementById("btn-demo-stage");
-  if (!stage) return;
-  var ctls = {
-    variant: document.getElementById("btn-demo-variant"),
-    size: document.getElementById("btn-demo-size"),
-    state: document.getElementById("btn-demo-state"),
-    width: document.getElementById("btn-demo-width"),
-    justify: document.getElementById("btn-demo-justify"),
-    left: document.getElementById("btn-demo-left"),
-    right: document.getElementById("btn-demo-right"),
-  };
-  for (var k in ctls) if (!ctls[k]) return;
-
-  var VARIANT_ATTR = {
-    "Default": "",
-    "Primary": "primary",
-    "Success": "success",
-    "Warning": "warn",
-    "Danger": "danger",
-    "Ghost": "ghost",
-  };
-  var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
-  var JUSTIFY_ATTR = { "Left": "left", "Center": "", "Right": "right" };
-
-  function render() {
-    stage.innerHTML = "";
-    var btn = document.createElement("forgo-button");
-    var variant = VARIANT_ATTR[ctls.variant.value];
-    var size = SIZE_ATTR[ctls.size.value];
-    var justify = JUSTIFY_ATTR[ctls.justify.value];
-    if (variant) btn.setAttribute("data-variant", variant);
-    if (size) btn.setAttribute("data-size", size);
-    if (justify) btn.setAttribute("justify", justify);
-    if (ctls.state.value === "Disabled") btn.setAttribute("disabled", "");
-    if (ctls.width.value === "Full") btn.setAttribute("full-width", "");
-
-    if (ctls.left.value === "Icon") {
-      var l = document.createElement("forgo-icon");
-      l.setAttribute("name", "pencil");
-      l.setAttribute("slot", "left");
-      l.setAttribute("fit", "cover");
-      btn.appendChild(l);
-    }
-    btn.appendChild(document.createTextNode(
-      ctls.variant.value === "Default" ? "Click me" : ctls.variant.value
-    ));
-    if (ctls.right.value === "Icon") {
-      var r = document.createElement("forgo-icon");
-      r.setAttribute("name", "chevron-down");
-      r.setAttribute("slot", "right");
-      r.setAttribute("fit", "cover");
-      btn.appendChild(r);
-    }
-
-    stage.appendChild(btn);
-  }
-
-  Object.keys(ctls).forEach(function (k) {
-    ctls[k].addEventListener("change", render);
-  });
-
-  Promise.all([
-    customElements.whenDefined("forgo-segmented"),
-    customElements.whenDefined("forgo-button"),
-    customElements.whenDefined("forgo-icon"),
-  ]).then(render);
 })();
 
 /* Tabs demo — segmented controls drive variant / color / size / overflow,
@@ -386,8 +296,8 @@ import { icons } from "../src/components/icon/registry.js";
     var color = COLOR_ATTR[ctls.color.value];
     var size = SIZE_ATTR[ctls.size.value];
 
-    if (color && color !== "clear") el.setAttribute("data-color", color);
-    if (size) el.setAttribute("data-size", size);
+    if (color && color !== "clear") el.setAttribute("color", color);
+    if (size) el.setAttribute("size", size);
     if (orient === "vertical") el.setAttribute("orientation", "vertical");
     if (ctls.overflow.value === "On") el.setAttribute("overflow", "");
 
@@ -520,7 +430,7 @@ import { icons } from "../src/components/icon/registry.js";
 
       var el = document.createElement(tag);
       el.setAttribute(iconAttr, name);
-      if (sizeAttr) el.setAttribute("data-size", sizeAttr);
+      if (sizeAttr) el.setAttribute("size", sizeAttr);
       if (kind === "Icon Button") el.setAttribute("label", name);
 
       if (color) {
@@ -563,6 +473,9 @@ document.addEventListener("click", function (e) {
   switch (action) {
     case "demo-drawer":
       document.getElementById(id).show();
+      break;
+    case "layout-toggle":
+      document.getElementById(id).toggle(el.dataset.side);
       break;
     case "demo-toast-ok":
       ForgoToast.ok(id);
@@ -615,3 +528,162 @@ document.addEventListener("click", function (e) {
       break;
   }
 });
+
+/* Slider demos: formatters (from shared/format — the same helpers apps import)
+   and emission counters that make emit="change" vs "release" visible. */
+customElements.whenDefined("forgo-slider").then(function () {
+  document.querySelectorAll("forgo-slider[data-formatter]").forEach(function (el) {
+    var fn = units[el.dataset.formatter];
+    if (fn) el.formatter = fn;
+  });
+  document.querySelectorAll("output.emit-stats").forEach(function (out) {
+    var el = document.getElementById(out.dataset.for);
+    if (!el) return;
+    var n = { input: 0, change: 0 };
+    var show = function () { out.textContent = "input: " + n.input + " · change: " + n.change + " · value: " + el.value; };
+    el.addEventListener("input", function () { n.input++; show(); });
+    el.addEventListener("change", function () { n.change++; show(); });
+    show();
+  });
+});
+
+/* Section headers: the import line(s) for the section's components (from
+   custom-elements.json, so they can't drift), then the API reference. */
+(async function () {
+  var sections = [...document.querySelectorAll(".section[data-api]")];
+  await Promise.all(sections.map(async function (section) {
+    var h2 = section.querySelector("h2");
+    var tags = section.dataset.api.split(",").map(function (t) { return t.trim(); });
+    var lines = [...new Set((await Promise.all(tags.map(meta))).filter(Boolean).map(importLine))];
+    if (h2 && lines.length) {
+      h2.after(codeBlock(lines.join("\n"), { language: "js", className: "section-import", label: "Import" }));
+    }
+  }));
+  await renderApiPanels();
+})();
+
+/* ── layout: one drawer, configured by the controls, with its live markup ── */
+(function () {
+  var controls = document.getElementById("lo-drawer-controls");
+  var drawer = document.getElementById("lo-drawer");
+  var code = document.getElementById("lo-drawer-code");
+  if (!controls || !drawer) return;
+  function apply() {
+    controls.querySelectorAll("forgo-segmented[data-k]").forEach(function (seg) {
+      var k = seg.dataset.k, v = seg.value;
+      if (k === "region") {
+        drawer.toggleAttribute("within", v === "main");
+        /* "header → footer": the page CSS wires the layout's published body
+           insets into the drawer (.app-body-drawer in components_showcase.css) */
+        drawer.classList.toggle("app-body-drawer", v === "body");
+        if (!drawer.classList.length) drawer.removeAttribute("class");
+        drawer.removeAttribute("style");
+      } else if (v) drawer.setAttribute(k, v);
+      else drawer.removeAttribute(k);
+    });
+    var clone = drawer.cloneNode(true);
+    clone.removeAttribute("id");
+    code.setAttribute("code", formatSnippet(clone));
+  }
+  controls.addEventListener("change", apply);
+  document.getElementById("lo-drawer-open").addEventListener("click", function () { drawer.show(); });
+  customElements.whenDefined("forgo-segmented").then(apply);
+})();
+
+/* ── layout: show its events (input / change while resizing, toggle) ── */
+(function () {
+  var layout = document.getElementById("lo-three");
+  var out = layout && document.querySelector('output[for="lo-three"]');
+  if (!out) return;
+  ["input", "change", "toggle"].forEach(function (type) {
+    layout.addEventListener(type, function (e) {
+      if (e.target !== layout) return;
+      out.textContent = type + " → " + JSON.stringify(e.detail);
+    });
+  });
+})();
+
+/* ── combobox demos: a simulated country API and a big list ──
+   (the <script> in the snippets shows the real-world code; template scripts
+   don't run, so the page wires the same thing up here) */
+(function () {
+  var COUNTRIES = ["Argentina", "Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile", "China", "Colombia",
+    "Côte d’Ivoire", "Czechia", "Denmark", "Egypt", "Finland", "France", "Germany", "Greece", "Iceland", "India",
+    "Indonesia", "Ireland", "Italy", "Japan", "Kenya", "México", "Morocco", "Netherlands", "New Zealand", "Nigeria",
+    "Norway", "Peru", "Poland", "Portugal", "South Africa", "South Korea", "Spain", "Sweden", "Switzerland",
+    "Thailand", "Türkiye", "Ukraine", "United Kingdom", "United States", "Uruguay", "Vietnam"];
+  var fold = function (t) { return t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase(); };
+  var source = document.getElementById("demo-cb-source");
+  if (source) {
+    source.source = function (query, ctx) {
+      return new Promise(function (resolve, reject) {
+        var ms = /slow/.test(query) ? 1000 + Math.random() * 1000 : 300;
+        var t = setTimeout(function () {
+          resolve(COUNTRIES.filter(function (c) { return fold(c).includes(fold(query)); }).slice(0, ctx.limit));
+        }, ms);
+        ctx.signal.addEventListener("abort", function () { clearTimeout(t); reject(new DOMException("aborted", "AbortError")); });
+      });
+    };
+  }
+  var people = document.getElementById("demo-cb-people");
+  if (people) {
+    var FIRST = ["Ada", "Grace", "Alan", "Linus", "Margaret", "Ken", "Barbara", "Dennis", "Frances", "Tim", "Radia", "Guido"];
+    var ROLES = ["Engineer", "Designer", "Product", "Research"];
+    people.setOptions(Array.from({ length: 600 }, function (_, i) {
+      return { value: "p" + i, label: FIRST[i % FIRST.length] + " " + (i + 1), role: ROLES[i % ROLES.length],
+        note: i % 7 === 0 ? "on call this week — prefers async reviews, replies within a day" : "" };
+    }));
+    people.renderOption = function (person, ctx) {
+      var row = document.createElement("div");
+      row.setAttribute("part", "person");
+      var name = document.createElement("strong");
+      name.setAttribute("part", "person-name");
+      name.textContent = person.label + (ctx.selected ? " ✓" : "");
+      var role = document.createElement("small");
+      role.setAttribute("part", "person-role");
+      role.textContent = person.note ? person.role + " — " + person.note : person.role;
+      row.append(name, role);
+      return row;
+    };
+    people.displayValue = function (person) { return person.label + " (" + person.role + ")"; };
+  }
+  var big = document.getElementById("demo-cb-big");
+  if (big) big.setOptions(Array.from({ length: 5000 }, function (_, i) { return "PN-" + String(i).padStart(5, "0"); }));
+})();
+
+/* ── meter: a live levelFor generator ── */
+(function () {
+  var meter = document.getElementById("demo-meter-live");
+  if (!meter) return;
+  meter.levelFor = function (ctx) {
+    return { color: "hsl(" + Math.round(ctx.ratio * 120) + " 70% 45%)", label: ctx.ratio < 0.25 ? "Weak" : null };
+  };
+  var t = 0;
+  setInterval(function () { t += 0.05; meter.value = (Math.sin(t) + 1) / 2; }, 120);
+})();
+
+/* ── tree: lazy children demo (simulated fetch) ─────────────────────── */
+(function () {
+  document.addEventListener("toggle", function (e) {
+    var item = e.target;
+    if (!item.closest || !item.closest("#tree-lazy") || !e.detail || !e.detail.expanded || item.items.length) return;
+    setTimeout(function () {
+      ["alpha.txt", "beta.txt", "gamma.txt"].forEach(function (name) {
+        var child = document.createElement("forgo-tree-item");
+        var icon = document.createElement("forgo-icon");
+        icon.setAttribute("slot", "icon"); icon.setAttribute("name", "file"); icon.setAttribute("fit", "");
+        child.append(icon, name);
+        item.append(child);
+      });
+    }, 700);
+  });
+})();
+
+/* ── scroll area: hidden-item counter ───────────────────────────────── */
+(function () {
+  document.addEventListener("overflow", function (e) {
+    if (!e.target.matches || !e.target.matches("#scroll-count")) return;
+    var out = e.target.parentElement.querySelector(".scroll-count-out");
+    if (out) out.textContent = e.detail.hiddenStart + " hidden before · " + e.detail.hiddenEnd + " hidden after";
+  });
+})();

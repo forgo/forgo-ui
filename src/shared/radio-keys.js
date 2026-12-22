@@ -2,21 +2,15 @@
  * Radio-group keyboard model (WAI-ARIA radio group), shared by
  * <forgo-segmented> and <forgo-radio-group>.
  *
- *   nextRadio(key, items, currentIndex) → index to move to, or -1 if the key
- *   isn't a navigation key. Arrows move (and the caller selects), wrapping
- *   and skipping disabled items; Home/End jump to the first/last enabled.
- *   `items` is an array of { disabled } (any extra fields are ignored).
+ *   nextRadio(key, items, currentIndex, { rtl }) → index to move to, or -1 if
+ *   the key isn't a navigation key. Arrows move (and the caller selects),
+ *   wrapping and skipping disabled items; Home/End jump to the first/last
+ *   enabled; ← → mirror in RTL. `items` is an array of { disabled }.
+ *
+ * A thin preset of shared/list-keys nextIndex.
  */
-export function nextRadio(key, items, current) {
-  const enabled = items.map((it, i) => (it.disabled ? -1 : i)).filter(i => i >= 0);
-  if (!enabled.length) return -1;
-  let pos = enabled.indexOf(current);
-  if (pos < 0) pos = 0;
-  switch (key) {
-    case 'ArrowRight': case 'ArrowDown': return enabled[(pos + 1) % enabled.length];
-    case 'ArrowLeft': case 'ArrowUp': return enabled[(pos - 1 + enabled.length) % enabled.length];
-    case 'Home': return enabled[0];
-    case 'End': return enabled[enabled.length - 1];
-    default: return -1;
-  }
+import { nextIndex } from './list-keys.js';
+
+export function nextRadio(key, items, current, { rtl = false } = {}) {
+  return nextIndex(key, items.length, current < 0 ? 0 : current, { rtl, isDisabled: i => !!items[i].disabled });
 }

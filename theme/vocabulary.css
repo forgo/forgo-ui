@@ -1,125 +1,81 @@
 /* ============================================================================
- * vocabulary.css — semantic data-* mappings (data-variant / data-color /
- *   data-size) onto each component's --forgo-<component>-* surface. Components
- *   ship no opinion about "primary"/"danger"; that lives here, swappable.
- *   Requires tokens.css (or component literal fallbacks) for the values.
+ * vocabulary.css — semantic variant / color mappings onto each
+ *   component's --forgo-<component>-* surface. Components ship no opinion
+ *   about "primary" / "danger"; that lives here, swappable.
+ *   Sizes are not here: size (xs | sm | md | lg) is built into every
+ *   control (base.js sizeStyles) so rows of controls line up without CSS.
+ *   Requires tokens.css (or the components' literal fallbacks).
  * ========================================================================== */
 
-forgo-button[data-variant="primary"] {
-  --forgo-button-bg: var(--forgo-color-accent);
-  --forgo-button-bg-hover: var(--forgo-color-accent-hover);
-  --forgo-button-fg: #ffffff;
-  --forgo-button-border: var(--forgo-color-accent);
+/* ── <forgo-button> ─────────────────────────────────────────────────────── */
+forgo-button[variant="primary"] {
+  --forgo-button-bg: var(--forgo-accent);
+  --forgo-button-bg-hover: var(--forgo-accent-hover);
+  --forgo-button-fg: var(--forgo-accent-fg);
+  --forgo-button-border: var(--forgo-accent);
 }
-forgo-button[data-variant="success"] {
-  --forgo-button-bg: var(--forgo-color-success);
-  --forgo-button-bg-hover: var(--forgo-color-success-hover);
+forgo-button[variant="success"] {
+  --forgo-button-bg: var(--forgo-success);
+  --forgo-button-bg-hover: var(--forgo-success-hover);
   --forgo-button-fg: #06210f;
-  --forgo-button-border: var(--forgo-color-success);
+  --forgo-button-border: var(--forgo-success);
 }
-forgo-button[data-variant="warn"] {
-  --forgo-button-bg: var(--forgo-color-warn);
-  --forgo-button-bg-hover: #d98707;
+forgo-button[variant="warn"] {
+  --forgo-button-bg: var(--forgo-warn);
+  --forgo-button-bg-hover: var(--forgo-warn-hover);
   --forgo-button-fg: #231603;
-  --forgo-button-border: var(--forgo-color-warn);
+  --forgo-button-border: var(--forgo-warn);
 }
-forgo-button[data-variant="danger"] {
-  --forgo-button-bg: var(--forgo-color-danger);
-  --forgo-button-bg-hover: var(--forgo-color-danger-hover);
-  --forgo-button-fg: #ffffff;
-  --forgo-button-border: var(--forgo-color-danger);
-  --forgo-button-focus-ring: var(--forgo-focus-ring-danger);
+forgo-button[variant="danger"] {
+  --forgo-button-bg: var(--forgo-danger);
+  --forgo-button-bg-hover: var(--forgo-danger-hover);
+  --forgo-button-fg: var(--forgo-accent-fg);
+  --forgo-button-border: var(--forgo-danger);
+  --forgo-button-focus-ring: var(--forgo-ring-danger);
 }
-forgo-button[data-variant="ghost"] {
+forgo-button[variant="ghost"] {
   --forgo-button-bg: transparent;
-  --forgo-button-bg-hover: var(--forgo-color-bg-2);
-  --forgo-button-fg: var(--forgo-color-fg-2);
+  --forgo-button-bg-hover: var(--forgo-hover-bg);
+  --forgo-button-fg: var(--forgo-text-2);
   --forgo-button-border: transparent;
 }
-forgo-button[data-size="sm"] {
-  --forgo-button-h: var(--forgo-control-h-sm);
-  --forgo-button-pad-x: 10px;
-  --forgo-button-font-size: var(--forgo-text-xs);
+
+/* ── <forgo-icon-button> ────────────────────────────────────────────────── */
+forgo-icon-button[variant="primary"] {
+  --forgo-icon-button-bg: var(--forgo-accent);
+  --forgo-icon-button-bg-hover: var(--forgo-accent-hover);
+  --forgo-icon-button-fg: var(--forgo-accent-fg);
+  --forgo-icon-button-fg-hover: var(--forgo-accent-fg);
 }
-forgo-button[data-size="lg"] {
-  --forgo-button-h: var(--forgo-control-h-lg);
-  --forgo-button-pad-x: 18px;
-  --forgo-button-font-size: var(--forgo-text-base);
+forgo-icon-button[variant="danger"] {
+  --forgo-icon-button-fg: var(--forgo-danger);
+  --forgo-icon-button-bg-hover: var(--forgo-danger-soft);
+  --forgo-icon-button-fg-hover: var(--forgo-danger);
+}
+forgo-icon-button[variant="ghost"] {
+  --forgo-icon-button-fg: var(--forgo-text-muted);
+  --forgo-icon-button-bg-hover: var(--forgo-hover-bg);
 }
 
-/* ============================================================================
- * VOCABULARY — <forgo-icon-button>
- * ========================================================================== */
-forgo-icon-button[data-variant="primary"] {
-  --forgo-icon-button-bg: var(--forgo-color-accent);
-  --forgo-icon-button-bg-hover: var(--forgo-color-accent-hover);
-  --forgo-icon-button-fg: #ffffff;
-  --forgo-icon-button-fg-hover: #ffffff;
+/* ── tab containers (line / box / folder share <forgo-tab>) ─────────────────
+   color tints the active indicator and the selected label. */
+:is(forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder)[color="accent"] {
+  --forgo-tab-indicator: var(--forgo-accent);
+  --forgo-tab-fg-selected: var(--forgo-accent);
 }
-forgo-icon-button[data-variant="danger"] {
-  --forgo-icon-button-fg: var(--forgo-color-danger);
-  --forgo-icon-button-bg-hover: var(--forgo-color-danger-bg);
-  --forgo-icon-button-fg-hover: var(--forgo-color-danger);
+:is(forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder)[color="success"] {
+  --forgo-tab-indicator: var(--forgo-success);
+  --forgo-tab-fg-selected: var(--forgo-success);
 }
-forgo-icon-button[data-variant="ghost"] {
-  --forgo-icon-button-fg: var(--forgo-color-fg-3);
-  --forgo-icon-button-bg-hover: var(--forgo-color-bg-2);
+:is(forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder)[color="warn"] {
+  --forgo-tab-indicator: var(--forgo-warn);
+  --forgo-tab-fg-selected: var(--forgo-warn);
 }
-forgo-icon-button[data-size="sm"] {
-  --forgo-icon-button-size: 24px;
-  --forgo-icon-button-icon-size: 15px;
+:is(forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder)[color="danger"] {
+  --forgo-tab-indicator: var(--forgo-danger);
+  --forgo-tab-fg-selected: var(--forgo-danger);
 }
-forgo-icon-button[data-size="lg"] {
-  --forgo-icon-button-size: 36px;
-  --forgo-icon-button-icon-size: 22px;
-}
-
-/* ============================================================================
- * VOCABULARY — tab containers (line / box / folder share <forgo-tab>)
- * data-color tints the active indicator + selected text; data-size scales.
- * ========================================================================== */
-forgo-tabs-line[data-color="accent"],
-forgo-tabs-box[data-color="accent"],
-forgo-tabs-folder[data-color="accent"] {
-  --forgo-tab-indicator: var(--forgo-color-accent);
-  --forgo-tab-fg-selected: var(--forgo-color-accent);
-}
-forgo-tabs-line[data-color="success"],
-forgo-tabs-box[data-color="success"],
-forgo-tabs-folder[data-color="success"] {
-  --forgo-tab-indicator: var(--forgo-color-success);
-  --forgo-tab-fg-selected: var(--forgo-color-success);
-}
-forgo-tabs-line[data-color="warn"],
-forgo-tabs-box[data-color="warn"],
-forgo-tabs-folder[data-color="warn"] {
-  --forgo-tab-indicator: var(--forgo-color-warn);
-  --forgo-tab-fg-selected: var(--forgo-color-warn);
-}
-forgo-tabs-line[data-color="danger"],
-forgo-tabs-box[data-color="danger"],
-forgo-tabs-folder[data-color="danger"] {
-  --forgo-tab-indicator: var(--forgo-color-danger);
-  --forgo-tab-fg-selected: var(--forgo-color-danger);
-}
-forgo-tabs-line[data-color="confidential"],
-forgo-tabs-box[data-color="confidential"],
-forgo-tabs-folder[data-color="confidential"] {
-  --forgo-tab-indicator: var(--forgo-color-confidential);
-  --forgo-tab-fg-selected: var(--forgo-color-confidential);
-}
-
-forgo-tabs-line[data-size="sm"],
-forgo-tabs-box[data-size="sm"],
-forgo-tabs-folder[data-size="sm"] {
-  --forgo-tab-h: var(--forgo-control-h-sm);
-  --forgo-tab-pad-x: 10px;
-  --forgo-tab-font-size: var(--forgo-text-xs);
-}
-forgo-tabs-line[data-size="lg"],
-forgo-tabs-box[data-size="lg"],
-forgo-tabs-folder[data-size="lg"] {
-  --forgo-tab-h: var(--forgo-control-h-lg);
-  --forgo-tab-pad-x: 18px;
-  --forgo-tab-font-size: var(--forgo-text-base);
+:is(forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder)[color="confidential"] {
+  --forgo-tab-indicator: var(--forgo-confidential);
+  --forgo-tab-fg-selected: var(--forgo-confidential);
 }

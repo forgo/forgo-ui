@@ -32,7 +32,8 @@ export function suite(name, body, opts = {}) {
     s.tests.push(t);
     return t;
   };
-  const test = (tname, fn) => add(tname, fn);
+  /* opts.timeout: this test's budget in ms (whole-page sweeps), else the runner's */
+  const test = (tname, fn, opts = {}) => add(tname, fn, opts.timeout ? { timeout: opts.timeout } : {});
   test.only = (tname, fn) => add(tname, fn, { only: true });
   test.skip = (tname, fn) => add(tname, fn, { skip: true });
   /* Known bug: must fail today. Passing turns the run red ("remove .fixme"), locking in the fix. */
@@ -143,7 +144,8 @@ export class Runner extends EventTarget {
       await Promise.race([
         test.fn(ctx),
         new Promise((_, rej) => {
-          if (!this.interactive) timer = setTimeout(() => rej(new Error(`timed out after ${this.timeout}ms`)), this.timeout);
+          const ms = test.timeout ?? this.timeout;
+          if (!this.interactive) timer = setTimeout(() => rej(new Error(`timed out after ${ms}ms`)), ms);
         }),
       ]);
     } catch (e) {

@@ -1,6 +1,7 @@
+import { ForgoSegmented } from '../../src/components/segmented/segmented.js';
 import '../../src/components/segmented/segmented.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const group = host => host.shadowRoot.querySelector('[role=radiogroup]');
 const radio = (host, label) => () => [...host.shadowRoot.querySelectorAll('[role=radio]')].find(b => b.textContent === label);
@@ -10,6 +11,7 @@ const SML = 'values="S,M,L" value="M"';
 
 suite('forgo-segmented', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoSegmented, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'S' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Size" ${SML} ${a}`), part: checked, state: h => h.value,
@@ -17,6 +19,7 @@ suite('forgo-segmented', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'L', value: 'L' },
     markup, name: 'size',
     initial: { attrs: SML, value: 'M' },
     change: ({ user }, host) => user.click(radio(host, 'L')),
@@ -93,5 +96,32 @@ suite('forgo-segmented', api => {
   test('<option selected> sets the initial value', async ({ mount, expect }) => {
     const host = await mount('<forgo-segmented aria-label="Size"><option value="s">Small</option><option value="m" selected>Medium</option></forgo-segmented>');
     await expect(() => host.value).toBe('m');
+  });
+
+  test('RTL: ← moves to the next option', async ({ mount, user, expect }) => {
+    await mount('<div dir="rtl"><forgo-segmented aria-label="S" values="A,B,C" value="A"></forgo-segmented></div>');
+    const h = document.querySelector('forgo-segmented');
+    h.focus();
+    await user.press('ArrowLeft');
+    await expect(() => h.value).toBe('B');
+    await user.press('ArrowRight');
+    await expect(() => h.value).toBe('A');
+  });
+
+  test('mutations: options added, relabelled or removed after connect are reflected', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-segmented aria-label="S" value="a"><option value="a">A</option><option value="b">B</option></forgo-segmented>');
+    const labels = () => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(b => b.textContent);
+    host.insertAdjacentHTML('beforeend', '<option value="c">C</option>');
+    host.querySelector('option').textContent = 'Alpha';
+    await expect(labels).toEqual(['Alpha', 'B', 'C']);
+    host.querySelector('option[value="a"]').remove();
+    await expect(labels).toEqual(['B', 'C']);
+    await expect(() => ['b', ''].includes(host.value)).toBe(true);
+  });
+
+  test('values changed after connect re-renders the options', async ({ mount, expect }) => {
+    const host = await mount('<forgo-segmented aria-label="S" values="A,B" value="A"></forgo-segmented>');
+    host.setAttribute('values', 'A,B,C');
+    await expect(() => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(b => b.textContent)).toEqual(['A', 'B', 'C']);
   });
 });

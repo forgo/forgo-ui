@@ -1,11 +1,13 @@
+import { ForgoInput } from '../../src/components/input/input.js';
 import '../../src/components/input/input.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const field = host => host.shadowRoot.querySelector('input');
 const markup = attrs => `<forgo-input ${attrs}></forgo-input>`;
 
 suite('forgo-input', api => {
+  upgradeContract(api, { cls: ForgoInput, props: { value: 'hello' }, read: el => el.value });
   const { test } = api;
 
   disabledContract(api, {
@@ -14,6 +16,7 @@ suite('forgo-input', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'restored', value: 'restored' },
     markup, name: 'q',
     initial: { attrs: 'value="initial"', value: 'initial' },
     change: ({ user }, host) => user.fill(field(host), 'typed'),
@@ -116,5 +119,27 @@ suite('forgo-input', api => {
     await note('remove width → fills the container again');
     host.removeAttribute('width');
     await expect(() => host.style.width).toBe('');
+  });
+
+  test('setError holds while typing, until clearError', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-input aria-label="Email"></forgo-input>');
+    host.setError('Taken');
+    await user.click(host);
+    await user.type('abc');
+    await expect(() => [host.validity.customError, host.validationMessage, host.matches(':state(invalid)')]).toEqual([true, 'Taken', true]);
+    host.clearError();
+    await expect(() => [host.validity.valid, host.matches(':state(invalid)')]).toEqual([true, false]);
+  });
+
+  test('forwarded attributes stay live after connect (pattern, maxlength)', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-input aria-label="Code"></forgo-input>');
+    host.setAttribute('pattern', '[0-9]+');
+    await user.click(host);
+    await user.type('ab');
+    await expect(() => host.validity.patternMismatch).toBe(true);
+    host.removeAttribute('pattern');
+    await expect(() => host.validity.valid).toBe(true);
+    host.setAttribute('maxlength', '3');
+    await expect(() => host.shadowRoot.querySelector('input').maxLength).toBe(3);
   });
 });

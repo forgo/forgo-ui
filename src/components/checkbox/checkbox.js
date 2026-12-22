@@ -1,34 +1,43 @@
 /**
- * <forgo-checkbox> — accessible checkbox with label, description, and indeterminate support.
+ * A checkbox with a label, an optional description and an indeterminate state.
  *
- * Usage:
  *   <forgo-checkbox name="agree" value="1">I agree</forgo-checkbox>
- *   <forgo-checkbox label="I agree" name="agree" value="1"></forgo-checkbox>
  *   <forgo-checkbox checked label="Enabled" description="Turn on notifications"></forgo-checkbox>
- *   <forgo-checkbox indeterminate></forgo-checkbox>
- *   <forgo-checkbox label-position="left" label="Left-aligned"></forgo-checkbox>
+ *   <forgo-checkbox indeterminate label="Some selected"></forgo-checkbox>
  *
- * Attributes: checked, indeterminate, disabled, required, name, value, label, description,
- *   label-position, data-id
- * Properties: checked (boolean), indeterminate (boolean), value (string), disabled (boolean),
- *   required (boolean), form, validity, checkValidity(), reportValidity()
- * Events: change (bubbles: true)
+ * The label is the `label` attribute or the content. Space toggles (WAI-ARIA
+ * checkbox); Enter doesn't. Form-associated: submits `value` (default "on")
+ * under `name` while checked; `required` blocks submit while unchecked.
  *
- * The label is the `label` attribute or the element's content (default slot).
- * Space toggles (per the WAI-ARIA checkbox pattern); Enter does not.
- *
- * Form-associated (ElementInternals): submits `value` (default "on") under
- * `name` while checked; `required` blocks submit while unchecked;
- * form.reset() restores the initial checked state; <label for> and
- * aria-label name the control.
+ * @tag forgo-checkbox
+ * @attr {boolean} checked - Checked.
+ * @attr {boolean} indeterminate - Mixed state (cleared by a user toggle).
+ * @attr {string} label - Label text (or use the content).
+ * @attr {string} description - Secondary text under the label.
+ * @attr {'right'|'left'} [label-position=right] - Which side the label sits on.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {string} [value=on] - Submitted while checked.
+ * @attr {boolean} required - Must be checked to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {boolean} checked - Checked.
+ * @prop {boolean} indeterminate - Mixed state.
+ * @method toggle() - Flip as a user would (fires change).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Toggled by the user.
+ * @slot - The label (when there's no label attribute).
+ * @csspart control - The box.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
   :host {
     display: inline-flex;
     align-items: flex-start;
     gap: var(--forgo-space-2, 8px);
+    min-height: var(--_size-h, 28px);
     cursor: pointer;
     user-select: none;
   }
@@ -40,14 +49,16 @@ const styles = css`
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-    margin-top: 1px;
+    box-sizing: border-box;
+    width: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
+    height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
+    /* centred on the first control-height band, like the label's first line */
+    margin-top: calc((var(--_size-h, 28px) - var(--forgo-checkbox-size, var(--_size-glyph, 16px))) / 2);
     padding: 0;
-    border: 1.5px solid var(--forgo-color-fg-3, #71717a);
-    border-radius: 3px;
+    border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-text-muted, #71717a));
+    border-radius: var(--forgo-checkbox-radius, var(--forgo-radius-control, 4px));
     background: transparent;
-    color: #fff;
+    color: var(--forgo-checkbox-check, var(--forgo-accent-fg, #ffffff));
     cursor: pointer;
     flex-shrink: 0;
     transition: border-color var(--forgo-transition, 150ms ease),
@@ -61,56 +72,59 @@ const styles = css`
     text-overflow: clip;
   }
   .control:focus-visible {
-    box-shadow: var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
-    border-color: var(--forgo-color-accent, #6d9cff);
+    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    border-color: var(--forgo-accent, #6d9cff);
     outline: none;
   }
   .control:hover {
-    border-color: var(--forgo-color-fg-2, #a1a1aa);
+    border-color: var(--forgo-text-2, #a1a1aa);
   }
 
   .check, .dash {
-    width: 12px;
-    height: 12px;
+    width: calc(var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.75);
+    height: calc(var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.75);
     display: none;
   }
 
   :host([checked]) .control {
-    background: var(--forgo-color-accent, #6d9cff);
-    border-color: var(--forgo-color-accent, #6d9cff);
+    background: var(--forgo-accent, #6d9cff);
+    border-color: var(--forgo-accent, #6d9cff);
   }
   :host([checked]) .control:hover {
-    background: var(--forgo-color-accent-hover, #5586f0);
-    border-color: var(--forgo-color-accent-hover, #5586f0);
+    background: var(--forgo-accent-hover, #5586f0);
+    border-color: var(--forgo-accent-hover, #5586f0);
   }
   :host([checked]) .check { display: block; }
 
   :host([indeterminate]) .control {
-    background: var(--forgo-color-accent, #6d9cff);
-    border-color: var(--forgo-color-accent, #6d9cff);
+    background: var(--forgo-accent, #6d9cff);
+    border-color: var(--forgo-accent, #6d9cff);
   }
   :host([indeterminate]) .control:hover {
-    background: var(--forgo-color-accent-hover, #5586f0);
-    border-color: var(--forgo-color-accent-hover, #5586f0);
+    background: var(--forgo-accent-hover, #5586f0);
+    border-color: var(--forgo-accent-hover, #5586f0);
   }
   :host([indeterminate]) .dash { display: block; }
   :host([indeterminate]) .check { display: none; }
 
   .text:not(.has-content) { display: none; }
+  :host { max-width: 100%; }
   .text {
+    min-width: 0; overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 2px;
+    padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.2) / 2);
   }
   .label {
-    font-size: var(--forgo-text-sm, 0.8125rem);
-    color: var(--forgo-color-fg, #fafafa);
+    font-size: var(--forgo-checkbox-text, var(--_size-text, 0.8125rem));
+    color: var(--forgo-text, #fafafa);
     line-height: 1.2;
   }
   .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
     font-size: var(--forgo-text-xs, 0.6875rem);
-    color: var(--forgo-color-fg-3, #71717a);
+    color: var(--forgo-text-muted, #71717a);
     line-height: 1.4;
   }
 `;
@@ -121,14 +135,12 @@ const CHECK_SVG =
   '<svg class="dash" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" ' +
   'stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h7"/></svg>';
 
-export class ForgoCheckbox extends ForgoBase {
-  static formAssociated = true;
+export class ForgoCheckbox extends FormControl {
   static observedAttributes = ['checked', 'indeterminate', 'disabled', 'required', 'label',
     'description', 'value', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
 
     /* Built once; state changes update these nodes in place so focus survives. */
@@ -208,7 +220,7 @@ export class ForgoCheckbox extends ForgoBase {
       this._label.classList.add('slotted');
     }
     this._desc.textContent = this.getAttribute('description') || '';
-    const hasLabel = label != null ? !!label : this._slot.assignedNodes().some(n => n.textContent.trim());
+    const hasLabel = label != null ? !!label : slotHasText(this._slot);
     const hasDesc = !!this._desc.textContent;
     this._text.classList.toggle('has-content', hasLabel || hasDesc);
 
@@ -227,7 +239,7 @@ export class ForgoCheckbox extends ForgoBase {
     const on = this.checked && !mixed;
     this._btn.setAttribute('aria-checked', mixed ? 'mixed' : String(this.checked));
     this._btn.disabled = disabled;
-    if (this.required) this._btn.setAttribute('aria-required', 'true'); else this._btn.removeAttribute('aria-required');
+    this._syncRequired(this._btn);
     this._internals.setFormValue(on ? this.value : null, on ? 'checked' : 'unchecked');
     if (this.required && !on)
       this._internals.setValidity({ valueMissing: true }, 'Please check this box to continue.', this._btn);
@@ -241,19 +253,11 @@ export class ForgoCheckbox extends ForgoBase {
   get indeterminate() { return this.hasAttribute('indeterminate'); }
   set indeterminate(v) { this.toggleAttribute('indeterminate', !!v); }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
 
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
 
   get value() { return this.getAttribute('value') || 'on'; }
   set value(v) { this.setAttribute('value', v); }
 
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._btn.focus(opts); }
 }
 

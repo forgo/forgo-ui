@@ -1,22 +1,30 @@
 import '../../src/components/popover/popover.js';
 import '../../src/components/button/button.js';
 import { suite } from '../harness/core.js';
+import { lifecycleContract, a11yContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
-const panel = () => document.querySelector('body > [id^="forgo-popover-"]');
+const panel = () => document.querySelector('forgo-popover')?.shadowRoot.querySelector('.panel');
 const open = () => !!panel()?.classList.contains('open');
 const markup = `<forgo-popover label="Filters"><button id=trigger>Filters</button>
   <div><button id=first>First</button> <button id=last>Last</button></div></forgo-popover>`;
 
-suite('forgo-popover', ({ test }) => {
-  test('click toggles; trigger exposes aria-expanded + aria-controls', async ({ mount, user, expect }) => {
+suite('forgo-popover', api => {
+  const { test } = api;
+  a11yContract(api, { variants: { default: markup } });
+  lifecycleContract(api, {
+    markup,
+    open: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); },
+    isOpen: host => host.shadowRoot.querySelector('.panel').classList.contains('open'),
+    works: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); await user.press('Escape'); },
+  });
+  test('click toggles; trigger exposes aria-expanded; panel is a named dialog', async ({ mount, user, expect }) => {
     await mount(markup);
     const t = () => document.getElementById('trigger');
     await expect(t).toHaveAttribute('aria-expanded', 'false');
     await user.click(t);
     await expect(() => open()).toBe(true);
     await expect(t).toHaveAttribute('aria-expanded', 'true');
-    await expect(t).toHaveAttribute('aria-controls', panel().id);
     await expect(panel).toHaveRole('dialog');
     await expect(panel).toHaveAccessibleName('Filters');
     await user.click(t);
@@ -80,5 +88,15 @@ suite('forgo-popover', ({ test }) => {
     await expect(() => open()).toBe(true);
     await user.unhover();
     await expect(() => open()).toBe(false);
+  });
+
+  test('rapid open/close settles on the last state; focus never drops to body', async ({ mount, user, expect }) => {
+    await mount(markup);
+    for (let i = 0; i < 6; i++) await user.click('#trigger');
+    await expect(open).toBe(false);
+    await user.click('#trigger');
+    await expect(open).toBe(true);
+    await user.press('Escape');
+    await expect(() => document.activeElement?.id).toBe('trigger');
   });
 });

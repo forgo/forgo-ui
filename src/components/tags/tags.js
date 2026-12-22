@@ -1,46 +1,73 @@
 /**
- * <forgo-tags> -- free-form pill input with optional suggestions.
+ * A free-form tag field with optional suggestions.
  *
- * Usage:
  *   <forgo-tags name="tags" placeholder="Add tag">
  *     <option value="bug">bug</option>
  *     <option value="feature">feature</option>
  *   </forgo-tags>
  *
- * Attributes: name, placeholder, width, value (comma-separated initial tags),
- *   disabled, required, aria-label
- * Properties: value (comma-separated; settable), selectedValues (array), disabled,
- *   required, form, validity
- * Methods: setOptions(opts), clear()
- * Events: change (bubbles: true) — user adds/removals only, never init or API calls
+ * The text field is the control: Enter adds, Backspace on an empty field removes
+ * the last tag, arrows move through suggestions. Each tag submits as its own
+ * FormData entry. Suggestion <option>s stay live.
  *
- * Shadow DOM + form-associated. Each value submits as its own entry under
- * `name` (FormData), no hidden input. The text field is the control: Enter
- * adds, Backspace on an empty field removes the last tag, arrows move through
- * suggestions. `required` blocks submit while empty; form.reset() restores
- * the initial tags; <label for> and aria-label name the field.
+ * @tag forgo-tags
+ * @attr {string} value - Initial tags, comma-separated.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a tag to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - Tags, comma-joined (set a string or an array).
+ * @prop {string[]} selectedValues - The tags.
+ * @method setOptions(options) - Replace the suggestions (also clear()).
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Added or removed by the user.
+ * @event search - Async mode: filter for detail.query.
  */
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill, _comboFormSync, _comboParseState,
+import { readOptions, observeOptions } from '../../shared/options.js';
+import { splitList } from '../../shared/options.js';
+import { _comboMkPill, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
-export class ForgoTags extends ForgoBase {
-  static formAssociated = true;
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-tags-h);
+    --_combo-border: var(--forgo-tags-border);
+    --_combo-radius: var(--forgo-tags-radius);
+    --_combo-bg: var(--forgo-tags-bg);
+    --_combo-border-focus: var(--forgo-tags-border-focus);
+    --_combo-focus-ring: var(--forgo-tags-focus-ring);
+    --_combo-text: var(--forgo-tags-text);
+    --_combo-fg: var(--forgo-tags-fg);
+    --_combo-placeholder: var(--forgo-tags-placeholder);
+    --_combo-pill-bg: var(--forgo-tags-pill-bg);
+    --_combo-pill-fg: var(--forgo-tags-pill-fg);
+  }
+`;
+
+export class ForgoTags extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {
+    /* <option> children stay live (options set from code are left alone) */
+    this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
-    const opts = _comboReadOpts(this);
+    const opts = readOptions(this);
     const ph = this.getAttribute('placeholder') || 'Add…';
     const root = this.shadowRoot;
 
@@ -71,9 +98,12 @@ export class ForgoTags extends ForgoBase {
     /* Suggestions only: the text field is the search, so no search box in the panel. */
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
       searchable: false,
+      combobox: opts.length ? this._input : null,
       onClose: () => this._closeList(),
       onEscape: () => this._closeList(),
+      isSelected: v => this._values.includes(v),
     });
+    this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) {
       this._listbox.setOptions(opts);
       this._input.setAttribute('role', 'combobox');
@@ -82,8 +112,9 @@ export class ForgoTags extends ForgoBase {
       this._input.setAttribute('aria-haspopup', 'listbox');
     }
 
-    this._default = (this.getAttribute('value') || '').split(',').map(v => v.trim()).filter(Boolean);
+    this._default = splitList(this.getAttribute('value'));
     this._setValues(this._default);
+    this._replayEarly();
 
     this._input.oninput = () => {
       const exclude = new Set(this._values);
@@ -96,7 +127,7 @@ export class ForgoTags extends ForgoBase {
     };
     this._input.onkeydown = e => {
       if (this._listbox.isOpen && this._listbox.idx >= 0 && e.key === 'Enter') {
-        this._listbox._onKey(e);
+        this._listbox.handleKey(e);
         return;
       }
       if (e.key === 'Enter') {
@@ -111,7 +142,7 @@ export class ForgoTags extends ForgoBase {
         this._closeList();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (!this._listbox.isOpen && this._listbox.flat.length) this._openList();
-        if (this._listbox.isOpen) this._listbox._onKey(e);
+        if (this._listbox.isOpen) this._listbox.handleKey(e);
       } else if (e.key === 'Backspace' && !this._input.value) {
         const last = this._values[this._values.length - 1];
         if (last !== undefined) this._remove(last, true);
@@ -119,7 +150,8 @@ export class ForgoTags extends ForgoBase {
     };
   }
 
-  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
@@ -132,16 +164,8 @@ export class ForgoTags extends ForgoBase {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._values ? this._values.join(',') : ''; }
-  set value(v) { this._setValues(Array.isArray(v) ? v : String(v).split(',').map(x => x.trim()).filter(Boolean)); }
+  set value(v) { if (this._early('value', v)) return; this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._values || [])]; }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { if (this._input) this._input.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); }
   clear() { this._setValues([]); this._input.value = ''; }
@@ -183,6 +207,9 @@ export class ForgoTags extends ForgoBase {
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  get renderOption() { return this._renderOptionFn || null; }
+  set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
+
   _renderPills() {
     this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());
     for (const v of this._values) this._pillArea.insertBefore(_comboMkPill(v, x => this._remove(x, true)), this._input);
@@ -193,8 +220,7 @@ export class ForgoTags extends ForgoBase {
     const disabled = isDisabled(this);
     this._input.disabled = disabled;
     if (disabled && this._listbox.isOpen) this._closeList();
-    if (this.required) this._input.setAttribute('aria-required', 'true');
-    else this._input.removeAttribute('aria-required');
+    this._syncRequired(this._input);
     syncLabel(this, this._internals, this._input);
     this._listbox.setLabel(this._input.getAttribute('aria-label') || this._ph);
     _comboFormSync(this, this._internals, this._values, this._input);

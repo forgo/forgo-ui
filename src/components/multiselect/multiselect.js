@@ -1,46 +1,75 @@
 /**
- * <forgo-multiselect> -- multiple selection with pills.
+ * A multiple-choice select: chosen options show as removable pills.
  *
- * Usage:
  *   <forgo-multiselect name="roles" placeholder="Select roles">
  *     <option value="admin">Admin</option>
- *     <option value="user">User</option>
+ *     <option value="user" selected>User</option>
  *   </forgo-multiselect>
  *
- * Attributes: name, placeholder, width, value (comma-separated initial selection),
- *   disabled, required, aria-label. <option selected> also preselects.
- * Properties: value (comma-separated; settable), selectedValues (array), disabled,
- *   required, form, validity
- * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms), clear()
- * Events: change (bubbles: true) — user picks/removals only, never init or API calls;
- *   search (async mode)
+ * Each selected value submits as its own FormData entry under `name`.
+ * Backspace on the trigger removes the last pill. <option> children stay live.
  *
- * Shadow DOM + form-associated. Each selected value submits as its own entry
- * under `name` (FormData), no hidden input. `required` blocks submit while
- * empty; form.reset() restores the initial selection; <label for> and
- * aria-label name the trigger. Backspace on the trigger removes the last pill.
+ * @tag forgo-multiselect
+ * @wraps select
+ * @attr {string} value - Initial selection, comma-separated (<option selected> also preselects).
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Needs a selection to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @prop {string} value - Selected values, comma-joined (set a string or an array).
+ * @prop {string[]} selectedValues - Selected values.
+ * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync, clear).
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} renderValue - (options[], ctx) → Node | string | null: replaces the pills (e.g. "3 selected"); ctx { placeholder, remove(value) }. null = the default pills.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Picked or removed by the user.
+ * @event search - Async mode: filter for detail.query.
  */
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { setContent } from '../../shared/content.js';
 import { ForgoListbox } from '../select/listbox.js';
-import { _comboReadOpts, _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
-  comboTriggerStyles } from '../select/combo-helpers.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
+import { splitList } from '../../shared/options.js';
+import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
+  comboTriggerStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
 
-export class ForgoMultiselect extends ForgoBase {
-  static formAssociated = true;
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-multiselect-h);
+    --_combo-border: var(--forgo-multiselect-border);
+    --_combo-radius: var(--forgo-multiselect-radius);
+    --_combo-bg: var(--forgo-multiselect-bg);
+    --_combo-border-focus: var(--forgo-multiselect-border-focus);
+    --_combo-focus-ring: var(--forgo-multiselect-focus-ring);
+    --_combo-text: var(--forgo-multiselect-text);
+    --_combo-fg: var(--forgo-multiselect-fg);
+    --_combo-placeholder: var(--forgo-multiselect-placeholder);
+    --_combo-pill-bg: var(--forgo-multiselect-pill-bg);
+    --_combo-pill-fg: var(--forgo-multiselect-pill-fg);
+  }
+`;
+
+export class ForgoMultiselect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {
+    /* <option> children stay live (options set from code are left alone) */
+    this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._selected = [];
-    const opts = _comboReadOpts(this);
+    const opts = readOptions(this);
     const ph = this.getAttribute('placeholder') || 'Select…';
     const root = this.shadowRoot;
 
@@ -67,15 +96,19 @@ export class ForgoMultiselect extends ForgoBase {
     this._ph = ph;
 
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
+      combobox: this._trigger,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
+      isSelected: v => this._selected.includes(v),
     });
+    this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
 
     /* initial selection: value="a,b" and/or <option selected> — also the reset target */
-    const attr = (this.getAttribute('value') || '').split(',').map(v => v.trim()).filter(Boolean);
+    const attr = splitList(this.getAttribute('value'));
     this._default = [...new Set([...attr, ...opts.filter(o => o.selected).map(o => o.value)])];
     this._setValues(this._default);
+    this._replayEarly();
 
     this._trigger.onclick = e => {
       if (e.target.closest('.forgo-combo-pill-x')) return;
@@ -95,7 +128,8 @@ export class ForgoMultiselect extends ForgoBase {
     };
   }
 
-  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
@@ -108,16 +142,8 @@ export class ForgoMultiselect extends ForgoBase {
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._selected ? this._selected.join(',') : ''; }
-  set value(v) { this._setValues(Array.isArray(v) ? v : String(v).split(',').map(x => x.trim()).filter(Boolean)); }
+  set value(v) { if (this._early('value', v)) return; this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._selected || [])]; }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
 
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderPills(); }
@@ -172,8 +198,22 @@ export class ForgoMultiselect extends ForgoBase {
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  get renderOption() { return this._renderOptionFn || null; }
+  set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
+  get renderValue() { return this._renderValueFn || null; }
+  set renderValue(fn) { this._renderValueFn = typeof fn === 'function' ? fn : null; if (this._pillArea) this._renderPills(); }
+
   _renderPills() {
-    this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());
+    this._pillArea.querySelectorAll('.forgo-combo-pill, .forgo-combo-summary').forEach(p => p.remove());
+    /* a custom summary replaces the pills */
+    const chosen = this._selected.map(v => this._listbox.flat.find(o => o.value === v) || { value: v, label: v });
+    const summary = document.createElement('span');
+    summary.className = 'forgo-combo-summary';
+    if (this._renderValueFn && setContent(summary, this._renderValueFn(chosen, { placeholder: this._ph, remove: v => this._remove(v, true) }))) {
+      this._pillArea.insertBefore(summary, this._phEl);
+      this._phEl.style.display = 'none';
+      return;
+    }
     for (const v of this._selected) {
       const opt = this._listbox.flat.find(o => o.value === v);
       this._pillArea.insertBefore(_comboMkPill(v, x => this._remove(x, true), opt ? opt.label : v), this._phEl);
@@ -184,15 +224,8 @@ export class ForgoMultiselect extends ForgoBase {
   /* Disabled, name, form value and validity — everything derived from state. */
   _syncState() {
     const disabled = isDisabled(this);
-    this._trigger.tabIndex = disabled ? -1 : 0;
-    if (disabled) {
-      this._trigger.setAttribute('aria-disabled', 'true');
-      if (this._listbox.isOpen) this._close(false);
-      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
-    } else {
-      this._trigger.removeAttribute('aria-disabled');
-    }
-    if (this.required) this._trigger.setAttribute('aria-required', 'true'); else this._trigger.removeAttribute('aria-required');
+    _comboSyncTrigger(this, this._trigger, disabled, () => { if (this._listbox.isOpen) this._close(false); });
+    this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
     _comboFormSync(this, this._internals, this._selected, this._trigger);

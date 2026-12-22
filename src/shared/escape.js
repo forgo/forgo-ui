@@ -5,7 +5,8 @@
 const _div = document.createElement('div');
 
 export function esc(s) {
-  if (!s) return '';
-  _div.textContent = s;
-  return _div.innerHTML;
+  if (s == null) return '';
+  _div.textContent = String(s);
+  /* textContent→innerHTML escapes & < >; quotes need it too for attributes */
+  return _div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

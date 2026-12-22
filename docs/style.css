@@ -18,7 +18,6 @@ body {
   background: var(--forgo-color-bg, #09090b);
   color: var(--forgo-color-fg, #fafafa);
   line-height: 1.6;
-  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -87,3 +86,42 @@ kbd {
 .text-xs { font-size: var(--forgo-text-xs, 0.7rem); }
 .text-center { text-align: center; }
 .mt-3 { margin-top: var(--forgo-space-3, 12px); }
+
+/* ── Page chrome shared by the docs pages (brand, top links, theme button) ── */
+.showcase-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--forgo-space-2, 8px);
+  text-decoration: none;
+}
+.showcase-brand-name {
+  font-size: var(--forgo-text-xl, 1.5rem);
+  font-weight: 700;
+  color: var(--forgo-color-fg, #fafafa);
+  letter-spacing: -0.01em;
+}
+.showcase-brand-ui { color: var(--forgo-color-accent, #6d9cff); }
+.showcase-toplink {
+  font-size: var(--forgo-text-sm, 0.8rem);
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  text-decoration: none;
+}
+.showcase-toplink:hover { color: var(--forgo-color-fg, #fafafa); }
+
+.theme-toggle-btn {
+  font: inherit;
+  font-size: var(--forgo-text-xs, 0.7rem);
+  font-weight: 600;
+  color: var(--forgo-color-fg-2, #a1a1aa);
+  background: var(--forgo-color-bg-2, #1a1a1f);
+  border: 1px solid var(--forgo-color-border, #27272a);
+  border-radius: var(--forgo-radius-sm, 4px);
+  padding: var(--forgo-space-1, 4px) var(--forgo-space-3, 12px);
+  min-height: var(--forgo-control-h-sm, 24px);
+  cursor: pointer;
+  transition: all var(--forgo-transition, 150ms ease);
+}
+.theme-toggle-btn:hover {
+  color: var(--forgo-color-fg, #fafafa);
+  border-color: var(--forgo-color-border-hover, #3f3f46);
+}

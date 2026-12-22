@@ -1,11 +1,13 @@
+import { ForgoCheckbox } from '../../src/components/checkbox/checkbox.js';
 import '../../src/components/checkbox/checkbox.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const control = host => host.shadowRoot.querySelector('.control');
 const markup = attrs => `<forgo-checkbox ${attrs}>Accept terms</forgo-checkbox>`;
 
 suite('forgo-checkbox', api => {
+  upgradeContract(api, { cls: ForgoCheckbox, props: { checked: true }, read: el => el.checked });
   const { test } = api;
 
   disabledContract(api, {
@@ -14,6 +16,7 @@ suite('forgo-checkbox', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'unchecked', value: null },
     markup, name: 'agree',
     initial: { attrs: 'checked', value: 'on' },
     change: ({ user }, host) => user.click(host),

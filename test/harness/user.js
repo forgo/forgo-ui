@@ -56,12 +56,17 @@ export function createUser(ctx, driver) {
     }
   }
 
-  /* Pointer gesture: resolve + actionability inside a logged step so failures show in the log. */
+  /* Pointer gesture: resolve + actionability inside a logged step so failures show in the log.
+     Like Playwright, actionability is retried (≈1s) — an element revealed by an
+     animation (clipped mid-expand) becomes hit-testable a few frames later. */
   async function pointer(verb, target, opts, run) {
     await stable(target);
-    let p;
-    try { p = pointFor(target, opts, verb); }
-    catch (e) { return ctx.step('action', `${verb} ${describe(resolve(target))}`, () => { throw e; }); }
+    let p, err;
+    for (let i = 0; i < 20; i++) {
+      try { p = pointFor(target, opts, verb); err = null; break; }
+      catch (e) { err = e; await tick(); }
+    }
+    if (err) return ctx.step('action', `${verb} ${describe(resolve(target))}`, () => { throw err; });
     return action(`${verb} ${describe(p.el)}`, { point: p, target: p.el, gesture: verb === 'click' ? 'click' : 'move' }, () => run(p));
   }
 
@@ -74,12 +79,47 @@ export function createUser(ctx, driver) {
   }
 
   const user = {
+    /** `{ modifiers: ['Shift', 'Control', …] }` holds those keys during the click. */
     click(target, opts = {}) {
-      return pointer('click', target, opts, p => driver.click(p.x, p.y));
+      const mods = opts.modifiers || [];
+      return pointer('click', target, opts, async p => {
+        for (const m of mods) await driver.keyDown(m);
+        await driver.click(p.x, p.y);
+        for (const m of [...mods].reverse()) await driver.keyUp(m);
+      });
+    },
+
+    /** Secondary-button click (opens context menus). */
+    contextClick(target, opts = {}) {
+      return pointer('context-click', target, opts, p => driver.contextClick(p.x, p.y));
     },
 
     hover(target, opts = {}) {
       return pointer('hover', target, opts, p => driver.move(p.x, p.y));
+    },
+
+    /**
+     * Press on `target`, move to `to` (element, or { x, y } offset from the
+     * target's center) in a few steps, release. Logged as one step.
+     * `opts.beforeRelease(driver)` runs with the button still down (e.g. press Escape).
+     */
+    async drag(target, to, opts = {}) {
+      await stable(target);
+      const from = pointFor(target, opts, 'drag');
+      let dest;
+      if (to && typeof to.x === 'number' && !(to instanceof Element)) dest = { x: from.x + to.x, y: from.y + to.y };
+      else { const el = resolve(to); dest = centerOf(el); }
+      const steps = opts.steps || 5;
+      return action(`drag ${describe(from.el)} → (${Math.round(dest.x)},${Math.round(dest.y)})`,
+        { point: from, target: from.el, gesture: 'click' }, async () => {
+          await driver.move(from.x, from.y);
+          await driver.down(from.x, from.y);
+          for (let i = 1; i <= steps; i++) {
+            await driver.move(from.x + (dest.x - from.x) * i / steps, from.y + (dest.y - from.y) * i / steps);
+          }
+          await opts.beforeRelease?.(driver);
+          await driver.up(dest.x, dest.y);
+        });
     },
 
     /** Move the pointer to the top-left corner (off any component). */

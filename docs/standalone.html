@@ -116,6 +116,80 @@
   <button onclick="document.getElementById('sa-drawer').show()">Open drawer</button>
   <forgo-drawer id="sa-drawer"><span slot="header">Standalone drawer</span><p>No stylesheet loaded.</p></forgo-drawer>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-slider</h2>
+  <forgo-slider aria-label="Volume" value="40" show-value></forgo-slider>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-number-field</h2>
+  <forgo-number-field aria-label="Quantity" value="2" min="1" max="9"></forgo-number-field>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-accordion</h2>
+  <forgo-accordion>
+    <forgo-accordion-item heading="First" open>Open by default.</forgo-accordion-item>
+    <forgo-accordion-item heading="Second">Collapsed.</forgo-accordion-item>
+  </forgo-accordion>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-badge / alert / progress</h2>
+  <p><forgo-badge>Draft</forgo-badge> <forgo-badge color="success" variant="solid">Live</forgo-badge></p>
+  <forgo-alert kind="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
+  <forgo-progress aria-label="Progress" value="60" show-value></forgo-progress>
+  <forgo-meter aria-label="Meter" value="0.9" levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-code / copy-button</h2>
+  <forgo-code language="sh" code="npm i forgo-ui"></forgo-code>
+  <forgo-copy-button value="standalone"></forgo-copy-button>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-toolbar</h2>
+  <forgo-toolbar aria-label="Formatting" variant="surface">
+    <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+    <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+    <hr>
+    <forgo-button size="sm">Publish</forgo-button>
+  </forgo-toolbar>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tree</h2>
+  <forgo-tree aria-label="Files" style="max-width:280px">
+    <forgo-tree-item expanded>src
+      <forgo-tree-item selected>index.js</forgo-tree-item>
+      <forgo-tree-item>app.js</forgo-tree-item>
+    </forgo-tree-item>
+    <forgo-tree-item lazy>docs</forgo-tree-item>
+  </forgo-tree>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-scroll-area / splitter</h2>
+  <forgo-scroll-area label="Standalone list" style="max-height:90px;max-width:280px">
+    <p>One</p><p>Two</p><p>Three</p><p>Four</p><p>Five</p><p>Six</p>
+  </forgo-scroll-area>
+  <forgo-splitter value="40" label="Split" style="height:100px;max-width:420px;border:1px solid #3f3f46">
+    <div slot="start" style="padding:8px">Start</div>
+    <div slot="end" style="padding:8px">End</div>
+  </forgo-splitter>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-layout (embedded)</h2>
+  <div style="height:180px;max-width:520px;border:1px solid #3f3f46">
+    <forgo-layout fill="container" resizable="left" left-size="140">
+      <div slot="header" style="padding:6px 10px">Header</div>
+      <nav slot="left" aria-label="Standalone nav" style="padding:8px">Nav</nav>
+      <div style="padding:8px">Main — no stylesheet loaded.</div>
+      <div slot="footer" style="padding:6px 10px">Footer</div>
+    </forgo-layout>
+  </div>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-file-drop</h2>
+  <forgo-file-drop aria-label="Files" multiple accept="image/*" max-size="2MB" style="max-width:360px"></forgo-file-drop>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-color-picker / swatch</h2>
+  <forgo-color-picker aria-label="Color" value="#22c55e" palette="#ef4444, #22c55e, #3b82f6"></forgo-color-picker>
+  <p><forgo-color-swatch label="Swatch" value="#f59e0b" show-value></forgo-color-swatch></p>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-context-menu</h2>
+  <div tabindex="0" style="padding:24px;border:1px dashed #52525b">Right-click (or Shift+F10) here
+    <forgo-context-menu>
+      <forgo-menu-item icon="copy">Copy</forgo-menu-item>
+      <hr>
+      <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+    </forgo-context-menu>
+  </div>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-checkbox</h2>
   <div style="display:flex;flex-direction:column;gap:8px">
     <forgo-checkbox label="I agree" description="Optional description text"></forgo-checkbox>

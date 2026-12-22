@@ -1,21 +1,29 @@
 import '../../src/components/menu/menu.js';
 import '../../src/components/icon-button/icon-button.js';
 import { suite } from '../harness/core.js';
-import { focusFlowContract } from '../harness/conformance.js';
+import { focusFlowContract, lifecycleContract, a11yContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const markup = `<forgo-menu>
   <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
   <forgo-menu-item icon="pencil" id=edit>Edit</forgo-menu-item>
   <forgo-menu-item icon="copy" disabled id=dup>Duplicate</forgo-menu-item>
-  <forgo-menu-item icon="trash" data-variant="danger" id=del>Delete</forgo-menu-item>
+  <forgo-menu-item icon="trash" variant="danger" id=del>Delete</forgo-menu-item>
 </forgo-menu>`;
 const btn = () => document.querySelector('forgo-icon-button').shadowRoot.querySelector('button');
 const menu = () => deepQuery('[role=menu]');
 const open = () => !!menu()?.classList.contains('open');
-const item = label => () => [...(menu()?.shadowRoot.querySelectorAll('[role=menuitem]') || [])].find(e => e.textContent === label);
+const item = label => () => [...(menu()?.querySelectorAll('[role=menuitem]') || [])].find(e => e.textContent === label);
 
-suite('forgo-menu', ({ test }) => {
+suite('forgo-menu', api => {
+  const { test } = api;
+  a11yContract(api, { variants: { default: markup } });
+  lifecycleContract(api, {
+    markup,
+    open: async ({ user, expect }) => { await user.click(btn); await expect(open).toBe(true); },
+    isOpen: host => host.shadowRoot.querySelector('.panel').classList.contains('open'),
+    works: async ({ user, expect }) => { await user.click(btn); await expect(open).toBe(true); await user.press('Escape'); },
+  });
   focusFlowContract({ test }, {
     markup,
     isOpen: () => open(),
@@ -90,5 +98,13 @@ suite('forgo-menu', ({ test }) => {
     await mount(markup);
     await user.click(btn);
     await expect(menu).toHaveNoA11yViolations();
+  });
+
+  test('mutations: items added after connect appear when the menu opens', async ({ mount, user, expect }) => {
+    const host = await mount(markup);
+    host.insertAdjacentHTML('beforeend', '<forgo-menu-item>Late</forgo-menu-item>');
+    await user.click(btn);
+    await expect(item('Late')).toBeVisible();
+    await user.press('Escape');
   });
 });

@@ -7,7 +7,12 @@ suite('forgo-icon', ({ test }) => {
   test('renders the named icon', async ({ mount, expect }) => {
     const host = await mount('<forgo-icon name="check"></forgo-icon>');
     await expect(() => !!svg(host)).toBe(true);
-    await expect(() => Math.round(host.getBoundingClientRect().width)).toBe(20);
+    await expect(() => Math.round(host.getBoundingClientRect().width)).toBe(16);   // md glyph
+  });
+
+  test('size maps to the glyph scale: xs 12 · sm 14 · md 16 · lg 20', async ({ mount, expect }) => {
+    const wrap = await mount('<p>' + ['xs', 'sm', '', 'lg'].map(s => `<forgo-icon name="check" ${s ? `size="${s}"` : ''}></forgo-icon>`).join('') + '</p>');
+    await expect(() => [...wrap.querySelectorAll('forgo-icon')].map(i => Math.round(i.getBoundingClientRect().width))).toEqual([12, 14, 16, 20]);
   });
 
   test('unknown names render nothing (no throw)', async ({ mount, expect }) => {

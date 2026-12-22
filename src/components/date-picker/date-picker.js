@@ -1,40 +1,50 @@
 /**
- * <forgo-date-picker> — date field + calendar dialog (WAI-ARIA "date picker
- * dialog" pattern).
+ * A date field with a calendar dialog (WAI-ARIA date picker dialog).
  *
- * Usage:
  *   <forgo-date-picker name="due" aria-label="Due date" value="2026-10-01"
  *     min="2026-01-01" max="2026-12-31"></forgo-date-picker>
  *
- * Attributes: name, value (YYYY-MM-DD), min, max, required, disabled,
- *   locale (default: page/browser), first-day (0 = Sunday … 6; default from
- *   the locale when the browser exposes it, else 0), placeholder, aria-label
- * Properties: value (ISO string, '' if empty/invalid), valueAsDate, disabled,
- *   required, form, validity, checkValidity(), reportValidity(), open(), close()
- * Events: input (typing), change (committed value changed)
+ * The field accepts YYYY-MM-DD. The button opens a dialog with focus on the
+ * selected day (else today). Grid keys: arrows ±1 day / week (mirrored in RTL),
+ * Home/End week start/end, PageUp/PageDown ±1 month (Shift: year), Enter/Space
+ * pick, Escape closes; Tab cycles within the dialog. Days outside min/max are
+ * disabled. Validity: valueMissing, badInput, rangeUnderflow, rangeOverflow.
  *
- * The field accepts YYYY-MM-DD (its format is the field's description). The
- * calendar button opens a dialog; focus goes to the selected day (else
- * today). Grid keys: arrows ±1 day / ±1 week, Home/End start/end of week,
- * PageUp/PageDown ±1 month, Shift+PageUp/PageDown ±1 year, Enter/Space pick,
- * Escape closes; Tab cycles within the dialog. Days outside min/max are
- * disabled. On close, focus returns to the calendar button.
- *
- * Form-associated: submits YYYY-MM-DD under `name`; validity reports
- * valueMissing / badInput (unparseable) / rangeUnderflow / rangeOverflow;
- * form.reset() restores the `value` attribute.
- *
- * CSS custom properties: --forgo-date-picker-bg / -fg / -border / -radius /
- *   -focus-ring, --forgo-date-picker-panel-bg / -panel-border / -panel-shadow,
- *   --forgo-date-picker-day-size, --forgo-date-picker-selected-bg / -selected-fg,
- *   --forgo-date-picker-today
- * Parts: field, button, dialog, heading, prev, next, grid, day
+ * @tag forgo-date-picker
+ * @wraps input
+ * @attr {string} value - Native: YYYY-MM-DD.
+ * @attr {string} min - Native: Earliest allowed date.
+ * @attr {string} max - Native: Latest allowed date.
+ * @attr {string} locale - Month/weekday names (default: page / browser).
+ * @attr {number} first-day - First weekday, 0 = Sunday … 6 (default from the locale).
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a date to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @prop {string} value - ISO date ('' when empty or invalid).
+ * @prop {Date|null} valueAsDate - The date.
+ * @method open() - Open the calendar (also close()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - Typing.
+ * @event change - The committed date changed.
+ * @csspart field - The text field.
+ * @csspart button - The calendar button.
+ * @csspart dialog - The calendar popup.
+ * @csspart heading - Month and year.
+ * @csspart prev - Previous-month button.
+ * @csspart next - Next-month button.
+ * @csspart grid - The day grid.
+ * @csspart day - Each day cell.
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
+import { uid } from '../../shared/ids.js';
+import { isRtl } from '../../shared/dir.js';
 
 /* ── local-date helpers (no UTC round-trips → no off-by-one days) ── */
 const pad = n => String(n).padStart(2, '0');
@@ -59,7 +69,7 @@ const styles = css`
   :host { display: inline-block; }
   .control {
     display: inline-flex; align-items: center;
-    min-height: var(--forgo-control-h, 28px); box-sizing: border-box;
+    height: var(--forgo-date-picker-h, var(--_size-h, 28px)); box-sizing: border-box;
     border: 1px solid var(--forgo-date-picker-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-date-picker-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-date-picker-bg, var(--forgo-bg, #09090b));
@@ -71,9 +81,9 @@ const styles = css`
   }
   :host(:state(invalid)) .control { border-color: var(--forgo-danger, #ef4444); }
   .field {
-    width: 11ch; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
+    width: 11ch; height: 100%; box-sizing: border-box; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
     color: var(--forgo-date-picker-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-mono, ui-monospace, monospace); font-size: var(--forgo-text-sm, 0.8125rem);
+    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-date-picker-text, var(--_size-text, 0.8125rem));
   }
   .field::placeholder { color: var(--forgo-text-muted, #71717a); }
   button {
@@ -84,14 +94,14 @@ const styles = css`
   button:hover { color: var(--forgo-text, #fafafa); }
   button:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   button svg { width: 15px; height: 15px; }
-  .open-btn { width: 28px; height: 26px; }
+  .open-btn { width: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); height: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); }
 
   .dialog {
     position: fixed; inset: auto; margin: 0; box-sizing: border-box;
     padding: var(--forgo-space-3, 12px);
     background: var(--forgo-date-picker-panel-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-date-picker-panel-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-radius, 8px);
+    border-radius: var(--forgo-radius, 4px);
     box-shadow: var(--forgo-date-picker-panel-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     color: var(--forgo-text, #fafafa);
     display: none; z-index: var(--forgo-z-dropdown, 10000);
@@ -116,25 +126,21 @@ const styles = css`
   .day[aria-current="date"] { color: var(--forgo-date-picker-today, var(--forgo-accent, #6d9cff)); font-weight: 700; }
   .day[aria-selected="true"] {
     background: var(--forgo-date-picker-selected-bg, var(--forgo-accent, #6d9cff));
-    color: var(--forgo-date-picker-selected-fg, #fff);
+    color: var(--forgo-date-picker-selected-fg, var(--forgo-accent-fg, #ffffff));
   }
   .day[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none;
   }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-let _uid = 0;
 
-export class ForgoDatePicker extends ForgoBase {
-  static formAssociated = true;
+export class ForgoDatePicker extends FormControl {
   static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'locale', 'first-day', 'placeholder', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
-    const id = 'dp' + (++_uid);
+    const id = uid('dp');
 
     root.innerHTML = // tenet-ok: static template; only the internal numeric id is interpolated
       `<div class="control">` +
@@ -193,6 +199,7 @@ export class ForgoDatePicker extends ForgoBase {
       this._default = this.getAttribute('value') || '';
       this._text = this._default;
       this._field.value = this._default;
+      this._replayEarly();
     }
     this._syncAttrs();
     this._sync();
@@ -215,17 +222,9 @@ export class ForgoDatePicker extends ForgoBase {
 
   /* ── public API ── */
   get value() { const d = parseISO(this._text); return d ? toISO(d) : ''; }
-  set value(v) { this._setText(v ?? ''); }
+  set value(v) { if (this._early('value', v)) return; this._setText(v ?? ''); }
   get valueAsDate() { return parseISO(this._text); }
-  set valueAsDate(d) { this._setText(d ? toISO(d) : ''); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
+  set valueAsDate(d) { if (this._early('valueAsDate', d)) return; this._setText(d ? toISO(d) : ''); }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
@@ -280,10 +279,7 @@ export class ForgoDatePicker extends ForgoBase {
     if (d) this._field.value = toISO(d);
     this._text = this._field.value;
     this._sync();
-    if (this._committed !== this.value) {
-      this._committed = this.value;
-      this.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    this._commitChange(this.value);
   }
 
   _pick(d) {
@@ -292,10 +288,7 @@ export class ForgoDatePicker extends ForgoBase {
     this._text = this._field.value;
     this._sync();
     this.close();
-    if (this._committed !== this.value) {
-      this._committed = this.value;
-      this.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    this._commitChange(this.value);
   }
 
   _syncAttrs() {
@@ -305,8 +298,7 @@ export class ForgoDatePicker extends ForgoBase {
     if (disabled) this.close({ restoreFocus: false });
     const ph = this.getAttribute('placeholder');
     this._field.placeholder = ph ?? 'YYYY-MM-DD';
-    if (this.required) this._field.setAttribute('aria-required', 'true');
-    else this._field.removeAttribute('aria-required');
+    this._syncRequired(this._field);
     syncLabel(this, this._internals, this._field);
   }
 
@@ -321,11 +313,7 @@ export class ForgoDatePicker extends ForgoBase {
     else if (text && !d) { flags = { badInput: true }; msg = 'Enter a date as YYYY-MM-DD.'; }
     else if (d && this._min && d < this._min) { flags = { rangeUnderflow: true }; msg = `Choose ${toISO(this._min)} or later.`; }
     else if (d && this._max && d > this._max) { flags = { rangeOverflow: true }; msg = `Choose ${toISO(this._max)} or earlier.`; }
-    this._internals.setValidity(flags, msg, this._field);
-    const invalid = !!msg && !(flags.valueMissing);
-    if (invalid) this._field.setAttribute('aria-invalid', 'true');
-    else this._field.removeAttribute('aria-invalid');
-    try { this._internals.states?.[invalid ? 'add' : 'delete']('invalid'); } catch { /* :state() unsupported */ }
+    this._applyValidity(flags, msg, this._field);
     /* APG: the button's name says what it does and the current choice */
     const fmt = d ? new Intl.DateTimeFormat(this._locale, { dateStyle: 'full' }).format(d) : '';
     this._btn.setAttribute('aria-label', d ? `Change date, ${fmt}` : 'Choose date');
@@ -403,8 +391,8 @@ export class ForgoDatePicker extends ForgoBase {
     const dow = (f.getDay() - this._firstDay + 7) % 7;
     let next = null;
     switch (e.key) {
-      case 'ArrowRight': next = addDays(f, 1); break;
-      case 'ArrowLeft': next = addDays(f, -1); break;
+      case 'ArrowRight': next = addDays(f, isRtl(this) ? -1 : 1); break;   /* the grid mirrors in RTL */
+      case 'ArrowLeft': next = addDays(f, isRtl(this) ? 1 : -1); break;
       case 'ArrowDown': next = addDays(f, 7); break;
       case 'ArrowUp': next = addDays(f, -7); break;
       case 'Home': next = addDays(f, -dow); break;

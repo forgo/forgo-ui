@@ -9,7 +9,8 @@
   ],
   "files": [
     "src",
-    "theme"
+    "theme",
+    "custom-elements.json"
   ],
   "exports": {
     ".": "./src/index.js",
@@ -31,9 +32,11 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "tokens": "node scripts/lint-tokens.mjs",
-    "lint": "node scripts/lint-tokens.mjs --check && node scripts/check-tenets.mjs",
+    "lint": "node scripts/lint-tokens.mjs --check && node scripts/build-manifest.mjs --check && node scripts/check-tenets.mjs",
     "test": "node test/cli.mjs",
     "test:headed": "node test/cli.mjs --headed",
-    "check": "npm run lint && npm test"
-  }
+    "check": "npm run lint && npm test",
+    "manifest": "node scripts/build-manifest.mjs"
+  },
+  "customElements": "custom-elements.json"
 }
