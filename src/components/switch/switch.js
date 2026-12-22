@@ -1,39 +1,43 @@
 /**
- * <forgo-switch> — on/off toggle (WAI-ARIA switch).
+ * An on/off toggle (WAI-ARIA switch).
  *
- * Usage:
  *   <forgo-switch name="alerts">Email alerts</forgo-switch>
  *   <forgo-switch name="beta" value="yes" checked>Beta features</forgo-switch>
  *   <forgo-switch label-position="left" disabled>Locked</forgo-switch>
  *
- * Attributes: checked, disabled, required, name, value (default "on"),
- *   label-position (right|left), aria-label
- * Properties: checked, disabled, required, value, form, validity,
- *   checkValidity(), reportValidity(), toggle()
- * Events: change (bubbles: true) — user toggles only
+ * The label is the content. Click, Space or Enter toggles. Submits `value` under
+ * `name` while on; `required` blocks submit while off.
  *
- * The label is the element's content (default slot). Click, Space or Enter
- * toggles. Form-associated: submits `value` under `name` while on; `required`
- * blocks submit while off; form.reset() restores the initial state;
- * <label for> and aria-label name the switch.
- *
- * CSS custom properties:
- *   --forgo-switch-w / -h          track size (32px / 18px)
- *   --forgo-switch-bg              track (off)
- *   --forgo-switch-bg-checked      track (on)
- *   --forgo-switch-thumb           thumb color
- *   --forgo-switch-gap             space between switch and label
- *   --forgo-switch-focus-ring      keyboard focus ring
- *   --forgo-switch-transition      thumb/track timing
- * Parts: track, thumb, label
+ * @tag forgo-switch
+ * @attr {boolean} checked - On.
+ * @attr {'right'|'left'} [label-position=right] - Which side the label sits on.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (the track scales with it).
+ * @attr {string} name - Form field name.
+ * @attr {string} [value=on] - Submitted while on.
+ * @attr {boolean} required - Must be on to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {boolean} checked - On.
+ * @method toggle() - Flip as a user would (fires change).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Toggled by the user.
+ * @slot - The label.
+ * @csspart track - The track.
+ * @csspart thumb - The thumb.
+ * @csspart label - The label.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { slotHasText } from '../../shared/slots.js';
 
 const styles = css`
   :host {
     display: inline-flex;
     align-items: center;
     gap: var(--forgo-switch-gap, var(--forgo-space-2, 8px));
+    min-height: var(--_size-h, 28px);
+    /* the track scales with the control height: 18px at md */
+    --_track-h: var(--forgo-switch-h, calc(var(--_size-h, 28px) * 0.64));
+    --_track-w: var(--forgo-switch-w, calc(var(--_track-h) * 1.78));
     cursor: pointer;
     user-select: none;
   }
@@ -42,42 +46,44 @@ const styles = css`
     position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
-    width: var(--forgo-switch-w, 32px);
-    height: var(--forgo-switch-h, 18px);
+    width: var(--_track-w);
+    height: var(--_track-h);
     padding: 0;
     border: 1px solid var(--forgo-switch-border, var(--forgo-border, #27272a));
     border-radius: 999px;
-    background: var(--forgo-switch-bg, var(--forgo-color-bg-3, #232329));
+    background: var(--forgo-switch-bg, var(--forgo-surface-2, #232329));
     cursor: pointer;
-    transition: background var(--forgo-switch-transition, 150ms ease),
-                border-color var(--forgo-switch-transition, 150ms ease);
+    transition: background var(--forgo-switch-transition, var(--forgo-transition, 150ms ease)),
+                border-color var(--forgo-switch-transition, var(--forgo-transition, 150ms ease));
   }
   .thumb {
     position: absolute;
     top: 50%;
     left: 2px;
-    width: calc(var(--forgo-switch-h, 18px) - 6px);
-    height: calc(var(--forgo-switch-h, 18px) - 6px);
+    width: calc(var(--_track-h) - 6px);
+    height: calc(var(--_track-h) - 6px);
     border-radius: 50%;
-    background: var(--forgo-switch-thumb, var(--forgo-color-fg-2, #a1a1aa));
+    background: var(--forgo-switch-thumb, var(--forgo-text-2, #a1a1aa));
     transform: translateY(-50%);
-    transition: left var(--forgo-switch-transition, 150ms ease),
-                background var(--forgo-switch-transition, 150ms ease);
+    transition: left var(--forgo-switch-transition, var(--forgo-transition, 150ms ease)),
+                background var(--forgo-switch-transition, var(--forgo-transition, 150ms ease));
   }
   :host([checked]) .track {
     background: var(--forgo-switch-bg-checked, var(--forgo-accent, #6d9cff));
     border-color: var(--forgo-switch-bg-checked, var(--forgo-accent, #6d9cff));
   }
   :host([checked]) .thumb {
-    left: calc(100% - var(--forgo-switch-h, 18px) + 4px);
-    background: var(--forgo-switch-thumb-checked, #fff);
+    left: calc(100% - var(--_track-h) + 4px);
+    background: var(--forgo-switch-thumb-checked, var(--forgo-accent-fg, #ffffff));
   }
   .track:focus-visible {
     outline: none;
     box-shadow: var(--forgo-switch-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
+  :host { max-width: 100%; }
   .label {
-    font-size: var(--forgo-switch-text, var(--forgo-text-sm, 0.8125rem));
+    min-width: 0; overflow-wrap: anywhere;
+    font-size: var(--forgo-switch-text, var(--_size-text, 0.8125rem));
     color: var(--forgo-switch-fg, var(--forgo-text, #fafafa));
   }
   .label:not(.has-content) { display: none; }
@@ -86,13 +92,11 @@ const styles = css`
   }
 `;
 
-export class ForgoSwitch extends ForgoBase {
-  static formAssociated = true;
+export class ForgoSwitch extends FormControl {
   static observedAttributes = ['checked', 'disabled', 'required', 'value', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
 
     this._track = document.createElement('button');
@@ -147,7 +151,7 @@ export class ForgoSwitch extends ForgoBase {
 
   _syncName() {
     const slot = this._label.querySelector('slot');
-    const hasText = slot.assignedNodes().some(n => n.textContent.trim());
+    const hasText = slotHasText(slot);
     this._label.classList.toggle('has-content', hasText);
     syncLabel(this, this._internals, this._track);
     if (this._track.hasAttribute('aria-label') || !hasText) this._track.removeAttribute('aria-labelledby');
@@ -158,8 +162,7 @@ export class ForgoSwitch extends ForgoBase {
     const on = this.checked;
     this._track.setAttribute('aria-checked', String(on));
     this._track.disabled = isDisabled(this);
-    if (this.required) this._track.setAttribute('aria-required', 'true');
-    else this._track.removeAttribute('aria-required');
+    this._syncRequired(this._track);
     this._internals.setFormValue(on ? this.value : null, on ? 'on' : 'off');
     if (this.required && !on)
       this._internals.setValidity({ valueMissing: true }, 'Please turn this on to continue.', this._track);
@@ -169,16 +172,8 @@ export class ForgoSwitch extends ForgoBase {
 
   get checked() { return this.hasAttribute('checked'); }
   set checked(v) { this.toggleAttribute('checked', !!v); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
   get value() { return this.getAttribute('value') || 'on'; }
   set value(v) { this.setAttribute('value', v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
   focus(opts) { this._track.focus(opts); }
 }
 

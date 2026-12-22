@@ -1,24 +1,44 @@
 /**
- * <forgo-input> -- styled text input with prefix and password toggle.
+ * A text input with an optional prefix and a password reveal toggle.
  *
- * Usage:
- *   <forgo-input name="email" placeholder="Email" type="text"></forgo-input>
+ *   <forgo-input name="email" type="email" placeholder="you@example.com"></forgo-input>
  *   <forgo-input name="pass" type="password"></forgo-input>
  *   <forgo-input prefix="https://" name="url" placeholder="example.com"></forgo-input>
  *
- * Attributes: type, prefix, name, placeholder, value, required, pattern,
- *   maxlength, minlength, readonly, autocomplete, inputmode, min, max,
- *   step, title, autofocus, width, disabled
+ * Form-associated with native validation (pattern, min/max…). <label for>
+ * focuses and names the inner field. setError() adds an author error that holds
+ * until clearError().
  *
- * Properties: value, focus()
- * Methods: setError(msg), clearError()
- *
- * Shadow DOM + form-associated (ElementInternals): participates in <form>
- * submission and native validation without a hidden input. <label for> on the
- * host focuses and names the inner field; form.reset() restores the `value`
- * attribute; disabled (or inside <fieldset disabled>) submits nothing.
+ * @tag forgo-input
+ * @wraps input
+ * @attr {'text'|'email'|'password'|'search'|'url'|'tel'|'number'} [type=text] - Native: Input type (read once, at connect).
+ * @attr {string} prefix - Fixed leading text (read once).
+ * @attr {string} value - Native: The value; also the reset default.
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {string} pattern - Native: Regex the value must match.
+ * @attr {number} minlength - Native: Minimum length.
+ * @attr {number} maxlength - Native: Maximum length.
+ * @attr {string} min - Native: Minimum (number / date types).
+ * @attr {string} max - Native: Maximum (number / date types).
+ * @attr {string} step - Native: Step (number / date types).
+ * @attr {boolean} readonly - Native: Read-only.
+ * @attr {string} autocomplete - Native: Autofill hint.
+ * @attr {string} inputmode - Native: Virtual keyboard hint.
+ * @attr {string} title - Native: Tooltip / pattern hint.
+ * @attr {boolean} autofocus - Native: Focus on connect.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The value.
+ * @method setError(message) - Show an error and mark it invalid (also clearError()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Committed (like a native input's change).
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { setState } from '../../shared/states.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -27,7 +47,7 @@ const styles = css`
   :host {
     position: relative; display: flex; align-items: center; width: 100%;
     box-sizing: border-box;
-    min-height: var(--forgo-input-h, var(--forgo-control-h, 28px));
+    min-height: var(--forgo-input-h, var(--_size-h, 28px));
     border: 1px solid var(--forgo-input-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-input-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-input-bg, var(--forgo-bg, #09090b));
@@ -39,33 +59,33 @@ const styles = css`
     border-color: var(--forgo-input-border-focus, var(--forgo-accent, #6d9cff));
     box-shadow: var(--forgo-input-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
-  :host(.has-error) { border-color: var(--forgo-danger, #ef4444); }
-  :host(.has-error:focus-within) {
+  :host(:state(invalid)) { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid):focus-within) {
     box-shadow: var(--forgo-input-focus-ring-danger, var(--forgo-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444));
   }
   .field {
     border: none; outline: none; background: transparent;
     color: var(--forgo-input-fg, var(--forgo-text, #fafafa));
-    font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
+    font-size: var(--forgo-input-text, var(--_size-text, 0.8125rem));
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     flex: 1; padding: 0 var(--forgo-space-2, 8px);
     min-width: 0; width: 0; box-shadow: none;
   }
   .field::placeholder { color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a)); }
   .field[type="password"] {
-    font-family: var(--forgo-font-mono, ui-monospace, monospace);
+    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
     letter-spacing: 0.05em;
   }
   .prefix {
     padding-left: var(--forgo-space-2, 8px);
     color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
-    font-size: var(--forgo-input-text, var(--forgo-text-sm, 0.8125rem));
+    font-size: var(--forgo-input-text, var(--_size-text, 0.8125rem));
     flex-shrink: 0; user-select: none; line-height: 1;
   }
   .toggle {
     all: unset; padding: 0 var(--forgo-space-2, 8px);
     color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
-    cursor: pointer; font-size: var(--forgo-text-xs, 0.7rem); flex-shrink: 0; line-height: 1;
+    cursor: pointer; font-size: var(--forgo-text-xs, 0.6875rem); flex-shrink: 0; line-height: 1;
   }
   .toggle:hover { color: var(--forgo-input-fg, var(--forgo-text, #fafafa)); }
   .toggle.active { color: var(--forgo-accent, #6d9cff); }
@@ -73,16 +93,15 @@ const styles = css`
     position: absolute; top: 100%; left: 0; margin-top: 4px;
     color: var(--forgo-danger, #ef4444); font-size: 0.85em; display: none;
   }
-  :host(.has-error) .error { display: block; }
+  :host(:state(invalid)) .error { display: block; }
 `;
 
-export class ForgoInput extends ForgoBase {
-  static formAssociated = true;
-  static get observedAttributes() { return ['value', 'disabled', 'placeholder', 'required', 'readonly', 'aria-label', 'width']; }
+export class ForgoInput extends FormControl {
+  /* forwarded attributes stay live after connect */
+  static get observedAttributes() { return [...new Set([...FWD, 'disabled', 'aria-label', 'width'])]; }
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(styles);
   }
 
@@ -151,8 +170,9 @@ export class ForgoInput extends ForgoBase {
     if (name === 'disabled') this._syncDisabled();
     else if (name === 'aria-label') syncLabel(this, this._internals, this._input);
     else if (name === 'value') { if (this._input.value !== val) this._input.value = val || ''; this._sync(); }
-    else if (name === 'placeholder' || name === 'required' || name === 'readonly') {
+    else if (FWD.includes(name)) {
       if (val == null) this._input.removeAttribute(name); else this._input.setAttribute(name, val);
+      this._sync();
     }
   }
 
@@ -167,33 +187,30 @@ export class ForgoInput extends ForgoBase {
   _sync() {
     if (!this._input) return;
     this._internals.setFormValue(this._input.value);
-    this._internals.setValidity(
-      this._input.validity, this._input.validationMessage, this._input);
+    /* an author error (setError) holds until clearError(); else native validity */
+    if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._input);
+    else this._internals.setValidity(this._input.validity, this._input.validationMessage, this._input);
   }
 
   get value() { return this._input ? this._input.value : (this.getAttribute('value') || ''); }
   set value(v) { if (this._input) { this._input.value = v; this._sync(); } else this.setAttribute('value', v); }
   focus(opts) { if (this._input) this._input.focus(opts); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
 
   setError(msg) {
     if (!this._error) return;
+    this._customError = msg;
     this._error.textContent = msg;
-    this.classList.add('has-error');
+    setState(this._internals, 'invalid', true);
     this._input.setAttribute('aria-invalid', 'true');
     this._input.setAttribute('aria-describedby', 'error');
-    this._internals.setValidity({ customError: true }, msg, this._input);
+    this._sync();
   }
 
   clearError() {
     if (!this._error) return;
+    this._customError = '';
     this._error.textContent = '';
-    this.classList.remove('has-error');
+    setState(this._internals, 'invalid', false);
     this._input.removeAttribute('aria-invalid');
     this._input.removeAttribute('aria-describedby');
     this._sync();

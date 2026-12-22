@@ -1,21 +1,28 @@
 /**
- * <forgo-tabs-line> — underline tabs.
+ * Underline tabs: tabs sit on a baseline rule, the active one marked by an
+ * indicator. ←/→ (↑/↓ vertical; mirrored in RTL), Home/End; one Tab stop.
  *
- * Tabs sit on a baseline rule; the active tab is marked by an accent
- * indicator. Independent of the box/folder variants (shares only
- * <forgo-tab> and ForgoTabsBase).
+ *   <forgo-tabs-line value="a" aria-label="Sections">
+ *     <forgo-tab value="a" panel="pa">Overview</forgo-tab>
+ *     <forgo-tab value="b" panel="pb">Activity</forgo-tab>
+ *   </forgo-tabs-line>
  *
- * Attributes: value, orientation(vertical), tab-position(top|bottom for
- * horizontal, left|right for vertical), span(fill|fit-content),
- * justify(left|right), overflow, line-width, data-color, data-size.
- *
- * Line thickness:
- *   --forgo-tabs-line-width  baseline rule thickness (default 1px). The
- *                            indicator is max(2px, line width) so it always
- *                            covers the rule.
- *   line-width="<n>"         shortcut: sets --forgo-tabs-line-width to <n>px
- *                            inline. Whole pixels ("3" or "3px"); anything
- *                            else is ignored and the default applies.
+ * @tag forgo-tabs-line
+ * @attr {string} value - The selected tab's value.
+ * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
+ * @attr {'fill'|'fit-content'} span - Tab widths.
+ * @attr {'left'|'right'} justify - Align the tabs.
+ * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} color - Selected color (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
+ * @event change - Selected by the user (detail { value }).
+ * @slot - The <forgo-tab>s.
+ * @csspart tablist - The tab row.
+ * @csspart overflow - The ⋯ button.
+ * @csspart overflow-panel - The overflow menu.
+ * @csspart item - Each overflow menu entry.
+ * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
+ * @attr {number} line-width - Baseline thickness in px (sets --forgo-tabs-line-width).
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
@@ -23,36 +30,35 @@ import { ForgoTabsBase } from './tabs-base.js';
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 4px;
-    --forgo-tab-pad-x: 14px;
     --forgo-tab-bg-selected: transparent;
-    --forgo-tab-fg-selected: var(--forgo-color-fg, #fafafa);
-    --forgo-tab-indicator: var(--forgo-color-accent, #6d9cff);
+    --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
+    --forgo-tab-indicator: var(--forgo-accent, #6d9cff);
     --forgo-tabs-gap: 2px;
     /* private: rule + indicator thickness */
     --_lw: var(--forgo-tabs-line-width, 1px);
     --_iw: max(2px, var(--_lw));
   }
   /* baseline rule under the strip (horizontal, bottom = default) */
-  .tablist { border-bottom: var(--_lw) solid var(--forgo-color-border, #27272a); }
+  .tablist { border-bottom: var(--_lw) solid var(--forgo-border, #27272a); }
   ::slotted(forgo-tab) { margin-bottom: calc(-1 * var(--_lw)); }
   ::slotted(forgo-tab[selected]) {
-    box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
 
   /* horizontal, indicator on top */
   :host([tab-position="top"]) .tablist {
     border-bottom: none;
-    border-top: var(--_lw) solid var(--forgo-color-border, #27272a);
+    border-top: var(--_lw) solid var(--forgo-border, #27272a);
   }
   :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0; margin-top: calc(-1 * var(--_lw)); }
   :host([tab-position="top"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
 
   /* vertical: rule + indicator on the right (default) */
   :host([orientation="vertical"]) .tablist {
     border-bottom: none;
-    border-right: var(--_lw) solid var(--forgo-color-border, #27272a);
+    border-right: var(--_lw) solid var(--forgo-border, #27272a);
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
     margin-bottom: 0;
@@ -60,19 +66,19 @@ const styleSheet = css`
     justify-content: flex-start;
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset calc(-1 * var(--_iw)) 0 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset calc(-1 * var(--_iw)) 0 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
   /* vertical, indicator on the left */
   :host([orientation="vertical"][tab-position="left"]) .tablist {
     border-right: none;
-    border-left: var(--_lw) solid var(--forgo-color-border, #27272a);
+    border-left: var(--_lw) solid var(--forgo-border, #27272a);
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab) {
     margin-right: 0;
     margin-left: calc(-1 * var(--_lw));
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, #6d9cff);
+    box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
   }
 `;
 

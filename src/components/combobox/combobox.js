@@ -1,57 +1,84 @@
 /**
- * <forgo-combobox> — editable text field with a filtered suggestion list
- * (WAI-ARIA "editable combobox with list autocomplete").
+ * An editable text field with a suggestion list (WAI-ARIA editable combobox
+ * with list autocomplete).
  *
- * Usage:
- *   <forgo-combobox name="city" aria-label="City" placeholder="Start typing…">
+ *   <forgo-combobox name="city" aria-label="City" placeholder="Pick or type a city">
  *     <option value="nyc">New York</option>
  *     <option value="sf">San Francisco</option>
  *   </forgo-combobox>
+ *   cities.source = (query, { signal, limit }) =>
+ *     fetch(`/api/cities?q=${encodeURIComponent(query)}&limit=${limit}`, { signal }).then(r => r.json());
  *
- *   <forgo-combobox name="user" strict async debounce="200"></forgo-combobox>
- *   el.addEventListener('search', e => fetchUsers(e.detail.query).then(u => el.setOptions(u)));
+ * Focusing or clicking the field shows suggestions straight away (capped by
+ * `limit`, ranked by `sort`); typing narrows them. Suggestions come from
+ * <option> children or setOptions() — filtered here, case- and
+ * accent-insensitively — or from a `source` function the app provides (sync or
+ * async; debounced, and a newer query aborts the older request via `signal`).
+ * Loading, empty, error and "showing 50 of 1234" states are shown and
+ * announced. Long lists are virtualized (shared/virtual-list).
  *
- * Attributes: name, value (option value or free text), placeholder, disabled,
- *   required, strict (value must be an option), async (filtering is the app's
- *   job: `search` events + setOptions), debounce (ms, async), aria-label
- * Properties: value, text (what's in the field), disabled, required, form,
- *   validity, checkValidity(), reportValidity(), setOptions([{value,label,disabled}])
- * Events: input (typing), change (committed: option picked, or text changed
- *   on blur), search (async: { detail: { query } })
+ * Keyboard: typing filters and opens; ↓/↑ move the highlight (focus stays in the
+ * field — aria-activedescendant); Enter picks; Escape closes, or clears when
+ * closed; Alt+↓ opens without moving. The list lives in this shadow root and
+ * renders in the top layer. Form value: the picked option's value, else the text
+ * (unless strict, which reports customError until an option is chosen).
  *
- * Keyboard: typing filters and opens; ArrowDown/ArrowUp open and move the
- * highlighted option (focus stays in the field — aria-activedescendant);
- * Enter picks it; Escape closes, or clears the field when already closed;
- * Alt+ArrowDown opens without moving; Tab leaves normally.
- *
- * The list lives in this element's shadow root next to the field (so
- * aria-controls / aria-activedescendant resolve) and renders in the top
- * layer via the Popover API, so it escapes clipping and stacking contexts.
- *
- * Form value: the picked option's value; free text otherwise (unless
- * `strict`, which then reports customError until an option is chosen).
- *
- * CSS custom properties: --forgo-combobox-bg / -fg / -border / -border-focus /
- *   -radius / -h / -focus-ring / -placeholder, --forgo-combobox-list-bg /
- *   -list-border / -list-shadow / -list-max-h, --forgo-combobox-option-bg-active
- * Parts: field, list, option
+ * @tag forgo-combobox
+ * @wraps input
+ * @attr {string} value - Native: An option value, or free text.
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {boolean} strict - The value must be one of the options.
+ * @attr {'focus'|'input'} [open-on=focus] - Show suggestions on focus / click, or only once the user types.
+ * @attr {number} [limit=50] - Most suggestions shown at once (the rest: "type to narrow"); 0 = no limit.
+ * @attr {'relevance'|'label'|'none'} [sort=relevance] - Local ranking: starts-with first / alphabetical / as given.
+ * @attr {boolean} async - Filtering is the app's job via the search event + setOptions() (or use the source property).
+ * @attr {number} [debounce=200] - Delay (ms) before asking a source / firing search.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The committed value.
+ * @prop {string} text - What's in the field.
+ * @prop {Function|null} source - (query, { signal, limit }) → options | Promise<options>; replaces local filtering.
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom suggestion content; ctx { index, active, selected, disabled, query, match }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} displayValue - option → string: the field's text once it's picked (default: its label).
+ * @method setOptions(options) - Replace the options (strings or { value, label, disabled }).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event input - Typing.
+ * @event change - Committed: an option picked, or the text changed on blur.
+ * @event search - async mode: filter for detail.query.
+ * @csspart field - The text input.
+ * @csspart list - The suggestion panel.
+ * @csspart listbox - The option list inside it.
+ * @csspart option - Each suggestion.
+ * @csspart message - Loading / empty / "showing n of m" line.
  */
-import { ForgoBase, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
+import { uid } from '../../shared/ids.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
+import { nextIndex } from '../../shared/list-keys.js';
+import { VirtualList } from '../../shared/virtual-list.js';
+import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
+import { setContent } from '../../shared/content.js';
+
+const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
+const VIRTUAL_AT = 100;   // virtualize longer lists
 
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
   .field {
     display: block; width: 100%; box-sizing: border-box;
-    min-height: var(--forgo-combobox-h, var(--forgo-control-h, 28px));
+    min-height: var(--forgo-combobox-h, var(--_size-h, 28px));
     padding: 0 var(--forgo-space-2, 8px);
     border: 1px solid var(--forgo-combobox-border, var(--forgo-border, #27272a));
     border-radius: var(--forgo-combobox-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-combobox-bg, var(--forgo-bg, #09090b));
     color: var(--forgo-combobox-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+    font-size: var(--forgo-combobox-text, var(--_size-text, 0.8125rem));
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
@@ -65,19 +92,22 @@ const styles = css`
     /* reset the UA popover box; FloatingController sets left/top/width */
     position: fixed; inset: auto; margin: 0; padding: 4px 0;
     box-sizing: border-box;
-    max-height: var(--forgo-combobox-list-max-h, 240px);
-    overflow-y: auto;
     background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, #111113));
     border: 1px solid var(--forgo-combobox-list-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-radius-control, 4px);
+    border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-combobox-list-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
     color: var(--forgo-text-2, #a1a1aa);
     display: none;
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .list.open { display: block; }
+  .listbox { max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
+  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); }
+  .message:empty { display: none; }
+  .listbox:empty + .message { padding-block: 6px; }
   .option {
-    display: flex; align-items: center; min-height: 26px;
+    display: flex; align-items: center; min-height: 26px; box-sizing: border-box;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     padding: 0 var(--forgo-space-2, 8px);
     font-size: var(--forgo-text-sm, 0.8125rem);
     cursor: pointer;
@@ -88,20 +118,16 @@ const styles = css`
     color: var(--forgo-text, #fafafa);
   }
   .option[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-let _uid = 0;
 
-export class ForgoCombobox extends ForgoBase {
-  static formAssociated = true;
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict'];
+export class ForgoCombobox extends FormControl {
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict', 'open-on', 'limit', 'sort'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
-    const id = 'cb' + (++_uid);
+    const id = uid('cb');
 
     this._field = document.createElement('input');
     this._field.type = 'text';
@@ -113,25 +139,38 @@ export class ForgoCombobox extends ForgoBase {
     this._field.setAttribute('aria-controls', id + '-list');
     this._field.setAttribute('autocomplete', 'off');
 
+    /* the popover panel: the listbox, then a message line (loading / empty /
+       "showing n of m") — a listbox may only contain options */
+    this._panel = document.createElement('div');
+    this._panel.className = 'list';
+    this._panel.setAttribute('part', 'list');
     this._list = document.createElement('div');
-    this._list.className = 'list';
+    this._list.className = 'listbox';
     this._list.id = id + '-list';
     this._list.setAttribute('role', 'listbox');
-    this._list.setAttribute('part', 'list');
+    this._list.setAttribute('part', 'listbox');
+    this._msg = document.createElement('div');
+    this._msg.className = 'message';
+    this._msg.setAttribute('part', 'message');
+    this._panel.append(this._list, this._msg);
     this._uidPrefix = id + '-opt-';
 
     this._status = document.createElement('span');
     this._status.className = 'sr';
     this._status.setAttribute('role', 'status');
 
-    root.append(this._field, this._list, this._status);
+    root.append(this._field, this._panel, this._status);
 
     this._options = [];     // { value, label, disabled }
-    this._shown = [];       // filtered, in display order
+    this._shown = [];       // the current suggestions, in display order
     this._active = -1;      // index into _shown
     this._picked = null;    // option matching the committed text, if any
+    this._source = null;
+    this._text = '';        // the text the current suggestions answer
+    this._vlist = new VirtualList(this._list, { render: i => this._row(i), itemHeight: ROW_H, threshold: VIRTUAL_AT });
+    this._query = new OptionQuery({ options: () => this._options, onResult: r => this._onResult(r) });
 
-    this._floating = new FloatingController(this._field, this._list, {
+    this._floating = new FloatingController(this._field, this._panel, {
       placement: 'bottom-start', offset: 2, matchWidth: true, topLayer: true,
       onHide: () => this.close(),
     });
@@ -144,7 +183,10 @@ export class ForgoCombobox extends ForgoBase {
     this._field.addEventListener('input', () => this._onInput());
     this._field.addEventListener('keydown', e => this._onKey(e));
     this._field.addEventListener('blur', () => { this.close(); this._commitText(); });
-    this._list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field
+    /* open-on="focus": focusing or clicking the field shows suggestions */
+    this._field.addEventListener('focus', () => this._suggest());
+    this._field.addEventListener('click', () => this._suggest());
+    this._panel.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field
     this._list.addEventListener('click', e => {
       const el = e.target.closest('[role=option]');
       if (el) this._pick(this._shown[+el.dataset.index]);
@@ -152,16 +194,22 @@ export class ForgoCombobox extends ForgoBase {
   }
 
   connectedCallback() {
+    /* <option> children stay live; an open list re-filters against them */
+    this._stopOptions ||= observeOptions(this, () => {
+      this._options = normalizeOptions(readOptions(this));
+      if (this._floating.isOpen) this._run(this._queryText(), { immediate: true });
+    });
     if (!this._built) {
       this._built = true;
-      this._options = [...this.querySelectorAll('option')].map(o => ({ value: o.value, label: o.textContent.trim() || o.value, disabled: o.disabled }));
+      this._options = normalizeOptions(readOptions(this));
       this._default = this.getAttribute('value') || '';
       this._setValue(this._default);
+      this._replayEarly();
     }
     this._syncState();
   }
 
-  disconnectedCallback() { this.close(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.close(); this._query.cancel(); }
 
   attributeChangedCallback(name, _old, val) {
     if (!this._built) return;
@@ -179,33 +227,45 @@ export class ForgoCombobox extends ForgoBase {
 
   /* ── public API ── */
   setOptions(opts) {
-    this._options = (opts || []).map(o => (typeof o === 'string' ? { value: o, label: o } : { value: String(o.value), label: o.label ?? String(o.value), disabled: !!o.disabled }));
+    this._options = normalizeOptions(opts);
     this._picked = this._match(this._field.value);
     this._syncState();
-    if (this.shadowRoot.activeElement === this._field) this._render(this._field.value, true);
+    if (this.shadowRoot.activeElement === this._field) this._run(this._queryText(), { immediate: true, open: true });
   }
   get value() { return this._picked ? this._picked.value : this._field.value; }
-  set value(v) { this._setValue(v ?? ''); }
+  set value(v) { if (this._early('value', v)) return; this._setValue(v ?? ''); }
   get text() { return this._field.value; }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
+  get source() { return this._source; }
+  set source(fn) {
+    if (this._early('source', fn)) return;
+    this._source = typeof fn === 'function' ? fn : null;
+    if (this._floating.isOpen) this._run(this._queryText(), { immediate: true });
+  }
+  get renderOption() { return this._renderOption || null; }
+  set renderOption(fn) {
+    if (this._early('renderOption', fn)) return;
+    this._renderOption = typeof fn === 'function' ? fn : null;
+    if (this._floating.isOpen) this._vlist.refresh();
+  }
+  get displayValue() { return this._displayValue || null; }
+  set displayValue(fn) {
+    if (this._early('displayValue', fn)) return;
+    this._displayValue = typeof fn === 'function' ? fn : null;
+    if (this._picked && this._built) { this._field.value = this._display(this._picked); this._committed = this._field.value; }
+  }
   focus(opts) { this._field.focus(opts); }
   get isOpen() { return this._floating.isOpen; }
 
   open() {
-    if (isDisabled(this) || this._floating.isOpen || !this._shown.length) return;
+    if (isDisabled(this) || this._floating.isOpen || !this._hasContent()) return;
     this._floating.open();
     this._dismiss.enable();
     this._field.setAttribute('aria-expanded', 'true');
   }
 
   close() {
+    this._wantOpen = false;
+    this._query.cancel();
     if (!this._floating.isOpen) return;
     this._floating.close();
     this._dismiss.disable();
@@ -214,15 +274,19 @@ export class ForgoCombobox extends ForgoBase {
   }
 
   /* ── internals ── */
+  /* the field's text for a picked option */
+  _display(o) { return this._displayValue ? String(this._displayValue(o) ?? o.label) : o.label; }
+
   _match(text) {
     const t = text.trim().toLowerCase();
-    return this._options.find(o => !o.disabled && (o.label.toLowerCase() === t || o.value.toLowerCase() === t)) || null;
+    return this._options.find(o => !o.disabled &&
+      (o.label.toLowerCase() === t || o.value.toLowerCase() === t || this._display(o).toLowerCase() === t)) || null;
   }
 
   /* Programmatic: set by option value (preferred) or free text. No events. */
   _setValue(v) {
     const opt = this._options.find(o => o.value === v);
-    this._field.value = opt ? opt.label : v;
+    this._field.value = opt ? this._display(opt) : v;
     this._picked = opt || this._match(v);
     this._committed = this._field.value;
     this._syncState();
@@ -234,67 +298,102 @@ export class ForgoCombobox extends ForgoBase {
     if (this.hasAttribute('async')) {
       clearTimeout(this._debounce);
       const q = this._field.value;
-      this._debounce = setTimeout(() => this.dispatchEvent(new CustomEvent('search', { detail: { query: q }, bubbles: true })),
-        parseInt(this.getAttribute('debounce'), 10) || 200);
+      this._debounce = setTimeout(() => this.dispatchEvent(new CustomEvent('search', { detail: { query: q }, bubbles: true })), this._debounceMs());
     }
-    this._render(this._field.value, true);
+    this._run(this._field.value, { open: true });
   }
 
-  _render(query, openIfAny) {
-    const q = query.trim().toLowerCase();
-    this._shown = this.hasAttribute('async') || !q ? this._options.slice() : this._options.filter(o => o.label.toLowerCase().includes(q));
-    this._list.textContent = '';
-    this._shown.forEach((o, i) => {
-      const el = document.createElement('div');
-      el.className = 'option';
-      el.id = this._uidPrefix + i;
-      el.dataset.index = i;
-      el.setAttribute('role', 'option');
-      el.setAttribute('part', 'option');
-      el.setAttribute('aria-selected', 'false');
-      if (o.disabled) el.setAttribute('aria-disabled', 'true');
-      /* highlight the matched substring (text nodes only — never markup) */
-      const at = q ? o.label.toLowerCase().indexOf(q) : -1;
-      if (at >= 0) {
-        const mark = document.createElement('mark');
-        mark.textContent = o.label.slice(at, at + q.length);
-        el.append(o.label.slice(0, at), mark, o.label.slice(at + q.length));
-      } else {
-        el.textContent = o.label;
-      }
-      this._list.appendChild(el);
-    });
+  _debounceMs() { const n = parseInt(this.getAttribute('debounce'), 10); return Number.isFinite(n) && n >= 0 ? n : 200; }
+  _limit() { const n = parseInt(this.getAttribute('limit'), 10); return !Number.isFinite(n) ? 50 : n > 0 ? n : Infinity; }
+
+  /* the query to show on open: everything when the field holds the committed pick */
+  _queryText() {
+    const t = this._field.value;
+    return this._picked && t === this._display(this._picked) ? '' : t;
+  }
+
+  /* open-on="focus": focus / click opens with suggestions for what's there */
+  _suggest() {
+    if (this.getAttribute('open-on') === 'input' || isDisabled(this) || this._floating.isOpen) return;
+    if (this.hasAttribute('async') && !this._source)
+      this.dispatchEvent(new CustomEvent('search', { detail: { query: this._queryText() }, bubbles: true }));
+    this._run(this._queryText(), { open: true, immediate: true });
+  }
+
+  /* one pipeline for every source of suggestions (shared/option-query) */
+  _run(text, { open = false, immediate = false } = {}) {
+    const q = this._query;
+    q.source = this._source;
+    q.limit = this._limit();
+    q.sort = this.getAttribute('sort') || 'relevance';
+    q.debounce = this._debounceMs();
+    if (open) this._wantOpen = true;
+    this._text = text;
+    /* async (event) mode: the app already filtered what it set */
+    q.run(this.hasAttribute('async') && !this._source ? '' : text, { immediate });
+  }
+
+  _onResult({ query, items, total, loading, error }) {
+    this._shown = items;
     this._active = -1;
     this._field.removeAttribute('aria-activedescendant');
-    this._status.textContent = q ? (this._shown.length ? `${this._shown.length} suggestion${this._shown.length === 1 ? '' : 's'}` : 'No matches') : '';
-    if (!this._shown.length) this.close();
-    else if (openIfAny) this.open();
+    this._vlist.setCount(items.length);
+    const typed = this._text.trim() !== '';
+    const more = total > items.length ? `Showing ${items.length} of ${total} — type to narrow` : '';
+    const msg = error ? "Couldn't load suggestions" : loading ? 'Loading…'
+      : !items.length ? (typed ? 'No matches' : (this._source || this._options.length ? '' : 'No options')) : more;
+    this._msg.textContent = msg;
+    const count = `${total} suggestion${total === 1 ? '' : 's'}`;
+    this._status.textContent = error ? msg : loading ? msg : !items.length ? (typed ? 'No matches' : '') : typed ? count : '';
+    if (this._wantOpen && this._hasContent()) this.open();
+    else if (!this._hasContent()) this.close();
     else if (this._floating.isOpen) this._floating.reposition();
   }
 
+  _hasContent() { return this._shown.length > 0 || this._msg.textContent !== ''; }
+
+  _row(i) {
+    const o = this._shown[i];
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.id = this._uidPrefix + i;
+    el.dataset.index = i;
+    el.setAttribute('role', 'option');
+    el.setAttribute('part', 'option');
+    el.setAttribute('aria-selected', String(i === this._active));
+    if (o.disabled) el.setAttribute('aria-disabled', 'true');
+    /* highlight the matched text (text nodes only — never markup) */
+    const hit = matchRange(o.label, this._text);
+    const custom = this._renderOption?.(o, {
+      index: i, active: i === this._active, selected: !!this._picked && this._picked.value === o.value,
+      disabled: !!o.disabled, query: this._text, match: hit,
+    });
+    if (setContent(el, custom)) return el;
+    if (hit) {
+      const mark = document.createElement('mark');
+      mark.textContent = o.label.slice(hit[0], hit[1]);
+      el.append(o.label.slice(0, hit[0]), mark, o.label.slice(hit[1]));
+    } else {
+      el.textContent = o.label;
+    }
+    return el;
+  }
+
   _setActive(i) {
-    const prev = this._list.querySelector('[aria-selected="true"]');
-    if (prev) prev.setAttribute('aria-selected', 'false');
+    this._vlist.itemAt(this._active)?.setAttribute('aria-selected', 'false');
     this._active = i;
-    const el = i >= 0 ? this._list.children[i] : null;
+    const el = i >= 0 ? this._vlist.scrollToIndex(i) : null;   // renders it if virtualized away
     if (el) {
       el.setAttribute('aria-selected', 'true');
       this._field.setAttribute('aria-activedescendant', el.id);
-      el.scrollIntoView({ block: 'nearest' });
     } else {
       this._field.removeAttribute('aria-activedescendant');
     }
   }
 
-  _step(dir) {
-    const n = this._shown.length;
-    if (!n) return;
-    let i = this._active;
-    for (let k = 0; k < n; k++) {
-      i = i < 0 ? (dir > 0 ? 0 : n - 1) : (i + dir + n) % n;
-      if (!this._shown[i].disabled) break;
-    }
-    this._setActive(i);
+  _step(key) {
+    const i = nextIndex(key, this._shown.length, this._active, { orientation: 'vertical', isDisabled: j => this._shown[j].disabled });
+    if (i >= 0) this._setActive(i);
   }
 
   _onKey(e) {
@@ -304,11 +403,11 @@ export class ForgoCombobox extends ForgoBase {
       case 'ArrowUp': {
         e.preventDefault();
         if (!this._floating.isOpen) {
-          if (!this._shown.length) this._render(this._field.value, false);
+          this._run(this._queryText(), { open: true, immediate: true });
           this.open();
-          if (e.altKey) return;
+          if (e.altKey || !this._floating.isOpen) return;
         }
-        this._step(e.key === 'ArrowDown' ? 1 : -1);
+        this._step(e.key);
         return;
       }
       case 'Enter':
@@ -336,48 +435,38 @@ export class ForgoCombobox extends ForgoBase {
 
   _pick(opt) {
     if (!opt || opt.disabled) return;
-    this._field.value = opt.label;
+    this._field.value = this._display(opt);
     this._picked = opt;
     this.close();
     this._syncState();
-    this._field.setSelectionRange(opt.label.length, opt.label.length);
-    if (this._committed !== this._field.value) {
-      this._committed = this._field.value;
-      this.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    this._field.setSelectionRange(this._field.value.length, this._field.value.length);
+    this._commitChange(this._field.value);
   }
 
   /* Blur with edited text → commit (change) like a native input. */
   _commitText() {
     if (this._committed === this._field.value) return;
-    this._committed = this._field.value;
     this._picked = this._match(this._field.value);
     this._syncState();
-    this.dispatchEvent(new Event('change', { bubbles: true }));
+    this._commitChange(this._field.value);
   }
 
   _syncState() {
     const disabled = isDisabled(this);
     this._field.disabled = disabled;
     if (disabled) this.close();
-    if (this.required) this._field.setAttribute('aria-required', 'true');
-    else this._field.removeAttribute('aria-required');
+    this._syncRequired(this._field);
     syncLabel(this, this._internals, this._field);
     this._list.setAttribute('aria-label', this._field.getAttribute('aria-label') || 'Suggestions');
+    this._field.setAttribute('aria-controls', this._list.id);
 
     const text = this._field.value;
     const value = this._picked ? this._picked.value : text;
     const strictMiss = this.hasAttribute('strict') && text && !this._picked;
     this._internals.setFormValue(strictMiss ? '' : value, value);
-    if (this.required && !text)
-      this._internals.setValidity({ valueMissing: true }, 'Please fill out this field.', this._field);
-    else if (strictMiss)
-      this._internals.setValidity({ customError: true }, 'Please choose an option from the list.', this._field);
-    else
-      this._internals.setValidity({});
-    if (strictMiss) this._field.setAttribute('aria-invalid', 'true');
-    else this._field.removeAttribute('aria-invalid');
-    try { this._internals.states?.[strictMiss ? 'add' : 'delete']('invalid'); } catch { /* :state() unsupported */ }
+    if (this.required && !text) this._applyValidity({ valueMissing: true }, 'Please fill out this field.', this._field);
+    else if (strictMiss) this._applyValidity({ customError: true }, 'Please choose an option from the list.', this._field);
+    else this._applyValidity({}, '', this._field);
   }
 }
 

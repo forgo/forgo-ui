@@ -1,52 +1,42 @@
 /**
- * <forgo-button> — text button primitive.
+ * A button: wraps a native <button> and submits/resets its form.
  *
- * Wraps a native <button> and exposes its visual surface entirely through
- * CSS custom properties. Skin it by setting --forgo-button-* on the host
- * (or any ancestor) — or load forgo-theme.css for the starter theme's
- * data-* shortcuts (data-variant / data-size).
+ *   <forgo-button variant="primary">Save</forgo-button>
+ *   <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New</forgo-button>
+ *   <forgo-button aria-label="Add"><forgo-icon slot="left" name="plus"></forgo-icon></forgo-button>
  *
- * Three slots let any icon, svg, or emoji drop in with zero coupling:
- *   left    — leading adornment (e.g. <forgo-icon slot="left" fit>)
- *   default — the label
- *   right   — trailing adornment
+ * Form-associated: type=submit submits the owning <form> (requestSubmit, so
+ * validation and `submit` run); type=reset resets it. Clicks bubble from the
+ * inner button. An icon-only button is centred (the empty label takes no space).
  *
- * Public CSS custom-property surface (all have inline fallbacks — the
- * bare-primitive baseline you get with no theme loaded):
- *   --forgo-button-h            — control height (28px).
- *   --forgo-button-pad-x        — horizontal padding (14px).
- *   --forgo-button-gap          — gap between slots and label (8px).
- *   --forgo-button-radius       — border radius (6px).
- *   --forgo-button-font-size    — label font size.
- *   --forgo-button-font-weight  — label weight (550).
- *   --forgo-button-bg           — background.
- *   --forgo-button-bg-hover     — background on hover.
- *   --forgo-button-fg           — foreground/text color.
- *   --forgo-button-border       — border color.
- *   --forgo-button-shadow       — box-shadow.
- *   --forgo-button-focus-ring   — focus-visible ring.
- *   --forgo-button-transition   — transition timing.
- *
- * Attributes:
- *   data-variant — starter-theme shortcut: primary | success | warn | danger | ghost.
- *   data-size    — starter-theme shortcut: sm | lg.
- *   justify      — left | right (default: centered). Aligns slot/label row.
- *   full-width   — boolean. Button fills its container's inline size.
- *   disabled     — boolean. Propagates to the inner <button>; also honours
- *                  an ancestor <fieldset disabled>.
- *   type         — submit (default, like native) | reset | button.
- *
- * Events: forwards native click from the inner button (it bubbles out of
- * the shadow root). Form-associated (ElementInternals): type=submit submits
- * the owning <form> (form.requestSubmit(), so validation and `submit` run);
- * type=reset resets it.
+ * @tag forgo-button
+ * @wraps button
+ * @attr {'primary'|'success'|'warn'|'danger'|'ghost'} variant - Style (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {'submit'|'reset'|'button'} [type=submit] - Native: Form behaviour, like native.
+ * @attr {'left'|'right'} justify - Align the content (default centred).
+ * @attr {boolean} full-width - Fill the container's inline size.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @slot - The label.
+ * @slot left - Leading adornment (icon, svg, emoji).
+ * @slot right - Trailing adornment.
+ * @csspart label - The label wrapper.
+ * @cssprop --forgo-button-h - Height (defaults to the size height).
+ * @cssprop --forgo-button-bg - Background.
+ * @cssprop --forgo-button-bg-hover - Background on hover.
+ * @cssprop --forgo-button-fg - Text color.
+ * @cssprop --forgo-button-border - Border color.
+ * @cssprop --forgo-button-focus-ring - Focus ring.
+ * @cssstate slot-default - Has a label.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
+import { trackSlots } from '../../shared/slots.js';
 
 const styles = css`
   :host {
     display: inline-flex;
     vertical-align: middle;
+    max-width: 100%;
   }
   :host([full-width]) {
     display: flex;
@@ -61,34 +51,39 @@ const styles = css`
     justify-content: center;
     gap: var(--forgo-button-gap, 8px);
     width: auto;
-    min-height: var(--forgo-button-h, 28px);
-    padding: 0 var(--forgo-button-pad-x, 14px);
-    border: 1px solid var(--forgo-button-border, var(--forgo-color-border, #27272a));
-    border-radius: var(--forgo-button-radius, 6px);
-    background: var(--forgo-button-bg, var(--forgo-color-bg-2, #1a1a1f));
-    color: var(--forgo-button-fg, var(--forgo-color-fg, #fafafa));
+    min-height: var(--forgo-button-h, var(--_size-h, 28px));
+    padding: 0 var(--forgo-button-pad-x, var(--_size-pad, 12px));
+    border: 1px solid var(--forgo-button-border, var(--forgo-border, #27272a));
+    border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
+    background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f));
+    color: var(--forgo-button-fg, var(--forgo-text, #fafafa));
     box-shadow: var(--forgo-button-shadow, none);
     font-family: inherit;
-    font-size: var(--forgo-button-font-size, var(--forgo-text-sm, 0.8125rem));
-    font-weight: var(--forgo-button-font-weight, 550);
+    font-size: var(--forgo-button-text, var(--_size-text, 0.8125rem));
+    font-weight: var(--forgo-button-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
-    transition: background var(--forgo-button-transition, 150ms ease),
-                border-color var(--forgo-button-transition, 150ms ease),
-                color var(--forgo-button-transition, 150ms ease),
-                box-shadow var(--forgo-button-transition, 150ms ease);
+    transition: background var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
+                border-color var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
+                color var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
+                box-shadow var(--forgo-button-transition, var(--forgo-transition, 150ms ease));
   }
   button:hover {
-    background: var(--forgo-button-bg-hover, var(--forgo-color-bg-3, #232329));
+    background: var(--forgo-button-bg-hover, var(--forgo-surface-2, #232329));
   }
   button:focus-visible {
     outline: none;
     box-shadow: var(--forgo-button-focus-ring,
-      var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+      var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }
+  button { max-width: 100%; min-width: 0; }
+  /* a long label ellipsizes instead of overflowing the layout */
+  .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* icon-only: the empty label must not add a gap */
+  :host(:not(:state(slot-default))) .label { display: none; }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
@@ -98,21 +93,20 @@ const styles = css`
   }
 `;
 
-export class ForgoButton extends ForgoBase {
-  static formAssociated = true;
+export class ForgoButton extends FormControl {
   static observedAttributes = ['disabled', 'aria-label'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([styles, sizeInheritStyles]);
     root.innerHTML =
       '<button type="button">' +
       '<slot name="left"></slot>' +
-      '<slot></slot>' +
+      '<span class="label" part="label"><slot></slot></span>' +
       '<slot name="right"></slot>' +
       '</button>';
     this._btn = root.querySelector('button');
+    trackSlots(this, this._internals);
     this.addEventListener('click', () => this._activate());
   }
 
@@ -148,10 +142,7 @@ export class ForgoButton extends ForgoBase {
   }
   set type(v) { this.setAttribute('type', v); }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
 
-  get form() { return this._internals.form; }
   get button() { return this._btn; }
   focus(opts) { this._btn.focus(opts); }
 }

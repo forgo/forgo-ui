@@ -1,38 +1,19 @@
 /**
- * <forgo-icon> — SVG icon primitive.
+ * An SVG icon from the built-in registry.
  *
- * This component has zero dependencies on the rest of the library and
- * exposes its visual surface entirely through CSS custom properties.
- * Skin it by setting --forgo-icon-* on the host (or any ancestor) — or
- * load forgo-theme.css for the starter theme's data-* shortcuts.
- *
- * Two sizing modes:
- *   - Fixed:   the host's width/height resolve to --forgo-icon-size.
- *              Default 20px, override via CSS variable or wrap in any
- *              styled parent.
- *   - Fit:     `fit="cover | contain | fill"` makes the icon respond to
- *              its parent's font-size — host is 1em square by default and
- *              the SVG scales to fill it (preserveAspectRatio honors fit).
- *              Use this when slotting into another component, e.g.
- *              <forgo-button>, so it inherits the parent's text scale.
- *
- * Public CSS custom-property surface:
- *   --forgo-icon-size   — 20px default. Square dimension when not in fit mode.
- *
- * Attributes:
- *   name        — required, name of the registered icon.
- *   fit         — cover (default if present) | contain | fill.
- *   label       — optional. Makes the icon meaningful: exposed as role="img"
- *                 with this name (via ElementInternals — no host attributes are
- *                 added). Without it the icon is decorative and hidden from AT.
- *
- * No vocabulary attributes — sizes are a styling concern, set via CSS
- * variables or a theme stylesheet.
- *
- * Usage:
  *   <forgo-icon name="check"></forgo-icon>
- *   <forgo-icon name="pencil" fit></forgo-icon>
- *   <forgo-icon name="trash" style="--forgo-icon-size: 24px"></forgo-icon>
+ *   <forgo-icon name="pencil" size="lg"></forgo-icon>
+ *   <forgo-icon name="trash" fit></forgo-icon>      (follows the parent's font size)
+ *
+ * Sizes follow the glyph scale (xs 12 · sm 14 · md 16 · lg 20); inside a sized
+ * button or toolbar an unsized icon takes the container's size. Decorative unless
+ * `label` is set (then role="img" with that name, via ElementInternals).
+ *
+ * @tag forgo-icon
+ * @attr {string} name - Registered icon name.
+ * @attr {'xs'|'sm'|'md'|'lg'} [size=md] - Glyph size.
+ * @attr {'cover'|'contain'|'fill'} fit - Size to the parent's font (1em square).
+ * @attr {string} label - Makes it meaningful: role="img" with this name.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from './registry.js';
@@ -51,8 +32,8 @@ const styles = css`
   }
   svg {
     display: block;
-    width: var(--forgo-icon-size, 20px);
-    height: var(--forgo-icon-size, 20px);
+    width: var(--forgo-icon-size, var(--_size-glyph, 16px));
+    height: var(--forgo-icon-size, var(--_size-glyph, 16px));
   }
   /* Responsive fit — host follows parent's text scale, svg fills host.
      1em fallback gives a sensible standalone default while still letting

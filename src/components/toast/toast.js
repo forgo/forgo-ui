@@ -26,15 +26,15 @@ const styles = css`
   .toast {
     pointer-events: auto; cursor: pointer;
     padding: var(--forgo-space-3, 12px) var(--forgo-space-5, 20px);
-    border-radius: var(--forgo-radius, 8px);
+    border-radius: var(--forgo-radius, 4px);
     font-size: var(--forgo-text-base, 0.875rem); font-weight: 500;
     box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5));
     background: var(--forgo-toast-bg, var(--forgo-surface-sunken, #111113));
   }
   .region { display: contents; }
   .toast.info { color: var(--forgo-text, #fafafa); border: 1px solid var(--forgo-border, #27272a); }
-  .toast.ok { color: var(--forgo-success, #22c55e); border: 1px solid var(--forgo-color-success-border, #22c55e30); }
-  .toast.err { color: var(--forgo-danger, #ef4444); border: 1px solid var(--forgo-color-danger-border, #ef444430); }
+  .toast.ok { color: var(--forgo-success, #22c55e); border: 1px solid var(--forgo-success-border, #22c55e30); }
+  .toast.err { color: var(--forgo-danger, #ef4444); border: 1px solid var(--forgo-danger-border, #ef444430); }
 `;
 
 export class ForgoToast {

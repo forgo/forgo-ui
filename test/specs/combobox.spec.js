@@ -1,24 +1,31 @@
+import { ForgoCombobox } from '../../src/components/combobox/combobox.js';
 import '../../src/components/combobox/combobox.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 
 const OPTS = '<option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option><option value="la" disabled>Los Angeles</option>';
 const markup = attrs => `<forgo-combobox ${attrs}>${OPTS}</forgo-combobox>`;
 const field = host => host.shadowRoot.querySelector('input');
 const list = host => host.shadowRoot.querySelector('[role=listbox]');
+const panel = host => host.shadowRoot.querySelector('[part=list]');          // the popover: listbox + message
 const options = host => [...host.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent);
 const option = (host, label) => () => [...host.shadowRoot.querySelectorAll('[role=option]')].find(o => o.textContent === label);
-const isOpen = host => () => list(host).classList.contains('open');
+const msg = host => host.shadowRoot.querySelector('[part=message]').textContent;
+const isOpen = host => () => panel(host).classList.contains('open');
 
 suite('forgo-combobox', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoCombobox, props: { value: 'Paris' }, read: el => el.value, attrs: { 'aria-label': 'C' } });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="City" ${a}`), part: field, state: h => h.value,
     form: { name: 'city', valueAttrs: 'value="sf"' },
+    open: async ({ user }, h) => { await user.click(field(h)); await user.press('ArrowDown'); },
+    isOpen: h => panel(h).classList.contains('open'),
   });
 
   formControlContract(api, {
+    restore: { state: 'sf', value: 'sf' },
     markup, name: 'city',
     initial: { attrs: 'value="nyc"', value: 'nyc' },
     change: async ({ user }, host) => { await user.fill(field(host), 'sea'); await user.click(option(host, 'Seattle')); },
@@ -32,11 +39,13 @@ suite('forgo-combobox', api => {
     part: field, role: 'combobox', name: 'City',
   });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: markup('aria-label="City"'),
-    isOpen: () => list(document.querySelector('forgo-combobox')).classList.contains('open'),
+    isOpen: host => panel(host || document.querySelector('forgo-combobox')).classList.contains('open'),
     open: async ({ user, expect }, host) => { await user.click(field(host)); await user.press('ArrowDown'); await expect(isOpen(host)).toBe(true); },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   test('typing filters, opens, and highlights the match', async ({ mount, user, expect }) => {
     const host = await mount(markup('aria-label="City"'));
@@ -93,7 +102,7 @@ suite('forgo-combobox', api => {
     const host = await mount(markup('name="city" aria-label="City"'), { form: true });
     await user.click(field(host));
     await user.type('Boston');
-    await expect(isOpen(host)).toBe(false);              // nothing matches
+    await expect(() => [options(host), msg(host)]).toEqual([[], 'No matches']);   // said so, nothing to pick
     await expect(fixture.form).toHaveFormValue('city', 'Boston');
   });
 
@@ -136,7 +145,7 @@ suite('forgo-combobox', api => {
     });
     await user.click(field(host));
     await user.type('ann');
-    await expect(() => queries).toEqual(['ann']);
+    await expect(() => queries).toEqual(['', 'ann']);                         // initial results on focus, then the query
     await expect(() => options(host)).toEqual(['ann Smith', 'ann Jones']);
     await expect(isOpen(host)).toBe(true);
     await note('pick the second suggestion');
@@ -149,7 +158,7 @@ suite('forgo-combobox', api => {
     const host = wrap.querySelector('forgo-combobox');
     await user.click(field(host));
     await user.press('ArrowDown');
-    await expect(() => list(host).matches(':popover-open')).toBe(true);
+    await expect(() => panel(host).matches(':popover-open')).toBe(true);
     await expect(option(host, 'Seattle')).toBeVisible();
     await user.hover(option(host, 'Seattle'));   // actionability: really hit-testable outside the clip box
   });
@@ -162,5 +171,147 @@ suite('forgo-combobox', api => {
     await expect(isOpen(host)).toBe(true);
     await user.click('#elsewhere');
     await expect(isOpen(host)).toBe(false);
+  });
+
+  test('mutations: options added after connect are suggested', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City"'));
+    host.insertAdjacentHTML('beforeend', '<option value="zrh">Zurich</option>');
+    await user.click(field(host));
+    await user.type('Zu');
+    await expect(() => [...list(host).querySelectorAll('[role=option]')].map(o => o.textContent)).toEqual(['Zurich']);
+  });
+
+  test('focus / click shows suggestions before typing; open-on="input" waits for typing', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City"'));
+    await user.click(field(host));
+    await expect(isOpen(host)).toBe(true);
+    await expect(() => options(host)).toEqual(['New York', 'San Francisco', 'Seattle', 'Los Angeles']);
+    await user.press('Escape');
+    host.setAttribute('open-on', 'input');
+    await user.click(field(host));
+    await expect(isOpen(host)).toBe(false);
+    await user.type('se');
+    await expect(isOpen(host)).toBe(true);
+  });
+
+  test('with a pick committed, reopening shows every option (not just the pick)', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City" value="sf"'));
+    await user.click(field(host));
+    await expect(() => options(host).length).toBe(4);
+  });
+
+  test('limit caps the list and says how many more; sort=label orders alphabetically; relevance ranks starts-with first', async ({ mount, user, expect }) => {
+    const many = Array.from({ length: 30 }, (_, i) => `<option value="c${i}">City ${String(i).padStart(2, '0')}</option>`).join('');
+    const host = await mount(`<forgo-combobox aria-label="City" limit="5">${many}<option value="z">Ascot</option></forgo-combobox>`);
+    await user.click(field(host));
+    await expect(() => [options(host).length, msg(host)]).toEqual([5, 'Showing 5 of 31 — type to narrow']);
+    await user.press('Escape');
+    host.setAttribute('sort', 'label');
+    await user.click(field(host));
+    await expect(() => options(host)[0]).toBe('Ascot');
+    await user.type('co');
+    await expect(() => options(host)).toEqual(['Ascot']);                       // "co" only inside Ascot
+    host.removeAttribute('sort');
+    await user.fill(field(host), 'c');
+    await expect(() => options(host)[0]).toBe('City 00');                       // starts-with outranks contains
+  });
+
+  test('matching is accent-insensitive and the highlight maps back to the label', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="City"><option>Zürich</option><option>Bern</option></forgo-combobox>');
+    await user.click(field(host));
+    await user.type('zur');
+    await expect(() => [options(host), host.shadowRoot.querySelector('mark')?.textContent]).toEqual([['Zürich'], 'Zür']);
+  });
+
+  test('source: sync function — no local filtering, limit passed through', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="User" debounce="0"></forgo-combobox>');
+    const asked = [];
+    host.source = (query, { limit }) => { asked.push([query, limit]); return [`${query || 'any'} one`, `${query || 'any'} two`]; };
+    await user.click(field(host));
+    await expect(() => options(host)).toEqual(['any one', 'any two']);
+    await user.type('bo');
+    await expect(() => options(host)).toEqual(['bo one', 'bo two']);
+    await expect(() => asked[0]).toEqual(['', 50]);
+  });
+
+  test('source: async — Loading… then results; a slower, older reply is dropped; errors are shown', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="User" debounce="0"></forgo-combobox>');
+    const signals = [];
+    host.source = (query, { signal }) => {
+      signals.push(signal);
+      return new Promise(r => setTimeout(() => r([`${query}!`]), query === 'a' ? 150 : 20));
+    };
+    await user.click(field(host));
+    await expect(() => msg(host)).toBe('Loading…');
+    await user.type('a');
+    await user.type('b');
+    await expect(() => options(host)).toEqual(['ab!']);
+    await new Promise(r => setTimeout(r, 200));
+    await expect(() => options(host)).toEqual(['ab!']);                        // "a" arrived late: ignored
+    await expect(() => signals.some(s => s.aborted)).toBe(true);
+    host.source = () => Promise.reject(new Error('offline'));
+    await user.type('c');
+    await expect(() => msg(host)).toBe("Couldn't load suggestions");
+  });
+
+  test('virtualized: 5000 suggestions render a window; arrows reach any of them with aria-activedescendant', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="Item" limit="0"></forgo-combobox>');
+    host.setOptions(Array.from({ length: 5000 }, (_, i) => ({ value: `v${i}`, label: `Item ${i}` })));
+    await user.click(field(host));
+    await expect(() => host.shadowRoot.querySelectorAll('[role=option]').length < 60).toBe(true);
+    await user.press('ArrowDown');
+    await user.press('ArrowUp');                                                // wraps to the last (Home / End move the caret)
+    const active = () => host.shadowRoot.getElementById(field(host).getAttribute('aria-activedescendant'));
+    await expect(() => [active()?.textContent, active()?.getAttribute('aria-posinset'), active()?.getAttribute('aria-setsize')]).toEqual(['Item 4999', '5000', '5000']);
+    await user.press('Enter');
+    await expect(() => host.value).toBe('v4999');
+  });
+
+  test('renderOption: custom content with a context payload; the row keeps its role and id', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City" value="sf"'));
+    const seen = [];
+    host.renderOption = (o, ctx) => {
+      seen.push({ label: o.label, selected: ctx.selected, index: ctx.index, match: ctx.match, query: ctx.query });
+      const b = document.createElement('b');
+      b.textContent = `${o.label}${ctx.selected ? ' ✓' : ''}`;
+      return b;
+    };
+    await user.click(field(host));
+    const sf = seen.find(x => x.label === 'San Francisco');
+    await expect(() => [sf.selected, sf.index]).toEqual([true, 1]);
+    const row = host.shadowRoot.querySelector('[role=option]');
+    await expect(() => [row.getAttribute('role'), row.id.length > 0, row.querySelector('b')?.textContent]).toEqual(['option', true, 'New York']);
+    await user.fill(field(host), 'se');
+    await expect(() => seen.at(-1).query).toBe('se');
+    host.renderOption = () => null;                                              // null → the default rendering
+    await expect(() => host.shadowRoot.querySelector('mark')?.textContent).toBe('Se');
+  });
+
+  test('renderOption with rows of different heights still virtualizes and reaches the last row', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="Item" limit="0"></forgo-combobox>');
+    host.setOptions(Array.from({ length: 1000 }, (_, i) => ({ value: `v${i}`, label: `Item ${i}` })));
+    host.renderOption = (o, { index }) => {
+      const d = document.createElement('div');
+      d.style.cssText = `padding:${index % 3 ? 2 : 14}px 0`;                    // two row heights
+      d.textContent = o.label;
+      return d;
+    };
+    await user.click(field(host));
+    await user.press('ArrowDown');
+    await user.press('ArrowUp');
+    const active = () => host.shadowRoot.getElementById(field(host).getAttribute('aria-activedescendant'));
+    await expect(() => active()?.textContent).toBe('Item 999');
+    const list = host.shadowRoot.querySelector('[role=listbox]'), r = active().getBoundingClientRect(), v = list.getBoundingClientRect();
+    await expect(() => r.bottom <= v.bottom + 1 && r.top >= v.top - 1).toBe(true);
+  });
+
+  test('displayValue: the field shows a custom text for the pick; typing it resolves the option', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="City"'));
+    host.displayValue = o => `${o.label} (${o.value.toUpperCase()})`;
+    await user.click(field(host));
+    await user.click(option(host, 'Seattle'));
+    await expect(() => [field(host).value, host.value]).toEqual(['Seattle (SEA)', 'sea']);
+    host.value = 'nyc';
+    await expect(() => field(host).value).toBe('New York (NYC)');
   });
 });

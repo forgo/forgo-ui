@@ -13,9 +13,9 @@
 </head>
 
 <body>
-  <div class="lp">
-    <!-- Top bar -->
-    <header class="lp-topbar">
+  <!-- The page is a <forgo-layout>: header and footer stay put, the content scrolls. -->
+  <forgo-layout>
+    <header slot="header" class="lp-topbar">
       <a class="showcase-brand" href="./index.html">
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
       </a>
@@ -28,6 +28,8 @@
         <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">Light</button>
       </nav>
     </header>
+
+    <main class="lp">
 
     <!-- Hero -->
     <section class="lp-hero">
@@ -42,8 +44,8 @@
           custom properties.
         </p>
         <div class="lp-cta">
-          <forgo-button data-variant="primary" data-size="lg" id="cta-components">Browse components</forgo-button>
-          <forgo-button data-size="lg" id="cta-forms">Form demo</forgo-button>
+          <forgo-button variant="primary" size="lg" id="cta-components">Browse components</forgo-button>
+          <forgo-button size="lg" id="cta-forms">Form demo</forgo-button>
         </div>
         <p class="lp-meta">MIT licensed · drop in a <code>&lt;script type="module"&gt;</code> · works from any static host or CDN</p>
       </div>
@@ -51,8 +53,8 @@
       <div class="lp-hero-demo" aria-hidden="false">
         <div class="lp-card">
           <div class="lp-card-row">
-            <forgo-button data-variant="primary">Save changes</forgo-button>
-            <forgo-button data-variant="ghost">Cancel</forgo-button>
+            <forgo-button variant="primary">Save changes</forgo-button>
+            <forgo-button variant="ghost">Cancel</forgo-button>
           </div>
           <forgo-select placeholder="Choose a role…">
             <option value="admin">Admin</option>
@@ -121,7 +123,7 @@
           <pre class="lp-code"><code>&lt;link rel="stylesheet" href="theme/default-theme.css"&gt;
 &lt;script type="module" src="src/index.js"&gt;&lt;/script&gt;
 
-&lt;forgo-button data-variant="primary"&gt;Save&lt;/forgo-button&gt;</code></pre>
+&lt;forgo-button variant="primary"&gt;Save&lt;/forgo-button&gt;</code></pre>
         </div>
 
         <div class="lp-snippet">
@@ -145,7 +147,9 @@ ForgoToast.ok("Saved");</code></pre>
       </div>
     </section>
 
-    <footer class="lp-footer">
+    </main>
+
+    <footer slot="footer" class="lp-footer">
       <span>forgo/ui · MIT licensed</span>
       <span class="lp-footer-links">
         <a href="./components_showcase.html">Components</a>
@@ -153,7 +157,7 @@ ForgoToast.ok("Saved");</code></pre>
         <a href="../test/">Tests</a>
       </span>
     </footer>
-  </div>
+  </forgo-layout>
 
   <script type="module" src="../src/index.js"></script>
   <script type="module" src="./landing.js"></script>

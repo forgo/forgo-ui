@@ -5,23 +5,18 @@
  * All floating elements are appended to document.body to escape stacking contexts.
  * Supports 12 placements with auto-flip and viewport clamping.
  */
+import { flatAncestors } from './flat-tree.js';
 
 const _SIDE_OPP = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 /** Collect scrollable ancestors of an element */
 export function scrollParents(el) {
-  /* composed ancestors: cross shadow boundaries so anchors inside a
-     component's shadow root still see the page's scroll containers */
-  const up = n => n.parentElement || (n.parentNode instanceof ShadowRoot ? n.parentNode.host : null);
-  const out = [];
-  let n = up(el);
-  while (n) {
+  /* flat-tree ancestors (shared/flat-tree): slotted content sees the shadow
+     scroller that renders it, shadow content its host's scroll containers */
+  return flatAncestors(el).filter(n => {
     const s = getComputedStyle(n);
-    if (/(auto|scroll|overlay)/.test(s.overflow + s.overflowX + s.overflowY))
-      out.push(n);
-    n = up(n);
-  }
-  return out;
+    return /(auto|scroll|overlay)/.test(s.overflow + s.overflowX + s.overflowY);
+  });
 }
 
 /** Check if anchor rect is visible within scroll ancestors + viewport */
@@ -110,8 +105,19 @@ export function position(anchor, floating, opts) {
  * Listen for scroll/resize and call update(). Calls onHide when anchor
  * scrolls out of view. Returns cleanup function.
  */
+/**
+ * A virtual anchor is any { getBoundingClientRect() } — e.g. a point at the
+ * pointer for context menus — optionally with `contextElement`, the element
+ * whose scroll containers should be tracked.
+ */
+export function virtualAnchor(x, y, contextElement) {
+  return { getBoundingClientRect: () => new DOMRect(x, y, 0, 0), contextElement };
+}
+const anchorElement = a => (a instanceof Element ? a : a && a.contextElement instanceof Element ? a.contextElement : null);
+
 export function autoUpdate(anchor, floating, update, opts) {
-  const parents = scrollParents(anchor);
+  const el = anchorElement(anchor);
+  const parents = el ? scrollParents(el) : [];
   const onHide = opts && opts.onHide;
   function run() {
     if (onHide && !anchorVisible(anchor, parents)) { onHide(); return; }
@@ -123,7 +129,7 @@ export function autoUpdate(anchor, floating, update, opts) {
   let ro = null;
   if (typeof ResizeObserver !== 'undefined') {
     ro = new ResizeObserver(run);
-    ro.observe(anchor);
+    if (el) ro.observe(el);
   }
   return function cleanup() {
     parents.forEach(p => p.removeEventListener('scroll', run));

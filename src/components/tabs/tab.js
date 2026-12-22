@@ -1,41 +1,25 @@
 /**
- * <forgo-tab> — a single tab, shared by all three tab containers
- * (<forgo-tabs-line>, <forgo-tabs-box>, <forgo-tabs-folder>).
+ * One tab, shared by all three tab containers. It owns no selection logic: the
+ * container manages selection, roving tabindex, keys and ARIA, and cascades its
+ * look into the tab through the --forgo-tab-* variables.
  *
- * A tab is a presentation primitive: it owns no selection logic of its
- * own. Its parent container manages selection, roving tabindex, keyboard
- * navigation and ARIA wiring, and cascades the container's look into the
- * tab through the shared --forgo-tab-* custom properties (which inherit
- * across the light-DOM boundary from the container host).
+ *   <forgo-tabs-line value="a">
+ *     <forgo-tab value="a" panel="panel-a">Overview</forgo-tab>
+ *     <forgo-tab value="b"><forgo-icon slot="left" name="user"></forgo-icon>People</forgo-tab>
+ *   </forgo-tabs-line>
  *
- * Three slots — left / default (label) / right — mirror <forgo-button>.
- *
- * Public CSS custom-property surface (set by the container, overridable):
- *   --forgo-tab-h            — min height.
- *   --forgo-tab-pad-x        — horizontal padding.
- *   --forgo-tab-gap          — gap between slots and label.
- *   --forgo-tab-radius       — corner radius.
- *   --forgo-tab-font-size    — label font size.
- *   --forgo-tab-font-weight  — label weight.
- *   --forgo-tab-justify      — content alignment (flex-start|center|flex-end).
- *   --forgo-tab-fg / -fg-hover / -fg-selected   — text colors.
- *   --forgo-tab-bg / -bg-hover / -bg-selected   — backgrounds.
- *   --forgo-tab-focus-ring   — focus-visible ring.
- *   --forgo-tab-transition   — transition timing.
- *
- * Attributes:
- *   value     — required identifier emitted in the container's change event.
- *   disabled  — boolean. Not selectable; skipped by keyboard nav; aria-disabled.
- *   panel     — id of the element this tab controls (same document/shadow tree).
- *               The container makes it role=tabpanel, labelled by this tab, and
- *               shows it only while the tab is selected.
- *   justify   — left | center | right. Per-tab override of the container's
- *               justify cascade.
- *
- * State attributes (managed by the container — do not set by hand):
- *   selected  — reflects the active tab.
+ * @tag forgo-tab
+ * @attr {string} value - Identifier emitted in the container's change event.
+ * @attr {string} panel - Id of the element this tab controls (becomes its tabpanel).
+ * @attr {boolean} disabled - Not selectable; skipped by keys.
+ * @attr {'left'|'center'|'right'} justify - Per-tab content alignment.
+ * @slot - The label.
+ * @slot left - Leading adornment.
+ * @slot right - Trailing adornment.
+ * @csspart tab - The tab.
  */
 import { ForgoBase, css } from '../base.js';
+import { uid } from '../../shared/ids.js';
 
 const styles = css`
   :host {
@@ -53,32 +37,32 @@ const styles = css`
     gap: var(--forgo-tab-gap, 8px);
     flex: 1 1 auto;
     min-width: 0;
-    min-height: var(--forgo-tab-h, 32px);
-    padding: 0 var(--forgo-tab-pad-x, 14px);
+    min-height: var(--forgo-tab-h, var(--_size-h, 28px));
+    padding: 0 var(--forgo-tab-pad-x, var(--_size-pad, 12px));
     box-sizing: border-box;
     border: none;
     border-radius: var(--forgo-tab-radius, 0);
     background: var(--forgo-tab-bg, transparent);
-    color: var(--forgo-tab-fg, var(--forgo-color-fg-2, #a1a1aa));
-    font-size: var(--forgo-tab-font-size, var(--forgo-text-sm, 0.8125rem));
-    font-weight: var(--forgo-tab-font-weight, 550);
+    color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
+    font-size: var(--forgo-tab-text, var(--_size-text, 0.8125rem));
+    font-weight: var(--forgo-tab-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
-    transition: color var(--forgo-tab-transition, 150ms ease),
-                background var(--forgo-tab-transition, 150ms ease);
+    transition: color var(--forgo-tab-transition, var(--forgo-transition, 150ms ease)),
+                background var(--forgo-tab-transition, var(--forgo-transition, 150ms ease));
   }
   :host([justify="left"]) .tab { justify-content: flex-start; }
   :host([justify="center"]) .tab { justify-content: center; }
   :host([justify="right"]) .tab { justify-content: flex-end; }
   .tab:hover {
-    color: var(--forgo-tab-fg-hover, var(--forgo-color-fg, #fafafa));
+    color: var(--forgo-tab-fg-hover, var(--forgo-text, #fafafa));
     background: var(--forgo-tab-bg-hover, transparent);
   }
   :host([selected]) .tab {
-    color: var(--forgo-tab-fg-selected, var(--forgo-color-fg, #fafafa));
+    color: var(--forgo-tab-fg-selected, var(--forgo-text, #fafafa));
     background: var(--forgo-tab-bg-selected, transparent);
   }
   :host(:focus-visible) {
@@ -86,8 +70,8 @@ const styles = css`
   }
   :host(:focus-visible) .tab {
     box-shadow: var(--forgo-tab-focus-ring,
-      var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
-    border-radius: var(--forgo-tab-radius, 4px);
+      var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-radius: var(--forgo-tab-radius, var(--forgo-radius-control, 4px));
   }
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
@@ -97,7 +81,6 @@ const styles = css`
   }
 `;
 
-let _uid = 0;
 
 export class ForgoTab extends ForgoBase {
   constructor() {
@@ -115,7 +98,7 @@ export class ForgoTab extends ForgoBase {
 
   connectedCallback() {
     if (!this.hasAttribute('role')) this.setAttribute('role', 'tab');
-    if (!this.id) this.id = 'forgo-tab-' + (++_uid);
+    if (!this.id) this.id = uid('tab');
     this._sync();
   }
 

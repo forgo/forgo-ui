@@ -1,14 +1,29 @@
 /**
- * <forgo-tabs-folder> — file-folder tabs.
+ * File-folder tabs: the active tab joins a content surface; `separator` draws the
+ * rail the tabs hang from. Always fit-content. Same keys and API as
+ * <forgo-tabs-line>.
  *
- * The active tab joins a content surface like a folder file tab; an
- * optional `separator` draws the rail the tabs hang from. Always
- * fit-content (no span). Independent of the line/box variants (shares
- * only <forgo-tab> and ForgoTabsBase).
+ *   <forgo-tabs-folder value="a" separator aria-label="Files">
+ *     <forgo-tab value="a">index.html</forgo-tab>
+ *     <forgo-tab value="b">app.js</forgo-tab>
+ *   </forgo-tabs-folder>
  *
- * Attributes: value, orientation(vertical), tab-position(top|bottom for
- * horizontal, left|right for vertical), justify(left|right), separator,
- * overflow, data-color, data-size.
+ * @tag forgo-tabs-folder
+ * @attr {string} value - The selected tab's value.
+ * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
+ * @attr {'fill'|'fit-content'} span - Tab widths.
+ * @attr {'left'|'right'} justify - Align the tabs.
+ * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} color - Selected color (theme/vocabulary.css).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
+ * @event change - Selected by the user (detail { value }).
+ * @slot - The <forgo-tab>s.
+ * @csspart tablist - The tab row.
+ * @csspart overflow - The ⋯ button.
+ * @csspart overflow-panel - The overflow menu.
+ * @csspart item - Each overflow menu entry.
+ * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
+ * @attr {boolean} separator - Draw the rail.
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
@@ -16,14 +31,13 @@ import { ForgoTabsBase } from './tabs-base.js';
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 6px 6px 0 0;
-    --forgo-tab-pad-x: 14px;
-    --forgo-tab-fg-selected: var(--forgo-color-fg, #fafafa);
-    --forgo-tab-bg-selected: var(--forgo-tab-surface, var(--forgo-color-bg-1, #111113));
+    --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
+    --forgo-tab-bg-selected: var(--forgo-tab-surface, var(--forgo-surface-sunken, #111113));
     --forgo-tabs-gap: 3px;
   }
   .tablist { align-items: flex-end; }
   :host([separator]) .tablist {
-    border-bottom: 1px solid var(--forgo-color-border, #27272a);
+    border-bottom: 1px solid var(--forgo-border, #27272a);
   }
   ::slotted(forgo-tab) {
     border: 1px solid transparent;
@@ -31,7 +45,7 @@ const styleSheet = css`
     margin-bottom: -1px;
   }
   ::slotted(forgo-tab[selected]) {
-    border-color: var(--forgo-color-border, #27272a);
+    border-color: var(--forgo-border, #27272a);
   }
 
   /* horizontal, tabs hang from a top rail */
@@ -39,7 +53,7 @@ const styleSheet = css`
   :host([tab-position="bottom"]) .tablist { align-items: flex-start; }
   :host([tab-position="bottom"][separator]) .tablist {
     border-bottom: none;
-    border-top: 1px solid var(--forgo-color-border, #27272a);
+    border-top: 1px solid var(--forgo-border, #27272a);
   }
   :host([tab-position="bottom"]) ::slotted(forgo-tab) {
     border: 1px solid transparent;
@@ -48,7 +62,7 @@ const styleSheet = css`
     margin-top: -1px;
   }
   :host([tab-position="bottom"]) ::slotted(forgo-tab[selected]) {
-    border-color: var(--forgo-color-border, #27272a);
+    border-color: var(--forgo-border, #27272a);
   }
 
   /* vertical: folder tabs on the left rail (default) */
@@ -56,7 +70,7 @@ const styleSheet = css`
   :host([orientation="vertical"]) .tablist { align-items: stretch; }
   :host([orientation="vertical"][separator]) .tablist {
     border-bottom: none;
-    border-right: 1px solid var(--forgo-color-border, #27272a);
+    border-right: 1px solid var(--forgo-border, #27272a);
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
     border: 1px solid transparent;
@@ -68,7 +82,7 @@ const styleSheet = css`
   :host([orientation="vertical"][tab-position="right"]) { --forgo-tab-radius: 0 6px 6px 0; }
   :host([orientation="vertical"][tab-position="right"][separator]) .tablist {
     border-right: none;
-    border-left: 1px solid var(--forgo-color-border, #27272a);
+    border-left: 1px solid var(--forgo-border, #27272a);
   }
   :host([orientation="vertical"][tab-position="right"]) ::slotted(forgo-tab) {
     border-right: 1px solid transparent;

@@ -1,43 +1,75 @@
 /**
- * <forgo-select> -- single searchable select (replaces <select>).
+ * A single select with an optional search box (replaces <select>).
  *
- * Usage:
  *   <forgo-select name="role" placeholder="Choose role" value="admin">
  *     <option value="admin">Admin</option>
  *     <option value="user">User</option>
  *   </forgo-select>
  *
- * Attributes: name, value, placeholder, width, search (true|false), disabled, required
- * Properties: value, disabled, required, form, validity
- * Methods: setOptions(opts), setHeader(t), setFooter(t), enableAsync(ms)
- * Events: change (bubbles: true), search (for async mode)
+ * The list lives in this shadow root and renders in the top layer. Without a
+ * search box (search="false") typing jumps to an option, like a native select.
+ * <option> children stay live.
  *
- * Shadow DOM + form-associated (ElementInternals) -- submits its value with the
- * form, no hidden input. The trigger lives in the shadow root; the dropdown is
- * a self-shadowed panel managed by ForgoListbox. `required` blocks submit while
- * empty; form.reset() restores the `value` attribute; <label for> and
- * aria-label name the trigger.
+ * @tag forgo-select
+ * @wraps select
+ * @attr {string} value - The selected value.
+ * @attr {string} placeholder - Placeholder text.
+ * @attr {boolean} [search=true] - Show a search box ("false" hides it).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Needs a selection to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The selected value.
+ * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync).
+ * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} renderValue - (option | null, ctx) → Node | string | null: what the trigger shows for the selection (null = nothing selected); ctx { placeholder, value }.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Selected by the user.
+ * @event search - Async mode: filter for detail.query.
  */
-import { ForgoBase, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
-import { _comboReadOpts, _comboChevron, comboTriggerStyles } from './combo-helpers.js';
+import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-helpers.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
+import { setContent } from '../../shared/content.js';
+import { Typeahead } from '../../shared/typeahead.js';
 
-export class ForgoSelect extends ForgoBase {
-  static formAssociated = true;
+/* this component's theming surface → the shared combo trigger styles */
+const vars = css`
+  :host {
+    --_combo-h: var(--forgo-select-h);
+    --_combo-border: var(--forgo-select-border);
+    --_combo-radius: var(--forgo-select-radius);
+    --_combo-bg: var(--forgo-select-bg);
+    --_combo-border-focus: var(--forgo-select-border-focus);
+    --_combo-focus-ring: var(--forgo-select-focus-ring);
+    --_combo-text: var(--forgo-select-text);
+    --_combo-fg: var(--forgo-select-fg);
+    --_combo-placeholder: var(--forgo-select-placeholder);
+    --_combo-pill-bg: var(--forgo-select-pill-bg);
+    --_combo-pill-fg: var(--forgo-select-pill-fg);
+  }
+`;
+
+export class ForgoSelect extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(comboTriggerStyles);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {
+    /* <option> children stay live (options set from code are left alone) */
+    this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._value = this._value ?? (this.getAttribute('value') || '');
-    const opts = _comboReadOpts(this);
+    const opts = readOptions(this);
     const ph = this.getAttribute('placeholder') || 'Select…';
     const root = this.shadowRoot;
 
@@ -56,15 +88,17 @@ export class ForgoSelect extends ForgoBase {
     this._trigger.appendChild(_comboChevron());
     wrap.appendChild(this._trigger);
     root.appendChild(wrap);
-    this._wrap = wrap;
     this._ph = ph;
 
-    var searchable = this.getAttribute('search') !== 'false';
+    const searchable = this.getAttribute('search') !== 'false';
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
+      combobox: this._trigger,
       searchable: searchable,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
+      isSelected: v => v === this._value,
     });
+    this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
 
     this._renderValue();
@@ -82,8 +116,12 @@ export class ForgoSelect extends ForgoBase {
           this._trigger.setAttribute('aria-expanded', 'true');
           this._listbox.open();
         } else if (!this._listbox.searchInput) {
-          this._listbox._onKey(e);
+          this._listbox.handleKey(e);
         }
+      } else if (!this._listbox.searchInput && (e.key === 'Home' || e.key === 'End' || Typeahead.isChar(e))) {
+        /* select-only: Home/End and typing move through the options (opening the list) */
+        if (!this._listbox.isOpen) { this._trigger.setAttribute('aria-expanded', 'true'); this._listbox.open(); }
+        this._listbox.handleKey(e);
       } else if (e.key === 'Escape') {
         this._close();
       } else if (e.key === 'Tab' && this._listbox.isOpen) {
@@ -92,7 +130,8 @@ export class ForgoSelect extends ForgoBase {
     };
   }
 
-  disconnectedCallback() { if (this._listbox) this._listbox.destroy(); }
+  /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }
@@ -109,14 +148,8 @@ export class ForgoSelect extends ForgoBase {
   /* Disabled, name, form value and validity — everything derived from state. */
   _syncState() {
     const disabled = isDisabled(this);
-    this._trigger.tabIndex = disabled ? -1 : 0;
-    if (disabled) this._trigger.setAttribute('aria-disabled', 'true');
-    else this._trigger.removeAttribute('aria-disabled');
-    if (disabled) {
-      if (this._listbox.isOpen) this._close(false);
-      if (this.shadowRoot.activeElement === this._trigger) this._trigger.blur();
-    }
-    if (this.required) this._trigger.setAttribute('aria-required', 'true'); else this._trigger.removeAttribute('aria-required');
+    _comboSyncTrigger(this, this._trigger, disabled, () => { if (this._listbox.isOpen) this._close(false); });
+    this._syncRequired(this._trigger);
     syncLabel(this, this._internals, this._trigger);
     this._listbox.setLabel(this._trigger.getAttribute('aria-label') || this._ph);
     this._internals.setFormValue(this._value);
@@ -134,14 +167,11 @@ export class ForgoSelect extends ForgoBase {
     this._syncState();
   }
 
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
+
+  get renderOption() { return this._renderOptionFn || null; }
+  set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
+  get renderValue() { return this._renderValueFn || null; }
+  set renderValue(fn) { this._renderValueFn = typeof fn === 'function' ? fn : null; if (this._built) this._renderValue(); }
 
   focus(opts) { if (this._trigger) this._trigger.focus(opts); }
   setOptions(opts) { this._listbox.setOptions(opts); this._renderValue(); }
@@ -165,7 +195,10 @@ export class ForgoSelect extends ForgoBase {
   _renderValue() {
     const opt = this._listbox.flat.find(o => o.value === this._value);
     const label = opt ? opt.label : this._value;
-    if (label) {
+    const custom = this._renderValueFn?.(opt || (this._value ? { value: this._value, label: this._value } : null), { placeholder: this._ph, value: this._value });
+    if (setContent(this._valueEl, custom)) {
+      this._valueEl.className = label ? 'forgo-combo-value' : 'forgo-combo-value forgo-combo-placeholder';
+    } else if (label) {
       this._valueEl.className = 'forgo-combo-value';
       this._valueEl.textContent = label;
     } else {

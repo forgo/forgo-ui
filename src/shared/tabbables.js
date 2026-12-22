@@ -8,6 +8,9 @@
  *   wrapTab(event, root)       → keep Tab / Shift+Tab cycling inside `root`
  *                                (call from a keydown handler); returns true
  *                                if it moved focus
+ *   neighborTabbable(el, root) → the tabbable after `el` (else before it),
+ *                                skipping anything inside `el` — where focus
+ *                                should go when `el` is about to disappear
  *
  * Used by surfaces that must keep focus inside (drawer, date-picker dialog):
  * without wrapping, Tab from the last element leaves the page for the
@@ -59,4 +62,18 @@ export function wrapTab(e, root) {
     e.preventDefault(); first.focus(); return true;
   }
   return false;
+}
+
+/** Where focus should go when `el` (or something inside it) is about to be removed. */
+export function neighborTabbable(el, root = document.body) {
+  const inside = n => { for (let x = n; x; x = x.assignedSlot || x.parentNode || x.host) if (x === el) return true; return false; };
+  const all = tabbables(root);
+  const own = all.filter(inside);
+  const outside = all.filter(n => !inside(n));
+  if (!outside.length) return null;
+  /* position of el in composed order: first tabbable inside it, else compare document position */
+  const anchor = own[0];
+  const idx = anchor ? all.indexOf(anchor) : all.findIndex(n => el.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const after = all.slice(idx < 0 ? all.length : idx).find(n => !inside(n));
+  return after || [...all.slice(0, idx < 0 ? all.length : idx)].reverse().find(n => !inside(n)) || null;
 }

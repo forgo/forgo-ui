@@ -85,7 +85,7 @@ suite('forgo-button', api => {
   each(matrix({ variant: ['', 'primary', 'danger', 'ghost'], size: ['sm', '', 'lg'] }),
     r => `renders variant=${r.variant || 'default'} size=${r.size || 'md'}`,
     async ({ mount, expect }, { variant, size }) => {
-      const host = await mount(`<forgo-button data-variant="${variant}" data-size="${size}">Label</forgo-button>`);
+      const host = await mount(`<forgo-button variant="${variant}" size="${size}">Label</forgo-button>`);
       await expect(host).toBeVisible();
       await expect(() => inner(host).getBoundingClientRect().height >= 20).toBe(true);
       await expect(inner(host)).toHaveAccessibleName('Label');

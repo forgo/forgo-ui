@@ -1,6 +1,7 @@
+import { ForgoTextarea } from '../../src/components/textarea/textarea.js';
 import '../../src/components/textarea/textarea.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, upgradeContract } from '../harness/conformance.js';
 
 const field = host => host.shadowRoot.querySelector('textarea');
 const markup = attrs => `<forgo-textarea ${attrs}></forgo-textarea>`;
@@ -8,6 +9,7 @@ const h = host => Math.round(field(host).getBoundingClientRect().height);
 
 suite('forgo-textarea', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoTextarea, props: { value: 'hello' }, read: el => el.value, attrs: { 'aria-label': 'T' } });
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Notes" ${a}`), part: field, state: el => el.value,
@@ -15,6 +17,7 @@ suite('forgo-textarea', api => {
   });
 
   formControlContract(api, {
+    restore: { state: 'restored', value: 'restored' },
     markup, name: 'notes',
     initial: { attrs: 'value="hello"', value: 'hello' },
     change: ({ user }, host) => user.fill(field(host), 'rewritten'),

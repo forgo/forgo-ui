@@ -1,36 +1,43 @@
 /**
- * <forgo-textarea> — multi-line text field, optionally auto-growing.
+ * A multi-line text field, optionally auto-growing, with a character counter.
  *
- * Usage:
  *   <forgo-textarea name="bio" aria-label="Bio" rows="3"></forgo-textarea>
  *   <forgo-textarea name="note" autogrow max-rows="8" placeholder="Write a note…"></forgo-textarea>
  *   <forgo-textarea name="tweet" maxlength="280" show-count></forgo-textarea>
  *
- * Attributes: name, value, placeholder, rows (default 3), autogrow, max-rows,
- *   maxlength, minlength, required, readonly, disabled, show-count,
- *   autocomplete, spellcheck, wrap, aria-label
- * Properties: value, disabled, form, validity, checkValidity(), reportValidity(),
- *   setError(msg), clearError(), focus()
- * Events: input / change (from the inner field; change fires on commit)
+ * The counter ("n / max") is the field's description and is announced only near
+ * the limit. Autogrow uses CSS field-sizing where supported (a measurement
+ * fallback otherwise); max-rows caps the height.
  *
- * Form-associated: submits its value under `name`, validates natively
- * (required / minlength / maxlength); form.reset() restores the `value`
- * attribute; <label for> / aria-label name the field. `show-count` renders
- * "n / max", tied to the field as its description and announced politely
- * only near the limit (not on every keystroke).
- *
- * Autogrow uses CSS `field-sizing: content` where supported, with a JS
- * measurement fallback; `max-rows` caps the height (then it scrolls).
- *
- * CSS custom properties:
- *   --forgo-textarea-bg / -fg / -border / -border-focus / -radius
- *   --forgo-textarea-pad          inner padding
- *   --forgo-textarea-text         font size
- *   --forgo-textarea-focus-ring   focus ring
- *   --forgo-textarea-placeholder  placeholder color
- * Parts: field, count, error
+ * @tag forgo-textarea
+ * @wraps textarea
+ * @attr {string} value - The value; also the reset default.
+ * @attr {string} placeholder - Native: Placeholder text.
+ * @attr {number} [rows=3] - Native: Visible rows.
+ * @attr {boolean} autogrow - Grow with the content.
+ * @attr {number} max-rows - Cap for autogrow (then it scrolls).
+ * @attr {number} minlength - Native: Minimum length.
+ * @attr {number} maxlength - Native: Maximum length.
+ * @attr {boolean} show-count - Show "n / max".
+ * @attr {boolean} readonly - Native: Read-only.
+ * @attr {string} autocomplete - Native: Autofill hint.
+ * @attr {boolean} spellcheck - Native: Spell checking.
+ * @attr {'soft'|'hard'|'off'} wrap - Native: Line wrapping (native).
+ * @attr {string} name - Native: Form field name.
+ * @attr {boolean} required - Native: Must have a value to submit.
+ * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The value.
+ * @method setError(message) - Show an error and mark it invalid (also clearError()).
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Committed (like a native textarea's change).
+ * @csspart field - The <textarea>.
+ * @csspart count - The counter.
+ * @csspart error - The error message.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { liveRegion, announce } from '../../shared/announce.js';
+import { setState } from '../../shared/states.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -47,8 +54,8 @@ const styles = css`
     border-radius: var(--forgo-textarea-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-textarea-bg, var(--forgo-bg, #09090b));
     color: var(--forgo-textarea-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, sans-serif);
-    font-size: var(--forgo-textarea-text, var(--forgo-text-sm, 0.8125rem));
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
+    font-size: var(--forgo-textarea-text, var(--_size-text, 0.8125rem));
     line-height: 1.5;
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
@@ -62,7 +69,7 @@ const styles = css`
   @supports (field-sizing: content) {
     :host([autogrow]) .field { field-sizing: content; }
   }
-  :host(.has-error) .field { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .field { border-color: var(--forgo-danger, #ef4444); }
   .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 0; }
   .meta:empty { display: none; }
   .error { color: var(--forgo-danger, #ef4444); font-size: 0.85em; }
@@ -70,18 +77,15 @@ const styles = css`
   .count { margin-left: auto; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); font-variant-numeric: tabular-nums; }
   .count.near { color: var(--forgo-warn, #f59e0b); }
   .count.over { color: var(--forgo-danger, #ef4444); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
 const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
 
-export class ForgoTextarea extends ForgoBase {
-  static formAssociated = true;
+export class ForgoTextarea extends FormControl {
   static observedAttributes = ['value', 'disabled', 'aria-label', 'max-rows', ...FWD];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     this._field = document.createElement('textarea');
     this._field.className = 'field';
@@ -98,11 +102,9 @@ export class ForgoTextarea extends ForgoBase {
     this._count.className = 'count';
     this._count.id = 'count';
     this._count.setAttribute('part', 'count');
-    this._live = document.createElement('span');
-    this._live.className = 'sr';
-    this._live.setAttribute('aria-live', 'polite');
     this._meta.append(this._error);
-    root.append(this._field, this._meta, this._live);
+    root.append(this._field, this._meta);
+    this._live = liveRegion(root);
 
     this._field.addEventListener('input', () => { this._grow(); this._sync(); });
     this._field.addEventListener('change', () => this.dispatchEvent(new Event('change', { bubbles: true })));
@@ -113,6 +115,7 @@ export class ForgoTextarea extends ForgoBase {
       this._built = true;
       for (const a of FWD) this._fwd(a);
       this._field.value = this.getAttribute('value') || '';
+      this._replayEarly();
       if (this.hasAttribute('show-count')) this._meta.appendChild(this._count);
     }
     this._syncDisabled();
@@ -160,11 +163,11 @@ export class ForgoTextarea extends ForgoBase {
 
   _sync() {
     this._internals.setFormValue(this._field.value, this._field.value);
-    if (!this.classList.contains('has-error'))
-      this._internals.setValidity(this._field.validity, this._field.validationMessage, this._field);
+    if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._field);
+    else this._internals.setValidity(this._field.validity, this._field.validationMessage, this._field);
     const max = parseInt(this.getAttribute('maxlength'), 10);
     const describedBy = [];
-    if (this.classList.contains('has-error')) describedBy.push('error');
+    if (this._customError) describedBy.push('error');
     if (this.hasAttribute('show-count')) {
       const n = this._field.value.length;
       this._count.textContent = max > 0 ? `${n} / ${max}` : String(n);
@@ -174,35 +177,30 @@ export class ForgoTextarea extends ForgoBase {
       describedBy.push('count');
       /* announce only near the limit, not every keystroke */
       const msg = max > 0 && left <= Math.max(10, max * 0.1) ? `${Math.max(left, 0)} characters left` : '';
-      if (msg !== this._lastAnnounce) { this._lastAnnounce = msg; this._live.textContent = msg; }
+      if (msg !== this._lastAnnounce) { this._lastAnnounce = msg; announce(this._live, msg); }
     }
     if (describedBy.length) this._field.setAttribute('aria-describedby', describedBy.join(' '));
     else this._field.removeAttribute('aria-describedby');
   }
 
   setError(msg) {
+    this._customError = msg;
     this._error.textContent = msg;
-    this.classList.add('has-error');
+    setState(this._internals, 'invalid', true);
     this._field.setAttribute('aria-invalid', 'true');
-    this._internals.setValidity({ customError: true }, msg, this._field);
     this._sync();
   }
 
   clearError() {
+    this._customError = '';
     this._error.textContent = '';
-    this.classList.remove('has-error');
+    setState(this._internals, 'invalid', false);
     this._field.removeAttribute('aria-invalid');
     this._sync();
   }
 
   get value() { return this._field.value; }
-  set value(v) { this._field.value = v ?? ''; this._grow(); this._sync(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
+  set value(v) { if (this._early('value', v)) return; this._field.value = v ?? ''; this._grow(); this._sync(); }
   focus(opts) { this._field.focus(opts); }
 }
 

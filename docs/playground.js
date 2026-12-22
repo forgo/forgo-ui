@@ -1,0 +1,306 @@
+/**
+ * playground.js — live props panels and variant grids for the showcase
+ * (docs only; nothing here ships in src/).
+ *
+ * Playground — generated from the component's API (custom-elements.json, built
+ * from the JSDoc headers), so every playground is complete by construction:
+ *
+ *   <div class="playground" data-tag="forgo-badge"
+ *        data-attrs='{"color": "accent"}'    initial attributes (optional)
+ *        data-content="Beta"                      light-DOM content (optional, trusted demo markup)
+ *        data-controls='[{"attr": "count", "min": 0}, {"attr": "max", "hide": true}]'
+ *                                                 overrides / extras (optional)
+ *        data-slots='{"left": "<forgo-icon name=\"star\"></forgo-icon>"}'
+ *                                                 slot demo content (optional; presets otherwise)
+ *        data-style="height: 200px"               demo sizing (optional; kept out of the snippet)
+ *   ></div>
+ *
+ * - Attributes: one control per documented attribute, by its type: boolean →
+ *   switch, number → number field, a short union → segmented, a longer one →
+ *   select, else a text field. `value` binds the property (so it follows the
+ *   user). Attributes read only at connect ("read once"), `name`, `for` and
+ *   aria-* are left out.
+ * - Slots: a toggle per named slot inserts / removes demo content; text-only
+ *   default content gets a text field.
+ * - Methods: a button per documented no-argument method (open(), dismiss()…);
+ *   what it returns (or resolves to) goes to the event log.
+ * - Two-way: documented events and mutations re-read the element into the
+ *   controls (the *StateDecorator pattern).
+ * - The snippet is the *live* element, formatted (formatHTML) and highlighted
+ *   (<forgo-code highlight>); the event log follows the documented events.
+ * - Page / Dark / Light scopes the stage with [data-theme].
+ *
+ * Variant grid — rows × columns × states of one component:
+ *
+ *   <div class="variant-grid" data-tag="forgo-button" data-content="Label"
+ *        data-rows='{"size":["sm","","lg"]}'
+ *        data-cols='{"variant":["","primary","danger","ghost"]}'
+ *        data-states='["","disabled"]'></div>
+ */
+import { meta, unionValues } from './api.js';
+import { formatSnippet, codeBlock } from './snippets.js';
+import { frameThrottle } from '../src/shared/frame.js';
+
+/* demo content per slot name (a page can override with data-slots) */
+const SLOT_PRESETS = {
+  left: '<forgo-icon slot="left" name="check"></forgo-icon>',
+  right: '<forgo-icon slot="right" name="chevron-right"></forgo-icon>',
+  icon: '<forgo-icon slot="icon" name="folder"></forgo-icon>',
+  end: '<forgo-badge slot="end" size="sm">3</forgo-badge>',
+  actions: '<forgo-button slot="actions" size="sm">Undo</forgo-button>',
+  heading: '<span slot="heading">A <b>rich</b> heading</span>',
+  hint: '<span slot="hint">PDF or images · 5 MB max</span>',
+  header: '<span slot="header">Settings</span>',
+  footer: '<forgo-button slot="footer">Done</forgo-button>',
+  loading: '<span slot="loading">Fetching…</span>',
+};
+const LEADING = /^(left|icon|start|header|heading|prefix)$/;
+const SKIP_ATTRS = new Set(['name', 'for']);
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'text') n.textContent = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...kids);
+  return n;
+};
+const fromHTML = html => {
+  const t = document.createElement('template');
+  t.innerHTML = html; // tenet-ok: trusted demo markup from the page author
+  return t.content.firstElementChild;
+};
+const json = (s, fallback) => { try { return s ? JSON.parse(s) : fallback; } catch { return fallback; } };
+let seq = 0;
+const uid = () => `pg-${++seq}`;
+
+/* ── controls ───────────────────────────────────────────────────────── */
+
+/** documented attribute → control spec */
+function specFor(attr) {
+  const values = unionValues(attr.type);
+  const type = attr.type?.text || 'string';
+  const base = { attr: attr.name, label: attr.name, help: attr.description, prop: attr.name === 'value', fallback: attr.default ?? '' };
+  if (type === 'boolean') return { ...base, type: 'boolean' };
+  if (type === 'number') return { ...base, type: 'number' };
+  if (values) {
+    const options = attr.default != null ? values : ['', ...values];
+    const short = options.length <= 4 && options.join('').length <= 24;
+    return { ...base, type: short ? 'segmented' : 'select', options };
+  }
+  return { ...base, type: 'text' };
+}
+
+function apply(target, c, v) {
+  if (c.prop) { target[c.attr] = v; return; }
+  if (v === true) target.setAttribute(c.attr, '');
+  else if (v === false || v === '' || v == null || (c.fallback !== '' && v === c.fallback)) target.removeAttribute(c.attr);
+  else target.setAttribute(c.attr, String(v));
+}
+
+/** → { row, read } — read() pulls the element's current state into the control */
+function makeControl(c, target, changed) {
+  const id = uid();
+  const current = () => (c.prop ? target[c.attr] : target.getAttribute(c.attr));
+  const asText = v => (Array.isArray(v) ? v.join(',') : v == null ? '' : String(v));
+  let ctl, read;
+  if (c.type === 'boolean') {
+    ctl = el('forgo-switch', { id, 'size': 'sm' });
+    ctl.addEventListener('change', () => changed(c, ctl.checked));
+    read = () => { ctl.checked = c.prop ? !!target[c.attr] : target.hasAttribute(c.attr); };
+  } else if (c.type === 'select' || c.type === 'segmented') {
+    const opts = c.options.map(o => el('option', { value: o, text: o === '' ? '—' : o }));
+    ctl = el(c.type === 'select' ? 'forgo-select' : 'forgo-segmented', { id, 'size': 'sm' }, ...opts);
+    ctl.addEventListener('change', () => changed(c, ctl.value));
+    read = () => { const v = current() ?? c.fallback; if (ctl.value !== v) ctl.value = v; };
+  } else if (c.type === 'number') {
+    ctl = el('forgo-number-field', { id, step: c.step ?? 'any', min: c.min, max: c.max, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
+    ctl.addEventListener('change', () => changed(c, ctl.value));
+    read = () => { const v = asText(current()); if (ctl.value !== v) ctl.value = v; };
+  } else {
+    ctl = el('forgo-input', { id, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
+    ctl.addEventListener('change', () => changed(c, ctl.value));
+    read = () => { const v = asText(current()); if (ctl.value !== v) ctl.value = v; };
+  }
+  ctl.dataset.attr = c.attr;
+  return { row: el('div', { class: 'pg-row' }, el('label', { for: id, text: c.label, title: c.help || null }), ctl), read };
+}
+
+/** the Slots group: a toggle per named slot, a text field for text-only default content */
+function slotControls(m, target, slotDemos) {
+  const rows = [], readers = [];
+  const own = name => [...target.children].filter(n => n.slot === name);
+  for (const slot of m.slots) {
+    const id = uid();
+    if (!slot.name) {
+      const textOnly = ![...target.children].some(n => !n.slot);
+      if (!textOnly) continue;
+      const input = el('forgo-input', { id, 'size': 'sm', 'data-slot': '' });
+      input.addEventListener('change', () => {
+        for (const n of [...target.childNodes]) if (n.nodeType === Node.TEXT_NODE) n.remove();
+        if (input.value) target.prepend(input.value);
+      });
+      readers.push(() => {
+        const t = [...target.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join('').trim();
+        if (input.value !== t) input.value = t;
+      });
+      rows.push(el('div', { class: 'pg-row' }, el('label', { for: id, text: 'text', title: slot.description }), input));
+      continue;
+    }
+    const demo = slotDemos[slot.name];
+    const toggle = el('forgo-switch', { id, 'size': 'sm', 'data-slot': slot.name, disabled: !demo && !own(slot.name).length });
+    toggle.addEventListener('change', () => {
+      if (!toggle.checked) { own(slot.name).forEach(n => n.remove()); return; }
+      if (own(slot.name).length || !demo) return;
+      const node = fromHTML(demo);
+      node.slot = slot.name;
+      if (LEADING.test(slot.name)) target.prepend(node); else target.append(node);
+    });
+    readers.push(() => { toggle.checked = own(slot.name).length > 0; });
+    rows.push(el('div', { class: 'pg-row' }, el('label', { for: id, text: slot.name, title: slot.description }), toggle));
+  }
+  return { rows, readers };
+}
+
+/* ── playground ─────────────────────────────────────────────────────── */
+
+async function buildPlayground(root) {
+  const tag = root.dataset.tag;
+  const m = await meta(tag) || { attributes: [], members: [], events: [], slots: [] };
+
+  /* the live component, in a theme-scopable stage */
+  const target = document.createElement(tag);
+  for (const [k, v] of Object.entries(json(root.dataset.attrs, {}))) {
+    if (v === true || v === '') target.setAttribute(k, '');
+    else if (v !== false && v != null) target.setAttribute(k, String(v));
+  }
+  const demoStyle = root.dataset.style || '';
+  if (demoStyle) target.setAttribute('style', demoStyle);
+  const omit = (n, name) => n === target && name === 'style' && n.getAttribute('style') === demoStyle;
+  if (root.dataset.content) target.innerHTML = root.dataset.content; // tenet-ok: trusted demo markup from the page author
+  const stage = el('div', { class: 'pg-stage' }, target);
+
+  const themeSwitch = el('forgo-segmented', { 'aria-label': 'Preview theme', class: 'pg-theme', 'size': 'sm' },
+    el('option', { value: '', text: 'Page' }), el('option', { value: 'dark', text: 'Dark' }), el('option', { value: 'light', text: 'Light' }));
+  themeSwitch.addEventListener('change', () => {
+    if (themeSwitch.value) stage.setAttribute('data-theme', themeSwitch.value);
+    else stage.removeAttribute('data-theme');
+  });
+
+  /* attribute controls: the API, then the page's overrides / extras */
+  const specs = m.attributes
+    .filter(a => !SKIP_ATTRS.has(a.name) && !a.name.startsWith('aria-') && !/read once/i.test(a.description || ''))
+    .map(specFor);
+  for (const o of json(root.dataset.controls, [])) {
+    const i = specs.findIndex(s => s.attr === o.attr);
+    if (o.hide) { if (i >= 0) specs.splice(i, 1); }
+    else if (i >= 0) specs[i] = { ...specs[i], ...o };
+    else specs.push({ label: o.attr, fallback: '', type: 'text', ...o });
+  }
+  const changed = (c, v) => { apply(target, c, v); refresh(); };
+  const attrRows = [], readers = [];
+  for (const s of specs) {
+    const { row, read } = makeControl(s, target, changed);
+    attrRows.push(row);
+    readers.push(read);
+  }
+  const slots = slotControls(m, target, { ...SLOT_PRESETS, ...json(root.dataset.slots, {}) });
+  readers.push(...slots.readers);
+
+  /* methods: the documented ones that take no arguments */
+  const methodRows = m.members.filter(x => x.kind === 'method' && /^\w+\(\)$/.test(x.signature || '')).map(x =>
+    el('forgo-button', { 'size': 'sm', 'data-method': x.name, title: x.description || null, text: `${x.name}()` }));
+  for (const b of methodRows) {
+    b.addEventListener('click', async () => {
+      const result = await target[b.dataset.method]();
+      log.prepend(el('li', { text: `${b.dataset.method}() → ${result === undefined ? 'done' : JSON.stringify(show(result))}` }));
+      refresh();
+    });
+  }
+
+  const code = codeBlock('', { className: 'example-code pg-code', label: `${tag} markup` });
+
+  /* event log: the documented events (+ input/change, which form controls fire) */
+  const log = el('ol', { class: 'pg-log', 'aria-label': 'Events', 'aria-live': 'off' });
+  const show = v => (v instanceof File ? v.name : v instanceof Element ? `<${v.localName}>` : v);
+  const logEvent = e => {
+    let detail = '';
+    if (e.detail && typeof e.detail === 'object') detail = JSON.stringify(e.detail, (k, v) => (k === '' ? v : show(v)));
+    else if (target.value !== undefined) detail = [].concat(target.value).map(show).join(', ');
+    log.prepend(el('li', { text: `${e.type}${detail ? ` → ${detail}` : ''}` }));
+    while (log.children.length > 6) log.lastChild.remove();
+  };
+
+  const refresh = frameThrottle(() => {
+    for (const read of readers) read();
+    code.setAttribute('code', formatSnippet(target, { omit }));
+  });
+  for (const type of new Set([...m.events.map(e => e.name), 'input', 'change'])) {
+    target.addEventListener(type, e => { if (e.target === target) { logEvent(e); refresh(); } });
+  }
+  new MutationObserver(refresh).observe(target, { attributes: true, childList: true, subtree: true, characterData: true });
+
+  const group = (title, rows) => (rows.length
+    ? [el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} ${title.toLowerCase()}` },
+        el('div', { class: 'pg-group-title', 'aria-hidden': 'true', text: title }), ...rows)]
+    : []);
+  root.append(
+    el('div', { class: 'pg-main' },
+      el('div', { class: 'pg-toolbar' }, el('span', { class: 'pg-title', text: 'Playground' }), themeSwitch),
+      stage, code),
+    el('div', { class: 'pg-side' },
+      el('div', { class: 'pg-controls' },
+        ...(attrRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
+        ...group('Attributes', attrRows), ...group('Slots', slots.rows),
+        ...(methodRows.length ? group('Methods', [el('div', { class: 'pg-methods' }, ...methodRows)]) : [])),
+      el('div', { class: 'pg-log-wrap' }, el('div', { class: 'pg-group-title', text: 'Events' }), log)),
+  );
+  root.playground = { target, refresh };
+  await Promise.all([tag, 'forgo-switch', 'forgo-select', 'forgo-segmented', 'forgo-number-field', 'forgo-input', 'forgo-code']
+    .map(t => customElements.whenDefined(t)));
+  refresh();
+}
+
+/* ── variant grid ───────────────────────────────────────────────────── */
+
+function buildVariantGrid(root) {
+  const tag = root.dataset.tag;
+  const content = root.dataset.content || '';
+  const [[rowAttr, rows]] = Object.entries(json(root.dataset.rows, { '': [''] }));
+  const [[colAttr, cols]] = Object.entries(json(root.dataset.cols, { '': [''] }));
+  const states = json(root.dataset.states, ['']);
+  const extra = json(root.dataset.attrs, {});
+
+  const table = el('table', { class: 'vg' });
+  const head = el('tr', {}, el('th', { scope: 'col', text: `${rowAttr || ''} \\ ${colAttr || ''}` }));
+  for (const c of cols) for (const s of states) head.append(el('th', { scope: 'col', text: [c || 'default', s].filter(Boolean).join(' · ') }));
+  table.append(el('thead', {}, head));
+  const body = el('tbody');
+  for (const r of rows) {
+    const tr = el('tr', {}, el('th', { scope: 'row', text: r || 'default' }));
+    for (const c of cols) for (const s of states) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(extra)) n.setAttribute(k, v);
+      if (rowAttr && r) n.setAttribute(rowAttr, r);
+      if (colAttr && c) n.setAttribute(colAttr, c);
+      if (s) n.setAttribute(s, '');
+      if (content) n.innerHTML = content; // tenet-ok: trusted demo markup from the page author
+      tr.append(el('td', {}, n));
+    }
+    body.append(tr);
+  }
+  table.append(body);
+  root.append(el('div', { class: 'vg-scroll' }, table));
+}
+
+/** → a promise that settles once every playground in scope has rendered */
+export function initPlaygrounds(scope = document) {
+  const built = [];
+  scope.querySelectorAll('.playground:not([data-pg-ready])').forEach(n => { n.setAttribute('data-pg-ready', ''); built.push(buildPlayground(n)); });
+  scope.querySelectorAll('.variant-grid:not([data-pg-ready])').forEach(n => { n.setAttribute('data-pg-ready', ''); buildVariantGrid(n); });
+  return Promise.all(built);
+}
+
+export const playgroundsReady = initPlaygrounds();

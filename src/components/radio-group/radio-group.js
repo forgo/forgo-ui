@@ -1,45 +1,47 @@
 /**
- * <forgo-radio-group> — a labelled set of radio options (WAI-ARIA radio group).
+ * A labelled set of radio options (WAI-ARIA radio group).
  *
- * Usage:
  *   <forgo-radio-group name="plan" aria-label="Plan" value="pro">
  *     <option value="free">Free</option>
  *     <option value="pro" description="Unlimited projects">Pro</option>
  *     <option value="ent" disabled>Enterprise</option>
  *   </forgo-radio-group>
  *
- * Attributes: name, value, disabled, required, orientation (vertical|horizontal),
- *   aria-label. Options: value, label (text), description, disabled, selected.
- * Properties: value, disabled, required, form, validity, checkValidity(),
- *   reportValidity()
- * Events: change (bubbles: true) — user selections only
+ * One Tab stop (the checked option, else the first enabled); arrows move *and*
+ * select, wrapping and skipping disabled options (mirrored in RTL); Home/End
+ * jump; Space selects. Options come from <option> children (value, label or
+ * text, description, disabled, selected) and stay live.
  *
- * One Tab stop (the checked option, else the first enabled); Arrow keys move
- * *and* select, wrapping and skipping disabled options; Home/End jump; Space
- * selects the focused option. Form-associated: submits `value` under `name`;
- * `required` blocks submit with nothing selected; form.reset() restores the
- * initial value; <label for> / aria-label name the group; descriptions are
- * each option's accessible description.
- *
- * CSS custom properties:
- *   --forgo-radio-size          dot diameter (16px)
- *   --forgo-radio-border        ring color
- *   --forgo-radio-checked       checked color
- *   --forgo-radio-gap           space between options
- *   --forgo-radio-focus-ring    keyboard focus ring
- * Parts: group, option, dot, label, description
+ * @tag forgo-radio-group
+ * @attr {string} value - The selected option's value.
+ * @attr {'vertical'|'horizontal'} [orientation=vertical] - Layout.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - Needs a selection to submit.
+ * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @prop {string} value - The selected value.
+ * @prop {HTMLFormElement|null} form - The owning form.
+ * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @event change - Selected by the user.
+ * @csspart group - The radio group.
+ * @csspart option - Each option.
+ * @csspart dot - Each option's circle.
+ * @csspart label - Each option's label.
+ * @csspart description - Each option's description.
  */
-import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
+import { isRtl } from '../../shared/dir.js';
+import { readOptions, observeOptions } from '../../shared/options.js';
 
 const styles = css`
   :host { display: block; }
   .group {
     display: flex;
     flex-direction: column;
-    gap: var(--forgo-radio-gap, var(--forgo-space-2, 8px));
+    gap: var(--forgo-radio-group-gap, var(--forgo-space-2, 8px));
   }
-  :host([orientation="horizontal"]) .group { flex-direction: row; flex-wrap: wrap; gap: var(--forgo-radio-gap, var(--forgo-space-4, 16px)); }
+  :host([orientation="horizontal"]) .group { flex-direction: row; flex-wrap: wrap; gap: var(--forgo-radio-group-gap, var(--forgo-space-4, 16px)); }
   .option {
     display: inline-flex;
     align-items: flex-start;
@@ -56,37 +58,35 @@ const styles = css`
     position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
-    width: var(--forgo-radio-size, 16px);
-    height: var(--forgo-radio-size, 16px);
-    margin-top: 1px;
-    border: 1.5px solid var(--forgo-radio-border, var(--forgo-color-fg-3, #71717a));
+    width: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
+    height: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
+    margin-top: calc((var(--_size-h, 28px) - var(--forgo-radio-group-size, var(--_size-glyph, 16px))) / 2);
+    border: 1.5px solid var(--forgo-radio-group-border, var(--forgo-text-muted, #71717a));
     border-radius: 50%;
     transition: border-color var(--forgo-transition, 150ms ease);
   }
-  .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-color-fg-2, #a1a1aa); }
-  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-checked, var(--forgo-accent, #6d9cff)); }
+  .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-text-2, #a1a1aa); }
+  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, var(--forgo-accent, #6d9cff)); }
   .option[aria-checked="true"] .dot::after {
     content: '';
     position: absolute;
-    inset: 3px;
+    inset: calc(var(--forgo-radio-group-size, var(--_size-glyph, 16px)) * 0.19);
     border-radius: 50%;
-    background: var(--forgo-radio-checked, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-radio-group-checked, var(--forgo-accent, #6d9cff));
   }
   .option:focus-visible {
-    box-shadow: var(--forgo-radio-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    box-shadow: var(--forgo-radio-group-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
   }
-  .text { display: flex; flex-direction: column; gap: 2px; }
-  .label { font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text, #fafafa); line-height: 1.3; }
+  .text { display: flex; flex-direction: column; gap: 2px; padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.3) / 2); }
+  .label { font-size: var(--forgo-radio-group-text, var(--_size-text, 0.8125rem)); color: var(--forgo-text, #fafafa); line-height: 1.3; }
   .desc { font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); line-height: 1.4; }
 `;
 
-export class ForgoRadioGroup extends ForgoBase {
-  static formAssociated = true;
+export class ForgoRadioGroup extends FormControl {
   static observedAttributes = ['disabled', 'required', 'aria-label', 'value'];
 
   constructor() {
     super();
-    this._internals = this.attachInternals();
     this.createShadow(styles);
     this._group = document.createElement('div');
     this._group.className = 'group';
@@ -99,9 +99,24 @@ export class ForgoRadioGroup extends ForgoBase {
   }
 
   connectedCallback() {
+    /* <option> children stay live: added / relabelled / removed options re-render */
+    this._stopOptions ||= observeOptions(this, () => { this._renderOptions(); this._sync(); });
     if (this._built) { this._sync(); return; }
     this._built = true;
-    const opts = [...this.querySelectorAll('option')];
+    const opts = this._renderOptions();
+    this._default = this.getAttribute('value') ?? opts.find(o => o.selected)?.value ?? '';
+    this._value = this._default;
+    this._replayEarly();
+    this._sync();
+  }
+
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; }
+
+  _renderOptions() {
+    const opts = readOptions(this);
+    const focused = this._items.find(it => it.el === this.shadowRoot.activeElement)?.value;
+    this._group.textContent = '';
+    this._items = [];
     opts.forEach((o, i) => {
       const el = document.createElement('div');
       el.className = 'option';
@@ -116,11 +131,11 @@ export class ForgoRadioGroup extends ForgoBase {
       const label = document.createElement('span');
       label.className = 'label';
       label.setAttribute('part', 'label');
-      label.textContent = o.textContent;
+      label.textContent = o.label;
       label.id = 'opt-' + i + '-label';
       el.setAttribute('aria-labelledby', label.id);   // name = label only; description stays separate
       text.appendChild(label);
-      const d = o.getAttribute('description');
+      const d = o.description;
       if (d) {
         const desc = document.createElement('span');
         desc.className = 'desc';
@@ -137,9 +152,10 @@ export class ForgoRadioGroup extends ForgoBase {
       this._group.appendChild(el);
       this._items.push(item);
     });
-    this._default = this.getAttribute('value') ?? opts.find(o => o.hasAttribute('selected'))?.value ?? '';
-    this._value = this._default;
-    this._sync();
+    /* the checked option went away: nothing is checked */
+    if (this._value && !opts.some(o => o.value === this._value)) this._value = '';
+    if (focused !== undefined) (this._items.find(it => it.value === focused) || this._items[0])?.el.focus();
+    return opts;
   }
 
   attributeChangedCallback(name, _old, val) {
@@ -169,7 +185,7 @@ export class ForgoRadioGroup extends ForgoBase {
       if (it && !it.disabled) this._select(it.value, true);
       return;
     }
-    const next = nextRadio(e.key, this._items, cur);
+    const next = nextRadio(e.key, this._items, cur, { rtl: isRtl(this) });
     if (next < 0) return;
     e.preventDefault();
     this._select(this._items[next].value, true);
@@ -187,8 +203,7 @@ export class ForgoRadioGroup extends ForgoBase {
       if (disabled || it.disabled) it.el.setAttribute('aria-disabled', 'true');
       else it.el.removeAttribute('aria-disabled');
     }
-    if (this.required) this._group.setAttribute('aria-required', 'true');
-    else this._group.removeAttribute('aria-required');
+    this._syncRequired(this._group);
     syncLabel(this, this._internals, this._group);
     this._internals.setFormValue(checked ? this._value : null, this._value);
     if (this.required && !checked)
@@ -198,15 +213,7 @@ export class ForgoRadioGroup extends ForgoBase {
   }
 
   get value() { return this._value; }
-  set value(v) { this._value = v == null ? '' : String(v); if (this._built) this._sync(); }
-  get disabled() { return this.hasAttribute('disabled'); }
-  set disabled(v) { this.toggleAttribute('disabled', !!v); }
-  get required() { return this.hasAttribute('required'); }
-  set required(v) { this.toggleAttribute('required', !!v); }
-  get form() { return this._internals.form; }
-  get validity() { return this._internals.validity; }
-  checkValidity() { return this._internals.checkValidity(); }
-  reportValidity() { return this._internals.reportValidity(); }
+  set value(v) { if (this._early('value', v)) return; this._value = v == null ? '' : String(v); this._sync(); }
   focus(opts) { this._items.find(it => it.el.tabIndex === 0)?.el.focus(opts); }
 }
 

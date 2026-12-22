@@ -6,13 +6,18 @@
  *   bare-import      browser code (src/, test/, docs/ *.js) imports only relative paths
  *   shadow           every customElements.define'd class attaches a shadow root
  *                    (createShadow / attachShadow) or renders via panelHost
- *   form-contract    formAssociated classes implement formDisabledCallback + formResetCallback
+ *   form-contract    form controls (extends FormControl / formAssociated) implement
+ *                    formDisabledCallback + formResetCallback
  *   html-sink        innerHTML/insertAdjacentHTML/outerHTML with a ${…} not wrapped in esc(…)
  *                    (line-level opt-out: a `tenet-ok: <reason>` comment)
  *   handler-return   `el.onX = e => expr` — an on* handler's return value leaks; `false`
  *                    cancels the event (this silently broke typing in select's search)
  *   aria-toggle      toggleAttribute('aria-…') writes aria-x="" — ARIA states need "true"/"false"
+ *   author-data      src/ and theme/ never use data-size / data-variant / data-color (or
+ *                    dataset.size…): the presentation switches are plain attributes
+ *                    (size, variant, color) and data-* is the page author's namespace
  *   spec             every src/components/<name>/ has test/specs/<name>.spec.js
+ *   shared-spec      every src/shared/<name>.js has test/specs/shared-<name>.spec.js
  *   spec-manifest    every test/specs/*.spec.js is imported by test/specs/index.js
  *
  * Ratchet: existing violations live in scripts/tenets-baseline.json as
@@ -69,6 +74,14 @@ for (const file of browserFiles) {
   }
 }
 
+/* ── author-data (also in theme/*.css) ─────────────────────────────── */
+const AUTHOR_DATA = /\bdata-(size|variant|color)\b|dataset\??\.(size|variant|color)\b|dataset\[['"](size|variant|color)['"]\]/;
+for (const file of walk(path.join(ROOT, 'theme'), '.css')) {
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (AUTHOR_DATA.test(line)) report('author-data', rel(file), `L${i + 1}: ${line.trim().slice(0, 70)}`);
+  });
+}
+
 /* ── shadow / form-contract / html-sink ────────────────────────────── */
 const srcFiles = walk(path.join(ROOT, 'src'), '.js');
 for (const file of srcFiles) {
@@ -81,13 +94,19 @@ for (const file of srcFiles) {
       report('shadow', f, `<${tag}> (${cls}) never attaches a shadow root`);
   }
 
-  if (/static\s+formAssociated\s*=\s*true/.test(text)) {
+  /* form controls: `extends FormControl` (base.js), or a hand-declared formAssociated */
+  const formControl = /extends\s+FormControl\b/.test(text) || (/static\s+formAssociated\s*=\s*true/.test(text) && !f.endsWith('components/base.js'));
+  if (formControl) {
     for (const cb of ['formDisabledCallback', 'formResetCallback'])
       if (!new RegExp(`\\b${cb}\\s*\\(`).test(text)) report('form-contract', f, `missing ${cb}`);
   }
 
   text.split('\n').forEach((line, i) => {
     if (/toggleAttribute\(\s*['"]aria-/.test(line)) report('aria-toggle', f, `L${i + 1}: ${line.trim().slice(0, 70)}`);
+  });
+
+  text.split('\n').forEach((line, i) => {
+    if (AUTHOR_DATA.test(line)) report('author-data', f, `L${i + 1}: ${line.trim().slice(0, 70)}`);
   });
 
   text.split('\n').forEach((line, i) => {
@@ -172,6 +191,12 @@ for (const e of fs.readdirSync(compDir, { withFileTypes: true })) {
   if (!e.isDirectory()) continue;
   const spec = path.join(ROOT, 'test', 'specs', `${e.name}.spec.js`);
   if (!fs.existsSync(spec)) report('spec', `src/components/${e.name}/`, `no test/specs/${e.name}.spec.js`);
+}
+
+/* Every shared module has its own pure-function spec (shared-<name>.spec.js). */
+for (const f of fs.readdirSync(path.join(ROOT, 'src', 'shared')).filter(f => f.endsWith('.js'))) {
+  const spec = path.join(ROOT, 'test', 'specs', `shared-${f.replace(/\.js$/, '')}.spec.js`);
+  if (!fs.existsSync(spec)) report('shared-spec', `src/shared/${f}`, `no test/specs/shared-${f.replace(/\.js$/, '')}.spec.js`);
 }
 
 /* Every spec file must be imported by the manifest (static hosts can't list dirs). */

@@ -1,13 +1,14 @@
+import { ForgoTags } from '../../src/components/tags/tags.js';
 import '../../src/components/tags/tags.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const field = host => host.shadowRoot.querySelector('input');
 const markup = attrs => `<forgo-tags ${attrs}></forgo-tags>`;
 const SUGGEST = '<option value="bug">bug</option><option value="feature">feature</option><option value="docs">docs</option>';
 const option = value => () => deepQuery(`[role=option][data-value="${value}"]`);
-const panelOpen = () => !!deepQuery('[role=listbox]')?.getRootNode().host.classList.contains('open');
+const panelOpen = () => !!deepQuery('[role=listbox]')?.closest('.forgo-combo-dropdown')?.classList.contains('open');
 
 async function addTag({ user }, host, text) {
   await user.click(field(host));
@@ -17,8 +18,9 @@ async function addTag({ user }, host, text) {
 
 suite('forgo-tags', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoTags, props: { value: ['x', 'y'] }, read: el => el.value, expect: 'x,y', attrs: { 'aria-label': 'T' } });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: `<forgo-tags aria-label="Tags">${SUGGEST}</forgo-tags>`,
     isOpen: () => panelOpen(),
     open: async ({ user, expect }, host) => {
@@ -26,7 +28,9 @@ suite('forgo-tags', api => {
       await user.press('ArrowDown');
       await expect(() => panelOpen()).toBe(true);
     },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Tags" ${a}`), part: field, state: h => h.value,
@@ -34,6 +38,7 @@ suite('forgo-tags', api => {
   });
 
   formControlContract(api, {
+    restore: { state: '["z"]', value: ['z'] },
     markup, name: 't',
     initial: { attrs: 'value="x,y"', value: ['x', 'y'] },
     change: (ctx, host) => addTag(ctx, host, 'z'),
@@ -113,5 +118,14 @@ suite('forgo-tags', api => {
     fixture.form.reset();
     await expect(() => host.selectedValues).toEqual(['a']);
     await expect(() => changes).toBe(0);
+  });
+
+  test('suggestions: the field announces the active option (aria-activedescendant)', async (ctx) => {
+    const host = await ctx.mount(`<forgo-tags aria-label="Tags">${SUGGEST}</forgo-tags>`);
+    await ctx.user.click(field(host));
+    await ctx.user.press('ArrowDown');                     // opens and highlights "bug"
+    await ctx.user.press('ArrowDown');                     // → "feature"
+    await ctx.expect(field(host)).toHaveAttribute('aria-activedescendant', option('feature')().id);
+    await ctx.expect(field(host)).toHaveAttribute('aria-controls', deepQuery('[role=listbox]').id);
   });
 });

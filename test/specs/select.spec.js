@@ -1,7 +1,8 @@
+import { ForgoSelect } from '../../src/components/select/select.js';
 import '../../src/components/select/select.js';
 import '../../src/components/icon/icon.js';
 import { suite } from '../harness/core.js';
-import { disabledContract, formControlContract, a11yContract, focusFlowContract } from '../harness/conformance.js';
+import { disabledContract, formControlContract, a11yContract, focusFlowContract, lifecycleContract, upgradeContract } from '../harness/conformance.js';
 import { deepQuery } from '../harness/dom.js';
 
 const OPTIONS = '<option value="a">Alpha</option><option value="b">Beta</option><option value="c">Gamma</option>';
@@ -9,7 +10,7 @@ const markup = attrs => `<forgo-select ${attrs}>${OPTIONS}</forgo-select>`;
 const trigger = host => host.shadowRoot.querySelector('.forgo-combo-trigger');
 const option = value => () => deepQuery(`[role=option][data-value="${value}"]`);
 const search = () => deepQuery('.forgo-combo-search input');
-const panelOpen = () => !!deepQuery('[role=listbox]')?.getRootNode().host.classList.contains('open');
+const panelOpen = () => !!deepQuery('[role=listbox]')?.closest('.forgo-combo-dropdown')?.classList.contains('open');
 
 async function pick({ user }, host, value) {
   await user.click(trigger(host));
@@ -18,19 +19,24 @@ async function pick({ user }, host, value) {
 
 suite('forgo-select', api => {
   const { test } = api;
+  upgradeContract(api, { cls: ForgoSelect, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'F' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
-  focusFlowContract(api, {
+  const popup = {
     markup: markup('aria-label="Fruit"'),
     isOpen: () => panelOpen(),
     open: async ({ user, expect }, host) => { await user.click(trigger(host)); await expect(search).toBeFocused(); },
-  });
+  };
+  focusFlowContract(api, popup);
+  lifecycleContract(api, popup);
 
   disabledContract(api, {
     markup: a => markup(`aria-label="Fruit" ${a}`), part: trigger, state: h => h.value,
     form: { name: 's', valueAttrs: 'value="a"' },
+    open: (ctx, h) => popup.open(ctx, h), isOpen: h => popup.isOpen(h),
   });
 
   formControlContract(api, {
+    restore: { state: 'c', value: 'c' },
     markup, name: 's',
     initial: { attrs: 'value="a"', value: 'a' },
     change: (ctx, host) => pick(ctx, host, 'b'),
@@ -143,5 +149,87 @@ suite('forgo-select', api => {
     await note('remove width → fills the container again');
     host.removeAttribute('width');
     await expect(() => host.style.width).toBe('');
+  });
+
+  test('search=false: the trigger announces the active option (aria-activedescendant)', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Fruit" search="false"'));
+    await user.click(trigger(host));
+    await user.press('ArrowDown');
+    await expect(trigger(host)).toHaveAttribute('aria-activedescendant', option('a')().id);
+    await expect(trigger(host)).toHaveAttribute('aria-controls', deepQuery('[role=listbox]').id);
+    await expect(option('a')).toHaveAxState({ selected: true });
+    await user.press('Escape');
+    await expect(() => trigger(host).hasAttribute('aria-activedescendant')).toBe(false);
+  });
+
+  test('the list renders in the top layer: not clipped by overflow:hidden ancestors', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="overflow:hidden;height:40px;position:relative">${markup('aria-label="Fruit"')}</div>`);
+    const host = wrap.querySelector('forgo-select');
+    await user.click(trigger(host));
+    await expect(() => deepQuery('.forgo-combo-dropdown').matches(':popover-open')).toBe(true);
+    await user.hover(option('c'));        // actionability: hit-testable outside the clip box
+  });
+
+  test('moving the element keeps it working', async ({ mount, note, user, expect }) => {
+    const wrap = await mount(`<div id=a>${markup('aria-label="Fruit"')}</div><div id=b></div>`);
+    const host = wrap.querySelector('forgo-select');
+    await note('move to #b');
+    document.getElementById('b').appendChild(host);
+    await user.click(trigger(host));
+    await user.click(option('b'));
+    await expect(() => host.value).toBe('b');
+  });
+
+  test('select-only (search="false"): typing jumps to an option; Home/End', async ({ mount, user, expect }) => {
+    const host = await mount(`<forgo-select aria-label="Fruit" search="false">
+      <option value="a">Apple</option><option value="b">Banana</option><option value="c">Cherry</option><option value="d">Blueberry</option>
+    </forgo-select>`);
+    const active = () => host.shadowRoot.querySelector('.active')?.textContent.trim();
+    host.focus();
+    await user.press('b');
+    await expect(active).toBe('Banana');
+    await user.press('b');
+    await expect(active).toBe('Blueberry');
+    await user.press('Home');
+    await expect(active).toBe('Apple');
+    await user.press('Enter');
+    await expect(() => host.value).toBe('a');
+  });
+
+  test('keyboard through a long list scrolls the list, never the page', async ({ mount, user, expect }) => {
+    const opts = Array.from({ length: 40 }, (_, i) => `<option value="v${i}">Option ${i}</option>`).join('');
+    const host = await mount(`<forgo-select aria-label="Many" search="false">${opts}</forgo-select>`);
+    host.focus();
+    await user.press('ArrowDown');
+    const y = window.scrollY;
+    for (let i = 0; i < 20; i++) await user.press('ArrowDown');
+    const vp = host.shadowRoot.querySelector('.forgo-combo-viewport');
+    await expect(() => vp.scrollTop > 0).toBe(true);
+    await expect(() => window.scrollY).toBe(y);
+  });
+
+  test('mutations: options added after connect appear in the list', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-select aria-label="F" search="false"><option value="a">A</option></forgo-select>');
+    host.insertAdjacentHTML('beforeend', '<option value="z">Zed</option>');
+    host.focus();
+    await user.press('ArrowDown');
+    const opts = () => [...host.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent.trim());
+    await expect(opts).toEqual(['A', 'Zed']);
+    await user.press('Escape');
+  });
+
+  test('renderOption and renderValue: custom option rows and trigger — including nothing selected', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-select aria-label="Role" placeholder="Choose"><option value="a">Admin</option><option value="v">Viewer</option></forgo-select>');
+    const ctxs = [];
+    host.renderOption = (o, ctx) => { ctxs.push([o.value, ctx.selected, ctx.index]); return `★ ${o.label}`; };
+    host.renderValue = (o, ctx) => (o ? `Role: ${o.label}` : `(${ctx.placeholder})`);
+    const trigger = host.shadowRoot.querySelector('[role=combobox]');
+    await expect(() => trigger.textContent).toContain('(Choose)');
+    await user.click(trigger);
+    await expect(() => [...host.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent)).toEqual(['★ Admin', '★ Viewer']);
+    await user.click(() => [...host.shadowRoot.querySelectorAll('[role=option]')][1]);
+    await expect(() => [host.value, trigger.textContent.includes('Role: Viewer')]).toEqual(['v', true]);
+    await user.click(trigger);
+    await expect(() => ctxs.filter(c => c[0] === 'v').at(-1)[1]).toBe(true);    // ctx.selected
   });
 });
