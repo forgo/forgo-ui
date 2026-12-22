@@ -831,6 +831,310 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/code-editor/code-editor.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoCodeEditor",
+          "tagName": "forgo-code-editor",
+          "customElement": true,
+          "summary": "A code editor: many cursors, VS Code's keys and mouse, folding, sticky scroll, and only the lines on screen in the page, however long the text.",
+          "description": "<forgo-code-editor aria-label=\"Query\" name=\"query\" value=\"select 1\"></forgo-code-editor>\n  <forgo-code-editor aria-label=\"Source\"><template>const x = 1;</template></forgo-code-editor>\n\nIt only draws, and passes on what the keys, the mouse and the clipboard ask\nfor. The text, the cursors, undo and highlighting are an *engine*'s, handed\nover as a property and never imported. Without one it uses its own: plain\ntext, with many cursors and undo. For highlighting, a language's own rules and\nVS Code's other commands, give it forgo_lib_code_wasm's (forgo-rust):\n\n  import { load, loadLanguage, Engine } from './forgo-code/index.js';\n  await load(); await loadLanguage('typescript');\n  editor.engine = new Engine(source, 'typescript');\n\nWhat an engine has to answer is listed in `plain-engine.js`. An engine\nbrings its text; an empty one takes the editor's. The editor doesn't free\nit: that's its owner's to do.\n\nSource: the `value` attribute, else a child <template>'s content, else the\nelement's text (these two dedented). It's also what a form's reset restores.\n\nTab indents. Escape then Tab leaves the editor, and Ctrl+M (macOS:\nCtrl+Shift+M) turns Tab indenting off and on.\n\nIts height is the stylesheet's: --forgo-code-editor-h, or `height` on the\nelement.",
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The text; also the reset default."
+            },
+            {
+              "name": "tab-size",
+              "type": {
+                "text": "number"
+              },
+              "default": "4",
+              "description": "Columns between tab stops, and in an indent."
+            },
+            {
+              "name": "indent-tabs",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Indent with tabs instead of spaces."
+            },
+            {
+              "name": "no-line-numbers",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Hide the line numbers."
+            },
+            {
+              "name": "no-sticky",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Don't pin the first lines of the blocks around the top line."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Read-only."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Form field name."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Must have a value to submit."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Disabled (also via <fieldset disabled>)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The text."
+            },
+            {
+              "kind": "field",
+              "name": "engine",
+              "type": {
+                "text": "object"
+              },
+              "description": "What holds the text and runs the commands; null for the editor's own."
+            },
+            {
+              "kind": "field",
+              "name": "selections",
+              "type": {
+                "text": "object[]"
+              },
+              "description": "`[{ anchor, head }]`, the primary first; places are `{ line, column }`, from 0, columns in UTF-16 code units."
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "type": {
+                "text": "object"
+              },
+              "description": "VS Code's settings for the engine, by name (`autoClosingBrackets`, …)."
+            },
+            {
+              "kind": "field",
+              "name": "selectedText",
+              "type": {
+                "text": "string"
+              },
+              "description": "Each selection's text, a line break between. Read-only."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement|null"
+              },
+              "description": "The owning form."
+            },
+            {
+              "kind": "method",
+              "name": "command",
+              "signature": "command(id,",
+              "description": "args) - Runs a command by VS Code's ID (the engine's, `editor.fold`, `scrollLineUp`, …) → whether the text changed."
+            },
+            {
+              "kind": "method",
+              "name": "fold",
+              "signature": "fold(line)",
+              "description": "Folds the range starting at a line, or the innermost around it (also unfold(line), foldAll(), unfoldAll())."
+            },
+            {
+              "kind": "method",
+              "name": "scrollToLine",
+              "signature": "scrollToLine(line)",
+              "description": "Scrolls so that a line is the first on screen."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "signature": "checkValidity()",
+              "description": "Validity, like native controls (also reportValidity())."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "The text changed (detail { edits: [{ from, to, text }] }, each in the text as it was just before)."
+            },
+            {
+              "name": "change",
+              "description": "Committed: focus left after the text changed."
+            },
+            {
+              "name": "selectionchange",
+              "description": "The cursors moved (detail { selections })."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "frame",
+              "description": "The outer box."
+            },
+            {
+              "name": "gutter",
+              "description": "The line numbers and fold marks."
+            },
+            {
+              "name": "sticky",
+              "description": "The pinned lines."
+            },
+            {
+              "name": "input",
+              "description": "The <textarea> that takes the keys (not visible)."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-code-editor-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-border-focus",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-bracket-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-caret",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-comment",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-fn",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-focus-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-font",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-gutter-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-gutter-fg-active",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-keyword",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-line-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-line-height",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-more-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-number",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-punct",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-selection-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-sticky-bg-hover",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-sticky-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-string",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-text",
+              "description": ""
+            },
+            {
+              "name": "--forgo-code-editor-type",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-code-editor",
+          "declaration": {
+            "name": "ForgoCodeEditor",
+            "module": "src/components/code-editor/code-editor.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/code/code.js",
       "declarations": [
         {

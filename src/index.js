@@ -52,6 +52,7 @@ import './components/alert/alert.js';
 import './components/progress/progress.js';
 import './components/copy-button/copy-button.js';
 import './components/code/code.js';
+import './components/code-editor/code-editor.js';
 import './components/date-picker/date-picker.js';
 
 /* ── non-element APIs ─────────────────────────────────────────────── */
