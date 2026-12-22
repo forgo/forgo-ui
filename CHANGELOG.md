@@ -3,9 +3,10 @@
 ## Unreleased (v0.3)
 
 ### New components
+`forgo-layout`, `forgo-accordion` (+ `forgo-accordion-item`), `forgo-number-field`,
 `forgo-badge`, `forgo-alert`, `forgo-progress`, `forgo-meter`, `forgo-copy-button`, `forgo-code`,
 `forgo-context-menu`, `forgo-toolbar`, `forgo-tree` (+ `forgo-tree-item`), `forgo-scroll-area`,
-`forgo-splitter`, `forgo-file-drop`, `forgo-color-picker`, `forgo-color-swatch`; `forgo-slider` v2.
+`forgo-splitter`, `forgo-file-drop`, `forgo-color-picker`, `forgo-color-swatch`, `forgo-slider`.
 
 ### Theme — breaking renames (no aliases; pre-1.0)
 
@@ -25,11 +26,14 @@
 
 | Before | After |
 |---|---|
-| `forgo-badge variant="…"` | `data-variant="…"` |
-| data-size rules in `theme/vocabulary.css` | built into every control (`vocabulary.css` keeps variant/color only) |
+| `data-size`, `data-variant`, `data-color` | `size`, `variant`, `color` (plain attributes, with reflecting properties) |
+| `forgo-modal title="…"` | `heading="…"` (`title` is a global HTML attribute: a hover tooltip) |
+| size rules in `theme/vocabulary.css` | built into every control (`vocabulary.css` keeps variant/color only) |
+
+Attribute names are never HTML's or the page's (`data-*`): `npm run lint` checks it.
 
 ### Theme — additions
-- **Sizes:** `data-size="sm" | (md) | "lg"` on every inline control, one height scale
+- **Sizes:** `size="sm" | (md) | "lg"` on every inline control, one height scale
   (`--forgo-control-h-sm/-/-lg`); `"xs"` for things inside controls (icons, badges) with
   `--forgo-control-h-xs` and `--forgo-glyph-xs/sm/md/lg`. Rows of analogous controls at one size
   line up (tested). `forgo-icon` defaults to the md glyph (16px, was 20px).
@@ -39,15 +43,39 @@
   `--forgo-radius-panel`; tier-1 `--forgo-shadow-sm/md`, `--forgo-transition-slow`,
   `--forgo-weight-medium/strong`. Radius is 4px for controls and panels.
 - **Light theme** remaps status colors and shadows.
-- **Colors:** one set everywhere `data-color` applies — neutral, accent, success, warn, danger,
-  confidential (badge, alert, slider, tabs). `forgo-alert` accepts `data-color` (kind keeps the role).
+- **Colors:** one set everywhere `color` applies — neutral, accent, success, warn, danger,
+  confidential (badge, alert, slider, tabs). `forgo-alert` accepts `color` (kind keeps the role).
 - **Reduced motion** honoured by every component (one shared sheet).
 - `scripts/lint-tokens.mjs` enforces: defined tier-1/2 names, fallbacks equal to the token's value,
   tier-2 only in components, `--forgo-<tag>-` prefixes, no stray color literals.
 
+### Components — additions
+- **`forgo-layout`:** an app shell. Header and footer rows; left, main and right columns, each with
+  its own scroll area; sides that resize and collapse. It publishes its geometry as CSS variables.
+- **`forgo-drawer`:** `within` confines it to the box it's in, or any element; `slide-from`,
+  `size`, `modal="false"` for a drawer that leaves the page usable.
+- **`forgo-combobox`:** suggestions on focus (`open-on`), `limit`, `sort`, and a sync or async
+  `source` (stale requests aborted); matching ignores case and accents.
+- **Long lists** (combobox, select, multiselect, tags) render only the rows in view, of any height.
+  `renderOption`, `renderValue` and `displayValue` make rows and values your own.
+- **`forgo-meter`, `forgo-progress`:** `levels` (`"value < 0.6: success; value >= 0.85: danger"`),
+  `<forgo-level>` children, `color-scale` and `levelFor`.
+- **`forgo-slider`, `forgo-progress`, `forgo-meter`:** `value-position`, `value-align` and
+  `value-width` place the readout without the track resizing.
+- **`forgo-code`:** `highlight` uses the library's own html, css and js tokenizers, loaded on first use.
+- Modals are native `<dialog>`s. Lists, menus, popovers and tooltips open in the top layer from
+  inside their component, so ARIA references to them resolve.
+
+### Docs
+- `custom-elements.json` is generated from the JSDoc headers and checked against the code; it
+  drives the showcase's playgrounds and API tables.
+
 ### Behavior
 - Shared modules: `states`, `dir`, `ids`, `slots`, `announce`, `list-keys`, `options`,
-  `menu-panel`, `typeahead`, `key-owner`, `frame`, `scroll`, `range-keys`, `color`, `file-type`.
+  `menu-panel`, `typeahead`, `key-owner`, `frame`, `scroll`, `range-keys`, `color`, `file-type`,
+  `virtual-list`, `option-query`, `content`, `css-length`, `flat-tree`, `insets`, `resize-handle`,
+  `scroll-lock`, `range-query`, `color-scale`, `readout`, `numeric`, `scale`, `series`, `format`,
+  `pointer-drag`.
 - `FormControl` base class; properties set before a component upgrades are kept.
 - RTL: tabs, radios, segmented, slider, date grid, toolbar, tree, splitter, scroll area mirror.
 - Typing jumps to an item in menus, tree and select-only listboxes.
