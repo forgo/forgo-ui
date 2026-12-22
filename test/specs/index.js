@@ -10,6 +10,7 @@ import './badge.spec.js';
 import './button.spec.js';
 import './checkbox.spec.js';
 import './code.spec.js';
+import './code-editor.spec.js';
 import './color-picker.spec.js';
 import './combobox.spec.js';
 import './content.spec.js';
