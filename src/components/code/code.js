@@ -11,7 +11,9 @@
  * nodes, which are appended as-is. `highlight` uses the library's own
  * tokenizers (html — with embedded css / js —, css, js), loaded on first use;
  * nothing external is ever fetched, and a `highlighter` function of your own
- * (any library) wins.
+ * (any library) wins. Its `colors` ({ foreground, background }), if it has them,
+ * are the block's: a theme's own. forgo-rust's `highlighter({ theme })` gives one
+ * for VS Code's languages and themes.
  *
  * @tag forgo-code
  * @attr {string} code - The source text.
@@ -52,17 +54,17 @@ const styles = css`
   :host { display: block; min-width: 0; }
   .frame {
     position: relative; border-radius: var(--forgo-code-radius, var(--forgo-radius, 4px));
-    background: var(--forgo-code-bg, var(--forgo-bg, #09090b));
-    border: 1px solid var(--forgo-code-border, var(--forgo-border, #27272a));
+    background: var(--_bg, var(--forgo-code-bg, var(--forgo-bg, #09090b)));
+    border: 1px solid var(--_edge, var(--forgo-code-border, var(--forgo-border, #27272a)));
   }
-  .header { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--forgo-code-border, var(--forgo-border, #27272a)); }
-  .lang { font-size: var(--forgo-text-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--forgo-text-muted, #71717a); }
+  .header { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--_edge, var(--forgo-code-border, var(--forgo-border, #27272a))); }
+  .lang { font-size: var(--forgo-text-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-text-muted, #71717a)); }
   :host(:not([language])) .header:not(.copyable) { display: none; }
   .copy {
     display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border: 0; background: transparent; cursor: pointer;
-    border-radius: var(--forgo-radius-control, 4px); color: var(--forgo-text-2, #a1a1aa); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-text-xs, 0.6875rem);
+    border-radius: var(--forgo-radius-control, 4px); color: var(--_dim, var(--forgo-text-2, #a1a1aa)); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-text-xs, 0.6875rem);
   }
-  .copy:hover { background: var(--forgo-surface-2, #232329); color: var(--forgo-text, #fafafa); }
+  .copy:hover { background: var(--_edge, var(--forgo-surface-2, #232329)); color: var(--_fg, var(--forgo-text, #fafafa)); }
   .copy:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   .copy.done { color: var(--forgo-success, #22c55e); }
   .copy svg { width: 13px; height: 13px; }
@@ -72,18 +74,18 @@ const styles = css`
     max-height: var(--forgo-code-max-h, none); tab-size: 2;
     font-size: var(--forgo-code-text, var(--forgo-text-xs, 0.6875rem)); line-height: 1.6;
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-    color: var(--forgo-code-fg, var(--forgo-text, #fafafa));
+    color: var(--_fg, var(--forgo-code-fg, var(--forgo-text, #fafafa)));
   }
   pre:focus-visible { outline: none; box-shadow: inset var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
   code { font: inherit; white-space: pre; }
   :host([wrap]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--forgo-code-gutter-fg, var(--forgo-text-muted, #71717a)); white-space: pre; }
+  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-text-muted, #71717a))); white-space: pre; }
   :host([line-numbers]) .gutter { display: block; }
 
   /* built-in highlighting (the highlight attribute): tier-3 colors over tier-2
      tokens, so light and dark themes both work */
   .tok-tag, .tok-fn { color: var(--forgo-code-tag, var(--forgo-accent, #6d9cff)); }
-  .tok-attr, .tok-property { color: var(--forgo-code-attr, var(--forgo-confidential, #a78bfa)); }
+  .tok-type, .tok-attr, .tok-property { color: var(--forgo-code-attr, var(--forgo-confidential, #a78bfa)); }
   .tok-value, .tok-string { color: var(--forgo-code-string, var(--forgo-success, #22c55e)); }
   .tok-number, .tok-entity { color: var(--forgo-code-number, var(--forgo-warn, #f59e0b)); }
   .tok-keyword { color: var(--forgo-code-keyword, var(--forgo-danger, #ef4444)); }
@@ -143,6 +145,17 @@ export class ForgoCode extends ForgoBase {
     this._codeEl.textContent = '';
     let nodes = null;
     const hl = this._highlighter || this._builtin(lang);
+    const frame = this._pre.parentNode.style;
+    const { background, foreground } = hl?.colors ?? {};
+    const themed = {
+      '--_bg': background, '--_fg': foreground,
+      /* what's around the code, from its colors: the page's may not show on them */
+      '--_dim': foreground && `color-mix(in srgb, ${foreground} 75%, transparent)`,
+      '--_edge': foreground && `color-mix(in srgb, ${foreground} 18%, transparent)`,
+    };
+    for (const [name, value] of Object.entries(themed)) {
+      if (value) frame.setProperty(name, value); else frame.removeProperty(name);
+    }
     if (hl) { try { nodes = hl(text, lang); } catch (e) { console.warn('<forgo-code> highlighter failed', e); } }
     if (nodes instanceof Node) this._codeEl.append(nodes);
     else if (Array.isArray(nodes)) this._codeEl.append(...nodes);

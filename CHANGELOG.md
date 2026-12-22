@@ -66,6 +66,8 @@ Attribute names are never HTML's or the page's (`data-*`): `npm run lint` checks
 - **`forgo-code`:** `highlight` uses the library's own html, css and js tokenizers, loaded on first use.
 - **`forgo-code-editor`:** many cursors, VS Code's keys and mouse, folding, sticky scroll. It draws;
   an `engine` handed to it keeps the text, highlights and runs the commands. Its own is plain text.
+  `theme` shows one of the engine's VS Code themes exactly, in place of the page's colors.
+- **`forgo-code`:** a `highlighter`'s `colors`, if it has them, are the block's.
 - Modals are native `<dialog>`s. Lists, menus, popovers and tooltips open in the top layer from
   inside their component, so ARIA references to them resolve.
 

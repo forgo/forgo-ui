@@ -239,6 +239,29 @@ suite('forgo-code-editor', api => {
     await expect(() => h.value).toBe('ALET x (y)');
   });
 
+  test('theme: the engine’s, shown exactly; without it, or with an engine that has none, the page’s colors', async ({ mount, expect }) => {
+    class Themed extends Shouting {
+      #theme = null;
+      get theme() { return this.#theme; }
+      set theme(name) { this.#theme = null; if (name === 'nope') throw new Error('no theme nope'); this.#theme = name; }
+      get themeColors() { return this.#theme && { background: '#102030', foreground: '#ffeedd', 'editorCursor.foreground': '#00ff00' }; }
+      lineTokens(i) { return this.#theme ? [{ t: 'text', v: this.line(i), s: 'color:#ff0000;font-weight:bold' }] : super.lineTokens(i); }
+    }
+    const h = await mount(named('theme="night"'));
+    const frame = () => getComputedStyle(h.shadowRoot.querySelector('.frame'));
+    const page = frame().backgroundColor;
+    h.engine = new Themed('LET x');
+    const piece = () => getComputedStyle(all(h, '.lines span')[0]);
+    await expect(() => [frame().backgroundColor, frame().color, piece().color, piece().fontWeight]).toEqual(['rgb(16, 32, 48)', 'rgb(255, 238, 221)', 'rgb(255, 0, 0)', '700']);
+    h.removeAttribute('theme');
+    await expect(() => [frame().backgroundColor === page, all(h, '.lines .tok-keyword').length]).toEqual([true, 1]);
+    h.theme = 'nope';
+    await expect(() => frame().backgroundColor === page).toBe(true);
+    h.theme = 'night';
+    h.engine = null;
+    await expect(() => [frame().backgroundColor === page, h.value]).toEqual([true, 'LET x']);
+  });
+
   test('folding: chevrons, lines hidden, moves over them, the caret kept out; sticky lines', async ({ mount, user, expect }) => {
     const h = await mount(named('style="height:90px"'));
     h.engine = new Shouting(`a\n b\n  c\nd\n${Array.from({ length: 40 }, (_, i) => ` e${i}`).join('\n')}`);

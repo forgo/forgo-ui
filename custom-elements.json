@@ -839,7 +839,7 @@
           "tagName": "forgo-code-editor",
           "customElement": true,
           "summary": "A code editor: many cursors, VS Code's keys and mouse, folding, sticky scroll, and only the lines on screen in the page, however long the text.",
-          "description": "<forgo-code-editor aria-label=\"Query\" name=\"query\" value=\"select 1\"></forgo-code-editor>\n  <forgo-code-editor aria-label=\"Source\"><template>const x = 1;</template></forgo-code-editor>\n\nIt only draws, and passes on what the keys, the mouse and the clipboard ask\nfor. The text, the cursors, undo and highlighting are an *engine*'s, handed\nover as a property and never imported. Without one it uses its own: plain\ntext, with many cursors and undo. For highlighting, a language's own rules and\nVS Code's other commands, give it forgo_lib_code_wasm's (forgo-rust):\n\n  import { load, loadLanguage, Engine } from './forgo-code/index.js';\n  await load(); await loadLanguage('typescript');\n  editor.engine = new Engine(source, 'typescript');\n\nWhat an engine has to answer is listed in `plain-engine.js`. An engine\nbrings its text; an empty one takes the editor's. The editor doesn't free\nit: that's its owner's to do.\n\nSource: the `value` attribute, else a child <template>'s content, else the\nelement's text (these two dedented). It's also what a form's reset restores.\n\nTab indents. Escape then Tab leaves the editor, and Ctrl+M (macOS:\nCtrl+Shift+M) turns Tab indenting off and on.\n\nIts height is the stylesheet's: --forgo-code-editor-h, or `height` on the\nelement.",
+          "description": "<forgo-code-editor aria-label=\"Query\" name=\"query\" value=\"select 1\"></forgo-code-editor>\n  <forgo-code-editor aria-label=\"Source\"><template>const x = 1;</template></forgo-code-editor>\n\nIt only draws, and passes on what the keys, the mouse and the clipboard ask\nfor. The text, the cursors, undo and highlighting are an *engine*'s, handed\nover as a property and never imported. Without one it uses its own: plain\ntext, with many cursors and undo. For highlighting, a language's own rules and\nVS Code's other commands, give it forgo_lib_code_wasm's (forgo-rust):\n\n  import { load, loadLanguage, Engine } from './forgo-code/index.js';\n  await load(); await loadLanguage('typescript');\n  editor.engine = new Engine(source, 'typescript');\n\nWhat an engine has to answer is listed in `plain-engine.js`. An engine\nbrings its text; an empty one takes the editor's. The editor doesn't free\nit: that's its owner's to do.\n\nSource: the `value` attribute, else a child <template>'s content, else the\nelement's text (these two dedented). It's also what a form's reset restores.\n\nColors: the page's own theme, by each piece's role; or `theme` names one of\nthe engine's VS Code themes (`one-dark-pro`, …), shown exactly.\n\nTab indents. Escape then Tab leaves the editor, and Ctrl+M (macOS:\nCtrl+Shift+M) turns Tab indenting off and on.\n\nIts height is the stylesheet's: --forgo-code-editor-h, or `height` on the\nelement.",
           "attributes": [
             {
               "name": "value",
@@ -876,6 +876,13 @@
                 "text": "boolean"
               },
               "description": "Don't pin the first lines of the blocks around the top line."
+            },
+            {
+              "name": "theme",
+              "type": {
+                "text": "string"
+              },
+              "description": "One of the engine's VS Code themes, instead of the page's colors."
             },
             {
               "name": "readonly",
@@ -1143,7 +1150,7 @@
           "tagName": "forgo-code",
           "customElement": true,
           "summary": "A code block with a language label, optional line numbers and a copy button.",
-          "description": "<forgo-code language=\"js\" code=\"const x = 1;\"></forgo-code>\n  <forgo-code language=\"html\"><template><forgo-badge>New</forgo-badge></template></forgo-code>\n  el.highlighter = (text, language) => nodes;   // Node / DocumentFragment / Node[]\n\nSource: the `code` attribute, else a child <template>'s content, else the\nelement's text — trimmed and dedented, so markup can be indented naturally.\nHighlighting is opt-in and never parses HTML strings: a highlighter returns\nnodes, which are appended as-is. `highlight` uses the library's own\ntokenizers (html — with embedded css / js —, css, js), loaded on first use;\nnothing external is ever fetched, and a `highlighter` function of your own\n(any library) wins.",
+          "description": "<forgo-code language=\"js\" code=\"const x = 1;\"></forgo-code>\n  <forgo-code language=\"html\"><template><forgo-badge>New</forgo-badge></template></forgo-code>\n  el.highlighter = (text, language) => nodes;   // Node / DocumentFragment / Node[]\n\nSource: the `code` attribute, else a child <template>'s content, else the\nelement's text — trimmed and dedented, so markup can be indented naturally.\nHighlighting is opt-in and never parses HTML strings: a highlighter returns\nnodes, which are appended as-is. `highlight` uses the library's own\ntokenizers (html — with embedded css / js —, css, js), loaded on first use;\nnothing external is ever fetched, and a `highlighter` function of your own\n(any library) wins. Its `colors` ({ foreground, background }), if it has them,\nare the block's: a theme's own. forgo-rust's `highlighter({ theme })` gives one\nfor VS Code's languages and themes.",
           "attributes": [
             {
               "name": "code",
