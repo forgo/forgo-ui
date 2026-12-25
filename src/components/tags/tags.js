@@ -24,6 +24,13 @@
  * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @event change - Added or removed by the user.
  * @event search - Async mode: filter for detail.query.
  */
@@ -31,6 +38,7 @@ import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
+import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { _comboMkPill, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 
@@ -52,7 +60,7 @@ const vars = css`
 `;
 
 export class ForgoTags extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open'];
 
   constructor() {
     super();
@@ -64,6 +72,7 @@ export class ForgoTags extends FormControl {
     /* <option> children stay live (options set from code are left alone) */
     this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
+    openOnConnect(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
@@ -97,10 +106,11 @@ export class ForgoTags extends FormControl {
 
     /* Suggestions only: the text field is the search, so no search box in the panel. */
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
-      searchable: false,
+      searchable: false, box: wrap,
+      gap: 'var(--forgo-tags-popup-gap, var(--forgo-popup-gap, 0px))',
       combobox: opts.length ? this._input : null,
-      onClose: () => this._closeList(),
-      onEscape: () => this._closeList(),
+      onClose: () => this.hide(),
+      onEscape: () => this.hide(),
       isSelected: v => this._values.includes(v),
     });
     this._listbox.renderOption = this._renderOptionFn || null;
@@ -119,7 +129,7 @@ export class ForgoTags extends FormControl {
     this._input.oninput = () => {
       const exclude = new Set(this._values);
       if (this._input.value && this._listbox.flat.length) {
-        if (!this._listbox.isOpen) this._openList();
+        if (!this._listbox.isOpen) this.show();
         else this._listbox.filter(this._input.value, exclude);
       } else if (this._listbox.isOpen) {
         this._listbox.filter(this._input.value, exclude);
@@ -136,12 +146,12 @@ export class ForgoTags extends FormControl {
         if (v) this._add(v, true);
       } else if (e.key === 'Tab') {
         /* focus is leaving: close suggestions, let the browser move focus */
-        if (this._listbox.isOpen) this._closeList();
+        if (this._listbox.isOpen) this.hide();
       } else if (e.key === 'Escape' && this._listbox.isOpen) {
         e.preventDefault();
-        this._closeList();
+        this.hide();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        if (!this._listbox.isOpen && this._listbox.flat.length) this._openList();
+        if (!this._listbox.isOpen && this._listbox.flat.length) this.show();
         if (this._listbox.isOpen) this._listbox.handleKey(e);
       } else if (e.key === 'Backspace' && !this._input.value) {
         const last = this._values[this._values.length - 1];
@@ -155,7 +165,7 @@ export class ForgoTags extends FormControl {
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
-    if (!this._built) return;
+    if (!this._built || openAttribute(this, name)) return;
     if (name === 'placeholder') { this._ph = this.getAttribute('placeholder') || 'Add…'; this._input.placeholder = this._values.length ? '' : this._ph; return; }
     this._syncState();
   }
@@ -172,13 +182,15 @@ export class ForgoTags extends FormControl {
   setOptions(opts) { this._listbox.setOptions(opts); }
   clear() { this._setValues([]); this._input.value = ''; }
 
-  _openList() {
+  show() {
+    if (!this._built || this.open || isDisabled(this) || !this._listbox.flat.length) return;
     this._listbox.open(new Set(this._values));
     this._listbox.filter(this._input.value, new Set(this._values));
     if (this._input.hasAttribute('role')) this._input.setAttribute('aria-expanded', 'true');
   }
 
-  _closeList() {
+  hide() {
+    if (!this.open) return;
     this._listbox.close();
     if (this._input.hasAttribute('role')) this._input.setAttribute('aria-expanded', 'false');
   }
@@ -196,7 +208,7 @@ export class ForgoTags extends FormControl {
     this._renderPills();
     this._syncState();
     this._input.value = '';
-    this._closeList();
+    this.hide();
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
@@ -221,7 +233,7 @@ export class ForgoTags extends FormControl {
   _syncState() {
     const disabled = isDisabled(this);
     this._input.disabled = disabled;
-    if (disabled && this._listbox.isOpen) this._closeList();
+    if (disabled && this._listbox.isOpen) this.hide();
     this._syncRequired(this._input);
     syncLabel(this, this._internals, this._input);
     this._listbox.setLabel(this._input.getAttribute('aria-label') || this._ph);
@@ -229,4 +241,5 @@ export class ForgoTags extends FormControl {
   }
 }
 
+popupApi(ForgoTags, el => el._listbox?.isOpen);
 customElements.define('forgo-tags', ForgoTags);

@@ -10,7 +10,7 @@
  *   each can be set exactly: --forgo-<name>-hover | -active | -soft | -border | -fg | -text
  *
  *   tint(name, '30%')   ring  ringDanger  hoverBg  borderHover  overlay  shadow.sm|md|lg
- *   tip.bg  tip.fg   syntax(role)
+ *   popupShadow   tip.bg  tip.fg   syntax(role)
  *
  *   for a host with intent / color / variant attributes
  *     intentStyles(fallback)   adopt it: gives the host --_i (its color), --_i-text (as text)
@@ -80,6 +80,10 @@ export const shadow = {
   md: `var(--forgo-shadow-md, ${shade('0 2px 8px', 0.1, 0.45)})`,
   lg: `var(--forgo-shadow-lg, ${shade('0 4px 12px', 0.14, 0.5)})`,
 };
+
+/* popups: dropped away from the anchor and pulled in, so it has faded out by the edge that faces it */
+const drop = (y, blur, spread) => `0 calc(var(--_drop, 1) * ${y}px) ${blur}px ${spread}px`;
+export const popupShadow = `var(--forgo-popup-shadow, ${shade(drop(12, 24, -8), 0.2, 0.7)}, ${shade(drop(3, 8, -3), 0.12, 0.5)})`;
 
 /* ── code: forgo-rust's roles, one palette for every code component ──── */
 const VIOLET = 'light-dark(#7c3aed, #a78bfa)';

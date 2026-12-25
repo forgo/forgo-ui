@@ -3,7 +3,7 @@
  * helpers that return promises.
  *
  *   <forgo-modal id="del" heading="Delete?" intent="danger">Are you sure?</forgo-modal>
- *   const ok  = await document.getElementById('del').open();
+ *   const ok  = await document.getElementById('del').show();
  *   const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
@@ -16,7 +16,7 @@
  * @tag forgo-modal
  * @attr {string} [heading=Confirm] - The dialog's heading (names it).
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'} [intent=accent] - What confirming means: colors the confirm button.
- * @method open() - Show it; resolves true (confirm) or false (cancel).
+ * @method show() - Show it; resolves true (confirm) or false (cancel).
  */
 import { ForgoBase, css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';
@@ -134,7 +134,7 @@ export class ForgoModal extends ForgoBase {
   }
 
   /** @returns {Promise<boolean>} true = confirm, false = cancel */
-  open() {
+  show() {
     return openDialog(this.getAttribute('heading') || 'Confirm', ({ body, actions, settle }) => {
       /* author content, cloned so the template stays intact for the next open */
       for (const n of this.childNodes) body.appendChild(n.cloneNode(true));

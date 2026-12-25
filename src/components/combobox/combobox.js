@@ -45,6 +45,13 @@
  * @method setOptions(options) - Replace the options (strings or { value, label, disabled }).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @event input - Typing.
  * @event change - Committed: an option picked, or the text changed on blur.
  * @event search - async mode: filter for detail.query.
@@ -64,7 +71,8 @@ import { VirtualList } from '../../shared/virtual-list.js';
 import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
 import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
-import { rest, ring, shadow } from '../../shared/look.js';
+import { popupShadow, rest, ring } from '../../shared/look.js';
+import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 
 const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
 const VIRTUAL_AT = 100;   // virtualize longer lists
@@ -91,19 +99,17 @@ const styles = css`
   }
   :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
   .list {
-    /* reset the UA popover box; FloatingController sets left/top/width */
-    position: fixed; inset: auto; margin: 0; padding: 4px 0;
-    box-sizing: border-box;
+    padding: 4px 0;
     background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-list-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-combobox-list-shadow, ${shadow.lg});
+    box-shadow: var(--forgo-combobox-list-shadow, ${popupShadow});
     color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     display: none;
     z-index: var(--forgo-z-dropdown, 10000);
   }
-  .list.open { display: block; }
-  .listbox { max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
+  .list.open { display: flex; flex-direction: column; }
+  .listbox { min-height: 0; max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
   .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
   .message:empty { display: none; }
   .listbox:empty + .message { padding-block: 6px; }
@@ -123,11 +129,11 @@ const styles = css`
 
 
 export class ForgoCombobox extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict', 'open-on', 'limit', 'sort'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict', 'open-on', 'limit', 'sort', 'open'];
 
   constructor() {
     super();
-    const root = this.createShadow([matchStyles, styles]);
+    const root = this.createShadow([matchStyles, popupStyles, styles]);
     const id = uid('cb');
 
     this._field = document.createElement('input');
@@ -143,7 +149,7 @@ export class ForgoCombobox extends FormControl {
     /* the popover panel: the listbox, then a message line (loading / empty /
        "showing n of m") — a listbox may only contain options */
     this._panel = document.createElement('div');
-    this._panel.className = 'list';
+    this._panel.className = 'list joins-field';
     this._panel.setAttribute('part', 'list');
     this._list = document.createElement('div');
     this._list.className = 'listbox';
@@ -172,18 +178,19 @@ export class ForgoCombobox extends FormControl {
     this._query = new OptionQuery({ options: () => this._options, onResult: r => this._onResult(r) });
 
     this._floating = new FloatingController(this._field, this._panel, {
-      placement: 'bottom-start', offset: 2, matchWidth: true, topLayer: true,
-      onHide: () => this.close(),
+      host: this, box: this._field, topLayer: true, placement: 'bottom-start', matchWidth: true,
+      gap: 'var(--forgo-combobox-popup-gap, var(--forgo-popup-gap, 0px))',
+      onHide: () => this.hide(),
     });
     this._dismiss = new DismissController({
       isInside: t => t === this || this.shadowRoot.contains(t),
-      onDismiss: () => this.close(),
+      onDismiss: () => this.hide(),
       escape: false,
     });
 
     this._field.addEventListener('input', () => this._onInput());
     this._field.addEventListener('keydown', e => this._onKey(e));
-    this._field.addEventListener('blur', () => { this.close(); this._commitText(); });
+    this._field.addEventListener('blur', () => { this.hide(); this._commitText(); });
     /* open-on="focus": focusing or clicking the field shows suggestions */
     this._field.addEventListener('focus', () => this._suggest());
     this._field.addEventListener('click', () => this._suggest());
@@ -208,12 +215,13 @@ export class ForgoCombobox extends FormControl {
       this._replayEarly();
     }
     this._syncState();
+    openOnConnect(this);
   }
 
-  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.close(); this._query.cancel(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.hide(); this._query.cancel(); }
 
   attributeChangedCallback(name, _old, val) {
-    if (!this._built) return;
+    if (!this._built || openAttribute(this, name)) return;
     if (name === 'value') { this._setValue(val || ''); return; }
     if (name === 'placeholder') {
       if (val == null) this._field.removeAttribute('placeholder'); else this._field.placeholder = val;
@@ -255,16 +263,16 @@ export class ForgoCombobox extends FormControl {
     if (this._picked && this._built) { this._field.value = this._display(this._picked); this._committed = this._field.value; }
   }
   focus(opts) { this._field.focus(opts); }
-  get isOpen() { return this._floating.isOpen; }
-
-  open() {
-    if (isDisabled(this) || this._floating.isOpen || !this._hasContent()) return;
+  show() {
+    if (isDisabled(this) || this.open) return;
+    if (!this._hasContent()) this._run(this._queryText(), { open: true, immediate: true });
+    if (this.open || !this._hasContent()) return;
     this._floating.open();
     this._dismiss.enable();
     this._field.setAttribute('aria-expanded', 'true');
   }
 
-  close() {
+  hide() {
     this._wantOpen = false;
     this._query.cancel();
     if (!this._floating.isOpen) return;
@@ -346,8 +354,8 @@ export class ForgoCombobox extends FormControl {
     this._msg.textContent = msg;
     const count = `${total} suggestion${total === 1 ? '' : 's'}`;
     this._status.textContent = error ? msg : loading ? msg : !items.length ? (typed ? 'No matches' : '') : typed ? count : '';
-    if (this._wantOpen && this._hasContent()) this.open();
-    else if (!this._hasContent()) this.close();
+    if (this._wantOpen && this._hasContent()) this.show();
+    else if (!this._hasContent()) this.hide();
     else if (this._floating.isOpen) this._floating.reposition();
   }
 
@@ -399,7 +407,7 @@ export class ForgoCombobox extends FormControl {
         e.preventDefault();
         if (!this._floating.isOpen) {
           this._run(this._queryText(), { open: true, immediate: true });
-          this.open();
+          this.show();
           if (e.altKey || !this._floating.isOpen) return;
         }
         this._step(e.key);
@@ -411,7 +419,7 @@ export class ForgoCombobox extends FormControl {
           this._pick(this._shown[this._active]);
         } else if (this._floating.isOpen) {
           e.preventDefault();
-          this.close();
+          this.hide();
         } else if (!e.isComposing) {
           this._commitText();
           implicitSubmit(this._internals);
@@ -419,11 +427,11 @@ export class ForgoCombobox extends FormControl {
         return;
       case 'Escape':
         e.preventDefault();
-        if (this._floating.isOpen) this.close();
-        else if (this._field.value) { this._field.value = ''; this._onInput(); this.close(); }
+        if (this._floating.isOpen) this.hide();
+        else if (this._field.value) { this._field.value = ''; this._onInput(); this.hide(); }
         return;
       case 'Tab':
-        this.close();
+        this.hide();
         return;
     }
   }
@@ -432,7 +440,7 @@ export class ForgoCombobox extends FormControl {
     if (!opt || opt.disabled) return;
     this._field.value = this._display(opt);
     this._picked = opt;
-    this.close();
+    this.hide();
     this._syncState();
     this._field.setSelectionRange(this._field.value.length, this._field.value.length);
     this._commitChange(this._field.value);
@@ -449,7 +457,7 @@ export class ForgoCombobox extends FormControl {
   _syncState() {
     const disabled = isDisabled(this);
     this._field.disabled = disabled;
-    if (disabled) this.close();
+    if (disabled) this.hide();
     this._syncRequired(this._field);
     syncLabel(this, this._internals, this._field);
     this._list.setAttribute('aria-label', this._field.getAttribute('aria-label') || 'Suggestions');
@@ -465,4 +473,5 @@ export class ForgoCombobox extends FormControl {
   }
 }
 
+popupApi(ForgoCombobox, el => el._floating.isOpen);
 customElements.define('forgo-combobox', ForgoCombobox);

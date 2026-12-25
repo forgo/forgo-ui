@@ -23,14 +23,17 @@
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {string} value - '#rrggbb' or '#rrggbbaa'.
- * @prop {boolean} open - The popup is open.
- * @method show() - Open the popup (also hide()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The color is changing.
  * @event change - The color was committed.
- * @event open - The popup opened.
- * @event close - The popup closed.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @csspart trigger - The button.
  * @csspart chip - The color chip.
  * @csspart value - The hex text (show-value).
@@ -51,7 +54,8 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
 import { onFocusLeave } from '../../shared/trigger.js';
-import { borderHover, ring, shadow } from '../../shared/look.js';
+import { borderHover, popupShadow, ring } from '../../shared/look.js';
+import { popupApi, openAttribute, popupStyles } from '../../shared/popup.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
@@ -74,23 +78,23 @@ const styles = css`
   .value { display: none; font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
   :host([show-value]) .value { display: inline; }
   .panel {
-    position: fixed; inset: auto; margin: 0; display: none; color: inherit;
+    display: none; color: inherit;
     padding: var(--forgo-color-swatch-panel-pad, 12px);
     background: var(--forgo-color-swatch-panel-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-panel-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-radius-panel, 4px);
-    box-shadow: var(--forgo-color-swatch-panel-shadow, ${shadow.lg});
+    box-shadow: var(--forgo-color-swatch-panel-shadow, ${popupShadow});
   }
   .panel.open { display: block; }
 `;
 
 export class ForgoColorSwatch extends ColorHost(FormControl) {
-  static observedAttributes = [...COLOR_ATTRS, 'label', 'aria-label', 'placement'];
+  static observedAttributes = [...COLOR_ATTRS, 'label', 'aria-label', 'placement', 'open'];
 
   constructor() {
     super();
     const root = this.createShadow(styles);
-    root.adoptedStyleSheets = [...root.adoptedStyleSheets, colorPanelStyles];
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, popupStyles, colorPanelStyles];
     root.innerHTML = '<button type="button" class="trigger" part="trigger" aria-haspopup="dialog" aria-expanded="false">'
       + '<span class="chip" part="chip"></span><span class="value" part="value"></span></button>'
       + '<div class="panel" part="panel" role="dialog"></div>';
@@ -98,7 +102,8 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
     this._panelEl = root.querySelector('.panel');
     this._initColor(this._panelEl);
     this._floating = new FloatingController(this._btn, this._panelEl, {
-      placement: 'bottom-start', offset: 6, topLayer: true, onHide: () => this.hide(),
+      host: this, topLayer: true, placement: 'bottom-start', onHide: () => this.hide(),
+      gap: 'var(--forgo-color-swatch-popup-gap, var(--forgo-popup-gap, 4px))',
     });
     this._dismiss = new DismissController({ isInside: t => this.contains(t), onDismiss: () => this.hide(), group: 'color' });
     this._btn.addEventListener('click', () => (this.open ? this.hide() : this.show()));
@@ -108,11 +113,11 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
   disconnectedCallback() { super.disconnectedCallback(); this.hide(); }
 
   attributeChangedCallback(name) {
+    if (openAttribute(this, name)) return;
     if (name === 'placement') { this._floating.opts.placement = this.getAttribute('placement') || 'bottom-start'; return; }
     super.attributeChangedCallback(name);
   }
 
-  get open() { return !!this._floating.isOpen; }
   focus(opts) { this._btn.focus(opts); }
 
   show() {
@@ -121,7 +126,6 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
     this._dismiss.enable();
     this._btn.setAttribute('aria-expanded', 'true');
     this._panel.focus();
-    this.dispatchEvent(new Event('open', { bubbles: true }));
   }
 
   /** Close; focus inside the popup returns to the button (FloatingController). */
@@ -130,7 +134,6 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
     this._floating.close();
     this._dismiss.disable();
     this._btn.setAttribute('aria-expanded', 'false');
-    this.dispatchEvent(new Event('close', { bubbles: true }));
   }
 
   _render() {
@@ -146,4 +149,5 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
   }
 }
 
+popupApi(ForgoColorSwatch, el => el._floating.isOpen);
 customElements.define('forgo-color-swatch', ForgoColorSwatch);

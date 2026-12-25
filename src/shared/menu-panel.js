@@ -21,7 +21,7 @@
  */
 import { RovingFocus } from './roving-focus.js';
 import { Typeahead } from './typeahead.js';
-import { INTENTS, rest, shadow } from './look.js';
+import { INTENTS, popupShadow, rest } from './look.js';
 
 const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
@@ -30,7 +30,7 @@ const sheet = text => { const s = new CSSStyleSheet(); s.replaceSync(text); retu
 export const menuPanelStyles = sheet(`
   /* the panel lives in the owner's shadow root (usually in the top layer) */
   .panel {
-    position: fixed; inset: auto; margin: 0; box-sizing: border-box; color: inherit;
+    color: inherit;
     display: none; flex-direction: column;
     min-width: var(--forgo-menu-min-width, 160px);
     max-height: var(--forgo-menu-max-h, 60vh); overflow-y: auto;
@@ -38,7 +38,7 @@ export const menuPanelStyles = sheet(`
     background: var(--forgo-menu-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-menu-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-menu-shadow, ${shadow.lg});
+    box-shadow: var(--forgo-menu-shadow, ${popupShadow});
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .panel.open { display: flex; }

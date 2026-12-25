@@ -13,9 +13,9 @@ suite('forgo-tooltip', api => {
   const { test } = api;
   lifecycleContract(api, {
     markup: markup(''),
-    open: async ({ expect }, host) => { host.show(); await expect(() => host.isOpen).toBe(true); },
-    isOpen: host => host.isOpen,
-    works: async ({ expect }, host) => { host.show(); await expect(() => host.isOpen).toBe(true); host.hide(); },
+    open: async ({ expect }, host) => { host.show(); await expect(() => host.open).toBe(true); },
+    isOpen: host => host.open,
+    works: async ({ expect }, host) => { host.show(); await expect(() => host.open).toBe(true); host.hide(); },
   });
 
   a11yContract(api, {
@@ -81,7 +81,7 @@ suite('forgo-tooltip', api => {
     void host;
   });
 
-  test.fixme('offset="0" means no gap', async ({ mount, expect }) => {
+  test('offset="0" means no gap', async ({ mount, expect }) => {
     await mount('<div style="padding:80px"><forgo-tooltip text="Hint" offset="0"></forgo-tooltip></div>');
     const tip = document.querySelector('forgo-tooltip');
     tip.show();

@@ -18,6 +18,14 @@
 | toolbar `variant="surface"` | `variant="soft"` |
 | `color="confidential"` | an intent of your own: `[intent="confidential"] { --forgo-intent: #7c3aed; }` |
 
+**Popups** (popover, menus, tooltip, select family, combobox, date-picker, color-swatch, drawer, modal)
+
+| Before | After |
+|---|---|
+| `isOpen`, `open()` / `close()`, `openAt(x, y)` | `open` (property and attribute), `show()` / `hide()` / `toggle()`, `show(x, y)` |
+| `open` / `close` events on some, bubbling | on all of them, not bubbling (like `<dialog>`) |
+| `forgo-modal.open()`, `forgo-drawer.close(value)` | `show()`, `hide(value)` |
+
 **Custom properties**
 
 | Before | After |
@@ -46,11 +54,18 @@
 
 ### New
 - `forgo-code-editor`: many cursors, VS Code's keys and mouse, folding; highlighting from an engine handed to it.
+- **Popups share one engine.** The gap is set per instance (`offset`), component (`--forgo-select-popup-gap`) or
+  theme (`--forgo-popup-gap`); fields and their lists touch by default and join into one shape
+  (`--forgo-popup-joined-radius`, `-joined-distance`). `--forgo-popup-shadow` styles or removes every popup's shadow,
+  which never falls on the field.
+- Hover popovers and tooltips stay open while the pointer crosses the gap to them.
 - Found text looks the same everywhere (combobox, select search; `shared/match.js`), themed by `--forgo-match-*`.
 - Tooltips invert the page's colors (`--forgo-tip-bg` / `-fg`), so they stand out anywhere; they stay inside the window.
 - `forgo-accordion variant="outline | soft"`; tree guide lines; `width` on date-picker and number-field.
 
 ### Fixed
+- Popups: a list stayed on screen after its field scrolled away, could cover its field, or came apart from it when it
+  shrank; `offset="0"` was ignored; Escape closed every nested popup at once; `start` / `end` ignored right-to-left.
 - Button and badge labels cut off the tails of g, p, y. Icons now take the color of the text around them.
 - Disabled buttons still reacted to hover and press.
 - Checkbox and radio: centred on their text, with a description too (`--forgo-checkbox-align: start` for the old way).

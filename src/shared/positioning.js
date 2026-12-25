@@ -2,12 +2,12 @@
  * Floating element positioning engine.
  *
  * Computes position:fixed coordinates for dropdowns, popovers, tooltips, menus.
- * All floating elements are appended to document.body to escape stacking contexts.
- * Supports 12 placements with auto-flip and viewport clamping.
+ * Supports 12 placements (logical sides and RTL included), flips to the roomier
+ * side, and says how tall a panel may be so it never covers its anchor.
  */
 import { flatAncestors } from './flat-tree.js';
 
-const _SIDE_OPP = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+const SIDE_OPP = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 /** Collect scrollable ancestors of an element */
 export function scrollParents(el) {
@@ -37,74 +37,61 @@ export function floatingParent() {
   return document.body;
 }
 
+/** Below this much room a panel may overlap its anchor rather than shrink to nothing. */
+const MIN_ROOM = 96;
+
 /**
- * Compute coords for a position:fixed floating element.
- * @param {HTMLElement} anchor
+ * Where a position:fixed panel goes: beside its anchor, on the side asked for
+ * or the opposite one if that has more room, never over the anchor while
+ * there's room to shrink instead.
+ *
+ * @param {Element|{getBoundingClientRect: Function}} anchor
  * @param {HTMLElement} floating
- * @param {{ placement?: string, offset?: number, padding?: number }} opts
- * @returns {{ x: number, y: number, placement: string }}
+ * @param {{ placement?: string, offset?: number, padding?: number, height?: number }} opts
+ *   placement: side or side-align — top bottom left right start end × start center end.
+ *     `start` / `end` follow the reading direction, as a side and as an alignment.
+ *   height: the panel's natural height, when it's currently held shorter
+ * @returns {{ x: number, y: number, placement: string, side: string, room: number }}
+ *   room: the most height the panel can take on that side
  */
-export function position(anchor, floating, opts) {
-  opts = opts || {};
-  const offset = opts.offset != null ? opts.offset : 4;
-  const padding = opts.padding != null ? opts.padding : 8;
-  let placement = opts.placement || 'bottom';
+export function position(anchor, floating, opts = {}) {
+  const offset = opts.offset ?? 4, padding = opts.padding ?? 8;
+  const ctx = anchorElement(anchor);
+  const rtl = !!ctx && getComputedStyle(ctx).direction === 'rtl';
+  let [side, align = 'center'] = (opts.placement || 'bottom').split('-');
+  if (side === 'start' || side === 'end') side = (side === 'start') !== rtl ? 'left' : 'right';
 
-  const ar = anchor.getBoundingClientRect();
-  const fw = floating.offsetWidth;
-  const fh = floating.offsetHeight;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const a = anchor.getBoundingClientRect();
+  const f = floating.getBoundingClientRect();
+  const w = f.width, h = opts.height ?? f.height;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const vertical = side === 'top' || side === 'bottom';
+  const size = vertical ? h : w;
+  const roomOn = s => (s === 'top' ? a.top : s === 'bottom' ? vh - a.bottom : s === 'left' ? a.left : vw - a.right) - offset;
 
-  function coords(side, align) {
-    let x, y;
-    if (side === 'top')         y = ar.top - fh - offset;
-    else if (side === 'bottom') y = ar.bottom + offset;
-    else if (side === 'left')   x = ar.left - fw - offset;
-    else /* right */            x = ar.right + offset;
-    if (side === 'top' || side === 'bottom') {
-      x = align === 'start' ? ar.left
-        : align === 'end'   ? ar.right - fw
-        : ar.left + (ar.width - fw) / 2;
-    } else {
-      y = align === 'start' ? ar.top
-        : align === 'end'   ? ar.bottom - fh
-        : ar.top + (ar.height - fh) / 2;
-    }
-    return { x, y };
+  /* flip: only when it doesn't fit here and there's more room opposite */
+  if (roomOn(side) < size && roomOn(SIDE_OPP[side]) > roomOn(side)) side = SIDE_OPP[side];
+
+  const room = vertical ? Math.max(roomOn(side) - padding, MIN_ROOM) : vh - 2 * padding;
+  const shown = Math.min(h, room);
+  let x, y;
+  if (vertical) {
+    y = side === 'top' ? a.top - offset - shown : a.bottom + offset;
+    const start = rtl ? 'end' : 'start';                 // the alignment that means "left edges level"
+    x = align === 'center' ? a.left + (a.width - w) / 2 : align === start ? a.left : a.right - w;
+  } else {
+    x = side === 'left' ? a.left - w - offset : a.right + offset;
+    y = align === 'center' ? a.top + (a.height - shown) / 2 : align === 'start' ? a.top : a.bottom - shown;
   }
+  /* keep it on screen: along the anchor's edge always, away from it only when there was no room at all */
+  x = Math.max(padding, Math.min(x, vw - w - padding));
+  if (!vertical || roomOn(side) - padding < shown) y = Math.max(padding, Math.min(y, vh - shown - padding));
 
-  const parts = placement.split('-');
-  let side = parts[0], align = parts[1] || '';
-  let { x, y } = coords(side, align);
-
-  /* Flip: if overflowing on the main axis, try the opposite side */
-  const mainOver = side === 'top' ? -y
-    : side === 'bottom' ? y + fh - vh
-    : side === 'left' ? -x : x + fw - vw;
-  if (mainOver > 0) {
-    const opp = _SIDE_OPP[side];
-    const oc = coords(opp, align);
-    const oppOver = opp === 'top' ? -oc.y
-      : opp === 'bottom' ? oc.y + fh - vh
-      : opp === 'left' ? -oc.x : oc.x + fw - vw;
-    if (oppOver < mainOver) {
-      side = opp; x = oc.x; y = oc.y;
-      placement = align ? side + '-' + align : side;
-    }
-  }
-
-  /* Shift: clamp to viewport on both axes */
-  x = Math.max(padding, Math.min(x, vw - fw - padding));
-  y = Math.max(padding, Math.min(y, vh - fh - padding));
-
-  return { x: Math.round(x), y: Math.round(y), placement };
+  /* whole device pixels, so text stays sharp */
+  const dpr = window.devicePixelRatio || 1, snap = v => Math.round(v * dpr) / dpr;
+  return { x: snap(x), y: snap(y), side, room: Math.floor(room), placement: align === 'center' ? side : `${side}-${align}` };
 }
 
-/**
- * Listen for scroll/resize and call update(). Calls onHide when anchor
- * scrolls out of view. Returns cleanup function.
- */
 /**
  * A virtual anchor is any { getBoundingClientRect() } — e.g. a point at the
  * pointer for context menus — optionally with `contextElement`, the element
@@ -115,26 +102,32 @@ export function virtualAnchor(x, y, contextElement) {
 }
 const anchorElement = a => (a instanceof Element ? a : a && a.contextElement instanceof Element ? a.contextElement : null);
 
-export function autoUpdate(anchor, floating, update, opts) {
+/**
+ * Follow the anchor: update() at most once per frame while its scroll
+ * containers scroll, the window resizes, or the anchor or the panel changes
+ * size; onHide() when the anchor scrolls out of view. → stop()
+ */
+export function autoUpdate(anchor, floating, update, { onHide } = {}) {
   const el = anchorElement(anchor);
   const parents = el ? scrollParents(el) : [];
-  const onHide = opts && opts.onHide;
-  function run() {
-    if (onHide && !anchorVisible(anchor, parents)) { onHide(); return; }
-    update();
-  }
-  parents.forEach(p => p.addEventListener('scroll', run, { passive: true }));
-  window.addEventListener('scroll', run, { passive: true });
-  window.addEventListener('resize', run);
-  let ro = null;
-  if (typeof ResizeObserver !== 'undefined') {
-    ro = new ResizeObserver(run);
-    if (el) ro.observe(el);
-  }
-  return function cleanup() {
-    parents.forEach(p => p.removeEventListener('scroll', run));
-    window.removeEventListener('scroll', run);
-    window.removeEventListener('resize', run);
-    if (ro) ro.disconnect();
+  let frame = 0;
+  const run = () => {
+    frame = 0;
+    if (onHide && !anchorVisible(anchor, parents)) onHide();
+    else update();
+  };
+  /* scroll events come before animation frames, so this still lands in the same frame */
+  const schedule = () => { frame ||= requestAnimationFrame(run); };
+  const targets = [...parents, window];
+  for (const t of targets) t.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  const ro = new ResizeObserver(schedule);
+  if (el) ro.observe(el);
+  if (floating instanceof Element) ro.observe(floating);
+  return () => {
+    cancelAnimationFrame(frame);
+    for (const t of targets) t.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    ro.disconnect();
   };
 }

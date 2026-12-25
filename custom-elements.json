@@ -1644,6 +1644,13 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -1661,13 +1668,25 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "The popup is open."
+              "description": "Open."
             },
             {
               "kind": "method",
               "name": "show",
               "signature": "show()",
-              "description": "Open the popup (also hide())."
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             },
             {
               "kind": "field",
@@ -1695,11 +1714,11 @@
             },
             {
               "name": "open",
-              "description": "The popup opened."
+              "description": "Opened (doesn't bubble)."
             },
             {
               "name": "close",
-              "description": "The popup closed."
+              "description": "Closed (doesn't bubble)."
             }
           ],
           "slots": [],
@@ -1780,6 +1799,10 @@
             },
             {
               "name": "--forgo-color-swatch-panel-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-color-swatch-popup-gap",
               "description": ""
             },
             {
@@ -1905,6 +1928,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -1967,9 +1997,43 @@
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
           "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            },
             {
               "name": "input",
               "description": "Typing."
@@ -2061,6 +2125,10 @@
             },
             {
               "name": "--forgo-combobox-placeholder",
+              "description": ""
+            },
+            {
+              "name": "--forgo-combobox-popup-gap",
               "description": ""
             },
             {
@@ -2275,6 +2343,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -2319,12 +2394,46 @@
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
           "events": [
             {
               "name": "input",
               "description": "The pending text changed."
+            },
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
             },
             {
               "name": "change",
@@ -2372,6 +2481,10 @@
             },
             {
               "name": "--forgo-creatable-placeholder",
+              "description": ""
+            },
+            {
+              "name": "--forgo-creatable-popup-gap",
               "description": ""
             },
             {
@@ -2498,6 +2611,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -2518,10 +2638,30 @@
               "description": "The date."
             },
             {
-              "kind": "method",
+              "kind": "field",
               "name": "open",
-              "signature": "open()",
-              "description": "Open the calendar (also close())."
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             },
             {
               "kind": "field",
@@ -2539,6 +2679,14 @@
             }
           ],
           "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            },
             {
               "name": "input",
               "description": "Typing."
@@ -2650,6 +2798,10 @@
             },
             {
               "name": "--forgo-date-picker-panel-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-popup-gap",
               "description": ""
             },
             {
@@ -2778,13 +2930,25 @@
               "kind": "method",
               "name": "show",
               "signature": "show()",
-              "description": "Open (also close(returnValue?), toggle())."
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide(returnValue)",
+              "description": "Close, with an optional returnValue."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle()",
+              "description": "Open or close."
             }
           ],
           "events": [
             {
               "name": "open",
-              "description": "Opened."
+              "description": "Opened (doesn't bubble)."
             },
             {
               "name": "close",
@@ -3998,7 +4162,7 @@
           "members": [
             {
               "kind": "field",
-              "name": "isOpen",
+              "name": "open",
               "type": {
                 "text": "boolean"
               },
@@ -4006,19 +4170,25 @@
             },
             {
               "kind": "method",
-              "name": "openAt",
-              "signature": "openAt(x,",
-              "description": "y) - Open at a viewport point (also close())."
+              "name": "show",
+              "signature": "show(x,",
+              "description": "y) - Open at a viewport point (default: the target's corner)."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
             }
           ],
           "events": [
             {
               "name": "open",
-              "description": "Opened (detail { x, y, target })."
+              "description": "Opened (detail { x, y, target }; doesn't bubble)."
             },
             {
               "name": "close",
-              "description": "Closed."
+              "description": "Closed (doesn't bubble)."
             }
           ],
           "slots": [],
@@ -4180,10 +4350,53 @@
               },
               "default": "bottom-end",
               "description": "Where the menu opens (read once)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
-          "members": [],
-          "events": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
+            }
+          ],
+          "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            }
+          ],
           "slots": [
             {
               "name": "",
@@ -4242,6 +4455,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-menu-popup-gap",
+              "description": ""
+            },
+            {
               "name": "--forgo-menu-radius",
               "description": ""
             },
@@ -4274,7 +4491,7 @@
           "tagName": "forgo-modal",
           "customElement": true,
           "summary": "Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt helpers that return promises.",
-          "description": "<forgo-modal id=\"del\" heading=\"Delete?\" intent=\"danger\">Are you sure?</forgo-modal>\n  const ok  = await document.getElementById('del').open();\n  const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });\n  const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });\n\nBuilt on the native <dialog> (showModal): top layer, the rest of the page inert,\nEscape cancels. Focus goes to the initial control, Tab stays inside, and focus\nreturns to the element that opened it. Named by the heading, described by the\nbody; caller strings are always rendered as text. A <forgo-modal>'s content\nisn't rendered in place: it is cloned into the dialog body each time it opens.",
+          "description": "<forgo-modal id=\"del\" heading=\"Delete?\" intent=\"danger\">Are you sure?</forgo-modal>\n  const ok  = await document.getElementById('del').show();\n  const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });\n  const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });\n\nBuilt on the native <dialog> (showModal): top layer, the rest of the page inert,\nEscape cancels. Focus goes to the initial control, Tab stays inside, and focus\nreturns to the element that opened it. Named by the heading, described by the\nbody; caller strings are always rendered as text. A <forgo-modal>'s content\nisn't rendered in place: it is cloned into the dialog body each time it opens.",
           "attributes": [
             {
               "name": "heading",
@@ -4296,8 +4513,8 @@
           "members": [
             {
               "kind": "method",
-              "name": "open",
-              "signature": "open()",
+              "name": "show",
+              "signature": "show()",
               "description": "Show it; resolves true (confirm) or false (cancel)."
             }
           ],
@@ -4401,6 +4618,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -4455,9 +4679,43 @@
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
           "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            },
             {
               "name": "change",
               "description": "Picked or removed by the user."
@@ -4524,6 +4782,10 @@
             },
             {
               "name": "--forgo-multiselect-placeholder",
+              "description": ""
+            },
+            {
+              "name": "--forgo-multiselect-popup-gap",
               "description": ""
             },
             {
@@ -4781,8 +5043,7 @@
               "type": {
                 "text": "number"
               },
-              "default": "4",
-              "description": "Gap from the trigger in px (read once)."
+              "description": "Gap from the trigger in px, for this one (default: the theme's, 4)."
             },
             {
               "name": "hover-close-delay",
@@ -4798,12 +5059,19 @@
                 "text": "string"
               },
               "description": "Names the panel as a dialog."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "isOpen",
+              "name": "open",
               "type": {
                 "text": "boolean"
               },
@@ -4813,10 +5081,31 @@
               "kind": "method",
               "name": "show",
               "signature": "show()",
-              "description": "Open (also hide(), toggle())."
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            }
+          ],
           "slots": [
             {
               "name": "",
@@ -4844,6 +5133,10 @@
             },
             {
               "name": "--forgo-popover-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-popover-popup-gap",
               "description": ""
             },
             {
@@ -5784,6 +6077,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -5830,9 +6130,43 @@
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
           "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            },
             {
               "name": "change",
               "description": "Selected by the user."
@@ -5899,6 +6233,10 @@
             },
             {
               "name": "--forgo-select-placeholder",
+              "description": ""
+            },
+            {
+              "name": "--forgo-select-popup-gap",
               "description": ""
             },
             {
@@ -6980,6 +7318,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-menu-popup-gap",
+              "description": ""
+            },
+            {
               "name": "--forgo-menu-radius",
               "description": ""
             },
@@ -7193,6 +7535,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-menu-popup-gap",
+              "description": ""
+            },
+            {
               "name": "--forgo-menu-radius",
               "description": ""
             },
@@ -7402,6 +7748,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-menu-popup-gap",
+              "description": ""
+            },
+            {
               "name": "--forgo-menu-radius",
               "description": ""
             },
@@ -7517,6 +7867,13 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
@@ -7563,9 +7920,43 @@
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
           "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            },
             {
               "name": "change",
               "description": "Added or removed by the user."
@@ -7632,6 +8023,10 @@
             },
             {
               "name": "--forgo-tags-placeholder",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tags-popup-gap",
               "description": ""
             },
             {
@@ -8005,14 +8400,20 @@
               "type": {
                 "text": "number"
               },
-              "default": "6",
-              "description": "Gap in px (read on open)."
+              "description": "Gap in px, for this one (default: the theme's, 6)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "isOpen",
+              "name": "open",
               "type": {
                 "text": "boolean"
               },
@@ -8022,10 +8423,31 @@
               "kind": "method",
               "name": "show",
               "signature": "show()",
-              "description": "Open (also hide())."
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            }
+          ],
           "slots": [],
           "cssParts": [
             {
@@ -8072,6 +8494,10 @@
             },
             {
               "name": "--forgo-tooltip-pad-y",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-popup-gap",
               "description": ""
             },
             {

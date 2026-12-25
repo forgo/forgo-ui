@@ -18,6 +18,7 @@ import { VirtualList } from '../../shared/virtual-list.js';
 import { filterOptions, matchRange } from '../../shared/option-query.js';
 import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
+import { popupStyles } from '../../shared/popup.js';
 
 const ROW_H = 26;         // px per option (virtual rows are exactly this tall)
 const VIRTUAL_AT = 200;   // virtualize longer lists
@@ -32,6 +33,7 @@ export class ForgoListbox {
    *              select trigger, the tags input): it gets aria-controls and
    *              aria-activedescendant, which resolve because the list lives in
    *              the same shadow root.
+   *   box      — the bordered box the panel joins; gap — its gap, as CSS (see FloatingController)
    *   onClose  — outside click (focus stays where the user clicked)
    *   onEscape — Escape in the panel (owner should close and restore focus)
    *   isSelected — value → is it currently chosen? (for renderOption's ctx.selected)
@@ -62,7 +64,7 @@ export class ForgoListbox {
        contexts while ARIA id references between trigger and options resolve. */
     const ownerRoot = owner.shadowRoot;
     if (!ownerRoot.adoptedStyleSheets.includes(comboDropdownStyles))
-      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, matchStyles, comboDropdownStyles];
+      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, matchStyles, popupStyles, comboDropdownStyles];
     this.dropdown = document.createElement('div');
     this.dropdown.className = 'forgo-combo-dropdown';
     this.dropdown.id = this.uid;
@@ -99,8 +101,11 @@ export class ForgoListbox {
     ownerRoot.appendChild(this.dropdown);
     if (this._combobox) this._combobox.setAttribute('aria-controls', this.viewport.id);
 
+    this.dropdown.classList.add('joins-field');
     this._floating = new FloatingController(owner, this.dropdown, {
-      placement: 'bottom-start', offset: 2, matchWidth: true, topLayer: true,
+      host: owner, box: opts?.box, topLayer: true, placement: 'bottom-start', matchWidth: true,
+      gap: opts?.gap,
+      onHide: () => { if (this._onClose) this._onClose(); else this.close(); },
     });
     /* Outside-click dismissal, centralised here so every combo shares it.
        Escape is handled per-component on the trigger/search keydown. */
