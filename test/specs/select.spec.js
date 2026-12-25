@@ -249,11 +249,17 @@ suite('forgo-select', api => {
     await expect(() => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-group')?.textContent).toBe('Fruit');
   });
 
-  test.fixme('searching highlights the matching text', async ({ mount, user, expect }) => {
+  test('searching highlights the matching text', async ({ mount, user, expect }) => {
     await mount('<forgo-select id=s search aria-label="S"><option value=a>Apple</option><option value=b>Banana</option></forgo-select>');
     await user.click('#s');
     await expect(() => document.getElementById('s').shadowRoot.activeElement?.localName).toBe('input');
     await user.type('nan');
     await expect(() => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-option mark')?.textContent).toBe('nan');
+  });
+
+  test('placeholder is live', async ({ mount, expect }) => {
+    const host = await mount('<forgo-select aria-label="S" placeholder="One"><option value=a>A</option></forgo-select>');
+    host.setAttribute('placeholder', 'Two');
+    await expect(() => host.shadowRoot.querySelector('.forgo-combo-placeholder').textContent).toBe('Two');
   });
 });

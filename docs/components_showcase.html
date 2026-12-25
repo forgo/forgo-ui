@@ -90,11 +90,6 @@
       </nav>
 
       <main class="showcase-main">
-        <p class="showcase-intro">
-          Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
-          exposes its surface entirely through CSS custom properties. Each example
-          below ships copyable markup. Flip the dark/light toggle above to see them follow.
-        </p>
 
         <!-- Colors -->
         <div class="section" id="tokens-colors">
@@ -425,7 +420,8 @@
 <forgo-checkbox checked
   label="Email notifications"
   description="Get notified when something changes."></forgo-checkbox>
-<forgo-checkbox label-position="left" label="Label on the left"></forgo-checkbox>
+<forgo-checkbox label="label-position=&quot;right&quot; (default)"></forgo-checkbox>
+<forgo-checkbox label="label-position=&quot;left&quot;" label-position="left"></forgo-checkbox>
                 </template>
               </div>
             </div>
@@ -914,23 +910,15 @@
             </div>
 
             <div class="demo-box">
-              <div class="demo-label">Programmatic options</div>
+              <div class="demo-label">Options from code</div>
               <div class="demo-col">
-                <forgo-select id="demo-dynamic" placeholder="Dynamic options…"></forgo-select>
+                <forgo-select id="demo-dynamic" aria-label="Loaded from code" placeholder="No options yet…"></forgo-select>
                 <forgo-button size="sm" data-action="demo-load-options">Load options</forgo-button>
               </div>
-              <div class="example">
-                <template class="src">
-<forgo-select id="sel"></forgo-select>
-<script type="module">
-  import "./src/index.js";
-  document.getElementById("sel").setOptions([
-    { value: "a", label: "Option A" },
-    { value: "b", label: "Option B" },
-  ]);
-</script>
-                </template>
-              </div>
+              <pre class="api-snippet"><code>select.setOptions([
+  { value: "a", label: "Option A" },
+  { value: "b", label: "Option B" },
+]);</code></pre>
             </div>
           </div>
         </div>
@@ -1025,7 +1013,7 @@
             <code>.png</code> is turned away; size, count and duplicate limits fire <code>reject</code> events with a reason.
           </p>
 
-          <div class="playground" data-tag="forgo-file-drop" data-attrs='{"aria-label":"Attachments","name":"attachments","multiple":true,"accept":"image/*,.pdf","max-size":"5MB"}' data-style="width: min(100%, 420px)"></div>
+          <div class="playground" data-tag="forgo-file-drop" data-attrs='{"label":"Attachments","name":"attachments","multiple":true,"accept":"image/*,.pdf","max-size":"5MB"}' data-style="width: min(100%, 420px)"></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1261,7 +1249,10 @@ s.addEventListener("change", () => console.log(s.value));
         <div class="section" id="code-editor" data-api="forgo-code-editor">
           <h2>Code editor</h2>
           <p class="section-desc"><code>&lt;forgo-code-editor&gt;</code>: many cursors with VS Code's keys and mouse, in a form control. It only draws; an <code>engine</code> handed to it keeps the text, highlights it and runs the commands. Its own engine is plain text. Alt+click adds a cursor; Escape then Tab leaves.</p>
-          <div class="playground" data-tag="forgo-code-editor" data-attrs='{"aria-label":"Source","value":"one\ntwo\nthree"}'></div>
+          <p class="section-desc">Scroll the editor below: the lines that open the block you're in stay pinned at the top (<code>no-sticky</code> turns that off). Highlighting and <code>theme</code> need an engine that has them, such as forgo-rust's.</p>
+          <div class="playground" data-tag="forgo-code-editor" data-style="width: 100%; height: 190px"
+               data-controls='[{"attr":"theme","hide":true},{"attr":"value","hide":true}]'
+               data-attrs='{"aria-label":"Source","tab-size":"2","value":"server:\n  host: localhost\n  port: 8000\n  tls:\n    enabled: true\n    cert: /etc/certs/site.pem\n    key: /etc/certs/site.key\n    renew: weekly\n  limits:\n    requests: 1000\n    window: 60s\n    burst: 50\nlogging:\n  level: info\n  format: json"}'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">In a form, its text from a &lt;template&gt;</div>
@@ -1358,7 +1349,7 @@ server:
             move between headers; <code>single</code> keeps one section open. Collapsed content is out of the tab order.
           </p>
           <div class="playground" data-tag="forgo-accordion"
-               data-content='<forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item><forgo-accordion-item heading="Returns">Return anything within 30 days.</forgo-accordion-item>'></div>
+               data-content='<forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item><forgo-accordion-item heading="Returns" open>Return anything within 30 days.</forgo-accordion-item><forgo-accordion-item heading="Warranty">Covered for two years.</forgo-accordion-item>'></div>
           <div class="playground" data-tag="forgo-accordion-item" data-attrs='{"heading":"Shipping","open":true}'
                data-content='Orders ship within 2–3 business days.'></div>
           <div class="demo-grid">
@@ -1390,8 +1381,8 @@ server:
             <code>aria-pressed</code>.
           </p>
 
-          <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label":"Formatting","variant":"surface"}'
-               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button size="sm" variant="solid" intent="accent">Publish</forgo-button>'></div>
+          <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label":"Formatting","variant":"soft"}'
+               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-icon-button icon="trash" label="Clear formatting"></forgo-icon-button>'></div>
 
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
@@ -1681,8 +1672,8 @@ server:
             <code>&lt;forgo-icon-button&gt;</code> wraps one in an accessible button. Preview
             the full registry in any combination of component, size, and color.
           </p>
-          <div class="playground" data-tag="forgo-icon" data-attrs='{"name":"star"}'
-               data-controls='[{"attr":"name","type":"text"}]'></div>
+          <div class="playground" data-tag="forgo-icon" data-attrs='{"name":"calendar"}'
+               data-controls='[{"attr":"name","type":"icon","label":"name"}]'></div>
           <div class="playground" data-tag="forgo-icon-button" data-attrs='{"icon":"pencil","label":"Edit"}'></div>
 
           <div class="demo-box demo-box-wide">
@@ -1910,8 +1901,8 @@ ForgoToast.err("Something went wrong");</code></pre>
             <code>--forgo-drawer-inset-*</code>) — see <a href="#layout"><code>&lt;forgo-layout&gt;</code></a>.
             <code>modal="false"</code> leaves the page usable and layers by <code>--forgo-drawer-z</code>.
           </p>
-          <div class="playground" data-tag="forgo-drawer" data-attrs='{"label":"Settings"}'
-               data-content='<p>Drawer content.</p>'></div>
+          <div class="playground" data-tag="forgo-drawer" data-attrs='{"open":true,"within":"","modal":"false"}' data-stage="height: 340px; position: relative; overflow: hidden"
+               data-content='<span slot="header">Settings</span><p>Change anything on the right while it is open.</p><forgo-switch checked>Email alerts</forgo-switch><forgo-button slot="footer" variant="solid" intent="accent">Save</forgo-button>'></div>
           <div class="demo-grid">
             <div class="demo-box">
               <div class="demo-label">Right (default)</div>

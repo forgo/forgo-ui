@@ -159,4 +159,16 @@ suite('forgo-toolbar', api => {
     await user.press('End');
     await expect($('late')).toBeFocused();
   });
+
+  test('a page reset (* { margin: 0; padding: 0 }) leaves its spacing alone', async ({ mount, expect }) => {
+    const wrap = await mount('<div><style>* { margin: 0; padding: 0; }</style><forgo-toolbar variant="soft" aria-label="T"><button>a</button><hr><button>b</button></forgo-toolbar></div>');
+    const bar = wrap.querySelector('forgo-toolbar').shadowRoot.querySelector('.bar');
+    await expect(() => getComputedStyle(bar).paddingTop).toBe('3px');
+    await expect(() => getComputedStyle(wrap.querySelector('hr')).marginLeft).toBe('4px');
+  });
+
+  test('vertical: controls keep their own width', async ({ mount, expect }) => {
+    const wrap = await mount('<div><forgo-toolbar orientation="vertical" aria-label="T"><button id=a style="width:30px">a</button><button style="width:120px">wide</button></forgo-toolbar></div>');
+    await expect(() => wrap.querySelector('#a').offsetWidth).toBe(30);
+  });
 });

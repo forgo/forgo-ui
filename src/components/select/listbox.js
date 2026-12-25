@@ -16,6 +16,7 @@ import { uid } from '../../shared/ids.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { VirtualList } from '../../shared/virtual-list.js';
 import { filterOptions, matchRange } from '../../shared/option-query.js';
+import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
 
 const ROW_H = 26;         // px per option (virtual rows are exactly this tall)
@@ -61,7 +62,7 @@ export class ForgoListbox {
        contexts while ARIA id references between trigger and options resolve. */
     const ownerRoot = owner.shadowRoot;
     if (!ownerRoot.adoptedStyleSheets.includes(comboDropdownStyles))
-      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, comboDropdownStyles];
+      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, matchStyles, comboDropdownStyles];
     this.dropdown = document.createElement('div');
     this.dropdown.className = 'forgo-combo-dropdown';
     this.dropdown.id = this.uid;
@@ -257,7 +258,7 @@ export class ForgoListbox {
       index: i, active: el.id === this._activeId, selected: this._isSelected(o.value), disabled: !!o.disabled,
       query, match: matchRange(o.label, query), group: o._group || null,
     });
-    if (!setContent(el, custom)) el.textContent = o.label;
+    if (!setContent(el, custom)) el.append(matchContent(o.label, matchRange(o.label, query)));
     el.dataset.value = o.value;
     /* mousemove, not mouseenter: a list opening under a resting pointer must
        not steal the keyboard's highlight */

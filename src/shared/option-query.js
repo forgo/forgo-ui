@@ -37,11 +37,13 @@ export function matchRange(label, query) {
   /* fold char by char, remembering where each folded char came from */
   let folded = '';
   const from = [];
-  [...String(label)].forEach((ch, i, all) => {
+  let at = 0;
+  for (const ch of String(label)) {
     const f = fold(ch);
-    const at = all.slice(0, i).join('').length;
-    for (const c of f) { folded += c; from.push(at); }
-  });
+    folded += f;
+    for (let k = 0; k < f.length; k++) from.push(at);        // per code unit: an emoji is two
+    at += ch.length;
+  }
   const hit = folded.indexOf(q);
   if (hit < 0) return null;
   const end = hit + q.length < from.length ? from[hit + q.length] : String(label).length;

@@ -36,7 +36,7 @@ import { hover, on, rest, ring } from '../../shared/look.js';
 const styles = css`
   :host {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: var(--forgo-checkbox-align, center);   /* start: level with the first line */
     gap: var(--forgo-space-2, 8px);
     min-height: var(--_size-h, 28px);
     cursor: pointer;
@@ -53,8 +53,6 @@ const styles = css`
     box-sizing: border-box;
     width: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
-    /* centred on the first control-height band, like the label's first line */
-    margin-top: calc((var(--_size-h, 28px) - var(--forgo-checkbox-size, var(--_size-glyph, 16px))) / 2);
     padding: 0;
     border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
     border-radius: var(--forgo-checkbox-radius, var(--forgo-radius-control, 4px));
@@ -115,7 +113,6 @@ const styles = css`
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.2) / 2);
   }
   .label {
     font-size: var(--forgo-checkbox-font-size, var(--_size-text, 0.8125rem));

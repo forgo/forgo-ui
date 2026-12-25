@@ -525,7 +525,10 @@ customElements.whenDefined("forgo-slider").then(function () {
     var tags = section.dataset.api.split(",").map(function (t) { return t.trim(); });
     var lines = [...new Set((await Promise.all(tags.map(meta))).filter(Boolean).map(importLine))];
     if (h2 && lines.length) {
-      h2.after(codeBlock(lines.join("\n"), { language: "js", className: "section-import", label: "Import" }));
+      /* after the description: what it is, then how to load it */
+      var after = h2;
+      while (after.nextElementSibling?.matches(".section-desc")) after = after.nextElementSibling;
+      after.after(codeBlock(lines.join("\n"), { language: "js", className: "section-import", label: "Import" }));
     }
   }));
   await renderApiPanels();

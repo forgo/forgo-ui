@@ -268,4 +268,32 @@ suite('docs', ({ test, each }) => {
     }
     await expect(() => unsorted).toEqual([]);
   });
+
+  test('playgrounds only use real attributes, allowed values and icons, and show something', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'components_showcase.html');
+    const manifest = await (await fetch('../custom-elements.json')).json();
+    const { icons } = await import('../../src/components/icon/registry.js');
+    const api = new Map(manifest.modules.flatMap(m => m.declarations || []).filter(d => d.tagName).map(d => [d.tagName, d]));
+    const problems = [];
+    const check = el => {
+      const d = api.get(el.localName);
+      for (const { name, value } of d ? el.attributes : []) {
+        if (/^(aria-|data-|on)|^(id|class|style|slot|name|for|hidden|tabindex|role)$/.test(name) && !(el.localName === 'forgo-icon' && name === 'name')) continue;
+        const a = d.attributes?.find(x => x.name === name);
+        const words = a && /^'/.test(a.type?.text) && !/string/.test(a.type.text) ? [...a.type.text.matchAll(/'([^']*)'/g)].map(m => m[1]) : null;
+        if (!a && !['selected', 'aria-selected'].includes(name)) problems.push(`<${el.localName} ${name}>: not an attribute it has`);
+        else if (words && value && !words.includes(value)) problems.push(`<${el.localName} ${name}="${value}">: not one of ${words}`);
+        if ((name === 'icon' || (el.localName === 'forgo-icon' && name === 'name')) && value && value !== 'none' && !icons[value]) problems.push(`<${el.localName}>: no icon "${value}"`);
+      }
+    };
+    for (const pg of doc.querySelectorAll('.playground')) {
+      win.location.hash = pg.closest('.section').id;
+      await new Promise(r => setTimeout(r, 40));
+      const stage = pg.querySelector('.pg-stage');
+      stage.querySelectorAll('*').forEach(check);
+      if (![...stage.children].some(n => n.offsetWidth > 4 && n.offsetHeight > 4)) problems.push(`${pg.dataset.tag}: nothing to see`);
+    }
+    doc.querySelectorAll('.example-preview *').forEach(check);
+    await expect(() => [...new Set(problems)]).toEqual([]);
+  });
 });

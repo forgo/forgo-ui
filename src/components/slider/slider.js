@@ -74,7 +74,7 @@ import { startDrag } from '../../shared/pointer-drag.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
-import { shadow, ring, intentStyles, syncLook } from '../../shared/look.js';
+import { intentStyles, ring, shadow, syncLook, tip } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -125,9 +125,8 @@ const styles = css`
     position: absolute; display: none; white-space: nowrap; pointer-events: none;
     padding: 2px 6px; border-radius: var(--forgo-radius-control, 4px);
     font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums;
-    background: var(--forgo-slider-tooltip-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
-    color: var(--forgo-slider-tooltip-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
+    background: var(--forgo-slider-tooltip-bg, ${tip.bg});
+    color: var(--forgo-slider-tooltip-fg, ${tip.fg});
     bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
   }
   :host([tooltip="always"]) .tip,

@@ -314,4 +314,13 @@ suite('forgo-combobox', api => {
     host.value = 'nyc';
     await expect(() => field(host).value).toBe('New York (NYC)');
   });
+
+  test('highlighting a match keeps the text whole, spaces included', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="City"><option>San Francisco</option><option>Seattle</option></forgo-combobox>');
+    await user.click(() => host.shadowRoot.querySelector('.field'));
+    await user.type('fran');
+    const row = () => host.shadowRoot.querySelector('.option');
+    await expect(() => row().innerText).toBe('San Francisco');
+    await expect(() => row().querySelector('mark').textContent).toBe('Fran');
+  });
 });

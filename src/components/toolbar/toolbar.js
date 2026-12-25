@@ -20,6 +20,7 @@
  * @attr {'soft'|'ghost'} [variant=ghost] - soft: a filled, bordered bar.
  * @attr {'sm'|'md'|'lg'} size - Passed to unsized controls inside.
  * @slot - The controls; <hr> becomes a separator.
+ * @csspart bar - The bar.
  */
 import { ForgoBase, css, isDisabled, sizeInheritStyles } from '../base.js';
 import { tabbables, deepActive } from '../../shared/tabbables.js';
@@ -27,28 +28,33 @@ import { composedContains, focusControl } from '../../shared/trigger.js';
 import { ownsKey } from '../../shared/key-owner.js';
 import { isRtl } from '../../shared/dir.js';
 import { nextIndex } from '../../shared/list-keys.js';
-import { borderHover } from '../../shared/look.js';
 
 const styles = css`
-  :host {
+  :host { display: block; max-width: 100%; }
+  :host([orientation="vertical"]) { display: inline-block; }
+  .bar {
     display: flex; flex-wrap: wrap; align-items: center; box-sizing: border-box;
-    gap: var(--forgo-toolbar-gap, var(--forgo-space-1, 4px));
+    gap: var(--forgo-toolbar-gap, 2px);
     padding: var(--forgo-toolbar-pad, 0);
     background: var(--forgo-toolbar-bg, transparent);
     border: var(--forgo-border-width, 1px) solid var(--forgo-toolbar-border, transparent);
     border-radius: var(--forgo-toolbar-radius, var(--forgo-radius-control, 4px));
   }
-  :host([variant="soft"]) {
-    padding: var(--forgo-toolbar-pad, 4px);
+  /* the corners follow the controls inside: their radius plus the space around them */
+  :host([variant="soft"]) .bar {
+    --_pad: var(--forgo-toolbar-pad, 3px);
+    padding: var(--_pad);
     background: var(--forgo-toolbar-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
     border-color: var(--forgo-toolbar-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    border-radius: var(--forgo-toolbar-radius, calc(var(--forgo-radius-control, 4px) + var(--_pad)));
   }
-  :host([orientation="vertical"]) { display: inline-flex; flex-direction: column; align-items: stretch; }
+  /* one column of controls at their own width, not stretched to the widest */
+  :host([orientation="vertical"]) .bar { flex-direction: column; flex-wrap: nowrap; }
   ::slotted(hr) {
-    align-self: stretch; width: 1px; height: auto; margin: 2px var(--forgo-space-1, 4px); border: 0;
-    background: var(--forgo-toolbar-sep, ${borderHover});
+    align-self: stretch; width: 1px; height: auto; margin: 3px 4px !important; border: 0 !important;
+    background: var(--forgo-toolbar-sep, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
-  :host([orientation="vertical"]) ::slotted(hr) { width: auto; height: 1px; margin: var(--forgo-space-1, 4px) 2px; }
+  :host([orientation="vertical"]) ::slotted(hr) { width: auto; height: 1px; margin: 4px 3px !important; }
 `;
 
 /* Was the latest input a Tab press? Only Tab entry is redirected to the
@@ -64,7 +70,7 @@ export class ForgoToolbar extends ForgoBase {
     super();
     this._internals = this.attachInternals();
     this._internals.role = 'toolbar';
-    this.createShadow([styles, sizeInheritStyles]).innerHTML = '<slot></slot>';
+    this.createShadow([styles, sizeInheritStyles]).innerHTML = '<div class="bar" part="bar"><slot></slot></div>';
     this._slot = this.shadowRoot.querySelector('slot');
     this._slot.addEventListener('slotchange', () => this._syncSeparators());
     this.addEventListener('keydown', e => this._onKey(e));

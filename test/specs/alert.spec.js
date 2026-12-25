@@ -72,4 +72,11 @@ suite('forgo-alert', api => {
     await expect(() => getComputedStyle(box()).borderLeftColor).toBe('rgb(1, 2, 3)');
     await expect(box).toHaveRole('alert');
   });
+
+  test('long text wraps within a comfortable width, and stops at a number of lines', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-alert heading="Long" style="--forgo-alert-max-lines: 3">${'many words here '.repeat(200)}</forgo-alert>`);
+    const body = () => host.shadowRoot.querySelector('.body');
+    await expect(() => host.getBoundingClientRect().width <= 640).toBe(true);
+    await expect(() => Math.round(body().clientHeight / parseFloat(getComputedStyle(body()).lineHeight))).toBe(3);
+  });
 });

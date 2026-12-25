@@ -9,7 +9,8 @@
  *     text(name)  the color as text: light enough on dark, dark enough on light
  *   each can be set exactly: --forgo-<name>-hover | -active | -soft | -border | -fg | -text
  *
- *   ring  ringDanger  hoverBg  borderHover  overlay  shadow.sm|md|lg  syntax(role)
+ *   tint(name, '30%')   ring  ringDanger  hoverBg  borderHover  overlay  shadow.sm|md|lg
+ *   tip.bg  tip.fg   syntax(role)
  *
  *   for a host with intent / color / variant attributes
  *     intentStyles(fallback)   adopt it: gives the host --_i (its color), --_i-text (as text)
@@ -44,7 +45,7 @@ const SOFT = 'var(--forgo-soft-strength, 10%)';
 
 /* ── the formulas ────────────────────────────────────────────────────── */
 const darker = (c, by) => `color-mix(in oklab, black ${by}, ${c})`;
-const tint = (c, by) => `color-mix(in srgb, ${c} ${by}, transparent)`;
+const see = (c, by) => `color-mix(in srgb, ${c} ${by}, transparent)`;
 /* black and white contrast equally at luminance 0.179, which is lab lightness 49.4;
    the multiplier pushes either side to the end of the scale */
 const readable = c => `lab(from ${c} calc((49.4 - l) * 999) 0 0 / 1)`;
@@ -57,10 +58,13 @@ const known = name => { if (!REST[name]) throw new Error(`look: unknown intent "
 export const rest = name => known(name);
 export const hover = name => `var(--forgo-${name}-hover, ${darker(known(name), HOVER_SHIFT)})`;
 export const active = name => `var(--forgo-${name}-active, ${darker(known(name), ACTIVE_SHIFT)})`;
-export const soft = name => `var(--forgo-${name}-soft, ${tint(known(name), SOFT)})`;
-export const line = name => `var(--forgo-${name}-border, ${tint(known(name), '25%')})`;
+export const soft = name => `var(--forgo-${name}-soft, ${see(known(name), SOFT)})`;
+export const line = name => `var(--forgo-${name}-border, ${see(known(name), '25%')})`;
 export const on = name => `var(--forgo-${name}-fg, ${readable(known(name))})`;
 export const text = name => `var(--forgo-${name}-text, ${name === 'neutral' ? known(name) : asText(known(name))})`;
+
+/** An intent's color at any strength: tint('accent', '30%'). */
+export const tint = (name, by) => see(known(name), by);
 
 /* ── shared effects ──────────────────────────────────────────────────── */
 export const ring = `var(--forgo-ring, 0 0 0 1px ${BG}, 0 0 0 3px ${REST.accent})`;
@@ -68,6 +72,8 @@ export const ringDanger = `var(--forgo-ring-danger, 0 0 0 1px ${BG}, 0 0 0 3px $
 export const hoverBg = `var(--forgo-hover-bg, ${RAISED})`;
 export const borderHover = `var(--forgo-border-hover, color-mix(in oklab, ${BORDER} 80%, ${FG}))`;
 export const overlay = 'var(--forgo-overlay-bg, light-dark(rgb(24 24 27 / 0.35), rgb(0 0 0 / 0.6)))';
+/* a tooltip inverts the page, so it stands out from whatever it's shown over */
+export const tip = { bg: `var(--forgo-tip-bg, ${FG})`, fg: `var(--forgo-tip-fg, ${BG})` };
 const shade = (box, light, dark) => `${box} light-dark(rgb(24 24 27 / calc(var(--forgo-shadow-strength, 1) * ${light})), rgb(0 0 0 / calc(var(--forgo-shadow-strength, 1) * ${dark})))`;
 export const shadow = {
   sm: `var(--forgo-shadow-sm, ${shade('0 1px 2px', 0.08, 0.4)})`,
@@ -91,8 +97,8 @@ export const syntaxStyles = SYNTAX_ROLES.map(r => `.tok-${r} { color: ${syntax(r
 export const own = {
   hover: `var(--_i-hover, ${darker('var(--_i)', HOVER_SHIFT)})`,
   active: `var(--_i-active, ${darker('var(--_i)', ACTIVE_SHIFT)})`,
-  soft: `var(--_i-soft, ${tint('var(--_i)', SOFT)})`,
-  line: `var(--_i-line, ${tint('var(--_i)', '25%')})`,
+  soft: `var(--_i-soft, ${see('var(--_i)', SOFT)})`,
+  line: `var(--_i-line, ${see('var(--_i)', '25%')})`,
   on: `var(--_i-on, ${readable('var(--_i)')})`,
 };
 
@@ -116,21 +122,22 @@ export function intentStyles(fallback = 'neutral') {
 export function variantStyles(fallback, { interactive = true } = {}) {
   /* state: '' | ':hover' | ':active'. Only a hovered or held component pays for
      that state's colors: nothing about it exists the rest of the time. */
+  const live = state => (state ? `${state}:not([disabled], :disabled)` : '');      // a disabled host never reacts
   const when = (v, state = '') => (v === fallback
-    ? `:host([variant="${v}"]${state}), :host(:not([variant])${state})` : `:host([variant="${v}"]${state})`);
+    ? `:host([variant="${v}"]${live(state)}), :host(:not([variant])${live(state)})` : `:host([variant="${v}"]${live(state)})`);
   const moved = (state, shift, exact, solid) => `
-  :host(${state}) {
-    --_v-bg: var(${exact}, ${tint('var(--_i)', shift)});
+  :host(${live(state)}) {
+    --_v-bg: var(${exact}, ${see('var(--_i)', shift)});
     --_v-fg: var(${exact}-fg, color-mix(in oklab, ${FG} min(100%, ${shift} * 2), var(--_i-text)));
     ${exact}-fg: ${readableOver(`var(${exact})`)};
   }
-  :host(:not([variant="solid"])${state}) { --_v-bd: var(${exact}, var(--_v-edge, transparent)); }
-  ${when('soft', state)} { --_v-bg: var(${exact}, ${tint('var(--_i)', `calc(${SOFT} + ${shift})`)}); }
+  :host(:not([variant="solid"])${live(state)}) { --_v-bd: var(${exact}, var(--_v-edge, transparent)); }
+  ${when('soft', state)} { --_v-bg: var(${exact}, ${see('var(--_i)', `calc(${SOFT} + ${shift})`)}); }
   ${when('solid', state)} { --_v-bg: ${solid}; --_v-fg: var(--_i-on, ${readableOver('var(--_v-bg)')}); --_v-bd: var(--_v-bg); }`;
   return `
   :host { --_v-bg: transparent; --_v-fg: var(--_i-text); --_v-bd: var(--_v-edge, transparent); }
   ${when('soft')} { --_v-bg: ${own.soft}; }
-  ${when('outline')} { --_v-edge: ${tint('var(--_i)', '45%')}; }
+  ${when('outline')} { --_v-edge: ${see('var(--_i)', '45%')}; }
   ${when('solid')} { --_v-bg: var(--_i); --_v-fg: ${own.on}; --_v-bd: var(--_i); }
   ${!interactive ? '' : `${moved(':hover', HOVER_SHIFT, '--_i-hover', own.hover)}
   ${moved(':active', ACTIVE_SHIFT, '--_i-active', own.active)}`}`;

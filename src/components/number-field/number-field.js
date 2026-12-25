@@ -33,7 +33,7 @@
  * @csspart decrement - The − button.
  * @csspart increment - The + button.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 import { rest, ring } from '../../shared/look.js';
@@ -41,7 +41,7 @@ import { rest, ring } from '../../shared/look.js';
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .control {
-    display: inline-flex; align-items: stretch; box-sizing: border-box;
+    display: inline-flex; align-items: stretch; box-sizing: border-box; flex: 1;
     height: var(--forgo-number-field-h, var(--_size-h, 28px));
     border: var(--forgo-border-width, 1px) solid var(--forgo-number-field-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-number-field-radius, var(--forgo-radius-control, 4px));
@@ -54,7 +54,7 @@ const styles = css`
   }
   :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
   .field {
-    width: 8ch; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
+    width: 8ch; flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
     color: var(--forgo-number-field-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font: inherit; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.8125rem)); font-variant-numeric: tabular-nums;
   }
@@ -71,7 +71,7 @@ const styles = css`
 const MINUS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 
 export class ForgoNumberField extends FormControl {
-  static observedAttributes = ['value', 'min', 'max', 'step', 'placeholder', 'disabled', 'readonly', 'required', 'aria-label'];
+  static observedAttributes = ['value', 'min', 'max', 'step', 'placeholder', 'disabled', 'readonly', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
@@ -110,6 +110,7 @@ export class ForgoNumberField extends FormControl {
   }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     if (name === 'value' && this._default !== undefined) { this._field.value = val || ''; this._committed = this._field.value; }
     this._sync();
   }

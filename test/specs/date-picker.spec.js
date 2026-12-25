@@ -213,4 +213,14 @@ suite('forgo-date-picker', api => {
     await expect(() => focusedDate(h)).toBe('2026-03-15');
     await user.press('Escape');
   });
+
+  test('the whole date shows without scrolling, at every size; width overrides', async ({ mount, expect }) => {
+    for (const size of ['sm', 'md', 'lg']) {
+      const host = await mount(`<forgo-date-picker aria-label="D" size="${size}" value="2026-10-01"></forgo-date-picker>`);
+      const f = host.shadowRoot.querySelector('.field');
+      await expect(() => f.scrollWidth <= f.clientWidth).toBe(true);
+    }
+    const wide = await mount('<forgo-date-picker aria-label="D" width="260"></forgo-date-picker>');
+    await expect(() => Math.round(wide.shadowRoot.querySelector('.control').getBoundingClientRect().width)).toBe(260);
+  });
 });

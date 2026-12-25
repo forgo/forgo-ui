@@ -142,11 +142,11 @@ const styles = css`
 
   .header {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px);
-    padding: var(--forgo-space-3, 12px) var(--forgo-space-4, 16px);
-    border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    padding: var(--forgo-drawer-header-pad, var(--forgo-space-4, 16px) var(--forgo-space-3, 12px) var(--forgo-space-2, 8px) var(--forgo-space-5, 20px));
+    border-bottom: var(--forgo-drawer-rule, 0px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
   .header.empty { justify-content: flex-end; }
-  .title { flex: 1; margin: 0; font-size: var(--forgo-font-size-base, 0.875rem); font-weight: 600; }
+  .title { flex: 1; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; }
   .header.empty .title { display: none; }
   .close {
     display: inline-flex; align-items: center; justify-content: center;
@@ -157,8 +157,12 @@ const styles = css`
   .close:focus-visible { outline: none; box-shadow: ${ring}; }
   .close svg { width: 16px; height: 16px; }
   :host([no-close-button]) .close { display: none; }
-  .body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--forgo-drawer-pad, var(--forgo-space-4, 16px)); }
-  .footer { padding: var(--forgo-space-3, 12px) var(--forgo-space-4, 16px); border-top: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  .body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--forgo-drawer-pad, var(--forgo-space-2, 8px) var(--forgo-space-5, 20px) var(--forgo-space-5, 20px)); }
+  .footer {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--forgo-space-2, 8px);
+    padding: var(--forgo-drawer-footer-pad, var(--forgo-space-3, 12px) var(--forgo-space-5, 20px) var(--forgo-space-4, 16px));
+    border-top: var(--forgo-drawer-rule, 0px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+  }
   .footer.empty { display: none; }
 `;
 

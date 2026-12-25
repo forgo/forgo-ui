@@ -46,7 +46,22 @@
 
 ### New
 - `forgo-code-editor`: many cursors, VS Code's keys and mouse, folding; highlighting from an engine handed to it.
-- Fixed: button and badge labels cut off the tails of g, p, y.
+- Found text looks the same everywhere (combobox, select search; `shared/match.js`), themed by `--forgo-match-*`.
+- Tooltips invert the page's colors (`--forgo-tip-bg` / `-fg`), so they stand out anywhere; they stay inside the window.
+- `forgo-accordion variant="outline | soft"`; tree guide lines; `width` on date-picker and number-field.
+
+### Fixed
+- Button and badge labels cut off the tails of g, p, y. Icons now take the color of the text around them.
+- Disabled buttons still reacted to hover and press.
+- Checkbox and radio: centred on their text, with a description too (`--forgo-checkbox-align: start` for the old way).
+- A pinch-zoomed page inside `forgo-layout` could not be panned to its top and bottom.
+- Matching text in a combobox lost its spaces; highlighting was off by one after an emoji.
+- Toolbar and tabs lost their spacing to a page reset (`* { margin: 0; padding: 0 }`).
+- `placeholder` is live on select, multiselect, tags and creatable; `size` works on copy-button; a tab's `value` can be set.
+- The date field was too narrow for a date. Alerts have a maximum width and number of lines.
+
+### Changed
+- `forgo-file-drop label` is shown as a title. `--forgo-accordion-pad` is now `-heading-pad` and `-content-pad`.
 
 ## Unreleased (v0.3)
 

@@ -55,7 +55,6 @@
   max-width: 1100px;
   padding: var(--forgo-space-6, 24px) var(--forgo-space-8, 32px) 48px;
 }
-.showcase-intro { margin-bottom: var(--forgo-space-6, 24px); color: var(--forgo-fg-2); font-size: var(--forgo-font-size-sm); }
 
 /* Section visibility — only the active section shows. JS adds
    data-active to the matching section based on URL hash. */
@@ -80,15 +79,20 @@
   margin-bottom: var(--forgo-space-12, 48px);
 }
 
+/* what it is, a sentence or two about it, how to load it, then try it */
 .section>h2 {
-  color: var(--forgo-fg-muted);
-  margin-bottom: var(--forgo-space-4, 16px);
+  margin: 0 0 var(--forgo-space-2);
+  font-size: var(--forgo-font-size-xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--forgo-fg);
 }
 
 .section>p.section-desc {
-  color: var(--forgo-fg-muted);
-  font-size: var(--forgo-font-size-sm);
-  margin: -8px 0 16px;
+  max-width: 80ch;
+  color: var(--forgo-fg-2);
+  font-size: var(--forgo-font-size-base);
+  margin: 0 0 var(--forgo-space-4);
 }
 
 .demo-grid {
@@ -435,7 +439,7 @@ forgo-code.api-snippet { display: block; margin-top: var(--forgo-space-2, 8px); 
 .emit-stats { display: block; margin: -4px 0 8px; font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-fg-muted); }
 
 /* ── section import line ─────────────────────────────────────────── */
-forgo-code.section-import { display: block; margin: -2px 0 10px; max-width: 640px; }
+forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); max-width: 640px; }
 
 /* ── playground ──────────────────────────────────────────────────── */
 .playground {
@@ -459,6 +463,9 @@ forgo-code.section-import { display: block; margin: -2px 0 10px; max-width: 640p
 .pg-controls { display: flex; flex-direction: column; gap: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
 .pg-group { display: flex; flex-direction: column; gap: 6px; }
 .pg-group-title { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--forgo-fg-muted); }
+.pg-behavior { --forgo-accordion-border: transparent; --forgo-accordion-font-size: 12px; --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-heading-pad: 4px 0; --forgo-accordion-content-pad: 6px 0 0; }
+.pg-behavior .pg-group { margin: 0; }
+.pg-stage { flex-wrap: wrap; gap: 12px; }
 .pg-note { margin: 0; font-size: 12px; color: var(--forgo-fg-muted); }
 .pg-methods { display: flex; flex-wrap: wrap; gap: 6px; }
 .pg-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
@@ -480,10 +487,10 @@ forgo-code.section-import { display: block; margin: -2px 0 10px; max-width: 640p
 
 .context-target {
   display: grid; place-items: center; min-height: 96px; padding: 16px; width: 100%; box-sizing: border-box;
-  border: 1px dashed var(--forgo-border-strong, #3f3f46); border-radius: var(--forgo-radius-control, 4px);
+  border: 1px dashed var(--forgo-fg-muted); border-radius: var(--forgo-radius-control, 4px);
   color: var(--forgo-fg-2); font-size: var(--forgo-font-size-sm); user-select: none;
 }
-.context-target:focus-visible { outline: 2px solid var(--forgo-focus-ring, #60a5fa); outline-offset: 2px; }
+.context-target:focus-visible { outline: 2px solid var(--forgo-accent); outline-offset: 2px; }
 
 .split-pane {
   display: grid; place-items: center; height: 100%; box-sizing: border-box; padding: 12px;

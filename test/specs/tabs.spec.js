@@ -197,4 +197,11 @@ suite('forgo-tabs', api => {
     await expect(() => host.querySelector('[value="wide"]').hidden).toBe(false);
     await expect(() => right(host.shadowRoot.querySelector('.overflow')) <= right(host) + 0.5).toBe(true);
   });
+
+  test('a tab\'s value can be set from code', async ({ mount, expect }) => {
+    const host = await mount('<forgo-tabs-line value="b"><forgo-tab>A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line>');
+    host.querySelector('forgo-tab').value = 'a';
+    host.value = 'a';
+    await expect(() => host.querySelector('[value="a"]').hasAttribute('selected')).toBe(true);
+  });
 });

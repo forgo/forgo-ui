@@ -24,8 +24,9 @@ import { INTENTS, rest, on, hover, active, borderHover, overlay, shadow, ring } 
 
 const styles = css`
   dialog {
-    box-sizing: border-box; max-width: var(--forgo-modal-width, 400px); width: 90%;
-    margin: auto; padding: var(--forgo-space-5, 20px);
+    box-sizing: border-box; width: min(var(--forgo-modal-width, 420px), 100vw - 2 * var(--forgo-space-4, 16px));
+    max-height: calc(100dvh - 2 * var(--forgo-space-4, 16px)); overflow: auto;
+    margin: auto; padding: var(--forgo-modal-pad, var(--forgo-space-5, 20px));
     background: var(--forgo-modal-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     border: var(--forgo-border-width, 1px) solid var(--forgo-modal-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
@@ -33,8 +34,8 @@ const styles = css`
     box-shadow: ${shadow.lg};
   }
   dialog::backdrop { background: ${overlay}; }
-  h3 { margin: 0 0 var(--forgo-space-3, 12px); font-size: var(--forgo-font-size-lg, 1.1rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-base, 0.875rem); margin-bottom: var(--forgo-space-5, 20px); }
+  h3 { margin: 0 0 6px; font-size: 1rem; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, 0.8125rem); line-height: 1.6; margin-bottom: var(--forgo-space-5, 20px); overflow-wrap: anywhere; }
   .body p { margin: 0; }
   input {
     width: 100%; box-sizing: border-box; min-height: var(--forgo-control-h, 28px);
@@ -48,8 +49,8 @@ const styles = css`
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--forgo-space-1, 4px);
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500;
-    min-height: var(--forgo-control-h-sm, 24px); padding: 0 var(--forgo-space-2, 8px);
+    font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: var(--forgo-weight-medium, 500);
+    min-height: var(--forgo-control-h, 28px); padding: 0 var(--forgo-space-3, 12px);
     border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
     background: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     cursor: pointer; line-height: 1; transition: background var(--forgo-transition, 150ms ease), color var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
@@ -57,7 +58,7 @@ const styles = css`
   .btn:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); border-color: ${borderHover}; }
   .btn:focus-visible { box-shadow: ${ring}; outline: none; }
   ${INTENTS.map(n => `
-  .btn-${n} { background: ${rest(n)}; color: ${on(n)}; border-color: ${rest(n)}; font-weight: 600; }
+  .btn-${n} { background: ${rest(n)}; color: ${on(n)}; border-color: ${rest(n)}; }
   .btn-${n}:hover { background: ${hover(n)}; border-color: ${hover(n)}; }
   .btn-${n}:active { background: ${active(n)}; border-color: ${active(n)}; }`).join('')}
 `;

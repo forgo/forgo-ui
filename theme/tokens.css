@@ -9,7 +9,9 @@
  * Anything worked out can also be set exactly:
  *   --forgo-<intent>-hover | -active | -soft | -border | -fg | -text
  *   --forgo-ring, --forgo-ring-danger, --forgo-hover-bg, --forgo-border-hover,
- *   --forgo-overlay-bg, --forgo-shadow-sm | -md | -lg, --forgo-syntax-<role>
+ *   --forgo-overlay-bg, --forgo-shadow-sm | -md | -lg, --forgo-syntax-<role>,
+ *   --forgo-tip-bg | -fg (tooltips),
+ *   --forgo-match-bg | -fg | -radius | -shadow | -decoration | -weight (found text)
  * and for one variant only:
  *   :state(ghost):state(accent) { --forgo-accent-hover: … }
  *

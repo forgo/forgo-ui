@@ -44,7 +44,8 @@ import { ring, own, intentStyles, variantStyles, syncLook } from '../../shared/l
 const ICONS = { success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
 
 const styles = css`
-  :host { display: block; }
+  /* never wider than comfortable reading, nor than the window with room around it */
+  :host { display: block; max-width: min(var(--forgo-alert-max-width, 40rem), 100vw - 2 * var(--forgo-space-4, 16px)); }
   :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: ${own.line}; }
   :host([hidden]) { display: none; }
   .alert {
@@ -57,7 +58,7 @@ const styles = css`
     color: var(--forgo-alert-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-size: var(--forgo-alert-font-size, var(--forgo-font-size-sm, 0.8125rem));
   }
-  .icon { color: var(--_i); line-height: 0; padding-top: 1px; }
+  .icon { color: var(--_i); line-height: 0; align-self: var(--forgo-alert-icon-align, center); }
   .icon svg { width: 16px; height: 16px; }
   :host([icon="none"]) .icon { display: none; }
   :host([icon="none"]) .alert { grid-template-columns: minmax(0, 1fr) auto; }
@@ -67,14 +68,17 @@ const styles = css`
   :host(:not([heading]):not(:state(slot-heading))) .heading { display: none; }
   .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; overflow-wrap: anywhere; }
   .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); line-height: 1.5; overflow-wrap: anywhere; }
+  /* past this many lines, an ellipsis: a long message must not take over the page */
+  .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-alert-max-lines, 8); overflow: hidden; }
   .actions { display: flex; gap: 8px; margin-top: 8px; }
   :host(:not(:state(slot-actions))) .actions { display: none; }
   .dismiss {
     display: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
-    background: transparent; color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer; line-height: 0;
+    margin: -4px -6px -4px 0;      /* as far from the corner as it is from the top */
+    background: color-mix(in srgb, var(--_i) 10%, transparent); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer; line-height: 0;
   }
   :host([dismissible]) .dismiss { display: inline-flex; align-items: center; justify-content: center; }
-  .dismiss:hover { background: color-mix(in srgb, var(--_i) 15%, transparent); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .dismiss:hover { background: color-mix(in srgb, var(--_i) 22%, transparent); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .dismiss:focus-visible { outline: none; box-shadow: ${ring}; }
   /* on a solid color everything takes the one readable text color */
   :host([variant="solid"]) :is(.alert, .icon, .body, .dismiss) { color: var(--forgo-alert-fg, var(--_v-fg)); }
