@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>forgo/ui · Lab: theme model, attributes, popup gap</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../../theme/default-theme.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./language.css">
+  <script src="../theme.js"></script>
+</head>
+
+<body>
+  <!-- Throwaway: compares proposals before the library changes. Delete once decided. -->
+  <header class="top">
+    <a class="showcase-brand" href="../index.html"><span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span></a>
+    <nav aria-label="Sections">
+      <a class="showcase-toplink" href="#theme">A. Theme</a>
+      <a class="showcase-toplink" href="#variant">B. Attributes</a>
+      <a class="showcase-toplink" href="#gap">C. Popup gap</a>
+      <a class="showcase-toplink" href="#speed">Speed</a>
+    </nav>
+    <forgo-segmented id="theme-mode" aria-label="Page theme" value="system">
+      <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+    </forgo-segmented>
+  </header>
+
+  <main>
+    <section id="theme" aria-labelledby="theme-h">
+      <h2 id="theme-h">A. How should a theme be written?</h2>
+      <p>The same screen under three models, dark and light. Change the accent: each model gets that one change
+        and nothing else, so you can see what follows and what goes stale. The CSS under each is live, so edit it.</p>
+      <div class="bar">
+        <div class="ctl"><span id="l-look">Look</span>
+          <forgo-segmented id="look" aria-labelledby="l-look" values="Today,Ember" value="Today"></forgo-segmented></div>
+        <div class="ctl"><span>New accent</span>
+          <forgo-color-swatch id="accent" label="New accent" value="#e11d8f" show-value></forgo-color-swatch>
+          <forgo-button id="apply-accent" size="sm">Apply to all three</forgo-button>
+          <forgo-button id="reset" size="sm" variant="ghost">Reset</forgo-button></div>
+        <forgo-switch id="white" size="sm">Hybrid: override with white text on accent</forgo-switch>
+      </div>
+      <div id="models" class="models"></div>
+      <p class="note">Everything here is a real forgo component except the open list and the dialog card, which are drawn so they can stay open.
+        The page maps the proposed names onto today's variables. Border width isn't shown: components hard-code it today.
+        In A1 and A3 the text on a solid color is black or white, whichever contrasts more. A theme can set it by hand.</p>
+    </section>
+
+    <section id="variant" aria-labelledby="variant-h">
+      <h2 id="variant-h">B. How do you say how a component should look?</h2>
+      <p><strong>This is separate from the theme choice above.</strong> It's about the attributes you write in HTML. The proposal gives each idea its own word:</p>
+      <ul class="words">
+        <li><code>variant</code> is how strong it looks: solid, soft, outline, ghost.</li>
+        <li><code>intent</code> is what it means: neutral, accent, success, warn, danger, confidential. The theme decides the color.</li>
+        <li><code>color</code> is an actual color: <code>teal</code>, <code>#7c5cff</code>. For things people color themselves, like tags and calendar entries.</li>
+      </ul>
+      <p>Nothing is implied: with no meaning and no color written, a component is always neutral.</p>
+      <div class="scroll"><table id="needs" class="needs">
+        <thead><tr><th scope="col">Need</th><th scope="col">Proposed</th><th scope="col">Today's library</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>Every combination</h3>
+      <p>The last two rows use a plain color. Its hover, press, tint, border and text color are worked out from it.
+        Hover, then hold a button down. <strong>Shift</strong> is how far a color moves from its resting shade: solids get darker, tints get stronger.
+        Or set an exact color for one intent: it replaces the shift in every variant (the hybrid screens above follow too), or only in the variant you choose. Either way, the text is chosen again for each state.</p>
+      <div class="bar" id="press-controls"></div>
+      <div class="scroll"><table id="grid" class="grid"></table></div>
+    </section>
+
+    <section id="gap" aria-labelledby="gap-h">
+      <h2 id="gap-h">C. How far should a popup sit from its field?</h2>
+      <p>Each layer can set a gap, and the most specific one wins. With nothing set, fields use 0px and menus 4px.
+        At 0 the two boxes share an edge. The shadow never falls on the field.
+        “Count as joined up to” keeps the facing corners joined across a small gap: set the theme gap to 4 and this to 4.</p>
+      <div class="bar" id="gap-controls"></div>
+      <div class="gaps">
+        <figure><figcaption>Select</figcaption><div class="pop select" data-kind="select"></div></figure>
+        <figure><figcaption>Select, this instance</figcaption><div class="pop select" id="gap-instance" data-kind="select"></div></figure>
+        <figure><figcaption>Select, opened upward</figcaption><div class="pop select up" data-kind="select"></div></figure>
+        <figure><figcaption>Menu, wider than its button</figcaption><div class="pop menu" data-kind="menu"></div></figure>
+      </div>
+      <p class="note">The menu's far corner stays round because nothing touches it. Set “Whole theme” to 0 to see the menu join its button.</p>
+      <h3>Any single corner</h3>
+      <p>Real buttons. A radius variable takes one value, or four: top-left, top-right, bottom-right, bottom-left.</p>
+      <div class="bar" id="corners"></div>
+      <p class="note">Drawn with CSS, not the real popup code, which can't do this yet. Click a field to close or open it.</p>
+    </section>
+
+    <section id="speed" aria-labelledby="speed-h">
+      <h2 id="speed-h">Speed: where should hover and soft tints be worked out?</h2>
+      <p>25 derived values (5 colors × 5 states), three ways. Style and layout only, no painting; median of 7 runs.</p>
+      <div class="bar"><forgo-button id="run-speed" variant="primary">Run</forgo-button><span id="speed-status" role="status"></span></div>
+      <div class="scroll"><table class="speed" id="speed-table" hidden>
+        <thead><tr><th scope="col">Worked out</th><th scope="col">Follows an accent set on any element?</th><th scope="col">Create 1,000</th><th scope="col">Create 5,000</th><th scope="col">Re-theme 1,000</th><th scope="col">Re-theme 5,000</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div id="speed-root" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <forgo-modal id="lab-modal" heading="Delete project?" danger>This can't be undone.</forgo-modal>
+  <script type="module" src="../../src/index.js"></script>
+  <script type="module" src="./language.js"></script>
+</body>
+
+</html>
