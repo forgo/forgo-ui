@@ -70,6 +70,7 @@
   Type anything ("oct 1", "+3d", "tomorrow 2pm", a pasted timestamp) and see what it becomes; ↑ / ↓ change the part under the
   caret. `format`, `granularity` (year to nanosecond), `presets`, `time-zone` (UTC by default, always shown), `disabledDate`,
   jump by month and year. Values stay ISO 8601. The field fits its longest text, or `width`.
+- `time-zone` takes a place, or an offset (`+02:00`, `UTC+2`). Playgrounds show the current value in their markup, and apply as you type.
 - Select family and combobox: `popup-width` (`content`, a length, or the field's), `--forgo-<tag>-popup-width`, `--forgo-popup-width`.
 - Slider `tick-labels="all | ends"`; labels that would overlap are left out.
 

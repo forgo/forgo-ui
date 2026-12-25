@@ -21,7 +21,7 @@
  * @attr {string} min - Native: Earliest allowed moment.
  * @attr {string} max - Native: Latest allowed moment.
  * @attr {boolean} range - Two moments.
- * @attr {string} [time-zone=UTC] - The zone it's shown and typed in: "UTC", "local", a name ("Europe/Paris"), or "none".
+ * @attr {string} [time-zone=UTC] - The zone it's shown and typed in: "UTC", "local", a place ("America/Chicago", which follows its clock changes), an offset ("+02:00", "UTC+2"), or "none". Prefer places to abbreviations: "CST" means several zones, and browsers differ on them.
  * @attr {string} format - How it's shown: a pattern ("d MMM, h:mm a"), or "short", "medium", "long", "full" for the locale's (default: ISO).
  * @attr {'minute'|'second'|'millisecond'|'nanosecond'} [granularity=minute] - How fine it goes.
  * @attr {number} [interval=30] - Minutes between the times listed (any time can be typed).

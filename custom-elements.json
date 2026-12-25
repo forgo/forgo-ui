@@ -2995,7 +2995,7 @@
                 "text": "string"
               },
               "default": "UTC",
-              "description": "The zone it's shown and typed in: \"UTC\", \"local\", a name (\"Europe/Paris\"), or \"none\"."
+              "description": "The zone it's shown and typed in: \"UTC\", \"local\", a place (\"America/Chicago\", which follows its clock changes), an offset (\"+02:00\", \"UTC+2\"), or \"none\". Prefer places to abbreviations: \"CST\" means several zones, and browsers differ on them."
             },
             {
               "name": "format",

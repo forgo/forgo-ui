@@ -114,6 +114,43 @@ suite('docs', ({ test, each }) => {
     await expect(() => code()).toBe('<forgo-switch>Email alerts</forgo-switch>');
   });
 
+  test('playground: the snippet always shows the current value, however it changed', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'components_showcase.html');
+    const code = pg => pg.querySelector('.pg-code').getAttribute('code');
+    const NEXT = { 'forgo-date-picker': '2026-11-05', 'forgo-time-picker': '09:15', 'forgo-datetime-picker': '2026-11-05T10:00:00Z', 'forgo-select': 'kiwi', 'forgo-multiselect': 'basil', 'forgo-radio-group': 'free', 'forgo-segmented': 'Day', 'forgo-color-picker': '#ff0000', 'forgo-color-swatch': '#ff0000' };
+    const stale = [];
+    let checked = 0;
+    for (const pg of doc.querySelectorAll('.playground')) {
+      const { target } = pg.playground, tag = target.localName;
+      if (!pg.querySelector('.pg-controls [data-attr="value"]') || !('value' in target)) continue;
+      const before = String(target.value);
+      target.value = NEXT[tag] ?? (/^-?[\d.]+$/.test(before) ? '7' : 'zed');
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+      if (String(target.value) === before) continue;            // it refused: nothing to show
+      checked++;
+      await new Promise(r => setTimeout(r, 60));
+      if (!code(pg).includes(`value="${target.value}"`)) stale.push(`${tag}: ${target.value} not in ${code(pg)}`);
+    }
+    await expect(stale).toEqual([]);
+    await expect(checked > 12).toBe(true);
+  });
+
+  test('playground: typing in a control applies as you type; time-zone takes a place or an offset', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'components_showcase.html', '#datetime-picker');
+    const pg = doc.querySelector('#datetime-picker .playground'), { target } = pg.playground;
+    const zone = () => target.shadowRoot.querySelector('.zone').textContent;
+    const ctl = pg.querySelector('[data-attr="time-zone"]'), field = ctl.shadowRoot.querySelector('input');
+    field.focus();
+    for (const text of ['UTC', 'UTC+', 'UTC+2']) {
+      field.value = text;
+      field.dispatchEvent(new win.InputEvent('input', { bubbles: true, composed: true }));
+      await new Promise(r => setTimeout(r, 40));
+      await expect(() => field.value).toBe(text);               // never rewritten while typing
+    }
+    await expect(() => [target.getAttribute('time-zone'), zone()]).toEqual(['UTC+2', 'GMT+2']);
+    await expect(() => pg.querySelector('.pg-code').getAttribute('code').includes('time-zone="UTC+2"')).toBe(true);
+  });
+
   test('playground: theme scope switches the stage only', async ({ mount, expect }) => {
     const { doc } = await load(mount, 'components_showcase.html', '#button');
     const pg = doc.querySelector('#button .playground');

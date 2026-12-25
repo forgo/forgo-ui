@@ -18,8 +18,8 @@
  *
  * - Attributes: one control per documented attribute, by its type: boolean →
  *   switch, number → number field, a short union → segmented, a longer one →
- *   select, else a text field. `value` binds the property (so it follows the
- *   user). Attributes read only at connect ("read once"), `name`, `for` and
+ *   select, else a text field, applied as you type. `value` binds the property
+ *   (so it follows the user). Attributes read only at connect ("read once"), `name`, `for` and
  *   aria-* are left out.
  * - Attributes that don't change what's shown at rest (validation, names for
  *   assistive tech, how it reacts) are folded under Behavior, so a control
@@ -32,7 +32,9 @@
  * - Two-way: documented events and mutations re-read the element into the
  *   controls (the *StateDecorator pattern).
  * - The snippet is the *live* element, formatted (formatHTML) and highlighted
- *   (<forgo-code highlight>); the event log follows the documented events.
+ *   (<forgo-code highlight>). `value` and `checked` are only starting values as
+ *   attributes, so the snippet writes the current ones: the markup that would
+ *   start where the demo is now; the event log follows the documented events.
  * - Page / Dark / Light scopes the stage with [data-theme].
  *
  * Variant grid — rows × columns × states of one component:
@@ -96,6 +98,9 @@ const uid = () => `pg-${++seq}`;
 
 /* ── controls ───────────────────────────────────────────────────────── */
 
+/* a document where copies of components stay plain markup */
+const inert = document.implementation.createHTMLDocument('');
+
 /** documented attribute → control spec */
 function specFor(attr) {
   const values = unionValues(attr.type);
@@ -118,13 +123,27 @@ function apply(target, c, v) {
   else target.setAttribute(c.attr, String(v));
 }
 
+/* a combobox control's suggestions, by name */
+const SUGGESTIONS = {
+  'time-zones': () => ['UTC', 'local', 'none', ...Intl.supportedValuesOf('timeZone').filter(z => z !== 'UTC')],
+};
+
 /** → { row, read } — read() pulls the element's current state into the control */
 function makeControl(c, target, changed) {
   const id = uid();
   const current = () => (c.prop ? target[c.attr] : target.getAttribute(c.attr));
   const asText = v => (Array.isArray(v) ? v.join(',') : v == null ? '' : String(v));
   let ctl, read;
-  if (c.type === 'icon') {
+  /* typed text applies as you type; what's being typed is never rewritten under the caret */
+  const live = () => {
+    for (const type of ['input', 'change']) ctl.addEventListener(type, () => changed(c, ctl.value));
+    ctl.addEventListener('focusout', () => queueMicrotask(read));
+    return () => { const v = asText(current()); if (document.activeElement !== ctl && ctl.value !== v) ctl.value = v; };
+  };
+  if (c.type === 'suggest') {
+    ctl = el('forgo-combobox', { id, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) }, ...SUGGESTIONS[c.options]().map(o => el('option', { value: o, text: o })));
+    read = live();
+  } else if (c.type === 'icon') {
     ctl = el('forgo-select', { id, 'size': 'sm' }, ...Object.keys(icons).sort().map(n => el('option', { value: n, text: n })));
     ctl.addEventListener('change', () => changed(c, ctl.value));
     read = () => { const v = current() ?? ''; if (ctl.value !== v) ctl.value = v; };
@@ -139,12 +158,10 @@ function makeControl(c, target, changed) {
     read = () => { const v = current() ?? c.fallback; if (ctl.value !== v) ctl.value = v; };
   } else if (c.type === 'number') {
     ctl = el('forgo-number-field', { id, step: c.step ?? 'any', min: c.min, max: c.max, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
-    ctl.addEventListener('change', () => changed(c, ctl.value));
-    read = () => { const v = asText(current()); if (ctl.value !== v) ctl.value = v; };
+    read = live();
   } else {
     ctl = el('forgo-input', { id, 'size': 'sm', placeholder: c.placeholder ?? (c.fallback || null) });
-    ctl.addEventListener('change', () => changed(c, ctl.value));
-    read = () => { const v = asText(current()); if (ctl.value !== v) ctl.value = v; };
+    read = live();
   }
   ctl.dataset.attr = c.attr;
   return { row: el('div', { class: 'pg-row' }, el('label', { for: id, text: c.label, title: c.help || null }), ctl), read };
@@ -190,6 +207,7 @@ function slotControls(m, target, slotDemos) {
 
 async function buildPlayground(root) {
   const tag = root.dataset.tag;
+  await customElements.whenDefined(tag);
   const m = await meta(tag) || { attributes: [], members: [], events: [], slots: [] };
 
   /* the live component, in a theme-scopable stage */
@@ -219,7 +237,8 @@ async function buildPlayground(root) {
   /* attribute controls: the API, then the page's overrides / extras */
   const specs = m.attributes
     .filter(a => !SKIP_ATTRS.has(a.name) && !a.name.startsWith('aria-') && !/read once/i.test(a.description || ''))
-    .map(specFor);
+    .map(specFor)
+    .map(s => ({ ...s, prop: s.prop && s.attr in customElements.get(tag).prototype }));
   for (const o of json(root.dataset.controls, [])) {
     const i = specs.findIndex(s => s.attr === o.attr);
     if (o.hide) { if (i >= 0) specs.splice(i, 1); }
@@ -260,9 +279,22 @@ async function buildPlayground(root) {
     while (log.children.length > 6) log.lastChild.remove();
   };
 
+  /* the live value, where it has moved on from the attribute it started as */
+  const started = {};
+  const snippet = () => {
+    const copy = inert.importNode(target, true);
+    for (const [name, was] of Object.entries(started)) {
+      const now = target[name];
+      if (String(now) === was) continue;
+      if (now === true) copy.setAttribute(name, '');
+      else if (now === false || now == null || String(now) === '') copy.removeAttribute(name);
+      else copy.setAttribute(name, String(now));
+    }
+    return formatSnippet(copy, { omit: (n, name) => n === copy && omit(target, name) });
+  };
   const refresh = frameThrottle(() => {
     for (const read of readers) read();
-    code.setAttribute('code', formatSnippet(target, { omit }));
+    code.setAttribute('code', snippet());
   });
   for (const type of new Set([...m.events.map(e => e.name), 'input', 'change'])) {
     target.addEventListener(type, e => { if (e.target === target) { logEvent(e); refresh(); } });
@@ -289,6 +321,7 @@ async function buildPlayground(root) {
   root.playground = { target, refresh };
   await Promise.all([tag, 'forgo-switch', 'forgo-select', 'forgo-segmented', 'forgo-number-field', 'forgo-input', 'forgo-code']
     .map(t => customElements.whenDefined(t)));
+  for (const name of ['value', 'checked']) if (name in target && m.attributes.some(a => a.name === name)) started[name] = String(target[name]);
   refresh();
 }
 
