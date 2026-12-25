@@ -48,6 +48,7 @@
           <a class="showcase-nav-link" href="#combobox">forgo-combobox</a>
           <a class="showcase-nav-link" href="#creatable">forgo-creatable</a>
           <a class="showcase-nav-link" href="#date-picker">forgo-date-picker</a>
+          <a class="showcase-nav-link" href="#datetime-picker">forgo-datetime-picker</a>
           <a class="showcase-nav-link" href="#file-drop">forgo-file-drop</a>
           <a class="showcase-nav-link" href="#input">forgo-input</a>
           <a class="showcase-nav-link" href="#number-field">forgo-number-field</a>
@@ -57,6 +58,7 @@
           <a class="showcase-nav-link" href="#slider">forgo-slider</a>
           <a class="showcase-nav-link" href="#switch">forgo-switch</a>
           <a class="showcase-nav-link" href="#textarea">forgo-textarea</a>
+          <a class="showcase-nav-link" href="#time-picker">forgo-time-picker</a>
         </div>
         <div class="showcase-nav-group">
           <div class="showcase-nav-heading">Display</div>
@@ -626,27 +628,133 @@
         <div class="section" id="date-picker" data-api="forgo-date-picker">
           <h2>Date picker</h2>
           <p class="section-desc">
-            <code>&lt;forgo-date-picker&gt;</code>: a <code>YYYY-MM-DD</code> field plus a calendar dialog
-            (WAI-ARIA date picker pattern). In the grid: arrows move by day/week, <kbd>Home</kbd>/<kbd>End</kbd> to the
-            week's ends, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by month (+<kbd>Shift</kbd> by year), <kbd>Enter</kbd> picks,
-            <kbd>Esc</kbd> closes. Month and weekday names follow <code>locale</code>; <code>min</code>/<code>max</code> disable days.
+            <code>&lt;forgo-date-picker&gt;</code>: type it or pick it. Try <code>oct 1</code>, <code>tomorrow</code>,
+            <code>+3d</code> or <code>next fri</code>: it shows what it will become, and <kbd>Enter</kbd> or leaving the field accepts it.
+            <kbd>↑</kbd> / <kbd>↓</kbd> change the part under the caret. The value is always ISO, whatever <code>format</code> shows,
+            and the field is as wide as its longest text. In the calendar, press the month to jump by month or year.
           </p>
           <div class="playground" data-tag="forgo-date-picker" data-attrs='{"aria-label":"Due date","value":"2026-10-01"}'></div>
           <div class="demo-grid">
             <div class="demo-box">
-              <div class="demo-label">Basic</div>
+              <div class="demo-label">Your format, or the locale’s</div>
               <div class="example">
                 <template class="src">
-<forgo-date-picker aria-label="Due date" value="2026-10-01"></forgo-date-picker>
+<forgo-date-picker aria-label="Due" value="2026-10-01" format="EEE d MMM yyyy"></forgo-date-picker>
+<forgo-date-picker aria-label="Termin" value="2026-10-01" format="long" locale="de-DE"></forgo-date-picker>
                 </template>
               </div>
             </div>
             <div class="demo-box">
-              <div class="demo-label">Range-limited, Monday-first (de-DE)</div>
+              <div class="demo-label">A range, with shortcuts</div>
               <div class="example">
                 <template class="src">
-<forgo-date-picker aria-label="Termin" locale="de-DE" first-day="1"
-  min="2026-10-05" max="2026-10-25" value="2026-10-12"></forgo-date-picker>
+<forgo-date-picker range presets aria-label="Period" format="d MMM yyyy" value="2026-10-05/2026-10-16"></forgo-date-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">A month, or a year</div>
+              <div class="example">
+                <template class="src">
+<forgo-date-picker granularity="month" aria-label="Billing month" value="2026-10"></forgo-date-picker>
+<forgo-date-picker granularity="year" aria-label="Vintage" value="2026"></forgo-date-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Limits, and days that can’t be picked</div>
+              <div class="example">
+                <template class="src">
+<forgo-date-picker id="workdays" aria-label="Delivery" min="2026-10-05" max="2026-10-30" value="2026-10-12"></forgo-date-picker>
+<script>
+  const weekend = iso => [0, 6].includes(new Date(iso).getUTCDay());
+  document.getElementById('workdays').disabledDate = weekend;
+</script>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Your own look: round days</div>
+              <div class="example">
+                <template class="src">
+<forgo-date-picker aria-label="Due" value="2026-10-01" style="--forgo-date-picker-day-radius:99px; --forgo-accent:#8b5cf6"></forgo-date-picker>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time picker -->
+        <div class="section" id="time-picker" data-api="forgo-time-picker">
+          <h2>Time picker</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-time-picker&gt;</code>: a time on the clock, with no zone. Type <code>930</code>, <code>2:30pm</code>,
+            <code>noon</code> or <code>+90min</code>, or pick from the list. <code>granularity</code> adds seconds, milliseconds or nanoseconds;
+            in a fraction, <kbd>↑</kbd> / <kbd>↓</kbd> change the digit before the caret.
+          </p>
+          <div class="playground" data-tag="forgo-time-picker" data-attrs='{"aria-label":"Start","value":"14:30"}'></div>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">12-hour, every 15 minutes</div>
+              <div class="example">
+                <template class="src">
+<forgo-time-picker aria-label="Start" format="h:mm a" interval="15" value="14:30"></forgo-time-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">A range</div>
+              <div class="example">
+                <template class="src">
+<forgo-time-picker range aria-label="Opening hours" value="09:00/17:30"></forgo-time-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">To the millisecond, or the nanosecond</div>
+              <div class="example">
+                <template class="src">
+<forgo-time-picker granularity="millisecond" aria-label="Cue" value="14:30:15.250"></forgo-time-picker>
+<forgo-time-picker granularity="nanosecond" aria-label="Trace" value="14:30:15.123456789"></forgo-time-picker>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Datetime picker -->
+        <div class="section" id="datetime-picker" data-api="forgo-datetime-picker">
+          <h2>Datetime picker</h2>
+          <p class="section-desc">
+            <code>&lt;forgo-datetime-picker&gt;</code>: a moment. The value is an ISO instant in UTC; <code>time-zone</code> is where it's
+            shown and typed, UTC unless you say otherwise, and is always written beside it. Type <code>tomorrow 2pm</code> or
+            <code>-1h</code>, or paste a timestamp in seconds, milliseconds or nanoseconds.
+          </p>
+          <div class="playground" data-tag="forgo-datetime-picker" data-attrs='{"aria-label":"Starts","value":"2026-10-01T14:30:00Z"}'></div>
+          <div class="demo-grid">
+            <div class="demo-box">
+              <div class="demo-label">One moment in three zones</div>
+              <div class="example">
+                <template class="src">
+<forgo-datetime-picker aria-label="In UTC" value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
+<forgo-datetime-picker aria-label="In Paris" time-zone="Europe/Paris" value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
+<forgo-datetime-picker aria-label="Where you are" time-zone="local" format="medium" value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">A window of time, with shortcuts</div>
+              <div class="example">
+                <template class="src">
+<forgo-datetime-picker range presets aria-label="Log window" value="2026-10-01T09:00:00Z/2026-10-01T14:30:00Z"></forgo-datetime-picker>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">A trace timestamp</div>
+              <div class="example">
+                <template class="src">
+<forgo-datetime-picker granularity="nanosecond" aria-label="Span start" value="2026-10-01T14:30:15.123456789Z"></forgo-datetime-picker>
                 </template>
               </div>
             </div>
@@ -741,6 +849,15 @@
               <div class="example">
                 <template class="src">
 <forgo-slider aria-label="Fibonacci" min="1" max="89" value="13" snap="1,2,3,5,8,13,21,34,55,89" ticks="1,2,3,5,8,13,21,34,55,89" show-value></forgo-slider>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Labels on every tick, or the two ends</div>
+              <div class="example">
+                <template class="src">
+<forgo-slider aria-label="Load" value="40" ticks="0,25,50,75,100" tick-labels="all" value-text="{value}%"></forgo-slider>
+<forgo-slider aria-label="Volume" value="40" ticks="0,25,50,75,100" tick-labels="ends"></forgo-slider>
                 </template>
               </div>
             </div>
@@ -909,6 +1026,21 @@
               </div>
             </div>
 
+            <div class="demo-box">
+              <div class="demo-label">A list wider, or narrower, than its field</div>
+              <div class="example">
+                <template class="src">
+<forgo-select aria-label="Region" width="120" value="eu" popup-width="content">
+  <option value="us">us-east-1 (Northern Virginia)</option>
+  <option value="eu">eu-west-3 (Paris)</option>
+  <option value="ap">ap-southeast-2 (Sydney)</option>
+</forgo-select>
+<forgo-select aria-label="Per page" width="260" value="25" popup-width="90">
+  <option>10</option><option>25</option><option>50</option>
+</forgo-select>
+                </template>
+              </div>
+            </div>
             <div class="demo-box">
               <div class="demo-label">Options from code</div>
               <div class="demo-col">

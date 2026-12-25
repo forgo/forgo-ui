@@ -39,6 +39,12 @@ import { renderApiPanels } from "./api-panel.js";
   });
 })();
 
+/* the date picker's "days that can't be picked" example */
+(function () {
+  var workdays = document.getElementById("workdays");
+  if (workdays) workdays.disabledDate = function (iso) { return [0, 6].includes(new Date(iso).getUTCDay()); };
+})();
+
 /* Hash router — single-page nav: only the section matching window.location.hash
    is visible at a time. Updates the active link in the nav (and in the narrow
    windows' nav drawer). Defaults to the first nav link if no hash (or unknown).

@@ -223,4 +223,138 @@ suite('forgo-date-picker', api => {
     const wide = await mount('<forgo-date-picker aria-label="D" width="260"></forgo-date-picker>');
     await expect(() => Math.round(wide.shadowRoot.querySelector('.control').getBoundingClientRect().width)).toBe(260);
   });
+
+  /* ── typing ── */
+  test('typing shows what it will become; Enter accepts it, then submits', async ({ mount, user, expect }) => {
+    const form = await mount(`<form>${markup('aria-label="Due" name="d" locale="en-US"')}<button></button></form>`);
+    const host = form.querySelector('forgo-date-picker'), preview = () => host.shadowRoot.querySelector('.preview');
+    let submits = 0;
+    form.addEventListener('submit', e => { e.preventDefault(); submits++; });
+    await user.click(field(host));
+    await user.type('oct 1 2026');
+    await expect(preview).toHaveText('Thursday, October 1, 2026');
+    await expect(() => preview().classList.contains('open')).toBe(true);
+    await user.press('Enter');
+    await expect(() => [field(host).value, preview().classList.contains('open'), submits]).toEqual(['2026-10-01', false, 0]);
+    await user.press('Enter');
+    await expect(() => submits).toBe(1);
+  });
+
+  test('leaving the field accepts it too, with one change event; nonsense stays, invalid', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div>${markup('aria-label="Due" format="d MMM yyyy" locale="en-US"')}<button>Next</button></div>`);
+    const host = wrap.firstElementChild;
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await user.click(field(host));
+    await user.type('2026-10-05');
+    await user.click(wrap.lastElementChild);
+    await expect(() => [field(host).value, host.value, changes]).toEqual(['5 Oct 2026', '2026-10-05', 1]);
+    field(host).select();
+    await user.type('soonish');
+    await user.click(wrap.lastElementChild);
+    await expect(() => [field(host).value, host.value, host.validity.badInput]).toEqual(['soonish', '', true]);
+  });
+
+  test('↑ / ↓ change the part under the caret, Shift by ten, within min and max', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Due" value="2026-01-31" max="2026-03-05"'));
+    field(host).focus();
+    field(host).setSelectionRange(6, 6);
+    await user.press('ArrowUp');
+    await expect(() => host.value).toBe('2026-02-28');
+    await expect(() => [field(host).selectionStart, field(host).selectionEnd]).toEqual([5, 7]);
+    field(host).setSelectionRange(10, 10);
+    await user.press('Shift+ArrowDown');
+    await expect(() => host.value).toBe('2026-02-18');
+    field(host).setSelectionRange(0, 0);
+    await user.press('ArrowUp');
+    await expect(() => host.value).toBe('2026-03-05');
+  });
+
+  each(['', 'full', 'EEEE d MMMM yyyy'].map(format => ({ format })), r => `the field fits its longest text (${r.format || 'ISO'}), and never resizes`, async ({ mount, expect }, { format }) => {
+    const host = await mount(markup(`aria-label="Due" locale="en-US" format="${format}"`));
+    const w = host.offsetWidth;
+    for (const v of ['2026-05-01', '2026-09-23']) {
+      host.value = v;
+      await expect(() => field(host).scrollWidth <= field(host).clientWidth).toBe(true);
+      await expect(() => host.offsetWidth).toBe(w);
+    }
+  });
+
+  /* ── ranges ── */
+  test('a range: two months, start then end in either order, one change', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Period" range value="2026-03-10/2026-03-12"'));
+    let changes = 0;
+    host.addEventListener('change', () => changes++);
+    await openVia(ctx, host);
+    await ctx.expect(() => host.shadowRoot.querySelectorAll('[role=grid]').length).toBe(2);
+    await ctx.user.click(day(host, '2026-04-02'));
+    await ctx.expect(isOpen(host)).toBe(true);
+    await ctx.user.hover(day(host, '2026-03-30'));
+    await ctx.expect(() => host.shadowRoot.querySelectorAll('.mid').length).toBe(2);      // the 31st and the 1st
+    await ctx.user.click(day(host, '2026-03-29'));
+    await ctx.expect(() => [host.value, host.start, host.end, changes]).toEqual(['2026-03-29/2026-04-02', '2026-03-29', '2026-04-02', 1]);
+    await ctx.expect(isOpen(host)).toBe(false);
+  });
+
+  test('Escape halfway through a range keeps the old one; typing takes two dates', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Period" range value="2026-03-10/2026-03-12"'));
+    await openVia(ctx, host);
+    await ctx.user.press('ArrowRight');
+    await ctx.user.press('Enter');
+    await ctx.user.press('Escape');
+    await ctx.expect(() => host.value).toBe('2026-03-10/2026-03-12');
+    await ctx.user.click(field(host));
+    field(host).select();
+    await ctx.user.type('oct 1 2026 to oct 7 2026');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [host.value, field(host).value]).toEqual(['2026-10-01/2026-10-07', '2026-10-01 – 2026-10-07']);
+  });
+
+  /* ── the panel ── */
+  test('the heading jumps: months, then years, and back down to the day', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Due" value="2026-03-15" locale="en-US"'));
+    await openVia(ctx, host);
+    await ctx.user.click(() => host.shadowRoot.querySelector('.jump'));
+    await ctx.expect(heading(host)).toHaveText('2026');
+    await ctx.user.click(() => host.shadowRoot.querySelector('.jump'));
+    await ctx.user.click(day(host, '2024-01-01'));
+    await ctx.user.click(day(host, '2024-02-01'));
+    await ctx.expect(heading(host)).toHaveText('February 2024');
+    await ctx.user.click(day(host, '2024-02-29'));
+    await ctx.expect(() => host.value).toBe('2024-02-29');
+  });
+
+  test('granularity="month" picks a month', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Month" granularity="month" value="2026-03"'));
+    await openVia(ctx, host);
+    await ctx.user.press('ArrowRight');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [host.value, field(host).value]).toEqual(['2026-04', '2026-04']);
+  });
+
+  test('presets: the usual ones, your own, or from code', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Due" presets="Launch:2026-11-03,Never:whenever"'));
+    const names = () => [...host.shadowRoot.querySelectorAll('.presets button')].map(b => b.textContent);
+    await openVia(ctx, host);
+    await ctx.expect(names).toEqual(['Launch', 'Never']);
+    await ctx.user.click(() => host.shadowRoot.querySelector('.presets button'));
+    await ctx.expect(() => [host.value, host.open]).toEqual(['2026-11-03', false]);
+    host.presets = [{ label: 'Then', value: () => '2026-01-02' }];
+    await openVia(ctx, host);
+    await ctx.user.click(() => host.shadowRoot.querySelector('.presets button'));
+    await ctx.expect(() => host.value).toBe('2026-01-02');
+  });
+
+  test('disabledDate: those days can be reached but not picked, and are invalid when typed', async (ctx) => {
+    const host = await ctx.mount(markup('aria-label="Due" value="2026-03-15"'));
+    host.disabledDate = iso => iso === '2026-03-16';
+    await openVia(ctx, host);
+    await ctx.expect(day(host, '2026-03-16')).toHaveAttribute('aria-disabled', 'true');
+    await ctx.user.press('ArrowRight');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [host.value, host.open]).toEqual(['2026-03-15', true]);
+    await ctx.user.press('Escape');
+    host.value = '2026-03-16';
+    await ctx.expect(() => host.checkValidity()).toBe(false);
+  });
 });

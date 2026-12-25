@@ -72,7 +72,7 @@ const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autoc
 const VALUE_IS_DATA = new Set(['forgo-checkbox', 'forgo-switch', 'forgo-copy-button', 'forgo-tab']);
 const INPUT_LIMITS = new Set(['min', 'max', 'maxlength', 'type']);
 const isBehavior = (tag, a) => BEHAVIOR.has(a.attr) || (a.attr === 'value' && VALUE_IS_DATA.has(tag)) ||
-  (INPUT_LIMITS.has(a.attr) && /^forgo-(input|button|number-field|date-picker)$/.test(tag) && !(tag === 'forgo-input' && a.attr === 'type')) ||
+  (INPUT_LIMITS.has(a.attr) && /^forgo-(input|button|number-field|(date|time|datetime)-picker)$/.test(tag) && !(tag === 'forgo-input' && a.attr === 'type')) ||
   (a.attr === 'label' && /accessible name|names the|\bnames\b/i.test(a.help || '') && !/^A title/.test(a.help || ''));
 
 const el = (tag, attrs = {}, ...kids) => {

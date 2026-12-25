@@ -50,6 +50,8 @@ suite('theme', ({ test, each }) => {
     'forgo-combobox': '<forgo-combobox aria-label="C"><option>A</option></forgo-combobox>',
     'forgo-number-field': '<forgo-number-field aria-label="N" value="1"></forgo-number-field>',
     'forgo-date-picker': '<forgo-date-picker aria-label="D"></forgo-date-picker>',
+    'forgo-time-picker': '<forgo-time-picker aria-label="T"></forgo-time-picker>',
+    'forgo-datetime-picker': '<forgo-datetime-picker aria-label="M"></forgo-datetime-picker>',
     'forgo-slider': '<forgo-slider aria-label="V" value="40"></forgo-slider>',
     'forgo-tabs-line': '<forgo-tabs-line value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line>',
     'forgo-tabs-box': '<forgo-tabs-box value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-box>',

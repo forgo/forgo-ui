@@ -34,6 +34,8 @@
  * @attr {boolean} async - Filtering is the app's job via the search event + setOptions() (or use the source property).
  * @attr {number} [debounce=200] - Delay (ms) before asking a source / firing search.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -61,8 +63,8 @@
  * @csspart option - Each suggestion.
  * @csspart message - Loading / empty / "showing n of m" line.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
-import { FloatingController } from '../../shared/floating-controller.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { uid } from '../../shared/ids.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
@@ -129,7 +131,7 @@ const styles = css`
 
 
 export class ForgoCombobox extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict', 'open-on', 'limit', 'sort', 'open'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'placeholder', 'value', 'strict', 'open-on', 'limit', 'sort', 'open', 'width'];
 
   constructor() {
     super();
@@ -178,7 +180,8 @@ export class ForgoCombobox extends FormControl {
     this._query = new OptionQuery({ options: () => this._options, onResult: r => this._onResult(r) });
 
     this._floating = new FloatingController(this._field, this._panel, {
-      host: this, box: this._field, topLayer: true, placement: 'bottom-start', matchWidth: true,
+      host: this, box: this._field, topLayer: true, placement: 'bottom-start',
+      width: () => popupWidth(this, 'var(--forgo-combobox-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
       gap: 'var(--forgo-combobox-popup-gap, var(--forgo-popup-gap, 0px))',
       onHide: () => this.hide(),
     });
@@ -221,6 +224,7 @@ export class ForgoCombobox extends FormControl {
   disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this.hide(); this._query.cancel(); }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     if (!this._built || openAttribute(this, name)) return;
     if (name === 'value') { this._setValue(val || ''); return; }
     if (name === 'placeholder') {

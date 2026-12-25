@@ -65,7 +65,13 @@
 - Slider `decimals`. `<optgroup>` headings show in select lists, stick to the top, and stay in long ones.
 - Found text looks the same everywhere (combobox, select search; `shared/match.js`), themed by `--forgo-match-*`.
 - Tooltips invert the page's colors (`--forgo-tip-bg` / `-fg`), so they stand out anywhere; they stay inside the window.
-- `forgo-accordion variant="outline | soft"`; tree guide lines; `width` on date-picker and number-field.
+- `forgo-accordion variant="outline | soft"`; tree guide lines; `width` on combobox and number-field.
+- **Dates and times**: `forgo-date-picker` rebuilt, `forgo-time-picker` and `forgo-datetime-picker` added, `range` on each.
+  Type anything ("oct 1", "+3d", "tomorrow 2pm", a pasted timestamp) and see what it becomes; ↑ / ↓ change the part under the
+  caret. `format`, `granularity` (year to nanosecond), `presets`, `time-zone` (UTC by default, always shown), `disabledDate`,
+  jump by month and year. Values stay ISO 8601. The field fits its longest text, or `width`.
+- Select family and combobox: `popup-width` (`content`, a length, or the field's), `--forgo-<tag>-popup-width`, `--forgo-popup-width`.
+- Slider `tick-labels="all | ends"`; labels that would overlap are left out.
 
 ### Fixed
 - A slider, progress or meter never changes size as its value gets longer: it keeps room for the widest.

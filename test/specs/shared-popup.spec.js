@@ -12,9 +12,11 @@ const POPUPS = {
   'forgo-creatable': ['<forgo-creatable aria-label="C"></forgo-creatable>', '.forgo-combo-dropdown'],
   'forgo-combobox': ['<forgo-combobox aria-label="C"><option>Apple</option></forgo-combobox>', '.list'],
   'forgo-date-picker': ['<forgo-date-picker aria-label="D"></forgo-date-picker>', '.dialog'],
+  'forgo-time-picker': ['<forgo-time-picker aria-label="T"></forgo-time-picker>', '.dialog'],
+  'forgo-datetime-picker': ['<forgo-datetime-picker aria-label="M"></forgo-datetime-picker>', '.dialog'],
   'forgo-color-swatch': ['<forgo-color-swatch label="Color"></forgo-color-swatch>', '.panel'],
 };
-const FIELDS = new Set(['forgo-select', 'forgo-multiselect', 'forgo-tags', 'forgo-creatable', 'forgo-combobox', 'forgo-date-picker']);
+const FIELDS = new Set(['forgo-select', 'forgo-multiselect', 'forgo-tags', 'forgo-creatable', 'forgo-combobox', 'forgo-date-picker', 'forgo-time-picker', 'forgo-datetime-picker']);
 const rows = Object.entries(POPUPS).map(([tag, [html, panel]]) => ({ tag, html, panel }));
 const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -56,8 +58,21 @@ suite('shared/popup', ({ test, each }) => {
     await expect(near(await at())).toBe(FIELDS.has(tag) ? -1 : tag === 'forgo-tooltip' ? 6 : 4);     // -1: the borders share a line
     wrap.style.setProperty('--forgo-popup-gap', '10px');
     await expect(near(await at())).toBe(10);
-    wrap.style.setProperty(`--${tag}-popup-gap`, '1rem');
+    wrap.style.setProperty(`--${/^forgo-(date|time|datetime)-picker$/.test(tag) ? 'forgo-date-picker' : tag}-popup-gap`, '1rem');
     await expect(near(await at())).toBe(16);
+  });
+
+  each(['forgo-select', 'forgo-multiselect', 'forgo-tags', 'forgo-creatable', 'forgo-combobox'].map(tag => ({ tag })), r => `${r.tag}: popup-width — the field's, wider, narrower, its content's, or the theme's`, async ({ mount, expect }, { tag }) => {
+    const long = 'A rather long option that needs far more room than its field has';
+    const wrap = await place(mount, `<${tag} aria-label="X" width="120" value=""><option value="a">${long}</option></${tag}>`);
+    const host = wrap.querySelector(tag), p = host.shadowRoot.querySelector(POPUPS[tag][1]);
+    const at = async w => { if (w == null) host.removeAttribute('popup-width'); else host.setAttribute('popup-width', w); host.show(); await frames(); const r = Math.round(box(p).width); host.hide(); return r; };
+    await expect([await at(null), await at('match'), await at('260'), await at('90px')]).toEqual([120, 120, 260, 90]);
+    if (tag !== 'forgo-creatable') await expect((await at('content')) > 260).toBe(true);     // it lists what was typed, not options
+    wrap.style.setProperty('--forgo-popup-width', '200px');
+    await expect(await at(null)).toBe(200);
+    wrap.style.setProperty(`--${tag}-popup-width`, '220px');
+    await expect(await at(null)).toBe(220);
   });
 
   test('joined: only corners that face each other go square; past the joined distance none do', async ({ mount, expect }) => {

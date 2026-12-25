@@ -1909,6 +1909,20 @@
               "description": "Size on the shared control scale (not the native size)."
             },
             {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
+            },
+            {
+              "name": "popup-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -2132,6 +2146,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-combobox-popup-width",
+              "description": ""
+            },
+            {
               "name": "--forgo-combobox-radius",
               "description": ""
             }
@@ -2324,6 +2342,13 @@
               "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
             },
             {
+              "name": "popup-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -2488,6 +2513,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-creatable-popup-width",
+              "description": ""
+            },
+            {
               "name": "--forgo-creatable-radius",
               "description": ""
             },
@@ -2531,15 +2560,15 @@
           "name": "ForgoDatePicker",
           "tagName": "forgo-date-picker",
           "customElement": true,
-          "summary": "A date field with a calendar dialog (WAI-ARIA date picker dialog).",
-          "description": "<forgo-date-picker name=\"due\" aria-label=\"Due date\" value=\"2026-10-01\"\n    min=\"2026-01-01\" max=\"2026-12-31\"></forgo-date-picker>\n\nThe field accepts YYYY-MM-DD. The button opens a dialog with focus on the\nselected day (else today). Grid keys: arrows ±1 day / week (mirrored in RTL),\nHome/End week start/end, PageUp/PageDown ±1 month (Shift: year), Enter/Space\npick, Escape closes; Tab cycles within the dialog. Days outside min/max are\ndisabled. Validity: valueMissing, badInput, rangeUnderflow, rangeOverflow.",
+          "summary": "A date, or a range of dates: a field you can type into, with a calendar.",
+          "description": "<forgo-date-picker name=\"due\" aria-label=\"Due date\" value=\"2026-10-01\"></forgo-date-picker>\n  <forgo-date-picker range presets aria-label=\"Period\" format=\"d MMM yyyy\"></forgo-date-picker>\n  <forgo-date-picker granularity=\"month\" aria-label=\"Billing month\"></forgo-date-picker>\n  el.disabledDate = iso => isHoliday(iso);\n\nType however is quickest — \"oct 1\", \"tomorrow\", \"+3d\", \"fri\", or ISO —\nand it shows what it will become; Enter or leaving the field accepts it.\n↑ / ↓ change the part under the caret (Shift: by ten). Alt+↓ or the button\nopens the panel; Escape closes it.\n\nThe value is ISO whatever is shown: \"2026-10-01\", or \"2026-10-01/2026-10-07\".\nCalendar keys: arrows ±1 day / week (mirrored in RTL), Home / End the week's\nends, PageUp / PageDown ±1 month (Shift: year), Enter / Space pick.",
           "attributes": [
             {
               "name": "value",
               "type": {
                 "text": "string"
               },
-              "description": "Native: YYYY-MM-DD."
+              "description": "Native: YYYY-MM-DD (a range: \"start/end\")."
             },
             {
               "name": "min",
@@ -2556,11 +2585,33 @@
               "description": "Native: Latest allowed date."
             },
             {
-              "name": "locale",
+              "name": "range",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Two dates."
+            },
+            {
+              "name": "format",
               "type": {
                 "text": "string"
               },
-              "description": "Month/weekday names (default: page / browser)."
+              "description": "How it's shown: a pattern (\"EEE d MMM yyyy\"), or \"short\", \"medium\", \"long\", \"full\" for the locale's (default: ISO)."
+            },
+            {
+              "name": "granularity",
+              "type": {
+                "text": "'day'|'month'|'year'"
+              },
+              "default": "day",
+              "description": "What is being chosen."
+            },
+            {
+              "name": "presets",
+              "type": {
+                "text": "string"
+              },
+              "description": "Shortcuts beside the calendar: with no value the usual ones, else \"Label:text, …\" (\"Next week:+1w\")."
             },
             {
               "name": "first-day",
@@ -2577,6 +2628,13 @@
               "description": "Native: Placeholder text."
             },
             {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Month and weekday names, and the locale styles (default: page / browser)."
+            },
+            {
               "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
@@ -2589,7 +2647,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Fixed width (\"200\" = px, or any CSS length); by default it fits the date (not the native width)."
+              "description": "Fixed width (\"200\" = px, or any CSS length); by default it fits the longest text its format can give (not the native width)."
             },
             {
               "name": "name",
@@ -2603,7 +2661,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Native: Must have a date to submit."
+              "description": "Native: Must have a value to submit."
             },
             {
               "name": "disabled",
@@ -2623,11 +2681,19 @@
           "members": [
             {
               "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "field",
               "name": "value",
               "type": {
                 "text": "string"
               },
-              "description": "ISO date ('' when empty or invalid)."
+              "description": "ISO ('' when empty or invalid)."
             },
             {
               "kind": "field",
@@ -2635,15 +2701,47 @@
               "type": {
                 "text": "Date|null"
               },
-              "description": "The date."
+              "description": "The date, at local midnight."
             },
             {
               "kind": "field",
-              "name": "open",
+              "name": "start",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "description": "Open."
+              "description": "A range's first end, ISO."
+            },
+            {
+              "kind": "field",
+              "name": "end",
+              "type": {
+                "text": "string"
+              },
+              "description": "A range's second end, ISO."
+            },
+            {
+              "kind": "field",
+              "name": "presets",
+              "type": {
+                "text": "Array"
+              },
+              "description": "Shortcuts from code: [{ label, value }], value being text it could be typed as (or a function giving it)."
+            },
+            {
+              "kind": "field",
+              "name": "disabledDate",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(isoDate) → true for days that can't be chosen."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement|null"
+              },
+              "description": "The owning form."
             },
             {
               "kind": "method",
@@ -2664,14 +2762,6 @@
               "description": "Open or close."
             },
             {
-              "kind": "field",
-              "name": "form",
-              "type": {
-                "text": "HTMLFormElement|null"
-              },
-              "description": "The owning form."
-            },
-            {
               "kind": "method",
               "name": "checkValidity",
               "signature": "checkValidity()",
@@ -2680,55 +2770,79 @@
           ],
           "events": [
             {
+              "name": "input",
+              "description": "Typing, or ↑ / ↓."
+            },
+            {
+              "name": "change",
+              "description": "The committed value changed."
+            },
+            {
               "name": "open",
               "description": "Opened (doesn't bubble)."
             },
             {
               "name": "close",
               "description": "Closed (doesn't bubble)."
-            },
-            {
-              "name": "input",
-              "description": "Typing."
-            },
-            {
-              "name": "change",
-              "description": "The committed date changed."
             }
           ],
           "slots": [],
           "cssParts": [
             {
+              "name": "control",
+              "description": "The field's box."
+            },
+            {
               "name": "field",
               "description": "The text field."
             },
             {
+              "name": "zone",
+              "description": "Datetime only: the time zone beside it."
+            },
+            {
               "name": "button",
-              "description": "The calendar button."
+              "description": "The button that opens the panel."
+            },
+            {
+              "name": "preview",
+              "description": "What the typed text will become."
             },
             {
               "name": "dialog",
-              "description": "The calendar popup."
+              "description": "The panel."
+            },
+            {
+              "name": "presets",
+              "description": "The shortcuts."
             },
             {
               "name": "heading",
-              "description": "Month and year."
+              "description": "The month and year; press it to jump by month, then by year."
             },
             {
               "name": "prev",
-              "description": "Previous-month button."
+              "description": "The previous-month button."
             },
             {
               "name": "next",
-              "description": "Next-month button."
+              "description": "The next-month button."
             },
             {
               "name": "grid",
-              "description": "The day grid."
+              "description": "A month (or the months, or years)."
             },
             {
               "name": "day",
-              "description": "Each day cell."
+              "description": "Each day (or month, or year)."
+            },
+            {
+              "name": "times",
+              "description": "Time pickers only: the lists of times."
+            },
+            {
+              "name": "time",
+              "description": "Time pickers only: each time."
             }
           ],
           "cssProperties": [
@@ -2742,6 +2856,10 @@
             },
             {
               "name": "--forgo-date-picker-bg-hover",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-range",
               "description": ""
             },
             {
@@ -2781,6 +2899,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-date-picker-font",
+              "description": ""
+            },
+            {
               "name": "--forgo-date-picker-font-size",
               "description": ""
             },
@@ -2794,6 +2916,10 @@
             },
             {
               "name": "--forgo-date-picker-panel-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-pad",
               "description": ""
             },
             {
@@ -2819,6 +2945,803 @@
           "declaration": {
             "name": "ForgoDatePicker",
             "module": "src/components/date-picker/date-picker.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/date-picker/datetime-picker.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoDatetimePicker",
+          "tagName": "forgo-datetime-picker",
+          "customElement": true,
+          "summary": "A moment — a date and a time in a time zone — or a range of two.",
+          "description": "<forgo-datetime-picker name=\"at\" aria-label=\"Starts\" value=\"2026-10-01T14:30:00Z\"></forgo-datetime-picker>\n  <forgo-datetime-picker time-zone=\"local\" format=\"medium\" aria-label=\"Meeting\"></forgo-datetime-picker>\n  <forgo-datetime-picker range presets time-zone=\"Europe/Paris\" aria-label=\"Log window\"></forgo-datetime-picker>\n\nType however is quickest — \"oct 1\", \"tomorrow\", \"+3d\", \"fri\",\n\"tomorrow 2pm\", a pasted timestamp (seconds to nanoseconds), or ISO —\nand it shows what it will become; Enter or leaving the field accepts it.\n↑ / ↓ change the part under the caret (Shift: by ten). Alt+↓ or the button\nopens the panel; Escape closes it.\n\nThe value is an ISO instant in UTC (\"2026-10-01T14:30:00Z\") whatever zone it's\nshown and typed in; the zone is always written beside the field. With\ntime-zone=\"none\" it's a plain wall-clock time, without a Z.",
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: ISO 8601, with Z or an offset (a range: \"start/end\"); without one it's read in time-zone."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Earliest allowed moment."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Latest allowed moment."
+            },
+            {
+              "name": "range",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Two moments."
+            },
+            {
+              "name": "time-zone",
+              "type": {
+                "text": "string"
+              },
+              "default": "UTC",
+              "description": "The zone it's shown and typed in: \"UTC\", \"local\", a name (\"Europe/Paris\"), or \"none\"."
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "string"
+              },
+              "description": "How it's shown: a pattern (\"d MMM, h:mm a\"), or \"short\", \"medium\", \"long\", \"full\" for the locale's (default: ISO)."
+            },
+            {
+              "name": "granularity",
+              "type": {
+                "text": "'minute'|'second'|'millisecond'|'nanosecond'"
+              },
+              "default": "minute",
+              "description": "How fine it goes."
+            },
+            {
+              "name": "interval",
+              "type": {
+                "text": "number"
+              },
+              "default": "30",
+              "description": "Minutes between the times listed (any time can be typed)."
+            },
+            {
+              "name": "presets",
+              "type": {
+                "text": "string"
+              },
+              "description": "Shortcuts: with no value the usual ones, else \"Label:text, …\" (\"Last hour:-1h .. now\")."
+            },
+            {
+              "name": "first-day",
+              "type": {
+                "text": "number"
+              },
+              "description": "First weekday, 0 = Sunday … 6 (default from the locale)."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Placeholder text."
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Month and weekday names, and the locale styles (default: page / browser)."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size on the shared control scale (not the native size)."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed width (\"200\" = px, or any CSS length); by default it fits the longest text its format can give (not the native width)."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Form field name."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Must have a value to submit."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "ISO ('' when empty or invalid)."
+            },
+            {
+              "kind": "field",
+              "name": "valueAsDate",
+              "type": {
+                "text": "Date|null"
+              },
+              "description": "The moment (to the millisecond)."
+            },
+            {
+              "kind": "field",
+              "name": "start",
+              "type": {
+                "text": "string"
+              },
+              "description": "A range's first end, ISO."
+            },
+            {
+              "kind": "field",
+              "name": "end",
+              "type": {
+                "text": "string"
+              },
+              "description": "A range's second end, ISO."
+            },
+            {
+              "kind": "field",
+              "name": "presets",
+              "type": {
+                "text": "Array"
+              },
+              "description": "Shortcuts from code: [{ label, value }], value being text it could be typed as (or a function giving it)."
+            },
+            {
+              "kind": "field",
+              "name": "disabledDate",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(isoDate) → true for days that can't be chosen."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement|null"
+              },
+              "description": "The owning form."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "signature": "checkValidity()",
+              "description": "Validity, like native controls (also reportValidity())."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "Typing, or ↑ / ↓."
+            },
+            {
+              "name": "change",
+              "description": "The committed value changed."
+            },
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "control",
+              "description": "The field's box."
+            },
+            {
+              "name": "field",
+              "description": "The text field."
+            },
+            {
+              "name": "zone",
+              "description": "The time zone beside it."
+            },
+            {
+              "name": "button",
+              "description": "The button that opens the panel."
+            },
+            {
+              "name": "preview",
+              "description": "What the typed text will become."
+            },
+            {
+              "name": "dialog",
+              "description": "The panel."
+            },
+            {
+              "name": "presets",
+              "description": "The shortcuts."
+            },
+            {
+              "name": "heading",
+              "description": "The month and year; press it to jump by month, then by year."
+            },
+            {
+              "name": "prev",
+              "description": "The previous-month button."
+            },
+            {
+              "name": "next",
+              "description": "The next-month button."
+            },
+            {
+              "name": "grid",
+              "description": "A month (or the months, or years)."
+            },
+            {
+              "name": "day",
+              "description": "Each day (or month, or year)."
+            },
+            {
+              "name": "times",
+              "description": "The lists of times."
+            },
+            {
+              "name": "time",
+              "description": "Each time."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-date-picker-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-active",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-hover",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-range",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-border-today",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-day-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-day-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg-today",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-focus-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-font",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-font-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-popup-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-radius",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-datetime-picker",
+          "declaration": {
+            "name": "ForgoDatetimePicker",
+            "module": "src/components/date-picker/datetime-picker.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/date-picker/time-picker.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoTimePicker",
+          "tagName": "forgo-time-picker",
+          "customElement": true,
+          "summary": "A time of day, or a range of them: a field you can type into, with a list.",
+          "description": "<forgo-time-picker name=\"at\" aria-label=\"Start\" value=\"14:30\"></forgo-time-picker>\n  <forgo-time-picker range format=\"h:mm a\" interval=\"15\" aria-label=\"Opening hours\"></forgo-time-picker>\n  <forgo-time-picker granularity=\"millisecond\" aria-label=\"Cue\"></forgo-time-picker>\n\nType however is quickest — \"930\", \"2:30pm\", \"noon\", \"+90min\" — and it shows\nwhat it will become; Enter or leaving the field accepts it. ↑ / ↓ change the\npart under the caret (Shift: by ten; in a fraction, the digit before it).\nThe value is ISO whatever is shown: \"14:30\", \"14:30:15.250\", \"09:00/17:00\".\nIt's a time on the clock, with no zone. A range may cross midnight.",
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: HH:MM[:SS[.fff]] (a range: \"start/end\")."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Earliest allowed time."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Latest allowed time."
+            },
+            {
+              "name": "range",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Two times."
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "string"
+              },
+              "description": "How it's shown: a pattern (\"h:mm a\"), or \"short\", \"medium\" for the locale's (default: ISO, 24-hour)."
+            },
+            {
+              "name": "granularity",
+              "type": {
+                "text": "'minute'|'second'|'millisecond'|'nanosecond'"
+              },
+              "default": "minute",
+              "description": "How fine it goes."
+            },
+            {
+              "name": "interval",
+              "type": {
+                "text": "number"
+              },
+              "default": "30",
+              "description": "Minutes between the times listed (any time can be typed)."
+            },
+            {
+              "name": "presets",
+              "type": {
+                "text": "string"
+              },
+              "description": "Shortcuts beside the list: with no value \"Now\", else \"Label:text, …\" (\"Lunch:12:30\")."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Placeholder text."
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Month and weekday names, and the locale styles (default: page / browser)."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size on the shared control scale (not the native size)."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed width (\"200\" = px, or any CSS length); by default it fits the longest text its format can give (not the native width)."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Form field name."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Must have a value to submit."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "ISO ('' when empty or invalid)."
+            },
+            {
+              "kind": "field",
+              "name": "start",
+              "type": {
+                "text": "string"
+              },
+              "description": "A range's first end, ISO."
+            },
+            {
+              "kind": "field",
+              "name": "end",
+              "type": {
+                "text": "string"
+              },
+              "description": "A range's second end, ISO."
+            },
+            {
+              "kind": "field",
+              "name": "presets",
+              "type": {
+                "text": "Array"
+              },
+              "description": "Shortcuts from code: [{ label, value }], value being text it could be typed as (or a function giving it)."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement|null"
+              },
+              "description": "The owning form."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "signature": "checkValidity()",
+              "description": "Validity, like native controls (also reportValidity())."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "Typing, or ↑ / ↓."
+            },
+            {
+              "name": "change",
+              "description": "The committed value changed."
+            },
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "control",
+              "description": "The field's box."
+            },
+            {
+              "name": "field",
+              "description": "The text field."
+            },
+            {
+              "name": "zone",
+              "description": "Datetime only: the time zone beside it."
+            },
+            {
+              "name": "button",
+              "description": "The button that opens the panel."
+            },
+            {
+              "name": "preview",
+              "description": "What the typed text will become."
+            },
+            {
+              "name": "dialog",
+              "description": "The panel."
+            },
+            {
+              "name": "presets",
+              "description": "The shortcuts."
+            },
+            {
+              "name": "heading",
+              "description": "Date pickers only: the month and year; press it to jump by month, then by year."
+            },
+            {
+              "name": "prev",
+              "description": "Date pickers only: the previous-month button."
+            },
+            {
+              "name": "next",
+              "description": "Date pickers only: the next-month button."
+            },
+            {
+              "name": "grid",
+              "description": "Date pickers only: a month (or the months, or years)."
+            },
+            {
+              "name": "day",
+              "description": "Date pickers only: each day (or month, or year)."
+            },
+            {
+              "name": "times",
+              "description": "The lists of times."
+            },
+            {
+              "name": "time",
+              "description": "Each time."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-date-picker-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-active",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-hover",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-range",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-border-today",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-day-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-day-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg-today",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-focus-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-font",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-font-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-panel-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-popup-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-radius",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-time-picker",
+          "declaration": {
+            "name": "ForgoTimePicker",
+            "module": "src/components/date-picker/time-picker.js"
           }
         }
       ]
@@ -4599,6 +5522,13 @@
               "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default."
             },
             {
+              "name": "popup-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -4786,6 +5716,10 @@
             },
             {
               "name": "--forgo-multiselect-popup-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-multiselect-popup-width",
               "description": ""
             },
             {
@@ -6070,6 +7004,13 @@
               "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default."
             },
             {
+              "name": "popup-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -6252,6 +7193,10 @@
               "description": ""
             },
             {
+              "name": "--forgo-select-popup-width",
+              "description": ""
+            },
+            {
               "name": "--forgo-select-radius",
               "description": ""
             }
@@ -6348,7 +7293,14 @@
               "type": {
                 "text": "string"
               },
-              "description": "\"0,50:Half,100\" (value[:label]), or <option> children."
+              "description": "Marks, each with its own label if it has one: \"0,50:Half,100\" (value[:label]), or <option> children."
+            },
+            {
+              "name": "tick-labels",
+              "type": {
+                "text": "'all'|'ends'|'none'"
+              },
+              "description": "Label ticks from their values (as value-text or the formatter shows them), all or the two ends; labels that would overlap are left out. Without it: only the labels written in ticks, and powers on a log scale."
             },
             {
               "name": "tick-preset",
@@ -7879,6 +8831,13 @@
               "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default."
             },
             {
+              "name": "popup-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -8058,6 +9017,10 @@
             },
             {
               "name": "--forgo-tags-popup-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tags-popup-width",
               "description": ""
             },
             {

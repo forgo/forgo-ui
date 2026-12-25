@@ -16,6 +16,8 @@ const BOXES = size => {
     `<forgo-combobox ${s} aria-label="Combo" width="120"><option>Alpha</option></forgo-combobox>`,
     `<forgo-number-field ${s} aria-label="Number" width="100"></forgo-number-field>`,
     `<forgo-date-picker ${s} aria-label="Date" width="150"></forgo-date-picker>`,
+    `<forgo-time-picker ${s} aria-label="Time" width="90"></forgo-time-picker>`,
+    `<forgo-datetime-picker ${s} aria-label="Moment" width="190"></forgo-datetime-picker>`,
     `<forgo-segmented ${s} aria-label="Seg" values="A,B"></forgo-segmented>`,
     `<forgo-color-swatch ${s} label="Color" value="#6d9cff"></forgo-color-swatch>`,
     `<forgo-copy-button ${s} value="x"></forgo-copy-button>`,

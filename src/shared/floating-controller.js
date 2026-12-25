@@ -37,6 +37,8 @@
  *              corners that face each other take --forgo-popup-joined-radius (0px),
  *              on the panel and on `box`, and their borders share one line. A corner
  *              with nothing across from it keeps its own radius.
+ *   width      `width: () => popupWidth(host, 'var(--forgo-x-popup-width, …)')`: the anchor's own by
+ *              default, else a length, or "content" (as wide as it needs, at least the anchor's)
  *   shadow     clipped at the anchor's edge: it may fill the gap, never fall on the field
  *   fitting    held to the room on its side (its own content scrolls), re-placed when
  *              the anchor or the panel changes size, closed when the anchor leaves view
@@ -44,7 +46,7 @@
  *              the `open` attribute and :state(open)
  *
  *   this._floating = new FloatingController(trigger, panel, {
- *     host: this, placement: 'bottom-start', matchWidth: true,
+ *     host: this, placement: 'bottom-start',
  *     gap: 'var(--forgo-x-popup-gap, var(--forgo-popup-gap, 0px))',
  *     onHide: () => this.hide(),
  *   });
@@ -54,6 +56,7 @@
 import { position, autoUpdate } from './positioning.js';
 import { controlOf, focusControl, focusIsWithin } from './trigger.js';
 import { setState } from './states.js';
+import { cssLength } from './css-length.js';
 
 const JOINED = 'var(--forgo-popup-joined-radius, 0px)';
 const CORNERS = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'];
@@ -63,13 +66,20 @@ const FACING = {
   right: [[0, 2], [1, 3]], left: [[1, 3], [0, 2]],
 };
 
+/** A host's popup-width attribute as CSS — "content", "320", "20rem" — else the theme's, else the anchor's width. */
+export function popupWidth(host, themed) {
+  const own = (host.getAttribute('popup-width') || '').trim();
+  if (own === 'content') return 'max-content';
+  return (own && own !== 'match' && cssLength(own)) || themed;
+}
+
 export class FloatingController {
   /**
    * @param {HTMLElement} anchor - element the panel is positioned against
    * @param {HTMLElement} panel  - the floating panel (already in the DOM)
    * @param {{
    *   host?: HTMLElement, box?: HTMLElement, placement?: string, offset?: number, gap?: string,
-   *   padding?: number, matchWidth?: boolean, join?: boolean, topLayer?: boolean, openClass?: string,
+   *   padding?: number, width?: () => string, join?: boolean, topLayer?: boolean, openClass?: string,
    *   restoreFocus?: boolean, onHide?: Function,
    *   onReposition?: (pos:{x:number,y:number,placement:string}) => void,
    * }} [opts] box: what the panel joins, when it isn't the anchor's own control
@@ -94,7 +104,7 @@ export class FloatingController {
   /** Recompute and apply the panel's position. */
   reposition() {
     const { panel, anchor, opts } = this, css = panel.style;
-    if (opts.matchWidth) css.width = `${anchor.getBoundingClientRect().width}px`;
+    if (opts.width) this._size(opts.width());
     const cs = getComputedStyle(panel);
     const gap = opts.offset ?? (parseFloat(cs.scrollMarginTop) || 0);
     const joined = opts.join !== false && anchor instanceof Element && gap <= (parseFloat(cs.scrollMarginLeft) || 0);
@@ -120,6 +130,16 @@ export class FloatingController {
     panel.dataset.placement = pos.placement;
     if (opts.onReposition) opts.onReposition(pos);
     return pos;
+  }
+
+  /* the anchor's width is there for CSS to use, so a theme's value can build on it */
+  _size(value) {
+    const css = this.panel.style;
+    css.setProperty('--_anchor-w', `${this.anchor.getBoundingClientRect().width}px`);
+    css.width = value;
+    css.maxWidth = 'calc(100vw - 16px)';
+    const content = value === 'max-content';
+    css.minWidth = content ? 'min(var(--_anchor-w), calc(100vw - 16px))' : '';
   }
 
   /* square the corners that face each other; `side` null undoes it */

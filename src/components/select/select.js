@@ -17,6 +17,7 @@
  * @attr {boolean} [search=true] - Show a search box ("false" hides it).
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a selection to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -42,6 +43,7 @@ import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-he
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { setContent } from '../../shared/content.js';
 import { Typeahead } from '../../shared/typeahead.js';
+import { popupWidth } from '../../shared/floating-controller.js';
 import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 
@@ -104,6 +106,7 @@ export class ForgoSelect extends FormControl {
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
       combobox: this._trigger, box: wrap,
       gap: 'var(--forgo-select-popup-gap, var(--forgo-popup-gap, 0px))',
+      width: () => popupWidth(this, 'var(--forgo-select-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
       searchable: searchable,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
