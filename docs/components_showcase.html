@@ -63,6 +63,7 @@
           <a class="showcase-nav-link" href="#alert">forgo-alert</a>
           <a class="showcase-nav-link" href="#badge">forgo-badge</a>
           <a class="showcase-nav-link" href="#code">forgo-code / copy-button</a>
+          <a class="showcase-nav-link" href="#code-editor">forgo-code-editor</a>
           <a class="showcase-nav-link" href="#icon">forgo-icon / icon-button</a>
           <a class="showcase-nav-link" href="#progress">forgo-progress / meter</a>
         </div>
@@ -1263,6 +1264,27 @@ s.addEventListener("change", () => console.log(s.value));
 <forgo-copy-button value="npm i forgo-ui"></forgo-copy-button>
 <input id="demo-key" value="sk-live-1234" aria-label="API key" readonly>
 <forgo-copy-button for="demo-key" label="Copy API key">Copy key</forgo-copy-button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code editor -->
+        <div class="section" id="code-editor" data-api="forgo-code-editor">
+          <h2>Code editor</h2>
+          <p class="section-desc"><code>&lt;forgo-code-editor&gt;</code>: many cursors with VS Code's keys and mouse, in a form control. It only draws; an <code>engine</code> handed to it keeps the text, highlights it and runs the commands. Its own engine is plain text. Alt+click adds a cursor; Escape then Tab leaves.</p>
+          <div class="playground" data-tag="forgo-code-editor" data-attrs='{"aria-label":"Source","value":"one\ntwo\nthree"}'></div>
+          <div class="demo-grid">
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">In a form, its text from a &lt;template&gt;</div>
+              <div class="example">
+                <template class="src">
+<forgo-code-editor name="config" aria-label="Config" tab-size="2" required><template>
+server:
+  host: localhost
+  port: 8000
+</template></forgo-code-editor>
                 </template>
               </div>
             </div>
