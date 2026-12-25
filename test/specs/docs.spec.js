@@ -90,7 +90,7 @@ suite('docs', ({ test, each }) => {
     const drawer = () => doc.getElementById(btn.dataset.id);
     btn.click();
     await expect(() => drawer().open).toBe(true);
-    drawer().close();
+    drawer().hide();
     await expect(() => drawer().open).toBe(false);
   });
 

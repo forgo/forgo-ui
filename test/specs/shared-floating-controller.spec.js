@@ -61,7 +61,7 @@ suite('shared/floating-controller', ({ test }) => {
     await expect(anchor).toBeFocused();
   });
 
-  test.fixme('a panel taller than the room available never covers its anchor', async ({ mount, expect }) => {
+  test('a panel taller than the room available never covers its anchor', async ({ mount, expect }) => {
     const { anchor, panel, fc } = await setup(mount);
     anchor.style.cssText = 'position:fixed;left:40px;top:45vh;margin:0';
     panel.style.height = '3000px';
@@ -72,7 +72,7 @@ suite('shared/floating-controller', ({ test }) => {
     }).toBe(true);
   });
 
-  test.fixme('a panel above its anchor stays attached when it shrinks', async ({ mount, expect }) => {
+  test('a panel above its anchor stays attached when it shrinks', async ({ mount, expect }) => {
     const { anchor, panel, fc } = await setup(mount);
     anchor.style.cssText = 'position:fixed;left:40px;bottom:10px;margin:0';
     panel.style.height = '200px';
@@ -83,7 +83,7 @@ suite('shared/floating-controller', ({ test }) => {
     await expect(() => Math.round(anchor.getBoundingClientRect().top - panel.getBoundingClientRect().bottom)).toBe(2);
   });
 
-  test.fixme('scrolling repositions at most once per frame', async ({ mount, expect }) => {
+  test('scrolling repositions at most once per frame', async ({ mount, expect }) => {
     let moves = 0;
     const { fc } = await setup(mount, { onReposition: () => moves++ });
     fc.open();

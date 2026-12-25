@@ -62,7 +62,7 @@ const SLOT_PRESETS = {
 };
 const LEADING = /^(left|icon|start|header|heading|prefix)$/;
 const SKIP_ATTRS = new Set(['name', 'for']);
-const OPENS = { 'forgo-modal': 'open', 'forgo-drawer': 'show' };
+const OPENS = new Set(['forgo-modal', 'forgo-drawer']);
 /* no visible change at rest, by name, or by what the API says about them */
 const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autocomplete', 'inputmode', 'title', 'autofocus', 'spellcheck',
   'strict', 'open-on', 'limit', 'sort', 'async', 'debounce', 'emit', 'keyboard-mode', 'key-step-multiplier', 'output-step', 'snap', 'min-gap',
@@ -203,9 +203,9 @@ async function buildPlayground(root) {
   const omit = (n, name) => n === target && name === 'style' && n.getAttribute('style') === demoStyle;
   if (root.dataset.content) target.innerHTML = root.dataset.content; // tenet-ok: trusted demo markup from the page author
   const stage = el('div', { class: 'pg-stage', style: root.dataset.stage || null }, target);
-  if (OPENS[tag]) {
+  if (OPENS.has(tag)) {
     const open = el('forgo-button', { text: 'Open' });
-    open.addEventListener('click', () => target[OPENS[tag]]());
+    open.addEventListener('click', () => target.show());
     stage.prepend(open);
   }
 

@@ -59,11 +59,11 @@ import { renderApiPanels } from "./api-panel.js";
   drawerNav.removeAttribute("slot");
   drawer.appendChild(drawerNav);
   toggle.addEventListener("click", function () { drawer.toggle(); });
-  drawerNav.addEventListener("click", function (e) { if (e.target.closest("a")) drawer.close(); });
+  drawerNav.addEventListener("click", function (e) { if (e.target.closest("a")) drawer.hide(); });
   var narrow = window.matchMedia("(max-width: 720px)");
   function fit() {
     shell.toggle("left", narrow.matches);
-    if (!narrow.matches && drawer.open) drawer.close();
+    if (!narrow.matches && drawer.open) drawer.hide();
   }
   narrow.addEventListener("change", fit);
   fit();
@@ -490,7 +490,7 @@ document.addEventListener("click", function (e) {
       });
       break;
     case "demo-modal":
-      document.getElementById("demo-modal").open().then(function (ok) {
+      document.getElementById("demo-modal").show().then(function (ok) {
         document.getElementById("modal-result").textContent =
           "Result: " + (ok ? "confirmed" : "cancelled");
       });

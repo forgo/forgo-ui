@@ -233,7 +233,7 @@ suite('forgo-select', api => {
     await expect(() => ctxs.filter(c => c[0] === 'v').at(-1)[1]).toBe(true);    // ctx.selected
   });
 
-  test.fixme('the list closes when its field scrolls out of view', async ({ mount, user, expect }) => {
+  test('the list closes when its field scrolls out of view', async ({ mount, user, expect }) => {
     const box = await mount(`<div style="height:120px;overflow:auto"><forgo-select id=s aria-label="S"><option value=a>A</option><option value=b>B</option></forgo-select><div style="height:900px"></div></div>`);
     const list = () => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-dropdown');
     await user.click('#s');

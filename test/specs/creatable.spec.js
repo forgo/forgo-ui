@@ -143,7 +143,7 @@ suite('forgo-creatable', api => {
     await expect(() => changes).toBe(0);
   });
 
-  test.fixme('the list closes when its field scrolls out of view', async ({ mount, user, expect }) => {
+  test('the list closes when its field scrolls out of view', async ({ mount, user, expect }) => {
     const box = await mount(`<div style="height:120px;overflow:auto"><forgo-creatable id=c aria-label="C"><option value=a>A</option></forgo-creatable><div style="height:900px"></div></div>`);
     const list = () => document.getElementById('c').shadowRoot.querySelector('[popover]');
     await user.click('#c');

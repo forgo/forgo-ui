@@ -11,6 +11,7 @@
  *   --forgo-ring, --forgo-ring-danger, --forgo-hover-bg, --forgo-border-hover,
  *   --forgo-overlay-bg, --forgo-shadow-sm | -md | -lg, --forgo-syntax-<role>,
  *   --forgo-tip-bg | -fg (tooltips),
+ *   --forgo-popup-gap, --forgo-popup-shadow, --forgo-popup-joined-radius | -distance,
  *   --forgo-match-bg | -fg | -radius | -shadow | -decoration | -weight (found text)
  * and for one variant only:
  *   :state(ghost):state(accent) { --forgo-accent-hover: … }

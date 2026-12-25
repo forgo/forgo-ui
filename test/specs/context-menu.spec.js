@@ -11,7 +11,7 @@ const markup = `<div id=area tabindex="0" style="width:300px;height:120px;backgr
 </forgo-context-menu>`;
 const cm = () => document.querySelector('forgo-context-menu');
 const panel = () => cm().shadowRoot.querySelector('[role=menu]');
-const open = () => cm().isOpen;
+const open = () => cm().open;
 const item = label => () => [...panel().querySelectorAll('[role=menuitem]')].find(e => e.textContent === label);
 
 suite('forgo-context-menu', api => {
@@ -19,14 +19,14 @@ suite('forgo-context-menu', api => {
   a11yContract(api, { variants: { default: markup }, focusVisible: false });
   lifecycleContract(api, {
     markup: `<div id=area tabindex="0">Area<forgo-context-menu><forgo-menu-item>Copy</forgo-menu-item></forgo-context-menu></div>`,
-    open: async ({ user, expect }, host) => { await user.click(host); await user.press('Shift+F10'); await expect(() => host.querySelector('forgo-context-menu').isOpen).toBe(true); },
-    isOpen: host => host.querySelector('forgo-context-menu').isOpen,
-    works: async ({ user, expect }, host) => { await user.click(host); await user.press('Shift+F10'); await expect(() => host.querySelector('forgo-context-menu').isOpen).toBe(true); await user.press('Escape'); },
+    open: async ({ user, expect }, host) => { await user.click(host); await user.press('Shift+F10'); await expect(() => host.querySelector('forgo-context-menu').open).toBe(true); },
+    isOpen: host => host.querySelector('forgo-context-menu').open,
+    works: async ({ user, expect }, host) => { await user.click(host); await user.press('Shift+F10'); await expect(() => host.querySelector('forgo-context-menu').open).toBe(true); await user.press('Escape'); },
   });
 
   focusFlowContract(api, {
     markup,
-    isOpen: () => cm().isOpen,
+    isOpen: () => cm().open,
     open: async ({ user, expect }) => {
       await user.click('#area');
       await user.press('Shift+F10');

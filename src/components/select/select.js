@@ -26,6 +26,13 @@
  * @prop {Function|null} renderValue - (option | null, ctx) → Node | string | null: what the trigger shows for the selection (null = nothing selected); ctx { placeholder, value }.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @event change - Selected by the user.
  * @event search - Async mode: filter for detail.query.
  */
@@ -35,6 +42,8 @@ import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-he
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { setContent } from '../../shared/content.js';
 import { Typeahead } from '../../shared/typeahead.js';
+import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
+import { focusIsWithin } from '../../shared/trigger.js';
 
 /* this component's theming surface → the shared combo trigger styles */
 const vars = css`
@@ -54,7 +63,7 @@ const vars = css`
 `;
 
 export class ForgoSelect extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width', 'placeholder'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width', 'placeholder', 'open'];
 
   constructor() {
     super();
@@ -66,6 +75,7 @@ export class ForgoSelect extends FormControl {
     /* <option> children stay live (options set from code are left alone) */
     this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
+    openOnConnect(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._value = this._value ?? (this.getAttribute('value') || '');
@@ -92,7 +102,8 @@ export class ForgoSelect extends FormControl {
 
     const searchable = this.getAttribute('search') !== 'false';
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
-      combobox: this._trigger,
+      combobox: this._trigger, box: wrap,
+      gap: 'var(--forgo-select-popup-gap, var(--forgo-popup-gap, 0px))',
       searchable: searchable,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
@@ -104,25 +115,21 @@ export class ForgoSelect extends FormControl {
     this._renderValue();
     this._syncState();
 
-    this._trigger.onclick = () => {
-      if (this._listbox.isOpen) { this._close(); return; }
-      this._trigger.setAttribute('aria-expanded', 'true');
-      this._listbox.open();
-    };
+    this._trigger.onclick = () => { this.toggle(); };
     this._trigger.onkeydown = e => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (!this._listbox.isOpen) {
-          this._trigger.setAttribute('aria-expanded', 'true');
-          this._listbox.open();
+          this.show();
         } else if (!this._listbox.searchInput) {
           this._listbox.handleKey(e);
         }
       } else if (!this._listbox.searchInput && (e.key === 'Home' || e.key === 'End' || Typeahead.isChar(e))) {
         /* select-only: Home/End and typing move through the options (opening the list) */
-        if (!this._listbox.isOpen) { this._trigger.setAttribute('aria-expanded', 'true'); this._listbox.open(); }
+        if (!this._listbox.isOpen) this.show();
         this._listbox.handleKey(e);
       } else if (e.key === 'Escape') {
+        if (this.open) e.preventDefault();      // ours: an outer popup stays open
         this._close();
       } else if (e.key === 'Tab' && this._listbox.isOpen) {
         this._close();
@@ -135,7 +142,7 @@ export class ForgoSelect extends FormControl {
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }
-    if (!this._built) return;
+    if (!this._built || openAttribute(this, name)) return;
     if (name === 'value') { this.value = val || ''; return; }
     if (name === 'placeholder') { this._ph = val || 'Select…'; this._renderValue(); return; }
     this._syncState();
@@ -186,6 +193,14 @@ export class ForgoSelect extends FormControl {
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  show() {
+    if (!this._built || this.open || isDisabled(this)) return;
+    this._trigger.setAttribute('aria-expanded', 'true');
+    this._listbox.open();
+  }
+
+  hide() { if (this.open) this._close(focusIsWithin(this._listbox.dropdown)); }
+
   _close(returnFocus) {
     const wasOpen = this._listbox.isOpen;
     this._listbox.close();
@@ -209,4 +224,5 @@ export class ForgoSelect extends FormControl {
   }
 }
 
+popupApi(ForgoSelect, el => el._listbox?.isOpen);
 customElements.define('forgo-select', ForgoSelect);

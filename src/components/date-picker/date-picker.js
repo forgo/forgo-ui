@@ -25,7 +25,13 @@
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @prop {string} value - ISO date ('' when empty or invalid).
  * @prop {Date|null} valueAsDate - The date.
- * @method open() - Open the calendar (also close()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - Typing.
@@ -46,7 +52,8 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
 import { uid } from '../../shared/ids.js';
 import { isRtl } from '../../shared/dir.js';
-import { hover, hoverBg, line, on, rest, ring, shadow, text, tint } from '../../shared/look.js';
+import { hover, hoverBg, line, on, popupShadow, rest, ring, text, tint } from '../../shared/look.js';
+import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 
 /* ── local-date helpers (no UTC round-trips → no off-by-one days) ── */
 const pad = n => String(n).padStart(2, '0');
@@ -100,12 +107,11 @@ const styles = css`
   .open-btn { width: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); height: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); }
 
   .dialog {
-    position: fixed; inset: auto; margin: 0; box-sizing: border-box;
     padding: var(--forgo-space-3, 12px);
     background: var(--forgo-date-picker-panel-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-date-picker-panel-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-radius-panel, 4px);
-    box-shadow: var(--forgo-date-picker-panel-shadow, ${shadow.lg});
+    box-shadow: var(--forgo-date-picker-panel-shadow, ${popupShadow});
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     display: none; z-index: var(--forgo-z-dropdown, 10000);
   }
@@ -140,11 +146,11 @@ const styles = css`
 
 
 export class ForgoDatePicker extends FormControl {
-  static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'locale', 'first-day', 'placeholder', 'aria-label', 'width'];
+  static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'locale', 'first-day', 'placeholder', 'aria-label', 'width', 'open'];
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([popupStyles, styles]);
     const id = uid('dp');
 
     root.innerHTML = // tenet-ok: static template; only the internal numeric id is interpolated
@@ -171,13 +177,16 @@ export class ForgoDatePicker extends FormControl {
     root.querySelector('.prev').innerHTML = renderIcon('chevron-left'); // tenet-ok: registry SVG
     root.querySelector('.next').innerHTML = renderIcon('chevron-right'); // tenet-ok: registry SVG
 
-    this._floating = new FloatingController(root.querySelector('.control'), this._dialog, {
-      placement: 'bottom-start', offset: 4, topLayer: true, restoreFocus: false,
-      onHide: () => this.close({ restoreFocus: false }),
+    const control = root.querySelector('.control');
+    this._dialog.classList.add('joins-field');
+    this._floating = new FloatingController(control, this._dialog, {
+      host: this, box: control, topLayer: true, placement: 'bottom-start', restoreFocus: false,
+      gap: 'var(--forgo-date-picker-popup-gap, var(--forgo-popup-gap, 0px))',
+      onHide: () => this.hide({ restoreFocus: false }),
     });
     this._dismiss = new DismissController({
       isInside: t => t === this || this.shadowRoot.contains(t),
-      onDismiss: () => this.close({ restoreFocus: false }),
+      onDismiss: () => this.hide({ restoreFocus: false }),
       escape: false,
     });
 
@@ -185,9 +194,9 @@ export class ForgoDatePicker extends FormControl {
     this._field.addEventListener('change', () => this._commit());
     this._field.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.isComposing) { this._commit(); implicitSubmit(this._internals); }
-      else if ((e.key === 'ArrowDown' && e.altKey)) { e.preventDefault(); this.open(); }
+      else if ((e.key === 'ArrowDown' && e.altKey)) { e.preventDefault(); this.show(); }
     });
-    this._btn.addEventListener('click', () => (this.isOpen ? this.close() : this.open()));
+    this._btn.addEventListener('click', () => (this.toggle()));
     root.querySelector('.prev').addEventListener('click', () => this._moveFocus(addMonths(this._focusDate, -1)));
     root.querySelector('.next').addEventListener('click', () => this._moveFocus(addMonths(this._focusDate, 1)));
     this._dialog.addEventListener('keydown', e => this._onDialogKey(e));
@@ -208,17 +217,18 @@ export class ForgoDatePicker extends FormControl {
     }
     this._syncAttrs();
     this._sync();
+    openOnConnect(this);
   }
 
-  disconnectedCallback() { this.close({ restoreFocus: false }); }
+  disconnectedCallback() { this.hide({ restoreFocus: false }); }
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }
-    if (!this._built) return;
+    if (!this._built || openAttribute(this, name)) return;
     if (name === 'value') { this._setText(val || ''); return; }
     this._syncAttrs();
     this._sync();
-    if (this.isOpen) this._renderMonth();
+    if (this.open) this._renderMonth();
   }
 
   /* ── form-associated lifecycle ── */
@@ -232,10 +242,9 @@ export class ForgoDatePicker extends FormControl {
   get valueAsDate() { return parseISO(this._text); }
   set valueAsDate(d) { if (this._early('valueAsDate', d)) return; this._setText(d ? toISO(d) : ''); }
   focus(opts) { this._field.focus(opts); }
-  get isOpen() { return this._floating.isOpen; }
 
-  open() {
-    if (isDisabled(this) || this.isOpen) return;
+  show() {
+    if (isDisabled(this) || this.open) return;
     const sel = parseISO(this._text);
     this._focusDate = this._clamp(sel || today());
     this._renderMonth();
@@ -246,8 +255,8 @@ export class ForgoDatePicker extends FormControl {
   }
 
   /** @param {{ restoreFocus?: boolean }} [opts] */
-  close(opts = {}) {
-    if (!this.isOpen) return;
+  hide(opts = {}) {
+    if (!this.open) return;
     const restore = opts.restoreFocus ?? true;
     this._floating.close();
     this._dismiss.disable();
@@ -276,7 +285,7 @@ export class ForgoDatePicker extends FormControl {
     this._text = text;
     this._field.value = text;
     this._sync();
-    if (this.isOpen) { this._focusDate = this._clamp(parseISO(text) || this._focusDate); this._renderMonth(); }
+    if (this.open) { this._focusDate = this._clamp(parseISO(text) || this._focusDate); this._renderMonth(); }
   }
 
   _commit() {
@@ -293,7 +302,7 @@ export class ForgoDatePicker extends FormControl {
     this._field.value = toISO(d);
     this._text = this._field.value;
     this._sync();
-    this.close();
+    this.hide();
     this._commitChange(this.value);
   }
 
@@ -301,7 +310,7 @@ export class ForgoDatePicker extends FormControl {
     const disabled = isDisabled(this);
     this._field.disabled = disabled;
     this._btn.disabled = disabled;
-    if (disabled) this.close({ restoreFocus: false });
+    if (disabled) this.hide({ restoreFocus: false });
     const ph = this.getAttribute('placeholder');
     this._field.placeholder = ph ?? 'YYYY-MM-DD';
     this._syncRequired(this._field);
@@ -417,9 +426,10 @@ export class ForgoDatePicker extends FormControl {
   }
 
   _onDialogKey(e) {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); return; }
     wrapTab(e, this._dialog);
   }
 }
 
+popupApi(ForgoDatePicker, el => el._floating.isOpen);
 customElements.define('forgo-date-picker', ForgoDatePicker);

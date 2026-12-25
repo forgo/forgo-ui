@@ -32,6 +32,7 @@ import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { ring, intentStyles, syncLook } from '../../shared/look.js';
+import { popupStyles } from '../../shared/popup.js';
 
 /* Structural styles shared by every variant. Variant subclasses layer their
    skin on top via the `styleSheet` they pass to the constructor. */
@@ -95,7 +96,7 @@ export class ForgoTabsBase extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, intentSheet, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
+    this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, intentSheet, baseStyles, popupStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =
       '<div class="tablist" part="tablist" role="tablist">' +
       '<slot></slot>' +
@@ -113,7 +114,8 @@ export class ForgoTabsBase extends HTMLElement {
     this._panelOpen = false;
 
     this._floating = new FloatingController(this._overflowBtn, this._panel, {
-      placement: 'bottom-end', offset: 4,
+      topLayer: true, placement: 'bottom-end',
+      gap: 'var(--forgo-menu-popup-gap, var(--forgo-popup-gap, 4px))',
       onHide: () => this._closeOverflow(),
     });
     this._dismiss = new DismissController({

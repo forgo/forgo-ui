@@ -9,6 +9,9 @@
  * same group (e.g. only one menu open at a time), replacing ad-hoc
  * `document.querySelectorAll('forgo-menu')` sweeps.
  *
+ * Popups inside popups: Escape goes to the one opened last, and only to it,
+ * whether that one listens here or handles the key itself (`escape: false`).
+ *
  * Usage:
  *   this._dismiss = new DismissController({
  *     isInside: t => host.contains(t) || panel.contains(t),
@@ -22,6 +25,10 @@
 
 /** group name -> Set of enabled controllers in that group */
 const _groups = new Map();
+/** open controllers, the latest last — and who was on top when the key went down */
+const _stack = [];
+let _top = null;
+const _noteTop = e => { if (e.key === 'Escape') _top = _stack.at(-1); };
 
 export class DismissController {
   /**
@@ -39,7 +46,9 @@ export class DismissController {
       if (!this.opts.isInside(e.target)) this.opts.onDismiss();
     };
     this._onKeydown = e => {
-      if (e.key === 'Escape') { e.preventDefault(); this.opts.onDismiss(); }
+      if (e.key !== 'Escape' || _top !== this || e.defaultPrevented) return;
+      e.preventDefault();
+      this.opts.onDismiss();
     };
   }
 
@@ -54,7 +63,8 @@ export class DismissController {
       set.add(this);
       _groups.set(group, set);
     }
-    /* Listen on the next frame so the click that opened us isn't caught. */
+    if (!_stack.length) document.addEventListener('keydown', _noteTop, true);
+    _stack.push(this);
     document.addEventListener('click', this._onClick);
     if (this.opts.escape !== false) document.addEventListener('keydown', this._onKeydown);
   }
@@ -62,6 +72,8 @@ export class DismissController {
   disable() {
     if (!this._enabled) return;
     this._enabled = false;
+    _stack.splice(_stack.indexOf(this), 1);
+    if (!_stack.length) document.removeEventListener('keydown', _noteTop, true);
     document.removeEventListener('click', this._onClick);
     document.removeEventListener('keydown', this._onKeydown);
     const group = this.opts.group;

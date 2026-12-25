@@ -48,8 +48,10 @@
  * @attr {boolean} no-close-button - Hide the × button.
  * @prop {boolean} open - Open or close it.
  * @prop {string} returnValue - Set by close(returnValue).
- * @method show() - Open (also close(returnValue?), toggle()).
- * @event open - Opened.
+ * @method show() - Open.
+ * @method hide(returnValue) - Close, with an optional returnValue.
+ * @method toggle() - Open or close.
+ * @event open - Opened (doesn't bubble).
  * @event close - Closed (detail { returnValue }).
  * @event cancel - Escape / backdrop / × (cancelable — preventDefault keeps it open).
  * @slot - The body.
@@ -237,7 +239,7 @@ export class ForgoDrawer extends ForgoBase {
     if (!this.isConnected) return;
     const want = this.hasAttribute('open');
     if (want && !this._dialog.open) this.show();
-    else if (!want && this._dialog.open) this.close();
+    else if (!want && this._dialog.open) this.hide();
   }
 
   get open() { return this._dialog.open; }
@@ -264,21 +266,21 @@ export class ForgoDrawer extends ForgoBase {
     const auto = this.querySelector('[autofocus]');
     const first = auto || tabbables(this._dialog).find(el => el !== this._closeBtn) || this._closeBtn;
     first.focus();
-    this.dispatchEvent(new Event('open', { bubbles: true }));
+    this.dispatchEvent(new Event('open'));
   }
 
-  close(returnValue) {
+  hide(returnValue) {
     if (!this._dialog.open) return;
     if (returnValue !== undefined) this.returnValue = String(returnValue);
     this._dialog.close();
   }
 
-  toggle() { this._dialog.open ? this.close() : this.show(); }
+  toggle(force) { if (force ?? !this._dialog.open) this.show(); else this.hide(); }
 
   /* Escape / backdrop / close button: a cancelable cancel event first */
   _requestClose() {
     if (!this.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }))) return;
-    this.close();
+    this.hide();
   }
 
   _afterClose() {
@@ -294,7 +296,7 @@ export class ForgoDrawer extends ForgoBase {
     const ours = this._modal || !active || active === document.body || this.contains(active);
     if (ours && this._opener?.isConnected) this._opener.focus?.();
     this._opener = null;
-    this.dispatchEvent(new CustomEvent('close', { bubbles: true, detail: { returnValue: this.returnValue } }));
+    this.dispatchEvent(new CustomEvent('close', { detail: { returnValue: this.returnValue } }));
   }
 
   _syncName() {

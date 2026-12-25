@@ -9,7 +9,7 @@
  * _comboParseState -- read back the state _comboFormSync stored (restore)
  */
 import { css } from '../base.js';
-import { rest, ring, shadow, soft, text } from '../../shared/look.js';
+import { popupShadow, rest, ring, soft, text } from '../../shared/look.js';
 
 /* Box + trigger surface, adopted into each combo host's shadow root.
    The host carries `.forgo-combo-open` (set by ForgoListbox on its owner). */
@@ -97,16 +97,14 @@ export const comboTriggerStyles = css`
 
 /* Dropdown panel, adopted into the owner's shadow root next to the trigger styles. */
 export const comboDropdownStyles = css`
-  /* The panel lives in the owner's shadow root and renders in the top layer
-     (popover): reset the UA popover box; FloatingController sets left/top. */
   .forgo-combo-dropdown {
-    position: fixed; inset: auto; margin: 0; padding: 0; box-sizing: border-box;
+    padding: 0;
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     display: none; flex-direction: column; overflow: hidden;
     background: var(--forgo-listbox-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-listbox-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-listbox-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-listbox-shadow, ${shadow.lg});
+    box-shadow: var(--forgo-listbox-shadow, ${popupShadow});
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .forgo-combo-dropdown.open { display: flex; }
