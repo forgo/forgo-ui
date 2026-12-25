@@ -7,7 +7,7 @@
  *   </forgo-multiselect>
  *
  * Each selected value submits as its own FormData entry under `name`.
- * Backspace on the trigger removes the last pill. <option> children stay live.
+ * Backspace on the trigger, or in the empty search box, removes the last pill. <option> children stay live.
  *
  * @tag forgo-multiselect
  * @wraps select
@@ -16,6 +16,8 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
+ * @attr {'only'|'best'|'none'} [enter-picks=only] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key.
+ * @attr {'done'|'pick'|'never'} [close-on=done] - When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a selection to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -37,6 +39,8 @@
  * @event search - Async mode: filter for detail.query.
  */
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { enterMode, closeMode } from '../../shared/enter-pick.js';
+import { Typeahead } from '../../shared/typeahead.js';
 import { setContent } from '../../shared/content.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
@@ -114,6 +118,9 @@ export class ForgoMultiselect extends FormControl {
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
       isSelected: v => this._selected.includes(v),
+      enterMode: () => enterMode(this, 'only'),
+      closes: o => this._closesWith([...this._selected, o.value]),
+      onBackspace: () => this._removeLast(),
     });
     this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
@@ -136,8 +143,11 @@ export class ForgoMultiselect extends FormControl {
         if (this.open) e.preventDefault();      // ours: an outer popup stays open
         this._close();
       } else if (e.key === 'Backspace') {
-        const last = this._selected[this._selected.length - 1];
-        if (last !== undefined) this._remove(last, true);
+        this._removeLast();
+      } else if (Typeahead.isChar(e)) {
+        e.preventDefault();
+        this.show();
+        if (this.open) this._listbox.typeInto(e.key);
       }
     };
   }
@@ -197,11 +207,19 @@ export class ForgoMultiselect extends FormControl {
     this._renderPills();
     this._syncState();
     if (this._listbox.isOpen) {
-      this._listbox.filter(this._listbox.searchInput ? this._listbox.searchInput.value : '', new Set(this._selected));
-      if (this._listbox.searchInput) this._listbox.searchInput.focus();
+      if (user && this._closesWith(this._selected)) this._close(true);
+      else { this._listbox.reset(new Set(this._selected)); this._listbox.searchInput.focus(); }
     }
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
+
+  /* would the list close with these chosen? */
+  _closesWith(values) {
+    const mode = closeMode(this, 'done');
+    return mode === 'pick' || (mode === 'done' && this._listbox.nothingLeft(new Set(values)));
+  }
+
+  _removeLast() { const last = this._selected.at(-1); if (last !== undefined) this._remove(last, true); }
 
   _remove(val, user) {
     if (isDisabled(this)) return;

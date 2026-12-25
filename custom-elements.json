@@ -1923,6 +1923,22 @@
               "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
             },
             {
+              "name": "enter-picks",
+              "type": {
+                "text": "'only'|'best'|'none'"
+              },
+              "default": "none; strict: only",
+              "description": "What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key. With only or best, the typed text gets a row of its own, and Backspace right after a pick gives it back."
+            },
+            {
+              "name": "close-on",
+              "type": {
+                "text": "'pick'|'never'"
+              },
+              "default": "pick",
+              "description": "When the list closes by itself: after a pick, or never (Escape, Tab or leaving the field)."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -5490,7 +5506,7 @@
           "tagName": "forgo-multiselect",
           "customElement": true,
           "summary": "A multiple-choice select: chosen options show as removable pills.",
-          "description": "<forgo-multiselect name=\"roles\" placeholder=\"Select roles\">\n    <option value=\"admin\">Admin</option>\n    <option value=\"user\" selected>User</option>\n  </forgo-multiselect>\n\nEach selected value submits as its own FormData entry under `name`.\nBackspace on the trigger removes the last pill. <option> children stay live.",
+          "description": "<forgo-multiselect name=\"roles\" placeholder=\"Select roles\">\n    <option value=\"admin\">Admin</option>\n    <option value=\"user\" selected>User</option>\n  </forgo-multiselect>\n\nEach selected value submits as its own FormData entry under `name`.\nBackspace on the trigger, or in the empty search box, removes the last pill. <option> children stay live.",
           "attributes": [
             {
               "name": "value",
@@ -5527,6 +5543,22 @@
                 "text": "string"
               },
               "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
+              "name": "enter-picks",
+              "type": {
+                "text": "'only'|'best'|'none'"
+              },
+              "default": "only",
+              "description": "What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key."
+            },
+            {
+              "name": "close-on",
+              "type": {
+                "text": "'done'|'pick'|'never'"
+              },
+              "default": "done",
+              "description": "When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside)."
             },
             {
               "name": "name",
@@ -7009,6 +7041,22 @@
                 "text": "string"
               },
               "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
+              "name": "enter-picks",
+              "type": {
+                "text": "'only'|'best'|'none'"
+              },
+              "default": "only",
+              "description": "What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key."
+            },
+            {
+              "name": "close-on",
+              "type": {
+                "text": "'pick'|'never'"
+              },
+              "default": "pick",
+              "description": "When the list closes by itself: after a pick, or never (Escape, Tab or a click outside)."
             },
             {
               "name": "name",
@@ -8836,6 +8884,22 @@
                 "text": "string"
               },
               "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
+            },
+            {
+              "name": "enter-picks",
+              "type": {
+                "text": "'only'|'best'|'none'"
+              },
+              "default": "none",
+              "description": "What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key. With only or best, the typed text gets a row of its own, and Backspace right after a pick gives it back."
+            },
+            {
+              "name": "close-on",
+              "type": {
+                "text": "'done'|'pick'|'never'"
+              },
+              "default": "done",
+              "description": "When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside)."
             },
             {
               "name": "name",

@@ -86,7 +86,7 @@ suite('forgo-tags', api => {
     await ctx.user.press('ArrowDown');
     await ctx.user.press('Enter');
     await ctx.expect(() => host.selectedValues).toEqual(['feature']);
-    await ctx.expect(() => panelOpen()).toBe(false);
+    await ctx.expect(() => panelOpen()).toBe(true);           // there may be more to add
     await ctx.expect(field(host)).toBeFocused();
   });
 
