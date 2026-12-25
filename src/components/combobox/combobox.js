@@ -36,6 +36,8 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
+ * @attr {'only'|'best'|'none'} [enter-picks=none; strict: only] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key. With only or best, the typed text gets a row of its own, and Backspace right after a pick gives it back.
+ * @attr {'pick'|'never'} [close-on=pick] - When the list closes by itself: after a pick, or never (Escape, Tab or leaving the field).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -63,6 +65,7 @@
  * @csspart option - Each suggestion.
  * @csspart message - Loading / empty / "showing n of m" line.
  */
+import { enterMode, closeMode, enterPick, canAdd, markRow, typedRow, enterStyles } from '../../shared/enter-pick.js';
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
@@ -135,7 +138,7 @@ export class ForgoCombobox extends FormControl {
 
   constructor() {
     super();
-    const root = this.createShadow([matchStyles, popupStyles, styles]);
+    const root = this.createShadow([matchStyles, popupStyles, enterStyles, styles]);
     const id = uid('cb');
 
     this._field = document.createElement('input');
@@ -191,9 +194,10 @@ export class ForgoCombobox extends FormControl {
       escape: false,
     });
 
-    this._field.addEventListener('input', () => this._onInput());
+    this._field.addEventListener('input', () => { this._undo = null; this._onInput(); });
+    this._field.addEventListener('mousedown', () => { this._undo = null; });
     this._field.addEventListener('keydown', e => this._onKey(e));
-    this._field.addEventListener('blur', () => { this.hide(); this._commitText(); });
+    this._field.addEventListener('blur', () => { this._undo = null; this.hide(); this._commitText(); });
     /* open-on="focus": focusing or clicking the field shows suggestions */
     this._field.addEventListener('focus', () => this._suggest());
     this._field.addEventListener('click', () => this._suggest());
@@ -240,6 +244,7 @@ export class ForgoCombobox extends FormControl {
 
   /* ── public API ── */
   setOptions(opts) {
+    this._waiting = false;
     this._options = normalizeOptions(opts);
     this._picked = this._match(this._field.value);
     this._syncState();
@@ -309,6 +314,7 @@ export class ForgoCombobox extends FormControl {
     this._picked = this._match(this._field.value);   // typing a label exactly resolves to its option
     this._syncState();
     if (this.hasAttribute('async')) {
+      this._waiting = !this._source;           // what's shown answers an older question
       clearTimeout(this._debounce);
       const q = this._field.value;
       this._debounce = setTimeout(() => this.dispatchEvent(new CustomEvent('search', { detail: { query: q }, bubbles: true })), this._debounceMs());
@@ -342,22 +348,34 @@ export class ForgoCombobox extends FormControl {
     q.debounce = this._debounceMs();
     if (open) this._wantOpen = true;
     this._text = text;
+    if (this._source) this._setActive(-1);    // stale until the answer comes
     /* async (event) mode: the app already filtered what it set */
     q.run(this.hasAttribute('async') && !this._source ? '' : text, { immediate });
   }
 
   _onResult({ query, items, total, loading, error }) {
+    const matches = items, text = this._text.trim(), mode = this._mode();
+    if (text !== this._keep) this._keep = null;
+    let mark = loading || error || this._waiting || this._keep ? -1
+      : enterPick(items, { query: text, mode, ranked: !!this._source || this.hasAttribute('async'), more: total > items.length });
+    /* free text gets a row of its own: first when that's what Enter takes, else under the match */
+    if (!this.hasAttribute('strict') && mode !== 'none' && !loading && !error && canAdd([...this._options, ...items], text)) {
+      const typed = { value: text, label: text, typed: true };
+      if (mark < 0) { items = [typed, ...items]; mark = 0; } else items = [...items, typed];
+    }
+    this._auto = mark;
     this._shown = items;
     this._active = -1;
     this._field.removeAttribute('aria-activedescendant');
     this._vlist.setCount(items.length);
     const typed = this._text.trim() !== '';
-    const more = total > items.length ? `Showing ${items.length} of ${total} — type to narrow` : '';
+    const more = total > matches.length ? `Showing ${matches.length} of ${total} — type to narrow` : '';
     const msg = error ? "Couldn't load suggestions" : loading ? 'Loading…'
-      : !items.length ? (typed ? 'No matches' : (this._source || this._options.length ? '' : 'No options')) : more;
+      : !matches.length ? (typed ? 'No matches' : (this._source || this._options.length ? '' : 'No options')) : more;
     this._msg.textContent = msg;
     const count = `${total} suggestion${total === 1 ? '' : 's'}`;
-    this._status.textContent = error ? msg : loading ? msg : !items.length ? (typed ? 'No matches' : '') : typed ? count : '';
+    this._status.textContent = error ? msg : loading ? msg : !matches.length ? (typed ? 'No matches' : '') : typed ? count : '';
+    if (mark >= 0) this._setActive(mark);
     if (this._wantOpen && this._hasContent()) this.show();
     else if (!this._hasContent()) this.hide();
     else if (this._floating.isOpen) this._floating.reposition();
@@ -368,13 +386,15 @@ export class ForgoCombobox extends FormControl {
   _row(i) {
     const o = this._shown[i];
     const el = document.createElement('div');
-    el.className = 'option';
+    el.className = 'option enter-row';
     el.id = this._uidPrefix + i;
     el.dataset.index = i;
     el.setAttribute('role', 'option');
     el.setAttribute('part', 'option');
     el.setAttribute('aria-selected', String(i === this._active));
     if (o.disabled) el.setAttribute('aria-disabled', 'true');
+    if (i === this._active) this._hint(el, i, true);
+    if (o.typed) { el.append(typedRow(o.label, 'Use')); return el; }
     /* highlight the matched text (text nodes only — never markup) */
     const hit = matchRange(o.label, this._text);
     const custom = this._renderOption?.(o, {
@@ -386,12 +406,17 @@ export class ForgoCombobox extends FormControl {
     return el;
   }
 
+  _mode() { return enterMode(this, this.hasAttribute('strict') ? 'only' : 'none'); }
+  _hint(el, i, on) { markRow(el, on, { keeps: closeMode(this, 'pick') !== 'pick', auto: i === this._auto }); }
+
   _setActive(i) {
-    this._vlist.itemAt(this._active)?.setAttribute('aria-selected', 'false');
+    const was = this._vlist.itemAt(this._active);
+    if (was) { was.setAttribute('aria-selected', 'false'); this._hint(was, -1, false); }
     this._active = i;
     const el = i >= 0 ? this._vlist.scrollToIndex(i) : null;   // renders it if virtualized away
     if (el) {
       el.setAttribute('aria-selected', 'true');
+      this._hint(el, i, true);
       this._field.setAttribute('aria-activedescendant', el.id);
     } else {
       this._field.removeAttribute('aria-activedescendant');
@@ -404,7 +429,19 @@ export class ForgoCombobox extends FormControl {
   }
 
   _onKey(e) {
-    if (isDisabled(this)) return;
+    if (isDisabled(this) || e.isComposing) return;
+    /* Enter took a match for what was typed: Backspace takes it back */
+    const undo = this._undo;
+    if (undo && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) {
+      this._undo = null;
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        this._field.value = undo;
+        this._keep = undo.trim();
+        this._field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        return;
+      }
+    }
     switch (e.key) {
       case 'ArrowDown':
       case 'ArrowUp': {
@@ -420,11 +457,16 @@ export class ForgoCombobox extends FormControl {
       case 'Enter':
         if (this._floating.isOpen && this._active >= 0) {
           e.preventDefault();
-          this._pick(this._shown[this._active]);
+          const o = this._shown[this._active], text = this._field.value;
+          const auto = this._active === this._auto && !o.typed && !this.hasAttribute('strict');
+          this._pick(o);
+          if (auto) this._undo = text;
         } else if (this._floating.isOpen) {
           e.preventDefault();
+          if (this.hasAttribute('strict') && !this._picked) return;      // nothing marked: nothing to take
           this.hide();
-        } else if (!e.isComposing) {
+          this._commitText();
+        } else {
           this._commitText();
           implicitSubmit(this._internals);
         }
@@ -443,8 +485,9 @@ export class ForgoCombobox extends FormControl {
   _pick(opt) {
     if (!opt || opt.disabled) return;
     this._field.value = this._display(opt);
-    this._picked = opt;
-    this.hide();
+    this._picked = opt.typed ? null : opt;
+    if (closeMode(this, 'pick') === 'pick') this.hide();
+    else this._run(this._queryText(), { open: true, immediate: true });
     this._syncState();
     this._field.setSelectionRange(this._field.value.length, this._field.value.length);
     this._commitChange(this._field.value);

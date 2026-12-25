@@ -18,6 +18,8 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
+ * @attr {'only'|'best'|'none'} [enter-picks=only] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key.
+ * @attr {'pick'|'never'} [close-on=pick] - When the list closes by itself: after a pick, or never (Escape, Tab or a click outside).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a selection to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -41,6 +43,7 @@ import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from './listbox.js';
 import { _comboChevron, comboTriggerStyles, _comboSyncTrigger } from './combo-helpers.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
+import { enterMode, closeMode } from '../../shared/enter-pick.js';
 import { setContent } from '../../shared/content.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { popupWidth } from '../../shared/floating-controller.js';
@@ -110,7 +113,9 @@ export class ForgoSelect extends FormControl {
       searchable: searchable,
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
-      isSelected: v => v === this._value,
+      isSelected: v => !!v && v === this._value,
+      enterMode: () => enterMode(this, 'only'),
+      closes: () => closeMode(this, 'pick') === 'pick',
     });
     this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
@@ -127,6 +132,10 @@ export class ForgoSelect extends FormControl {
         } else if (!this._listbox.searchInput) {
           this._listbox.handleKey(e);
         }
+      } else if (this._listbox.searchInput && Typeahead.isChar(e)) {
+        e.preventDefault();
+        this.show();
+        if (this.open) this._listbox.typeInto(e.key);
       } else if (!this._listbox.searchInput && (e.key === 'Home' || e.key === 'End' || Typeahead.isChar(e))) {
         /* select-only: Home/End and typing move through the options (opening the list) */
         if (!this._listbox.isOpen) this.show();
@@ -191,9 +200,11 @@ export class ForgoSelect extends FormControl {
   enableAsync(ms) { this._listbox.enableAsync(ms); }
 
   _pick(val) {
+    const changed = val !== this._value;
     this.value = val;
-    this._close(true);
-    this.dispatchEvent(new Event('change', { bubbles: true }));
+    if (closeMode(this, 'pick') === 'pick') this._close(true);
+    else this._listbox.reset();
+    if (changed) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   show() {

@@ -18,6 +18,7 @@ import { VirtualList } from '../../shared/virtual-list.js';
 import { filterOptions, matchRange } from '../../shared/option-query.js';
 import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
+import { enterPick, canAdd, markRow, typedRow, enterStyles } from '../../shared/enter-pick.js';
 import { popupStyles } from '../../shared/popup.js';
 
 const ROW_H = 26;         // px per option (virtual rows are exactly this tall)
@@ -37,6 +38,11 @@ export class ForgoListbox {
    *   onClose  — outside click (focus stays where the user clicked)
    *   onEscape — Escape in the panel (owner should close and restore focus)
    *   isSelected — value → is it currently chosen? (for renderOption's ctx.selected)
+   *   enterMode — () → 'only' | 'best' | 'none' (shared/enter-pick)
+   *   closes    — option → would picking it close the list? (↵ or ↵+)
+   *   adds      — text → may it be added as typed? then it gets a row of its own
+   *   onBackspace — Backspace in the empty search box
+   * onPick's third argument: { auto, text } — Enter took a match it had marked, for that text.
    * `renderOption` (set by the owner): (option, ctx) → Node | string | null —
    * ctx { index, active, selected, disabled, query, match, group }.
    */
@@ -57,6 +63,11 @@ export class ForgoListbox {
     this._searchable = !(opts && opts.searchable === false);
     this._combobox = opts && opts.combobox;
     this._isSelected = (opts && opts.isSelected) || (() => false);
+    this._enterMode = opts?.enterMode || (() => 'none');
+    this._closes = opts?.closes || (() => true);
+    this._adds = opts?.adds || null;
+    this._onBackspace = opts?.onBackspace || null;
+    this.keep = null;         // text the user took back: Enter leaves it as typed
     this.renderOption = null;
 
     /* The panel lives in the owner's shadow root, next to its trigger, and is
@@ -64,7 +75,7 @@ export class ForgoListbox {
        contexts while ARIA id references between trigger and options resolve. */
     const ownerRoot = owner.shadowRoot;
     if (!ownerRoot.adoptedStyleSheets.includes(comboDropdownStyles))
-      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, matchStyles, popupStyles, comboDropdownStyles];
+      ownerRoot.adoptedStyleSheets = [...ownerRoot.adoptedStyleSheets, matchStyles, popupStyles, comboDropdownStyles, enterStyles];
     this.dropdown = document.createElement('div');
     this.dropdown.className = 'forgo-combo-dropdown';
     this.dropdown.id = this.uid;
@@ -87,7 +98,7 @@ export class ForgoListbox {
       this.searchInput.oninput = () => { this.filter(this.searchInput.value, this._excludeSet); };
       /* Block body: an on* handler that returns false cancels the event, and
          handleKey() returns false for keys it doesn't handle (e.g. letters). */
-      this.searchInput.onkeydown = e => { this.handleKey(e); };
+      this.searchInput.onkeydown = e => { this._onSearchKey(e); };
       searchWrap.appendChild(this.searchInput);
       this._root.appendChild(searchWrap);
     }
@@ -119,7 +130,7 @@ export class ForgoListbox {
       isDisabled: o => o.disabled,
       activateOnSpace: false,
       onHighlight: idx => { this.idx = idx; this._applyHighlight(); },
-      onActivate: o => { if (!o.disabled) this.onPick(o.value, o.label); },
+      onActivate: (o, i) => { if (!o.disabled) this.onPick(o.value, o.label, { auto: i === this._auto && !o._typed, text: this._query }); },
       onEscape: () => { if (this._onEscape) this._onEscape(); else this.close(); },
       /* Tab: close via the owner (so it updates aria-expanded). The floating
          controller returns focus to the owner, and the browser's Tab then
@@ -143,7 +154,8 @@ export class ForgoListbox {
       opts = Object.entries(opts).map(([k, v]) => ({ value: k, label: v ? k + ' \u2014 ' + v : k }));
     this.allOpts = opts;
     this._flatten();
-    if (this.isOpen) this.filter(this.searchInput ? this.searchInput.value : '', this._excludeSet);
+    this._waiting = false;
+    if (this.isOpen) this._refresh(this._query || '');
   }
 
   setHeader(text) { this._setSlot('header', text); }
@@ -176,17 +188,60 @@ export class ForgoListbox {
 
   filter(query, excludeSet) {
     this._excludeSet = excludeSet;
-    const pool = excludeSet ? this.flat.filter(o => !excludeSet.has(o.value)) : this.flat;
-    /* async: the app already filtered; otherwise match label / value, keeping the given order (groups) */
-    this.filtered = this._async ? pool : filterOptions(pool, query, { sort: 'none' }).items;
-    this._roving.setIndex(-1);
-    this._render();
+    this._waiting = this._async;              // what's shown answers an older question
+    this._refresh(query || '');
     if (this._async) {
       clearTimeout(this._debounceTimer);
       this._debounceTimer = setTimeout(() => {
         this.owner.dispatchEvent(new CustomEvent('search', { detail: { query: query || '' }, bubbles: true }));
       }, this._debounce);
     }
+  }
+
+  /* show the options for a query, and mark what Enter would pick */
+  _refresh(query) {
+    const excludeSet = this._excludeSet, q = query.trim();
+    if (q !== this.keep) this.keep = null;
+    this._query = query;
+    const pool = excludeSet ? this.flat.filter(o => !excludeSet.has(o.value)) : this.flat;
+    this._allChosen = !pool.length && this.flat.length > 0 && !this._async;
+    /* async: the app already filtered; otherwise match label / value, keeping the given order (groups) */
+    this.filtered = this._async ? pool : filterOptions(pool, query, { sort: 'none' }).items;
+    const mode = this._enterMode();
+    let mark = this._waiting || this.keep ? -1 : enterPick(this.filtered, { query, mode, ranked: this._async });
+    if (this._adds?.(q) && mode !== 'none' && canAdd(this.flat, q)) {
+      /* the typed text: first when that's what Enter takes, else under the match */
+      const typed = { value: q, label: q, _typed: true };
+      if (mark < 0) { this.filtered = [typed, ...this.filtered]; mark = 0; } else this.filtered = [...this.filtered, typed];
+    }
+    this._auto = mark;
+    if (!q) mark = this.filtered.findIndex(o => !o.disabled && this._isSelected(o.value));   // start from the current choice
+    this._roving.setIndex(-1);
+    this._render();
+    if (mark >= 0) this._roving.setIndex(mark);
+  }
+
+  /** Back to the whole list, ready for the next word. */
+  reset(excludeSet) {
+    if (this.searchInput) this.searchInput.value = '';
+    this.filter('', excludeSet);
+  }
+
+  /** Is everything that can be chosen in this set? (never known while the app does the filtering) */
+  nothingLeft(chosen) { return !this._async && this.flat.length > 0 && this.flat.every(o => o.disabled || chosen.has(o.value)); }
+
+  /** A character typed on the closed trigger: it belongs in the search box. */
+  typeInto(ch) {
+    this.searchInput.focus();
+    this.searchInput.value += ch;
+    this.filter(this.searchInput.value, this._excludeSet);
+  }
+
+  _onSearchKey(e) {
+    if (e.isComposing) return;
+    if (e.key === 'Escape' && this.searchInput.value) { e.preventDefault(); this.reset(this._excludeSet); return; }
+    if (e.key === 'Backspace' && !this.searchInput.value && !e.repeat) { this._onBackspace?.(); return; }
+    this.handleKey(e);
   }
 
   open(excludeSet) {
@@ -197,6 +252,7 @@ export class ForgoListbox {
     /* Populate before measuring so the panel has its real height. */
     this.filter('', excludeSet);
     this._floating.open();
+    if (this.idx >= 0) this._applyHighlight();       // now that it can scroll
     this._dismiss.enable();
     /* Focus search input after paint so dropdown is visible */
     if (this.searchInput) requestAnimationFrame(() => this.searchInput.focus());
@@ -239,7 +295,7 @@ export class ForgoListbox {
     if (!this.filtered.length) {
       const el = document.createElement('div');
       el.className = 'forgo-combo-empty';
-      el.textContent = this.flat.length ? 'No matches' : 'No options';
+      el.textContent = this._allChosen ? 'Everything is selected' : this.flat.length ? 'No matches' : 'No options';
       this.viewport.appendChild(el);
     }
   }
@@ -253,14 +309,16 @@ export class ForgoListbox {
 
   _mkOpt(o, i) {
     const el = document.createElement('div');
-    el.className = 'forgo-combo-option';
+    el.className = 'forgo-combo-option enter-row';
+    if (this._isSelected(o.value)) el.setAttribute('aria-current', 'true');
     if (o.disabled) el.setAttribute('aria-disabled', 'true');
     el.setAttribute('role', 'option');
     el.id = this.uid + '-' + i;
     el.setAttribute('aria-selected', String(el.id === this._activeId));
+    this._hint(el, i, el.id === this._activeId);
     if (el.id === this._activeId) el.classList.add('active');       // a row re-rendered by the virtual list
-    const query = this.searchInput ? this.searchInput.value : '';
-    const custom = this.renderOption?.(o, {
+    const query = this._query || '';
+    const custom = o._typed ? typedRow(o.label, 'Add') : this.renderOption?.(o, {
       index: i, active: el.id === this._activeId, selected: this._isSelected(o.value), disabled: !!o.disabled,
       query, match: matchRange(o.label, query), group: o._group || null,
     });
@@ -277,14 +335,17 @@ export class ForgoListbox {
   /** Label the option list (shown to AT as the listbox name). */
   setLabel(text) { this.viewport.setAttribute('aria-label', text); }
 
+  _hint(el, i, on) { markRow(el, on, { keeps: on && !this._closes(this.filtered[i]), auto: i === this._auto }); }
+
   _applyHighlight() {
     this.viewport.querySelectorAll('.active').forEach(el => {
       el.classList.remove('active');
       el.setAttribute('aria-selected', 'false');
+      this._hint(el, -1, false);
     });
     this._activeId = this.idx < 0 ? null : this.uid + '-' + this.idx;
     const el = this.idx >= 0 ? this._vlist.scrollToIndex(this.idx) : null;   // renders it if virtualized away
-    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); }
+    if (el) { el.classList.add('active'); el.setAttribute('aria-selected', 'true'); this._hint(el, this.idx, true); }
     for (const ctl of [this.searchInput, this._combobox]) {
       if (!ctl) continue;
       if (el) ctl.setAttribute('aria-activedescendant', el.id);

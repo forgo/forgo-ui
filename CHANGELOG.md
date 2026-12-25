@@ -72,9 +72,16 @@
   jump by month and year. Values stay ISO 8601. The field fits its longest text, or `width`.
 - `time-zone` takes a place, or an offset (`+02:00`, `UTC+2`). Playgrounds show the current value in their markup, and apply as you type.
 - Select family and combobox: `popup-width` (`content`, a length, or the field's), `--forgo-<tag>-popup-width`, `--forgo-popup-width`.
+- **Enter picks as you type** in the select family and combobox. The row Enter would take is marked: `↵` picks and closes,
+  `↵+` picks and stays open. `enter-picks="only | best | none"`: the last match left (default where only options are allowed),
+  the strongest match, or arrows only (default for free text). `close-on="pick | done | never"`.
+  With free text, the typed words get a row of their own, and Backspace right after a pick gives them back.
+- Select family: typing on a closed field searches; select opens at its current choice, and re-picking it isn't a change;
+  multiselect clears the search after a pick; Escape clears the search first; "Everything is selected". Tags stay open after a pick.
 - Slider `tick-labels="all | ends"`; labels that would overlap are left out.
 
 ### Fixed
+- Select with `enableAsync()`: answering a search with `setOptions()` started another one.
 - A slider, progress or meter never changes size as its value gets longer: it keeps room for the widest.
 - Tabs: a wide selected tab could push the "⋯" button out; tabs stretched a grid or flex row instead of overflowing.
 - Popups: a list stayed on screen after its field scrolled away, could cover its field, or came apart from it when it

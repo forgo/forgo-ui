@@ -1028,6 +1028,32 @@
             </div>
 
             <div class="demo-box">
+              <div class="demo-label">Type “rea”, press Enter: ↵ picks and closes, ↵+ keeps going</div>
+              <div class="example">
+                <template class="src">
+<forgo-select aria-label="Main skill" placeholder="One skill">
+  <option value="react">React</option><option value="redux">Redux</option>
+  <option value="java">Java</option><option value="js">JavaScript</option>
+</forgo-select>
+<forgo-multiselect aria-label="Skills" placeholder="Several skills">
+  <option value="react">React</option><option value="redux">Redux</option>
+  <option value="java">Java</option><option value="js">JavaScript</option>
+</forgo-multiselect>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
+              <div class="demo-label">Free text that prefers a match (Backspace gives yours back)</div>
+              <div class="example">
+                <template class="src">
+<forgo-tags aria-label="Skills" placeholder="Type “rea”" enter-picks="only">
+  <option value="react">React</option><option value="redux">Redux</option>
+  <option value="java">Java</option><option value="js">JavaScript</option>
+</forgo-tags>
+                </template>
+              </div>
+            </div>
+            <div class="demo-box">
               <div class="demo-label">A list wider, or narrower, than its field</div>
               <div class="example">
                 <template class="src">

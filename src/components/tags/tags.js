@@ -16,6 +16,8 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
+ * @attr {'only'|'best'|'none'} [enter-picks=none] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key. With only or best, the typed text gets a row of its own, and Backspace right after a pick gives it back.
+ * @attr {'done'|'pick'|'never'} [close-on=done] - When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside).
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Needs a tag to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
@@ -35,6 +37,7 @@
  * @event change - Added or removed by the user.
  * @event search - Async mode: filter for detail.query.
  */
+import { enterMode, closeMode } from '../../shared/enter-pick.js';
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
@@ -107,7 +110,10 @@ export class ForgoTags extends FormControl {
     this._ph = ph;
 
     /* Suggestions only: the text field is the search, so no search box in the panel. */
-    this._listbox = new ForgoListbox(this, v => this._add(v, true), {
+    this._listbox = new ForgoListbox(this, (v, l, how) => {
+      this._add(v, true);
+      if (how?.auto) this._undo = { value: v, text: how.text };
+    }, {
       searchable: false, box: wrap,
       gap: 'var(--forgo-tags-popup-gap, var(--forgo-popup-gap, 0px))',
       width: () => popupWidth(this, 'var(--forgo-tags-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
@@ -115,6 +121,9 @@ export class ForgoTags extends FormControl {
       onClose: () => this.hide(),
       onEscape: () => this.hide(),
       isSelected: v => this._values.includes(v),
+      enterMode: () => enterMode(this, 'none'),
+      closes: o => this._closesWith([...this._values, o.value]),
+      adds: text => !!text && !this._values.includes(text),
     });
     this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) {
@@ -130,6 +139,7 @@ export class ForgoTags extends FormControl {
     this._replayEarly();
 
     this._input.oninput = () => {
+      this._undo = null;
       const exclude = new Set(this._values);
       if (this._input.value && this._listbox.flat.length) {
         if (!this._listbox.isOpen) this.show();
@@ -139,6 +149,20 @@ export class ForgoTags extends FormControl {
       }
     };
     this._input.onkeydown = e => {
+      if (e.isComposing) return;
+      /* Enter took a match for what was typed: Backspace takes it back */
+      const undo = this._undo;
+      if (undo && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) {
+        this._undo = null;
+        if (e.key === 'Backspace' && !this._input.value) {
+          e.preventDefault();
+          this._remove(undo.value, true);
+          this._input.value = undo.text;
+          this._listbox.keep = undo.text.trim();
+          if (this.open) this._listbox.filter(undo.text, new Set(this._values)); else this.show();
+          return;
+        }
+      }
       if (this._listbox.isOpen && this._listbox.idx >= 0 && e.key === 'Enter') {
         this._listbox.handleKey(e);
         return;
@@ -187,7 +211,9 @@ export class ForgoTags extends FormControl {
 
   show() {
     if (!this._built || this.open || isDisabled(this) || !this._listbox.flat.length) return;
+    const keep = this._listbox.keep;
     this._listbox.open(new Set(this._values));
+    this._listbox.keep = keep;
     this._listbox.filter(this._input.value, new Set(this._values));
     if (this._input.hasAttribute('role')) this._input.setAttribute('aria-expanded', 'true');
   }
@@ -206,13 +232,19 @@ export class ForgoTags extends FormControl {
   }
 
   _add(val, user) {
-    if (this._values.includes(val)) { this._input.value = ''; return; }
+    if (this._values.includes(val)) { this._input.value = ''; if (this.open) this._listbox.reset(new Set(this._values)); return; }
     this._values.push(val);
     this._renderPills();
     this._syncState();
     this._input.value = '';
-    this.hide();
+    if (this.open) { if (this._closesWith(this._values)) this.hide(); else this._listbox.reset(new Set(this._values)); }
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /* would the list close with these added? */
+  _closesWith(values) {
+    const mode = closeMode(this, 'done');
+    return mode === 'pick' || (mode === 'done' && this._listbox.nothingLeft(new Set(values)));
   }
 
   _remove(val, user) {
@@ -220,6 +252,7 @@ export class ForgoTags extends FormControl {
     this._values = this._values.filter(v => v !== val);
     this._renderPills();
     this._syncState();
+    if (this.open) this._listbox.filter(this._input.value, new Set(this._values));
     this._input.focus();
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }

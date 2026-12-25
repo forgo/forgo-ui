@@ -6,6 +6,7 @@
  *   normalizeOptions(list)                 strings / { value, label?, disabled? } → { value, label, disabled }
  *   fold(text)                             lower-case, accents stripped ("Zürich" → "zurich")
  *   matchRange(label, query) → [start, end] | null   where query matches label (for highlighting)
+ *   matchRank(option, foldedQuery) → 0 | 1 | 2 | -1
  *   filterOptions(options, query, { limit = Infinity, sort = 'relevance' }) → { items, total }
  *     a match: the label or value contains the query (case- and accent-insensitive)
  *     sort: 'relevance'  label starts with it, then a word starts with it, then contains;
@@ -50,7 +51,8 @@ export function matchRange(label, query) {
   return [from[hit], end];
 }
 
-function rank(option, q) {
+/** How strongly an option matches folded text: 0 starts with it, 1 a word does, 2 contains it, -1 not at all. */
+export function matchRank(option, q) {
   const label = fold(option.label);
   if (label.startsWith(q)) return 0;
   if (new RegExp(`(^|[^\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(label)) return 1;
@@ -59,7 +61,7 @@ function rank(option, q) {
 
 export function filterOptions(options, query, { limit = Infinity, sort = 'relevance' } = {}) {
   const q = fold(query || '').trim();
-  let items = options.map((o, i) => ({ o, i, r: q ? rank(o, q) : 0 })).filter(x => x.r >= 0);
+  let items = options.map((o, i) => ({ o, i, r: q ? matchRank(o, q) : 0 })).filter(x => x.r >= 0);
   if (sort === 'relevance' && q) items.sort((a, b) => a.r - b.r || a.i - b.i);
   else if (sort === 'label') items.sort((a, b) => a.o.label.localeCompare(b.o.label) || a.i - b.i);
   const total = items.length;
