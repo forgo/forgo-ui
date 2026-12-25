@@ -4,7 +4,8 @@
  *
  * @tag forgo-menu-item
  * @attr {string} icon - Registered icon name.
- * @attr {'danger'} variant - Destructive styling.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What choosing it means; colors the entry.
+ * @attr {string} color - Any CSS color instead of an intent's.
  * @attr {boolean} disabled - Shown but not selectable.
  * @event click - The entry was chosen (re-dispatched by the menu).
  */

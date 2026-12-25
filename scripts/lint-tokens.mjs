@@ -6,13 +6,13 @@
  * consumes, and:
  *   - emits theme/tokens.json (the tier-3 surface, per component)
  *   - enforces the three-tier contract (CLAUDE.md tenet 5):
- *       undefined-token  a tier-1/2 name (reserved prefix) that theme/tokens.css
+ *       undefined-token  a theme name (reserved prefix) that theme/tokens.css
  *                        doesn't define — it would silently fall back forever
  *       fallback-drift   a literal fallback that differs from the token's value
  *                        in the default (dark) theme — standalone and themed
  *                        rendering must match
- *       tier1-color      components use tier-2 (--forgo-surface, --forgo-accent…),
- *                        never tier-1 colors (--forgo-color-*) or --forgo-focus-ring
+ *       derived          hover, press, tint, ring… come from shared/look.js, never
+ *                        spelled out in a component or set in tokens.css
  *       prefix           a tier-3 name is --forgo-<tag>-<role> for a tag the file
  *                        defines (or its family, see FAMILY)
  *       bare-color       color literals only as var() fallbacks; mark deliberate
@@ -32,12 +32,25 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 const TOKENS_CSS = path.join(ROOT, 'theme', 'tokens.css');
 
-/* first segment after --forgo- of tier-1 / tier-2 names */
+/* first segment after --forgo- of theme names */
 export const RESERVED = new Set([
-  'color', 'space', 'text', 'font', 'weight', 'control', 'glyph', 'radius', 'shadow', 'transition',
-  'focus', 'z', 'bg', 'surface', 'border', 'accent', 'danger', 'success', 'warn', 'ring', 'disabled',
-  'hover', 'overlay', 'confidential',
+  'space', 'font', 'weight', 'control', 'glyph', 'radius', 'density', 'shadow', 'soft', 'transition',
+  'z', 'bg', 'surface', 'border', 'fg', 'neutral', 'accent', 'danger', 'success', 'warn', 'intent', 'ring', 'disabled',
+  'hover', 'active', 'overlay', 'syntax',
+  /* retired in v0.4: reserved so an old name is reported, not taken for a component's */
+  'color', 'text', 'confidential', 'focus',
 ]);
+
+/* worked out by shared/look.js, or set exactly by a theme — never defined in
+   tokens.css (a value there would freeze it for the whole page), and only
+   look.js may spell them out, so there is one formula for each */
+export const DERIVED = [
+  /^--forgo-(neutral|accent|success|warn|danger|intent)-(hover|active|soft|border|fg|text)$/,
+  /^--forgo-(intent|ring|ring-danger|hover-bg|border-hover|overlay-bg)$/,
+  /^--forgo-shadow-(sm|md|lg)$/,
+  /^--forgo-syntax-(keyword|fn|type|tag|attr|property|string|number|entity|comment|punct)$/,
+];
+const isDerived = name => DERIVED.some(re => re.test(name));
 
 /* files without their own customElements.define, or that style a family:
    file (relative to src/) → allowed tier-3 prefixes */
@@ -86,6 +99,7 @@ export function parseVars(text) {
   const re = /var\(\s*(--forgo-[a-z0-9]+(?:-[a-z0-9]+)*)\s*(,)?/g;
   let m;
   while ((m = re.exec(text))) {
+    if (text.startsWith('-${', m.index + m[0].length)) continue;   // a name built at run time (shared/look.js)
     let fallback = null;
     if (m[2]) {
       let depth = 1, i = re.lastIndex;
@@ -116,6 +130,8 @@ export function readTokens(css) {
     if (!raw.has(name) || seen.has(name)) return null;
     seen.add(name);
     let v = raw.get(name);
+    /* density is 1 unless a theme sets it */
+    v = v.replace(/calc\(([\d.]+px) \* var\(--forgo-density, 1\)\)/g, '$1');
     const inner = /^var\(\s*(--forgo-[a-z0-9-]+)\s*(?:,\s*([\s\S]*))?\)$/.exec(v);
     if (inner) v = resolve(inner[1], seen) ?? (inner[2] || '').trim();
     resolved.set(name, v);
@@ -171,6 +187,7 @@ export function lint() {
   const manifest = {};
   const allTier3 = new Set();
   const problems = [];
+  for (const name of tokens.keys()) if (isDerived(name)) problems.push({ rule: 'derived', file: 'theme/tokens.css', line: 0, msg: `${name} is derived — setting it here would freeze it for the whole page` });
   const lineOf = (text, idx) => text.slice(0, idx).split('\n').length;
 
   for (const file of files) {
@@ -190,9 +207,11 @@ export function lint() {
       const seg = v.name.slice('--forgo-'.length).split('-')[0];
       if (isPublished(v.name)) continue;
       if (RESERVED.has(seg) && !isTier3(v.name)) {
+        if (isDerived(v.name)) {
+          if (rel !== 'shared/look.js') report('derived', v.index, `${v.name} is worked out in shared/look.js — use its helper`);
+          continue;
+        }
         if (!tokens.has(v.name)) { report('undefined-token', v.index, `${v.name} is not defined in theme/tokens.css`); continue; }
-        if (inComponents && (/^--forgo-color-/.test(v.name) || /^--forgo-focus-ring/.test(v.name)))
-          report('tier1-color', v.index, `${v.name} is tier-1 — use a tier-2 alias`);
         if (v.fallback && !v.fallback.startsWith('var(') && normalize(v.fallback) !== normalize(tokens.get(v.name)))
           report('fallback-drift', v.index, `${v.name} falls back to "${v.fallback}" but is "${tokens.get(v.name)}"`);
       } else {

@@ -5,7 +5,7 @@
  *     <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
  *     <forgo-menu-item icon="pencil">Edit</forgo-menu-item>
  *     <hr>
- *     <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+ *     <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
  *   </forgo-menu>
  *
  * The first child is the trigger (it stays in the light DOM); its real control

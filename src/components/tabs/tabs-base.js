@@ -23,7 +23,7 @@
  * Container attributes (see each subclass for which apply):
  *   value, orientation(vertical), tab-position(top|bottom|left|right),
  *   span(fill|fit-content), justify(left|right), separator, overflow,
- *   color, size.
+ *   intent, color, size.
  */
 import { css, baseSheets, sizeInheritStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
@@ -31,6 +31,7 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
+import { ring, intentStyles, syncLook } from '../../shared/look.js';
 
 /* Structural styles shared by every variant. Variant subclasses layer their
    skin on top via the `styleSheet` they pass to the constructor. */
@@ -67,7 +68,7 @@ const baseStyles = css`
     padding: 0 var(--forgo-tab-pad-x, var(--_size-pad, 12px));
     border: none;
     background: transparent;
-    color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
+    color: var(--forgo-tab-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     font-family: inherit;
     font-size: 1.1em;
     line-height: 1;
@@ -76,14 +77,17 @@ const baseStyles = css`
   }
   .overflow[aria-expanded="true"],
   .overflow:hover {
-    color: var(--forgo-tab-fg-selected, var(--forgo-text, #fafafa));
+    color: var(--forgo-tab-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   .overflow.visible { display: inline-flex; }
   .overflow:focus-visible {
     outline: none;
-    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    box-shadow: ${ring};
   }
 `;
+
+/* an intent or a color tints the selected tab; without one it's plain text */
+const intentSheet = css`${intentStyles()} :host(:is([intent], [color])) { --_tab-on: var(--_i-text); }`;
 
 const tabValue = t => t.getAttribute('value') || '';
 
@@ -91,7 +95,7 @@ export class ForgoTabsBase extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
+    this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, intentSheet, baseStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =
       '<div class="tablist" part="tablist" role="tablist">' +
       '<slot></slot>' +
@@ -104,6 +108,7 @@ export class ForgoTabsBase extends HTMLElement {
     this._slot = this.shadowRoot.querySelector('slot');
     this._overflowBtn = this.shadowRoot.querySelector('.overflow');
     this._panel = this.shadowRoot.querySelector('.panel');
+    this._internals = this.attachInternals();
     this._value = null;
     this._panelOpen = false;
 
@@ -124,7 +129,7 @@ export class ForgoTabsBase extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['value', 'orientation', 'overflow', 'span', 'size'];
+    return ['value', 'orientation', 'overflow', 'span', 'size', 'intent', 'color'];
   }
 
   connectedCallback() {
@@ -179,6 +184,7 @@ export class ForgoTabsBase extends HTMLElement {
   }
 
   _sync() {
+    syncLook(this, this._internals);
     const tabs = this.tabs;
     if (!tabs.length) return;
 

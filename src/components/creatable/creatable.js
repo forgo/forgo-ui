@@ -44,7 +44,7 @@ const vars = css`
     --_combo-bg: var(--forgo-creatable-bg);
     --_combo-border-focus: var(--forgo-creatable-border-focus);
     --_combo-focus-ring: var(--forgo-creatable-focus-ring);
-    --_combo-text: var(--forgo-creatable-text);
+    --_combo-text: var(--forgo-creatable-font-size);
     --_combo-fg: var(--forgo-creatable-fg);
     --_combo-placeholder: var(--forgo-creatable-placeholder);
     --_combo-pill-bg: var(--forgo-creatable-pill-bg);

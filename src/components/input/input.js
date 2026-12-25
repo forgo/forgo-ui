@@ -39,6 +39,7 @@
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { setState } from '../../shared/states.js';
+import { rest, ring, ringDanger, text } from '../../shared/look.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
@@ -48,50 +49,50 @@ const styles = css`
     position: relative; display: flex; align-items: center; width: 100%;
     box-sizing: border-box;
     min-height: var(--forgo-input-h, var(--_size-h, 28px));
-    border: 1px solid var(--forgo-input-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-input-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-input-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-input-bg, var(--forgo-bg, #09090b));
+    background: var(--forgo-input-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
     cursor: text;
     transition: border-color var(--forgo-transition, 150ms ease),
                 box-shadow var(--forgo-transition, 150ms ease);
   }
   :host(:focus-within) {
-    border-color: var(--forgo-input-border-focus, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-input-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: var(--forgo-input-border-focus, ${rest('accent')});
+    box-shadow: var(--forgo-input-focus-ring, ${ring});
   }
-  :host(:state(invalid)) { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) { border-color: ${rest('danger')}; }
   :host(:state(invalid):focus-within) {
-    box-shadow: var(--forgo-input-focus-ring-danger, var(--forgo-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444));
+    box-shadow: var(--forgo-input-focus-ring-danger, ${ringDanger});
   }
   .field {
     border: none; outline: none; background: transparent;
-    color: var(--forgo-input-fg, var(--forgo-text, #fafafa));
-    font-size: var(--forgo-input-text, var(--_size-text, 0.8125rem));
+    color: var(--forgo-input-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    font-size: var(--forgo-input-font-size, var(--_size-text, 0.8125rem));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     flex: 1; padding: 0 var(--forgo-space-2, 8px);
     min-width: 0; width: 0; box-shadow: none;
   }
-  .field::placeholder { color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a)); }
+  .field::placeholder { color: var(--forgo-input-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   .field[type="password"] {
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
     letter-spacing: 0.05em;
   }
   .prefix {
     padding-left: var(--forgo-space-2, 8px);
-    color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
-    font-size: var(--forgo-input-text, var(--_size-text, 0.8125rem));
+    color: var(--forgo-input-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    font-size: var(--forgo-input-font-size, var(--_size-text, 0.8125rem));
     flex-shrink: 0; user-select: none; line-height: 1;
   }
   .toggle {
     all: unset; padding: 0 var(--forgo-space-2, 8px);
-    color: var(--forgo-input-placeholder, var(--forgo-text-muted, #71717a));
-    cursor: pointer; font-size: var(--forgo-text-xs, 0.6875rem); flex-shrink: 0; line-height: 1;
+    color: var(--forgo-input-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    cursor: pointer; font-size: var(--forgo-font-size-xs, 0.6875rem); flex-shrink: 0; line-height: 1;
   }
-  .toggle:hover { color: var(--forgo-input-fg, var(--forgo-text, #fafafa)); }
-  .toggle.active { color: var(--forgo-accent, #6d9cff); }
+  .toggle:hover { color: var(--forgo-input-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
+  .toggle.active { color: ${text('accent')}; }
   .error {
     position: absolute; top: 100%; left: 0; margin-top: 4px;
-    color: var(--forgo-danger, #ef4444); font-size: 0.85em; display: none;
+    color: ${text('danger')}; font-size: 0.85em; display: none;
   }
   :host(:state(invalid)) .error { display: block; }
 `;

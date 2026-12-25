@@ -8,7 +8,7 @@ const markup = `<forgo-menu>
   <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
   <forgo-menu-item icon="pencil" id=edit>Edit</forgo-menu-item>
   <forgo-menu-item icon="copy" disabled id=dup>Duplicate</forgo-menu-item>
-  <forgo-menu-item icon="trash" variant="danger" id=del>Delete</forgo-menu-item>
+  <forgo-menu-item icon="trash" intent="danger" id=del>Delete</forgo-menu-item>
 </forgo-menu>`;
 const btn = () => document.querySelector('forgo-icon-button').shadowRoot.querySelector('button');
 const menu = () => deepQuery('[role=menu]');

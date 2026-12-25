@@ -20,6 +20,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { uid } from '../../shared/ids.js';
+import { ring } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -43,8 +44,8 @@ const styles = css`
     border: none;
     border-radius: var(--forgo-tab-radius, 0);
     background: var(--forgo-tab-bg, transparent);
-    color: var(--forgo-tab-fg, var(--forgo-text-2, #a1a1aa));
-    font-size: var(--forgo-tab-text, var(--_size-text, 0.8125rem));
+    color: var(--forgo-tab-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    font-size: var(--forgo-tab-font-size, var(--_size-text, 0.8125rem));
     font-weight: var(--forgo-tab-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
@@ -58,11 +59,11 @@ const styles = css`
   :host([justify="center"]) .tab { justify-content: center; }
   :host([justify="right"]) .tab { justify-content: flex-end; }
   .tab:hover {
-    color: var(--forgo-tab-fg-hover, var(--forgo-text, #fafafa));
+    color: var(--forgo-tab-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     background: var(--forgo-tab-bg-hover, transparent);
   }
   :host([selected]) .tab {
-    color: var(--forgo-tab-fg-selected, var(--forgo-text, #fafafa));
+    color: var(--forgo-tab-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     background: var(--forgo-tab-bg-selected, transparent);
   }
   :host(:focus-visible) {
@@ -70,7 +71,7 @@ const styles = css`
   }
   :host(:focus-visible) .tab {
     box-shadow: var(--forgo-tab-focus-ring,
-      var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+      ${ring});
     border-radius: var(--forgo-tab-radius, var(--forgo-radius-control, 4px));
   }
   ::slotted([slot="left"]),

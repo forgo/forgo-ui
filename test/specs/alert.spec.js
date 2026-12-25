@@ -9,26 +9,26 @@ suite('forgo-alert', api => {
   const { test, each } = api;
   a11yContract(api, {
     variants: {
-      dismissible: '<forgo-alert kind="warn" heading="Heads up" dismissible>Body</forgo-alert>',
-      live: '<forgo-alert kind="danger" heading="Failed" live>Body</forgo-alert>',
+      dismissible: '<forgo-alert intent="warn" heading="Heads up" dismissible>Body</forgo-alert>',
+      live: '<forgo-alert intent="danger" heading="Failed" live>Body</forgo-alert>',
       info: '<forgo-alert heading="Note">Body</forgo-alert>',
     },
   });
   test('static alert: a region named by its heading; audits clean', async ({ mount, expect }) => {
-    const host = await mount('<forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>');
+    const host = await mount('<forgo-alert intent="success" heading="Saved">Your changes are live.</forgo-alert>');
     await expect(box(host)).toHaveRole('region');
     await expect(box(host)).toHaveAccessibleName('Saved');
     await expect(host).toHaveNoA11yViolations();
   });
 
-  each([{ kind: 'danger', role: 'alert' }, { kind: 'warn', role: 'alert' }, { kind: 'success', role: 'status' }, { kind: 'info', role: 'status' }],
-    r => `live kind=${r.kind} → role=${r.role}`, async ({ mount, expect }, { kind, role }) => {
-      const host = await mount(`<forgo-alert kind="${kind}" live heading="H">Body</forgo-alert>`);
+  each([{ intent: 'danger', role: 'alert' }, { intent: 'warn', role: 'alert' }, { intent: 'success', role: 'status' }, { intent: 'neutral', role: 'status' }],
+    r => `live intent=${r.intent} → role=${r.role}`, async ({ mount, expect }, { intent, role }) => {
+      const host = await mount(`<forgo-alert intent="${intent}" live heading="H">Body</forgo-alert>`);
       await expect(box(host)).toHaveRole(role);
     });
 
-  test('no heading: the heading row hides; static regions get the kind as name', async ({ mount, expect }) => {
-    const host = await mount('<forgo-alert kind="warn">Heads up.</forgo-alert>');
+  test('no heading: the heading row hides; static regions get the intent as name', async ({ mount, expect }) => {
+    const host = await mount('<forgo-alert intent="warn">Heads up.</forgo-alert>');
     await expect(() => host.shadowRoot.querySelector('.heading').hidden).toBe(true);
     await expect(box(host)).toHaveAccessibleName('Warn');
   });
@@ -66,11 +66,10 @@ suite('forgo-alert', api => {
     await expect(() => b.shadowRoot.querySelector('.actions')).toBeVisible();
   });
 
-  test('color overrides the color of any kind; kind keeps the role', async ({ mount, expect }) => {
-    const host = await mount('<forgo-alert kind="danger" color="success" heading="Mixed" live>Body</forgo-alert>');
+  test('color replaces the intent\'s color; the intent keeps the role', async ({ mount, expect }) => {
+    const host = await mount('<forgo-alert intent="danger" color="rgb(1, 2, 3)" heading="Mixed" live>Body</forgo-alert>');
     const box = () => host.shadowRoot.querySelector('.alert');
-    const ref = await mount('<forgo-alert kind="success" heading="Ref">Body</forgo-alert>');
-    await expect(() => getComputedStyle(box()).borderLeftColor).toBe(getComputedStyle(ref.shadowRoot.querySelector('.alert')).borderLeftColor);
+    await expect(() => getComputedStyle(box()).borderLeftColor).toBe('rgb(1, 2, 3)');
     await expect(box).toHaveRole('alert');
   });
 });

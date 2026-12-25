@@ -6,7 +6,7 @@
  *   <forgo-context-menu for="canvas">
  *     <forgo-menu-item icon="copy">Copy</forgo-menu-item>
  *     <hr>
- *     <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+ *     <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
  *   </forgo-context-menu>
  *
  * The pointer opens it at the pointer, the keyboard at the target. Focus moves

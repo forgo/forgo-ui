@@ -1,5 +1,6 @@
 import '../../src/components/progress/progress.js';
 import { suite } from '../harness/core.js';
+import { rest } from '../../src/shared/look.js';
 import { a11yContract } from '../harness/conformance.js';
 
 const bar = h => h.shadowRoot.querySelector('.track');
@@ -61,14 +62,14 @@ suite('forgo-meter', ({ test, each }) => {
     { value: 0.85, want: 'danger' }, { value: 1, want: 'danger' },
   ], r => `levels="…": value ${r.value} → ${r.want} (inclusivity is explicit)`, async ({ mount, expect }, { value, want }) => {
     const host = await mount(`<forgo-meter aria-label="Disk" value="${value}" levels="${LEVELS}"></forgo-meter>`);
-    await expect(() => [levelColor(host), host.level.name]).toEqual([`var(--forgo-${want}, ${{ success: '#22c55e', warn: '#f59e0b', danger: '#ef4444' }[want]})`, want]);
+    await expect(() => [levelColor(host), host.level.name]).toEqual([rest(want), want]);
     await expect(() => host.matches(`:state(level-${want})`)).toBe(true);
   });
 
   test('<forgo-level> children: labels are announced, names become states, edits apply live', async ({ mount, expect }) => {
     const host = await mount(`<forgo-meter aria-label="CPU" value="92" max="100">
-      <forgo-level when="value < 95" color="success" name="ok"></forgo-level>
-      <forgo-level when="value >= 85" color="danger" label="Critical" name="critical"></forgo-level>
+      <forgo-level when="value < 95" intent="success" name="ok"></forgo-level>
+      <forgo-level when="value >= 85" intent="danger" label="Critical" name="critical"></forgo-level>
     </forgo-meter>`);
     await expect(() => vtext(host)).toBe('92% — Critical');
     await expect(() => host.matches(':state(level-critical)')).toBe(true);
@@ -81,7 +82,7 @@ suite('forgo-meter', ({ test, each }) => {
 
   test('rules compose: every match applies in order, the later winning property by property', async ({ mount, expect }) => {
     const host = await mount(`<forgo-meter aria-label="Temp" value="0.9">
-      <forgo-level color="accent" label="Normal" name="normal"></forgo-level>
+      <forgo-level intent="accent" label="Normal" name="normal"></forgo-level>
       <forgo-level when="value > 0.8" color="#ff00aa"></forgo-level>
     </forgo-meter>`);
     await expect(() => host.level).toEqual({ color: '#ff00aa', label: 'Normal', name: 'normal' });   // color overridden, label / name kept
@@ -89,7 +90,7 @@ suite('forgo-meter', ({ test, each }) => {
 
   test('color-scale: a continuous color mixed by the browser; levels on top still win', async ({ mount, expect }) => {
     const host = await mount('<forgo-meter aria-label="Load" value="0.25" color-scale="success, warn, danger"></forgo-meter>');
-    await expect(() => levelColor(host)).toBe('color-mix(in oklch, var(--forgo-success, #22c55e) 50%, var(--forgo-warn, #f59e0b))');
+    await expect(() => levelColor(host)).toBe(`color-mix(in oklch, ${rest('success')} 50%, ${rest('warn')})`);
     await expect(() => CSS.supports('color', levelColor(host))).toBe(true);
     host.setAttribute('levels', 'value >= 0.2: #123456');
     await expect(() => levelColor(host)).toBe('#123456');
@@ -113,15 +114,15 @@ suite('forgo-meter', ({ test, each }) => {
     const host = await mount('<forgo-progress aria-label="Upload" value="80" levels="percent = 100: success"></forgo-progress>');
     await expect(() => levelColor(host)).toBe('');
     host.value = 100;
-    await expect(() => [host.level.name, levelColor(host)]).toEqual(['success', 'var(--forgo-success, #22c55e)']);
+    await expect(() => [host.level.name, levelColor(host)]).toEqual(['success', rest('success')]);
     host.setAttribute('indeterminate', '');
     await expect(() => levelColor(host)).toBe('');
   });
 
   test('invalid rules and colors are ignored, never thrown', async ({ mount, expect }) => {
     const host = await mount(`<forgo-meter aria-label="X" value="0.5" levels="garbage; value >: warn; value > 0.1: not-a-color; value > 0.2: danger">
-      <forgo-level when="nonsense" color="accent"></forgo-level></forgo-meter>`);
-    await expect(() => host.level.color).toBe('var(--forgo-danger, #ef4444)');
+      <forgo-level when="nonsense" intent="accent"></forgo-level></forgo-meter>`);
+    await expect(() => host.level.color).toBe(rest('danger'));
   });
 
   test('readout placement: top / thumb-anchored at the fill end; value-width keeps the track still', async ({ mount, expect }) => {

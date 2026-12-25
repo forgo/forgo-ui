@@ -38,6 +38,7 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { setState } from '../../shared/states.js';
+import { rest, ring, text } from '../../shared/look.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -50,33 +51,33 @@ const styles = css`
     box-sizing: border-box;
     resize: vertical;
     padding: var(--forgo-textarea-pad, 6px 8px);
-    border: 1px solid var(--forgo-textarea-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-textarea-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-textarea-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-textarea-bg, var(--forgo-bg, #09090b));
-    color: var(--forgo-textarea-fg, var(--forgo-text, #fafafa));
+    background: var(--forgo-textarea-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    color: var(--forgo-textarea-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-textarea-text, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-textarea-font-size, var(--_size-text, 0.8125rem));
     line-height: 1.5;
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
-  .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-text-muted, #71717a)); }
+  .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   .field:focus-visible {
-    border-color: var(--forgo-textarea-border-focus, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-textarea-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: var(--forgo-textarea-border-focus, ${rest('accent')});
+    box-shadow: var(--forgo-textarea-focus-ring, ${ring});
   }
   :host([autogrow]) .field { resize: none; overflow-y: auto; }
   @supports (field-sizing: content) {
     :host([autogrow]) .field { field-sizing: content; }
   }
-  :host(:state(invalid)) .field { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
   .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 0; }
   .meta:empty { display: none; }
-  .error { color: var(--forgo-danger, #ef4444); font-size: 0.85em; }
+  .error { color: ${text('danger')}; font-size: 0.85em; }
   .error:empty { display: none; }
-  .count { margin-left: auto; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); font-variant-numeric: tabular-nums; }
-  .count.near { color: var(--forgo-warn, #f59e0b); }
-  .count.over { color: var(--forgo-danger, #ef4444); }
+  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); font-variant-numeric: tabular-nums; }
+  .count.near { color: ${text('warn')}; }
+  .count.over { color: ${text('danger')}; }
 `;
 
 const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');

@@ -2,9 +2,9 @@
  * A small status / count label.
  *
  *   <forgo-badge>Draft</forgo-badge>
- *   <forgo-badge color="success" variant="solid">Live</forgo-badge>
- *   <forgo-badge color="danger" count="120" max="99" label="unread messages"></forgo-badge>
- *   <forgo-badge dot color="success" label="Online"></forgo-badge>
+ *   <forgo-badge intent="success" variant="solid">Live</forgo-badge>
+ *   <forgo-badge intent="danger" count="120" max="99" label="unread messages"></forgo-badge>
+ *   <forgo-badge dot intent="success" label="Online"></forgo-badge>
  *   <forgo-badge><forgo-icon slot="left" name="check"></forgo-icon>Verified</forgo-badge>
  *
  * Presentational: text is read as-is. A count or dot has no visible words, so
@@ -12,8 +12,9 @@
  * which screen readers may ignore). Empty slots and pieces take no space.
  *
  * @tag forgo-badge
- * @attr {'soft'|'solid'|'outline'} [variant=soft] - Fill style.
- * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [color=neutral] - Color.
+ * @attr {'solid'|'soft'|'outline'|'ghost'} [variant=soft] - How strong it looks.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What it means; the theme picks the color. Any other word is an app's own intent.
+ * @attr {string} color - Any CSS color instead of an intent's; its states and text color are worked out from it.
  * @attr {'xs'|'sm'|'md'|'lg'} [size=md] - Its own scale: md fits inside a control.
  * @attr {number} count - A number to show (with max: "99+").
  * @attr {number} max - Cap for count.
@@ -30,41 +31,34 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
+import { own, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
 
 const styles = css`
   :host {
-    --_c: var(--forgo-text-2, #a1a1aa);
-    --_soft: var(--forgo-surface-2, #232329);
-    --_line: var(--forgo-border, #27272a);
     display: inline-flex; vertical-align: middle;
   }
-  :host([color="accent"]) { --_c: var(--forgo-accent, #6d9cff); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
-  :host([color="success"]) { --_c: var(--forgo-success, #22c55e); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
-  :host([color="warn"]) { --_c: var(--forgo-warn, #f59e0b); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
-  :host([color="danger"]) { --_c: var(--forgo-danger, #ef4444); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
-  :host([color="confidential"]) { --_c: var(--forgo-confidential, #a78bfa); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
+  /* a soft badge keeps a faint edge, so it reads on any surface */
+  :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: ${own.line}; }
   /* its own scale: a badge sits inside controls (md = the xs control height) */
-  :host { --_badge-h: var(--forgo-control-h-xs, 20px); --_badge-pad: 7px; --_badge-text: var(--forgo-text-xs, 0.6875rem); }
-  :host([size="xs"]) { --_badge-h: 14px; --_badge-pad: 4px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
-  :host([size="sm"]) { --_badge-h: 16px; --_badge-pad: 5px; --_badge-text: var(--forgo-text-2xs, 0.65rem); }
-  :host([size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 24px); --_badge-pad: 10px; --_badge-text: var(--forgo-text-sm, 0.8125rem); }
+  :host { --_badge-h: var(--forgo-control-h-xs, 20px); --_badge-pad: 7px; --_badge-text: var(--forgo-font-size-xs, 0.6875rem); }
+  :host([size="xs"]) { --_badge-h: 14px; --_badge-pad: 4px; --_badge-text: var(--forgo-font-size-2xs, 0.65rem); }
+  :host([size="sm"]) { --_badge-h: 16px; --_badge-pad: 5px; --_badge-text: var(--forgo-font-size-2xs, 0.65rem); }
+  :host([size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 24px); --_badge-pad: 10px; --_badge-text: var(--forgo-font-size-sm, 0.8125rem); }
   .badge {
     display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box;
     min-height: var(--forgo-badge-h, var(--_badge-h)); padding: 0 var(--forgo-badge-pad-x, var(--_badge-pad));
     border-radius: var(--forgo-badge-radius, 999px);
-    font-size: var(--forgo-badge-text, var(--_badge-text)); font-weight: var(--forgo-badge-weight, var(--forgo-weight-strong, 600)); line-height: 1;
+    font-size: var(--forgo-badge-font-size, var(--_badge-text)); font-weight: var(--forgo-badge-weight, var(--forgo-weight-strong, 600)); line-height: 1;
     font-variant-numeric: tabular-nums; white-space: nowrap;
-    color: var(--forgo-badge-fg, var(--_c));
-    background: var(--forgo-badge-bg, var(--_soft));
-    border: 1px solid var(--forgo-badge-border, var(--_line));
+    color: var(--forgo-badge-fg, var(--_v-fg));
+    background: var(--forgo-badge-bg, var(--_v-bg));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-badge-border, var(--_v-bd));
   }
-  :host([variant="solid"]) .badge { color: var(--forgo-badge-fg, var(--forgo-accent-fg, #ffffff)); background: var(--forgo-badge-bg, var(--_c)); border-color: transparent; }
-  :host([variant="outline"]) .badge { background: var(--forgo-badge-bg, transparent); border-color: var(--forgo-badge-border, var(--_c)); }
   :host { max-width: 100%; }
   .badge { max-width: 100%; }
-  .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .text { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="left"]), ::slotted([slot="right"]) { display: inline-flex; font-size: 1.1em; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_c); display: none; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_i); display: none; }
   :host([dot]) .dot { display: block; }
   :host([dot]) .badge { padding: 0; min-height: 0; border: 0; background: none; }
   /* empty pieces take no space (flex gap would count them) */
@@ -73,12 +67,16 @@ const styles = css`
   :host([dot]) .text { display: none; }
 `;
 
+/* one sheet, shared by every instance */
+const look = css`${intentStyles()}${variantStyles('soft', { interactive: false })}`;
+const LOOK = { variant: 'soft' };
+
 export class ForgoBadge extends ForgoBase {
-  static observedAttributes = ['count', 'max', 'label', 'dot'];
+  static observedAttributes = ['count', 'max', 'label', 'dot', 'variant', 'intent', 'color'];
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([look, styles]);
     root.innerHTML =
       '<span class="badge" part="badge"><span class="dot" part="dot"></span><slot name="left"></slot>' +
       '<span class="count" aria-hidden="true"></span><span class="text" part="text"><slot></slot></span><slot name="right"></slot>' +
@@ -93,6 +91,7 @@ export class ForgoBadge extends ForgoBase {
   attributeChangedCallback() { this._sync(); }
 
   _sync() {
+    syncLook(this, this._internals, LOOK);
     const raw = this.getAttribute('count');
     const n = raw == null ? NaN : Number(raw);
     const max = Number(this.getAttribute('max'));

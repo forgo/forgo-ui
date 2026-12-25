@@ -7,7 +7,7 @@ const markup = `<div id=area tabindex="0" style="width:300px;height:120px;backgr
   <forgo-menu-item icon="copy" id=copy>Copy</forgo-menu-item>
   <forgo-menu-item icon="pencil" disabled id=rename>Rename</forgo-menu-item>
   <hr>
-  <forgo-menu-item icon="trash" variant="danger" id=del>Delete</forgo-menu-item>
+  <forgo-menu-item icon="trash" intent="danger" id=del>Delete</forgo-menu-item>
 </forgo-context-menu>`;
 const cm = () => document.querySelector('forgo-context-menu');
 const panel = () => cm().shadowRoot.querySelector('[role=menu]');

@@ -6,7 +6,7 @@
  * from the JSDoc headers), so every playground is complete by construction:
  *
  *   <div class="playground" data-tag="forgo-badge"
- *        data-attrs='{"color": "accent"}'    initial attributes (optional)
+ *        data-attrs='{"intent": "accent"}'    initial attributes (optional)
  *        data-content="Beta"                      light-DOM content (optional, trusted demo markup)
  *        data-controls='[{"attr": "count", "min": 0}, {"attr": "max", "hide": true}]'
  *                                                 overrides / extras (optional)
@@ -34,7 +34,7 @@
  *
  *   <div class="variant-grid" data-tag="forgo-button" data-content="Label"
  *        data-rows='{"size":["sm","","lg"]}'
- *        data-cols='{"variant":["","primary","danger","ghost"]}'
+ *        data-cols='{"variant":["solid","soft","outline","ghost"]}'
  *        data-states='["","disabled"]'></div>
  */
 import { meta, unionValues } from './api.js';

@@ -36,6 +36,7 @@ import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
 import { resizeHandle } from '../../shared/resize-handle.js';
 import { setState } from '../../shared/states.js';
+import { rest, ring } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -59,7 +60,7 @@ const styles = css`
   :host([vertical]) .pane { min-width: 0; min-height: var(--forgo-splitter-pane-min, 0); }
   .divider {
     position: relative; z-index: 1; outline: none; touch-action: none;
-    background: var(--forgo-splitter-color, var(--forgo-border, #27272a));
+    background: var(--forgo-splitter-color, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     cursor: col-resize;
     transition: background var(--forgo-transition, 150ms ease);
   }
@@ -70,11 +71,11 @@ const styles = css`
   }
   :host([vertical]) .divider::before { inset: calc((var(--forgo-splitter-hit, 9px) - var(--_sep)) / -2) 0; }
   .divider:hover, :host(:state(dragging)) .divider {
-    background: var(--forgo-splitter-color-active, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-splitter-color-active, ${rest('accent')});
   }
   .divider:focus-visible {
-    background: var(--forgo-splitter-color-active, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-splitter-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    background: var(--forgo-splitter-color-active, ${rest('accent')});
+    box-shadow: var(--forgo-splitter-focus-ring, ${ring});
   }
   :host(:state(dragging)) { user-select: none; }
   :host([disabled]) .divider { cursor: var(--forgo-disabled-cursor, not-allowed); }

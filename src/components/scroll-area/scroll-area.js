@@ -40,6 +40,7 @@ import { revealIn } from '../../shared/scroll.js';
 import { tabbables } from '../../shared/tabbables.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
+import { borderHover, ring, shadow } from '../../shared/look.js';
 
 const styles = css`
   :host { display: flex; flex-direction: column; position: relative; min-width: 0; min-height: 0; }
@@ -47,11 +48,11 @@ const styles = css`
     flex: 1 1 auto; min-width: 0; min-height: 0; max-height: inherit; overflow: auto; outline: none;
     border-radius: inherit; overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: var(--forgo-scroll-area-thumb, var(--forgo-border-hover, #3f3f46)) transparent;
+    scrollbar-color: var(--forgo-scroll-area-thumb, ${borderHover}) transparent;
     --_f: var(--forgo-scroll-area-fade, 24px);
     --_ys: 0px; --_ye: 0px; --_xs: 0px; --_xe: 0px;
   }
-  .viewport:focus-visible { box-shadow: var(--forgo-scroll-area-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  .viewport:focus-visible { box-shadow: var(--forgo-scroll-area-focus-ring, ${ring}); }
   :host([scrollbar="hidden"]) .viewport { scrollbar-width: none; }
   :host([scrollbar="auto"]) .viewport { scrollbar-width: auto; scrollbar-color: auto; }
   :host([orientation="horizontal"]) .viewport { overflow-x: auto; overflow-y: hidden; }
@@ -84,9 +85,9 @@ const styles = css`
     display: none; align-items: center; justify-content: center;
     width: var(--forgo-scroll-area-button-size, 24px); height: var(--forgo-scroll-area-button-size, 24px);
     border-radius: 999px; cursor: pointer; user-select: none;
-    background: var(--forgo-scroll-area-button-bg, var(--forgo-surface-2, #232329));
-    color: var(--forgo-scroll-area-button-fg, var(--forgo-text, #fafafa));
-    box-shadow: var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4));
+    background: var(--forgo-scroll-area-button-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    color: var(--forgo-scroll-area-button-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    box-shadow: ${shadow.sm};
   }
   .btn svg { width: 14px; height: 14px; }
   .btn.start { inset-inline-start: 2px; }

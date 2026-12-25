@@ -42,7 +42,8 @@
  * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {boolean} no-fill - No fill between min and the thumb.
  * @attr {'sm'|'md'|'lg'} [size=md] - Thumb and track size.
- * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} [color=accent] - Fill color.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=accent] - What the fill means; the theme picks the color.
+ * @attr {string} color - Any CSS color for the fill instead of an intent's.
  * @attr {string} name - Form field name (range submits two entries).
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {number|number[]} value - The value ([a, b] with range).
@@ -73,22 +74,18 @@ import { startDrag } from '../../shared/pointer-drag.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
+import { shadow, ring, intentStyles, syncLook } from '../../shared/look.js';
 
 const styles = css`
   :host {
     --_thumb: var(--forgo-slider-thumb-size, 16px);
     --_track: var(--forgo-slider-track-h, 4px);
-    --_accent: var(--forgo-slider-fill-bg, var(--forgo-accent, #6d9cff));
+    --_accent: var(--forgo-slider-fill-bg, var(--_i));
     display: flex; align-items: center; gap: var(--forgo-space-3, 12px);
     width: 100%; min-width: 120px; box-sizing: border-box; touch-action: none;
   }
   :host([size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
   :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); }
-  :host([color="success"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-success, #22c55e)); }
-  :host([color="warn"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-warn, #f59e0b)); }
-  :host([color="danger"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-danger, #ef4444)); }
-  :host([color="neutral"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-text-2, #a1a1aa)); }
-  :host([color="confidential"]) { --_accent: var(--forgo-slider-fill-bg, var(--forgo-confidential, #a78bfa)); }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 
@@ -96,7 +93,7 @@ const styles = css`
   :host([vertical]) .track { min-width: var(--_thumb); min-height: 0; }
   .rail {
     position: absolute; border-radius: 999px; overflow: hidden;
-    background: var(--forgo-slider-track-bg, var(--forgo-surface-2, #232329));
+    background: var(--forgo-slider-track-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
   }
   :host(:not([vertical])) .rail { left: 0; right: 0; top: calc(var(--_thumb) / 2 - var(--_track) / 2); height: var(--_track); }
   :host([vertical]) .rail { top: 0; bottom: 0; left: calc(var(--_thumb) / 2 - var(--_track) / 2); width: var(--_track); }
@@ -114,23 +111,23 @@ const styles = css`
   .thumb {
     position: absolute; z-index: 2;
     width: var(--_thumb); height: var(--_thumb); box-sizing: border-box; border-radius: 50%;
-    background: var(--forgo-slider-thumb-bg, var(--forgo-accent-fg, #ffffff));
+    background: var(--forgo-slider-thumb-bg, white);
     border: 2px solid var(--forgo-slider-thumb-border, var(--_accent));
-    box-shadow: var(--forgo-slider-thumb-shadow, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
+    box-shadow: var(--forgo-slider-thumb-shadow, ${shadow.sm});
     cursor: grab; outline: none; touch-action: none;
   }
   :host(:not([vertical])) .thumb { top: 0; left: calc(var(--p, 0) * (100% - var(--_thumb))); }
   :host([vertical]) .thumb { left: 0; bottom: calc(var(--p, 0) * (100% - var(--_thumb))); }
-  .thumb:focus-visible { box-shadow: var(--forgo-slider-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); z-index: 3; }
+  .thumb:focus-visible { box-shadow: var(--forgo-slider-focus-ring, ${ring}); z-index: 3; }
   .dragging .thumb { cursor: grabbing; }
 
   .tip {
     position: absolute; display: none; white-space: nowrap; pointer-events: none;
     padding: 2px 6px; border-radius: var(--forgo-radius-control, 4px);
-    font-size: var(--forgo-text-xs, 0.6875rem); font-variant-numeric: tabular-nums;
-    background: var(--forgo-slider-tooltip-bg, var(--forgo-surface-2, #232329));
-    color: var(--forgo-slider-tooltip-fg, var(--forgo-text, #fafafa));
-    border: 1px solid var(--forgo-border, #27272a);
+    font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums;
+    background: var(--forgo-slider-tooltip-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    color: var(--forgo-slider-tooltip-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
     bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
   }
   :host([tooltip="always"]) .tip,
@@ -145,30 +142,34 @@ const styles = css`
   .tick { position: absolute; pointer-events: auto; cursor: pointer; }
   :host(:not([vertical])) .tick { left: calc(var(--t) * (100% - var(--_thumb)) + var(--_thumb) / 2); top: calc(var(--_thumb) / 2 + var(--_track) / 2 + 3px); transform: translateX(-50%); }
   :host([vertical]) .tick { bottom: calc(var(--t) * (100% - var(--_thumb)) + var(--_thumb) / 2); left: calc(var(--_thumb) / 2 + var(--_track) / 2 + 3px); transform: translateY(50%); display: flex; align-items: center; }
-  .mark { display: block; width: 1px; height: 5px; margin: 0 auto; background: var(--forgo-slider-tick-fg, var(--forgo-text-muted, #71717a)); }
+  .mark { display: block; width: 1px; height: 5px; margin: 0 auto; background: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   :host([vertical]) .mark { width: 5px; height: 1px; margin: 0; }
   .tick.active .mark { background: var(--_accent); }
-  .tick-label { display: block; margin-top: 2px; font-size: var(--forgo-text-2xs, 0.65rem); color: var(--forgo-slider-tick-fg, var(--forgo-text-muted, #71717a)); white-space: nowrap; text-align: center; }
+  .tick-label { display: block; margin-top: 2px; font-size: var(--forgo-font-size-2xs, 0.65rem); color: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); white-space: nowrap; text-align: center; }
   :host([vertical]) .tick-label { margin: 0 0 0 4px; }
   /* room below the track for tick marks / labels */
   :host(:state(ticks):not([vertical])) .track { padding-bottom: 10px; }
   :host(:state(tick-labels):not([vertical])) .track { padding-bottom: 24px; }
   :host(:state(tick-labels)[vertical]) .track { margin-right: 36px; }
 
-  .value { font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .value { font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 
 const DEFAULT_THUMB_LABELS = ['Minimum', 'Maximum'];
 
+/* one sheet, shared by every instance */
+const look = css`${intentStyles('accent')}`;
+const LOOK = { intent: 'accent' };
+
 export class ForgoSlider extends FormControl {
   static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset',
     'value', 'range', 'min-gap', 'disabled', 'vertical', 'reverse', 'value-text', 'thumb-labels', 'keyboard-mode',
-    'key-step-multiplier', 'aria-label', 'value-width', 'width'];
+    'key-step-multiplier', 'aria-label', 'value-width', 'width', 'intent', 'color'];
 
   constructor() {
     super();
-    const root = this.createShadow([readoutStyles, styles]);
+    const root = this.createShadow([look, readoutStyles, styles]);
     root.innerHTML =
       '<div class="track" part="track"><div class="rail" part="rail"><slot name="track"></slot><div class="fill" part="fill"></div></div>' +
       '<div class="ticks" aria-hidden="true"></div></div>' +
@@ -189,6 +190,7 @@ export class ForgoSlider extends FormControl {
   }
 
   connectedCallback() {
+    syncLook(this, this._internals, LOOK);
     if (this._default === undefined) this._default = this.getAttribute('value');
     this._mo.observe(this, { childList: true, subtree: true, characterData: true });
     this._config = null;
@@ -200,6 +202,7 @@ export class ForgoSlider extends FormControl {
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }
+    if (name === 'intent' || name === 'color') { syncLook(this, this._internals, LOOK); return; }
     this._config = null;
     if (name === 'value') { this._values = this._parseValues(val); this._lastEmit = null; }
     /* toggling `range` changes the thumb count: re-parse (one value → [v, max]; two → the first) */

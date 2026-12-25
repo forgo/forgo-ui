@@ -1,7 +1,7 @@
 /**
  * A button: wraps a native <button> and submits/resets its form.
  *
- *   <forgo-button variant="primary">Save</forgo-button>
+ *   <forgo-button variant="solid" intent="accent">Save</forgo-button>
  *   <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New</forgo-button>
  *   <forgo-button aria-label="Add"><forgo-icon slot="left" name="plus"></forgo-icon></forgo-button>
  *
@@ -11,7 +11,9 @@
  *
  * @tag forgo-button
  * @wraps button
- * @attr {'primary'|'success'|'warn'|'danger'|'ghost'} variant - Style (theme/vocabulary.css).
+ * @attr {'solid'|'soft'|'outline'|'ghost'} [variant=outline] - How strong it looks.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What it means; the theme picks the color. Any other word is an app's own intent.
+ * @attr {string} color - Any CSS color instead of an intent's; its states and text color are worked out from it.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {'submit'|'reset'|'button'} [type=submit] - Native: Form behaviour, like native.
  * @attr {'left'|'right'} justify - Align the content (default centred).
@@ -31,8 +33,19 @@
  */
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
+import { ring, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
 
 const styles = css`
+  /* a plain button sits on the theme's own surfaces rather than a tint of gray */
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color])) {
+    --_v-bg: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); --_v-edge: var(--forgo-border, light-dark(#e0e0e4, #27272a));
+  }
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color]):hover) {
+    --_v-bg: var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+  }
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color]):active) {
+    --_v-bg: var(--_i-active, color-mix(in oklab, var(--forgo-fg, light-dark(#18181b, #fafafa)) max(0%, var(--forgo-active-shift, 24%) - var(--forgo-hover-shift, 12%)), var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
+  }
   :host {
     display: inline-flex;
     vertical-align: middle;
@@ -53,13 +66,13 @@ const styles = css`
     width: auto;
     min-height: var(--forgo-button-h, var(--_size-h, 28px));
     padding: 0 var(--forgo-button-pad-x, var(--_size-pad, 12px));
-    border: 1px solid var(--forgo-button-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-button-border, var(--_v-bd));
     border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f));
-    color: var(--forgo-button-fg, var(--forgo-text, #fafafa));
+    background: var(--forgo-button-bg, var(--_v-bg));
+    color: var(--forgo-button-fg, var(--_v-fg));
     box-shadow: var(--forgo-button-shadow, none);
     font-family: inherit;
-    font-size: var(--forgo-button-text, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-button-font-size, var(--_size-text, 0.8125rem));
     font-weight: var(--forgo-button-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
@@ -70,18 +83,26 @@ const styles = css`
                 box-shadow var(--forgo-button-transition, var(--forgo-transition, 150ms ease));
   }
   button:hover {
-    background: var(--forgo-button-bg-hover, var(--forgo-surface-2, #232329));
+    background: var(--forgo-button-bg-hover, var(--_v-bg));
+    color: var(--forgo-button-fg-hover, var(--forgo-button-fg, var(--_v-fg)));
+    border-color: var(--forgo-button-border-hover, var(--forgo-button-border, var(--_v-bd)));
+  }
+  button:active {
+    background: var(--forgo-button-bg-active, var(--_v-bg));
+    color: var(--forgo-button-fg-active, var(--forgo-button-fg, var(--_v-fg)));
+    border-color: var(--forgo-button-border-active, var(--forgo-button-border, var(--_v-bd)));
   }
   button:focus-visible {
     outline: none;
     box-shadow: var(--forgo-button-focus-ring,
-      var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+      ${ring});
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }
   button { max-width: 100%; min-width: 0; }
   /* a long label ellipsizes instead of overflowing the layout */
-  .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* taller than the letters, or overflow would cut the tails of g, p, y */
+  .label { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* icon-only: the empty label must not add a gap */
   :host(:not(:state(slot-default))) .label { display: none; }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
@@ -93,12 +114,16 @@ const styles = css`
   }
 `;
 
+/* one sheet, shared by every instance */
+const look = css`${intentStyles()}${variantStyles('outline')}`;
+const LOOK = { variant: 'outline' };
+
 export class ForgoButton extends FormControl {
-  static observedAttributes = ['disabled', 'aria-label'];
+  static observedAttributes = ['disabled', 'aria-label', 'variant', 'intent', 'color'];
 
   constructor() {
     super();
-    const root = this.createShadow([styles, sizeInheritStyles]);
+    const root = this.createShadow([look, styles, sizeInheritStyles]);
     root.innerHTML =
       '<button type="button">' +
       '<slot name="left"></slot>' +
@@ -111,12 +136,14 @@ export class ForgoButton extends FormControl {
   }
 
   connectedCallback() {
+    syncLook(this, this._internals, LOOK);
     this._syncDisabled();
     syncLabel(this, this._internals, this._btn);
   }
 
   attributeChangedCallback(name) {
     if (name === 'disabled') this._syncDisabled();
+    else if (name !== 'aria-label') syncLook(this, this._internals, LOOK);
     else syncLabel(this, this._internals, this._btn);
   }
 

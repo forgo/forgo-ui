@@ -24,16 +24,28 @@ custom properties.
 5. **Theme through custom properties.** Every visual value is
    `var(--forgo-<tag>-<role>, var(--forgo-<tier2>, <literal>))`. It must
    render correctly with **no stylesheet loaded** (`docs/standalone.html`).
-   Tier 1 = primitives (`--forgo-color-*`, `--forgo-space-*`, `--forgo-control-h-*`,
-   `--forgo-glyph-*` …), tier 2 = semantic aliases (`--forgo-surface*`,
-   `--forgo-text*`, `--forgo-border*`, `--forgo-hover-bg`, `--forgo-accent-soft`,
-   `--forgo-<status>(-soft|-border|-hover)`, `--forgo-ring`, `--forgo-radius-control`
-   / `-panel` …), tier 3 = component variables named after the tag. `npm run lint`
-   (`scripts/lint-tokens.mjs`) enforces: tier-1/2 names exist in
-   `theme/tokens.css`; literal fallbacks equal the token's value; components use
-   tier-2, never tier-1 colors or `--forgo-focus-ring`; tier-3 names start with
-   `--forgo-<tag>-`; no stray color literals (mark deliberate ones — gradients,
-   masks — with `lint-ok:`). Run `npm run tokens` after touching any `var()`.
+   A theme (`theme/tokens.css`) writes what's seen **at rest** — `--forgo-bg`,
+   `-surface(-raised|-sunken)`, `-border`, `-fg(-2|-muted)`, `-accent`, `-success`,
+   `-warn`, `-danger`, each `light-dark(light, dark)` — plus shape, type and
+   spacing. A **state or tint** of something (hover, press, soft, border, ring,
+   text on a color, shadow, syntax colors) is **derived**: use the helpers in
+   `src/shared/look.js` (`${hover('accent')}`, `${ring}`…), never the formula or
+   the variable. That one rule decides whether something needs a variable.
+   Component variables are `--forgo-<tag>[-<part>]-<property>[-<state>]`; one word,
+   one meaning (`-fg` text color, `-font-size` size). `npm run lint`
+   (`scripts/lint-tokens.mjs`) enforces: names exist in `theme/tokens.css`; literal
+   fallbacks equal the token's value; derived names only in look.js and never in
+   tokens.css; no stray color literals (mark deliberate ones — gradients, masks —
+   with `lint-ok:`). Run `npm run tokens` after touching any `var()`.
+   **Look:** `variant` is how strong (`solid soft outline ghost`), `intent` what it
+   means (`neutral accent success warn danger`, or an app's own word with
+   `--forgo-intent`), `color` any CSS color; nothing written means neutral (a
+   selected or filled part — checkbox, slider — is accent). Adopt
+   `intentStyles()` / `variantStyles()` in **one module-level sheet** and call
+   `syncLook()` on connect and on changes: it exposes the effective variant and
+   intent as states, so a theme can write `:state(ghost):state(accent)`. Text on
+   any color must reach 4.5:1 in every state (`shared-look.spec.js`). Hover and
+   press formulas live inside `:hover` / `:active` only — never as always-on variables.
    **Sizes:** every inline control honours `size="sm" | (md) | "lg"` via
    base.js `sizeStyles` (read `--_size-h/-pad/-text/-glyph` *behind* your tier-3
    name); `"xs"` is only for things inside controls (icons, badges). Rows of
@@ -106,8 +118,8 @@ src/shared/                behaviour shared across components — each with a sp
                            announce, clipboard, scroll, frame, pointer-drag, resize-handle,
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
-                           scale, series, format, color, file-type, text, escape
-theme/                     tokens.css (tier 1+2), vocabulary.css, default-theme.css, tokens.json (generated)
+                           scale, series, format, color, look, file-type, text, escape
+theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
@@ -128,15 +140,15 @@ derived from the code, not documented by hand. Optional slots use
 
 **Attribute names are ours — never HTML's** (`scripts/attribute-rules.mjs`,
 enforced by `npm run lint`): presentation switches are plain attributes with
-reflecting properties on ForgoBase — `size` (xs/sm/md/lg), `variant`, `color`
-— never `data-*` (the page author's namespace). No HTML global attribute name
+reflecting properties on ForgoBase — `size` (xs/sm/md/lg), `variant`, `intent`,
+`color` — never `data-*` (the page author's namespace). No HTML global attribute name
 (`title`, `hidden`, `popover`…) unless forwarded with its native meaning and
 documented `- Native: …`. A component that wraps or stands in for a native
 control declares `@wraps input|textarea|button|select`; each documented
 attribute that also exists there says `Native: …` (forwarded, same meaning) or
 `(not the native x)` (ours, e.g. `size` is the control scale, not a character
-count). Theme / vocabulary selectors are always tag-qualified
-(`forgo-button[variant="primary"]`).
+count). Theme selectors that set anything but `--forgo-*` variables are
+tag-qualified (`forgo-button[variant="solid"]`).
 
 **Shared utilities first.** Logic another component could use (numeric
 quantize/snap/clamp, scales, series/ticks, pointer drag, value formatting,

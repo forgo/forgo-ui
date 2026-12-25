@@ -63,6 +63,7 @@ import { nextIndex } from '../../shared/list-keys.js';
 import { VirtualList } from '../../shared/virtual-list.js';
 import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
 import { setContent } from '../../shared/content.js';
+import { rest, ring, shadow } from '../../shared/look.js';
 
 const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
 const VIRTUAL_AT = 100;   // virtualize longer lists
@@ -73,49 +74,49 @@ const styles = css`
     display: block; width: 100%; box-sizing: border-box;
     min-height: var(--forgo-combobox-h, var(--_size-h, 28px));
     padding: 0 var(--forgo-space-2, 8px);
-    border: 1px solid var(--forgo-combobox-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-combobox-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-combobox-bg, var(--forgo-bg, #09090b));
-    color: var(--forgo-combobox-fg, var(--forgo-text, #fafafa));
+    background: var(--forgo-combobox-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    color: var(--forgo-combobox-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-combobox-text, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-combobox-font-size, var(--_size-text, 0.8125rem));
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
-  .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-text-muted, #71717a)); }
+  .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   .field:focus-visible {
-    border-color: var(--forgo-combobox-border-focus, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-combobox-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: var(--forgo-combobox-border-focus, ${rest('accent')});
+    box-shadow: var(--forgo-combobox-focus-ring, ${ring});
   }
-  :host(:state(invalid)) .field { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
   .list {
     /* reset the UA popover box; FloatingController sets left/top/width */
     position: fixed; inset: auto; margin: 0; padding: 4px 0;
     box-sizing: border-box;
-    background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-combobox-list-border, var(--forgo-border, #27272a));
+    background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-list-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-combobox-list-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
-    color: var(--forgo-text-2, #a1a1aa);
+    box-shadow: var(--forgo-combobox-list-shadow, ${shadow.lg});
+    color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     display: none;
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .list.open { display: block; }
   .listbox { max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
-  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); }
+  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
   .message:empty { display: none; }
   .listbox:empty + .message { padding-block: 6px; }
   .option {
     display: flex; align-items: center; min-height: 26px; box-sizing: border-box;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     padding: 0 var(--forgo-space-2, 8px);
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-size: var(--forgo-font-size-sm, 0.8125rem);
     cursor: pointer;
   }
-  .option mark { background: none; color: var(--forgo-text, #fafafa); font-weight: 600; }
+  .option mark { background: none; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); font-weight: 600; }
   .option[aria-selected="true"] {
-    background: var(--forgo-combobox-option-bg-active, var(--forgo-surface-2, #232329));
-    color: var(--forgo-text, #fafafa);
+    background: var(--forgo-combobox-option-bg-highlighted, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
   .option[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
 `;

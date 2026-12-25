@@ -23,6 +23,7 @@ import { renderIcon } from '../icon/registry.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
+import { ring, soft } from '../../shared/look.js';
 
 const ITEM = 'forgo-tree-item';
 
@@ -35,27 +36,27 @@ const itemStyles = css`
     min-height: var(--forgo-tree-row-h, 28px);
     padding: 0 var(--forgo-tree-pad-x, 6px);
     border-radius: var(--forgo-tree-radius, var(--forgo-radius-control, 4px));
-    color: var(--forgo-tree-fg, var(--forgo-text-2, #a1a1aa));
-    font-size: var(--forgo-tree-text, var(--forgo-text-sm, 0.8125rem));
+    color: var(--forgo-tree-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    font-size: var(--forgo-tree-font-size, var(--forgo-font-size-sm, 0.8125rem));
     cursor: pointer; user-select: none;
   }
   .row:hover {
-    background: var(--forgo-tree-bg-hover, var(--forgo-surface-2, #232329));
-    color: var(--forgo-tree-fg-hover, var(--forgo-text, #fafafa));
+    background: var(--forgo-tree-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    color: var(--forgo-tree-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   :host(:state(selected)) .row {
-    background: var(--forgo-tree-bg-selected, var(--forgo-accent-soft, #6d9cff26));
-    color: var(--forgo-tree-fg-selected, var(--forgo-text, #fafafa));
+    background: var(--forgo-tree-bg-selected, ${soft('accent')});
+    color: var(--forgo-tree-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
-  :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, ${ring}); }
   .toggle {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 16px; height: 16px; border-radius: 3px;
-    color: var(--forgo-tree-toggle-fg, var(--forgo-text-muted, #71717a));
+    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
     transition: transform var(--forgo-tree-transition, 120ms ease);
   }
   .toggle svg { width: 14px; height: 14px; }
-  .toggle:hover { color: var(--forgo-tree-fg-hover, var(--forgo-text, #fafafa)); }
+  .toggle:hover { color: var(--forgo-tree-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   :host(:state(leaf)) .toggle { visibility: hidden; }
   :host(:state(expanded)) .toggle { transform: rotate(90deg); }
   :host(:dir(rtl)) .toggle { transform: scaleX(-1); }
@@ -67,8 +68,8 @@ const itemStyles = css`
   .loading {
     display: none; min-height: var(--forgo-tree-row-h, 28px); align-items: center;
     padding-inline-start: calc(var(--forgo-tree-pad-x, 6px) + 20px);
-    color: var(--forgo-tree-toggle-fg, var(--forgo-text-muted, #71717a));
-    font-size: var(--forgo-text-xs, 0.6875rem);
+    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    font-size: var(--forgo-font-size-xs, 0.6875rem);
   }
   :host(:state(loading)) .loading { display: flex; }
   @media (prefers-reduced-motion: reduce) { .toggle { transition: none; } }

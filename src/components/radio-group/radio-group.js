@@ -33,6 +33,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
+import { rest, ring } from '../../shared/look.js';
 
 const styles = css`
   :host { display: block; }
@@ -61,25 +62,25 @@ const styles = css`
     width: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
     height: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
     margin-top: calc((var(--_size-h, 28px) - var(--forgo-radio-group-size, var(--_size-glyph, 16px))) / 2);
-    border: 1.5px solid var(--forgo-radio-group-border, var(--forgo-text-muted, #71717a));
+    border: 1.5px solid var(--forgo-radio-group-border, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
     border-radius: 50%;
     transition: border-color var(--forgo-transition, 150ms ease);
   }
-  .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-text-2, #a1a1aa); }
-  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, var(--forgo-accent, #6d9cff)); }
+  .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
+  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, ${rest('accent')}); }
   .option[aria-checked="true"] .dot::after {
     content: '';
     position: absolute;
     inset: calc(var(--forgo-radio-group-size, var(--_size-glyph, 16px)) * 0.19);
     border-radius: 50%;
-    background: var(--forgo-radio-group-checked, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-radio-group-checked, ${rest('accent')});
   }
   .option:focus-visible {
-    box-shadow: var(--forgo-radio-group-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    box-shadow: var(--forgo-radio-group-focus-ring, ${ring});
   }
   .text { display: flex; flex-direction: column; gap: 2px; padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.3) / 2); }
-  .label { font-size: var(--forgo-radio-group-text, var(--_size-text, 0.8125rem)); color: var(--forgo-text, #fafafa); line-height: 1.3; }
-  .desc { font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); line-height: 1.4; }
+  .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.8125rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; }
+  .desc { font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); line-height: 1.4; }
 `;
 
 export class ForgoRadioGroup extends FormControl {

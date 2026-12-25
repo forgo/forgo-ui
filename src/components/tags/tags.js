@@ -43,7 +43,7 @@ const vars = css`
     --_combo-bg: var(--forgo-tags-bg);
     --_combo-border-focus: var(--forgo-tags-border-focus);
     --_combo-focus-ring: var(--forgo-tags-focus-ring);
-    --_combo-text: var(--forgo-tags-text);
+    --_combo-text: var(--forgo-tags-font-size);
     --_combo-fg: var(--forgo-tags-fg);
     --_combo-placeholder: var(--forgo-tags-placeholder);
     --_combo-pill-bg: var(--forgo-tags-pill-bg);

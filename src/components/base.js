@@ -37,9 +37,9 @@ export const tokens = css`
   :host {
     /* Colors inherit from document-level CSS variables.
        Fallbacks match the dark theme defaults. */
-    color: var(--forgo-text, #fafafa);
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-size: var(--forgo-font-size-sm, 0.8125rem);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -88,25 +88,25 @@ export const sizeStyles = css`
   :host {
     --_size-h: var(--forgo-control-h, 28px);
     --_size-pad: var(--forgo-space-3, 12px);
-    --_size-text: var(--forgo-text-sm, 0.8125rem);
+    --_size-text: var(--forgo-font-size-sm, 0.8125rem);
     --_size-glyph: var(--forgo-glyph-md, 16px);
   }
   :host([size="xs"]) {
     --_size-h: var(--forgo-control-h-xs, 20px);
     --_size-pad: var(--forgo-space-1, 4px);
-    --_size-text: var(--forgo-text-2xs, 0.65rem);
+    --_size-text: var(--forgo-font-size-2xs, 0.65rem);
     --_size-glyph: var(--forgo-glyph-xs, 12px);
   }
   :host([size="sm"]) {
     --_size-h: var(--forgo-control-h-sm, 24px);
     --_size-pad: var(--forgo-space-2, 8px);
-    --_size-text: var(--forgo-text-xs, 0.6875rem);
+    --_size-text: var(--forgo-font-size-xs, 0.6875rem);
     --_size-glyph: var(--forgo-glyph-sm, 14px);
   }
   :host([size="lg"]) {
     --_size-h: var(--forgo-control-h-lg, 36px);
     --_size-pad: var(--forgo-space-4, 16px);
-    --_size-text: var(--forgo-text-base, 0.875rem);
+    --_size-text: var(--forgo-font-size-base, 0.875rem);
     --_size-glyph: var(--forgo-glyph-lg, 20px);
   }
 `;
@@ -214,12 +214,15 @@ export class ForgoBase extends HTMLElement {
 
   /* The library-wide presentation switches, as reflecting properties so
      frameworks and scripts can set them like any other property:
-     size (the control scale — or, on forgo-drawer, its length), variant and
-     color (theme/vocabulary.css). null / '' removes the attribute. */
+     size (the control scale — or, on forgo-drawer, its length), variant (how
+     strong), intent (what it means) and color (a CSS color); see
+     shared/look.js. null / '' removes the attribute. */
   get size() { return this.getAttribute('size'); }
   set size(v) { reflect(this, 'size', v); }
   get variant() { return this.getAttribute('variant'); }
   set variant(v) { reflect(this, 'variant', v); }
+  get intent() { return this.getAttribute('intent'); }
+  set intent(v) { reflect(this, 'intent', v); }
   get color() { return this.getAttribute('color'); }
   set color(v) { reflect(this, 'color', v); }
 }

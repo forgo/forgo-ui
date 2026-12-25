@@ -65,6 +65,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { dedent } from '../../shared/text.js';
 import { keymap } from './keymap.js';
 import { PlainEngine } from './plain-engine.js';
+import { hoverBg, rest, ring, shadow, soft, syntaxStyles } from '../../shared/look.js';
 
 /** Lines rendered beyond the screen, above and below. */
 const OVERSCAN = 8;
@@ -122,19 +123,19 @@ const styles = css`
   :host { display: block; min-width: 0; box-sizing: border-box; height: var(--forgo-code-editor-h, 240px); }
   .frame {
     position: relative; height: 100%; box-sizing: border-box; overflow: hidden; direction: ltr; cursor: text;
-    border: 1px solid var(--forgo-code-editor-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-code-editor-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-code-editor-radius, var(--forgo-radius-control, 4px));
-    background: var(--_bg, var(--forgo-code-editor-bg, var(--forgo-bg, #09090b)));
-    color: var(--_fg, var(--forgo-code-editor-fg, var(--forgo-text, #fafafa)));
+    background: var(--_bg, var(--forgo-code-editor-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
+    color: var(--_fg, var(--forgo-code-editor-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
     font-family: var(--forgo-code-editor-font, var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace));
-    font-size: var(--forgo-code-editor-text, var(--forgo-text-sm, 0.8125rem));
+    font-size: var(--forgo-code-editor-font-size, var(--forgo-font-size-sm, 0.8125rem));
     line-height: var(--forgo-code-editor-line-height, 1.5);
   }
   /* a width of its own where the parent has none to give (as a textarea has its columns) */
   .frame::before { content: ''; display: block; width: 240px; max-width: 100%; }
   .frame:has(.input:focus-visible) {
-    border-color: var(--forgo-code-editor-border-focus, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-code-editor-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: var(--forgo-code-editor-border-focus, ${rest('accent')});
+    box-shadow: var(--forgo-code-editor-focus-ring, ${ring});
   }
   :host([disabled]) .frame, :host(:disabled) .frame { cursor: inherit; }
   .scroller { position: absolute; inset: 0; overflow: auto; background: inherit; overscroll-behavior: contain; }
@@ -144,9 +145,9 @@ const styles = css`
   .numbers { position: absolute; left: 0; right: 0; }
   .number {
     position: relative; height: var(--_lh); padding: 0 14px 0 8px; text-align: right; white-space: pre;
-    color: var(--_num, var(--forgo-code-editor-gutter-fg, var(--forgo-text-muted, #71717a)));
+    color: var(--_num, var(--forgo-code-editor-gutter-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))));
   }
-  .number.current { color: var(--_num-on, var(--forgo-code-editor-gutter-fg-active, var(--forgo-text-2, #a1a1aa))); }
+  .number.current { color: var(--_num-on, var(--forgo-code-editor-gutter-fg-active, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)))); }
   .chevron { position: absolute; right: 1px; width: 12px; text-align: center; cursor: pointer; opacity: 0; transition: opacity var(--forgo-transition, 150ms ease); }
   .gutter:hover .chevron, .chevron.folded { opacity: 1; }
   .content { position: relative; flex: auto; }
@@ -156,17 +157,17 @@ const styles = css`
   .marks { right: 0; }
   .carets { z-index: 1; }
   .marks > div, .carets > div { position: absolute; height: var(--_lh); box-sizing: border-box; }
-  .current-line { left: 0; right: 0; background: var(--_line, var(--forgo-code-editor-line-bg, var(--forgo-surface-sunken, #111113))); }
-  .selected { background: var(--_sel, var(--forgo-code-editor-selection-bg, var(--forgo-accent-soft, #6d9cff26))); }
-  .bracket { background: var(--_match, transparent); border: 1px solid var(--_match-line, var(--forgo-code-editor-bracket-border, var(--forgo-text-muted, #71717a))); border-radius: 2px; }
-  .caret { width: 2px; background: var(--_caret, var(--forgo-code-editor-caret, var(--forgo-accent, #6d9cff))); visibility: hidden; animation: blink 1.1s steps(1) infinite; }
+  .current-line { left: 0; right: 0; background: var(--_line, var(--forgo-code-editor-line-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)))); }
+  .selected { background: var(--_sel, var(--forgo-code-editor-selection-bg, ${soft('accent')})); }
+  .bracket { background: var(--_match, transparent); border: var(--forgo-border-width, 1px) solid var(--_match-line, var(--forgo-code-editor-bracket-border, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)))); border-radius: 2px; }
+  .caret { width: 2px; background: var(--_caret, var(--forgo-code-editor-caret, ${rest('accent')})); visibility: hidden; animation: blink 1.1s steps(1) infinite; }
   .frame:has(.input:focus) .caret { visibility: visible; }
   @keyframes blink { 50% { opacity: 0; } }
-  .more { margin-left: 6px; padding: 0 4px; border-radius: 3px; cursor: pointer; background: var(--_edge, var(--forgo-code-editor-more-bg, var(--forgo-surface-2, #232329))); color: inherit; }
-  .sticky { position: absolute; top: 0; left: 0; z-index: 3; overflow: hidden; background: inherit; box-shadow: var(--forgo-code-editor-sticky-shadow, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4))); }
+  .more { margin-left: 6px; padding: 0 4px; border-radius: 3px; cursor: pointer; background: var(--_edge, var(--forgo-code-editor-more-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)))); color: inherit; }
+  .sticky { position: absolute; top: 0; left: 0; z-index: 3; overflow: hidden; background: inherit; box-shadow: var(--forgo-code-editor-sticky-shadow, ${shadow.sm}); }
   .sticky:empty { display: none; }
   .sticky > div { display: flex; cursor: pointer; background: inherit; }
-  .sticky > div:hover { background: var(--_hover, var(--forgo-code-editor-sticky-bg-hover, var(--forgo-hover-bg, #232329))); }
+  .sticky > div:hover { background: var(--_hover, var(--forgo-code-editor-sticky-bg-hover, ${hoverBg})); }
   .sticky .number, .sticky .line { flex: none; box-sizing: border-box; }
   .input {
     position: absolute; z-index: 1; width: 2px; height: var(--_lh); padding: 0; border: 0; margin: 0; opacity: 0;
@@ -174,19 +175,12 @@ const styles = css`
   }
   .composing {
     position: absolute; z-index: 2; height: var(--_lh); white-space: pre; pointer-events: none; text-decoration: underline;
-    background: var(--_bg, var(--forgo-code-editor-bg, var(--forgo-bg, #09090b)));
+    background: var(--_bg, var(--forgo-code-editor-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
   }
   .composing:empty { display: none; }
 
-  /* the roles an engine gives a line's pieces: tier-3 colors over tier-2, so
-     light and dark themes both work */
-  .tok-tag, .tok-fn { color: var(--forgo-code-editor-fn, var(--forgo-accent, #6d9cff)); }
-  .tok-type, .tok-attr, .tok-property { color: var(--forgo-code-editor-type, var(--forgo-confidential, #a78bfa)); }
-  .tok-string { color: var(--forgo-code-editor-string, var(--forgo-success, #22c55e)); }
-  .tok-number, .tok-entity { color: var(--forgo-code-editor-number, var(--forgo-warn, #f59e0b)); }
-  .tok-keyword { color: var(--forgo-code-editor-keyword, var(--forgo-danger, #ef4444)); }
-  .tok-comment { color: var(--forgo-code-editor-comment, var(--forgo-text-muted, #71717a)); font-style: italic; }
-  .tok-punct { color: var(--forgo-code-editor-punct, var(--forgo-text-2, #a1a1aa)); }
+  /* the roles an engine gives a line's pieces: --forgo-syntax-<role> (shared/look.js) */
+  ${syntaxStyles}
 `;
 
 export class ForgoCodeEditor extends FormControl {

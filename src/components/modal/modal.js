@@ -2,9 +2,9 @@
  * Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt
  * helpers that return promises.
  *
- *   <forgo-modal id="del" heading="Delete?" danger>Are you sure?</forgo-modal>
+ *   <forgo-modal id="del" heading="Delete?" intent="danger">Are you sure?</forgo-modal>
  *   const ok  = await document.getElementById('del').open();
- *   const ok  = await ForgoConfirm.show('Delete this?', { danger: true });
+ *   const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
  * Built on the native <dialog> (showModal): top layer, the rest of the page inert,
@@ -15,54 +15,54 @@
  *
  * @tag forgo-modal
  * @attr {string} [heading=Confirm] - The dialog's heading (names it).
- * @attr {boolean} danger - The confirm button is destructive.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'} [intent=accent] - What confirming means: colors the confirm button.
  * @method open() - Show it; resolves true (confirm) or false (cancel).
  */
 import { ForgoBase, css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';
+import { INTENTS, rest, on, hover, active, borderHover, overlay, shadow, ring } from '../../shared/look.js';
 
 const styles = css`
   dialog {
     box-sizing: border-box; max-width: var(--forgo-modal-width, 400px); width: 90%;
     margin: auto; padding: var(--forgo-space-5, 20px);
-    background: var(--forgo-modal-bg, var(--forgo-surface-sunken, #111113));
-    color: var(--forgo-text, #fafafa);
-    border: 1px solid var(--forgo-modal-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-modal-radius, var(--forgo-radius, 4px));
-    box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5));
+    background: var(--forgo-modal-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-modal-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    border-radius: var(--forgo-modal-radius, var(--forgo-radius-panel, 4px));
+    box-shadow: ${shadow.lg};
   }
-  dialog::backdrop { background: var(--forgo-overlay-bg, rgba(0,0,0,0.6)); }
-  h3 { margin: 0 0 var(--forgo-space-3, 12px); font-size: var(--forgo-text-lg, 1.1rem); color: var(--forgo-text, #fafafa); }
-  .body { color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-base, 0.875rem); margin-bottom: var(--forgo-space-5, 20px); }
+  dialog::backdrop { background: ${overlay}; }
+  h3 { margin: 0 0 var(--forgo-space-3, 12px); font-size: var(--forgo-font-size-lg, 1.1rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-base, 0.875rem); margin-bottom: var(--forgo-space-5, 20px); }
   .body p { margin: 0; }
   input {
     width: 100%; box-sizing: border-box; min-height: var(--forgo-control-h, 28px);
     padding: 0 var(--forgo-space-2, 8px); margin-bottom: var(--forgo-space-3, 12px);
-    border: 1px solid var(--forgo-border, #27272a); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-bg, #09090b); color: var(--forgo-text, #fafafa);
-    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-text-base, 0.875rem); outline: none;
+    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
+    background: var(--forgo-bg, light-dark(#ffffff, #09090b)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-base, 0.875rem); outline: none;
   }
-  input:focus-visible { border-color: var(--forgo-accent, #6d9cff); box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
+  input:focus-visible { border-color: ${rest('accent')}; box-shadow: ${ring}; }
   .actions { display: flex; gap: var(--forgo-space-2, 8px); justify-content: flex-end; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--forgo-space-1, 4px);
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-text-xs, 0.6875rem); font-weight: 500;
+    font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500;
     min-height: var(--forgo-control-h-sm, 24px); padding: 0 var(--forgo-space-2, 8px);
-    border: 1px solid var(--forgo-border, #27272a); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-surface, #1a1a1f); color: var(--forgo-text, #fafafa);
+    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
+    background: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     cursor: pointer; line-height: 1; transition: background var(--forgo-transition, 150ms ease), color var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
   }
-  .btn:hover { background: var(--forgo-surface-2, #232329); border-color: var(--forgo-border-hover, #3f3f46); }
-  .btn:focus-visible { box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); outline: none; }
-  .btn-primary {
-    background: var(--forgo-accent, #6d9cff); color: var(--forgo-accent-fg, #fff);
-    border-color: var(--forgo-accent, #6d9cff); font-weight: 600;
-  }
-  .btn-primary:hover { background: var(--forgo-accent-hover, #5586f0); border-color: var(--forgo-accent-hover, #5586f0); }
-  .btn-danger { color: var(--forgo-danger, #ef4444); border-color: transparent; background: var(--forgo-danger-soft, #ef444418); }
-  .btn-danger:hover { background: var(--forgo-danger, #ef4444); color: var(--forgo-accent-fg, #ffffff); border-color: var(--forgo-danger, #ef4444); }
+  .btn:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); border-color: ${borderHover}; }
+  .btn:focus-visible { box-shadow: ${ring}; outline: none; }
+  ${INTENTS.map(n => `
+  .btn-${n} { background: ${rest(n)}; color: ${on(n)}; border-color: ${rest(n)}; font-weight: 600; }
+  .btn-${n}:hover { background: ${hover(n)}; border-color: ${hover(n)}; }
+  .btn-${n}:active { background: ${active(n)}; border-color: ${active(n)}; }`).join('')}
 `;
+
+const confirmClass = intent => `btn btn-${INTENTS.includes(intent) ? intent : 'accent'}`;
 
 function mkButton(label, cls) {
   const b = document.createElement('button');
@@ -134,12 +134,11 @@ export class ForgoModal extends ForgoBase {
 
   /** @returns {Promise<boolean>} true = confirm, false = cancel */
   open() {
-    const danger = this.hasAttribute('danger');
     return openDialog(this.getAttribute('heading') || 'Confirm', ({ body, actions, settle }) => {
       /* author content, cloned so the template stays intact for the next open */
       for (const n of this.childNodes) body.appendChild(n.cloneNode(true));
       const cancel = mkButton('Cancel', 'btn');
-      const confirm = mkButton('Confirm', danger ? 'btn btn-danger' : 'btn btn-primary');
+      const confirm = mkButton('Confirm', confirmClass(this.getAttribute('intent')));
       cancel.addEventListener('click', () => settle(false));
       confirm.addEventListener('click', () => settle(true));
       actions.append(cancel, confirm);
@@ -159,7 +158,7 @@ export class ForgoConfirm {
       p.textContent = message;
       body.appendChild(p);
       const cancel = mkButton(opts.cancelText || 'Cancel', 'btn');
-      const confirm = mkButton(opts.confirmText || 'Confirm', opts.danger ? 'btn btn-danger' : 'btn btn-primary');
+      const confirm = mkButton(opts.confirmText || 'Confirm', confirmClass(opts.intent));
       cancel.addEventListener('click', () => settle(false));
       confirm.addEventListener('click', () => settle(true));
       actions.append(cancel, confirm);
@@ -182,7 +181,7 @@ export class ForgoPrompt {
       /* input sits above the actions, inside the dialog */
       dialog.insertBefore(input, actions);
       const cancel = mkButton(opts.cancelText || 'Cancel', 'btn');
-      const ok = mkButton(opts.confirmText || 'OK', 'btn btn-primary');
+      const ok = mkButton(opts.confirmText || 'OK', confirmClass());
       cancel.addEventListener('click', () => settle(null));
       ok.addEventListener('click', () => settle(input.value));
       actions.append(cancel, ok);
