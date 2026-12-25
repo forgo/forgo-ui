@@ -22,10 +22,18 @@ suite('shared/floating-controller', ({ test }) => {
     await expect(() => panel.classList.contains('open')).toBe(false);
   });
 
-  test('matchWidth sizes the panel to the anchor', async ({ mount, expect }) => {
-    const { anchor, panel, fc } = await setup(mount, { matchWidth: true });
+  test('width: the anchor’s, a length, or its content (never narrower than the anchor)', async ({ mount, expect }) => {
+    let width = 'var(--_anchor-w)';
+    const { anchor, panel, fc } = await setup(mount, { width: () => width });
+    const w = el => Math.round(el.getBoundingClientRect().width);
     fc.open();
-    await expect(() => Math.round(panel.getBoundingClientRect().width)).toBe(Math.round(anchor.getBoundingClientRect().width));
+    await expect(() => w(panel)).toBe(w(anchor));
+    width = '300px';
+    fc.reposition();
+    await expect(() => w(panel)).toBe(300);
+    width = 'max-content';
+    fc.reposition();
+    await expect(() => w(panel) >= w(anchor) && w(panel) !== 300).toBe(true);
   });
 
   test('closing with focus inside returns it to the anchor; otherwise leaves it', async ({ mount, expect }) => {

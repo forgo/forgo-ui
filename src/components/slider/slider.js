@@ -22,7 +22,8 @@
  * @attr {'linear'|'log'} [scale=linear] - Scale.
  * @attr {number} [log-base=10] - Log scale base.
  * @attr {string} snap - ticks | step | 1-2-5 | e3 | e6 | e12 | a comma list of values.
- * @attr {string} ticks - "0,50:Half,100" (value[:label]), or <option> children.
+ * @attr {string} ticks - Marks, each with its own label if it has one: "0,50:Half,100" (value[:label]), or <option> children.
+ * @attr {'all'|'ends'|'none'} tick-labels - Label ticks from their values (as value-text or the formatter shows them), all or the two ends; labels that would overlap are left out. Without it: only the labels written in ticks, and powers on a log scale.
  * @attr {'powers'|'decades'|'fine'|'none'} tick-preset - Log-scale ticks when none are given.
  * @attr {'change'|'release'} [emit=change] - release: input + change fire once, on release.
  * @attr {'step'|'snap'|'tick'|'output'} keyboard-mode - What arrow keys move by.
@@ -163,7 +164,7 @@ const look = css`${intentStyles('accent')}`;
 const LOOK = { intent: 'accent' };
 
 export class ForgoSlider extends FormControl {
-  static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset',
+  static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset', 'tick-labels',
     'value', 'range', 'min-gap', 'disabled', 'vertical', 'reverse', 'value-text', 'thumb-labels', 'keyboard-mode',
     'key-step-multiplier', 'aria-label', 'value-width', 'value-position', 'show-value', 'decimals', 'width', 'intent', 'color'];
 
@@ -187,6 +188,7 @@ export class ForgoSlider extends FormControl {
     this._ticksEl.addEventListener('pointerdown', e => this._onTickDown(e));
     /* <option> tick children may change */
     this._mo = new MutationObserver(() => { this._config = null; this._render(); });
+    this._ro = new ResizeObserver(() => this._thinLabels());
   }
 
   connectedCallback() {
@@ -196,9 +198,10 @@ export class ForgoSlider extends FormControl {
     this._config = null;
     if (!this._values) this._values = this._parseValues(this._default);
     this._render();
+    this._ro.observe(this._track);
   }
 
-  disconnectedCallback() { this._mo.disconnect(); this._drag?.cancel(); }
+  disconnectedCallback() { this._mo.disconnect(); this._ro.disconnect(); this._drag?.cancel(); }
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }
@@ -255,6 +258,7 @@ export class ForgoSlider extends FormControl {
     const explicitTicks = ticks.length > 0;
     if (!ticks.length && kind === 'log' && !error) ticks = logTicks(min, max, this.getAttribute('tick-preset') || 'powers', base);
     ticks = error ? [] : ticks.filter(t => t.value >= min && t.value <= max);
+    const labelling = this.getAttribute('tick-labels');
 
     /* snap stops */
     const snap = (this.getAttribute('snap') || '').trim();
@@ -269,7 +273,7 @@ export class ForgoSlider extends FormControl {
       kind, base, min, max, step, outputStep, sc, ticks, stops, error, labels,
       mode: this.getAttribute('keyboard-mode') || (stops ? 'snap' : explicitTicks ? 'tick' : 'step'),
       minGap: Math.max(0, num('min-gap', 0)),
-      mult: num('key-step-multiplier', 10),
+      mult: num('key-step-multiplier', 10), labelling,
     };
     if (error && this._warned !== error) { this._warned = error; console.warn(`<forgo-slider>: ${error}`); }
     return this._config;
@@ -452,12 +456,14 @@ export class ForgoSlider extends FormControl {
   /* ticks are laid out only when the configuration changes */
   _renderTicks() {
     const c = this._cfg;
-    const key = JSON.stringify([c.ticks, c.kind, c.min, c.max, c.base, this._flip()]);
+    const labelOf = (t, i) => (c.labelling === 'none' ? '' : t.label || (c.labelling === 'all' || (c.labelling === 'ends' && (i === 0 || i === c.ticks.length - 1)) ? this._text(t.value) : ''));
+    const labels = c.ticks.map(labelOf);
+    const key = JSON.stringify([c.ticks, labels, c.kind, c.min, c.max, c.base, this._flip()]);
     if (key === this._ticksKey) return;
     this._ticksKey = key;
     this._ticksEl.textContent = '';
     let labelled = false;
-    for (const t of c.ticks) {
+    for (const [i, t] of c.ticks.entries()) {
       const el = document.createElement('span');
       el.className = 'tick';
       el.setAttribute('part', 'tick');
@@ -466,12 +472,12 @@ export class ForgoSlider extends FormControl {
       const mark = document.createElement('span');
       mark.className = 'mark';
       el.appendChild(mark);
-      if (t.label) {
+      if (labels[i]) {
         labelled = true;
         const label = document.createElement('span');
         label.className = 'tick-label';
         label.setAttribute('part', 'tick-label');
-        label.textContent = t.label;
+        label.textContent = labels[i];
         el.appendChild(label);
       }
       this._ticksEl.appendChild(el);
@@ -479,6 +485,21 @@ export class ForgoSlider extends FormControl {
     /* custom states (no classes sprouted on the author's element) */
     setState(this._internals, 'ticks', c.ticks.length > 0);
     setState(this._internals, 'tick-labels', labelled);
+    this._thinLabels();
+  }
+
+  /* hide labels that would run into one already shown; the two ends come first */
+  _thinLabels() {
+    const all = [...this._ticksEl.querySelectorAll('.tick-label')];
+    if (all.length < 2) return;
+    const vertical = this.hasAttribute('vertical');
+    const boxes = new Map(all.map(l => { const b = l.getBoundingClientRect(); return [l, vertical ? [b.top, b.bottom] : [b.left - 3, b.right + 3]]; }));
+    const kept = [];
+    for (const l of [all[0], all.at(-1), ...all.slice(1, -1)]) {
+      const [a, b] = boxes.get(l), clear = kept.every(([c, d]) => b <= c || a >= d);
+      if (clear) kept.push([a, b]);
+      l.style.visibility = clear ? '' : 'hidden';
+    }
   }
 
   /* ── pointer ── */

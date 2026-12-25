@@ -151,6 +151,32 @@ suite('forgo-slider', api => {
     await expect(() => host.shadowRoot.querySelectorAll('.tick.active').length).toBe(3);   // Off, Low, Med
   });
 
+  test('tick-labels: all, the ends, or none; each says its value the way the readout does', async ({ mount, expect }) => {
+    const host = await mount(`<div style="width:400px">${markup('aria-label="Load" ticks="0,25,50,75,100" value-text="{value}%"')}</div>`).then(w => w.firstElementChild);
+    const shown = () => [...host.shadowRoot.querySelectorAll('.tick-label')].filter(l => getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).display !== 'none' && l.textContent).map(l => l.textContent);
+    await expect(shown).toEqual([]);
+    host.setAttribute('tick-labels', 'all');
+    await expect(shown).toEqual(['0%', '25%', '50%', '75%', '100%']);
+    host.setAttribute('tick-labels', 'ends');
+    await expect(shown).toEqual(['0%', '100%']);
+    host.setAttribute('tick-labels', 'all');
+    host.setAttribute('ticks', '0:Off,50,100:Max');
+    await expect(shown).toEqual(['Off', '50%', 'Max']);              // a written label wins
+    host.setAttribute('tick-labels', 'none');
+    await expect(shown).toEqual([]);
+  });
+
+  test('labels that would overlap are left out, the ends last', async ({ mount, expect }) => {
+    const wrap = await mount(`<div style="width:400px">${markup('aria-label="Load" tick-labels="all" min="0" max="100000" step="10000" ticks="0,10000,20000,30000,40000,50000,60000,70000,80000,90000,100000"')}</div>`);
+    const host = wrap.firstElementChild;
+    const boxes = () => [...host.shadowRoot.querySelectorAll('.tick-label')].filter(l => getComputedStyle(l).visibility !== 'hidden' && getComputedStyle(l).display !== 'none').map(l => l.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+    const clear = () => boxes().every((b, i, all) => !i || b.left >= all[i - 1].right);
+    await expect(clear).toBe(true);
+    const many = boxes().length;
+    wrap.style.width = '160px';
+    await expect(() => boxes().length < many && boxes().length >= 2 && clear()).toBe(true);
+  });
+
   test('<option> children become ticks', async ({ mount, expect }) => {
     const host = await mount('<forgo-slider aria-label="T" value="1" min="0" max="2"><option value="0">Cold</option><option value="1">Warm</option><option value="2">Hot</option></forgo-slider>');
     await expect(() => tickLabels(host)).toEqual(['Cold', 'Warm', 'Hot']);

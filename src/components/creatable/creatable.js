@@ -14,6 +14,7 @@
  * @attr {string} [delimiter=,] - Commits an entry as it's typed.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs at least one value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -35,7 +36,7 @@
  */
 import { esc } from '../../shared/escape.js';
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
-import { FloatingController } from '../../shared/floating-controller.js';
+import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { readText } from '../../shared/clipboard.js';
@@ -142,7 +143,8 @@ export class ForgoCreatable extends FormControl {
 
     sr.appendChild(this._dropdown);
     this._floating = new FloatingController(this._wrap, this._dropdown, {
-      host: this, box: this._wrap, topLayer: true, placement: 'bottom-start', matchWidth: true,
+      host: this, box: this._wrap, topLayer: true, placement: 'bottom-start',
+      width: () => popupWidth(this, 'var(--forgo-creatable-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
       gap: 'var(--forgo-creatable-popup-gap, var(--forgo-popup-gap, 0px))',
       onHide: () => this._closeQuiet(),
       restoreFocus: false,   // creatable parks focus on its trigger itself (Tab / Escape / close)

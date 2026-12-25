@@ -49,7 +49,7 @@ export const DERIVED = [
   /^--forgo-(intent|ring|ring-danger|hover-bg|border-hover|overlay-bg)$/,
   /^--forgo-shadow-(sm|md|lg)$/,
   /^--forgo-tip-(bg|fg)$/,
-  /^--forgo-popup-(gap|shadow|joined-(radius|distance))$/,
+  /^--forgo-popup-(gap|width|shadow|joined-(radius|distance))$/,
   /^--forgo-match-(bg|fg|radius|shadow|decoration|weight)$/,
   /^--forgo-syntax-(keyword|fn|type|tag|attr|property|string|number|entity|comment|punct)$/,
 ];
@@ -63,6 +63,8 @@ const FAMILY = {
   'components/select/listbox.js': ['listbox'],
   'components/color-picker/color-panel.js': ['color-picker'],
   'components/color-picker/color-swatch.js': ['color-swatch', 'color-picker'],
+  'components/date-picker/date-field.js': ['date-picker'],
+  'components/date-picker/date-styles.js': ['date-picker'],
   'components/tabs/tabs-base.js': ['tabs', 'tab', 'menu'],      // its overflow menu
   'components/tabs/tabs-line.js': ['tabs', 'tab'],
   'components/tabs/tabs-box.js': ['tabs', 'tab'],
@@ -211,7 +213,7 @@ export function lint() {
       if (isPublished(v.name)) continue;
       if (RESERVED.has(seg) && !isTier3(v.name)) {
         if (isDerived(v.name)) {
-          if (rel !== 'shared/look.js' && !(rel === 'shared/match.js' && v.name.startsWith('--forgo-match-')) && !/^--forgo-popup-(gap|joined)/.test(v.name)) report('derived', v.index, `${v.name} is worked out in shared/look.js — use its helper`);
+          if (rel !== 'shared/look.js' && !(rel === 'shared/match.js' && v.name.startsWith('--forgo-match-')) && !/^--forgo-popup-(gap|width|joined)/.test(v.name)) report('derived', v.index, `${v.name} is worked out in shared/look.js — use its helper`);
           continue;
         }
         if (!tokens.has(v.name)) { report('undefined-token', v.index, `${v.name} is not defined in theme/tokens.css`); continue; }

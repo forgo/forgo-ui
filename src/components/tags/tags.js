@@ -15,6 +15,7 @@
  * @attr {string} placeholder - Placeholder text.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Needs a tag to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
@@ -38,6 +39,7 @@ import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
+import { popupWidth } from '../../shared/floating-controller.js';
 import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { _comboMkPill, _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
@@ -108,6 +110,7 @@ export class ForgoTags extends FormControl {
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
       searchable: false, box: wrap,
       gap: 'var(--forgo-tags-popup-gap, var(--forgo-popup-gap, 0px))',
+      width: () => popupWidth(this, 'var(--forgo-tags-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
       combobox: opts.length ? this._input : null,
       onClose: () => this.hide(),
       onEscape: () => this.hide(),

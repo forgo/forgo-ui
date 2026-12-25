@@ -183,7 +183,7 @@ function unsafeParts(expr) {
 /* A class extending a local base that itself attaches a shadow root. */
 function inheritsShadow(text, cls) {
   const m = text.match(new RegExp(`class\\s+${cls}\\s+extends\\s+(\\w+)`));
-  return !!m && /^(ForgoBase|ForgoTabsBase)$/.test(m[1]);
+  return !!m && /^(ForgoBase|ForgoTabsBase|DateField)$/.test(m[1]);
 }
 
 /* ── spec ──────────────────────────────────────────────────────────── */

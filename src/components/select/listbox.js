@@ -103,7 +103,7 @@ export class ForgoListbox {
 
     this.dropdown.classList.add('joins-field');
     this._floating = new FloatingController(owner, this.dropdown, {
-      host: owner, box: opts?.box, topLayer: true, placement: 'bottom-start', matchWidth: true,
+      host: owner, box: opts?.box, topLayer: true, placement: 'bottom-start', width: opts?.width,
       gap: opts?.gap,
       onHide: () => { if (this._onClose) this._onClose(); else this.close(); },
     });

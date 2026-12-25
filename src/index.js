@@ -54,6 +54,8 @@ import './components/copy-button/copy-button.js';
 import './components/code/code.js';
 import './components/code-editor/code-editor.js';
 import './components/date-picker/date-picker.js';
+import './components/date-picker/time-picker.js';
+import './components/date-picker/datetime-picker.js';
 
 /* ── non-element APIs ─────────────────────────────────────────────── */
 export { ForgoModal, ForgoConfirm, ForgoPrompt } from './components/modal/modal.js';
