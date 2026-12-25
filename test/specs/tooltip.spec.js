@@ -80,4 +80,12 @@ suite('forgo-tooltip', api => {
     await expect(tipText).toBe('Updated');
     void host;
   });
+
+  test.fixme('offset="0" means no gap', async ({ mount, expect }) => {
+    await mount('<div style="padding:80px"><forgo-tooltip text="Hint" offset="0"></forgo-tooltip></div>');
+    const tip = document.querySelector('forgo-tooltip');
+    tip.show();
+    const box = s => tip.shadowRoot.querySelector(s).getBoundingClientRect();
+    await expect(() => Math.abs(box('.trigger').top - box('.tip').bottom) <= 1).toBe(true);
+  });
 });

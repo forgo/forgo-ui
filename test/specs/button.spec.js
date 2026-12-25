@@ -96,4 +96,10 @@ suite('forgo-button', api => {
     const host = wrap.firstElementChild;
     await expect(() => Math.round(inner(host).getBoundingClientRect().width)).toBe(300);
   });
+
+  test.fixme('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
+    await mount('<forgo-button>Apply gypsy</forgo-button>');
+    const label = () => document.querySelector('forgo-button').shadowRoot.querySelector('[part~="label"]');
+    await expect(() => label().scrollHeight - label().clientHeight).toBe(0);
+  });
 });

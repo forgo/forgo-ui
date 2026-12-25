@@ -82,4 +82,21 @@ suite('theme', ({ test, each }) => {
     const [dark, light] = [...wrap.querySelectorAll(tag)];
     await expect(() => colors(dark) !== colors(light)).toBe(true);
   });
+
+  test.fixme('setting --forgo-accent on any element moves its tint and focus ring too', async ({ mount, expect }) => {
+    await mount('<div style="--forgo-accent: rgb(200, 0, 100)"><forgo-icon-button icon="check" label="On" toggle pressed></forgo-icon-button></div><forgo-icon-button id=plain icon="check" label="On" toggle pressed></forgo-icon-button>');
+    const tint = sel => getComputedStyle(document.querySelector(sel).shadowRoot.querySelector('button')).backgroundColor;
+    await expect(() => tint('div > forgo-icon-button') !== tint('#plain')).toBe(true);
+  });
+
+  test.fixme('text on the primary button has at least 4.5:1 contrast in dark and light', async ({ mount, expect }) => {
+    await mount('<div><div data-theme=dark><forgo-button variant=primary>Save</forgo-button></div><div data-theme=light><forgo-button variant=primary>Save</forgo-button></div></div>');
+    const ratio = mode => {
+      const s = getComputedStyle(document.querySelector(`[data-theme=${mode}] forgo-button`).shadowRoot.querySelector('button'));
+      const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const [hi, lo] = [lum(s.color), lum(s.backgroundColor)].sort((a, b) => b - a);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    await expect(() => [ratio('dark') >= 4.5, ratio('light') >= 4.5]).toEqual([true, true]);
+  });
 });

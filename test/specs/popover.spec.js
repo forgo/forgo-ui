@@ -99,4 +99,21 @@ suite('forgo-popover', api => {
     await user.press('Escape');
     await expect(() => document.activeElement?.id).toBe('trigger');
   });
+
+  test.fixme('offset="0" means no gap', async ({ mount, user, expect }) => {
+    await mount(markup.replace('<forgo-popover', '<forgo-popover offset="0"'));
+    await user.click('#trigger');
+    await expect(() => Math.round(panel().getBoundingClientRect().top - document.getElementById('trigger').getBoundingClientRect().bottom)).toBe(0);
+  });
+
+  test.fixme('nested: Escape closes only the inner popover', async ({ mount, user, expect }) => {
+    await mount(`<forgo-popover id=outer><button id=t1>Outer</button>
+      <div><forgo-popover id=inner><button id=t2>Inner</button><div><button id=deep>Deep</button></div></forgo-popover></div></forgo-popover>`);
+    const isOpen = id => document.getElementById(id).isOpen;
+    await user.click('#t1');
+    await user.click('#t2');
+    await expect(() => [isOpen('outer'), isOpen('inner')]).toEqual([true, true]);
+    await user.press('Escape');
+    await expect(() => [isOpen('outer'), isOpen('inner')]).toEqual([true, false]);
+  });
 });

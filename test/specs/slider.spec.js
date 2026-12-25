@@ -353,4 +353,13 @@ suite('forgo-slider', api => {
     await expect(() => Math.round(s.getBoundingClientRect().width)).toBe(300);
     await expect(() => trackW(s)).toBe(300 - 12 - 50);                          // minus the gap and the readout
   });
+
+  test.fixme('the track keeps its width as the shown value gets longer', async ({ mount, expect }) => {
+    await mount('<forgo-slider aria-label="Log" scale="log" min="1" max="1000" value="1" show-value style="width:400px"></forgo-slider>');
+    const s = document.querySelector('forgo-slider');
+    const width = () => Math.round(s.shadowRoot.querySelector('.track').getBoundingClientRect().width);
+    const short = width();
+    s.value = 123.4;
+    await expect(width).toBe(short);
+  });
 });

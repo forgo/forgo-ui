@@ -53,4 +53,9 @@ suite('shared/positioning', ({ test, each }) => {
     sc.scrollTop = 200;
     await expect(() => anchorVisible(inner, [sc])).toBe(false);
   });
+
+  test.fixme('start and end follow the reading direction', async ({ mount, expect }) => {
+    const { a, f } = await boxes(mount, 'left:200px;top:200px;direction:rtl');
+    await expect(() => [position(a, f, { placement: 'bottom-start' }).x, position(a, f, { placement: 'bottom-end' }).x]).toEqual([220, 200]);
+  });
 });

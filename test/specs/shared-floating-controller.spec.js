@@ -60,4 +60,37 @@ suite('shared/floating-controller', ({ test }) => {
     fc.close();
     await expect(anchor).toBeFocused();
   });
+
+  test.fixme('a panel taller than the room available never covers its anchor', async ({ mount, expect }) => {
+    const { anchor, panel, fc } = await setup(mount);
+    anchor.style.cssText = 'position:fixed;left:40px;top:45vh;margin:0';
+    panel.style.height = '3000px';
+    fc.open();
+    await expect(() => {
+      const a = anchor.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return p.top >= a.bottom || p.bottom <= a.top;
+    }).toBe(true);
+  });
+
+  test.fixme('a panel above its anchor stays attached when it shrinks', async ({ mount, expect }) => {
+    const { anchor, panel, fc } = await setup(mount);
+    anchor.style.cssText = 'position:fixed;left:40px;bottom:10px;margin:0';
+    panel.style.height = '200px';
+    fc.open();
+    await expect(() => panel.dataset.placement).toBe('top-start');
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // past the first resize callback
+    panel.style.height = '60px';
+    await expect(() => Math.round(anchor.getBoundingClientRect().top - panel.getBoundingClientRect().bottom)).toBe(2);
+  });
+
+  test.fixme('scrolling repositions at most once per frame', async ({ mount, expect }) => {
+    let moves = 0;
+    const { fc } = await setup(mount, { onReposition: () => moves++ });
+    fc.open();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    moves = 0;
+    for (let i = 0; i < 5; i++) window.dispatchEvent(new Event('scroll'));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await expect(moves).toBe(1);
+  });
 });
