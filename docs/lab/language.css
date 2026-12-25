@@ -1,0 +1,272 @@
+/* language.css — throwaway lab page. Three parts:
+   1. page layout   2. the proposed derivations, mapped onto today's variables
+   3. the variant × color split, mapped the same way */
+
+/* ── 1. page ─────────────────────────────────────────────────────── */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px;
+  padding: 10px 24px; background: var(--forgo-bg); border-bottom: 1px solid var(--forgo-border);
+}
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+main { max-width: 1440px; margin: 0 auto; padding: 0 24px 80px; }
+section { padding-top: 40px; scroll-margin-top: 40px; }
+section h2 { font-size: 1.25rem; letter-spacing: -0.01em; color: var(--forgo-text); margin-bottom: 6px; }
+section h3 { font-size: 1rem; color: var(--forgo-text); margin: 32px 0 4px; }
+section > p { max-width: 78ch; font-size: 0.875rem; }
+.note { margin-top: 12px; color: var(--forgo-text-muted); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin: 16px 0; font-size: 0.8125rem; color: var(--forgo-text-2); }
+.ctl { display: flex; align-items: center; gap: 10px; }
+.words { margin: 8px 0 8px 20px; font-size: 0.875rem; color: var(--forgo-text-2); line-height: 1.9; }
+
+/* the clipped "g": labels use line-height 1 with overflow hidden, so letters that hang
+   below the line are cut. A taller line stays centred, and the control keeps its height. */
+forgo-button::part(label), forgo-badge::part(text) { line-height: 1.4; }
+.scroll { overflow-x: auto; margin-top: 16px; }
+
+.models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.model { display: grid; gap: 12px; min-width: 0; }
+.model h3 { margin: 0; }
+.model .sub { font-size: 0.8125rem; line-height: 1.5; min-height: 3em; }
+.model .count { font-size: 0.8125rem; color: var(--forgo-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.theme-css { --forgo-font-sans: var(--forgo-font-mono); --forgo-textarea-text: 0.6875rem; }
+
+.stage {
+  display: grid; gap: 14px; padding: 16px; min-width: 0;
+  background: var(--forgo-bg); color: var(--forgo-text); border: 1px solid var(--forgo-border);
+  border-radius: var(--forgo-radius-panel); font-family: var(--forgo-font-sans); font-size: 0.8125rem;
+}
+.stage .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.stage label { display: grid; gap: 4px; color: var(--forgo-text-2); }
+.stage .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+
+.list, .card { background: var(--forgo-surface-sunken); border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); box-shadow: var(--forgo-shadow-lg); }
+.list { overflow: hidden; padding: 4px 0; color: var(--forgo-text-2); }
+.list div { padding: 0 12px; line-height: var(--forgo-control-h); }
+.list .hover { background: var(--forgo-hover-bg); color: var(--forgo-text); }
+.list .chosen { background: var(--forgo-accent-soft); color: var(--forgo-accent); }
+.card { padding: 12px; display: grid; gap: 8px; align-content: start; }
+.card strong { color: var(--forgo-text); }
+.card span { color: var(--forgo-text-2); }
+
+.states { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.state { display: grid; gap: 4px; justify-items: center; font-size: 0.6875rem; color: var(--forgo-text-2); text-align: center; line-height: 1.3; }
+.state i { display: grid; place-items: center; width: 100%; height: 26px; border-radius: var(--forgo-radius-control); font-style: normal; font-weight: 600; box-sizing: border-box; }
+.state b { font-weight: 600; min-height: 1.3em; }
+.state b.stale { color: var(--forgo-danger); }
+.state b.ok { color: var(--forgo-success); }
+
+.needs, .grid, .speed { border-collapse: collapse; font-size: 0.8125rem; color: var(--forgo-text-2); }
+.needs { width: 100%; min-width: 760px; }
+.needs th, .needs td, .grid th, .grid td, .speed th, .speed td { padding: 10px 14px 10px 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--forgo-border); }
+.needs th, .grid th, .speed th { color: var(--forgo-text); font-weight: 600; }
+.needs tbody th { width: 18%; }
+.needs td { width: 41%; }
+.needs td > div { min-height: 30px; margin-bottom: 6px; }
+.needs code { font-size: 0.6875rem; padding: 2px 6px; overflow-wrap: anywhere; }
+.needs .cannot { color: var(--forgo-danger); }
+.grid td { vertical-align: middle; }
+.grid td > div { display: flex; align-items: center; gap: 8px; }
+.speed td { font-variant-numeric: tabular-nums; }
+#speed-root { position: fixed; left: -10000px; top: 0; width: 800px; }
+
+/* C. popup gap: instance → component → theme → built-in */
+.gaps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: 20px; background: var(--forgo-surface-sunken); border-radius: 6px; }
+.gaps figure { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-height: 230px; }
+.gaps figcaption { font-size: 0.8125rem; color: var(--forgo-text-2); }
+.gap-ctl { display: grid; grid-template-columns: auto 190px; align-items: center; gap: 4px 12px; }
+.gap-ctl small { grid-column: 1 / -1; color: var(--forgo-text-muted); font-family: var(--forgo-font-mono); font-size: 0.6875rem; }
+.pop {
+  --_gap: var(--lab-offset, var(--forgo-select-popup-gap, var(--forgo-popup-gap, 0px)));
+  --_r: var(--lab-radius, 6px);
+  /* facing corners use the joined radius (square unless set) while the gap is no more
+     than the joined distance; past it they're ordinary corners */
+  --_touch: max(min(var(--_r), max(0px, (var(--_gap) - var(--forgo-popup-joined-distance, 0px)) * 999)), min(var(--_r), var(--forgo-popup-joined-radius, 0px)));
+  display: flex; flex-direction: column; align-items: stretch; font-size: 0.8125rem;
+}
+.pop.menu { --_gap: var(--forgo-menu-popup-gap, var(--forgo-popup-gap, 4px)); align-items: flex-start; }
+.pop.up { flex-direction: column-reverse; --_drop: -14px; }
+.pop button {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 32px; padding: 0 10px;
+  font: inherit; color: var(--forgo-text); background: var(--forgo-bg); cursor: pointer;
+  border: 1px solid var(--forgo-border-hover); border-radius: var(--_r);
+}
+.pop button:focus-visible { outline: 2px solid var(--forgo-accent); outline-offset: 1px; }
+.pop .panel {
+  /* at 0 the borders overlap, so the seam is one line */
+  margin-block-start: calc(var(--_gap) - max(0px, 1px - var(--_gap)));
+  padding: 4px 0; background: var(--forgo-bg); color: var(--forgo-text-2);
+  border: 1px solid var(--forgo-border-hover); border-radius: var(--_r);
+  /* pulled down and in, so it has faded out by the time it reaches the seam */
+  box-shadow: var(--lab-shadow, 0 var(--_drop, 14px) 20px -10px light-dark(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.8)));
+  /* the shadow may fill the gap, never cross it */
+  clip-path: inset(calc(var(--_gap) * -1) -40px -40px -40px);
+}
+.pop.up .panel { margin-block: 0 calc(var(--_gap) - max(0px, 1px - var(--_gap))); clip-path: inset(-40px -40px calc(var(--_gap) * -1) -40px); }
+.pop.open:not(.up) button { border-end-start-radius: var(--_touch); border-end-end-radius: var(--_touch); }
+.pop.open:not(.up) .panel { border-start-start-radius: var(--_touch); border-start-end-radius: var(--_touch); }
+.pop.open.up button { border-start-start-radius: var(--_touch); border-start-end-radius: var(--_touch); }
+.pop.open.up .panel { border-end-start-radius: var(--_touch); border-end-end-radius: var(--_touch); }
+/* wider than its button: the far corner doesn't touch anything, so it stays round */
+.pop.menu.open .panel { min-width: 180px; border-start-end-radius: var(--_r); }
+.pop:not(.open) .panel { display: none; }
+.pop .panel div { padding: 0 10px; line-height: 28px; }
+.pop .panel div:hover { background: var(--forgo-hover-bg); color: var(--forgo-text); }
+
+@media (max-width: 1000px) {
+  .models { grid-template-columns: minmax(0, 1fr); }
+  .gaps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  main, .top { padding-inline: 14px; }
+  .gaps { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── 2. proposed theme models → today's variables ────────────────── */
+
+/* A1: roles from seeds */
+[data-model="seeds"] {
+  --_n: var(--forgo-seed-neutral);
+  --forgo-bg:             light-dark(white, color-mix(in oklab, var(--_n) 25%, black));
+  --forgo-surface-sunken: light-dark(color-mix(in oklab, var(--_n) 4%, white), color-mix(in oklab, var(--_n) 32%, black));
+  --forgo-surface:        light-dark(color-mix(in oklab, var(--_n) 9%, white), color-mix(in oklab, var(--_n) 40%, black));
+  --forgo-surface-raised: light-dark(color-mix(in oklab, var(--_n) 15%, white), color-mix(in oklab, var(--_n) 47%, black));
+  --forgo-border:         light-dark(color-mix(in oklab, var(--_n) 20%, white), color-mix(in oklab, var(--_n) 50%, black));
+  --forgo-fg:             light-dark(color-mix(in oklab, var(--_n) 38%, black), color-mix(in oklab, var(--_n) 3%, white));
+  --forgo-fg-2:           light-dark(color-mix(in oklab, var(--_n) 80%, black), color-mix(in oklab, var(--_n) 64%, white));
+  --forgo-fg-muted:       light-dark(var(--_n), color-mix(in oklab, var(--_n) 85%, white));
+  --forgo-accent:       light-dark(color-mix(in oklab, var(--forgo-seed-accent) 80%, black), var(--forgo-seed-accent));
+  --forgo-success:      light-dark(color-mix(in oklab, var(--forgo-seed-success) 80%, black), var(--forgo-seed-success));
+  --forgo-warn:         light-dark(color-mix(in oklab, var(--forgo-seed-warn) 80%, black), var(--forgo-seed-warn));
+  --forgo-danger:       light-dark(color-mix(in oklab, var(--forgo-seed-danger) 85%, black), var(--forgo-seed-danger));
+  --forgo-confidential: light-dark(color-mix(in oklab, var(--forgo-seed-confidential) 80%, black), var(--forgo-seed-confidential));
+}
+
+/* A1 and A3: states from roles. The text color on a solid is black or white,
+   whichever contrasts more (y is the color's luminance; they cross at 0.179). */
+[data-model="seeds"], [data-model="hybrid"] {
+  --forgo-text: var(--forgo-fg);
+  --forgo-text-2: var(--forgo-fg-2);
+  --forgo-text-muted: var(--forgo-fg-muted);
+  --forgo-surface-2: var(--forgo-surface-raised);
+  --forgo-hover-bg: var(--forgo-surface-raised);
+  --forgo-border-hover: color-mix(in oklab, var(--forgo-border) 80%, var(--forgo-fg));
+
+  --forgo-accent-hover: color-mix(in oklab, black var(--forgo-hover-shift, 12%), var(--forgo-accent));
+  --forgo-accent-active: color-mix(in oklab, black var(--forgo-active-shift, 24%), var(--forgo-accent));
+  --forgo-accent-soft: color-mix(in srgb, var(--forgo-accent) var(--forgo-soft-strength, 10%), transparent);
+  --forgo-accent-soft-border: color-mix(in srgb, var(--forgo-accent) 25%, transparent);
+  --forgo-accent-fg: initial;   /* unset unless the theme sets it */
+  --_on: color(from var(--forgo-accent) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089));
+  --_on-h: color(from var(--forgo-accent-hover) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089));
+  --_on-a: color(from var(--forgo-accent-active) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089));
+  --forgo-checkbox-check: var(--forgo-accent-fg, var(--_on));
+  --forgo-success-hover: color-mix(in oklab, black var(--forgo-hover-shift, 12%), var(--forgo-success));
+  --forgo-success-active: color-mix(in oklab, black var(--forgo-active-shift, 24%), var(--forgo-success));
+  --forgo-success-soft: color-mix(in srgb, var(--forgo-success) var(--forgo-soft-strength, 10%), transparent);
+  --forgo-success-border: color-mix(in srgb, var(--forgo-success) 25%, transparent);
+  --forgo-warn-hover: color-mix(in oklab, black var(--forgo-hover-shift, 12%), var(--forgo-warn));
+  --forgo-warn-active: color-mix(in oklab, black var(--forgo-active-shift, 24%), var(--forgo-warn));
+  --forgo-warn-soft: color-mix(in srgb, var(--forgo-warn) var(--forgo-soft-strength, 10%), transparent);
+  --forgo-warn-border: color-mix(in srgb, var(--forgo-warn) 25%, transparent);
+  --forgo-danger-hover: color-mix(in oklab, black var(--forgo-hover-shift, 12%), var(--forgo-danger));
+  --forgo-danger-active: color-mix(in oklab, black var(--forgo-active-shift, 24%), var(--forgo-danger));
+  --forgo-danger-soft: color-mix(in srgb, var(--forgo-danger) var(--forgo-soft-strength, 10%), transparent);
+  --forgo-danger-border: color-mix(in srgb, var(--forgo-danger) 25%, transparent);
+  --forgo-confidential-soft: color-mix(in srgb, var(--forgo-confidential) var(--forgo-soft-strength, 10%), transparent);
+  --forgo-confidential-border: color-mix(in srgb, var(--forgo-confidential) 25%, transparent);
+
+  --forgo-ring: 0 0 0 1px var(--forgo-bg), 0 0 0 3px var(--forgo-accent);
+  --forgo-ring-danger: 0 0 0 1px var(--forgo-bg), 0 0 0 3px var(--forgo-danger);
+  --forgo-shadow-sm: 0 1px 2px light-dark(rgb(0 0 0 / calc(var(--forgo-shadow-strength) * 0.08)), rgb(0 0 0 / calc(var(--forgo-shadow-strength) * 0.4)));
+  --forgo-shadow-lg: 0 4px 12px light-dark(rgb(0 0 0 / calc(var(--forgo-shadow-strength) * 0.14)), rgb(0 0 0 / calc(var(--forgo-shadow-strength) * 0.5)));
+  /* a thumb isn't text: it stays white whatever the text on the accent is */
+  --forgo-slider-thumb-bg: white;
+  --forgo-switch-thumb-checked: white;
+
+  --forgo-radius: var(--forgo-radius-panel);
+  --forgo-control-h-xs: calc(20px * var(--forgo-density));
+  --forgo-control-h-sm: calc(24px * var(--forgo-density));
+  --forgo-control-h: calc(28px * var(--forgo-density));
+  --forgo-space-2: calc(8px * var(--forgo-density));
+  --forgo-space-3: calc(12px * var(--forgo-density));
+}
+[data-model="seeds"] forgo-button[variant="danger"], [data-model="hybrid"] forgo-button[variant="danger"] {
+  --forgo-button-fg: color(from var(--forgo-danger) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089));
+}
+
+/* the page theme (tokens.css) sets hover colors; here they're unset, so a color is exact only when asked for */
+.split { --forgo-accent-hover: initial; --forgo-success-hover: initial; --forgo-warn-hover: initial; --forgo-danger-hover: initial; --forgo-confidential-hover: initial; }
+
+/* ── 3. the split: color → intent, variant → how it's used ───────── */
+.split :is(forgo-button, forgo-icon-button, forgo-badge, forgo-alert, .item, .event) { --forgo-intent: var(--forgo-text-2); --_xh: var(--forgo-neutral-hover); --_xa: var(--forgo-neutral-active); --_t: var(--forgo-text); }
+.split [intent="accent"] { --forgo-intent: var(--forgo-accent); --_xh: var(--forgo-accent-hover); --_xa: var(--forgo-accent-active); --_t: var(--_tx); }
+.split [intent="success"] { --forgo-intent: var(--forgo-success); --_xh: var(--forgo-success-hover); --_xa: var(--forgo-success-active); --_t: var(--_tx); }
+.split [intent="warn"] { --forgo-intent: var(--forgo-warn); --_xh: var(--forgo-warn-hover); --_xa: var(--forgo-warn-active); --_t: var(--_tx); }
+.split [intent="danger"] { --forgo-intent: var(--forgo-danger); --_xh: var(--forgo-danger-hover); --_xa: var(--forgo-danger-active); --_t: var(--_tx); }
+.split [intent="confidential"] { --forgo-intent: var(--forgo-confidential); --_xh: var(--forgo-confidential-hover); --_xa: var(--forgo-confidential-active); --_t: var(--_tx); }
+/* color="…": the page script puts the color in --forgo-intent; the library would do this itself */
+.split [color] { --_xh: initial; --_xa: initial; --_t: var(--_tx); }
+
+.split :is(forgo-button, forgo-icon-button, forgo-badge, forgo-alert, .item, .event) {
+  --_hover: var(--_xh, color-mix(in oklab, black var(--_hs), var(--forgo-intent)));
+  --_held: var(--_xa, color-mix(in oklab, black var(--_as), var(--forgo-intent)));
+  /* the color as text: same hue, light enough on dark and dark enough on light */
+  --_tx: light-dark(oklch(from var(--forgo-intent) min(l, 0.5) c h), oklch(from var(--forgo-intent) max(l, 0.72) c h));
+  --_hs: var(--forgo-hover-shift, 12%); --_as: var(--forgo-active-shift, 24%);
+  --_soft: color-mix(in srgb, var(--forgo-intent) var(--forgo-soft-strength, 10%), transparent);
+
+  --_line: color-mix(in srgb, var(--forgo-intent) 45%, transparent);
+  --_on: color(from var(--forgo-intent) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089));
+  --_on-h: light-dark(color(from var(--_hover) xyz-d65 clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 0.9505) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1.089) / 1), color(from var(--_hover) xyz-d65 clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 0.9505) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1.089) / 1));
+  /* these may be see-through: judge them over the page (near white or near black) */
+  --_xh-on: light-dark(color(from var(--_xh) xyz-d65 clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 0.9505) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1.089) / 1), color(from var(--_xh) xyz-d65 clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 0.9505) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1.089) / 1));   /* unset when there's no exact color */
+  --_xa-on: light-dark(color(from var(--_xa) xyz-d65 clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 0.9505) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1.089) / 1), color(from var(--_xa) xyz-d65 clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 0.9505) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1.089) / 1));
+  --_on-a: light-dark(color(from var(--_held) xyz-d65 clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 0.9505) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1) clamp(0, (0.179 - (y * alpha + 1 - alpha)) * 1000, 1.089) / 1), color(from var(--_held) xyz-d65 clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 0.9505) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1) clamp(0, (0.179 - (y * pow(alpha, 2.2))) * 1000, 1.089) / 1));
+  /* as a tint gets stronger, its text moves toward the plain text color */
+  --_fg-h: var(--_xh-on, color-mix(in oklab, var(--forgo-text) min(100%, var(--_hs) * 2), var(--_t)));
+  --_fg-a: var(--_xa-on, color-mix(in oklab, var(--forgo-text) min(100%, var(--_as) * 2), var(--_t)));
+  /* one set of four, read by every component below */
+  --_bg: transparent; --_bg-h: var(--_xh, color-mix(in srgb, var(--forgo-intent) var(--_hs), transparent)); --_bg-a: var(--_xa, color-mix(in srgb, var(--forgo-intent) var(--_as), transparent)); --_fg: var(--_t); --_bd: transparent;
+}
+.split :is([variant="solid"]) { --_bg: var(--forgo-intent); --_bg-h: var(--_hover); --_bg-a: var(--_held); --_fg: var(--_on); --_fg-h: var(--_on-h); --_fg-a: var(--_on-a); --_bd: var(--forgo-intent); }
+.split :is([variant="soft"], forgo-badge:not([variant]), forgo-alert:not([variant]), .event) { --_bg: var(--_soft); --_bg-h: var(--_xh, color-mix(in srgb, var(--forgo-intent) calc(10% + var(--_hs)), transparent)); --_bg-a: var(--_xa, color-mix(in srgb, var(--forgo-intent) calc(10% + var(--_as)), transparent)); --_bd: transparent; }
+.split :is([variant="outline"], forgo-button:not([variant])) { --_bd: var(--_line); }
+
+/* neutral uses the theme's own surfaces, not a tint of its gray (this is today's plain button) */
+.split forgo-button:is(:not([variant]), [variant="outline"]):is(:not([intent], [color]), [intent="neutral"]) { --_bg: var(--forgo-surface); --_bg-h: var(--_xh, var(--forgo-surface-2)); --_bg-a: var(--_xa, color-mix(in oklab, var(--forgo-text) max(0%, var(--_as) - var(--_hs)), var(--forgo-surface-2))); --_bd: var(--forgo-border); }
+
+.split forgo-button { --forgo-button-bg: var(--_bg); --forgo-button-bg-hover: var(--_bg-h); --forgo-button-fg: var(--_fg); --forgo-button-border: var(--_bd); }
+.split forgo-icon-button { --forgo-icon-button-bg: var(--_bg); --forgo-icon-button-bg-hover: var(--_bg-h); --forgo-icon-button-fg: var(--_fg); --forgo-icon-button-fg-hover: var(--_fg); --forgo-icon-button-border: var(--_bd); }
+.split forgo-badge { --forgo-badge-bg: var(--_bg); --forgo-badge-fg: var(--_fg); --forgo-badge-border: var(--_bd); }
+.split forgo-alert { --forgo-alert-accent: var(--forgo-intent); --forgo-alert-bg: var(--_bg); --forgo-alert-border: var(--_line); }
+
+.item { display: inline-block; min-width: 150px; padding: 0 12px; line-height: 28px; color: var(--_t, var(--forgo-danger)); background: var(--_soft, var(--forgo-danger-soft)); }
+.event { display: inline-block; min-width: 150px; padding: 3px 8px; border-radius: 4px; border-inline-start: 3px solid var(--forgo-intent, var(--forgo-warn)); background: var(--_soft, var(--forgo-warn-soft)); color: var(--forgo-text); }
+
+/* press: held down, by pointer. Components have no variable for it yet, so the page
+   swaps the two backgrounds while the button is held; the library gets a real one. */
+.split forgo-button:active { --forgo-button-bg: var(--_bg-a); --forgo-button-bg-hover: var(--_bg-a); }
+.split forgo-icon-button:active { --forgo-icon-button-bg: var(--_bg-a); --forgo-icon-button-bg-hover: var(--_bg-a); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="primary"]:active { --forgo-button-bg: var(--forgo-accent-active); --forgo-button-bg-hover: var(--forgo-accent-active); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="danger"]:active { --forgo-button-bg: var(--forgo-danger-active); --forgo-button-bg-hover: var(--forgo-danger-active); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="primary"] { --forgo-button-fg: var(--forgo-accent-fg, var(--_on)); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="primary"]:hover { --forgo-button-fg: var(--forgo-accent-fg-hover, var(--forgo-accent-fg, var(--_on-h))); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="primary"]:active { --forgo-button-fg: var(--forgo-accent-fg-active, var(--forgo-accent-fg, var(--_on-a))); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="danger"]:hover { --forgo-button-fg: color(from var(--forgo-danger-hover) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="danger"]:active { --forgo-button-fg: color(from var(--forgo-danger-active) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); }
+.split forgo-button:hover { --forgo-button-fg: var(--_fg-h); }
+.split forgo-button:active { --forgo-button-fg: var(--_fg-a); }
+.split forgo-icon-button { --forgo-icon-button-fg-hover: var(--_fg-h); }
+.split forgo-icon-button:active { --forgo-icon-button-fg-hover: var(--_fg-a); }
+/* a solid's border is part of its fill, so it follows each state too */
+.split forgo-button:hover { --forgo-button-border: var(--_xh, var(--_bd)); }
+.split forgo-button:active { --forgo-button-border: var(--_xa, var(--_bd)); }
+.split forgo-button[variant="solid"]:hover { --forgo-button-border: var(--_hover); }
+.split forgo-button[variant="solid"]:active { --forgo-button-border: var(--_held); }
+.split forgo-icon-button[variant="solid"]:hover { --forgo-icon-button-border: var(--_hover); }
+.split forgo-icon-button[variant="solid"]:active { --forgo-icon-button-border: var(--_held); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="primary"]:hover { --forgo-button-border: var(--forgo-accent-hover); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="primary"]:active { --forgo-button-border: var(--forgo-accent-active); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="danger"]:hover { --forgo-button-border: var(--forgo-danger-hover); }
+:is([data-model="seeds"], [data-model="hybrid"]) forgo-button[variant="danger"]:active { --forgo-button-border: var(--forgo-danger-active); }
