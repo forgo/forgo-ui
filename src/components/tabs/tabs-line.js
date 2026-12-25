@@ -12,13 +12,14 @@
  * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
  * @attr {'fill'|'fit-content'} span - Tab widths.
  * @attr {'left'|'right'} justify - Align the tabs.
- * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'menu'|'scroll'|'scroll-menu'} overflow - When the tabs don't fit: move them into a "⋯" menu (also with no value), scroll the strip, or scroll with a "⋯" menu of what's out of view.
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
  * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
  * @csspart tablist - The tab row.
+ * @csspart strip - The scrolling row (when it scrolls).
  * @csspart overflow - The ⋯ button.
  * @csspart overflow-panel - The overflow menu.
  * @csspart item - Each overflow menu entry.
@@ -46,6 +47,9 @@ const styleSheet = css`
   ::slotted(forgo-tab[selected]) {
     box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
+
+  .strip { --_pull-end: var(--_lw); }
+  :host([tab-position="top"]) .strip { --_pull-end: 0px; --_pull-start: var(--_lw); }
 
   /* horizontal, indicator on top */
   :host([tab-position="top"]) .tablist {

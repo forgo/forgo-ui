@@ -17,7 +17,7 @@
  * @attr {boolean} no-fade - No edge fades.
  * @attr {'thin'|'hidden'|'auto'} [scrollbar=thin] - Scrollbar style.
  * @attr {boolean} native-wheel - Horizontal: leave the wheel alone (default maps ↕ to ↔).
- * @attr {boolean} buttons - Horizontal: ‹ › buttons at overflowing edges.
+ * @attr {boolean} buttons - Horizontal: ‹ › buttons beside the row while it overflows (they line up on an item, and replace the scrollbar unless `scrollbar` is set).
  * @attr {boolean} track-items - Count fully hidden children in overflow events.
  * @attr {string} label - Names the scroll region.
  * @prop {HTMLElement} viewport - The scrolling element.
@@ -36,11 +36,12 @@
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { frameThrottle } from '../../shared/frame.js';
-import { revealIn } from '../../shared/scroll.js';
+import { revealIn, wheelAcross } from '../../shared/scroll.js';
+import { OverflowItems } from '../../shared/overflow-items.js';
 import { tabbables } from '../../shared/tabbables.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
-import { borderHover, ring, shadow } from '../../shared/look.js';
+import { borderHover, hoverBg, ring } from '../../shared/look.js';
 
 const styles = css`
   :host { display: flex; flex-direction: column; position: relative; min-width: 0; min-height: 0; }
@@ -53,7 +54,8 @@ const styles = css`
     --_ys: 0px; --_ye: 0px; --_xs: 0px; --_xe: 0px;
   }
   .viewport:focus-visible { box-shadow: var(--forgo-scroll-area-focus-ring, ${ring}); }
-  :host([scrollbar="hidden"]) .viewport { scrollbar-width: none; }
+  /* buttons do a scrollbar's job: without one unless it's asked for */
+  :host([scrollbar="hidden"]) .viewport, :host([buttons]:not([scrollbar])) .viewport { scrollbar-width: none; }
   :host([scrollbar="auto"]) .viewport { scrollbar-width: auto; scrollbar-color: auto; }
   :host([orientation="horizontal"]) .viewport { overflow-x: auto; overflow-y: hidden; }
   :host(:not([orientation])) .viewport, :host([orientation="vertical"]) .viewport { overflow-x: hidden; overflow-y: auto; }
@@ -62,7 +64,7 @@ const styles = css`
     gap: var(--forgo-scroll-area-gap, var(--forgo-space-2, 8px));
   }
   /* room for an overlay scrollbar under a row */
-  :host([orientation="horizontal"]:not([scrollbar="hidden"])) .content { padding-block-end: 8px; }
+  :host([orientation="horizontal"]:not([scrollbar="hidden"]):not([buttons]:not([scrollbar]))) .content { padding-block-end: 8px; }
 
   /* edge fades: a mask, so they work over any background */
   :host(:state(overflowing):not([no-fade])) .viewport {
@@ -80,26 +82,30 @@ const styles = css`
   :host(:state(x-left)) .viewport { --_xs: var(--_f); }
   :host(:state(x-right)) .viewport { --_xe: var(--_f); }
 
+  /* the buttons have columns of their own, there whenever the row overflows — so
+     nothing is covered, and nothing shifts as an end is reached */
+  :host([buttons][orientation="horizontal"]:state(overflowing)) { flex-direction: row; align-items: center; gap: var(--forgo-scroll-area-button-gap, 4px); }
   .btn {
-    position: absolute; top: 50%; translate: 0 -50%; z-index: 1;
-    display: none; align-items: center; justify-content: center;
+    display: none; flex: none; align-items: center; justify-content: center; order: 1;
     width: var(--forgo-scroll-area-button-size, 24px); height: var(--forgo-scroll-area-button-size, 24px);
-    border-radius: 999px; cursor: pointer; user-select: none;
-    background: var(--forgo-scroll-area-button-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
-    color: var(--forgo-scroll-area-button-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    box-shadow: ${shadow.sm};
+    border-radius: var(--forgo-scroll-area-button-radius, var(--forgo-radius-control, 4px)); cursor: pointer; user-select: none;
+    background: var(--forgo-scroll-area-button-bg, transparent);
+    color: var(--forgo-scroll-area-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    transition: opacity var(--forgo-transition, 150ms ease), background var(--forgo-transition, 150ms ease);
   }
-  .btn svg { width: 14px; height: 14px; }
-  .btn.start { inset-inline-start: 2px; }
-  .btn.end { inset-inline-end: 2px; }
+  .btn.start { order: -1; }
+  .btn:hover { background: var(--forgo-scroll-area-button-bg-hover, ${hoverBg}); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .btn svg { width: 16px; height: 16px; }
   :host(:dir(rtl)) .btn svg { scale: -1 1; }
-  :host([buttons][orientation="horizontal"]:state(start)) .btn.start,
-  :host([buttons][orientation="horizontal"]:state(end)) .btn.end { display: inline-flex; }
+  :host([buttons][orientation="horizontal"]:state(overflowing)) .btn { display: inline-flex; }
+  :host(:not(:state(start))) .btn.start, :host(:not(:state(end))) .btn.end { opacity: 0.35; pointer-events: none; }
+  /* level with the row, not with the row plus its scrollbar */
+  :host([scrollbar="thin"]) .btn, :host([scrollbar="auto"]) .btn { margin-block-end: 8px; }
 `;
 
 
 export class ForgoScrollArea extends ForgoBase {
-  static observedAttributes = ['label', 'orientation'];
+  static observedAttributes = ['label', 'orientation', 'buttons', 'native-wheel'];
 
   constructor() {
     super();
@@ -120,7 +126,8 @@ export class ForgoScrollArea extends ForgoBase {
     this._state = {};
     this._measure = frameThrottle(() => this._update());
     this._viewport.addEventListener('scroll', this._measure, { passive: true });
-    this._viewport.addEventListener('wheel', e => this._onWheel(e), { passive: false });
+    this._onWheel = e => wheelAcross(this._viewport, e);
+    this._over = new OverflowItems(this._viewport, { items: () => this._slot.assignedElements({ flatten: true }), visible: 0.01 });
     this._ro = new ResizeObserver(this._measure);
     this._slot.addEventListener('slotchange', this._measure);
   }
@@ -135,6 +142,13 @@ export class ForgoScrollArea extends ForgoBase {
   disconnectedCallback() { this._ro.disconnect(); this._measure.cancel(); }
 
   attributeChangedCallback() { this._syncLabel(); if (this.isConnected) this._update(); }
+
+  /* a wheel listener that may block costs scrolling performance: only where it's needed */
+  _syncWheel(on) {
+    if (on === !!this._wheeling) return;
+    this._wheeling = on;
+    this._viewport[on ? 'addEventListener' : 'removeEventListener']('wheel', this._onWheel, { passive: false });
+  }
 
   get viewport() { return this._viewport; }
   get orientation() { return this.getAttribute('orientation') || 'vertical'; }
@@ -151,7 +165,11 @@ export class ForgoScrollArea extends ForgoBase {
     const o = this.orientation;
     const maxY = v.scrollHeight - v.clientHeight, maxX = v.scrollWidth - v.clientWidth;
     const y = v.scrollTop, x = Math.abs(v.scrollLeft);       // RTL scrollLeft runs negative
-    const yOn = o !== 'horizontal' && maxY > 1, xOn = o !== 'vertical' && maxX > 1;
+    /* the buttons' own columns don't count: without them it might fit */
+    const spare = o === 'horizontal' && this.hasAttribute('buttons') ? this.clientWidth - v.clientWidth : 0;
+    const yOn = o !== 'horizontal' && maxY > 1, xOn = o !== 'vertical' && maxX - spare > 1;
+    this._over.axis = o === 'horizontal' ? 'x' : 'y';
+    this._syncWheel(o === 'horizontal' && xOn && !this.hasAttribute('native-wheel'));
     const yStart = yOn && y > 1, yEnd = yOn && y < maxY - 1;
     const xStart = xOn && x > 1, xEnd = xOn && x < maxX - 1;
     const rtl = isRtl(this);
@@ -169,7 +187,8 @@ export class ForgoScrollArea extends ForgoBase {
     const needsStop = (yOn || xOn) && !tabbables(this).some(el => el !== v);
     if (needsStop) v.tabIndex = 0; else v.removeAttribute('tabindex');
 
-    const hidden = this.hasAttribute('track-items') ? this._hidden(horizontal, rtl) : { hiddenStart: 0, hiddenEnd: 0 };
+    const { before, after } = this.hasAttribute('track-items') ? this._over.update() : { before: [], after: [] };
+    const hidden = { hiddenStart: before.length, hiddenEnd: after.length };
     const next = { start, end, ...hidden };
     const prev = this._state;
     if (Object.keys(next).some(k => next[k] !== prev[k])) {
@@ -178,53 +197,20 @@ export class ForgoScrollArea extends ForgoBase {
     }
   }
 
-  _hidden(horizontal, rtl) {
-    const c = this._viewport.getBoundingClientRect();
-    let before = 0, after = 0;
-    for (const el of this._slot.assignedElements({ flatten: true })) {
-      const r = el.getBoundingClientRect();
-      if (horizontal) {
-        const left = r.right <= c.left, right = r.left >= c.right;
-        if (left) rtl ? after++ : before++;
-        if (right) rtl ? before++ : after++;
-      } else {
-        if (r.bottom <= c.top) before++;
-        if (r.top >= c.bottom) after++;
-      }
-    }
-    return { hiddenStart: before, hiddenEnd: after };
-  }
-
-  _onWheel(e) {
-    if (this.orientation !== 'horizontal' || this.hasAttribute('native-wheel') || e.ctrlKey) return;
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;   // a real horizontal gesture
-    const v = this._viewport;
-    const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? v.clientWidth : 1);
-    const max = v.scrollWidth - v.clientWidth;
-    const x = Math.abs(v.scrollLeft);
-    const rtl = isRtl(this);
-    /* at the end in the wheel's direction: let the page scroll instead */
-    if ((px < 0 && x <= 0) || (px > 0 && x >= max - 1)) return;
-    e.preventDefault();
-    v.scrollLeft += rtl ? -px : px;
-  }
-
-  /** Scroll by most of a view: dir = +1 toward the end, -1 toward the start. */
+  /** Scroll by about a view, lining up on an item: dir = +1 toward the end, -1 toward the start. */
   scrollByPage(dir = 1, { behavior = 'smooth' } = {}) {
-    const v = this._viewport;
-    if (this.orientation === 'horizontal') {
-      const d = dir * v.clientWidth * 0.8;
-      v.scrollBy({ left: isRtl(this) ? -d : d, behavior });
-    } else {
-      v.scrollBy({ top: dir * v.clientHeight * 0.8, behavior });
-    }
+    this._over.axis = this.orientation === 'horizontal' ? 'x' : 'y';
+    this._over.update();
+    this._over.page(dir, { pad: this._pad(), behavior });
   }
+
+  _pad() { return this.hasAttribute('no-fade') ? 0 : parseFloat(getComputedStyle(this._viewport).getPropertyValue('--_f')) || 0; }
 
   /** Bring a child (by index or element) fully into view, clear of the fades. */
   scrollToItem(target, { behavior = 'smooth' } = {}) {
     const el = typeof target === 'number' ? this._slot.assignedElements({ flatten: true })[target] : target;
     if (!el) return;
-    const pad = this.hasAttribute('no-fade') ? 0 : parseFloat(getComputedStyle(this._viewport).getPropertyValue('--_f')) || 0;
+    const pad = this._pad();
     const axes = this.orientation === 'both' ? ['y', 'x'] : [this.orientation === 'horizontal' ? 'x' : 'y'];
     for (const axis of axes) revealIn(this._viewport, el, { axis, pad, behavior });
   }

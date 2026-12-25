@@ -25,7 +25,7 @@
  * when motion is allowed.
  */
 import { ForgoBase, css, syncLabel, syncWidth } from '../base.js';
-import { readoutStyles, syncReadout } from '../../shared/readout.js';
+import { readoutStyles, syncReadout, widestTexts } from '../../shared/readout.js';
 import { clamp } from '../../shared/numeric.js';
 import { valueText } from '../../shared/format.js';
 import { setState } from '../../shared/states.js';
@@ -121,6 +121,15 @@ class ForgoGauge extends ForgoBase {
   /** The resolved level: { color, label, name } (nulls when nothing applies). */
   get level() { return { ...(this._level || { color: null, label: null, name: null }) }; }
 
+  _widest(min, max) {
+    const key = `${min},${max},${this.getAttribute('value-text')}`;
+    if (key !== this._reserveKey) {
+      this._reserveKey = key;
+      this._reserve = widestTexts(Array.from({ length: 21 }, (_, i) => this._text(+(min + ((max - min) * i) / 20).toPrecision(4), min, max)));
+    }
+    return this._reserve;
+  }
+
   _text(value, min, max) {
     const pct = Math.round(((value - min) / (max - min)) * 100);
     const tpl = this.getAttribute('value-text');
@@ -177,7 +186,7 @@ class ForgoGauge extends ForgoBase {
  * @attr {boolean} show-value - Show the value text.
  * @attr {'end'|'start'|'top'|'bottom'} [value-position=end] - Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width).
  * @attr {'start'|'center'|'end'|'thumb'} value-align - Alignment on its own line (top / bottom); thumb follows the fill end.
- * @attr {string} value-width - A fixed width for the value beside the track ("6ch", "80" = px), so the track never resizes as the text changes.
+ * @attr {string} value-width - A fixed width for the value beside the track (\"6ch\", \"80\" = px); by default it keeps room for the widest value.
  * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {string} levels - Level rules: "percent = 100: success" (see forgo-level).
  * @attr {string} color-scale - A continuous fill color along the range: "accent, success".
@@ -214,7 +223,7 @@ export class ForgoProgress extends ForgoGauge {
       this._applyLevel(level);
     }
     this._fill.style.setProperty('--f', String(indeterminate ? 0 : v / max));
-    syncReadout(this._out, this, { at: indeterminate ? 0 : v / max });
+    syncReadout(this._out, this, { at: indeterminate ? 0 : v / max, reserve: this._widest(0, max) });
     syncLabel(this, this._internals, this._bar);
   }
 }
@@ -230,7 +239,7 @@ export class ForgoProgress extends ForgoGauge {
  * @attr {boolean} show-value - Show the value text.
  * @attr {'end'|'start'|'top'|'bottom'} [value-position=end] - Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width).
  * @attr {'start'|'center'|'end'|'thumb'} value-align - Alignment on its own line (top / bottom); thumb follows the fill end.
- * @attr {string} value-width - A fixed width for the value beside the track ("6ch", "80" = px), so the track never resizes as the text changes.
+ * @attr {string} value-width - A fixed width for the value beside the track (\"6ch\", \"80\" = px); by default it keeps room for the widest value.
  * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {string} levels - Level rules: "value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger".
  * @attr {string} color-scale - A continuous fill color along the range: "success, warn, danger" (stops may carry positions: "success, warn 70%, danger").
@@ -258,7 +267,7 @@ export class ForgoMeter extends ForgoGauge {
     this._outText.textContent = text;
     this._applyLevel(level);
     this._fill.style.setProperty('--f', String((v - min) / (max - min)));
-    syncReadout(this._out, this, { at: (v - min) / (max - min) });
+    syncReadout(this._out, this, { at: (v - min) / (max - min), reserve: this._widest(min, max) });
     syncLabel(this, this._internals, this._bar);
   }
 }

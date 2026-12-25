@@ -59,11 +59,17 @@
   (`--forgo-popup-joined-radius`, `-joined-distance`). `--forgo-popup-shadow` styles or removes every popup's shadow,
   which never falls on the field.
 - Hover popovers and tooltips stay open while the pointer crosses the gap to them.
+- **Tabs** `overflow="scroll"` or `"scroll-menu"`: the strip scrolls, and "⋯" lists only what's out of view, as you
+  scroll. Scroll area and tabs share one engine (`shared/overflow-items.js`).
+- Scroll-area buttons sit beside the row, level with it, and page item by item; they replace the scrollbar.
+- Slider `decimals`. `<optgroup>` headings show in select lists, stick to the top, and stay in long ones.
 - Found text looks the same everywhere (combobox, select search; `shared/match.js`), themed by `--forgo-match-*`.
 - Tooltips invert the page's colors (`--forgo-tip-bg` / `-fg`), so they stand out anywhere; they stay inside the window.
 - `forgo-accordion variant="outline | soft"`; tree guide lines; `width` on date-picker and number-field.
 
 ### Fixed
+- A slider, progress or meter never changes size as its value gets longer: it keeps room for the widest.
+- Tabs: a wide selected tab could push the "⋯" button out; tabs stretched a grid or flex row instead of overflowing.
 - Popups: a list stayed on screen after its field scrolled away, could cover its field, or came apart from it when it
   shrank; `offset="0"` was ignored; Escape closed every nested popup at once; `start` / `end` ignored right-to-left.
 - Button and badge labels cut off the tails of g, p, y. Icons now take the color of the text around them.

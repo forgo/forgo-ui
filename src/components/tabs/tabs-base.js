@@ -15,10 +15,11 @@
  *   - Roving tabindex + arrow/Home/End keyboard navigation (automatic
  *     activation), respecting `orientation` and skipping disabled tabs.
  *   - Selection state + a bubbling `change` event (detail.value).
- *   - An auto-detecting overflow menu: when `overflow` is set and the tabs
- *     exceed the strip's inline size, trailing tabs collapse into a "⋯"
- *     trigger that opens a self-contained dropdown (positioned with the
- *     shared positioning engine — no body append, no global CSS).
+ *   - Overflow (horizontal strips), when the tabs don't fit:
+ *       overflow / overflow="menu"   the ones that don't fit move into a "⋯" menu
+ *       overflow="scroll"            the strip scrolls (wheel, touch, keys; edges fade)
+ *       overflow="scroll-menu"       it scrolls, and "⋯" lists what's out of view right now
+ *     What's in view comes from shared/overflow-items, as in forgo-scroll-area.
  *
  * Container attributes (see each subclass for which apply):
  *   value, orientation(vertical), tab-position(top|bottom|left|right),
@@ -29,6 +30,9 @@ import { css, baseSheets, sizeInheritStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
+import { OverflowItems } from '../../shared/overflow-items.js';
+import { wheelAcross } from '../../shared/scroll.js';
+import { setState } from '../../shared/states.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { ring, intentStyles, syncLook } from '../../shared/look.js';
@@ -39,6 +43,7 @@ import { popupStyles } from '../../shared/popup.js';
 const baseStyles = css`
   :host {
     display: block;
+    min-width: 0;      /* in a grid or flex row: overflow rather than stretch it */
   }
   :host([hidden]) { display: none; }
   .tablist {
@@ -59,6 +64,25 @@ const baseStyles = css`
   /* span: fill stretches tabs to share the strip; fit keeps natural width */
   :host([span="fill"]) ::slotted(forgo-tab) { flex: 1 1 0; min-width: 0; }
   :host([span="fit-content"]) ::slotted(forgo-tab) { flex: 0 0 auto; }
+
+  /* the tabs' own row: only a box of its own when it scrolls */
+  .strip { display: contents; }
+  :host(:state(scrolls)) .tablist { justify-content: flex-start; }
+  :host(:state(scrolls)) .strip {
+    display: flex; align-items: inherit; gap: inherit; justify-content: safe center;
+    flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+    /* room for a focus ring, and the overlap with the rule under the tabs, moved here from them */
+    --_ring: 3px;
+    padding: var(--_ring); margin: calc(-1 * var(--_ring));
+    margin-block-end: calc(-1 * var(--_ring) - var(--_pull-end, 0px)); margin-block-start: calc(-1 * var(--_ring) - var(--_pull-start, 0px));
+    --_fs: 0px; --_fe: 0px;
+    mask-image: linear-gradient(to right, transparent, #000 var(--_fs), #000 calc(100% - var(--_fe)), transparent);   /* lint-ok: mask alpha */
+  }
+  :host(:state(scrolls)[justify="left"]) .strip { justify-content: flex-start; }
+  :host(:state(scrolls)[justify="right"]) .strip { justify-content: safe flex-end; }
+  :host(:state(scrolls)) ::slotted(forgo-tab) { margin: 0 !important; flex: none; }
+  :host(:state(scrolls):state(fade-left)) .strip { --_fs: 24px; }
+  :host(:state(scrolls):state(fade-right)) .strip { --_fe: 24px; }
 
   .overflow {
     display: none;
@@ -99,7 +123,7 @@ export class ForgoTabsBase extends HTMLElement {
     this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, intentSheet, baseStyles, popupStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =
       '<div class="tablist" part="tablist" role="tablist">' +
-      '<slot></slot>' +
+      '<div class="strip" part="strip"><slot></slot></div>' +
       '<button class="overflow" part="overflow" type="button" ' +
       'aria-haspopup="menu" aria-expanded="false" aria-label="More tabs">⋯</button>' +
       '</div>' +
@@ -107,6 +131,9 @@ export class ForgoTabsBase extends HTMLElement {
 
     this._tablist = this.shadowRoot.querySelector('.tablist');
     this._slot = this.shadowRoot.querySelector('slot');
+    this._strip = this.shadowRoot.querySelector('.strip');
+    this._over = new OverflowItems(this._strip, { items: () => this.tabs, visible: 0.6, onChange: s => this._onScrolled(s) });
+    this._onWheel = e => wheelAcross(this._strip, e);
     this._overflowBtn = this.shadowRoot.querySelector('.overflow');
     this._panel = this.shadowRoot.querySelector('.panel');
     this._internals = this.attachInternals();
@@ -161,6 +188,7 @@ export class ForgoTabsBase extends HTMLElement {
        element is moved and reconnected */
     this._closeOverflow();
     if (this._ro) this._ro.disconnect();
+    this._setScrolling(false);
   }
 
   attributeChangedCallback(name) {
@@ -277,58 +305,76 @@ export class ForgoTabsBase extends HTMLElement {
 
   /* ── overflow handling ───────────────────────────────────────────── */
 
+  /* '' | 'menu' | 'scroll' | 'scroll-menu' */
+  get _overflowMode() {
+    if (!this.hasAttribute('overflow') || this.getAttribute('orientation') === 'vertical') return '';
+    const mode = this.getAttribute('overflow');
+    return mode === 'scroll' || mode === 'scroll-menu' ? mode : 'menu';
+  }
+
   _recomputeOverflow() {
-    const horizontal = this.getAttribute('orientation') !== 'vertical';
-    const tabs = this.tabs;
-    /* reset */
-    tabs.forEach(t => { t.hidden = false; });
+    const tabs = this.tabs, mode = tabs.length ? this._overflowMode : '';
+    this._setScrolling(mode.startsWith('scroll'));
+    if (this._scrolls) { this._onScrolled(this._over.update()); this._keepInView(); return; }
 
-    if (!this.hasAttribute('overflow') || !horizontal || !tabs.length) {
-      this._overflowBtn.classList.remove('visible');
-      this._closeOverflow();
-      return;
-    }
+    for (const t of tabs) t.hidden = false;
+    const hidden = mode === 'menu' ? this._doesNotFit(tabs) : [];
+    for (const t of hidden) t.hidden = true;
+    this._offerMenu(hidden);
+  }
 
-    const stripW = this._tablist.clientWidth;
-    const gap = parseFloat(getComputedStyle(this._tablist).gap) || 0;
-    const widths = tabs.map(t => t.getBoundingClientRect().width);
-    let total = widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, tabs.length - 1);
-
-    if (total <= stripW + 0.5) {
-      this._overflowBtn.classList.remove('visible');
-      this._closeOverflow();
-      return;
-    }
-
-    /* Reserve room for the trigger, then hide trailing tabs that don't fit. */
-    const reserve = 44;
-    const avail = stripW - reserve;
-    const hidden = [];
-    let used = 0;
-    tabs.forEach((t, i) => {
-      used += widths[i] + (i > 0 ? gap : 0);
-      if (used > avail) { t.hidden = true; hidden.push(t); }
-    });
-
-    /* Keep the selected tab visible: if it got hidden, swap it back in for
-       the last still-visible non-selected tab. */
+  /* the tabs to move into the menu: the selected one always stays, then as many as fit, in order */
+  _doesNotFit(tabs) {
+    const room = this._tablist.clientWidth, gap = parseFloat(getComputedStyle(this._tablist).columnGap) || 0;
+    const width = new Map(tabs.map(t => [t, t.getBoundingClientRect().width]));
+    if (tabs.reduce((sum, t) => sum + width.get(t) + gap, -gap) <= room + 0.5) return [];
+    this._overflowBtn.classList.add('visible');
+    let left = room - this._overflowBtn.getBoundingClientRect().width;
     const selected = tabs.find(t => t.hasAttribute('selected'));
-    if (selected && selected.hidden) {
-      selected.hidden = false;
-      hidden.splice(hidden.indexOf(selected), 1);
-      for (let i = tabs.length - 1; i >= 0; i--) {
-        if (!tabs[i].hidden && tabs[i] !== selected) {
-          tabs[i].hidden = true;
-          hidden.unshift(tabs[i]);
-          break;
-        }
-      }
-    }
+    if (selected) left -= width.get(selected) + gap;
+    let full = false;
+    return tabs.filter(t => {
+      if (t === selected) return false;
+      if (!full && width.get(t) + gap <= left + 0.5) { left -= width.get(t) + gap; return false; }
+      return (full = true);
+    });
+  }
 
+  _offerMenu(hidden) {
+    this._hiddenTabs = hidden;
     this._overflowBtn.classList.toggle('visible', hidden.length > 0);
     if (!hidden.length) this._closeOverflow();
-    this._hiddenTabs = hidden;
-    if (this._panelOpen) this._menu.build(this._hiddenTabs);
+    else if (this._panelOpen) this._menu.build(hidden);
+  }
+
+  /* ── scrolling strip ── */
+  _setScrolling(on) {
+    if (on === !!this._scrolls) return;
+    this._scrolls = on;
+    setState(this._internals, 'scrolls', on);
+    this._strip[on ? 'addEventListener' : 'removeEventListener']('wheel', this._onWheel, { passive: false });
+    if (on) { for (const t of this.tabs) t.hidden = false; this._over.start(); } else this._over.stop();
+  }
+
+  _onScrolled({ before, after, start, end }) {
+    if (!this._scrolls) return;
+    const rtl = isRtl(this);
+    setState(this._internals, 'fade-left', rtl ? end : start);
+    setState(this._internals, 'fade-right', rtl ? start : end);
+    /* the button stays while anything overflows, so the strip doesn't change size as you scroll */
+    if (this._overflowMode === 'scroll-menu') {
+      this._offerMenu([...before, ...after]);
+      this._overflowBtn.classList.toggle('visible', start || end);
+    } else this._offerMenu([]);
+  }
+
+  /* follow the selection, but never fight someone who scrolled away from it */
+  _keepInView() {
+    const tab = this.tabs.find(t => t.hasAttribute('selected'));
+    if (!tab || tab === this._shown) return;
+    const first = !this._shown;
+    this._shown = tab;
+    this._over.reveal(tab, { pad: 28, behavior: first ? 'auto' : 'smooth' });
   }
 
   _toggleOverflow() {
