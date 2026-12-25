@@ -6,15 +6,21 @@
  *                  | top | bottom               a line of its own: takes no track width
  *   value-align    = start | center | end       along that line (top / bottom; default end)
  *                  | thumb                      follows the thumb / fill end
- *   value-width    = "6ch" | "80" | any length  a fixed inline width, so the track
- *                                               never changes size as the text does
+ *   value-width    = "6ch" | "80" | any length  a fixed inline width
+ *
+ * Beside the track, the readout keeps room for the widest text it can show, so
+ * the track never changes size as the value does. The browser measures: every
+ * candidate is a hidden line in the same cell, whatever the font or units.
  *
  * Markup: <span class="value" part="value"><span class="value-text"></span></span>
  * after the track; the host is a flex row (a column for [vertical], where
  * top / end sit above the track and bottom / start below).
  *
  *   readoutStyles                              adopt it before the component's own sheet
- *   syncReadout(valueEl, host, { at, inset })  at: 0..1 along the track (for thumb
+ *   widestTexts(texts)                         the candidates worth measuring (longest first, few)
+ *   syncReadout(valueEl, host, { at, inset, reserve })
+ *                                              reserve: those texts; it also remembers longer ones it's shown
+ *                                               at: 0..1 along the track (for thumb
  *                                              alignment); inset: the track's end
  *                                              padding, e.g. 'var(--_thumb)'
  */
@@ -24,6 +30,8 @@ export const readoutStyles = new CSSStyleSheet();
 readoutStyles.replaceSync(`
   .value { flex: none; box-sizing: border-box; }
   .value-text { display: inline-block; white-space: nowrap; }
+  .value[data-reserve] { display: inline-grid; }
+  .value[data-reserve]::after { content: attr(data-reserve); white-space: pre; height: 0; overflow: hidden; visibility: hidden; }
   /* beside the track */
   :host(:not([value-position])) .value, :host([value-position="end"]) .value { text-align: end; min-width: 3ch; }
   :host([value-position="start"]) .value { order: -1; text-align: start; min-width: 3ch; }
@@ -46,7 +54,19 @@ readoutStyles.replaceSync(`
   :host([vertical]:is([value-position="bottom"], [value-position="start"])) .value { order: -1; }
 `);
 
-export function syncReadout(valueEl, host, { at = 0, inset = '0px' } = {}) {
+export function widestTexts(texts, keep = 6) {
+  return [...new Set(texts)].sort((a, b) => b.length - a.length).slice(0, keep);
+}
+
+export function syncReadout(valueEl, host, { at = 0, inset = '0px', reserve } = {}) {
+  const line = /^(top|bottom)$/.test(host.getAttribute('value-position') || '') && !host.hasAttribute('vertical');
+  if (reserve?.length && !line && !host.hasAttribute('value-width')) {
+    const text = valueEl.textContent, seen = valueEl._reserve === reserve ? valueEl._seen : '';
+    if (text.length > Math.max(seen.length, reserve[0].length)) valueEl._seen = text;
+    else valueEl._seen = seen;
+    valueEl._reserve = reserve;
+    valueEl.dataset.reserve = [...reserve, valueEl._seen].filter(Boolean).join('\n');
+  } else delete valueEl.dataset.reserve;
   const width = cssLength(host.getAttribute('value-width'));
   if (width) valueEl.style.setProperty('--_vw', width);
   else valueEl.style.removeProperty('--_vw');

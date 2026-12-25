@@ -36,9 +36,10 @@
  * @attr {'top'|'bottom'|'left'|'right'} [tooltip-placement=top] - Bubble side.
  * @attr {boolean} show-value - Show the value beside the track.
  * @attr {string} value-text - Template for the shown / announced value ("{value}%").
+ * @attr {number} decimals - Always show this many ("99.50"); by default trailing zeros are dropped.
  * @attr {'end'|'start'|'top'|'bottom'} [value-position=end] - Where the shown value sits: beside the track, or on a line of its own above / below (taking no track width).
  * @attr {'start'|'center'|'end'|'thumb'} value-align - Alignment on its own line (top / bottom); thumb follows the thumb (the middle of a range).
- * @attr {string} value-width - A fixed width for the value beside the track ("6ch", "80" = px), so the track never resizes as the text changes.
+ * @attr {string} value-width - A fixed width for the value beside the track (\"6ch\", \"80\" = px); by default it keeps room for the widest value.
  * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {boolean} no-fill - No fill between min and the thumb.
  * @attr {'sm'|'md'|'lg'} [size=md] - Thumb and track size.
@@ -65,7 +66,7 @@
  * @cssstate tick-labels - Ticks have labels.
  */
 import { FormControl, css, isDisabled, syncLabel, labelText, syncWidth } from '../base.js';
-import { readoutStyles, syncReadout } from '../../shared/readout.js';
+import { readoutStyles, syncReadout, widestTexts } from '../../shared/readout.js';
 import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';
 import { linearScale, logScale, validateRange } from '../../shared/scale.js';
 import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
@@ -164,7 +165,7 @@ const LOOK = { intent: 'accent' };
 export class ForgoSlider extends FormControl {
   static observedAttributes = ['min', 'max', 'step', 'output-step', 'scale', 'log-base', 'snap', 'ticks', 'tick-preset',
     'value', 'range', 'min-gap', 'disabled', 'vertical', 'reverse', 'value-text', 'thumb-labels', 'keyboard-mode',
-    'key-step-multiplier', 'aria-label', 'value-width', 'width', 'intent', 'color'];
+    'key-step-multiplier', 'aria-label', 'value-width', 'value-position', 'show-value', 'decimals', 'width', 'intent', 'color'];
 
   constructor() {
     super();
@@ -341,10 +342,20 @@ export class ForgoSlider extends FormControl {
     this.dispatchEvent(new Event(type, { bubbles: true, composed: type === 'input' }));
   }
 
+  /* the longest texts across the range: sampled once per configuration */
+  _widest() {
+    const c = this._cfg, key = [this._formatter, this.getAttribute('value-text'), this.getAttribute('decimals'), this._isRange];
+    if (this._reserve && this._reserveFor.c === c && key.every((k, i) => k === this._reserveFor.key[i])) return this._reserve;
+    const texts = c.error ? [] : Array.from({ length: 65 }, (_, i) => this._text(this._finalize(c.sc.fromPos(i / 64))));
+    this._reserveFor = { c, key };
+    return (this._reserve = widestTexts(this._isRange ? texts.map(t => `${t} – ${t}`) : texts));
+  }
+
   _text(v) {
     if (this._formatter) return String(this._formatter(v));
     const c = this._cfg;
-    const shown = c.kind === 'log' ? +v.toPrecision(4) : +v.toFixed(decimalsOf(c.outputStep || c.step));
+    const decimals = this.hasAttribute('decimals') ? Math.min(20, Math.max(0, parseInt(this.getAttribute('decimals'), 10) || 0)) : null;
+    const shown = decimals != null ? v.toFixed(decimals) : c.kind === 'log' ? +v.toPrecision(4) : +v.toFixed(decimalsOf(c.outputStep || c.step));
     const tpl = this.getAttribute('value-text');
     return tpl ? valueText(tpl, shown) : String(shown);
   }
@@ -431,7 +442,7 @@ export class ForgoSlider extends FormControl {
     });
     if (vals.length === 1) syncLabel(this, this._internals, this._thumbs[0]);
     this._outText.textContent = vals.map(v => this._text(v)).join(' – ');
-    syncReadout(this._out, this, { at: vals.length === 2 ? (pos[0] + pos[1]) / 2 : pos[0], inset: 'var(--_thumb)' });
+    syncReadout(this._out, this, { at: vals.length === 2 ? (pos[0] + pos[1]) / 2 : pos[0], inset: 'var(--_thumb)', reserve: this.hasAttribute('show-value') ? this._widest() : null });
     for (const el of this._ticksEl.children) {
       const tv = Number(el.dataset.value);
       el.classList.toggle('active', vals.length === 2 ? tv >= vals[0] && tv <= vals[1] : tv <= vals[0]);

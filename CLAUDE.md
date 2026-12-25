@@ -118,7 +118,8 @@ src/shared/                behaviour shared across components — each with a sp
                            announce, clipboard, scroll, frame, pointer-drag, resize-handle,
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
-                           scale, series, format, color, look, file-type, text, escape
+                           scale, series, format, color, look, match, popup, hover-intent,
+                           overflow-items, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
@@ -158,8 +159,12 @@ color, clipboard, menu panels (`shared/menu-panel.js`), option parsing, list key
 component-local math/drag/format code; never copy one — retrofit instead.
 
 Reuse the shared layer before writing new logic: `FloatingController` for any
-anchored panel (`topLayer: true` to keep the panel inside the component's shadow
-root, next to its control), `DismissController` for outside-click/Esc,
+anchored panel (`host: this`, `topLayer: true`, and `gap: 'var(--forgo-<tag>-popup-gap,
+var(--forgo-popup-gap, 0px))'`; it owns gap, joined corners, shadow, fitting and
+the open / close events) with `popupApi` from `shared/popup.js` (`open`, `show()`,
+`hide()`, `toggle()`; add the tag to `shared-popup.spec.js`), `hoverIntent` for
+hover popups, `OverflowItems` for rows that scroll or overflow into a menu,
+`matchContent` to highlight found text, `DismissController` for outside-click/Esc,
 `RovingFocus` / `nextIndex` for arrow-key lists, `radio-keys` for radio groups,
 `rangeKey` for slider-like keys, `OptionQuery` / `filterOptions` for suggestion
 lists (local matching, or a sync / async `source` with aborts), `VirtualList`

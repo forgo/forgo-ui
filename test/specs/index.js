@@ -61,6 +61,7 @@ import './shared-menu-panel.spec.js';
 import './shared-numeric.spec.js';
 import './shared-option-query.spec.js';
 import './shared-options.spec.js';
+import './shared-overflow-items.spec.js';
 import './shared-pointer-drag.spec.js';
 import './shared-popup.spec.js';
 import './shared-positioning.spec.js';

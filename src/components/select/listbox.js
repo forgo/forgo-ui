@@ -129,15 +129,11 @@ export class ForgoListbox {
     this._vlist = new VirtualList(this.viewport, {
       render: i => this._mkOpt(this.filtered[i], i),
       itemHeight: ROW_H, threshold: VIRTUAL_AT,
-      /* group headings (plain mode — a virtualized list is flat) */
       header: i => {
         const o = this.filtered[i], prev = this.filtered[i - 1];
-        if (!o._group || (prev && prev._group === o._group)) return null;
-        const g = document.createElement('div');
-        g.className = 'forgo-combo-group';
-        g.textContent = o._group;
-        return g;
+        return o._group && !(prev && prev._group === o._group) ? this._mkGroup(o._group) : null;
       },
+      headerFor: i => (this.filtered[i]?._group ? this._mkGroup(this.filtered[i]._group) : null),
     });
     this._ta = new Typeahead();
   }
@@ -173,7 +169,7 @@ export class ForgoListbox {
       if (item.options) {
         for (const o of item.options) this.flat.push({ ...o, _group: item.group });
       } else {
-        this.flat.push(item);
+        this.flat.push(item.group ? { ...item, _group: item.group } : item);
       }
     }
   }
@@ -198,7 +194,6 @@ export class ForgoListbox {
     this.isOpen = true;
     this._excludeSet = excludeSet;
     if (this.searchInput) this.searchInput.value = '';
-    this.owner.classList.add('forgo-combo-open');
     /* Populate before measuring so the panel has its real height. */
     this.filter('', excludeSet);
     this._floating.open();
@@ -210,7 +205,6 @@ export class ForgoListbox {
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
-    this.owner.classList.remove('forgo-combo-open');
     this._floating.close();
     this._dismiss.disable();
     this.idx = -1;
@@ -248,6 +242,13 @@ export class ForgoListbox {
       el.textContent = this.flat.length ? 'No matches' : 'No options';
       this.viewport.appendChild(el);
     }
+  }
+
+  _mkGroup(label) {
+    const g = document.createElement('div');
+    g.className = 'forgo-combo-group';
+    g.textContent = label;
+    return g;
   }
 
   _mkOpt(o, i) {

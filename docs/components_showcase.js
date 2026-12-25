@@ -268,7 +268,8 @@ import { renderApiPanels } from "./api-panel.js";
     if (color && color !== "clear") el.setAttribute("intent", color);
     if (size) el.setAttribute("size", size);
     if (orient === "vertical") el.setAttribute("orientation", "vertical");
-    if (ctls.overflow.value === "On") el.setAttribute("overflow", "");
+    var overflow = { Menu: "menu", Scroll: "scroll", Both: "scroll-menu" }[ctls.overflow.value];
+    if (overflow) el.setAttribute("overflow", overflow);
 
     /* Justify cascade — set on the container; <forgo-tab> children inherit
        via --forgo-tab-justify unless they have their own `justify` attr. */

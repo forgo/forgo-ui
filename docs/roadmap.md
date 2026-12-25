@@ -19,13 +19,10 @@ One family over one core, ISO 8601 and UTC unless told otherwise.
 ## Truncated text shows itself in full
 
 Any text cut by an ellipsis (table headers, options, tabs, alerts) can offer a tooltip with the whole of it, only
-when it is actually cut. Needs tooltips that attach to any element, not just their own info icon: part of the
-popup work.
+when it is actually cut. Needs tooltips that attach to any element, not just their own info icon; the popup engine
+they need is in place.
 
 ## Still to do from the plan
 
-- Popups: gap, joined corners, fitting the space available, nested Escape, hiding with their field, RTL.
-- Slider readout keeps its width. Scroll-area buttons centred and out of the way. Tabs that scroll, with a menu of
-  only what is offscreen, on one shared overflow engine.
-- Lists: group headings in long lists.
-- `start` / `end` slots, one open / close API, parts everywhere.
+- `start` / `end` slots (they mirror right-to-left), and parts on every component.
+- Docs: a page per component, search, and a theme studio. Research on charts.

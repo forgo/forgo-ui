@@ -242,7 +242,7 @@ suite('forgo-select', api => {
     await expect(() => list().matches(':popover-open')).toBe(false);
   });
 
-  test.fixme('group headings stay when a long list is virtualized', async ({ mount, user, expect }) => {
+  test('group headings stay when a long list is virtualized', async ({ mount, user, expect }) => {
     const opts = g => Array.from({ length: 150 }, (_, i) => `<option value="${g}${i}">${g} ${i}</option>`).join('');
     await mount(`<forgo-select id=s aria-label="S"><optgroup label="Fruit">${opts('f')}</optgroup><optgroup label="Tools">${opts('t')}</optgroup></forgo-select>`);
     await user.click('#s');

@@ -316,7 +316,6 @@ export class ForgoCreatable extends FormControl {
   show() {
     if (!this._built || this.open || isDisabled(this)) return;
     this._trigger.setAttribute('aria-expanded', 'true');
-    this._wrap.classList.add('forgo-combo-open');
     this._phEl.style.display = 'none';
     this._pillArea.style.display = '';
     this._ghost.style.display = '';
@@ -337,7 +336,6 @@ export class ForgoCreatable extends FormControl {
   _closeQuiet() {
     if (!this.open) return;
     this._trigger.setAttribute('aria-expanded', 'false');
-    this._wrap.classList.remove('forgo-combo-open');
     this._floating.close();
     this._dismiss.disable();
     this._ghost.style.display = 'none';

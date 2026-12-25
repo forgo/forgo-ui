@@ -12,7 +12,6 @@ import { css } from '../base.js';
 import { popupShadow, rest, ring, soft, text } from '../../shared/look.js';
 
 /* Box + trigger surface, adopted into each combo host's shadow root.
-   The host carries `.forgo-combo-open` (set by ForgoListbox on its owner). */
 /* Trigger styles read private --_combo-* variables; each component maps its
    own --forgo-<tag>-<role> onto them (see the `vars` sheet in select.js etc.),
    so every member of the family is themable on its own and the defaults
@@ -33,7 +32,7 @@ export const comboTriggerStyles = css`
     border-color: var(--_combo-border-focus, ${rest('accent')});
     box-shadow: var(--_combo-focus-ring, ${ring});
   }
-  :host(.forgo-combo-open) .forgo-combo {
+  :host([open]) .forgo-combo {
     border-color: var(--_combo-border-focus, ${rest('accent')});
   }
   .forgo-combo-trigger {
@@ -73,7 +72,7 @@ export const comboTriggerStyles = css`
     flex-shrink: 0; color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
     line-height: 0; margin-left: auto; transition: transform var(--forgo-transition, 150ms ease);
   }
-  :host(.forgo-combo-open) .forgo-combo-chevron { transform: rotate(180deg); }
+  :host([open]) .forgo-combo-chevron { transform: rotate(180deg); }
   .forgo-combo-tag-input {
     border: none; outline: none; background: transparent;
     color: var(--_combo-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));

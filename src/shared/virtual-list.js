@@ -12,7 +12,9 @@
  *                                  // or i => px when you know roughly (a heading row, a two-line row)
  *     threshold: 100,              // virtualize above this many rows
  *     overscan: 8,                 // extra rows above / below the view
- *     header: i => element | null, // optional: a heading before row i (plain mode only, e.g. option groups)
+ *     header: i => element | null, // optional: a heading before row i (e.g. option groups); in a virtual list the one you're
+ *                                  // under also sticks to the top
+ *     headerFor: i => element | null, // optional: that heading, for row i
  *   });
  *   list.setCount(n)               // (re)build for n rows; scroll resets to the top
  *   list.itemAt(i)                 // the row's element while rendered, else null
@@ -30,13 +32,15 @@ import { frameThrottle } from './frame.js';
 import { revealIn } from './scroll.js';
 
 export class VirtualList {
-  constructor(viewport, { render, itemHeight = 26, threshold = 100, overscan = 8, header = null } = {}) {
+  constructor(viewport, { render, itemHeight = 26, threshold = 100, overscan = 8, header = null, headerFor = null } = {}) {
     this.viewport = viewport;
     this._render = render;
     this._estimate = typeof itemHeight === 'function' ? itemHeight : () => itemHeight;
     this._threshold = threshold;
     this._overscan = overscan;
     this._header = header;
+    this._headerFor = headerFor;
+    this._heads = new Map();
     this.count = 0;
     this.virtual = false;
     this._rows = new Map();
@@ -55,6 +59,7 @@ export class VirtualList {
     this.virtual = n > this._threshold;
     this._ro.disconnect();
     this._rows = new Map();
+    this._heads = new Map();
     this._range = [0, 0];
     this.viewport.scrollTop = 0;
     if (!this.virtual) {
@@ -77,7 +82,11 @@ export class VirtualList {
     this._spacer.style.cssText = 'position:relative';
     this._window = document.createElement('div');
     this._window.style.cssText = 'position:absolute;left:0;right:0;top:0';
-    this._spacer.append(this._window);
+    /* zero height: it lies over the row it covers, exactly where the real heading would be */
+    this._stuck = document.createElement('div');
+    this._stuck.style.cssText = 'position:sticky;top:0;height:0;z-index:1';
+    this._stuck.setAttribute('aria-hidden', 'true');
+    this._spacer.append(this._stuck, this._window);
     this.viewport.replaceChildren(this._spacer);
     this._spacer.style.height = `${this._offset(n)}px`;
     this._paint(true);
@@ -140,22 +149,29 @@ export class VirtualList {
     const first = this._indexAt(st);
     let last = first;
     while (last < this.count - 1 && this._offset(last + 1) < st + vh) last++;
+    if (this._headerFor) {
+      const head = st > 0 ? this._headerFor(first) : null;
+      if ((head?.textContent ?? '') !== this._stuck.textContent) this._stuck.replaceChildren(...(head ? [head] : []));
+    }
     const start = Math.max(0, first - this._overscan);
     const end = Math.min(this.count, last + 1 + this._overscan);
     if (!force && start === this._range[0] && end === this._range[1]) return;
     this._range = [start, end];
-    const next = new Map();
+    const next = new Map(), heads = new Map();
     const nodes = [];
     for (let i = start; i < end; i++) {
       /* rows still in view are kept (focus / hover state survives scrolling) */
       const row = (!force && this._rows.get(i)) || this._render(i);
       row.setAttribute('aria-posinset', String(i + 1));
       row.setAttribute('aria-setsize', String(this.count));
+      const head = (!force && this._heads.get(i)) || this._header?.(i);
+      if (head) { heads.set(i, head); nodes.push(head); }
       next.set(i, row);
       nodes.push(row);
     }
     this._ro.disconnect();
     this._rows = next;
+    this._heads = heads;
     this._window.style.transform = `translateY(${this._offset(start)}px)`;
     this._window.replaceChildren(...nodes);
     for (const row of nodes) this._ro.observe(row);
@@ -169,7 +185,8 @@ export class VirtualList {
     const anchor = this._indexAt(st), anchorTop = this._offset(anchor);
     let changedFrom = Infinity;
     for (const [i, row] of this._rows) {
-      const h = row.getBoundingClientRect().height;
+      /* a heading is part of its first row's height */
+      const h = row.getBoundingClientRect().height + (this._heads.get(i)?.getBoundingClientRect().height ?? 0);
       if (h > 0 && Math.abs(h - this._sizes[i]) > 0.5) { this._sizes[i] = h; changedFrom = Math.min(changedFrom, i); }
     }
     if (changedFrom === Infinity) return;

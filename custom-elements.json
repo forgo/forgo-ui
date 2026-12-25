@@ -5296,7 +5296,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "A fixed width for the value beside the track (\"6ch\", \"80\" = px), so the track never resizes as the text changes."
+              "description": "A fixed width for the value beside the track (\\\"6ch\\\", \\\"80\\\" = px); by default it keeps room for the widest value."
             },
             {
               "name": "width",
@@ -5451,7 +5451,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "A fixed width for the value beside the track (\"6ch\", \"80\" = px), so the track never resizes as the text changes."
+              "description": "A fixed width for the value beside the track (\\\"6ch\\\", \\\"80\\\" = px); by default it keeps room for the widest value."
             },
             {
               "name": "width",
@@ -5746,7 +5746,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Horizontal: ‹ › buttons at overflowing edges."
+              "description": "Horizontal: ‹ › buttons beside the row while it overflows (they line up on an item, and replace the scrollbar unless `scrollbar` is set)."
             },
             {
               "name": "track-items",
@@ -5819,7 +5819,19 @@
               "description": ""
             },
             {
+              "name": "--forgo-scroll-area-button-bg-hover",
+              "description": ""
+            },
+            {
               "name": "--forgo-scroll-area-button-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-scroll-area-button-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-scroll-area-button-radius",
               "description": ""
             },
             {
@@ -6434,6 +6446,13 @@
               "description": "Template for the shown / announced value (\"{value}%\")."
             },
             {
+              "name": "decimals",
+              "type": {
+                "text": "number"
+              },
+              "description": "Always show this many (\"99.50\"); by default trailing zeros are dropped."
+            },
+            {
               "name": "value-position",
               "type": {
                 "text": "'end'|'start'|'top'|'bottom'"
@@ -6453,7 +6472,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "A fixed width for the value beside the track (\"6ch\", \"80\" = px), so the track never resizes as the text changes."
+              "description": "A fixed width for the value beside the track (\\\"6ch\\\", \\\"80\\\" = px); by default it keeps room for the widest value."
             },
             {
               "name": "width",
@@ -7217,9 +7236,9 @@
             {
               "name": "overflow",
               "type": {
-                "text": "boolean"
+                "text": "'menu'|'scroll'|'scroll-menu'"
               },
-              "description": "Tabs that don't fit move into a ⋯ menu."
+              "description": "When the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -7262,6 +7281,10 @@
             {
               "name": "tablist",
               "description": "The tab row."
+            },
+            {
+              "name": "strip",
+              "description": "The scrolling row (when it scrolls)."
             },
             {
               "name": "overflow",
@@ -7420,9 +7443,9 @@
             {
               "name": "overflow",
               "type": {
-                "text": "boolean"
+                "text": "'menu'|'scroll'|'scroll-menu'"
               },
-              "description": "Tabs that don't fit move into a ⋯ menu."
+              "description": "When the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -7479,6 +7502,10 @@
             {
               "name": "tablist",
               "description": "The tab row."
+            },
+            {
+              "name": "strip",
+              "description": "The scrolling row (when it scrolls)."
             },
             {
               "name": "overflow",
@@ -7633,9 +7660,9 @@
             {
               "name": "overflow",
               "type": {
-                "text": "boolean"
+                "text": "'menu'|'scroll'|'scroll-menu'"
               },
-              "description": "Tabs that don't fit move into a ⋯ menu."
+              "description": "When the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -7692,6 +7719,10 @@
             {
               "name": "tablist",
               "description": "The tab row."
+            },
+            {
+              "name": "strip",
+              "description": "The scrolling row (when it scrolls)."
             },
             {
               "name": "overflow",

@@ -12,13 +12,14 @@
  * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
  * @attr {'fill'|'fit-content'} span - Tab widths.
  * @attr {'left'|'right'} justify - Align the tabs.
- * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
+ * @attr {'menu'|'scroll'|'scroll-menu'} overflow - When the tabs don't fit: move them into a "⋯" menu (also with no value), scroll the strip, or scroll with a "⋯" menu of what's out of view.
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
  * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
  * @csspart tablist - The tab row.
+ * @csspart strip - The scrolling row (when it scrolls).
  * @csspart overflow - The ⋯ button.
  * @csspart overflow-panel - The overflow menu.
  * @csspart item - Each overflow menu entry.

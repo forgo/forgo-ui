@@ -190,7 +190,7 @@ suite('forgo-tabs', api => {
     await expect(() => document.activeElement === document.body).toBe(false);
   });
 
-  test.fixme('overflow: a wide selected tab from the end still fits in the strip', async ({ mount, expect }) => {
+  test('overflow: a wide selected tab from the end still fits in the strip', async ({ mount, expect }) => {
     await mount(`<div style="width:300px"><forgo-tabs-line overflow value="wide">${[1, 2, 3, 4, 5, 6].map(i => `<forgo-tab value="t${i}">Tab ${i}</forgo-tab>`).join('')}<forgo-tab value="wide">A much longer tab title</forgo-tab></forgo-tabs-line></div>`);
     const host = document.querySelector('forgo-tabs-line');
     const right = el => el.getBoundingClientRect().right;
@@ -203,5 +203,49 @@ suite('forgo-tabs', api => {
     host.querySelector('forgo-tab').value = 'a';
     host.value = 'a';
     await expect(() => host.querySelector('[value="a"]').hasAttribute('selected')).toBe(true);
+  });
+
+  const many = (attrs, n = 14) => `<div style="width:420px"><forgo-tabs-line ${attrs}>${Array.from({ length: n }, (_, i) => `<forgo-tab value="t${i}">Tab number ${i}</forgo-tab>`).join('')}</forgo-tabs-line></div>`;
+  const strip = host => host.shadowRoot.querySelector('.strip');
+  const settle = () => new Promise(r => setTimeout(r, 80));
+
+  test('overflow="scroll-menu": the menu lists only what is out of view, and follows scrolling', async ({ mount, user, expect }) => {
+    await mount(many('overflow="scroll-menu" value="t0" aria-label="T"'));
+    const host = document.querySelector('forgo-tabs-line');
+    const listed = () => (host._hiddenTabs || []).map(t => +t.getAttribute('value').slice(1));
+    await expect(() => listed().length > 0 && !listed().includes(0) && listed().includes(13)).toBe(true);
+    strip(host).scrollLeft = 1e6;
+    await expect(() => listed().includes(0) && !listed().includes(13)).toBe(true);
+    await user.click(() => host.shadowRoot.querySelector('.overflow'));
+    await expect(() => host.shadowRoot.querySelectorAll('.forgo-menu-entry').length).toBe(listed().length);
+    await user.press('Enter');                                           // the first one listed: t0
+    await expect(() => host.value).toBe('t0');
+    await expect(() => { const t = host.tabs[0].getBoundingClientRect(), s = strip(host).getBoundingClientRect(); return t.left >= s.left && t.right <= s.right; }).toBe(true);
+  });
+
+  test('overflow="scroll": selecting by keyboard brings the tab into view; scrolling away is left alone', async ({ mount, user, expect }) => {
+    await mount(many('overflow="scroll" value="t0" aria-label="T"'));
+    const host = document.querySelector('forgo-tabs-line');
+    await user.click(() => host.tabs[0]);
+    await user.press('End');
+    const inView = i => { const t = host.tabs[i].getBoundingClientRect(), s = strip(host).getBoundingClientRect(); return t.left >= s.left - 1 && t.right <= s.right + 1; };
+    await expect(() => inView(13)).toBe(true);
+    await expect(() => host.shadowRoot.querySelector('.overflow').classList.contains('visible')).toBe(false);
+    await settle();
+    strip(host).scrollLeft = 0;
+    await settle();
+    host.style.width = '400px';                                          // a resize must not pull it back
+    await settle();
+    await expect(strip(host).scrollLeft).toBe(0);
+  });
+
+  test('scrolling tabs still sit on the rule', async ({ mount, expect }) => {
+    const bottoms = [];
+    for (const mode of ['', 'overflow="scroll"']) {
+      const wrap = await mount(many(`${mode} value="t0"`));
+      const host = wrap.querySelector('forgo-tabs-line');
+      bottoms.push(Math.round((host.shadowRoot.querySelector('.tablist').getBoundingClientRect().bottom - host.tabs[0].getBoundingClientRect().bottom) * 10) / 10);
+    }
+    await expect(bottoms[1]).toBe(bottoms[0]);
   });
 });
