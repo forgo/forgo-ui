@@ -50,6 +50,11 @@ suite('shared/datetime', ({ test, each }) => {
     await expect([offsetAt(Date.UTC(2026, 0, 1) / 1000, 'Europe/Paris'), offsetAt(Date.UTC(2026, 6, 1) / 1000, 'Europe/Paris')]).toEqual([60, 120]);
   });
 
+  each([['+02:00', 120, 'GMT+2'], ['-0530', -330, 'GMT-5:30'], ['UTC+2', 120, 'GMT+2'], ['gmt-3', -180, 'GMT-3'], ['Z', 0, 'UTC'], ['+25', null], ['UTC+', null]].map(([zone, off, label]) => ({ zone, off, label })), r => `offset as a zone: ${r.zone}`, async ({ expect }, { zone, off, label }) => {
+    await expect(validZone(zone)).toBe(off != null);
+    if (off != null) await expect([offsetAt(0, zone), zoneLabel({ sec: 0 }, zone)]).toEqual([off, label]);
+  });
+
   test('zone names', async ({ expect }) => {
     await expect(['UTC', 'local', 'Europe/Paris', 'Mars/Base'].map(validZone)).toEqual([true, true, true, false]);
     await expect(zoneLabel(toInstant(at('2026-10-01'), 'UTC'), 'UTC')).toBe('UTC');

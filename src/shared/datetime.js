@@ -14,7 +14,7 @@
  *   step(c, unit, n)          one field up or down, carrying over (a minute past :59 moves the hour)
  *   truncate(c, granularity)  drop what's finer
  *
- *   toInstant(civil, zone)    toCivil(instant, zone)   zone: 'UTC' | 'local' | 'Europe/Paris'
+ *   toInstant(civil, zone)    toCivil(instant, zone)   zone: 'UTC' | 'local' | 'Europe/Paris' | '+02:00' | 'UTC+2'
  *     a time skipped when clocks go forward moves on by the gap; one that
  *     happens twice when they go back is the first of the two
  *   offsetAt(sec, zone) → minutes   zoneLabel(instant, zone, locale) → 'UTC', 'GMT+2'
@@ -111,18 +111,26 @@ export function formatISO(c, kind, granularity = kind === 'date' ? 'day' : 'minu
 /* ── time zones ──────────────────────────────────────────────────────── */
 const formats = new Map();
 const zoneName = zone => (!zone || zone === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : zone);
+/* '+02:00', '-0530', 'UTC+2', 'GMT-3' → minutes; 'Z', 'UTC', 'GMT' → 0; null for a named zone */
+function fixedOffset(zone) {
+  if (/^(z|utc|gmt)$/i.test(zone)) return 0;
+  const m = /^(?:utc|gmt)?([+-])(\d{1,2})(?::?([0-5]\d))?$/i.exec(zone);
+  return m && +m[2] <= 23 ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +(m[3] ?? 0)) : null;
+}
 function partsFormat(zone) {
   if (!formats.has(zone)) formats.set(zone, new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', era: 'short' }));
   return formats.get(zone);
 }
 
 export function validZone(zone) {
+  if (fixedOffset(zone) != null) return true;
   try { partsFormat(zoneName(zone)); return true; } catch { return false; }
 }
 
 export function offsetAt(sec, zone) {
   const name = zoneName(zone);
-  if (name === 'UTC') return 0;
+  const fixed = fixedOffset(name);
+  if (fixed != null) return fixed;
   const p = Object.fromEntries(partsFormat(name).formatToParts(new Date(sec * 1000)).map(x => [x.type, x.value]));
   const y = p.era === 'BC' ? 1 - p.year : +p.year;
   return Math.round((utcSec({ y, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second }) - sec) / 60);
@@ -145,6 +153,8 @@ export const nowIn = zone => { const ms = Date.now(); return toCivil({ sec: Math
 
 export function zoneLabel({ sec }, zone, locale = 'en') {
   const name = zoneName(zone);
-  if (name === 'UTC') return 'UTC';
+  const fixed = fixedOffset(name);
+  if (fixed === 0) return 'UTC';
+  if (fixed != null) { const n = Math.abs(fixed); return `GMT${fixed < 0 ? '-' : '+'}${Math.floor(n / 60)}${n % 60 ? `:${pad(n % 60)}` : ''}`; }
   return new Intl.DateTimeFormat(locale, { timeZone: name, timeZoneName: 'short' }).formatToParts(new Date(sec * 1000)).find(p => p.type === 'timeZoneName')?.value ?? name;
 }
