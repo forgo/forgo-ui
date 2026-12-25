@@ -25,7 +25,7 @@ import { ring, soft, text, intentStyles, variantStyles, syncLook } from '../../s
 
 const styles = css`
   /* quiet until hovered */
-  :host(:is(:not([intent]), [intent="neutral"]):not([color], [variant="solid"]):not(:hover)) { --_v-fg: ${text('neutral')}; }
+  :host(:is(:not([intent]), [intent="neutral"]):not([color], [variant="solid"]):not(:hover:not([disabled]))) { --_v-fg: ${text('neutral')}; }
   :host {
     display: inline-flex;
   }

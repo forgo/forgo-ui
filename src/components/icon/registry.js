@@ -41,7 +41,10 @@ const SVG_WRAP_START = '<svg xmlns="http://www.w3.org/2000/svg" width="24" heigh
 /**
  * Render an icon by name. Returns SVG string or empty string if not found.
  */
+const missing = new Set();
+
 export function renderIcon(name) {
   const fn = icons[name];
+  if (!fn && name && !missing.has(name)) { missing.add(name); console.warn(`forgo-ui: no icon named "${name}"`); }
   return fn ? SVG_WRAP_START + fn() + '</svg>' : '';
 }

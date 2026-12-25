@@ -38,7 +38,7 @@ const styles = css`
   button:focus-visible { outline: none; box-shadow: ${ring}; }
   button.done { color: var(--forgo-copy-button-success, ${text('success')}); }
   .icon { line-height: 0; }
-  .icon svg { width: 15px; height: 15px; }
+  .icon svg { width: var(--_size-glyph, 16px); height: var(--_size-glyph, 16px); }
 `;
 
 export class ForgoCopyButton extends ForgoBase {

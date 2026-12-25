@@ -248,4 +248,9 @@ suite('forgo-layout', api => {
     await expect(() => [...host().shadowRoot.querySelectorAll('[role]:not([part$="handle"])')].length).toBe(0);
     await expect(() => [...host().shadowRoot.querySelectorAll('header, footer, main, nav, aside')].length).toBe(0);
   });
+
+  test('its columns don\'t trap scrolling: a pinch-zoomed page can still pan to its edges', async ({ mount, expect }) => {
+    const host = await mount('<forgo-layout fill="container" style="height:200px"><p>x</p></forgo-layout>');
+    await expect(() => [...host.shadowRoot.querySelectorAll('.scroller')].map(s => getComputedStyle(s).overscrollBehaviorY).filter(v => v !== 'auto')).toEqual([]);
+  });
 });

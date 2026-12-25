@@ -40,10 +40,10 @@ const styles = css`
   :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color])) {
     --_v-bg: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); --_v-edge: var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
-  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color]):hover) {
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):hover) {
     --_v-bg: var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
   }
-  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color]):active) {
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):active) {
     --_v-bg: var(--_i-active, color-mix(in oklab, var(--forgo-fg, light-dark(#18181b, #fafafa)) max(0%, var(--forgo-active-shift, 24%) - var(--forgo-hover-shift, 12%)), var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
   }
   :host {

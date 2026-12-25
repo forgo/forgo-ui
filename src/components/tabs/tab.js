@@ -119,6 +119,7 @@ export class ForgoTab extends ForgoBase {
   }
 
   get value() { return this.getAttribute('value') || ''; }
+  set value(v) { this.setAttribute('value', v ?? ''); }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
 }

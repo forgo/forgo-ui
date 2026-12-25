@@ -43,7 +43,7 @@ const styleSheet = css`
   ::slotted(forgo-tab) {
     border: var(--forgo-border-width, 1px) solid transparent;
     border-bottom: none;
-    margin-bottom: -1px;
+    margin-bottom: -1px !important;
   }
   ::slotted(forgo-tab[selected]) {
     border-color: var(--forgo-border, light-dark(#e0e0e4, #27272a));
@@ -59,8 +59,8 @@ const styleSheet = css`
   :host([tab-position="bottom"]) ::slotted(forgo-tab) {
     border: var(--forgo-border-width, 1px) solid transparent;
     border-top: none;
-    margin-bottom: 0;
-    margin-top: -1px;
+    margin-bottom: 0 !important;
+    margin-top: -1px !important;
   }
   :host([tab-position="bottom"]) ::slotted(forgo-tab[selected]) {
     border-color: var(--forgo-border, light-dark(#e0e0e4, #27272a));
@@ -76,8 +76,8 @@ const styleSheet = css`
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
     border: var(--forgo-border-width, 1px) solid transparent;
     border-right: none;
-    margin-bottom: 0;
-    margin-right: -1px;
+    margin-bottom: 0 !important;
+    margin-right: -1px !important;
     justify-content: flex-start;
   }
   :host([orientation="vertical"][tab-position="right"]) { --forgo-tab-radius: 0 6px 6px 0; }
@@ -88,8 +88,8 @@ const styleSheet = css`
   :host([orientation="vertical"][tab-position="right"]) ::slotted(forgo-tab) {
     border-right: var(--forgo-border-width, 1px) solid transparent;
     border-left: none;
-    margin-right: 0;
-    margin-left: -1px;
+    margin-right: 0 !important;
+    margin-left: -1px !important;
   }
 `;
 

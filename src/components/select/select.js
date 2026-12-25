@@ -54,7 +54,7 @@ const vars = css`
 `;
 
 export class ForgoSelect extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width', 'placeholder'];
 
   constructor() {
     super();
@@ -137,6 +137,7 @@ export class ForgoSelect extends FormControl {
     if (name === 'width') { syncWidth(this); return; }
     if (!this._built) return;
     if (name === 'value') { this.value = val || ''; return; }
+    if (name === 'placeholder') { this._ph = val || 'Select…'; this._renderValue(); return; }
     this._syncState();
   }
 

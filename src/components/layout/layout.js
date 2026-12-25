@@ -132,7 +132,8 @@ const styles = css`
   .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); }
   .col-header { border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
   .col-footer { border-top: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
-  .scroller { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  /* no overscroll containment: it would also stop a pinch-zoomed page from panning to its edges */
+  .scroller { min-height: 0; overflow: auto; }
   :host(:not(:state(slot-left-header))) .left > .col-header,
   :host(:not(:state(slot-left-footer))) .left > .col-footer,
   :host(:not(:state(slot-main-header))) .main > .col-header,

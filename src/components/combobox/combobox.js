@@ -62,6 +62,7 @@ import { readOptions, observeOptions } from '../../shared/options.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { VirtualList } from '../../shared/virtual-list.js';
 import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
+import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
 import { rest, ring, shadow } from '../../shared/look.js';
 
@@ -113,7 +114,6 @@ const styles = css`
     font-size: var(--forgo-font-size-sm, 0.8125rem);
     cursor: pointer;
   }
-  .option mark { background: none; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); font-weight: 600; }
   .option[aria-selected="true"] {
     background: var(--forgo-combobox-option-bg-highlighted, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
@@ -127,7 +127,7 @@ export class ForgoCombobox extends FormControl {
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([matchStyles, styles]);
     const id = uid('cb');
 
     this._field = document.createElement('input');
@@ -370,13 +370,7 @@ export class ForgoCombobox extends FormControl {
       disabled: !!o.disabled, query: this._text, match: hit,
     });
     if (setContent(el, custom)) return el;
-    if (hit) {
-      const mark = document.createElement('mark');
-      mark.textContent = o.label.slice(hit[0], hit[1]);
-      el.append(o.label.slice(0, hit[0]), mark, o.label.slice(hit[1]));
-    } else {
-      el.textContent = o.label;
-    }
+    el.append(matchContent(o.label, hit));
     return el;
   }
 

@@ -42,7 +42,7 @@ const styleSheet = css`
   }
   /* baseline rule under the strip (horizontal, bottom = default) */
   .tablist { border-bottom: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
-  ::slotted(forgo-tab) { margin-bottom: calc(-1 * var(--_lw)); }
+  ::slotted(forgo-tab) { margin-bottom: calc(-1 * var(--_lw)) !important; }
   ::slotted(forgo-tab[selected]) {
     box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
@@ -52,7 +52,7 @@ const styleSheet = css`
     border-bottom: none;
     border-top: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
-  :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0; margin-top: calc(-1 * var(--_lw)); }
+  :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0 !important; margin-top: calc(-1 * var(--_lw)) !important; }
   :host([tab-position="top"]) ::slotted(forgo-tab[selected]) {
     box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
@@ -63,8 +63,8 @@ const styleSheet = css`
     border-right: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
-    margin-bottom: 0;
-    margin-right: calc(-1 * var(--_lw));
+    margin-bottom: 0 !important;
+    margin-right: calc(-1 * var(--_lw)) !important;
     justify-content: flex-start;
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab[selected]) {
@@ -76,8 +76,8 @@ const styleSheet = css`
     border-left: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab) {
-    margin-right: 0;
-    margin-left: calc(-1 * var(--_lw));
+    margin-right: 0 !important;
+    margin-left: calc(-1 * var(--_lw)) !important;
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab[selected]) {
     box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, ${rest('accent')});

@@ -42,6 +42,7 @@ function walk(dir, ext) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
+    if (e.name.startsWith('.')) continue;
     if (e.isDirectory()) out.push(...walk(p, ext));
     else if (e.name.endsWith(ext)) out.push(p);
   }
@@ -188,6 +189,7 @@ function inheritsShadow(text, cls) {
 /* ── spec ──────────────────────────────────────────────────────────── */
 const compDir = path.join(ROOT, 'src', 'components');
 for (const e of fs.readdirSync(compDir, { withFileTypes: true })) {
+  if (e.name.startsWith('.')) continue;
   if (!e.isDirectory()) continue;
   const spec = path.join(ROOT, 'test', 'specs', `${e.name}.spec.js`);
   if (!fs.existsSync(spec)) report('spec', `src/components/${e.name}/`, `no test/specs/${e.name}.spec.js`);

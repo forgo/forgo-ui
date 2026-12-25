@@ -13,6 +13,7 @@
  *        data-slots='{"left": "<forgo-icon name=\"star\"></forgo-icon>"}'
  *                                                 slot demo content (optional; presets otherwise)
  *        data-style="height: 200px"               demo sizing (optional; kept out of the snippet)
+ *        data-stage="height: 300px"               stage styling (optional)
  *   ></div>
  *
  * - Attributes: one control per documented attribute, by its type: boolean →
@@ -20,6 +21,10 @@
  *   select, else a text field. `value` binds the property (so it follows the
  *   user). Attributes read only at connect ("read once"), `name`, `for` and
  *   aria-* are left out.
+ * - Attributes that don't change what's shown at rest (validation, names for
+ *   assistive tech, how it reacts) are folded under Behavior, so a control
+ *   that seems to do nothing is never mixed in with the visible ones.
+ * - Something that opens (modal, drawer) gets an Open button in the stage.
  * - Slots: a toggle per named slot inserts / removes demo content; text-only
  *   default content gets a text field.
  * - Methods: a button per documented no-argument method (open(), dismiss()…);
@@ -40,6 +45,7 @@
 import { meta, unionValues } from './api.js';
 import { formatSnippet, codeBlock } from './snippets.js';
 import { frameThrottle } from '../src/shared/frame.js';
+import { icons } from '../src/components/icon/registry.js';
 
 /* demo content per slot name (a page can override with data-slots) */
 const SLOT_PRESETS = {
@@ -56,6 +62,18 @@ const SLOT_PRESETS = {
 };
 const LEADING = /^(left|icon|start|header|heading|prefix)$/;
 const SKIP_ATTRS = new Set(['name', 'for']);
+const OPENS = { 'forgo-modal': 'open', 'forgo-drawer': 'show' };
+/* no visible change at rest, by name, or by what the API says about them */
+const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autocomplete', 'inputmode', 'title', 'autofocus', 'spellcheck',
+  'strict', 'open-on', 'limit', 'sort', 'async', 'debounce', 'emit', 'keyboard-mode', 'key-step-multiplier', 'output-step', 'snap', 'min-gap',
+  'thumb-labels', 'heading-level', 'live', 'panel', 'persistent', 'track-items', 'native-wheel', 'copied-label', 'delimiter', 'search',
+  'close-label', 'slide-from', 'step', 'collapsible', 'indent-tabs', 'tab-size', 'no-sticky', 'left-label', 'right-label', 'left-min', 'left-max',
+  'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper']);
+const VALUE_IS_DATA = new Set(['forgo-checkbox', 'forgo-switch', 'forgo-copy-button', 'forgo-tab']);
+const INPUT_LIMITS = new Set(['min', 'max', 'maxlength', 'type']);
+const isBehavior = (tag, a) => BEHAVIOR.has(a.attr) || (a.attr === 'value' && VALUE_IS_DATA.has(tag)) ||
+  (INPUT_LIMITS.has(a.attr) && /^forgo-(input|button|number-field|date-picker)$/.test(tag) && !(tag === 'forgo-input' && a.attr === 'type')) ||
+  (a.attr === 'label' && /accessible name|names the|\bnames\b/i.test(a.help || '') && !/^A title/.test(a.help || ''));
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -106,7 +124,11 @@ function makeControl(c, target, changed) {
   const current = () => (c.prop ? target[c.attr] : target.getAttribute(c.attr));
   const asText = v => (Array.isArray(v) ? v.join(',') : v == null ? '' : String(v));
   let ctl, read;
-  if (c.type === 'boolean') {
+  if (c.type === 'icon') {
+    ctl = el('forgo-select', { id, 'size': 'sm' }, ...Object.keys(icons).sort().map(n => el('option', { value: n, text: n })));
+    ctl.addEventListener('change', () => changed(c, ctl.value));
+    read = () => { const v = current() ?? ''; if (ctl.value !== v) ctl.value = v; };
+  } else if (c.type === 'boolean') {
     ctl = el('forgo-switch', { id, 'size': 'sm' });
     ctl.addEventListener('change', () => changed(c, ctl.checked));
     read = () => { ctl.checked = c.prop ? !!target[c.attr] : target.hasAttribute(c.attr); };
@@ -180,7 +202,12 @@ async function buildPlayground(root) {
   if (demoStyle) target.setAttribute('style', demoStyle);
   const omit = (n, name) => n === target && name === 'style' && n.getAttribute('style') === demoStyle;
   if (root.dataset.content) target.innerHTML = root.dataset.content; // tenet-ok: trusted demo markup from the page author
-  const stage = el('div', { class: 'pg-stage' }, target);
+  const stage = el('div', { class: 'pg-stage', style: root.dataset.stage || null }, target);
+  if (OPENS[tag]) {
+    const open = el('forgo-button', { text: 'Open' });
+    open.addEventListener('click', () => target[OPENS[tag]]());
+    stage.prepend(open);
+  }
 
   const themeSwitch = el('forgo-segmented', { 'aria-label': 'Preview theme', class: 'pg-theme', 'size': 'sm' },
     el('option', { value: '', text: 'Page' }), el('option', { value: 'dark', text: 'Dark' }), el('option', { value: 'light', text: 'Light' }));
@@ -200,10 +227,10 @@ async function buildPlayground(root) {
     else specs.push({ label: o.attr, fallback: '', type: 'text', ...o });
   }
   const changed = (c, v) => { apply(target, c, v); refresh(); };
-  const attrRows = [], readers = [];
+  const attrRows = [], behaviorRows = [], readers = [];
   for (const s of specs) {
     const { row, read } = makeControl(s, target, changed);
-    attrRows.push(row);
+    (isBehavior(tag, s) ? behaviorRows : attrRows).push(row);
     readers.push(read);
   }
   const slots = slotControls(m, target, { ...SLOT_PRESETS, ...json(root.dataset.slots, {}) });
@@ -252,8 +279,10 @@ async function buildPlayground(root) {
       stage, code),
     el('div', { class: 'pg-side' },
       el('div', { class: 'pg-controls' },
-        ...(attrRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
+        ...(attrRows.length || behaviorRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
         ...group('Attributes', attrRows), ...group('Slots', slots.rows),
+        ...(behaviorRows.length ? [el('forgo-accordion-item', { class: 'pg-behavior', heading: `Behavior (${behaviorRows.length})`, open: !attrRows.length && !slots.rows.length },
+          el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} behavior` }, ...behaviorRows))] : []),
         ...(methodRows.length ? group('Methods', [el('div', { class: 'pg-methods' }, ...methodRows)]) : [])),
       el('div', { class: 'pg-log-wrap' }, el('div', { class: 'pg-group-title', text: 'Events' }), log)),
   );

@@ -53,7 +53,7 @@ const vars = css`
 `;
 
 export class ForgoCreatable extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder'];
 
   constructor() {
     super();
@@ -259,7 +259,9 @@ export class ForgoCreatable extends FormControl {
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
-    if (this._built) this._syncState();
+    if (!this._built) return;
+    if (name === 'placeholder') { this._ph = this._phEl.textContent = this._input.placeholder = this.getAttribute('placeholder') || ''; return; }
+    this._syncState();
   }
 
   /* ── form-associated lifecycle ── */

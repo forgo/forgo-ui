@@ -37,8 +37,8 @@
  * @attr {number} [tab-size=4] - Columns between tab stops, and in an indent.
  * @attr {boolean} indent-tabs - Indent with tabs instead of spaces.
  * @attr {boolean} no-line-numbers - Hide the line numbers.
- * @attr {boolean} no-sticky - Don't pin the first lines of the blocks around the top line.
- * @attr {string} theme - One of the engine's VS Code themes, instead of the page's colors.
+ * @attr {boolean} no-sticky - Don't pin the first lines of the blocks you've scrolled into at the top.
+ * @attr {string} theme - One of the engine's VS Code themes, instead of the page's colors. Needs an engine that has themes (forgo-rust's); the built-in one has none.
  * @attr {boolean} readonly - Native: Read-only.
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
@@ -138,9 +138,10 @@ const styles = css`
     box-shadow: var(--forgo-code-editor-focus-ring, ${ring});
   }
   :host([disabled]) .frame, :host(:disabled) .frame { cursor: inherit; }
-  .scroller { position: absolute; inset: 0; overflow: auto; background: inherit; overscroll-behavior: contain; }
+  .scroller { position: absolute; inset: 0; overflow: auto; background: inherit; }
   .sizer { position: relative; display: flex; min-width: 100%; min-height: 100%; background: inherit; }
   .gutter { position: sticky; left: 0; z-index: 2; flex: none; background: inherit; user-select: none; cursor: default; }
+  /* without numbers: room for the fold arrows, when there's something to fold */
   :host([no-line-numbers]) .number > span:first-child { display: none; }
   .numbers { position: absolute; left: 0; right: 0; }
   .number {
@@ -581,7 +582,7 @@ export class ForgoCodeEditor extends FormControl {
     this._elements = elements;
     this._first = this._lineAt(firstRow);
     this._last = last;
-    this._gutter.style.width = this.hasAttribute('no-line-numbers') ? '18px' : `calc(${String(n).length}ch + 24px)`;
+    this._gutter.style.width = this.hasAttribute('no-line-numbers') ? (this._ranges?.length ? '16px' : '8px') : `calc(${String(n).length}ch + 24px)`;
     this._linesEl.replaceChildren(...elements.values());
     this._linesEl.style.top = this._numbers.style.top = `${firstRow * lh}px`;
     this._numbers.replaceChildren(...numbers);

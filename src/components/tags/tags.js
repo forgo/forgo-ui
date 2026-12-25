@@ -52,7 +52,7 @@ const vars = css`
 `;
 
 export class ForgoTags extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder'];
 
   constructor() {
     super();
@@ -155,7 +155,9 @@ export class ForgoTags extends FormControl {
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
-    if (this._built) this._syncState();
+    if (!this._built) return;
+    if (name === 'placeholder') { this._ph = this.getAttribute('placeholder') || 'Add…'; this._input.placeholder = this._values.length ? '' : this._ph; return; }
+    this._syncState();
   }
 
   /* ── form-associated lifecycle ── */

@@ -22,7 +22,7 @@
  * @attr {number} max-files - Cap (multiple).
  * @attr {string} max-size - "5MB", "500kB" or bytes.
  * @attr {boolean} no-sniff - Trust the browser's type instead of reading each file's first bytes.
- * @attr {string} label - Accessible name of the drop zone.
+ * @attr {string} label - A title above the prompt; also names the drop zone for assistive tech (aria-label names it without showing).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a file to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -36,6 +36,7 @@
  * @slot hint - Under the prompt (default: from accept / max-size).
  * @csspart zone - The drop zone button.
  * @csspart icon - The upload icon.
+ * @csspart label - The title.
  * @csspart prompt - The prompt.
  * @csspart hint - The hint.
  * @csspart list - The chosen files.
@@ -77,6 +78,8 @@ const styles = css`
   :host(:state(invalid)) .zone { border-color: var(--forgo-file-drop-error-fg, ${rest('danger')}); }
   .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   .icon svg { width: 22px; height: 22px; }
+  .title { font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .title:empty { display: none; }
   .prompt { font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .hint { font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   :host(:not(:state(hint))) .hint { display: none; }
@@ -122,6 +125,7 @@ export class ForgoFileDrop extends FormControl {
     root.innerHTML = `
       <button type="button" class="zone" part="zone" aria-describedby="hint">
         <span class="icon" part="icon" aria-hidden="true"></span>
+        <span class="title" part="label"></span>
         <span class="prompt" part="prompt"><slot>Drop files here or <u>browse</u></slot></span>
         <span class="hint" part="hint" id="hint"><slot name="hint"></slot><span class="auto"></span></span>
       </button>
@@ -129,6 +133,7 @@ export class ForgoFileDrop extends FormControl {
       <ul class="list" part="list" aria-label="Chosen files"></ul>
       <ul class="errors" part="errors"></ul>`;
     this._zone = root.querySelector('.zone');
+    this._title = root.querySelector('.title');
     this._input = root.querySelector('input');
     this._list = root.querySelector('.list');
     this._errors = root.querySelector('.errors');
@@ -301,6 +306,7 @@ export class ForgoFileDrop extends FormControl {
     for (const rm of this._list.querySelectorAll('.remove')) rm.disabled = disabled;
     this._input.accept = this.getAttribute('accept') || '';
     this._input.multiple = this.multiple;
+    this._title.textContent = this.getAttribute('label') || '';
     syncLabel(this, this._internals, this._zone, { attr: 'label' });
     const required = this.required;
     this._syncRequired(this._zone);

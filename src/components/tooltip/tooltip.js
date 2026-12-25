@@ -20,7 +20,7 @@
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
-import { ring, shadow } from '../../shared/look.js';
+import { ring, shadow, tip } from '../../shared/look.js';
 
 const triggerStyles = css`
   :host { display: inline-flex; align-items: center; vertical-align: middle; }
@@ -44,17 +44,19 @@ const panelStyles = css`
   .tip {
     position: fixed; inset: auto; margin: 0; box-sizing: border-box; display: none;
     z-index: var(--forgo-z-dropdown, 10000);
-    max-width: var(--forgo-tooltip-max-width, 280px);
-    padding: var(--forgo-tooltip-pad-y, 8px) var(--forgo-tooltip-pad-x, 12px);
-    background: var(--forgo-tooltip-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-tooltip-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-panel, 4px));
+    max-width: min(var(--forgo-tooltip-max-width, 280px), 100vw - 16px); width: max-content;
+    padding: var(--forgo-tooltip-pad-y, 5px) var(--forgo-tooltip-pad-x, 9px);
+    /* inverted, so it stands out from whatever it's shown over */
+    background: var(--forgo-tooltip-bg, ${tip.bg});
+    border: var(--forgo-border-width, 1px) solid var(--forgo-tooltip-border, transparent);
+    border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-control, 4px));
     box-shadow: var(--forgo-tooltip-shadow, ${shadow.lg});
     font-size: var(--forgo-tooltip-font-size, var(--forgo-font-size-xs, 0.6875rem));
-    color: var(--forgo-tooltip-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    color: var(--forgo-tooltip-fg, ${tip.fg});
     line-height: 1.5;
   }
   .tip.open { display: block; }
+  .tip-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-tooltip-max-lines, 8); overflow: hidden; overflow-wrap: anywhere; }
 `;
 
 export class ForgoTooltip extends ForgoBase {
@@ -78,6 +80,8 @@ export class ForgoTooltip extends ForgoBase {
     this._panel.id = 'tip';
     this._panel.setAttribute('part', 'tip');
     this._panel.setAttribute('role', 'tooltip');
+    this._text = this._panel.appendChild(document.createElement('span'));
+    this._text.className = 'tip-text';
     root.append(this._trigger, this._panel);
 
     this._floating = new FloatingController(this._trigger, this._panel, {
@@ -111,7 +115,7 @@ export class ForgoTooltip extends ForgoBase {
   attributeChangedCallback() { this._sync(); }
 
   _sync() {
-    this._panel.textContent = this.getAttribute('text') || '';
+    this._text.textContent = this.getAttribute('text') || '';
     this._trigger.setAttribute('aria-label', this.getAttribute('label') || 'More info');
   }
 

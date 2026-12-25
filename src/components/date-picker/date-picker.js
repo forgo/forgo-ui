@@ -19,6 +19,7 @@
  * @attr {number} first-day - First weekday, 0 = Sunday … 6 (default from the locale).
  * @attr {string} placeholder - Native: Placeholder text.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
+ * @attr {string} width - Fixed width ("200" = px, or any CSS length); by default it fits the date (not the native width).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a date to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -38,14 +39,14 @@
  * @csspart grid - The day grid.
  * @csspart day - Each day cell.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
 import { uid } from '../../shared/ids.js';
 import { isRtl } from '../../shared/dir.js';
-import { on, rest, ring, shadow, text } from '../../shared/look.js';
+import { hover, hoverBg, line, on, rest, ring, shadow, text, tint } from '../../shared/look.js';
 
 /* ── local-date helpers (no UTC round-trips → no off-by-one days) ── */
 const pad = n => String(n).padStart(2, '0');
@@ -69,7 +70,7 @@ const today = () => { const t = new Date(); return new Date(t.getFullYear(), t.g
 const styles = css`
   :host { display: inline-block; }
   .control {
-    display: inline-flex; align-items: center;
+    display: flex; align-items: center;
     height: var(--forgo-date-picker-h, var(--_size-h, 28px)); box-sizing: border-box;
     border: var(--forgo-border-width, 1px) solid var(--forgo-date-picker-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-date-picker-radius, var(--forgo-radius-control, 4px));
@@ -82,7 +83,8 @@ const styles = css`
   }
   :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
   .field {
-    width: 11ch; height: 100%; box-sizing: border-box; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
+    /* exactly the ten characters of a date, plus its padding and the caret */
+    flex: 1; min-width: 0; width: calc(10ch + 2 * var(--forgo-space-2, 8px) + 2px); height: 100%; box-sizing: border-box; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
     color: var(--forgo-date-picker-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-date-picker-font-size, var(--_size-text, 0.8125rem));
   }
@@ -119,16 +121,18 @@ const styles = css`
   td { padding: 0; }
   .day {
     width: var(--forgo-date-picker-day-size, 32px); height: var(--forgo-date-picker-day-size, 32px);
-    border-radius: 50%; font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
+    border-radius: var(--forgo-date-picker-day-radius, var(--forgo-radius-control, 4px)); font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     font-variant-numeric: tabular-nums; text-align: center; cursor: pointer;
   }
   .day:focus-visible { outline: none; box-shadow: var(--forgo-date-picker-focus-ring, ${ring}); }
-  .day:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .day[aria-current="date"] { color: var(--forgo-date-picker-fg-today, ${text('accent')}); font-weight: 700; }
+  .day:hover { background: var(--forgo-date-picker-bg-hover, ${hoverBg}); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .day:active { background: var(--forgo-date-picker-bg-active, ${tint('accent', 'var(--forgo-active-shift, 24%)')}); }
+  .day[aria-current="date"] { color: var(--forgo-date-picker-fg-today, ${text('accent')}); font-weight: 600; box-shadow: inset 0 0 0 1px var(--forgo-date-picker-border-today, ${line('accent')}); }
   .day[aria-selected="true"] {
     background: var(--forgo-date-picker-bg-selected, ${rest('accent')});
     color: var(--forgo-date-picker-fg-selected, ${on('accent')});
   }
+  .day[aria-selected="true"]:hover { background: var(--forgo-date-picker-bg-selected, ${hover('accent')}); }
   .day[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none;
   }
@@ -136,7 +140,7 @@ const styles = css`
 
 
 export class ForgoDatePicker extends FormControl {
-  static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'locale', 'first-day', 'placeholder', 'aria-label'];
+  static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'locale', 'first-day', 'placeholder', 'aria-label', 'width'];
 
   constructor() {
     super();
@@ -209,6 +213,7 @@ export class ForgoDatePicker extends FormControl {
   disconnectedCallback() { this.close({ restoreFocus: false }); }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     if (!this._built) return;
     if (name === 'value') { this._setText(val || ''); return; }
     this._syncAttrs();

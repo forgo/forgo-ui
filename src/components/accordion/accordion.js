@@ -17,7 +17,9 @@
  * @tag forgo-accordion
  * @attr {boolean} single - At most one item open at a time.
  * @attr {number} [heading-level=3] - Heading level (1–6) for every item; items may override.
+ * @attr {'ghost'|'outline'|'soft'} [variant=ghost] - Rules between sections, a box around them, or a filled box.
  * @slot - The <forgo-accordion-item>s.
+ * @csspart group - The wrapper around the sections.
  */
 import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
@@ -28,13 +30,15 @@ import { ring } from '../../shared/look.js';
 
 const itemStyles = css`
   :host { display: block; width: 100%; box-sizing: border-box; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  /* inside a box, the last section needs no rule of its own */
+  :host(:last-of-type) { border-bottom-width: var(--_last-rule, var(--forgo-border-width, 1px)); }
   .heading { margin: 0; }
   .trigger {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); width: 100%;
-    padding: var(--forgo-space-3, 12px) var(--forgo-space-2, 8px);
+    padding: var(--forgo-accordion-heading-pad, 9px var(--forgo-space-2, 8px));
     border: 0; background: transparent; text-align: start; cursor: pointer;
     color: var(--forgo-accordion-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font: inherit; font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: 600;
+    font: inherit; font-size: var(--forgo-accordion-font-size, var(--forgo-font-size-sm, 0.8125rem)); font-weight: var(--forgo-accordion-weight, var(--forgo-weight-medium, 500)); line-height: 1.4;
     border-radius: var(--forgo-radius-control, 4px);
   }
   .trigger:hover { background: var(--forgo-accordion-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
@@ -54,7 +58,10 @@ const itemStyles = css`
     transition: grid-template-rows var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)), visibility 0s;
   }
   .content { overflow: hidden; }
-  .inner { padding: 0 var(--forgo-space-2, 8px) var(--forgo-accordion-pad, var(--forgo-space-3, 12px)); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, 0.8125rem); }
+  .inner {
+    padding: var(--forgo-accordion-content-pad, 2px var(--forgo-space-2, 8px) var(--forgo-space-3, 12px));
+    color: var(--forgo-accordion-content-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-size: var(--forgo-font-size-sm, 0.8125rem); line-height: 1.55;
+  }
   @media (prefers-reduced-motion: reduce) { .panel, :host([open]) .panel, .icon { transition: none; } }
 `;
 
@@ -140,13 +147,23 @@ export class ForgoAccordionItem extends ForgoBase {
 customElements.define('forgo-accordion-item', ForgoAccordionItem);
 
 const groupStyles = css`
-  :host { display: block; width: 100%; box-sizing: border-box; border-top: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  :host { display: block; width: 100%; box-sizing: border-box; }
+  .group { border-top: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  /* one box around the sections */
+  :host(:is([variant="outline"], [variant="soft"])) .group {
+    --_last-rule: 0px;
+    padding: 0 4px;
+    border: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    border-radius: var(--forgo-accordion-radius, var(--forgo-radius-panel, 4px));
+  }
+  :host([variant="soft"]) .group { background: var(--forgo-accordion-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); }
 `;
 
 export class ForgoAccordion extends ForgoBase {
+  static observedAttributes = ['single', 'heading-level'];
   constructor() {
     super();
-    this.createShadow(groupStyles).innerHTML = '<slot></slot>';
+    this.createShadow(groupStyles).innerHTML = '<div class="group" part="group"><slot></slot></div>';
     /* single: opening one closes the others */
     this.addEventListener('toggle', e => {
       const item = e.target;
@@ -154,6 +171,13 @@ export class ForgoAccordion extends ForgoBase {
       for (const other of this.items) if (other !== item) other.toggle(false);
     });
     this.addEventListener('keydown', e => this._onKey(e));
+  }
+
+  attributeChangedCallback(name) {
+    if (!this.isConnected) return;
+    if (name === 'heading-level') { for (const i of this.items) i._sync(); return; }
+    /* turning single on keeps the first open section */
+    if (this.hasAttribute('single')) for (const i of this.items.filter(x => x.open).slice(1)) i.toggle(false);
   }
 
   get items() { return [...this.children].filter(el => el instanceof ForgoAccordionItem); }

@@ -32,9 +32,9 @@ const itemStyles = css`
   :host([hidden]) { display: none; }
   .row {
     display: flex; align-items: center; box-sizing: border-box;
-    gap: var(--forgo-tree-gap, var(--forgo-space-1, 4px));
-    min-height: var(--forgo-tree-row-h, 28px);
-    padding: 0 var(--forgo-tree-pad-x, 6px);
+    gap: var(--forgo-tree-gap, 6px);
+    min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 24px));
+    padding: 0 var(--forgo-tree-pad-x, 4px);
     border-radius: var(--forgo-tree-radius, var(--forgo-radius-control, 4px));
     color: var(--forgo-tree-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     font-size: var(--forgo-tree-font-size, var(--forgo-font-size-sm, 0.8125rem));
@@ -63,11 +63,18 @@ const itemStyles = css`
   :host(:dir(rtl):state(expanded)) .toggle { transform: rotate(90deg); }
   .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="icon"]), ::slotted([slot="end"]) { display: inline-flex; flex-shrink: 0; }
-  .group { padding-inline-start: var(--forgo-tree-indent, 16px); }
+  ::slotted([slot="icon"]) { color: var(--forgo-tree-icon-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  /* a guide line under each open branch, below the middle of its arrow */
+  .group { position: relative; padding-inline-start: var(--forgo-tree-indent, 16px); }
+  .group::before {
+    content: ''; position: absolute; top: 0; bottom: 0; pointer-events: none;
+    inset-inline-start: calc(var(--forgo-tree-pad-x, 4px) + 8px);
+    border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-tree-guide, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+  }
   .group[hidden] { display: none; }
   .loading {
-    display: none; min-height: var(--forgo-tree-row-h, 28px); align-items: center;
-    padding-inline-start: calc(var(--forgo-tree-pad-x, 6px) + 20px);
+    display: none; min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 24px)); align-items: center;
+    padding-inline-start: calc(var(--forgo-tree-pad-x, 4px) + 22px);
     color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
     font-size: var(--forgo-font-size-xs, 0.6875rem);
   }
