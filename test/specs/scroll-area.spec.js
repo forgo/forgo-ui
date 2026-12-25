@@ -116,4 +116,12 @@ suite('forgo-scroll-area', api => {
     await expect(() => getComputedStyle(area().viewport).maskImage).toBe('none');
     await expect(() => getComputedStyle(area().viewport).scrollbarWidth).toBe('none');
   });
+
+  test.fixme('scroll buttons are centred on the row', async ({ mount, expect }) => {
+    await mount(H('buttons'));
+    const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    const end = () => area().shadowRoot.querySelector('.btn.end');
+    await expect(() => getComputedStyle(end()).display === 'none').toBe(false);
+    await expect(() => Math.abs(mid(end()) - mid(document.getElementById('c0'))) <= 1).toBe(true);
+  });
 });

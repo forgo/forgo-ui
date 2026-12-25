@@ -189,4 +189,12 @@ suite('forgo-tabs', api => {
     await expect(() => ['a', 'b', 'd'].includes(host.value)).toBe(true);
     await expect(() => document.activeElement === document.body).toBe(false);
   });
+
+  test.fixme('overflow: a wide selected tab from the end still fits in the strip', async ({ mount, expect }) => {
+    await mount(`<div style="width:300px"><forgo-tabs-line overflow value="wide">${[1, 2, 3, 4, 5, 6].map(i => `<forgo-tab value="t${i}">Tab ${i}</forgo-tab>`).join('')}<forgo-tab value="wide">A much longer tab title</forgo-tab></forgo-tabs-line></div>`);
+    const host = document.querySelector('forgo-tabs-line');
+    const right = el => el.getBoundingClientRect().right;
+    await expect(() => host.querySelector('[value="wide"]').hidden).toBe(false);
+    await expect(() => right(host.shadowRoot.querySelector('.overflow')) <= right(host) + 0.5).toBe(true);
+  });
 });

@@ -46,4 +46,10 @@ suite('forgo-badge', api => {
     const host = await mount('<forgo-badge variant="solid" color="success">Live</forgo-badge>');
     await expect(() => getComputedStyle(box(host)).backgroundColor).toBe('rgb(34, 197, 94)');
   });
+
+  test.fixme('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
+    await mount('<forgo-badge>gypsy</forgo-badge>');
+    const text = () => document.querySelector('forgo-badge').shadowRoot.querySelector('.text');
+    await expect(() => text().scrollHeight - text().clientHeight).toBe(0);
+  });
 });

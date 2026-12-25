@@ -232,4 +232,28 @@ suite('forgo-select', api => {
     await user.click(trigger);
     await expect(() => ctxs.filter(c => c[0] === 'v').at(-1)[1]).toBe(true);    // ctx.selected
   });
+
+  test.fixme('the list closes when its field scrolls out of view', async ({ mount, user, expect }) => {
+    const box = await mount(`<div style="height:120px;overflow:auto"><forgo-select id=s aria-label="S"><option value=a>A</option><option value=b>B</option></forgo-select><div style="height:900px"></div></div>`);
+    const list = () => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-dropdown');
+    await user.click('#s');
+    await expect(() => list().matches(':popover-open')).toBe(true);
+    box.scrollTop = 500;
+    await expect(() => list().matches(':popover-open')).toBe(false);
+  });
+
+  test.fixme('group headings stay when a long list is virtualized', async ({ mount, user, expect }) => {
+    const opts = g => Array.from({ length: 150 }, (_, i) => `<option value="${g}${i}">${g} ${i}</option>`).join('');
+    await mount(`<forgo-select id=s aria-label="S"><optgroup label="Fruit">${opts('f')}</optgroup><optgroup label="Tools">${opts('t')}</optgroup></forgo-select>`);
+    await user.click('#s');
+    await expect(() => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-group')?.textContent).toBe('Fruit');
+  });
+
+  test.fixme('searching highlights the matching text', async ({ mount, user, expect }) => {
+    await mount('<forgo-select id=s search aria-label="S"><option value=a>Apple</option><option value=b>Banana</option></forgo-select>');
+    await user.click('#s');
+    await expect(() => document.getElementById('s').shadowRoot.activeElement?.localName).toBe('input');
+    await user.type('nan');
+    await expect(() => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-option mark')?.textContent).toBe('nan');
+  });
 });
