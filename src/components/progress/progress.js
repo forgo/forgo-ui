@@ -19,7 +19,7 @@
  *   el.levelFor = ({ value, min, max, ratio, percent }) => ({ color, label, name })
  *                                            last and strongest: any generator you like
  * A levelchange event fires when the resolved level changes. Colors are library
- * names (success, warn, danger, accent, confidential, neutral) or any CSS color.
+ * names (neutral, accent, success, warn, danger) or any CSS color.
  *
  * Both are named by aria-label / <label for>. The indeterminate bar animates only
  * when motion is allowed.
@@ -32,18 +32,19 @@ import { setState } from '../../shared/states.js';
 import { parseRange } from '../../shared/range-query.js';
 import { themeColor, colorScale } from '../../shared/color-scale.js';
 import './level.js';
+import { INTENTS, rest } from '../../shared/look.js';
 
 const styles = css`
   :host { display: flex; align-items: center; gap: var(--forgo-space-3, 12px); width: 100%; }
   .track {
     position: relative; flex: 1; overflow: hidden;
     height: var(--forgo-progress-h, 6px); border-radius: var(--forgo-progress-radius, 999px);
-    background: var(--forgo-progress-track-bg, var(--forgo-surface-2, #232329));
+    background: var(--forgo-progress-track-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
   }
   .fill {
     height: 100%; width: calc(var(--f, 0) * 100%); border-radius: inherit;
     /* a level's color (set per value) wins over the theme default */
-    background: var(--_level, var(--forgo-progress-fill-bg, var(--forgo-accent, #6d9cff)));
+    background: var(--_level, var(--forgo-progress-fill-bg, ${rest('accent')}));
     transition: width var(--forgo-transition, 150ms ease), background-color var(--forgo-transition, 150ms ease);
   }
   :host(:state(indeterminate)) .fill { width: 35%; position: absolute; animation: slide 1.4s ease-in-out infinite; }
@@ -52,13 +53,13 @@ const styles = css`
     :host(:state(indeterminate)) .fill { animation: none; left: 0; width: 100%; opacity: 0.5; }
     .fill { transition: none; }
   }
-  .value { font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .value { font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 
 const num = (el, a, d) => { const v = parseFloat(el.getAttribute(a)); return Number.isFinite(v) ? v : d; };
 
-const LEVEL_ATTRS = ['when', 'color', 'label', 'name'];
+const LEVEL_ATTRS = ['when', 'intent', 'color', 'label', 'name'];
 const stateName = n => String(n ?? '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 
 /* "cond: color; cond: color" → rules */
@@ -68,14 +69,14 @@ function parseLevels(text) {
     if (at < 0) return null;
     const range = parseRange(part.slice(0, at));
     const color = part.slice(at + 1).trim();
-    return range ? { test: range.test, color, name: color in { success: 1, warn: 1, danger: 1, accent: 1, confidential: 1, neutral: 1 } ? color : null } : null;
+    return range ? { test: range.test, ...(INTENTS.includes(color) ? { intent: color, name: color } : { color, name: null }) } : null;
   }).filter(Boolean);
 }
 
-/* a rule from an object ({ when | test, color, label, name }) or a <forgo-level> */
-function toRule({ when, test, color, label, name }) {
+/* a rule from an object ({ when | test, intent, color, label, name }) or a <forgo-level> */
+function toRule({ when, test, intent, color, label, name }) {
   const t = typeof test === 'function' ? test : when == null || when === '' ? () => true : parseRange(when)?.test;
-  return t ? { test: t, color, label, name } : null;
+  return t ? { test: t, intent, color, label, name } : null;
 }
 
 class ForgoGauge extends ForgoBase {
@@ -109,7 +110,7 @@ class ForgoGauge extends ForgoBase {
   get value() { return num(this, 'value', NaN); }
   set value(v) { if (v == null) this.removeAttribute('value'); else this.setAttribute('value', String(v)); }
 
-  /** Level rules from code: [{ when | test, color, label, name }]. */
+  /** Level rules from code: [{ when | test, intent | color, label, name }]. */
   get levels() { return this._levels; }
   set levels(list) { this._levels = Array.isArray(list) ? list : []; this._sync(); }
 
@@ -134,7 +135,8 @@ class ForgoGauge extends ForgoBase {
     const out = { color: null, label: null, name: null };
     const merge = r => {
       if (!r) return;
-      if (r.color != null && r.color !== '') { const c = themeColor(r.color); if (c) out.color = c; }
+      if (r.intent) out.color = themeColor(r.intent) ?? out.color;
+      if (r.color && !INTENTS.includes(r.color)) out.color = themeColor(r.color) ?? out.color;
       if (r.label != null && r.label !== '') out.label = String(r.label);
       if (r.name != null && r.name !== '') out.name = stateName(r.name);
     };
@@ -179,8 +181,8 @@ class ForgoGauge extends ForgoBase {
  * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {string} levels - Level rules: "percent = 100: success" (see forgo-level).
  * @attr {string} color-scale - A continuous fill color along the range: "accent, success".
- * @prop {Array} levels - Level rules from code: [{ when | test, color, label, name }].
- * @prop {Function|null} levelFor - ({ value, min, max, ratio, percent }) → { color, label, name }: applied last.
+ * @prop {Array} levels - Level rules from code: [{ when | test, intent | color, label, name }].
+ * @prop {Function|null} levelFor - ({ value, min, max, ratio, percent }) → { intent | color, label, name }: applied last.
  * @prop {Object} level - The resolved level { color, label, name }.
  * @event levelchange - The resolved level changed (detail { color, label, name, previous }).
  * @csspart track - The track.
@@ -232,8 +234,8 @@ export class ForgoProgress extends ForgoGauge {
  * @attr {string} width - Fixed overall width ("300" = px, or any CSS length); the track takes what's left.
  * @attr {string} levels - Level rules: "value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger".
  * @attr {string} color-scale - A continuous fill color along the range: "success, warn, danger" (stops may carry positions: "success, warn 70%, danger").
- * @prop {Array} levels - Level rules from code: [{ when | test, color, label, name }].
- * @prop {Function|null} levelFor - ({ value, min, max, ratio, percent }) → { color, label, name }: applied last.
+ * @prop {Array} levels - Level rules from code: [{ when | test, intent | color, label, name }].
+ * @prop {Function|null} levelFor - ({ value, min, max, ratio, percent }) → { intent | color, label, name }: applied last.
  * @prop {Object} level - The resolved level { color, label, name }.
  * @event levelchange - The resolved level changed (detail { color, label, name, previous }).
  * @csspart track - The track.

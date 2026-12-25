@@ -2,13 +2,15 @@
  * An icon-only button.
  *
  *   <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
- *   <forgo-icon-button icon="trash" label="Delete" variant="danger" size="sm"></forgo-icon-button>
+ *   <forgo-icon-button icon="trash" label="Delete" intent="danger" size="sm"></forgo-icon-button>
  *   <forgo-icon-button toggle icon="bold" label="Bold"></forgo-icon-button>
  *
  * @tag forgo-icon-button
  * @attr {string} icon - Registered icon name.
  * @attr {string} label - Accessible name (required; host aria-label wins).
- * @attr {'primary'|'danger'|'ghost'} variant - Style (theme/vocabulary.css).
+ * @attr {'solid'|'soft'|'outline'|'ghost'} [variant=ghost] - How strong it looks.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What it means; the theme picks the color. Any other word is an app's own intent.
+ * @attr {string} color - Any CSS color instead of an intent's; its states and text color are worked out from it.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {boolean} toggle - Clicks flip pressed and fire change.
  * @attr {boolean} pressed - On (exposes aria-pressed).
@@ -19,8 +21,11 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
+import { ring, soft, text, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
 
 const styles = css`
+  /* quiet until hovered */
+  :host(:is(:not([intent]), [intent="neutral"]):not([color], [variant="solid"]):not(:hover)) { --_v-fg: ${text('neutral')}; }
   :host {
     display: inline-flex;
   }
@@ -31,10 +36,10 @@ const styles = css`
     width: var(--forgo-icon-button-size, var(--_size-h, 28px));
     height: var(--forgo-icon-button-size, var(--_size-h, 28px));
     padding: 0;
-    border: 1px solid var(--forgo-icon-button-border, transparent);
+    border: var(--forgo-border-width, 1px) solid var(--forgo-icon-button-border, var(--_v-bd));
     border-radius: var(--forgo-icon-button-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-icon-button-bg, transparent);
-    color: var(--forgo-icon-button-fg, var(--forgo-text-2, #a1a1aa));
+    background: var(--forgo-icon-button-bg, var(--_v-bg));
+    color: var(--forgo-icon-button-fg, var(--_v-fg));
     cursor: pointer;
     transition: var(--forgo-icon-button-transition, var(--forgo-transition, 150ms ease));
     transition-property: background, color, border-color, box-shadow;
@@ -49,25 +54,36 @@ const styles = css`
     height: var(--forgo-icon-button-icon-size, var(--_size-glyph, 16px));
   }
   button:hover {
-    background: var(--forgo-icon-button-bg-hover, var(--forgo-hover-bg, #232329));
-    color: var(--forgo-icon-button-fg-hover, var(--forgo-text, #fafafa));
+    background: var(--forgo-icon-button-bg-hover, var(--_v-bg));
+    color: var(--forgo-icon-button-fg-hover, var(--_v-fg));
+    border-color: var(--forgo-icon-button-border, var(--_v-bd));
+  }
+  button:active {
+    background: var(--forgo-icon-button-bg-active, var(--_v-bg));
+    color: var(--forgo-icon-button-fg-active, var(--_v-fg));
+    border-color: var(--forgo-icon-button-border, var(--_v-bd));
   }
   :host([pressed]) button {
-    background: var(--forgo-icon-button-bg-pressed, var(--forgo-accent-soft, #6d9cff26));
-    color: var(--forgo-icon-button-fg-pressed, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-icon-button-bg-pressed, ${soft('accent')});
+    color: var(--forgo-icon-button-fg-pressed, ${text('accent')});
   }
   button:focus-visible {
-    box-shadow: var(--forgo-icon-button-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    box-shadow: var(--forgo-icon-button-focus-ring, ${ring});
     outline: none;
   }
 `;
 
+/* one sheet, shared by every instance */
+const look = css`${intentStyles()}${variantStyles('ghost')}`;
+const LOOK = { variant: 'ghost' };
+
 export class ForgoIconButton extends ForgoBase {
-  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle'];
+  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle', 'variant', 'intent', 'color'];
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([look, styles]);
+    this._internals = this.attachInternals();
     /* Built once; attributes update it in place so focus survives. */
     this._btn = document.createElement('button');
     this._btn.type = 'button';
@@ -81,6 +97,7 @@ export class ForgoIconButton extends ForgoBase {
   }
 
   connectedCallback() {
+    syncLook(this, this._internals, LOOK);
     this._sync('icon');
     this._sync('label');
     this._sync('disabled');
@@ -90,7 +107,8 @@ export class ForgoIconButton extends ForgoBase {
   attributeChangedCallback(name) { this._sync(name); }
 
   _sync(name) {
-    if (name === 'icon') this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); // tenet-ok: registry SVG
+    if (name === 'variant' || name === 'intent' || name === 'color') syncLook(this, this._internals, LOOK);
+    else if (name === 'icon') this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); // tenet-ok: registry SVG
     else if (name === 'label' || name === 'aria-label') syncLabel(this, null, this._btn, { attr: 'label' });
     else if (name === 'disabled') this._btn.disabled = isDisabled(this);
     else if (name === 'pressed' || name === 'toggle') {

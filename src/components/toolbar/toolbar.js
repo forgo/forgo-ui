@@ -17,7 +17,7 @@
  *
  * @tag forgo-toolbar
  * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
- * @attr {'surface'} variant - A filled, bordered bar.
+ * @attr {'soft'|'ghost'} [variant=ghost] - soft: a filled, bordered bar.
  * @attr {'sm'|'md'|'lg'} size - Passed to unsized controls inside.
  * @slot - The controls; <hr> becomes a separator.
  */
@@ -27,6 +27,7 @@ import { composedContains, focusControl } from '../../shared/trigger.js';
 import { ownsKey } from '../../shared/key-owner.js';
 import { isRtl } from '../../shared/dir.js';
 import { nextIndex } from '../../shared/list-keys.js';
+import { borderHover } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -34,18 +35,18 @@ const styles = css`
     gap: var(--forgo-toolbar-gap, var(--forgo-space-1, 4px));
     padding: var(--forgo-toolbar-pad, 0);
     background: var(--forgo-toolbar-bg, transparent);
-    border: 1px solid var(--forgo-toolbar-border, transparent);
+    border: var(--forgo-border-width, 1px) solid var(--forgo-toolbar-border, transparent);
     border-radius: var(--forgo-toolbar-radius, var(--forgo-radius-control, 4px));
   }
-  :host([variant="surface"]) {
+  :host([variant="soft"]) {
     padding: var(--forgo-toolbar-pad, 4px);
-    background: var(--forgo-toolbar-bg, var(--forgo-surface, #1a1a1f));
-    border-color: var(--forgo-toolbar-border, var(--forgo-border, #27272a));
+    background: var(--forgo-toolbar-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
+    border-color: var(--forgo-toolbar-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
   :host([orientation="vertical"]) { display: inline-flex; flex-direction: column; align-items: stretch; }
   ::slotted(hr) {
     align-self: stretch; width: 1px; height: auto; margin: 2px var(--forgo-space-1, 4px); border: 0;
-    background: var(--forgo-toolbar-sep, var(--forgo-border-hover, #3f3f46));
+    background: var(--forgo-toolbar-sep, ${borderHover});
   }
   :host([orientation="vertical"]) ::slotted(hr) { width: auto; height: 1px; margin: var(--forgo-space-1, 4px) 2px; }
 `;

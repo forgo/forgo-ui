@@ -54,6 +54,7 @@ import './shared-ids.spec.js';
 import './shared-insets.spec.js';
 import './shared-key-owner.spec.js';
 import './shared-list-keys.spec.js';
+import './shared-look.spec.js';
 import './shared-menu-panel.spec.js';
 import './shared-numeric.spec.js';
 import './shared-option-query.spec.js';

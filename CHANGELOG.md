@@ -1,5 +1,53 @@
 # Changelog
 
+## Unreleased (v0.4) — one language for looks
+
+### Breaking renames (no aliases; pre-1.0)
+
+**Attributes**
+
+| Before | After |
+|---|---|
+| button, icon-button `variant="primary"` | `variant="solid" intent="accent"` |
+| button `variant="danger"` / `"success"` / `"warn"` | `variant="solid" intent="danger"` … |
+| icon-button, menu-item `variant="danger"` | `intent="danger"` |
+| badge, slider, tabs, `forgo-level` `color="success"` … | `intent="success"` … (`color` is now any CSS color) |
+| `forgo-alert kind="warn"` | `intent="warn"` (with none, an alert is neutral, not blue) |
+| `forgo-modal danger`, `ForgoConfirm.show(…, { danger: true })` | `intent="danger"`, `{ intent: 'danger' }` |
+| `ForgoToast.show(…, { kind: 'ok' / 'err' / 'info' })` | `{ intent: 'success' / 'danger' }`, or none |
+| toolbar `variant="surface"` | `variant="soft"` |
+| `color="confidential"` | an intent of your own: `[intent="confidential"] { --forgo-intent: #7c3aed; }` |
+
+**Custom properties**
+
+| Before | After |
+|---|---|
+| `--forgo-text`, `-text-2`, `-text-muted` | `--forgo-fg`, `-fg-2`, `-fg-muted` |
+| `--forgo-text-sm` … (sizes), `--forgo-<tag>-text` | `--forgo-font-size-sm` …, `--forgo-<tag>-font-size` |
+| `--forgo-surface-2` | `--forgo-surface-raised` |
+| `--forgo-color-*` | gone: set the role itself (`--forgo-bg`, `--forgo-accent` …) |
+| `--forgo-accent-soft-border` | `--forgo-accent-border` |
+| `--forgo-focus-ring(-danger)` | `--forgo-ring(-danger)` |
+| `--forgo-radius`, `--forgo-radius-sm` | `--forgo-radius-panel`, `--forgo-radius-control` |
+| `--forgo-code-keyword`, `--forgo-code-editor-keyword` … | `--forgo-syntax-<role>`, one palette for both |
+| `--forgo-date-picker-selected-bg` / `-fg`, `-today` | `-bg-selected` / `-fg-selected`, `-fg-today` |
+| `--forgo-file-drop-*-active`, `--forgo-combobox-option-bg-active` | `-over`, `-highlighted` |
+
+`theme/vocabulary.css` and `theme/forgo-theme.css` are gone: variants work with no stylesheet.
+
+### Theme
+- Colors are `light-dark()` pairs, written once. Hover, press, tint, border, focus ring, shadow and the
+  text on a color are worked out from them (`shared/look.js`), on any element, and can each be set exactly.
+- A pressed look for buttons; `--forgo-hover-shift`, `--forgo-active-shift`, `--forgo-soft-strength`,
+  `--forgo-shadow-strength`, `--forgo-density`, `--forgo-border-width`.
+- Text on every variant, intent and color reaches 4.5:1 at rest, hovered and held. Muted text is a little
+  stronger for the same reason.
+- **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
+
+### New
+- `forgo-code-editor`: many cursors, VS Code's keys and mouse, folding; highlighting from an engine handed to it.
+- Fixed: button and badge labels cut off the tails of g, p, y.
+
 ## Unreleased (v0.3)
 
 ### New components

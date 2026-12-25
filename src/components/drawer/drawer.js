@@ -72,6 +72,7 @@ import { scrollParents } from '../../shared/positioning.js';
 import { frameThrottle } from '../../shared/frame.js';
 import { lockScroll } from '../../shared/scroll-lock.js';
 import { cssLength } from '../../shared/css-length.js';
+import { overlay, ring, shadow } from '../../shared/look.js';
 
 const D = 'var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease))';
 const styles = css`
@@ -86,7 +87,7 @@ const styles = css`
     position: fixed; inset: var(--_t) var(--_r) var(--_b) var(--_l);
     width: auto; height: auto; max-width: none; max-height: none;
     margin: 0; padding: 0; border: 0; box-sizing: border-box;
-    background: transparent; color: var(--forgo-drawer-fg, var(--forgo-text, #fafafa));
+    background: transparent; color: var(--forgo-drawer-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     overflow: clip;
     transition: display ${D} allow-discrete, overlay ${D} allow-discrete;
   }
@@ -98,34 +99,34 @@ const styles = css`
   dialog::backdrop {
     box-sizing: border-box; inset: 0; border-style: solid; border-color: transparent;
     border-width: var(--_t) var(--_r) var(--_b) var(--_l); background-clip: padding-box;
-    background-color: var(--forgo-drawer-backdrop, var(--forgo-overlay-bg, rgba(0, 0, 0, 0.6)));
+    background-color: var(--forgo-drawer-backdrop, ${overlay});
   }
 
   .sheet {
     position: absolute; box-sizing: border-box; pointer-events: auto;
     /* only the body scrolls — never the sheet itself */
     display: flex; flex-direction: column; overflow: hidden;
-    background: var(--forgo-drawer-bg, var(--forgo-surface-sunken, #111113));
-    box-shadow: var(--forgo-drawer-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.5)));
+    background: var(--forgo-drawer-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    box-shadow: var(--forgo-drawer-shadow, ${shadow.lg});
     --_off: translateX(100%);
     transition: transform ${D}, opacity ${D};
   }
   /* docked to its side; sized by the size attribute (--_size), else --forgo-drawer-size, never beyond the region */
   :host(:not([side])) .sheet, :host([side="right"]) .sheet {
     top: 0; bottom: 0; right: 0; width: var(--_size, var(--forgo-drawer-size, min(420px, 90%))); max-width: 100%;
-    border-left: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
+    border-left: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
   :host([side="left"]) .sheet {
     top: 0; bottom: 0; left: 0; width: var(--_size, var(--forgo-drawer-size, min(420px, 90%))); max-width: 100%;
-    border-right: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateX(-100%);
+    border-right: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); --_off: translateX(-100%);
   }
   :host([side="top"]) .sheet {
     left: 0; right: 0; top: 0; height: var(--_size, var(--forgo-drawer-size, min(420px, 70%))); max-height: 100%;
-    border-bottom: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateY(-100%);
+    border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); --_off: translateY(-100%);
   }
   :host([side="bottom"]) .sheet {
     left: 0; right: 0; bottom: 0; height: var(--_size, var(--forgo-drawer-size, min(420px, 70%))); max-height: 100%;
-    border-top: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); --_off: translateY(100%);
+    border-top: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); --_off: translateY(100%);
   }
   /* slide-from overrides the direction (the frame clips it to the region) */
   :host([slide-from="right"]) .sheet { --_off: translateX(100%); }
@@ -142,22 +143,22 @@ const styles = css`
   .header {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px);
     padding: var(--forgo-space-3, 12px) var(--forgo-space-4, 16px);
-    border-bottom: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a));
+    border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
   .header.empty { justify-content: flex-end; }
-  .title { flex: 1; margin: 0; font-size: var(--forgo-text-base, 0.875rem); font-weight: 600; }
+  .title { flex: 1; margin: 0; font-size: var(--forgo-font-size-base, 0.875rem); font-weight: 600; }
   .header.empty .title { display: none; }
   .close {
     display: inline-flex; align-items: center; justify-content: center;
     width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
-    background: transparent; color: var(--forgo-text-2, #a1a1aa); cursor: pointer;
+    background: transparent; color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer;
   }
-  .close:hover { background: var(--forgo-surface-2, #232329); color: var(--forgo-text, #fafafa); }
-  .close:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
+  .close:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .close:focus-visible { outline: none; box-shadow: ${ring}; }
   .close svg { width: 16px; height: 16px; }
   :host([no-close-button]) .close { display: none; }
   .body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--forgo-drawer-pad, var(--forgo-space-4, 16px)); }
-  .footer { padding: var(--forgo-space-3, 12px) var(--forgo-space-4, 16px); border-top: 1px solid var(--forgo-drawer-border, var(--forgo-border, #27272a)); }
+  .footer { padding: var(--forgo-space-3, 12px) var(--forgo-space-4, 16px); border-top: var(--forgo-border-width, 1px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
   .footer.empty { display: none; }
 `;
 

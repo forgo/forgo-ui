@@ -20,21 +20,22 @@
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
+import { ring, shadow } from '../../shared/look.js';
 
 const triggerStyles = css`
   :host { display: inline-flex; align-items: center; vertical-align: middle; }
   .trigger {
     display: inline-flex; align-items: center;
-    color: var(--forgo-tooltip-trigger-fg, var(--forgo-text-muted, #71717a));
+    color: var(--forgo-tooltip-trigger-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
     cursor: help; line-height: 0; outline: none;
   }
   .trigger:hover, .trigger:focus-visible {
-    color: var(--forgo-tooltip-trigger-fg-hover, var(--forgo-text-2, #a1a1aa));
+    color: var(--forgo-tooltip-trigger-fg-hover, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
   }
   .trigger svg { width: 14px; height: 14px; }
   .trigger:focus-visible {
     border-radius: 50%;
-    box-shadow: var(--forgo-tooltip-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    box-shadow: var(--forgo-tooltip-focus-ring, ${ring});
   }
 `;
 
@@ -45,12 +46,12 @@ const panelStyles = css`
     z-index: var(--forgo-z-dropdown, 10000);
     max-width: var(--forgo-tooltip-max-width, 280px);
     padding: var(--forgo-tooltip-pad-y, 8px) var(--forgo-tooltip-pad-x, 12px);
-    background: var(--forgo-tooltip-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-tooltip-border, var(--forgo-border, #27272a));
+    background: var(--forgo-tooltip-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-tooltip-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-tooltip-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
-    font-size: var(--forgo-tooltip-text, var(--forgo-text-xs, 0.6875rem));
-    color: var(--forgo-tooltip-fg, var(--forgo-text-2, #a1a1aa));
+    box-shadow: var(--forgo-tooltip-shadow, ${shadow.lg});
+    font-size: var(--forgo-tooltip-font-size, var(--forgo-font-size-xs, 0.6875rem));
+    color: var(--forgo-tooltip-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     line-height: 1.5;
   }
   .tip.open { display: block; }

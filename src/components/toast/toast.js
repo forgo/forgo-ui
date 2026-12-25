@@ -4,17 +4,18 @@
  * Usage:
  *   ForgoToast.ok('Saved successfully');
  *   ForgoToast.err('Something went wrong');
- *   ForgoToast.show('Copied', { kind: 'info', duration: 1500 });
- *   ForgoToast.show('Offline', { kind: 'err', duration: 0 });   // stays until clicked
+ *   ForgoToast.show('Copied', { duration: 1500 });
+ *   ForgoToast.show('Offline', { intent: 'danger', duration: 0 });   // stays until clicked
  *   ForgoToast.clear();
  *
  * Creates a self-shadowed toast container on document.body. Text is always
  * rendered as text. Accessibility: two persistent live regions — polite
- * (role=status) for ok/info, assertive (role=alert) for err — and content is
+ * (role=status), assertive (role=alert) for danger and warn — and content is
  * only inserted once a region exists, so screen readers announce it. Timers
  * pause while a toast is hovered (WCAG 2.2.1); click dismisses.
  */
 import { css, panelHost } from '../base.js';
+import { line, shadow, text } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -26,15 +27,14 @@ const styles = css`
   .toast {
     pointer-events: auto; cursor: pointer;
     padding: var(--forgo-space-3, 12px) var(--forgo-space-5, 20px);
-    border-radius: var(--forgo-radius, 4px);
-    font-size: var(--forgo-text-base, 0.875rem); font-weight: 500;
-    box-shadow: var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5));
-    background: var(--forgo-toast-bg, var(--forgo-surface-sunken, #111113));
+    border-radius: var(--forgo-radius-panel, 4px);
+    font-size: var(--forgo-font-size-base, 0.875rem); font-weight: 500;
+    box-shadow: ${shadow.lg};
+    background: var(--forgo-toast-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
   }
   .region { display: contents; }
-  .toast.info { color: var(--forgo-text, #fafafa); border: 1px solid var(--forgo-border, #27272a); }
-  .toast.ok { color: var(--forgo-success, #22c55e); border: 1px solid var(--forgo-success-border, #22c55e30); }
-  .toast.err { color: var(--forgo-danger, #ef4444); border: 1px solid var(--forgo-danger-border, #ef444430); }
+  .toast { color: var(--forgo-toast-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
+  ${['accent', 'success', 'warn', 'danger'].map(n => `.toast.${n} { color: ${text(n)}; border-color: ${line(n)}; }`).join('\n  ')}
 `;
 
 export class ForgoToast {
@@ -61,19 +61,19 @@ export class ForgoToast {
 
   /**
    * @param {string} text
-   * @param {{ kind?: 'ok'|'err'|'info', duration?: number }} [opts] duration ms (0 = sticky), default 3000
+   * @param {{ intent?: 'neutral'|'accent'|'success'|'warn'|'danger', duration?: number }} [opts] duration ms (0 = sticky), default 3000
    * @returns {Promise<HTMLElement>} the toast element
    */
   static async show(text, opts = {}) {
-    const kind = opts.kind || 'info';
+    const intent = opts.intent || 'neutral';
     const duration = opts.duration ?? 3000;
     const el = document.createElement('div');
-    el.className = 'toast ' + kind;
+    el.className = 'toast ' + intent;
     el.textContent = text;
     el.onclick = () => { el.remove(); };
 
     await ForgoToast._container();
-    (kind === 'err' ? ForgoToast._assertive : ForgoToast._polite).appendChild(el);
+    (intent === 'danger' || intent === 'warn' ? ForgoToast._assertive : ForgoToast._polite).appendChild(el);
 
     if (duration > 0) {
       /* pausable countdown: hovering stops the clock */
@@ -86,8 +86,8 @@ export class ForgoToast {
     return el;
   }
 
-  static ok(text, opts) { return ForgoToast.show(text, { ...opts, kind: 'ok' }); }
-  static err(text, opts) { return ForgoToast.show(text, { ...opts, kind: 'err' }); }
+  static ok(text, opts) { return ForgoToast.show(text, { ...opts, intent: 'success' }); }
+  static err(text, opts) { return ForgoToast.show(text, { ...opts, intent: 'danger' }); }
 
   /** Remove every toast. */
   static clear() {

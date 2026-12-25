@@ -105,36 +105,6 @@ import { renderApiPanels } from "./api-panel.js";
   customElements.whenDefined("forgo-layout").then(function () { activate(fromHash()); });
 })();
 
-/* Theme toggle — disable/enable the forgo-theme.css link tag so the
-   user can see what every component looks like with only its built-in
-   defaults (the portability proof). */
-(function () {
-  var ctl = document.getElementById("showcase-theme-toggle");
-  var hint = document.getElementById("showcase-theme-hint");
-  if (!ctl) return;
-  /* Find the theme link by href substring — robust to relative/absolute paths. */
-  var themeLink = null;
-  var links = document.querySelectorAll('link[rel="stylesheet"]');
-  for (var i = 0; i < links.length; i++) {
-    if (links[i].href.indexOf("forgo-theme.css") !== -1) {
-      themeLink = links[i];
-      break;
-    }
-  }
-  function apply() {
-    var off = ctl.value === "Off";
-    if (themeLink) themeLink.disabled = off;
-    if (hint) {
-      hint.textContent = off
-        ? "Disabled — components use only their hard-coded fallback values."
-        : "Loaded — components are skinned by forgo-theme.css.";
-    }
-    document.documentElement.toggleAttribute("data-theme-off", off);
-  }
-  ctl.addEventListener("change", apply);
-  customElements.whenDefined("forgo-segmented").then(apply);
-})();
-
 /* Spacing slider — step through the --space-* scale and update the grid gap */
 (function () {
   var STEPS = [
@@ -216,7 +186,6 @@ import { renderApiPanels } from "./api-panel.js";
     "Success": "success",
     "Warning": "warn",
     "Danger": "danger",
-    "Confidential": "confidential",
   };
   var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
   var SPAN_ATTR = { "Fill": "fill", "Fit": "fit-content" };
@@ -296,7 +265,7 @@ import { renderApiPanels } from "./api-panel.js";
     var color = COLOR_ATTR[ctls.color.value];
     var size = SIZE_ATTR[ctls.size.value];
 
-    if (color && color !== "clear") el.setAttribute("color", color);
+    if (color && color !== "clear") el.setAttribute("intent", color);
     if (size) el.setAttribute("size", size);
     if (orient === "vertical") el.setAttribute("orientation", "vertical");
     if (ctls.overflow.value === "On") el.setAttribute("overflow", "");
@@ -409,10 +378,10 @@ import { renderApiPanels } from "./api-panel.js";
   var SIZE_ATTR = { "Small": "sm", "Default": "", "Large": "lg" };
   var COLOR_VAR = {
     "Default": null,
-    "Accent": "var(--forgo-color-accent)",
-    "Success": "var(--forgo-color-success)",
-    "Warning": "var(--forgo-color-warn)",
-    "Danger": "var(--forgo-color-danger)",
+    "Accent": "var(--forgo-accent)",
+    "Success": "var(--forgo-success)",
+    "Warning": "var(--forgo-warn)",
+    "Danger": "var(--forgo-danger)",
   };
 
   function render() {
@@ -504,7 +473,7 @@ document.addEventListener("click", function (e) {
     case "demo-confirm-danger":
       ForgoConfirm.show(
         "This will permanently delete the resource. This cannot be undone.",
-        { title: "Delete Resource", danger: true },
+        { title: "Delete Resource", intent: "danger" },
       ).then(function (ok) {
         document.getElementById("confirm-result").textContent =
           "Result: " + (ok ? "confirmed" : "cancelled");

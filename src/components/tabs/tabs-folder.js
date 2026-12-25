@@ -14,7 +14,8 @@
  * @attr {'fill'|'fit-content'} span - Tab widths.
  * @attr {'left'|'right'} justify - Align the tabs.
  * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
- * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} color - Selected color (theme/vocabulary.css).
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
+ * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
@@ -31,21 +32,21 @@ import { ForgoTabsBase } from './tabs-base.js';
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 6px 6px 0 0;
-    --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
-    --forgo-tab-bg-selected: var(--forgo-tab-surface, var(--forgo-surface-sunken, #111113));
+    --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    --forgo-tab-bg-selected: var(--forgo-tab-surface, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     --forgo-tabs-gap: 3px;
   }
   .tablist { align-items: flex-end; }
   :host([separator]) .tablist {
-    border-bottom: 1px solid var(--forgo-border, #27272a);
+    border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   ::slotted(forgo-tab) {
-    border: 1px solid transparent;
+    border: var(--forgo-border-width, 1px) solid transparent;
     border-bottom: none;
     margin-bottom: -1px;
   }
   ::slotted(forgo-tab[selected]) {
-    border-color: var(--forgo-border, #27272a);
+    border-color: var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
 
   /* horizontal, tabs hang from a top rail */
@@ -53,16 +54,16 @@ const styleSheet = css`
   :host([tab-position="bottom"]) .tablist { align-items: flex-start; }
   :host([tab-position="bottom"][separator]) .tablist {
     border-bottom: none;
-    border-top: 1px solid var(--forgo-border, #27272a);
+    border-top: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([tab-position="bottom"]) ::slotted(forgo-tab) {
-    border: 1px solid transparent;
+    border: var(--forgo-border-width, 1px) solid transparent;
     border-top: none;
     margin-bottom: 0;
     margin-top: -1px;
   }
   :host([tab-position="bottom"]) ::slotted(forgo-tab[selected]) {
-    border-color: var(--forgo-border, #27272a);
+    border-color: var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
 
   /* vertical: folder tabs on the left rail (default) */
@@ -70,10 +71,10 @@ const styleSheet = css`
   :host([orientation="vertical"]) .tablist { align-items: stretch; }
   :host([orientation="vertical"][separator]) .tablist {
     border-bottom: none;
-    border-right: 1px solid var(--forgo-border, #27272a);
+    border-right: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
-    border: 1px solid transparent;
+    border: var(--forgo-border-width, 1px) solid transparent;
     border-right: none;
     margin-bottom: 0;
     margin-right: -1px;
@@ -82,10 +83,10 @@ const styleSheet = css`
   :host([orientation="vertical"][tab-position="right"]) { --forgo-tab-radius: 0 6px 6px 0; }
   :host([orientation="vertical"][tab-position="right"][separator]) .tablist {
     border-right: none;
-    border-left: 1px solid var(--forgo-border, #27272a);
+    border-left: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([orientation="vertical"][tab-position="right"]) ::slotted(forgo-tab) {
-    border-right: 1px solid transparent;
+    border-right: var(--forgo-border-width, 1px) solid transparent;
     border-left: none;
     margin-right: 0;
     margin-left: -1px;

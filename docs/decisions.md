@@ -1,14 +1,15 @@
 # Language decisions (v0.4)
 
-Settled on the lab page (`language.html`), before changing the library.
+Settled on a comparison page (branch `language-lab`), before changing the library.
 
 **Theme: hybrid.** A theme writes the colors you see at rest, as `light-dark(light, dark)`, plus shape
 (radius, density, shadow and tint strength). Hover, press, tint, border, focus ring and text-on-color are
-derived, and any of them can be set exactly. Derive inside each component, only what it uses: that costs
-the same as deriving once at `:root`; deriving everything in every component costs 2-3 times as much.
+derived, and any of them can be set exactly. Derive inside each component, only what it uses, and hover / press
+only while hovered / pressed: that costs the same as before. Deriving everything up front cost 2-3 times as much.
 
-**Attributes.** `variant` is how strong (`solid soft outline ghost`), `intent` is what it means, `color` is a
-real CSS color. Nothing written means neutral. There is no `primary`.
+**Attributes.** `variant` is how strong (`solid soft outline ghost`), `intent` is what it means
+(`neutral accent success warn danger`, or an app's own word plus `--forgo-intent`), `color` is a real CSS
+color. Nothing written means neutral. There is no `primary`, and no aliases for old names.
 
 **Text color** is picked for contrast in every state (4.5:1 or better), and can be set by hand.
 

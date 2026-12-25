@@ -1,16 +1,16 @@
 /* forgo-ui visual test runner — styled with the library's own tokens. */
 :root {
-  --r-bg: var(--forgo-color-bg, #09090b);
-  --r-panel: var(--forgo-color-bg-1, #111113);
-  --r-raise: var(--forgo-color-bg-2, #1a1a1f);
-  --r-border: var(--forgo-color-border, #27272a);
-  --r-fg: var(--forgo-color-fg, #fafafa);
-  --r-fg-2: var(--forgo-color-fg-2, #a1a1aa);
-  --r-fg-3: var(--forgo-color-fg-3, #71717a);
-  --r-accent: var(--forgo-color-accent, #6d9cff);
-  --r-pass: var(--forgo-color-success, #22c55e);
-  --r-fail: var(--forgo-color-danger, #ef4444);
-  --r-fixme: var(--forgo-color-warn, #f59e0b);
+  --r-bg: var(--forgo-bg);
+  --r-panel: var(--forgo-surface-sunken);
+  --r-raise: var(--forgo-surface);
+  --r-border: var(--forgo-border);
+  --r-fg: var(--forgo-fg);
+  --r-fg-2: var(--forgo-fg-2);
+  --r-fg-3: var(--forgo-fg-muted);
+  --r-accent: var(--forgo-accent);
+  --r-pass: var(--forgo-success);
+  --r-fail: var(--forgo-danger);
+  --r-fixme: var(--forgo-warn);
   --r-mono: var(--forgo-font-mono, ui-monospace, monospace);
 }
 * { box-sizing: border-box; }

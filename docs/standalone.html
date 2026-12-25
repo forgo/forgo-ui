@@ -7,7 +7,8 @@
   var(--forgo-x, <fallback>) declarations. If anything here is illegible or
   unstyled, a component is leaning on the theme and is not truly standalone.
 
-  The <body> carries minimal inline styling so the page itself isn't bare.
+  The <body> carries minimal inline styling so the page itself isn't bare; its
+  color-scheme is what makes the components dark.
 
   For the themed gallery with live controls, see components_showcase.html.
 -->
@@ -17,7 +18,7 @@
   <title>forgo-ui · standalone proof</title>
   <script type="module" src="../src/index.js"></script>
 </head>
-<body style="background:#09090b;color:#fafafa;font-family:system-ui,sans-serif;padding:32px 16px;max-width:960px;margin:0 auto;">
+<body style="color-scheme:dark;background:#09090b;color:#fafafa;font-family:system-ui,sans-serif;padding:32px 16px;max-width:960px;margin:0 auto;">
   <h1 style="margin:0 0 8px">forgo-ui standalone proof</h1>
   <p style="color:#a1a1aa;font-size:0.85rem;max-width:60ch;margin:0 0 32px">
     No theme CSS. No docs CSS. Just <code>src/index.js</code>. Everything below
@@ -129,8 +130,8 @@
   </forgo-accordion>
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-badge / alert / progress</h2>
-  <p><forgo-badge>Draft</forgo-badge> <forgo-badge color="success" variant="solid">Live</forgo-badge></p>
-  <forgo-alert kind="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
+  <p><forgo-badge>Draft</forgo-badge> <forgo-badge intent="success" variant="solid">Live</forgo-badge></p>
+  <forgo-alert intent="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
   <forgo-progress aria-label="Progress" value="60" show-value></forgo-progress>
   <forgo-meter aria-label="Meter" value="0.9" levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
 
@@ -142,7 +143,7 @@
   <forgo-code-editor aria-label="Source" style="height:96px" value="many cursors: Alt+click&#10;undo, folding, VS Code's keys"></forgo-code-editor>
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-toolbar</h2>
-  <forgo-toolbar aria-label="Formatting" variant="surface">
+  <forgo-toolbar aria-label="Formatting" variant="soft">
     <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
     <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
     <hr>
@@ -189,7 +190,7 @@
     <forgo-context-menu>
       <forgo-menu-item icon="copy">Copy</forgo-menu-item>
       <hr>
-      <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+      <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
     </forgo-context-menu>
   </div>
 

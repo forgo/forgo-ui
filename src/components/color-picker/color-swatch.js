@@ -51,18 +51,19 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
 import { onFocusLeave } from '../../shared/trigger.js';
+import { borderHover, ring, shadow } from '../../shared/look.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .trigger {
     display: inline-flex; align-items: center; gap: var(--forgo-space-2, 8px); padding: 3px; margin: 0; font: inherit; cursor: pointer; box-sizing: border-box; min-height: var(--_size-h, 28px);
-    border: 1px solid var(--forgo-color-swatch-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-color-swatch-bg, var(--forgo-surface, #1a1a1f)); color: var(--forgo-text, #fafafa);
+    background: var(--forgo-color-swatch-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f))); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
   :host([show-value]) .trigger { padding-inline-end: 10px; }
-  .trigger:hover { border-color: var(--forgo-border-hover, #3f3f46); }
-  .trigger:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
+  .trigger:hover { border-color: ${borderHover}; }
+  .trigger:focus-visible { outline: none; box-shadow: ${ring}; }
   .chip {
     display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 28px) - 8px)); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 28px) - 8px));
     border-radius: calc(var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px)) - 1px);
@@ -70,15 +71,15 @@ const styles = css`
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   :host([shape="circle"]) .trigger, :host([shape="circle"]) .chip { border-radius: 999px; }
-  .value { display: none; font-size: var(--forgo-text-xs, 0.6875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
+  .value { display: none; font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
   :host([show-value]) .value { display: inline; }
   .panel {
     position: fixed; inset: auto; margin: 0; display: none; color: inherit;
     padding: var(--forgo-color-swatch-panel-pad, 12px);
-    background: var(--forgo-color-swatch-panel-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-color-swatch-panel-border, var(--forgo-border, #27272a));
+    background: var(--forgo-color-swatch-panel-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-panel-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-radius-panel, 4px);
-    box-shadow: var(--forgo-color-swatch-panel-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
+    box-shadow: var(--forgo-color-swatch-panel-shadow, ${shadow.lg});
   }
   .panel.open { display: block; }
 `;

@@ -34,63 +34,51 @@
  * @csspart pre - The scrolling <pre>.
  * @csspart gutter - Line numbers.
  * @csspart code - The <code>.
- * @cssprop --forgo-code-tag - Tags, function names.
- * @cssprop --forgo-code-attr - Attributes, CSS properties.
- * @cssprop --forgo-code-string - Strings, attribute values.
- * @cssprop --forgo-code-number - Numbers, colors, entities.
- * @cssprop --forgo-code-keyword - Keywords.
- * @cssprop --forgo-code-comment - Comments.
- * @cssprop --forgo-code-punct - Punctuation.
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
 import { dedent } from '../../shared/text.js';
 import { loadHighlighter } from './highlighters.js';
+import { ring, syntax, syntaxStyles, text } from '../../shared/look.js';
 
 const BUILTIN = new Map();   // language → highlighter (null: none for it)
 
 const styles = css`
   :host { display: block; min-width: 0; }
   .frame {
-    position: relative; border-radius: var(--forgo-code-radius, var(--forgo-radius, 4px));
-    background: var(--_bg, var(--forgo-code-bg, var(--forgo-bg, #09090b)));
-    border: 1px solid var(--_edge, var(--forgo-code-border, var(--forgo-border, #27272a)));
+    position: relative; border-radius: var(--forgo-code-radius, var(--forgo-radius-panel, 4px));
+    background: var(--_bg, var(--forgo-code-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
+    border: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))));
   }
-  .header { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--_edge, var(--forgo-code-border, var(--forgo-border, #27272a))); }
-  .lang { font-size: var(--forgo-text-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-text-muted, #71717a)); }
+  .header { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 0 4px 0 12px; border-bottom: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)))); }
+  .lang { font-size: var(--forgo-font-size-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
   :host(:not([language])) .header:not(.copyable) { display: none; }
   .copy {
     display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border: 0; background: transparent; cursor: pointer;
-    border-radius: var(--forgo-radius-control, 4px); color: var(--_dim, var(--forgo-text-2, #a1a1aa)); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-text-xs, 0.6875rem);
+    border-radius: var(--forgo-radius-control, 4px); color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, 0.6875rem);
   }
-  .copy:hover { background: var(--_edge, var(--forgo-surface-2, #232329)); color: var(--_fg, var(--forgo-text, #fafafa)); }
-  .copy:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
-  .copy.done { color: var(--forgo-success, #22c55e); }
+  .copy:hover { background: var(--_edge, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); color: var(--_fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
+  .copy:focus-visible { outline: none; box-shadow: ${ring}; }
+  .copy.done { color: ${text('success')}; }
   .copy svg { width: 13px; height: 13px; }
   :host([no-copy]) .copy { display: none; }
   pre {
     display: grid; grid-template-columns: auto 1fr; margin: 0; padding: 12px 14px; overflow: auto;
     max-height: var(--forgo-code-max-h, none); tab-size: 2;
-    font-size: var(--forgo-code-text, var(--forgo-text-xs, 0.6875rem)); line-height: 1.6;
+    font-size: var(--forgo-code-font-size, var(--forgo-font-size-xs, 0.6875rem)); line-height: 1.6;
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-    color: var(--_fg, var(--forgo-code-fg, var(--forgo-text, #fafafa)));
+    color: var(--_fg, var(--forgo-code-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
   }
-  pre:focus-visible { outline: none; box-shadow: inset var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
+  pre:focus-visible { outline: none; box-shadow: inset ${ring}; }
   code { font: inherit; white-space: pre; }
   :host([wrap]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-text-muted, #71717a))); white-space: pre; }
+  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)))); white-space: pre; }
   :host([line-numbers]) .gutter { display: block; }
 
-  /* built-in highlighting (the highlight attribute): tier-3 colors over tier-2
-     tokens, so light and dark themes both work */
-  .tok-tag, .tok-fn { color: var(--forgo-code-tag, var(--forgo-accent, #6d9cff)); }
-  .tok-type, .tok-attr, .tok-property { color: var(--forgo-code-attr, var(--forgo-confidential, #a78bfa)); }
-  .tok-value, .tok-string { color: var(--forgo-code-string, var(--forgo-success, #22c55e)); }
-  .tok-number, .tok-entity { color: var(--forgo-code-number, var(--forgo-warn, #f59e0b)); }
-  .tok-keyword { color: var(--forgo-code-keyword, var(--forgo-danger, #ef4444)); }
-  .tok-comment { color: var(--forgo-code-comment, var(--forgo-text-muted, #71717a)); font-style: italic; }
-  .tok-punct { color: var(--forgo-code-punct, var(--forgo-text-muted, #71717a)); }
+  /* one palette for every code component: --forgo-syntax-<role> (shared/look.js) */
+  ${syntaxStyles}
+  .tok-value { color: ${syntax('string')}; }
 `;
 
 export class ForgoCode extends ForgoBase {

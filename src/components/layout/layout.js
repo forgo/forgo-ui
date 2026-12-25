@@ -93,6 +93,7 @@ import { insetsOf, insetProps } from '../../shared/insets.js';
 import { frameThrottle } from '../../shared/frame.js';
 import { clamp } from '../../shared/numeric.js';
 import { scrollParents } from '../../shared/positioning.js';
+import { rest, ring } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -103,8 +104,8 @@ const styles = css`
     /* clip, not hidden: a hidden box is still a scroll container that hash
        navigation / scrollIntoView can scroll — only the column scrollers may */
     box-sizing: border-box; overflow: clip;
-    background: var(--forgo-layout-bg, var(--forgo-bg, #09090b));
-    color: var(--forgo-layout-fg, var(--forgo-text, #fafafa));
+    background: var(--forgo-layout-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    color: var(--forgo-layout-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   :host([fill="container"]) { position: relative; inset: auto; height: 100%; min-height: 0; }
   :host([hidden]) { display: none; }
@@ -114,8 +115,8 @@ const styles = css`
      item auto-place into its auto-sized track */
   .header { grid-row: 1; } .body { grid-row: 2; } .footer { grid-row: 3; }
   .col-header { grid-row: 1; } .scroller { grid-row: 2; } .col-footer { grid-row: 3; }
-  .header { background: var(--forgo-layout-header-bg, var(--forgo-surface-sunken, #111113)); border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
-  .footer { background: var(--forgo-layout-footer-bg, var(--forgo-surface-sunken, #111113)); border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  .header { background: var(--forgo-layout-header-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  .footer { background: var(--forgo-layout-footer-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); border-top: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
   :host(:not(:state(slot-header))) .header, :host(:not(:state(slot-footer))) .footer { display: none; }
 
   /* left | handle | main | handle | right — widths from JS (0 when absent) */
@@ -128,9 +129,9 @@ const styles = css`
       min(var(--_rw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - 2 * var(--_hs))));
   }
   .col { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: clip; }
-  .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, #111113)); }
-  .col-header { border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
-  .col-footer { border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); }
+  .col-header { border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  .col-footer { border-top: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
   .scroller { min-height: 0; overflow: auto; overscroll-behavior: contain; }
   :host(:not(:state(slot-left-header))) .left > .col-header,
   :host(:not(:state(slot-left-footer))) .left > .col-footer,
@@ -142,7 +143,7 @@ const styles = css`
 
   .handle {
     position: relative; z-index: 1; outline: none; touch-action: none;
-    background: var(--forgo-layout-handle-color, var(--forgo-border, #27272a));
+    background: var(--forgo-layout-handle-color, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     transition: background var(--forgo-transition, 150ms ease);
   }
   .handle[role="separator"] { cursor: col-resize; }
@@ -151,9 +152,9 @@ const styles = css`
     content: ''; position: absolute; inset: 0 calc((var(--forgo-layout-handle-hit, 9px) - var(--_hs)) / -2);
   }
   .handle[role="separator"]:hover, .handle[data-dragging], .handle[role="separator"]:focus-visible {
-    background: var(--forgo-layout-handle-color-active, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-layout-handle-color-active, ${rest('accent')});
   }
-  .handle:focus-visible { box-shadow: var(--forgo-layout-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  .handle:focus-visible { box-shadow: var(--forgo-layout-focus-ring, ${ring}); }
   :host(:state(resizing)) { user-select: none; cursor: col-resize; }
   @media (prefers-reduced-motion: reduce) { .handle { transition: none; } }
 `;

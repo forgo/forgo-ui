@@ -13,7 +13,8 @@
  * @attr {'fill'|'fit-content'} span - Tab widths.
  * @attr {'left'|'right'} justify - Align the tabs.
  * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
- * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} color - Selected color (theme/vocabulary.css).
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
+ * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
@@ -26,39 +27,40 @@
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
+import { rest } from '../../shared/look.js';
 
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 4px;
     --forgo-tab-bg-selected: transparent;
-    --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
-    --forgo-tab-indicator: var(--forgo-accent, #6d9cff);
+    --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    --forgo-tab-indicator: var(--_tab-on, ${rest('accent')});
     --forgo-tabs-gap: 2px;
     /* private: rule + indicator thickness */
     --_lw: var(--forgo-tabs-line-width, 1px);
     --_iw: max(2px, var(--_lw));
   }
   /* baseline rule under the strip (horizontal, bottom = default) */
-  .tablist { border-bottom: var(--_lw) solid var(--forgo-border, #27272a); }
+  .tablist { border-bottom: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
   ::slotted(forgo-tab) { margin-bottom: calc(-1 * var(--_lw)); }
   ::slotted(forgo-tab[selected]) {
-    box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
+    box-shadow: inset 0 calc(-1 * var(--_iw)) 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
 
   /* horizontal, indicator on top */
   :host([tab-position="top"]) .tablist {
     border-bottom: none;
-    border-top: var(--_lw) solid var(--forgo-border, #27272a);
+    border-top: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0; margin-top: calc(-1 * var(--_lw)); }
   :host([tab-position="top"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
+    box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
 
   /* vertical: rule + indicator on the right (default) */
   :host([orientation="vertical"]) .tablist {
     border-bottom: none;
-    border-right: var(--_lw) solid var(--forgo-border, #27272a);
+    border-right: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab) {
     margin-bottom: 0;
@@ -66,19 +68,19 @@ const styleSheet = css`
     justify-content: flex-start;
   }
   :host([orientation="vertical"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset calc(-1 * var(--_iw)) 0 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
+    box-shadow: inset calc(-1 * var(--_iw)) 0 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
   /* vertical, indicator on the left */
   :host([orientation="vertical"][tab-position="left"]) .tablist {
     border-right: none;
-    border-left: var(--_lw) solid var(--forgo-border, #27272a);
+    border-left: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab) {
     margin-right: 0;
     margin-left: calc(-1 * var(--_lw));
   }
   :host([orientation="vertical"][tab-position="left"]) ::slotted(forgo-tab[selected]) {
-    box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, var(--forgo-accent, #6d9cff));
+    box-shadow: inset var(--_iw) 0 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
 `;
 

@@ -21,7 +21,7 @@ suite('forgo-toolbar', api => {
   lifecycleContract(api, { markup: bar() });
 
   a11yContract(api, {
-    variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('variant="surface"') },
+    variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('variant="soft"') },
     role: 'toolbar', name: 'Formatting', focusVisible: false,
   });
 

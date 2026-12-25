@@ -25,6 +25,7 @@ export const importLine = m => `import "forgo-ui/${m.module.replace(/^src\//, ''
 
 export function unionValues(type) {
   const text = type?.text || '';
-  if (!/^\s*'[^']*'(\s*\|\s*'[^']*')*\s*$/.test(text)) return null;
+  /* a trailing `|string` means other words are allowed too (an app's own intent) */
+  if (!/^\s*'[^']*'(\s*\|\s*'[^']*')*(\s*\|\s*string)?\s*$/.test(text)) return null;
   return [...text.matchAll(/'([^']*)'/g)].map(m => m[1]);
 }

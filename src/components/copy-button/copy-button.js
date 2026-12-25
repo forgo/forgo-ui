@@ -24,6 +24,7 @@
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
+import { ring, text } from '../../shared/look.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
@@ -31,11 +32,11 @@ const styles = css`
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     min-width: var(--forgo-copy-button-size, var(--_size-h, 28px)); height: var(--forgo-copy-button-size, var(--_size-h, 28px)); padding: 0 6px;
     border: 0; border-radius: var(--forgo-radius-control, 4px); background: transparent; cursor: pointer;
-    color: var(--forgo-copy-button-fg, var(--forgo-text-2, #a1a1aa)); font: inherit; font-size: var(--forgo-text-xs, 0.6875rem);
+    color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.6875rem);
   }
-  button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-text, #fafafa)); background: var(--forgo-copy-button-bg-hover, var(--forgo-surface-2, #232329)); }
-  button:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
-  button.done { color: var(--forgo-copy-button-success, var(--forgo-success, #22c55e)); }
+  button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
+  button:focus-visible { outline: none; box-shadow: ${ring}; }
+  button.done { color: var(--forgo-copy-button-success, ${text('success')}); }
   .icon { line-height: 0; }
   .icon svg { width: 15px; height: 15px; }
 `;

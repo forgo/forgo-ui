@@ -131,9 +131,9 @@ suite('docs', ({ test, each }) => {
   test('variant grid renders rows × columns × states', async ({ mount, expect }) => {
     const { doc } = await load(mount, 'components_showcase.html', '#button');
     const grid = doc.querySelector('#button .variant-grid table');
-    await expect(() => grid.querySelectorAll('tbody tr').length).toBe(3);
-    await expect(() => grid.querySelectorAll('tbody forgo-button').length).toBe(24);       // 3 sizes × 4 variants × 2 states
-    await expect(() => grid.querySelectorAll('tbody forgo-button[disabled]').length).toBe(12);
+    await expect(() => grid.querySelectorAll('tbody tr').length).toBe(5);
+    await expect(() => grid.querySelectorAll('tbody forgo-button').length).toBe(40);       // 5 intents × 4 variants × 2 states
+    await expect(() => grid.querySelectorAll('tbody forgo-button[disabled]').length).toBe(20);
   });
 
   test('section import lines and the System / Dark / Light theme menu', async ({ mount, expect }) => {

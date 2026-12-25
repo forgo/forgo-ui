@@ -18,14 +18,14 @@ suite('forgo-badge', api => {
   });
 
   test('count caps at max and carries a text label for AT', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge count="120" max="99" label="unread messages" color="danger"></forgo-badge>');
+    const host = await mount('<forgo-badge count="120" max="99" label="unread messages" intent="danger"></forgo-badge>');
     await expect(() => host.shadowRoot.querySelector('.count').textContent).toBe('99+');
     await expect(() => host.shadowRoot.querySelector('.sr').textContent).toBe('120 unread messages');
     await expect(() => host.shadowRoot.querySelector('.count').getAttribute('aria-hidden')).toBe('true');
   });
 
   test('dot: a status dot with a label, no visible text', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge dot label="Online" color="success"></forgo-badge>');
+    const host = await mount('<forgo-badge dot label="Online" intent="success"></forgo-badge>');
     await expect(() => host.shadowRoot.querySelector('.dot')).toBeVisible();
     await expect(() => host.shadowRoot.querySelector('.sr').textContent).toBe('Online');
   });
@@ -43,11 +43,11 @@ suite('forgo-badge', api => {
     });
 
   test('solid uses the color as background', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge variant="solid" color="success">Live</forgo-badge>');
+    const host = await mount('<forgo-badge variant="solid" intent="success">Live</forgo-badge>');
     await expect(() => getComputedStyle(box(host)).backgroundColor).toBe('rgb(34, 197, 94)');
   });
 
-  test.fixme('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
+  test('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
     await mount('<forgo-badge>gypsy</forgo-badge>');
     const text = () => document.querySelector('forgo-badge').shadowRoot.querySelector('.text');
     await expect(() => text().scrollHeight - text().clientHeight).toBe(0);

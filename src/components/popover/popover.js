@@ -28,17 +28,18 @@ import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded, onFocusLeave } from '../../shared/trigger.js';
+import { shadow } from '../../shared/look.js';
 
 const styles = css`
   :host { display: inline-block; }
   .panel {
     position: fixed; inset: auto; margin: 0; box-sizing: border-box; display: none;
     z-index: var(--forgo-z-dropdown, 10000);
-    color: var(--forgo-popover-fg, var(--forgo-text, #fafafa));
-    background: var(--forgo-popover-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-popover-border, var(--forgo-border, #27272a));
+    color: var(--forgo-popover-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    background: var(--forgo-popover-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-popover-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-popover-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-popover-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
+    box-shadow: var(--forgo-popover-shadow, ${shadow.lg});
     padding: var(--forgo-popover-pad, var(--forgo-space-2, 8px));
   }
   .panel.open { display: block; }

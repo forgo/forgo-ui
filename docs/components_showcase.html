@@ -93,52 +93,40 @@
         <p class="showcase-intro">
           Every <code>&lt;forgo-*&gt;</code> component is Shadow-DOM encapsulated and
           exposes its surface entirely through CSS custom properties. Each example
-          below ships copyable markup. Flip the dark/light toggle above, or the
-          <strong>Starter theme</strong> switch under
-          <a class="showcase-toplink" href="#tokens-colors">Tokens</a> to see the
-          bare-primitive baseline (components with no theme loaded).
+          below ships copyable markup. Flip the dark/light toggle above to see them follow.
         </p>
 
         <!-- Colors -->
         <div class="section" id="tokens-colors">
           <h2>Colors</h2>
           <p class="section-desc">
-            Core palette defined as CSS custom properties. The starter theme is a
-            swappable layer; switch it off to see components fall back to their
-            baked-in primitives.
+            The colors a theme writes: what you see at rest, light first and dark second. Hover, press, tints,
+            focus rings and the text on a color are worked out from these. With no stylesheet at all, components
+            use the same values.
           </p>
-
-          <div class="showcase-theme-toggle">
-            <span class="demo-label">Starter theme</span>
-            <forgo-segmented id="showcase-theme-toggle" values="On,Off" value="On"></forgo-segmented>
-            <span class="showcase-theme-hint" id="showcase-theme-hint">
-              Loaded — components are skinned by the starter theme.
-            </span>
-          </div>
 
           <div class="demo-box demo-box-wide">
             <div class="demo-label">Backgrounds</div>
             <div class="swatch-grid">
-              <div><div class="swatch swatch-bg">--forgo-color-bg</div></div>
-              <div><div class="swatch swatch-bg-1">--forgo-color-bg-1</div></div>
-              <div><div class="swatch swatch-bg-2">--forgo-color-bg-2</div></div>
-              <div><div class="swatch swatch-bg-3">--forgo-color-bg-3</div></div>
+              <div><div class="swatch swatch-bg">--forgo-bg</div></div>
+              <div><div class="swatch swatch-bg-1">--forgo-surface-sunken</div></div>
+              <div><div class="swatch swatch-bg-2">--forgo-surface</div></div>
+              <div><div class="swatch swatch-bg-3">--forgo-surface-raised</div></div>
             </div>
 
             <div class="demo-label mt-3">Foregrounds</div>
             <div class="swatch-grid">
-              <div><div class="swatch swatch-fg">--forgo-color-fg</div></div>
-              <div><div class="swatch swatch-fg-2">--forgo-color-fg-2</div></div>
-              <div><div class="swatch swatch-fg-3">--forgo-color-fg-3</div></div>
+              <div><div class="swatch swatch-fg">--forgo-fg</div></div>
+              <div><div class="swatch swatch-fg-2">--forgo-fg-2</div></div>
+              <div><div class="swatch swatch-fg-3">--forgo-fg-muted</div></div>
             </div>
 
-            <div class="demo-label mt-3">Semantic</div>
+            <div class="demo-label mt-3">Intents</div>
             <div class="swatch-grid">
-              <div><div class="swatch swatch-accent">--forgo-color-accent</div></div>
-              <div><div class="swatch swatch-success">--forgo-color-success</div></div>
-              <div><div class="swatch swatch-warn">--forgo-color-warn</div></div>
-              <div><div class="swatch swatch-danger">--forgo-color-danger</div></div>
-              <div><div class="swatch swatch-confidential">--forgo-color-confidential</div></div>
+              <div><div class="swatch swatch-accent">--forgo-accent</div></div>
+              <div><div class="swatch swatch-success">--forgo-success</div></div>
+              <div><div class="swatch swatch-warn">--forgo-warn</div></div>
+              <div><div class="swatch swatch-danger">--forgo-danger</div></div>
             </div>
           </div>
         </div>
@@ -148,27 +136,27 @@
           <h2>Typography</h2>
           <div class="demo-box demo-box-wide">
             <div class="type-sample">
-              <span class="type-meta">--forgo-text-xl</span>
+              <span class="type-meta">--forgo-font-size-xl</span>
               <span class="type-xl">The quick brown fox</span>
             </div>
             <div class="type-sample">
-              <span class="type-meta">--forgo-text-lg</span>
+              <span class="type-meta">--forgo-font-size-lg</span>
               <span class="type-lg">The quick brown fox</span>
             </div>
             <div class="type-sample">
-              <span class="type-meta">--forgo-text-base</span>
+              <span class="type-meta">--forgo-font-size-base</span>
               <span class="type-base">The quick brown fox jumps over the lazy dog</span>
             </div>
             <div class="type-sample">
-              <span class="type-meta">--forgo-text-sm</span>
+              <span class="type-meta">--forgo-font-size-sm</span>
               <span class="type-sm">The quick brown fox jumps over the lazy dog</span>
             </div>
             <div class="type-sample">
-              <span class="type-meta">--forgo-text-xs</span>
+              <span class="type-meta">--forgo-font-size-xs</span>
               <span class="type-xs">The quick brown fox jumps over the lazy dog</span>
             </div>
             <div class="type-sample">
-              <span class="type-meta">--forgo-text-2xs</span>
+              <span class="type-meta">--forgo-font-size-2xs</span>
               <span class="type-2xs">The quick brown fox jumps over the lazy dog</span>
             </div>
             <hr class="demo-divider" />
@@ -223,7 +211,7 @@
             <div class="size-rows">
 <div class="size-row">
   <forgo-button size="sm">Save</forgo-button>
-  <forgo-button size="sm" variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-button size="sm" variant="solid" intent="accent"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
   <forgo-icon-button size="sm" icon="pencil" label="Edit"></forgo-icon-button>
   <forgo-input size="sm" aria-label="Name" placeholder="Name" width="120"></forgo-input>
   <forgo-select size="sm" aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
@@ -232,11 +220,11 @@
   <forgo-color-swatch size="sm" label="Accent" value="#6d9cff"></forgo-color-swatch>
   <forgo-switch size="sm">Live</forgo-switch>
   <forgo-checkbox size="sm">Notify</forgo-checkbox>
-  <forgo-badge size="xs" color="accent">new</forgo-badge>
+  <forgo-badge size="xs" intent="accent">new</forgo-badge>
 </div>
 <div class="size-row">
   <forgo-button>Save</forgo-button>
-  <forgo-button variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-button variant="solid" intent="accent"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
   <forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>
   <forgo-input aria-label="Name" placeholder="Name" width="120"></forgo-input>
   <forgo-select aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
@@ -245,11 +233,11 @@
   <forgo-color-swatch label="Accent" value="#6d9cff"></forgo-color-swatch>
   <forgo-switch>Live</forgo-switch>
   <forgo-checkbox>Notify</forgo-checkbox>
-  <forgo-badge size="sm" color="accent">new</forgo-badge>
+  <forgo-badge size="sm" intent="accent">new</forgo-badge>
 </div>
 <div class="size-row">
   <forgo-button size="lg">Save</forgo-button>
-  <forgo-button size="lg" variant="primary"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
+  <forgo-button size="lg" variant="solid" intent="accent"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>
   <forgo-icon-button size="lg" icon="pencil" label="Edit"></forgo-icon-button>
   <forgo-input size="lg" aria-label="Name" placeholder="Name" width="120"></forgo-input>
   <forgo-select size="lg" aria-label="Plan" width="120"><option value="free">Free</option><option value="pro">Pro</option></forgo-select>
@@ -258,7 +246,7 @@
   <forgo-color-swatch size="lg" label="Accent" value="#6d9cff"></forgo-color-swatch>
   <forgo-switch size="lg">Live</forgo-switch>
   <forgo-checkbox size="lg">Notify</forgo-checkbox>
-  <forgo-badge size="sm" color="accent">new</forgo-badge>
+  <forgo-badge size="sm" intent="accent">new</forgo-badge>
 </div>
             </div>
           </div>
@@ -268,18 +256,17 @@
         <div class="section" id="tokens-themes">
           <h2>Light / dark</h2>
           <p class="section-desc">
-            Every color resolves through tier-2 tokens (<code>--forgo-surface</code>, <code>--forgo-accent-soft</code>,
-            <code>--forgo-hover-bg</code>…), so a <code>data-theme</code> attribute on any subtree retheme its
+            Every theme color is a <code>light-dark()</code> pair, so a <code>data-theme</code> attribute on any subtree switches its
             components — side by side, independent of the page theme.
           </p>
           <div class="theme-panes">
             <div class="theme-pane-wrap" data-theme="dark"><div class="demo-label">data-theme="dark"</div>
 <div class="theme-pane">
-  <forgo-toolbar aria-label="Formatting" variant="surface">
+  <forgo-toolbar aria-label="Formatting" variant="soft">
     <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
     <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
     <hr>
-    <forgo-button variant="primary">Publish</forgo-button>
+    <forgo-button variant="solid" intent="accent">Publish</forgo-button>
   </forgo-toolbar>
   <div class="theme-pane-row">
     <forgo-input aria-label="Email" placeholder="you@example.com" width="170"></forgo-input>
@@ -291,20 +278,20 @@
   </div>
   <forgo-slider aria-label="Volume" value="60"></forgo-slider>
   <div class="theme-pane-row">
-    <forgo-badge>neutral</forgo-badge><forgo-badge color="accent">accent</forgo-badge><forgo-badge color="success">success</forgo-badge>
-    <forgo-badge color="warn">warn</forgo-badge><forgo-badge color="danger">danger</forgo-badge><forgo-badge color="confidential">confidential</forgo-badge>
+    <forgo-badge>neutral</forgo-badge><forgo-badge intent="accent">accent</forgo-badge><forgo-badge intent="success">success</forgo-badge>
+    <forgo-badge intent="warn">warn</forgo-badge><forgo-badge intent="danger">danger</forgo-badge><forgo-badge color="teal">teal</forgo-badge>
   </div>
-  <forgo-alert kind="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
+  <forgo-alert intent="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
   <forgo-tabs-line value="a"><forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab></forgo-tabs-line>
   <forgo-progress aria-label="Upload" value="70"></forgo-progress>
 </div></div>
             <div class="theme-pane-wrap" data-theme="light"><div class="demo-label">data-theme="light"</div>
 <div class="theme-pane">
-  <forgo-toolbar aria-label="Formatting" variant="surface">
+  <forgo-toolbar aria-label="Formatting" variant="soft">
     <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
     <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
     <hr>
-    <forgo-button variant="primary">Publish</forgo-button>
+    <forgo-button variant="solid" intent="accent">Publish</forgo-button>
   </forgo-toolbar>
   <div class="theme-pane-row">
     <forgo-input aria-label="Email" placeholder="you@example.com" width="170"></forgo-input>
@@ -316,10 +303,10 @@
   </div>
   <forgo-slider aria-label="Volume" value="60"></forgo-slider>
   <div class="theme-pane-row">
-    <forgo-badge>neutral</forgo-badge><forgo-badge color="accent">accent</forgo-badge><forgo-badge color="success">success</forgo-badge>
-    <forgo-badge color="warn">warn</forgo-badge><forgo-badge color="danger">danger</forgo-badge><forgo-badge color="confidential">confidential</forgo-badge>
+    <forgo-badge>neutral</forgo-badge><forgo-badge intent="accent">accent</forgo-badge><forgo-badge intent="success">success</forgo-badge>
+    <forgo-badge intent="warn">warn</forgo-badge><forgo-badge intent="danger">danger</forgo-badge><forgo-badge color="teal">teal</forgo-badge>
   </div>
-  <forgo-alert kind="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
+  <forgo-alert intent="warn" heading="Heads up">Tokens remap per theme island.</forgo-alert>
   <forgo-tabs-line value="a"><forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab></forgo-tabs-line>
   <forgo-progress aria-label="Upload" value="70"></forgo-progress>
 </div></div>
@@ -333,15 +320,15 @@
             <code>&lt;forgo-button&gt;</code> wraps a native <code>button</code> and exposes
             its surface via <code>--forgo-button-*</code> properties. Three slots —
             <code>left</code>, default (label), <code>right</code> — accept any icon or
-            content. The starter theme adds <code>variant</code> and
-            <code>size</code> shortcuts.
+            content. <code>variant</code> is how strong it looks, <code>intent</code> is what it means, and
+            <code>color</code> is any CSS color. With none of them it's neutral.
           </p>
 
           <div class="playground" data-tag="forgo-button" data-content='Save changes'></div>
 
           <div class="variant-grid" data-tag="forgo-button" data-content="Label"
-               data-rows='{"size":["sm","","lg"]}'
-               data-cols='{"variant":["","primary","danger","ghost"]}'
+               data-rows='{"intent":["","accent","success","warn","danger"]}'
+               data-cols='{"variant":["solid","soft","outline","ghost"]}'
                data-states='["","disabled"]'></div>
 
 
@@ -819,9 +806,9 @@
               <div class="demo-label">Sizes × colors</div>
               <div class="example">
                 <template class="src">
-<forgo-slider aria-label="Small" size="sm" value="30" color="success"></forgo-slider>
-<forgo-slider aria-label="Medium" value="50" color="warn"></forgo-slider>
-<forgo-slider aria-label="Large" size="lg" value="70" color="danger"></forgo-slider>
+<forgo-slider aria-label="Small" size="sm" value="30" intent="success"></forgo-slider>
+<forgo-slider aria-label="Medium" value="50" intent="warn"></forgo-slider>
+<forgo-slider aria-label="Large" size="lg" value="70" intent="danger"></forgo-slider>
                 </template>
               </div>
             </div>
@@ -1115,23 +1102,23 @@
         <!-- Badge -->
         <div class="section" id="badge" data-api="forgo-badge">
           <h2>Badge</h2>
-          <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>variant</code> soft / solid / outline, <code>color</code>, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
-          <div class="playground" data-tag="forgo-badge" data-attrs='{"color":"accent"}' data-content='Beta'></div>
+          <p class="section-desc"><code>&lt;forgo-badge&gt;</code>: status and count labels. <code>variant</code> for strength, <code>intent</code> or <code>color</code> for color, sizes, icon slots; counts cap with <code>max</code> and dots get an accessible <code>label</code>.</p>
+          <div class="playground" data-tag="forgo-badge" data-attrs='{"intent":"accent"}' data-content='Beta'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
-              <div class="demo-label">Variants × colors</div>
+              <div class="demo-label">Variants × intents</div>
               <div class="variant-grid" data-tag="forgo-badge" data-content="Label"
                    data-rows='{"variant":["","solid","outline"]}'
-                   data-cols='{"color":["","accent","success","warn","danger"]}'></div>
+                   data-cols='{"intent":["","accent","success","warn","danger"]}'></div>
             </div>
             <div class="demo-box">
               <div class="demo-label">Counts, dots, icons</div>
               <div class="example">
                 <template class="src">
-<forgo-badge color="danger" variant="solid" count="7" label="unread"></forgo-badge>
-<forgo-badge color="danger" variant="solid" count="120" max="99" label="unread"></forgo-badge>
-<forgo-badge dot color="success" label="Online"></forgo-badge>
-<forgo-badge color="success"><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
+<forgo-badge intent="danger" variant="solid" count="7" label="unread"></forgo-badge>
+<forgo-badge intent="danger" variant="solid" count="120" max="99" label="unread"></forgo-badge>
+<forgo-badge dot intent="success" label="Online"></forgo-badge>
+<forgo-badge intent="success"><forgo-icon slot="left" name="check" fit></forgo-icon>Verified</forgo-badge>
                 </template>
               </div>
             </div>
@@ -1142,18 +1129,18 @@
         <div class="section" id="alert" data-api="forgo-alert">
           <h2>Alert</h2>
           <p class="section-desc"><code>&lt;forgo-alert&gt;</code>: inline status messages. Static alerts are named regions; <code>live</code> ones announce (danger/warn as <code>alert</code>, others as <code>status</code>). Dismissing moves focus to the next control, never to the page.</p>
-          <div class="playground" data-tag="forgo-alert" data-attrs='{"kind":"info","heading":"Heads up","dismissible":true}' data-content='This is an inline message.'></div>
+          <div class="playground" data-tag="forgo-alert" data-attrs='{"intent":"accent","heading":"Heads up","dismissible":true}' data-content='This is an inline message.'></div>
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
-              <div class="demo-label">Kinds</div>
+              <div class="demo-label">Intents</div>
               <div class="example">
                 <template class="src">
-<forgo-alert kind="info" heading="Info">A new version is available.</forgo-alert>
-<forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>
-<forgo-alert kind="warn" heading="Almost full">You have used 90% of your storage.</forgo-alert>
-<forgo-alert kind="danger" heading="Payment failed" dismissible>
+<forgo-alert intent="accent" heading="Info">A new version is available.</forgo-alert>
+<forgo-alert intent="success" heading="Saved">Your changes are live.</forgo-alert>
+<forgo-alert intent="warn" heading="Almost full">You have used 90% of your storage.</forgo-alert>
+<forgo-alert intent="danger" heading="Payment failed" dismissible>
   Update your card to continue.
-  <forgo-button slot="actions" size="sm" variant="danger">Update card</forgo-button>
+  <forgo-button slot="actions" size="sm" intent="danger">Update card</forgo-button>
 </forgo-alert>
                 </template>
               </div>
@@ -1197,9 +1184,9 @@
               <div class="example">
                 <template class="src">
 <forgo-meter aria-label="CPU" value="92" max="100" show-value>
-  <forgo-level when="value < 60" color="success" name="ok"></forgo-level>
-  <forgo-level when="60 <= value < 85" color="warn" label="Busy" name="busy"></forgo-level>
-  <forgo-level when="value >= 85" color="danger" label="Critical" name="critical"></forgo-level>
+  <forgo-level when="value < 60" intent="success" name="ok"></forgo-level>
+  <forgo-level when="60 <= value < 85" intent="warn" label="Busy" name="busy"></forgo-level>
+  <forgo-level when="value >= 85" intent="danger" label="Critical" name="critical"></forgo-level>
 </forgo-meter>
                 </template>
               </div>
@@ -1299,7 +1286,7 @@ server:
             <code>&lt;forgo-tabs-box&gt;</code>, <code>&lt;forgo-tabs-folder&gt;</code> —
             share a single <code>&lt;forgo-tab&gt;</code> child. WAI-ARIA tablist
             semantics, roving tabindex, arrow-key nav, and an auto-detecting overflow
-            menu. The starter theme adds <code>color</code> and <code>size</code>.
+            menu. <code>intent</code> or <code>color</code> tints the selected tab.
           </p>
           <div class="playground" data-tag="forgo-tabs-line" data-attrs='{"aria-label":"Sections","value":"a"}'
                data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
@@ -1313,8 +1300,8 @@ server:
                 <forgo-segmented id="tabs-demo-variant" values="Line,Box,Folder" value="Line"></forgo-segmented>
               </div>
               <div class="tabs-demo-control">
-                <span class="demo-label">Color</span>
-                <forgo-segmented id="tabs-demo-color" values="Clear,Accent,Success,Warning,Danger,Confidential" value="Accent"></forgo-segmented>
+                <span class="demo-label">Intent</span>
+                <forgo-segmented id="tabs-demo-color" values="Clear,Accent,Success,Warning,Danger" value="Accent"></forgo-segmented>
               </div>
               <div class="tabs-demo-control">
                 <span class="demo-label">Size</span>
@@ -1404,14 +1391,14 @@ server:
           </p>
 
           <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label":"Formatting","variant":"surface"}'
-               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button size="sm" variant="primary">Publish</forgo-button>'></div>
+               data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-button size="sm" variant="solid" intent="accent">Publish</forgo-button>'></div>
 
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
               <div class="demo-label">Editor toolbar</div>
               <div class="example">
                 <template class="src">
-<forgo-toolbar aria-label="Text formatting" variant="surface">
+<forgo-toolbar aria-label="Text formatting" variant="soft">
   <forgo-icon-button icon="undo" label="Undo"></forgo-icon-button>
   <forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button>
   <hr>
@@ -1421,7 +1408,7 @@ server:
   <hr>
   <forgo-segmented aria-label="Block" values="Text,H1,H2" value="Text"></forgo-segmented>
   <hr>
-  <forgo-button size="sm" variant="primary">Publish</forgo-button>
+  <forgo-button size="sm" variant="solid" intent="accent">Publish</forgo-button>
 </forgo-toolbar>
                 </template>
               </div>
@@ -1445,7 +1432,7 @@ server:
               <div class="demo-label">Vertical</div>
               <div class="example">
                 <template class="src">
-<forgo-toolbar aria-label="Tools" orientation="vertical" variant="surface">
+<forgo-toolbar aria-label="Tools" orientation="vertical" variant="soft">
   <forgo-icon-button icon="pencil" label="Draw"></forgo-icon-button>
   <forgo-icon-button icon="copy" label="Duplicate"></forgo-icon-button>
   <hr>
@@ -1480,7 +1467,7 @@ server:
   <forgo-tree-item expanded>Account
     <forgo-tree-item><forgo-icon slot="icon" name="user" fit></forgo-icon>Profile</forgo-tree-item>
     <forgo-tree-item><forgo-icon slot="icon" name="key" fit></forgo-icon>Security
-      <forgo-badge slot="end" color="warn" size="sm">2</forgo-badge>
+      <forgo-badge slot="end" intent="warn" size="sm">2</forgo-badge>
     </forgo-tree-item>
   </forgo-tree-item>
   <forgo-tree-item>Workspace
@@ -1666,7 +1653,7 @@ server:
                 <label>modal <forgo-segmented data-k="modal" size="sm" value="">
                   <option value="">modal</option><option value="false">non-modal</option>
                 </forgo-segmented></label>
-                <forgo-button size="sm" variant="primary" id="lo-drawer-open">Open</forgo-button>
+                <forgo-button size="sm" variant="solid" intent="accent" id="lo-drawer-open">Open</forgo-button>
               </div>
               <div class="lo-frame">
                 <forgo-layout fill="container" resizable="left" left-size="180" id="lo-app">
@@ -1771,7 +1758,7 @@ server:
           <div class="playground" data-tag="forgo-popover" data-attrs='{"label":"Details"}'
                data-content='<forgo-button>Open popover</forgo-button><div class="popover-body"><p>Any markup can go here.</p></div>'></div>
           <div class="playground" data-tag="forgo-menu"
-               data-content='<forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button><forgo-menu-item icon="pencil">Edit</forgo-menu-item><forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>'></div>
+               data-content='<forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button><forgo-menu-item icon="pencil">Edit</forgo-menu-item><forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>'></div>
 
           <div class="demo-grid">
             <div class="demo-box">
@@ -1809,7 +1796,7 @@ server:
   <forgo-menu-item icon="pencil">Edit</forgo-menu-item>
   <forgo-menu-item icon="user">Profile</forgo-menu-item>
   <forgo-menu-item icon="key">Permissions</forgo-menu-item>
-  <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+  <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
 </forgo-menu>
                 </template>
               </div>
@@ -1822,7 +1809,7 @@ server:
 <forgo-menu placement="bottom-start">
   <forgo-button size="sm">Review</forgo-button>
   <forgo-menu-item icon="check">Approve</forgo-menu-item>
-  <forgo-menu-item icon="x" variant="danger">Reject</forgo-menu-item>
+  <forgo-menu-item icon="x" intent="danger">Reject</forgo-menu-item>
 </forgo-menu>
                 </template>
               </div>
@@ -1838,7 +1825,7 @@ server:
   <forgo-menu-item icon="pencil">Rename</forgo-menu-item>
   <forgo-menu-item icon="key" disabled>Permissions</forgo-menu-item>
   <hr>
-  <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+  <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
 </forgo-context-menu>
                 </template>
               </div>
@@ -1862,13 +1849,13 @@ server:
             <div class="demo-box">
               <div class="demo-label">Confirm</div>
               <div class="demo-col">
-                <forgo-button variant="primary" size="sm" data-action="demo-confirm">Confirm action</forgo-button>
-                <forgo-button variant="danger" size="sm" data-action="demo-confirm-danger">Danger confirm</forgo-button>
+                <forgo-button variant="solid" intent="accent" size="sm" data-action="demo-confirm">Confirm action</forgo-button>
+                <forgo-button variant="solid" intent="danger" size="sm" data-action="demo-confirm-danger">Danger confirm</forgo-button>
                 <div class="text-xs text-muted" id="confirm-result"></div>
               </div>
               <pre class="api-snippet"><code>const ok = await ForgoConfirm.show(
   "Delete this resource?",
-  { title: "Delete", danger: true }
+  { title: "Delete", intent: "danger" }
 );</code></pre>
             </div>
 
@@ -1887,8 +1874,8 @@ server:
             <div class="demo-box">
               <div class="demo-label">Toast</div>
               <div class="demo-row">
-                <forgo-button variant="success" size="sm" data-action="demo-toast-ok" data-id="Saved successfully">Success</forgo-button>
-                <forgo-button variant="danger" size="sm" data-action="demo-toast-err" data-id="Something went wrong">Error</forgo-button>
+                <forgo-button intent="success" size="sm" data-action="demo-toast-ok" data-id="Saved successfully">Success</forgo-button>
+                <forgo-button variant="solid" intent="danger" size="sm" data-action="demo-toast-err" data-id="Something went wrong">Error</forgo-button>
               </div>
               <pre class="api-snippet"><code>ForgoToast.ok("Saved successfully");
 ForgoToast.err("Something went wrong");</code></pre>
@@ -1937,7 +1924,7 @@ ForgoToast.err("Something went wrong");</code></pre>
     <forgo-switch checked>Email alerts</forgo-switch>
     <forgo-switch>Weekly digest</forgo-switch>
   </div>
-  <div slot="footer"><forgo-button variant="primary">Save</forgo-button></div>
+  <div slot="footer"><forgo-button variant="solid" intent="accent">Save</forgo-button></div>
 </forgo-drawer>
                 </template>
               </div>

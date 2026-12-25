@@ -1,7 +1,3 @@
-/* ============================================================================
- * default-theme.css — the batteries-included theme: tokens + vocabulary.
- *   <link rel="stylesheet" href="theme/default-theme.css">
- * Take tokens.css alone if you want to supply your own vocabulary.
- * ========================================================================== */
+/* The forgo-ui theme. Components work without it; load it (or your own copy)
+   to change the look of everything at once, and for [data-theme] light / dark. */
 @import "./tokens.css";
-@import "./vocabulary.css";

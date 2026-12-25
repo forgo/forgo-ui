@@ -36,33 +36,34 @@
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
+import { rest, ring } from '../../shared/look.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .control {
     display: inline-flex; align-items: stretch; box-sizing: border-box;
     height: var(--forgo-number-field-h, var(--_size-h, 28px));
-    border: 1px solid var(--forgo-number-field-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-number-field-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-number-field-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-number-field-bg, var(--forgo-bg, #09090b));
+    background: var(--forgo-number-field-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
     overflow: hidden;
   }
   .control:has(.field:focus-visible) {
-    border-color: var(--forgo-accent, #6d9cff);
-    box-shadow: var(--forgo-number-field-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: ${rest('accent')};
+    box-shadow: var(--forgo-number-field-focus-ring, ${ring});
   }
-  :host(:state(invalid)) .control { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
   .field {
     width: 8ch; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
-    color: var(--forgo-number-field-fg, var(--forgo-text, #fafafa));
-    font: inherit; font-size: var(--forgo-number-field-text, var(--_size-text, 0.8125rem)); font-variant-numeric: tabular-nums;
+    color: var(--forgo-number-field-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    font: inherit; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.8125rem)); font-variant-numeric: tabular-nums;
   }
   button {
     display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 28px)) - 2px); padding: 0;
     border: 0; background: transparent; cursor: pointer;
-    color: var(--forgo-number-field-button-fg, var(--forgo-text-2, #a1a1aa));
+    color: var(--forgo-number-field-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
   }
-  button:hover:not(:disabled) { background: var(--forgo-surface-2, #232329); color: var(--forgo-text, #fafafa); }
+  button:hover:not(:disabled) { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   button:disabled { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
   button svg { width: 14px; height: 14px; }
 `;

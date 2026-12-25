@@ -13,7 +13,8 @@
  * @attr {'fill'|'fit-content'} span - Tab widths.
  * @attr {'left'|'right'} justify - Align the tabs.
  * @attr {boolean} overflow - Tabs that don't fit move into a ⋯ menu.
- * @attr {'accent'|'success'|'warn'|'danger'|'confidential'} color - Selected color (theme/vocabulary.css).
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
+ * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
@@ -24,24 +25,25 @@
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
+import { shadow } from '../../shared/look.js';
 
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 5px;
-    --forgo-tab-fg: var(--forgo-text-muted, #71717a);
-    --forgo-tab-fg-hover: var(--forgo-text-2, #a1a1aa);
-    --forgo-tab-fg-selected: var(--forgo-text, #fafafa);
-    --forgo-tab-bg-selected: var(--forgo-tab-track-active, var(--forgo-surface-sunken, #111113));
+    --forgo-tab-fg: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    --forgo-tab-fg-hover: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
+    --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    --forgo-tab-bg-selected: var(--forgo-tab-track-bg-selected, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     --forgo-tabs-gap: 2px;
   }
   .tablist {
-    background: var(--forgo-surface-2, #232329);
-    border-radius: var(--forgo-radius-sm, 4px);
+    background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329));
+    border-radius: var(--forgo-radius-control, 4px);
     padding: 3px;
   }
   :host([orientation="vertical"]) .tablist { padding: 3px; }
   ::slotted(forgo-tab[selected]) {
-    box-shadow: var(--forgo-tab-shadow-selected, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
+    box-shadow: var(--forgo-tab-shadow-selected, ${shadow.sm});
   }
 `;
 

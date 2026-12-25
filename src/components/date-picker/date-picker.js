@@ -45,6 +45,7 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { wrapTab } from '../../shared/tabbables.js';
 import { uid } from '../../shared/ids.js';
 import { isRtl } from '../../shared/dir.js';
+import { on, rest, ring, shadow, text } from '../../shared/look.js';
 
 /* ── local-date helpers (no UTC round-trips → no off-by-one days) ── */
 const pad = n => String(n).padStart(2, '0');
@@ -70,63 +71,63 @@ const styles = css`
   .control {
     display: inline-flex; align-items: center;
     height: var(--forgo-date-picker-h, var(--_size-h, 28px)); box-sizing: border-box;
-    border: 1px solid var(--forgo-date-picker-border, var(--forgo-border, #27272a));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-date-picker-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-date-picker-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-date-picker-bg, var(--forgo-bg, #09090b));
+    background: var(--forgo-date-picker-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
   .control:has(.field:focus-visible) {
-    border-color: var(--forgo-accent, #6d9cff);
-    box-shadow: var(--forgo-date-picker-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: ${rest('accent')};
+    box-shadow: var(--forgo-date-picker-focus-ring, ${ring});
   }
-  :host(:state(invalid)) .control { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
   .field {
     width: 11ch; height: 100%; box-sizing: border-box; padding: 0 var(--forgo-space-2, 8px); border: 0; outline: none; background: transparent;
-    color: var(--forgo-date-picker-fg, var(--forgo-text, #fafafa));
-    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-date-picker-text, var(--_size-text, 0.8125rem));
+    color: var(--forgo-date-picker-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); font-size: var(--forgo-date-picker-font-size, var(--_size-text, 0.8125rem));
   }
-  .field::placeholder { color: var(--forgo-text-muted, #71717a); }
+  .field::placeholder { color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
   button {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: 0; border: 0; background: transparent; color: var(--forgo-text-2, #a1a1aa);
+    padding: 0; border: 0; background: transparent; color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     cursor: pointer; border-radius: var(--forgo-radius-control, 4px); font: inherit;
   }
-  button:hover { color: var(--forgo-text, #fafafa); }
-  button:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
+  button:hover { color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  button:focus-visible { outline: none; box-shadow: ${ring}; }
   button svg { width: 15px; height: 15px; }
   .open-btn { width: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); height: calc(var(--forgo-date-picker-h, var(--_size-h, 28px)) - 2px); }
 
   .dialog {
     position: fixed; inset: auto; margin: 0; box-sizing: border-box;
     padding: var(--forgo-space-3, 12px);
-    background: var(--forgo-date-picker-panel-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-date-picker-panel-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-radius, 4px);
-    box-shadow: var(--forgo-date-picker-panel-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
-    color: var(--forgo-text, #fafafa);
+    background: var(--forgo-date-picker-panel-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    border: var(--forgo-border-width, 1px) solid var(--forgo-date-picker-panel-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    border-radius: var(--forgo-radius-panel, 4px);
+    box-shadow: var(--forgo-date-picker-panel-shadow, ${shadow.lg});
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     display: none; z-index: var(--forgo-z-dropdown, 10000);
   }
   .dialog.open { display: block; }
   .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .head button { width: 28px; height: 28px; }
-  .heading { margin: 0; font-size: var(--forgo-text-sm, 0.8125rem); font-weight: 600; }
+  .heading { margin: 0; font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: 600; }
   table { border-collapse: collapse; }
   th {
     width: var(--forgo-date-picker-day-size, 32px); height: 24px; padding: 0;
-    font-size: var(--forgo-text-xs, 0.6875rem); font-weight: 500; color: var(--forgo-text-muted, #71717a);
+    font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
   }
   td { padding: 0; }
   .day {
     width: var(--forgo-date-picker-day-size, 32px); height: var(--forgo-date-picker-day-size, 32px);
-    border-radius: 50%; font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text-2, #a1a1aa);
+    border-radius: 50%; font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     font-variant-numeric: tabular-nums; text-align: center; cursor: pointer;
   }
-  .day:focus-visible { outline: none; box-shadow: var(--forgo-date-picker-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
-  .day:hover { background: var(--forgo-surface-2, #232329); color: var(--forgo-text, #fafafa); }
-  .day[aria-current="date"] { color: var(--forgo-date-picker-today, var(--forgo-accent, #6d9cff)); font-weight: 700; }
+  .day:focus-visible { outline: none; box-shadow: var(--forgo-date-picker-focus-ring, ${ring}); }
+  .day:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .day[aria-current="date"] { color: var(--forgo-date-picker-fg-today, ${text('accent')}); font-weight: 700; }
   .day[aria-selected="true"] {
-    background: var(--forgo-date-picker-selected-bg, var(--forgo-accent, #6d9cff));
-    color: var(--forgo-date-picker-selected-fg, var(--forgo-accent-fg, #ffffff));
+    background: var(--forgo-date-picker-bg-selected, ${rest('accent')});
+    color: var(--forgo-date-picker-fg-selected, ${on('accent')});
   }
   .day[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none;

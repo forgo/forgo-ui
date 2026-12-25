@@ -11,7 +11,7 @@ suite('forgo-icon-button', api => {
   disabledContract(api, { markup, part: inner });
 
   a11yContract(api, {
-    variants: { default: markup(''), danger: markup('variant="danger"') },
+    variants: { default: markup(''), danger: markup('intent="danger"') },
     part: inner, role: 'button', name: 'Edit',
   });
 

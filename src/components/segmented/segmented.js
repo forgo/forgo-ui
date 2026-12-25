@@ -29,19 +29,20 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions, splitList } from '../../shared/options.js';
+import { ring, shadow } from '../../shared/look.js';
 
 const styles = css`
   :host {
     display: inline-flex;
     max-width: 100%;
     /* labels run one step smaller than other controls' text */
-    --_seg-text: var(--forgo-text-xs, 0.6875rem);
+    --_seg-text: var(--forgo-font-size-xs, 0.6875rem);
   }
-  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-text-2xs, 0.65rem); }
-  :host([size="lg"]) { --_seg-text: var(--forgo-text-sm, 0.8125rem); }
+  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-font-size-2xs, 0.65rem); }
+  :host([size="lg"]) { --_seg-text: var(--forgo-font-size-sm, 0.8125rem); }
   .wrap {
     display: inline-flex;
-    background: var(--forgo-segmented-bg, var(--forgo-surface-2, #232329));
+    background: var(--forgo-segmented-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
     border-radius: var(--forgo-segmented-radius, var(--forgo-radius-control, 4px));
     padding: 2px;
     box-sizing: border-box;
@@ -57,9 +58,9 @@ const styles = css`
     border: none;
     border-radius: calc(var(--forgo-segmented-radius, var(--forgo-radius-control, 4px)) - 1px);
     background: transparent;
-    color: var(--forgo-text-muted, #71717a);
+    color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
     font-family: inherit;
-    font-size: var(--forgo-segmented-text, var(--_seg-text));
+    font-size: var(--forgo-segmented-font-size, var(--_seg-text));
     font-weight: var(--forgo-segmented-weight, var(--forgo-weight-strong, 600));
     letter-spacing: 0.04em;
     cursor: pointer;
@@ -71,19 +72,19 @@ const styles = css`
     min-width: 0; flex-shrink: 1;
   }
   button:hover {
-    color: var(--forgo-text-2, #a1a1aa);
+    color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
   }
   button:disabled {
     opacity: var(--forgo-disabled-opacity, 0.5);
     cursor: var(--forgo-disabled-cursor, not-allowed);
   }
   button.active {
-    background: var(--forgo-surface-sunken, #111113);
-    color: var(--forgo-text, #fafafa);
-    box-shadow: var(--forgo-segmented-shadow-selected, var(--forgo-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.4)));
+    background: var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113));
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    box-shadow: var(--forgo-segmented-shadow-selected, ${shadow.sm});
   }
   button:focus-visible {
-    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
+    box-shadow: ${ring};
     outline: none;
   }
 `;

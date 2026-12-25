@@ -24,22 +24,23 @@ import { renderIcon } from '../icon/registry.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { uid } from '../../shared/ids.js';
 import { nextIndex } from '../../shared/list-keys.js';
+import { ring } from '../../shared/look.js';
 
 const itemStyles = css`
-  :host { display: block; width: 100%; box-sizing: border-box; border-bottom: 1px solid var(--forgo-accordion-border, var(--forgo-border, #27272a)); }
+  :host { display: block; width: 100%; box-sizing: border-box; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
   .heading { margin: 0; }
   .trigger {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); width: 100%;
     padding: var(--forgo-space-3, 12px) var(--forgo-space-2, 8px);
     border: 0; background: transparent; text-align: start; cursor: pointer;
-    color: var(--forgo-accordion-fg, var(--forgo-text, #fafafa));
-    font: inherit; font-size: var(--forgo-text-sm, 0.8125rem); font-weight: 600;
+    color: var(--forgo-accordion-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    font: inherit; font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: 600;
     border-radius: var(--forgo-radius-control, 4px);
   }
-  .trigger:hover { background: var(--forgo-accordion-bg-hover, var(--forgo-surface-2, #232329)); }
-  .trigger:focus-visible { outline: none; box-shadow: var(--forgo-accordion-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  .trigger:hover { background: var(--forgo-accordion-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
+  .trigger:focus-visible { outline: none; box-shadow: var(--forgo-accordion-focus-ring, ${ring}); }
   .label { flex: 1; }
-  .icon { display: inline-flex; color: var(--forgo-text-muted, #71717a); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
+  .icon { display: inline-flex; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
   .icon svg { width: 16px; height: 16px; }
   :host([open]) .icon { transform: rotate(180deg); }
   /* height animation: 0fr → 1fr; visibility keeps collapsed content out of tab order / AT */
@@ -53,7 +54,7 @@ const itemStyles = css`
     transition: grid-template-rows var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)), visibility 0s;
   }
   .content { overflow: hidden; }
-  .inner { padding: 0 var(--forgo-space-2, 8px) var(--forgo-accordion-pad, var(--forgo-space-3, 12px)); color: var(--forgo-text-2, #a1a1aa); font-size: var(--forgo-text-sm, 0.8125rem); }
+  .inner { padding: 0 var(--forgo-space-2, 8px) var(--forgo-accordion-pad, var(--forgo-space-3, 12px)); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, 0.8125rem); }
   @media (prefers-reduced-motion: reduce) { .panel, :host([open]) .panel, .icon { transition: none; } }
 `;
 
@@ -139,7 +140,7 @@ export class ForgoAccordionItem extends ForgoBase {
 customElements.define('forgo-accordion-item', ForgoAccordionItem);
 
 const groupStyles = css`
-  :host { display: block; width: 100%; box-sizing: border-box; border-top: 1px solid var(--forgo-accordion-border, var(--forgo-border, #27272a)); }
+  :host { display: block; width: 100%; box-sizing: border-box; border-top: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
 `;
 
 export class ForgoAccordion extends ForgoBase {

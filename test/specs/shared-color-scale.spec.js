@@ -1,10 +1,11 @@
 import { suite } from '../harness/core.js';
+import { rest } from '../../src/shared/look.js';
 import { themeColor, colorScale } from '../../src/shared/color-scale.js';
 
 suite('shared/color-scale', ({ test }) => {
   test('themeColor: library names → tokens, CSS colors pass, junk → null', async ({ expect }) => {
     await expect(() => [themeColor('danger'), themeColor('Success'), themeColor('#0af'), themeColor('rgb(1 2 3)'), themeColor('nope'), themeColor('')])
-      .toEqual(['var(--forgo-danger, #ef4444)', 'var(--forgo-success, #22c55e)', '#0af', 'rgb(1 2 3)', null, null]);
+      .toEqual([rest('danger'), rest('success'), '#0af', 'rgb(1 2 3)', null, null]);
   });
 
   test('colorScale: even stops, endpoints and midpoints mixed by the browser', async ({ expect }) => {
