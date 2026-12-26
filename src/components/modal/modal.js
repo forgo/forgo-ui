@@ -30,7 +30,8 @@ import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { ForgoBase, css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';
 import { INTENTS, active, hover, on, overlay, rest, shadow } from '../../shared/look.js';
-import { headingFont, panelPad, space } from '../../shared/shape.js';
+import { panelPad, space } from '../../shared/shape.js';
+import { type } from '../../shared/type.js';
 import { button, buttonStyles, edge, fieldStyles, panel, popup } from '../../shared/kinds.js';
 
 const styles = css`
@@ -45,7 +46,7 @@ const styles = css`
     box-shadow: var(--forgo-modal-shadow, ${shadow.lg});
   }
   dialog::backdrop { background: ${overlay}; }
-  h3 { margin: 0 0 ${space(6)}; font-size: var(--forgo-font-size-base, 1rem); font-family: ${headingFont}; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  h3 { margin: 0 0 ${space(6)}; ${type('subheading')} overflow-wrap: anywhere; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, 0.875rem); line-height: 1.6; margin-bottom: var(--forgo-space-5, 20px); overflow-wrap: anywhere; }
   .body p { margin: 0; }
   ${fieldStyles('.field', { height: 'var(--forgo-control-h, 32px)' })}

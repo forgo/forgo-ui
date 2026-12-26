@@ -11,7 +11,7 @@
 import { css } from '../base.js';
 import { popupShadow, rest, soft, text } from '../../shared/look.js';
 import { fieldLine, fieldPad, lineCorner, panelPad, space, trim, within } from '../../shared/shape.js';
-import { edge, field, fieldStyles, popup, rowStyles } from '../../shared/kinds.js';
+import { edge, field, fieldStyles, kbdStyles, popup, rowStyles } from '../../shared/kinds.js';
 
 /* Box + trigger surface, adopted into each combo host's shadow root.
 /* Trigger styles read private --_combo-* variables; each component maps its
@@ -147,13 +147,7 @@ export const comboDropdownStyles = css`
   .forgo-creatable-hint { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .forgo-creatable-hint strong { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-weight: 600; }
   .forgo-creatable-err { color: ${text('danger')}; }
-  .forgo-creatable-feedback kbd {
-    display: inline-block; padding: 0 ${space(4)}; min-width: 18px; height: 18px; line-height: 16px; box-sizing: border-box;
-    text-align: center; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-    font-size: var(--forgo-font-size-2xs, 0.75rem); font-weight: 600; color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
-    background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
-    border-radius: 3px; vertical-align: middle; margin: 0 1px;
-  }
+  ${kbdStyles('.forgo-creatable-feedback kbd')}
 `;
 
 /** Read <option> children from an element into a flat array */

@@ -95,6 +95,8 @@ Close to the old look, still readable:
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. **`forgo-kbd`** names keys as
+  the reader's keyboard does. Eight type steps (`shared/type.js`): `--forgo-type-title-size`, `-weight`, `-leading`, `-tracking`, `-case`.
 - **`forgo-pin-input`**: a one-time code or a PIN, one box per character. Paste the code, or the whole message it came in, with any box
   active; autofill, security keys, `mask`, `group`, `auto-submit`. `shared/one-time-code.js` finds the code.
 - **The docs wear any ready-made look** (the select in the top bar), so every example can be seen in it.

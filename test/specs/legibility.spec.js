@@ -45,6 +45,8 @@ const CASES = {
   multiselect: [`<forgo-multiselect aria-label="M" value="a,b" style="width:140px">${OPT}</forgo-multiselect>`],
   tags: ['<forgo-tags aria-label="T" value="gypsy,paging"></forgo-tags>'],
   combobox: [`<forgo-combobox aria-label="C" value="b">${OPT}</forgo-combobox>`, h => h.shadowRoot.querySelector('input').focus()],
+  kbd: ['<forgo-kbd keys="mod+shift+k"></forgo-kbd>'],
+  prose: ['<forgo-prose><h1>Typography</h1><p>Every <code>page</code> of it, and <kbd>Esc</kbd>.</p><h2>Gypsy</h2><ul><li>One</li></ul><small>Small print</small></forgo-prose>'],
   pin: ['<forgo-pin-input aria-label="P" value="128"></forgo-pin-input>'],
   creatable: ['<forgo-creatable aria-label="C" value="gypsy,paging"></forgo-creatable>', h => { h.show(); h._input.value = 'jargon'; h._input.dispatchEvent(new Event('input')); }],
   number: ['<forgo-number-field aria-label="N" value="128"></forgo-number-field>'],

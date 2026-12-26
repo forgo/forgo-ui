@@ -80,7 +80,7 @@ import { frameThrottle } from '../../shared/frame.js';
 import { lockScroll } from '../../shared/scroll-lock.js';
 import { cssLength } from '../../shared/css-length.js';
 import { overlay, shadow } from '../../shared/look.js';
-import { headingFont } from '../../shared/shape.js';
+import { type } from '../../shared/type.js';
 import { iconButtonStyles, panel, popup } from '../../shared/kinds.js';
 
 const D = 'var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease))';
@@ -157,7 +157,7 @@ const styles = css`
     border-bottom: var(--forgo-drawer-rule, 0px) solid var(--forgo-drawer-border, ${panel.border});
   }
   .header.empty { justify-content: flex-end; }
-  .title { flex: 1; min-width: 0; margin: 0; font-size: var(--forgo-font-size-base, 1rem); font-family: ${headingFont}; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; }
+  .title { flex: 1; min-width: 0; margin: 0; ${type('subheading')} overflow-wrap: anywhere; }
   .header.empty .title { display: none; }
   ${iconButtonStyles('.close', { glyph: '16px' })}
   :host([no-close-button]) .close { display: none; }

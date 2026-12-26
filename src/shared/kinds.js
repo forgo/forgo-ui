@@ -19,6 +19,7 @@
  *   edge(kind)               the border's width and style; the color is yours to add
  *   buttonStyles(selector)   a framed button inside another component, the same as forgo-button
  *   iconButtonStyles(sel)    a quiet one with only an icon, the same as forgo-icon-button
+ *   kbdStyles(selector)      a key on the keyboard, the same as forgo-kbd
  *   fieldStyles(selector)    a small field inside another component: a box (`sel`) around an <input>
  *
  * A finish is a see-through layer over whatever color is there (a gloss, a grain), so one line
@@ -168,6 +169,15 @@ export const fieldStyles = (sel, { height = SM, size = 'var(--forgo-font-size-sm
   }
   ${sel} > input::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   ${sel}:has(:focus-visible) { border-color: ${field.borderFocus}; box-shadow: ${field.ring}; }`;
+
+/* ── a key on the keyboard: forgo-kbd, and <kbd> in prose and hints ───── */
+export const kbdStyles = sel => `
+  ${sel} {
+    display: inline-block; box-sizing: border-box; min-width: 1.65em; padding: 0.1em 0.4em; text-align: center; white-space: nowrap; vertical-align: baseline;
+    font-family: var(--forgo-kbd-font, var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif)); font-size: max(12px, 0.8em); font-weight: 500; line-height: 1.45; letter-spacing: normal; text-transform: none;
+    color: var(--forgo-kbd-fg, ${FG2}); background: var(--forgo-kbd-bg, ${SURFACE});
+    border: 0 solid var(--forgo-kbd-border, ${BORDER}); border-width: max(1px, ${WIDTH}); border-radius: var(--forgo-kbd-radius, min(${CONTROL}, 6px)); box-shadow: var(--forgo-kbd-shadow, 0 1px 0 var(--forgo-kbd-border, ${BORDER}));
+  }`;
 
 /* ── edges and rows ──────────────────────────────────────────────────── */
 export const edge = kind => `border-width: ${kind.borderWidth}; border-style: ${kind.borderStyle ?? 'solid'};`;

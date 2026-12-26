@@ -28,6 +28,7 @@ import { navLinks, PAGES, labelOf } from './nav.js';
 import { LOOKS, lookCSS } from './looks.js';
 import { addSearch, slug } from './search.js';
 import { addLookSwitch } from './look-switch.js';
+import { STEPS, type } from '../src/shared/type.js';
 import { cleanVars, themeVars, PLAIN } from './theme-make.js';
 
 const el = (tag, props = {}, ...kids) => {
@@ -93,7 +94,7 @@ function looks(section) {
   }
   pick.addEventListener('change', () => choose(Number(pick.value)));
   /* each card starts from the library's own look, whatever the page wears */
-  const plain = `.look {\n${Object.entries({ ...cleanVars(), ...themeVars(PLAIN) }).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
+  const plain = `.look {\n${Object.entries({ ...cleanVars(), ...themeVars(PLAIN), '--forgo-font-heading': 'initial' }).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
   box.append(el('style', { text: [plain, ...all.map(l => l.css)].join('\n') }), el('div', { class: 'look-grid' }, ...all.map(l => l.card)), pick, code);
   demo.replaceWith(box);
   section.querySelectorAll('style[data-look]').forEach(s => s.remove());
@@ -129,6 +130,8 @@ function complete(article, tags, metas) {
     const said = section.firstElementChild?.matches('p');
     section.prepend(el('h2', { text: title }), ...(intro && !said ? [el('p', { text: intro })] : []));
   }
+  /* the type scale, set in itself */
+  article.querySelector('#type-steps')?.append(...STEPS.map(step => { const row = el('p', { class: 'type-step', style: type(step), text: `${step[0].toUpperCase()}${step.slice(1)}` }); return row; }));
   article.querySelectorAll('.recipe').forEach(recipe);
   article.querySelectorAll('#theming').forEach(looks);
   for (const table of article.querySelectorAll('table')) {

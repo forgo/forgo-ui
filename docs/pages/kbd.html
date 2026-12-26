@@ -1,0 +1,48 @@
+<article data-tags="forgo-kbd" data-related="command prose">
+  <h1>Keys</h1>
+  <p class="doc-lede">
+    A key or a shortcut, named the way the reader’s own keyboard names it: ⌘ on a Mac, Ctrl on anything else. Screen readers hear “Command K”.
+  </p>
+
+  <template class="hero">
+<style>
+  .shortcuts { display: grid; grid-template-columns: auto auto; gap: 12px 28px; align-items: baseline; }
+</style>
+<div class="shortcuts">
+  <span>Search</span><forgo-kbd keys="mod+k"></forgo-kbd>
+  <span>Undo</span><forgo-kbd keys="mod+z"></forgo-kbd>
+  <span>Move a line up</span><forgo-kbd keys="alt+arrowup"></forgo-kbd>
+  <span>Go to the inbox</span><forgo-kbd keys="g i"></forgo-kbd>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-kbd" data-attrs='{"keys":"mod+shift+p"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>In a sentence</h3>
+      <p>It’s as tall as the words around it. Write the key yourself when there’s nothing to translate.</p>
+      <template>
+<p>Press <forgo-kbd>Tab</forgo-kbd> to go on, or <forgo-kbd keys="shift+tab"></forgo-kbd> to go back.</p>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In a button</h3>
+      <p>Goes in the button’s <code>right</code> slot.</p>
+      <template>
+<forgo-button>Search<forgo-kbd slot="right" keys="mod+k"></forgo-kbd></forgo-button>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<p><forgo-kbd keys="mod+k"></forgo-kbd> or <forgo-kbd>Esc</forgo-kbd></p>
+    </template>
+    <style data-look="Poster">
+      --forgo-kbd-bg: #ffffff;
+      --forgo-kbd-shadow: 2px 2px 0 #111111;
+    </style>
+    <style data-look="Terminal">--forgo-kbd-shadow: none;</style>
+  </section>
+</article>

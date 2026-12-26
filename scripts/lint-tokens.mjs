@@ -36,7 +36,7 @@ const TOKENS_CSS = path.join(ROOT, 'theme', 'tokens.css');
 export const RESERVED = new Set([
   'space', 'font', 'weight', 'control', 'glyph', 'radius', 'density', 'shadow', 'soft', 'transition',
   'z', 'bg', 'surface', 'border', 'fg', 'neutral', 'accent', 'danger', 'success', 'warn', 'intent', 'ring', 'disabled',
-  'hover', 'active', 'overlay', 'tracking', 'field', 'panel', 'row', 'mark', 'track', 'syntax', 'tip', 'match', 'popup',
+  'hover', 'active', 'overlay', 'tracking', 'field', 'panel', 'row', 'mark', 'track', 'type', 'syntax', 'tip', 'match', 'popup',
   /* retired in v0.4: reserved so an old name is reported, not taken for a component's */
   'color', 'text', 'confidential', 'focus',
 ]);
@@ -52,6 +52,7 @@ export const DERIVED = [
   /^--forgo-popup-(gap|width|shadow|joined-(radius|distance))$/,
   /^--forgo-match-(bg|fg|radius|shadow|decoration|weight)$/,
   /^--forgo-(field|panel|popup|row|mark|track)-[a-z-]+$/,      // the kinds: shared/kinds.js
+  /^--forgo-type-(display|title|heading|subheading|lede|body|small|label)-(size|weight|leading|tracking|case)$/,      // shared/type.js
   /^--forgo-(radius-box|font-heading|tracking)$/,      // shared/shape.js (tracking: base.js)
   /^--forgo-syntax-(keyword|fn|type|tag|attr|property|string|number|entity|comment|punct)$/,
 ];
@@ -218,7 +219,7 @@ export function lint() {
       if (isPublished(v.name)) continue;
       if (RESERVED.has(seg) && !isTier3(v.name)) {
         if (isDerived(v.name)) {
-          if (rel !== 'shared/look.js' && rel !== 'shared/shape.js' && rel !== 'shared/kinds.js' && !(rel === 'components/base.js' && v.name === '--forgo-tracking') && !(rel === 'shared/match.js' && v.name.startsWith('--forgo-match-')) && !/^--forgo-popup-(gap|width|joined)/.test(v.name)) report('derived', v.index, `${v.name} is worked out in shared/look.js, shape.js or kinds.js — use its helper`);
+          if (rel !== 'shared/look.js' && rel !== 'shared/shape.js' && rel !== 'shared/kinds.js' && rel !== 'shared/type.js' && !(rel === 'components/base.js' && v.name === '--forgo-tracking') && !(rel === 'shared/match.js' && v.name.startsWith('--forgo-match-')) && !/^--forgo-popup-(gap|width|joined)/.test(v.name)) report('derived', v.index, `${v.name} is worked out in shared/look.js, shape.js, kinds.js or type.js — use its helper`);
           continue;
         }
         if (!tokens.has(v.name)) { report('undefined-token', v.index, `${v.name} is not defined in theme/tokens.css`); continue; }
