@@ -1,6 +1,5 @@
 /**
- * api-panel.js — an "API" reference at the end of every showcase section with
- * data-api="forgo-x[, forgo-y]", generated from custom-elements.json: tabs for
+ * api-panel.js — the "API" reference of a component page, generated from custom-elements.json: tabs for
  * attributes, properties & methods, events, slots, parts, CSS variables and
  * states (empty ones omitted). Docs only; built with textContent.
  */

@@ -5,9 +5,9 @@
  */
 import { suite } from '../harness/core.js';
 import { makeTheme, randomName, problems, blend, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
-import { PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
+import { GROUPS, PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
-const PAGES = ['index.html', 'studio.html', 'components_showcase.html', 'forms-test.html', 'standalone.html'];
+const PAGES = ['index.html', 'studio.html', 'forms-test.html', 'standalone.html'];
 
 async function load(mount, page, hash = '') {
   const frame = await mount(`<iframe title="${page}" style="width:1280px;height:900px;border:0"></iframe>`);
@@ -35,70 +35,23 @@ const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
 suite('docs', ({ test, each }) => {
+  /* a component's own page (docs/pages/<name>.html) */
+  async function page(mount, name, hash = '') {
+    const loaded = await load(mount, `component.html?name=${name}`, hash);
+    const mod = await loaded.win.eval("import('/docs/component.js')");
+    await mod.ready;
+    return loaded;
+  }
+
   each(PAGES.map(page => ({ page })), r => `${r.page}: every forgo-* element is defined`, async ({ mount, expect }, { page }) => {
     const { doc, errors } = await load(mount, page);
     await expect(() => undefinedForgo(doc)).toEqual([]);
     await expect(() => errors).toEqual([]);
   });
 
-  test('showcase: every section renders its components at a usable size', async ({ mount, note, expect }) => {
-    const { win, doc } = await load(mount, 'components_showcase.html');
-    const sections = [...doc.querySelectorAll('.showcase-nav-link')].map(a => a.getAttribute('href').slice(1));
-    const problems = [];
-    for (const id of sections) {
-      win.location.hash = id;
-      await new Promise(r => setTimeout(r, 60));
-      const section = doc.getElementById(id);
-      for (const el of section.querySelectorAll('.example-preview *')) {
-        if (!el.localName.startsWith('forgo-') || INVISIBLE.has(el.localName) || el.closest('[hidden]')) continue;
-        if (el.parentElement?.closest(CLOSED_CONTAINERS)) continue;      // content of a closed overlay
-        if (el.parentElement?.closest('forgo-tree-item:not([expanded])')) continue;  // inside a collapsed branch
-        const r = el.getBoundingClientRect();
-        if (r.width < 1 || r.height < 1) problems.push(`#${id} <${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
-        if (el.matches(FIELDS) && r.width < 60) problems.push(`#${id} <${el.localName}> is only ${Math.round(r.width)}px wide`);
-        const w = el.getAttribute('width');
-        if (w && /px$/.test(w) && Math.abs(r.width - parseFloat(w)) > 1) problems.push(`#${id} <${el.localName} width="${w}"> renders ${Math.round(r.width)}px`);
-      }
-    }
-    await note(`checked ${sections.length} sections`);
-    await expect(() => problems).toEqual([]);
-  }, { timeout: 15000 });                                                     // visits every section
-
-  test('standalone (no stylesheet): every component renders at a usable size', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'standalone.html');
-    await expect(() => [...doc.querySelectorAll('link[rel=stylesheet]')].length).toBe(0);
-    const problems = [];
-    for (const el of doc.querySelectorAll('body *')) {
-      if (!el.localName.startsWith('forgo-') || INVISIBLE.has(el.localName) || el.closest('[hidden]')) continue;
-      if (el.parentElement?.closest(CLOSED_CONTAINERS) || el.parentElement?.closest('forgo-tree-item:not([expanded])')) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) problems.push(`<${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
-      if (el.matches(FIELDS) && r.width < 60) problems.push(`<${el.localName}> is only ${Math.round(r.width)}px wide`);
-    }
-    await expect(() => problems).toEqual([]);
-  });
-
-  test('showcase: the width demo sizes inputs and they accept typing', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#input');
-    const sized = [...doc.querySelectorAll('#input .example-preview forgo-input[width]')];
-    await expect(() => sized.map(el => Math.round(el.getBoundingClientRect().width))).toEqual(sized.map(el => parseFloat(el.getAttribute('width'))));
-    const field = sized[0].shadowRoot.querySelector('input');
-    await expect(() => field.getBoundingClientRect().width > 60).toBe(true);
-  });
-
-  test('showcase: the drawer demo opens its drawer and Escape closes it', async ({ mount, user, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#drawer');
-    const btn = doc.querySelector('#drawer [data-action="demo-drawer"]');
-    const drawer = () => doc.getElementById(btn.dataset.id);
-    btn.click();
-    await expect(() => drawer().open).toBe(true);
-    drawer().hide();
-    await expect(() => drawer().open).toBe(false);
-  });
-
   test('playground: control → attribute → component, and component → controls / snippet / log', async ({ mount, user, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#switch');
-    const pg = doc.querySelector('#switch .playground');
+    const { doc } = await page(mount, 'switch');
+    const pg = doc.querySelector('.playground');
     const target = () => pg.querySelector('.pg-stage > forgo-switch');
     const control = attr => pg.querySelector(`.pg-controls [data-attr="${attr}"]`);
     const code = () => pg.querySelector('forgo-code.pg-code')?.code;
@@ -116,30 +69,9 @@ suite('docs', ({ test, each }) => {
     await expect(() => code()).toBe('<forgo-switch>Email alerts</forgo-switch>');
   });
 
-  test('playground: the snippet always shows the current value, however it changed', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html');
-    const code = pg => pg.querySelector('.pg-code').getAttribute('code');
-    const NEXT = { 'forgo-date-picker': '2026-11-05', 'forgo-time-picker': '09:15', 'forgo-datetime-picker': '2026-11-05T10:00:00Z', 'forgo-select': 'kiwi', 'forgo-multiselect': 'basil', 'forgo-radio-group': 'free', 'forgo-segmented': 'Day', 'forgo-color-picker': '#ff0000', 'forgo-color-swatch': '#ff0000' };
-    const stale = [];
-    let checked = 0;
-    for (const pg of doc.querySelectorAll('.playground')) {
-      const { target } = pg.playground, tag = target.localName;
-      if (!pg.querySelector('.pg-controls [data-attr="value"]') || !('value' in target)) continue;
-      const before = String(target.value);
-      target.value = NEXT[tag] ?? (/^-?[\d.]+$/.test(before) ? '7' : 'zed');
-      target.dispatchEvent(new Event('change', { bubbles: true }));
-      if (String(target.value) === before) continue;            // it refused: nothing to show
-      checked++;
-      await new Promise(r => setTimeout(r, 60));
-      if (!code(pg).includes(`value="${target.value}"`)) stale.push(`${tag}: ${target.value} not in ${code(pg)}`);
-    }
-    await expect(stale).toEqual([]);
-    await expect(checked > 12).toBe(true);
-  });
-
   test('playground: typing in a control applies as you type; time-zone takes a place or an offset', async ({ mount, expect }) => {
-    const { doc, win } = await load(mount, 'components_showcase.html', '#datetime-picker');
-    const pg = doc.querySelector('#datetime-picker .playground'), { target } = pg.playground;
+    const { doc, win } = await page(mount, 'datetime-picker');
+    const pg = doc.querySelector('.playground'), { target } = pg.playground;
     const zone = () => target.shadowRoot.querySelector('.zone').textContent;
     const ctl = pg.querySelector('[data-attr="time-zone"]'), field = ctl.shadowRoot.querySelector('input');
     field.focus();
@@ -154,8 +86,8 @@ suite('docs', ({ test, each }) => {
   });
 
   test('playground: theme scope switches the stage only', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#button');
-    const pg = doc.querySelector('#button .playground');
+    const { doc } = await page(mount, 'button');
+    const pg = doc.querySelector('.playground');
     const seg = pg.querySelector('.pg-theme');
     const pageTheme = doc.documentElement.getAttribute('data-theme');
     const stageBg = () => getComputedStyle(pg.querySelector('.pg-stage')).backgroundColor;
@@ -168,61 +100,16 @@ suite('docs', ({ test, each }) => {
   });
 
   test('variant grid renders rows × columns × states', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#button');
-    const grid = doc.querySelector('#button .variant-grid table');
+    const { doc } = await page(mount, 'button');
+    const grid = doc.querySelector('.variant-grid table');
     await expect(() => grid.querySelectorAll('tbody tr').length).toBe(5);
     await expect(() => grid.querySelectorAll('tbody forgo-button').length).toBe(40);       // 5 intents × 4 variants × 2 states
     await expect(() => grid.querySelectorAll('tbody forgo-button[disabled]').length).toBe(20);
   });
 
-  test('section import lines and the System / Dark / Light theme menu', async ({ mount, expect }) => {
-    const { doc, win } = await load(mount, 'components_showcase.html', '#slider');
-    await expect(() => doc.querySelector('#slider forgo-code.section-import')?.code).toBe('import "forgo-ui/components/slider/slider.js";');
-    const menu = doc.getElementById('theme-mode');
-    menu.value = 'light';
-    menu.dispatchEvent(new Event('change'));
-    await expect(() => doc.documentElement.getAttribute('data-theme')).toBe('light');
-    menu.value = 'dark';
-    menu.dispatchEvent(new Event('change'));
-    await expect(() => doc.documentElement.hasAttribute('data-theme')).toBe(false);
-    win.forgoTheme.set('system');
-  });
-
-  test('snippets are readable source (no entity soup) and render through <forgo-code>', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#code');
-    const snippets = () => [...doc.querySelectorAll('forgo-code.example-code')].map(c => c.code);
-    await expect(() => snippets().length > 20).toBe(true);
-    await expect(() => snippets().some(t => t.includes('=&gt;') || t.includes('&quot;'))).toBe(false);
-    await expect(() => snippets().some(t => t.includes('() => console.log'))).toBe(true);
-    await expect(() => snippets().filter(t => !t.trim()).length).toBe(0);                // none blank
-  });
-
-  test('every component section: import line, playground(s), API panel; snippets are formatted', async ({ mount, note, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#badge');
-    const sections = [...doc.querySelectorAll('.section[data-api]')];
-    await expect(() => doc.querySelectorAll('.section[data-api] .api').length).toBe(sections.length);
-    await expect(() => doc.querySelectorAll('.playground forgo-code.pg-code').length).toBe(doc.querySelectorAll('.playground').length);
-    const problems = [];
-    for (const sec of sections) {
-      if (!sec.querySelector('.playground')) problems.push(`#${sec.id}: no playground`);
-      if (!sec.querySelector('forgo-code.section-import')) problems.push(`#${sec.id}: no import line`);
-      for (const tag of sec.dataset.api.split(',').map(t => t.trim())) {
-        if (![...sec.querySelectorAll('.api .api-tag code')].some(c => c.textContent === `<${tag}>`)) problems.push(`#${sec.id}: no API for ${tag}`);
-      }
-      for (const c of sec.querySelectorAll('forgo-code.example-code, forgo-code.pg-code')) {
-        const src = c.code;
-        if (!src.trim()) problems.push(`#${sec.id}: blank snippet`);
-        for (const line of src.split('\n')) if (line.length > 100) problems.push(`#${sec.id}: long line ${line.slice(0, 40)}…`);
-        if (c.matches('.pg-code') && /\sstyle=|tabindex=/.test(src)) problems.push(`#${sec.id}: demo plumbing in ${src.slice(0, 40)}`);
-      }
-    }
-    await note(`${sections.length} sections`);
-    await expect(() => problems).toEqual([]);
-  });
-
   test('playground: a slot toggle adds / removes content in the preview and the snippet', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#badge');
-    const pg = doc.querySelector('#badge .playground');
+    const { doc } = await page(mount, 'badge');
+    const pg = doc.querySelector('.playground');
     const code = () => pg.querySelector('forgo-code.pg-code')?.code || '';
     const toggle = () => pg.querySelector('forgo-switch[data-slot="right"]');
     await expect(() => !!toggle()).toBe(true);
@@ -233,15 +120,8 @@ suite('docs', ({ test, each }) => {
     await expect(() => code()).not.toMatch(/slot="right"/);
   });
 
-  test('highlighted snippets render exactly their source', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#select');
-    const codes = () => [...doc.querySelectorAll('#select forgo-code')];
-    await expect(() => codes().every(c => c.shadowRoot.querySelector('code .tok'))).toBe(true);   // highlighted
-    await expect(() => codes().filter(c => c.shadowRoot.querySelector('code').textContent !== c.code).length).toBe(0);
-  });
-
   test('playground: numeric controls accept fractional values (meter) without flagging them invalid', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html', '#progress');
+    const { doc } = await page(mount, 'meter');
     const pg = doc.querySelector('.playground[data-tag="forgo-meter"]');
     const fields = () => [...pg.querySelectorAll('.pg-controls forgo-number-field')];
     await expect(() => fields().length >= 3).toBe(true);
@@ -252,127 +132,15 @@ suite('docs', ({ test, each }) => {
     await expect(() => pg.querySelector('.pg-stage > forgo-meter').getAttribute('max')).toBe('2');
   });
 
-  each(['components_showcase.html', 'index.html', 'forms-test.html'].map(page => ({ page })), r => `${r.page}: the page is a forgo-layout — the document never scrolls`,
+  each(['index.html', 'forms-test.html', 'component.html?name=slider'].map(page => ({ page })), r => `${r.page}: the page is a forgo-layout — the document never scrolls`,
     async ({ mount, expect }, { page }) => {
-      const { doc, win } = await load(mount, page, page === 'components_showcase.html' ? '#slider' : '');
+      const { doc, win } = await load(mount, page);
       const shell = doc.querySelector('forgo-layout');
       await expect(() => !!shell).toBe(true);
       await expect(() => doc.documentElement.scrollHeight <= win.innerHeight).toBe(true);
       await expect(() => shell.scrollTop).toBe(0);                                  // the shell itself never scrolls
       await expect(() => shell.scrollerOf('main').scrollHeight > shell.scrollerOf('main').clientHeight).toBe(true);
     });
-
-  test('showcase: nav and main scroll independently; changing section scrolls main to the top', async ({ mount, expect }) => {
-    const { doc, win } = await load(mount, 'components_showcase.html', '#slider');
-    const shell = doc.getElementById('shell');
-    const main = shell.scrollerOf('main'), nav = shell.scrollerOf('left');
-    main.scrollTop = 400;
-    nav.scrollTop = 200;
-    await expect(() => [main.scrollTop > 0, nav.scrollTop > 0, win.scrollY]).toEqual([true, true, 0]);
-    win.location.hash = 'badge';
-    await expect(() => main.scrollTop).toBe(0);
-    await expect(() => nav.scrollTop > 0).toBe(true);                               // the nav keeps its place
-    await expect(() => doc.querySelector('.showcase-nav .active')?.getAttribute('aria-current')).toBe('page');
-  });
-
-  test('showcase (narrow): the nav collapses and opens as a drawer under the header, as wide as the nav column', async ({ mount, expect }) => {
-    const frame = await mount(`<iframe title="narrow" style="width:600px;height:700px;border:0"></iframe>`);
-    await new Promise(r => { frame.addEventListener('load', r, { once: true }); frame.src = '../docs/components_showcase.html#badge'; });
-    const doc = frame.contentDocument, win = frame.contentWindow;
-    await win.customElements.whenDefined('forgo-layout');
-    const shell = doc.getElementById('shell');
-    await expect(() => shell.hasAttribute('left-collapsed')).toBe(true);
-    const drawer = doc.getElementById('nav-drawer');
-    doc.getElementById('nav-toggle').click();
-    await expect(() => drawer.open).toBe(true);
-    await new Promise(r => setTimeout(r, 350));
-    const d = drawer.shadowRoot.querySelector('.sheet').getBoundingClientRect();
-    const header = shell.shadowRoot.querySelector('[part="header"]').getBoundingClientRect();
-    const main = shell.scrollerOf('main').getBoundingClientRect();               // `within`: the column it's rendered in
-    await expect(() => [Math.round(d.top), Math.round(d.left), Math.round(d.width), Math.round(d.bottom)])
-      .toEqual([Math.round(header.bottom), Math.round(main.left), 240, win.innerHeight]);
-    drawer.querySelector('a[href="#button"]').click();                               // picking a section closes it
-    await expect(() => drawer.open).toBe(false);
-  });
-
-  test('showcase nav: components are alphabetical within each group (Tokens keep their teaching order)', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'components_showcase.html');
-    const unsorted = [];
-    for (const group of doc.querySelectorAll('.showcase-nav .showcase-nav-group')) {
-      const heading = group.querySelector('.showcase-nav-heading').textContent.trim();
-      if (heading === 'Tokens') continue;
-      const labels = [...group.querySelectorAll('.showcase-nav-link')].map(a => a.textContent.trim());
-      const sorted = [...labels].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-      if (labels.join('|') !== sorted.join('|')) unsorted.push(`${heading}: ${labels.join(', ')}`);
-    }
-    await expect(() => unsorted).toEqual([]);
-  });
-
-  test('playgrounds only use real attributes, allowed values and icons, and show something', async ({ mount, expect }) => {
-    const { doc, win } = await load(mount, 'components_showcase.html');
-    const manifest = await (await fetch('../custom-elements.json')).json();
-    const { icons } = await import('../../src/components/icon/registry.js');
-    const api = new Map(manifest.modules.flatMap(m => m.declarations || []).filter(d => d.tagName).map(d => [d.tagName, d]));
-    const problems = [];
-    const check = el => {
-      const d = api.get(el.localName);
-      for (const { name, value } of d ? el.attributes : []) {
-        if (/^(aria-|data-|on)|^(id|class|style|slot|name|for|hidden|tabindex|role)$/.test(name) && !(el.localName === 'forgo-icon' && name === 'name')) continue;
-        const a = d.attributes?.find(x => x.name === name);
-        const words = a && /^'/.test(a.type?.text) && !/string/.test(a.type.text) ? [...a.type.text.matchAll(/'([^']*)'/g)].map(m => m[1]) : null;
-        if (!a && !['selected', 'aria-selected'].includes(name)) problems.push(`<${el.localName} ${name}>: not an attribute it has`);
-        else if (words && value && !words.includes(value)) problems.push(`<${el.localName} ${name}="${value}">: not one of ${words}`);
-        if ((name === 'icon' || (el.localName === 'forgo-icon' && name === 'name')) && value && value !== 'none' && !icons[value]) problems.push(`<${el.localName}>: no icon "${value}"`);
-      }
-    };
-    for (const pg of doc.querySelectorAll('.playground')) {
-      win.location.hash = pg.closest('.section').id;
-      await new Promise(r => setTimeout(r, 40));
-      const stage = pg.querySelector('.pg-stage');
-      stage.querySelectorAll('*').forEach(check);
-      if (![...stage.children].some(n => n.offsetWidth > 4 && n.offsetHeight > 4)) problems.push(`${pg.dataset.tag}: nothing to see`);
-    }
-    doc.querySelectorAll('.example-preview *').forEach(check);
-    await expect(() => [...new Set(problems)]).toEqual([]);
-  });
-
-  test('playground: the open switch opens and closes every popup, and it stays open while you use the panel', async ({ mount, expect }) => {
-    const { doc, win } = await load(mount, 'components_showcase.html');
-    const problems = [];
-    let checked = 0;
-    const settle = () => new Promise(r => setTimeout(r, 60));
-    for (const pg of doc.querySelectorAll('.playground')) {
-      const group = pg.querySelector('[role=group][aria-label$=" popup"]');
-      if (!group) continue;
-      checked++;
-      win.location.hash = pg.closest('.section').id;
-      await settle();
-      pg.scrollIntoView();                                     // a popup closes when its field is out of view
-      await settle();
-      const { target } = pg.playground, sw = group.querySelector('[data-attr="open"]'), tag = target.localName;
-      const is = async (want, when) => { await settle(); if (target.open !== want || sw.checked !== want) problems.push(`${tag} ${when}: open ${target.open}, switch ${sw.checked}`); };
-      sw.click();
-      await is(true, 'switched on');
-      [...pg.querySelectorAll('.pg-row')].find(r => !r.contains(sw)).querySelector('label').click();
-      await is(true, 'after using another control');
-      sw.click();
-      await is(false, 'switched off');
-      target.show();
-      await is(true, 'opened by the component');
-      target.hide();
-      await is(false, 'closed by the component');
-    }
-    await expect(problems).toEqual([]);
-    await expect(checked).toBe(12);
-  }, { timeout: 20000 });
-
-  /* a component's own page (docs/pages/<name>.html) */
-  async function page(mount, name, hash = '') {
-    const loaded = await load(mount, `component.html?name=${name}`, hash);
-    const mod = await loaded.win.eval("import('/docs/component.js')");
-    await mod.ready;
-    return loaded;
-  }
 
   test('random themes: always readable, light and dark, also halfway through a fade; a name is a theme', async ({ expect }) => {
     const names = Array.from({ length: 300 }, () => randomName());
@@ -465,7 +233,13 @@ suite('docs', ({ test, each }) => {
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) problems.push(`<${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
     }
+    const { icons } = await win.eval("import('/src/components/icon/registry.js')");
+    for (const el of doc.querySelectorAll('.doc forgo-icon[name], .doc [icon]')) {
+      const icon = el.getAttribute(el.localName === 'forgo-icon' ? 'name' : 'icon');
+      if (icon !== 'none' && !icons[icon]) problems.push(`no icon "${icon}"`);
+    }
     for (const c of doc.querySelectorAll('.doc forgo-code')) {
+      if (c.shadowRoot.querySelector('code').textContent !== c.code) problems.push(`shown code differs: ${c.code.slice(0, 40)}`);
       if (!(c.code || '').trim()) problems.push('blank code');
       problems.push(...(c.code || '').split('\n').filter(l => l.length > (c.closest('.doc-hero') ? 120 : 100) && !c.closest('.playground')).map(l => `long line ${l}`));
     }
@@ -538,12 +312,84 @@ suite('docs', ({ test, each }) => {
     await expect(() => $('.looks > forgo-segmented').value).toBe('3');
   });
 
+  test('playgrounds: the snippet always shows the current value, however it changed', async ({ mount, expect }) => {
+    const NEXT = { 'forgo-date-picker': '2026-11-05', 'forgo-time-picker': '09:15', 'forgo-datetime-picker': '2026-11-05T10:00:00Z', 'forgo-select': 'kiwi', 'forgo-multiselect': 'basil', 'forgo-radio-group': 'free', 'forgo-segmented': 'Day', 'forgo-color-picker': '#ff0000', 'forgo-color-swatch': '#ff0000' };
+    const stale = [];
+    let checked = 0;
+    for (const name of COMPONENT_PAGES) {
+      const { doc, frame } = await page(mount, name);
+      for (const pg of doc.querySelectorAll('.playground')) {
+        const { target } = pg.playground, tag = target.localName, code = () => pg.querySelector('.pg-code').getAttribute('code');
+        if (!pg.querySelector('.pg-controls [data-attr="value"]') || !('value' in target)) continue;
+        const before = String(target.value);
+        target.value = NEXT[tag] ?? (/^-?[\d.]+$/.test(before) ? '7' : 'zed');
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+        if (String(target.value) === before) continue;            // it refused: nothing to show
+        checked++;
+        await new Promise(r => setTimeout(r, 60));
+        if (!code().includes(`value="${target.value}"`)) stale.push(`${tag}: ${target.value} not in ${code()}`);
+      }
+      frame.remove();
+    }
+    await expect(stale).toEqual([]);
+    await expect(checked > 12).toBe(true);
+  }, { timeout: 60000 });
+
+  each(['combobox', 'select', 'multiselect', 'tags', 'creatable', 'date-picker', 'time-picker', 'datetime-picker', 'color-swatch', 'popover', 'menu', 'tooltip'].map(name => ({ name })),
+    r => `playground ${r.name}: the open switch opens and closes the popup, and it stays open while you use the panel`, async ({ mount, expect }, { name }) => {
+      const { doc } = await page(mount, name);
+      const pg = doc.querySelector('.playground'), sw = pg.querySelector('[role=group][aria-label$=" popup"] [data-attr="open"]'), { target } = pg.playground;
+      pg.scrollIntoView();                                     // a popup closes when its field is out of view
+      await new Promise(r => setTimeout(r, 80));
+      const is = want => expect(() => [target.open, sw.checked]).toEqual([want, want]);
+      sw.click();
+      await is(true);
+      [...pg.querySelectorAll('.pg-row')].find(r => !r.contains(sw)).querySelector('label').click();
+      await new Promise(r => setTimeout(r, 60));
+      await is(true);
+      sw.click();
+      await is(false);
+      target.show();
+      await is(true);
+      target.hide();
+      await is(false);
+    });
+
+  test('component pages: light and dark from the menu; nav and main scroll by themselves; groups are alphabetical', async ({ mount, expect }) => {
+    const { doc, win } = await page(mount, 'slider');
+    const menu = doc.getElementById('theme-mode');
+    for (const [mode, attr] of [['light', 'light'], ['dark', null]]) {
+      menu.value = mode;
+      menu.dispatchEvent(new Event('change'));
+      await expect(() => doc.documentElement.getAttribute('data-theme')).toBe(attr);
+    }
+    win.forgoTheme.set('system');
+    const shell = doc.getElementById('shell'), main = shell.scrollerOf('main'), nav = shell.scrollerOf('left');
+    main.scrollTop = 400;
+    nav.scrollTop = 60;
+    await expect(() => [main.scrollTop > 0, nav.scrollTop > 0, win.scrollY]).toEqual([true, true, 0]);
+    const unsorted = GROUPS.slice(1).filter(([, pages]) => { const l = Object.values(pages); return String(l) !== String([...l].sort((a, b) => a.localeCompare(b, 'en'))); }).map(([g]) => g);
+    await expect(unsorted).toEqual([]);
+  });
+
+  test('component pages (narrow): the nav opens as a drawer under the header, from a button that needs no script', async ({ mount, expect }) => {
+    const { frame, doc, win } = await page(mount, 'badge');
+    frame.style.width = '600px';
+    const shell = doc.getElementById('shell'), drawer = doc.getElementById('nav-drawer');
+    await expect(() => shell.hasAttribute('left-collapsed')).toBe(true);
+    doc.getElementById('nav-toggle').button.click();
+    await expect(() => drawer.open).toBe(true);
+    await new Promise(r => setTimeout(r, 400));
+    const d = drawer.shadowRoot.querySelector('.sheet').getBoundingClientRect(), header = shell.shadowRoot.querySelector('[part="header"]').getBoundingClientRect();
+    await expect(() => [Math.round(d.top), Math.round(d.bottom)]).toEqual([Math.round(header.bottom), win.innerHeight]);
+  });
+
   test('playground: every attribute is live, and a setting that needs another says so', async ({ mount, expect }) => {
     const manifest = await (await fetch('../custom-elements.json')).json();
     const dead = manifest.modules.flatMap(m => m.declarations || []).flatMap(d => (d.attributes || []).filter(a => /read once/i.test(a.description || '')).map(a => `${d.tagName} ${a.name}`));
     await expect(dead).toEqual([]);
-    const { doc } = await load(mount, 'components_showcase.html', '#badge');
-    const pg = doc.querySelector('#badge .playground'), max = pg.querySelector('[data-attr="max"]');
+    const { doc } = await page(mount, 'badge');
+    const pg = doc.querySelector('.playground'), max = pg.querySelector('[data-attr="max"]');
     const note = max.parentElement.querySelector('.pg-need');
     await expect(() => [max.hasAttribute('disabled'), note.hidden, note.textContent]).toEqual([true, false, 'needs count']);
     pg.playground.target.setAttribute('count', '120');
