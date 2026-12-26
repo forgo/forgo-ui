@@ -18,6 +18,7 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {string} value - The selected value.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
@@ -30,6 +31,7 @@ import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions, splitList } from '../../shared/options.js';
 import { ring, shadow } from '../../shared/look.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
   :host {
@@ -66,11 +68,10 @@ const styles = css`
     cursor: pointer;
     transition: color var(--forgo-transition, 150ms ease), background var(--forgo-transition, 150ms ease);
     line-height: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     min-width: 0; flex-shrink: 1;
   }
+  /* taller than the letters, or the tails of g, p, y are cut */
+  .label { line-height: 1.4; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   button:hover {
     color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
   }
@@ -94,6 +95,7 @@ export class ForgoSegmented extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this.createShadow(styles);
     this._options = [];
     this._buttons = [];
@@ -132,7 +134,7 @@ export class ForgoSegmented extends FormControl {
       btn.type = 'button';
       btn.setAttribute('role', 'radio');
       btn.setAttribute('part', 'option');
-      btn.textContent = opt.label;
+      btn.append(Object.assign(document.createElement('span'), { className: 'label', textContent: opt.label }));
       btn.disabled = !!opt.disabled;
       btn.addEventListener('click', () => this._select(opt.value, true));
       this._wrap.appendChild(btn);

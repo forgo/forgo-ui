@@ -16,6 +16,7 @@
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
  * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @event change - Selected by the user (detail { value }).
  * @slot - The <forgo-tab>s.
  * @csspart tablist - The tab row.

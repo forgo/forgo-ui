@@ -25,9 +25,10 @@
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
-import { popupShadow, ring, tip } from '../../shared/look.js';
+import { ring } from '../../shared/look.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
+import { tipStyles } from '../../shared/tip.js';
 import { hoverIntent } from '../../shared/hover-intent.js';
 
 const triggerStyles = css`
@@ -47,23 +48,7 @@ const triggerStyles = css`
   }
 `;
 
-const panelStyles = css`
-  /* the tip lives in this shadow root, next to the trigger, in the top layer */
-  .tip {
-    display: none;
-    z-index: var(--forgo-z-dropdown, 10000);
-    max-width: min(var(--forgo-tooltip-max-width, 280px), 100vw - 16px); width: max-content;
-    padding: var(--forgo-tooltip-pad-y, 5px) var(--forgo-tooltip-pad-x, 9px);
-    /* inverted, so it stands out from whatever it's shown over */
-    background: var(--forgo-tooltip-bg, ${tip.bg});
-    border: var(--forgo-border-width, 1px) solid var(--forgo-tooltip-border, transparent);
-    border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-control, 4px));
-    box-shadow: var(--forgo-tooltip-shadow, ${popupShadow});
-    font-size: var(--forgo-tooltip-font-size, var(--forgo-font-size-xs, 0.6875rem));
-    color: var(--forgo-tooltip-fg, ${tip.fg});
-    line-height: 1.5;
-  }
-  .tip.open { display: block; }
+const textStyles = css`
   .tip-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-tooltip-max-lines, 8); overflow: hidden; overflow-wrap: anywhere; }
 `;
 
@@ -74,7 +59,7 @@ export class ForgoTooltip extends ForgoBase {
     super();
     /* Built once (moving the element must not re-attach its shadow root). */
     const root = this.createShadow(triggerStyles);
-    root.adoptedStyleSheets = [...root.adoptedStyleSheets, popupStyles, panelStyles];
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, popupStyles, tipStyles, textStyles];
     this._trigger = document.createElement('span');
     this._trigger.className = 'trigger';
     this._trigger.setAttribute('part', 'trigger');

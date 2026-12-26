@@ -24,6 +24,7 @@ import { Typeahead } from '../../shared/typeahead.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { ring, soft } from '../../shared/look.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const ITEM = 'forgo-tree-item';
 
@@ -97,6 +98,7 @@ const treeStyles = css`
  * @attr {boolean} selected - Selected.
  * @attr {boolean} disabled - Disabled, with its subtree.
  * @attr {boolean} lazy - Shows an expander before children exist; loading until they're appended (load them on toggle).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {string} label - The label text.
  * @prop {boolean} isBranch - Has (or may lazily have) children.
  * @method toggle(force?) - Expand or collapse; fires toggle.
@@ -121,6 +123,7 @@ export class ForgoTreeItem extends ForgoBase {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this._internals = this.attachInternals();
     this._internals.role = 'treeitem';
     /* manual slotting: child items go to the group, everything else is the row */
@@ -204,6 +207,7 @@ export class ForgoTreeItem extends ForgoBase {
  *
  * @tag forgo-tree
  * @attr {'single'|'multiple'|'none'} [selection=single] - Selection mode (none: a navigation tree).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {string|string[]} value - Selected value(s).
  * @prop {HTMLElement[]} selectedItems - Selected items (also items, visibleItems).
  * @method expandAll() - Expand every branch (also collapseAll()).
@@ -216,6 +220,7 @@ export class ForgoTree extends ForgoBase {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this._internals = this.attachInternals();
     this._internals.role = 'tree';
     this.createShadow(treeStyles).innerHTML = '<slot></slot>';

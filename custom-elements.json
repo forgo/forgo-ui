@@ -470,6 +470,13 @@
                 "text": "string"
               },
               "description": "Words for AT (\"unread messages\" → \"120 unread messages\")."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],
@@ -630,6 +637,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],
@@ -1965,6 +1979,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -2391,6 +2412,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -4096,6 +4124,13 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -5096,6 +5131,13 @@
                 "text": "string"
               },
               "description": "Id of the target (default: the parent element)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -5172,6 +5214,10 @@
             },
             {
               "name": "--forgo-menu-max-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-width",
               "description": ""
             },
             {
@@ -5296,6 +5342,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -5383,6 +5436,10 @@
             },
             {
               "name": "--forgo-menu-max-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-width",
               "description": ""
             },
             {
@@ -5587,6 +5644,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -6899,6 +6963,13 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -7085,6 +7156,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -8088,6 +8166,13 @@
                 "text": "'left'|'center'|'right'"
               },
               "description": "Per-tab content alignment."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],
@@ -8107,6 +8192,10 @@
             }
           ],
           "cssParts": [
+            {
+              "name": "label",
+              "description": "The text."
+            },
             {
               "name": "tab",
               "description": "The tab."
@@ -8262,6 +8351,13 @@
               },
               "default": "md",
               "description": "Size on the shared control scale (passed to the tabs)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],
@@ -8330,6 +8426,10 @@
             },
             {
               "name": "--forgo-menu-max-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-width",
               "description": ""
             },
             {
@@ -8483,6 +8583,13 @@
                 "text": "boolean"
               },
               "description": "Draw the rail."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],
@@ -8551,6 +8658,10 @@
             },
             {
               "name": "--forgo-menu-max-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-width",
               "description": ""
             },
             {
@@ -8700,6 +8811,13 @@
                 "text": "number"
               },
               "description": "Baseline thickness in px (sets --forgo-tabs-line-width)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],
@@ -8768,6 +8886,10 @@
             },
             {
               "name": "--forgo-menu-max-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-width",
               "description": ""
             },
             {
@@ -8928,6 +9050,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -9634,6 +9763,13 @@
                 "text": "boolean"
               },
               "description": "Shows an expander before children exist; loading until they're appended (load them on toggle)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [
@@ -9740,6 +9876,13 @@
               },
               "default": "single",
               "description": "Selection mode (none: a navigation tree)."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [

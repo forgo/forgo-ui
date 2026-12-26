@@ -37,6 +37,7 @@ import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { ring, intentStyles, syncLook } from '../../shared/look.js';
 import { popupStyles } from '../../shared/popup.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 /* Structural styles shared by every variant. Variant subclasses layer their
    skin on top via the `styleSheet` they pass to the constructor. */
@@ -119,6 +120,7 @@ const tabValue = t => t.getAttribute('value') || '';
 export class ForgoTabsBase extends HTMLElement {
   constructor() {
     super();
+    cutTextTooltips(this);
     this.attachShadow({ mode: 'open' });
     this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, intentSheet, baseStyles, popupStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =

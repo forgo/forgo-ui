@@ -61,8 +61,9 @@ export const comboTriggerStyles = css`
     color: var(--_combo-pill-fg, ${text('accent')});
     border-radius: calc(var(--_combo-radius, var(--forgo-radius-control, 4px)) - 1px); font-size: var(--forgo-font-size-xs, 0.6875rem);
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-    line-height: 1; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
+    line-height: 1; white-space: nowrap; max-width: 160px; box-sizing: border-box;
   }
+  .forgo-combo-pill-text { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .forgo-combo-pill-x {
     border: 0; background: none; padding: 0; color: inherit; font: inherit;
     cursor: pointer; font-weight: 700; opacity: 0.6; flex-shrink: 0; margin-left: 1px; line-height: 1;
@@ -167,7 +168,7 @@ export function _comboMkPill(val, onRemove, label = val) {
   const pill = document.createElement('span');
   pill.className = 'forgo-combo-pill';
   pill.dataset.value = val;
-  pill.appendChild(document.createTextNode(label));
+  pill.appendChild(Object.assign(document.createElement('span'), { className: 'forgo-combo-pill-text', textContent: label }));
   const x = document.createElement('button');
   x.type = 'button';
   x.tabIndex = -1;

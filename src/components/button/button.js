@@ -19,6 +19,7 @@
  * @attr {'left'|'right'} justify - Align the content (default centred).
  * @attr {boolean} full-width - Fill the container's inline size.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @slot - The label.
  * @slot left - Leading adornment (icon, svg, emoji).
  * @slot right - Trailing adornment.
@@ -34,6 +35,7 @@
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { ring, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
   /* a plain button sits on the theme's own surfaces rather than a tint of gray */
@@ -123,6 +125,7 @@ export class ForgoButton extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.createShadow([look, styles, sizeInheritStyles]);
     root.innerHTML =
       '<button type="button">' +

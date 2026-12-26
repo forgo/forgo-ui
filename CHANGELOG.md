@@ -53,6 +53,10 @@
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
 ### New
+- **Cut-off text shows itself.** Text a component ends in "…" (buttons, badges, tabs, segmented options, select
+  values and rows, pills, menus, trees, file names) has a tooltip with all of it, on hover or keyboard focus, only
+  while it is cut off. `no-tooltip` turns it off. For your own elements: `cutTextTooltips(table)`.
+- `--forgo-menu-max-width`; a menu is never wider than the window.
 - **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
   `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
   `search`, combobox's `limit` and `sort`.
@@ -85,6 +89,7 @@
 
 ### Fixed
 - A popup opened by your own button (`popover.show()` in a click handler) no longer closes again on that same click.
+- Tabs, segmented options and pills end long text in "…" instead of chopping it.
 - A `locale` that isn't a language tag is ignored instead of throwing.
 - Select with `enableAsync()`: answering a search with `setOptions()` started another one.
 - A slider, progress or meter never changes size as its value gets longer: it keeps room for the widest.

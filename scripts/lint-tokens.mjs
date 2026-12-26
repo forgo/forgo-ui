@@ -75,6 +75,8 @@ const FAMILY = {
   'shared/menu-panel.js': ['menu'],
   'components/modal/modal.js': ['modal', 'confirm', 'prompt'],
   'components/progress/progress.js': ['progress', 'meter'],
+  'shared/tip.js': ['tooltip'],
+  'shared/cut-text.js': ['tooltip'],
   'components/base.js': [],
 };
 

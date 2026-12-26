@@ -15,6 +15,7 @@
  *
  * @tag forgo-context-menu
  * @attr {string} for - Id of the target (default: the parent element).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
  * @method show(x, y) - Open at a viewport point (default: the target's corner).
  * @method hide() - Close.
@@ -32,6 +33,7 @@ import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
 import { ensureMenuItem } from './menu-item.js';
 import { renderIcon } from '../icon/registry.js';
 import { popupApi, popupStyles } from '../../shared/popup.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 ensureMenuItem();
 
@@ -42,6 +44,7 @@ export class ForgoContextMenu extends HTMLElement {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.attachShadow({ mode: 'open' });
     root.adoptedStyleSheets = [motionStyles, hostStyles, popupStyles, menuPanelStyles];
     root.innerHTML = '<div class="panel" part="panel" role="menu"></div>';
