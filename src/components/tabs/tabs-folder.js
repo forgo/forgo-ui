@@ -24,7 +24,7 @@
  * @csspart overflow - The ⋯ button.
  * @csspart overflow-panel - The overflow menu.
  * @csspart item - Each overflow menu entry.
- * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
+ * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on: top (the default) or bottom in a row, left (the default) or right in a column. One from the other axis means the default.
  * @attr {boolean} separator - Draw the rail.
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  */
@@ -55,22 +55,22 @@ const styleSheet = css`
   }
 
   .strip { --_pull-end: 1px; }
-  :host([tab-position="bottom"]) .strip { --_pull-end: 0px; --_pull-start: 1px; }
+  :host([tab-position="bottom"]:not([orientation="vertical"])) .strip { --_pull-end: 0px; --_pull-start: 1px; }
 
   /* horizontal, tabs hang from a top rail */
-  :host([tab-position="bottom"]) { --forgo-tab-radius: 0 0 var(--_r) var(--_r); }
-  :host([tab-position="bottom"]) .tablist { align-items: flex-start; }
-  :host([tab-position="bottom"][separator]) .tablist {
+  :host([tab-position="bottom"]:not([orientation="vertical"])) { --forgo-tab-radius: 0 0 var(--_r) var(--_r); }
+  :host([tab-position="bottom"]:not([orientation="vertical"])) .tablist { align-items: flex-start; }
+  :host([tab-position="bottom"][separator]:not([orientation="vertical"])) .tablist {
     border-bottom: none;
     border-top: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
-  :host([tab-position="bottom"]) ::slotted(forgo-tab) {
+  :host([tab-position="bottom"]:not([orientation="vertical"])) ::slotted(forgo-tab) {
     border: var(--forgo-border-width, 1px) solid transparent;
     border-top: none;
     margin-bottom: 0 !important;
     margin-top: -1px !important;
   }
-  :host([tab-position="bottom"]) ::slotted(forgo-tab[selected]) {
+  :host([tab-position="bottom"]:not([orientation="vertical"])) ::slotted(forgo-tab[selected]) {
     border-color: var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
 
@@ -88,6 +88,7 @@ const styleSheet = css`
     margin-right: -1px !important;
     justify-content: flex-start;
   }
+  :host([orientation="vertical"]) ::slotted(forgo-tab[selected]) { border-block-color: var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-left-color: var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
   :host([orientation="vertical"][tab-position="right"]) { --forgo-tab-radius: 0 var(--_r) var(--_r) 0; }
   :host([orientation="vertical"][tab-position="right"][separator]) .tablist {
     border-right: none;
@@ -99,6 +100,7 @@ const styleSheet = css`
     margin-right: 0 !important;
     margin-left: -1px !important;
   }
+  :host([orientation="vertical"][tab-position="right"]) ::slotted(forgo-tab[selected]) { border-right-color: var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
 `;
 
 export class ForgoTabsFolder extends ForgoTabsBase {

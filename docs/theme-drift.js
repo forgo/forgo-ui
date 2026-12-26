@@ -14,6 +14,7 @@ import { surprise, themeVars, blend } from './theme-make.js';
 
 /** Sets a theme's variables on an element, and removes what only the last one had. */
 export function putOn(element, vars) {
+  if (element !== document.documentElement && !element.hasAttribute('data-theme')) element.setAttribute('data-theme', '');      // where density and text size are worked out (theme/tokens.css)
   for (const name of element.wornVars ?? []) if (!(name in vars)) element.style.removeProperty(name);
   for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
   element.wornVars = Object.keys(vars);

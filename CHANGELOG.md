@@ -84,6 +84,8 @@ Close to the old look, still readable:
 - Text on a solid color of middling lightness is always black or white; it could come out gray.
 
 ### Fixed
+- Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
+- Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.
 - Creatable: its field looks like every other, and the entry being typed sits level with the rest.
 - Tree: with `selection="none"`, what was selected before no longer looks selected.
 

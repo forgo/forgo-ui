@@ -215,6 +215,16 @@ function makeControl(c, target, changed) {
   }
   ctl.dataset.attr = c.attr;
   const row = el('div', { class: 'pg-row' }, el('label', { for: id, text: c.label, title: c.help || null }), ctl);
+  /* sides: only those of the axis it's on */
+  if (c.attr === 'tab-position') {
+    const was = read;
+    let shown = '';
+    read = () => {
+      const sides = target.getAttribute('orientation') === 'vertical' ? 'left right' : 'top bottom';
+      if (sides !== shown) { shown = sides; ctl.replaceChildren(...['', ...sides.split(' ')].map(o => el('option', { value: o, text: o || '—' }))); }
+      was();
+    };
+  }
   const need = NEEDS[`${target.localName} ${c.attr}`];
   if (!need) return { row, read };
   const note = row.appendChild(el('span', { class: 'pg-need', text: needText(need) }));
