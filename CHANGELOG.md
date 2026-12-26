@@ -71,6 +71,7 @@
 - **Tested in Firefox too**, with real input: `npm test -- --browser=firefox` (also `edge`, `safari`, `all`). Fixed there: drawers
   slide out instead of vanishing, long lists no longer jump when a row changes height, text half a pixel too long gets its
   tooltip, and a scroll area with controls in it isn't an extra Tab stop.
+- **Safari** passes the same tests with scripted input. Fixed there: a long value in a combobox gets its tooltip.
 - **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
   `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
   `search`, combobox's `limit` and `sort`.
