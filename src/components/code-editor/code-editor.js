@@ -66,6 +66,7 @@ import { dedent } from '../../shared/text.js';
 import { keymap } from './keymap.js';
 import { PlainEngine } from './plain-engine.js';
 import { hoverBg, rest, ring, shadow, soft, syntaxStyles } from '../../shared/look.js';
+import { radiusBox, space } from '../../shared/shape.js';
 
 /** Lines rendered beyond the screen, above and below. */
 const OVERSCAN = 8;
@@ -124,11 +125,11 @@ const styles = css`
   .frame {
     position: relative; height: 100%; box-sizing: border-box; overflow: hidden; direction: ltr; cursor: text;
     border: var(--forgo-border-width, 1px) solid var(--forgo-code-editor-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-code-editor-radius, var(--forgo-radius-control, 4px));
+    border-radius: var(--forgo-code-editor-radius, ${radiusBox});
     background: var(--_bg, var(--forgo-code-editor-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
     color: var(--_fg, var(--forgo-code-editor-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
     font-family: var(--forgo-code-editor-font, var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace));
-    font-size: var(--forgo-code-editor-font-size, var(--forgo-font-size-sm, 0.8125rem));
+    font-size: var(--forgo-code-editor-font-size, var(--forgo-font-size-sm, 0.875rem));
     line-height: var(--forgo-code-editor-line-height, 1.5);
   }
   /* a width of its own where the parent has none to give (as a textarea has its columns) */
@@ -145,7 +146,7 @@ const styles = css`
   :host([no-line-numbers]) .number > span:first-child { display: none; }
   .numbers { position: absolute; left: 0; right: 0; }
   .number {
-    position: relative; height: var(--_lh); padding: 0 14px 0 8px; text-align: right; white-space: pre;
+    position: relative; height: var(--_lh); padding: 0 ${space(14)} 0 ${space(8)}; text-align: right; white-space: pre;
     color: var(--_num, var(--forgo-code-editor-gutter-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))));
   }
   .number.current { color: var(--_num-on, var(--forgo-code-editor-gutter-fg-active, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)))); }
@@ -153,7 +154,7 @@ const styles = css`
   .gutter:hover .chevron, .chevron.folded { opacity: 1; }
   .content { position: relative; flex: auto; }
   .lines { position: absolute; left: 0; top: 0; min-width: 100%; }
-  .line { height: var(--_lh); padding: 0 16px 0 4px; white-space: pre; }
+  .line { height: var(--_lh); padding: 0 ${space(16)} 0 4px; white-space: pre; }
   .marks, .carets { position: absolute; left: 0; top: 0; pointer-events: none; }
   .marks { right: 0; }
   .carets { z-index: 1; }
@@ -164,7 +165,7 @@ const styles = css`
   .caret { width: 2px; background: var(--_caret, var(--forgo-code-editor-caret, ${rest('accent')})); visibility: hidden; animation: blink 1.1s steps(1) infinite; }
   .frame:has(.input:focus) .caret { visibility: visible; }
   @keyframes blink { 50% { opacity: 0; } }
-  .more { margin-left: 6px; padding: 0 4px; border-radius: 3px; cursor: pointer; background: var(--_edge, var(--forgo-code-editor-more-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)))); color: inherit; }
+  .more { margin-left: ${space(6)}; padding: 0 ${space(4)}; border-radius: 3px; cursor: pointer; background: var(--_edge, var(--forgo-code-editor-more-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)))); color: inherit; }
   .sticky { position: absolute; top: 0; left: 0; z-index: 3; overflow: hidden; background: inherit; box-shadow: var(--forgo-code-editor-sticky-shadow, ${shadow.sm}); }
   .sticky:empty { display: none; }
   .sticky > div { display: flex; cursor: pointer; background: inherit; }

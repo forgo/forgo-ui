@@ -36,7 +36,7 @@ const TOKENS_CSS = path.join(ROOT, 'theme', 'tokens.css');
 export const RESERVED = new Set([
   'space', 'font', 'weight', 'control', 'glyph', 'radius', 'density', 'shadow', 'soft', 'transition',
   'z', 'bg', 'surface', 'border', 'fg', 'neutral', 'accent', 'danger', 'success', 'warn', 'intent', 'ring', 'disabled',
-  'hover', 'active', 'overlay', 'syntax', 'tip', 'match', 'popup',
+  'hover', 'active', 'overlay', 'tracking', 'syntax', 'tip', 'match', 'popup',
   /* retired in v0.4: reserved so an old name is reported, not taken for a component's */
   'color', 'text', 'confidential', 'focus',
 ]);
@@ -51,6 +51,7 @@ export const DERIVED = [
   /^--forgo-tip-(bg|fg)$/,
   /^--forgo-popup-(gap|width|shadow|joined-(radius|distance))$/,
   /^--forgo-match-(bg|fg|radius|shadow|decoration|weight)$/,
+  /^--forgo-(radius-box|font-heading|tracking)$/,      // shared/shape.js (tracking: base.js)
   /^--forgo-syntax-(keyword|fn|type|tag|attr|property|string|number|entity|comment|punct)$/,
 ];
 const isDerived = name => DERIVED.some(re => re.test(name));
@@ -137,8 +138,9 @@ export function readTokens(css) {
     if (!raw.has(name) || seen.has(name)) return null;
     seen.add(name);
     let v = raw.get(name);
-    /* density is 1 unless a theme sets it */
-    v = v.replace(/calc\(([\d.]+px) \* var\(--forgo-density, 1\)\)/g, '$1');
+    /* density and text scale are 1 unless a theme sets them */
+    v = v.replace(/calc\(([\d.]+px) \* var\(--forgo-density, 1\)\)/g, '$1')
+      .replace(/max\(12px, calc\(([\d.]+rem) \* var\(--forgo-text-scale, 1\)\)\)/g, '$1');
     const inner = /^var\(\s*(--forgo-[a-z0-9-]+)\s*(?:,\s*([\s\S]*))?\)$/.exec(v);
     if (inner) v = resolve(inner[1], seen) ?? (inner[2] || '').trim();
     resolved.set(name, v);
@@ -215,7 +217,7 @@ export function lint() {
       if (isPublished(v.name)) continue;
       if (RESERVED.has(seg) && !isTier3(v.name)) {
         if (isDerived(v.name)) {
-          if (rel !== 'shared/look.js' && !(rel === 'shared/match.js' && v.name.startsWith('--forgo-match-')) && !/^--forgo-popup-(gap|width|joined)/.test(v.name)) report('derived', v.index, `${v.name} is worked out in shared/look.js — use its helper`);
+          if (rel !== 'shared/look.js' && rel !== 'shared/shape.js' && !(rel === 'components/base.js' && v.name === '--forgo-tracking') && !(rel === 'shared/match.js' && v.name.startsWith('--forgo-match-')) && !/^--forgo-popup-(gap|width|joined)/.test(v.name)) report('derived', v.index, `${v.name} is worked out in shared/look.js — use its helper`);
           continue;
         }
         if (!tokens.has(v.name)) { report('undefined-token', v.index, `${v.name} is not defined in theme/tokens.css`); continue; }

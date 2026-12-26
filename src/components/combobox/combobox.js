@@ -60,6 +60,7 @@
  * @event input - Typing.
  * @event change - Committed: an option picked, or the text changed on blur.
  * @event search - async mode: filter for detail.query.
+ * @csspart control - The bordered box around the text input.
  * @csspart field - The text input.
  * @csspart list - The suggestion panel.
  * @csspart listbox - The option list inside it.
@@ -79,35 +80,38 @@ import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-q
 import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
 import { popupShadow, rest, ring } from '../../shared/look.js';
+import { lineCorner, fieldLine, fieldPad, onLine, panelPad, space } from '../../shared/shape.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
-const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
+const ROW_H = 28;         // px per suggestion (until measured)
 const VIRTUAL_AT = 100;   // virtualize longer lists
 
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
-  .field {
-    display: block; width: 100%; box-sizing: border-box; text-overflow: ellipsis;
-    min-height: var(--forgo-combobox-h, var(--_size-h, 28px));
-    padding: 0 var(--forgo-space-2, 8px);
+  .control {
+    display: flex; box-sizing: border-box; height: var(--forgo-combobox-h, var(--_size-h, 32px)); cursor: text;
     border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-combobox-radius, var(--forgo-radius-control, 4px));
+    border-radius: ${lineCorner('var(--forgo-combobox-radius, var(--forgo-radius-control, 4px))', 'var(--forgo-combobox-h, var(--_size-h, 32px))')};
     background: var(--forgo-combobox-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
     color: var(--forgo-combobox-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-combobox-font-size, var(--_size-text, 0.8125rem));
-    outline: none;
+    font-size: var(--forgo-combobox-font-size, var(--_size-text, 0.875rem));
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
+  .control::before { ${fieldLine('0')} }
+  .field {
+    ${onLine} flex: 1; min-width: 0; height: 100%; box-sizing: border-box; text-overflow: ellipsis;
+    padding: 0 ${fieldPad('var(--forgo-combobox-h, var(--_size-h, 32px))', 'var(--forgo-combobox-radius, var(--forgo-radius-control, 4px))')}; border: 0; outline: none; background: none; color: inherit; font: inherit;
+  }
   .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
-  .field:focus-visible {
+  .control:has(.field:focus-visible) {
     border-color: var(--forgo-combobox-border-focus, ${rest('accent')});
     box-shadow: var(--forgo-combobox-focus-ring, ${ring});
   }
-  :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
   .list {
-    padding: 4px 0;
+    padding: ${panelPad(space(4), 'var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px))')} 0;
     background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-list-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
@@ -117,15 +121,15 @@ const styles = css`
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .list.open { display: flex; flex-direction: column; }
-  .listbox { min-height: 0; max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
-  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .listbox { min-height: 0; max-height: var(--forgo-combobox-list-max-h, calc(var(--forgo-control-h-sm, 28px) * 8.5)); overflow-y: auto; overscroll-behavior: contain; }
+  .message { padding: ${space(4)} var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .message:empty { display: none; }
-  .listbox:empty + .message { padding-block: 6px; }
+  .listbox:empty + .message { padding-block: ${space(6)}; }
   .option {
-    display: flex; align-items: center; min-height: 26px; box-sizing: border-box;
+    display: flex; align-items: center; min-height: var(--forgo-control-h-sm, 28px); box-sizing: border-box;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding: 0 var(--forgo-space-2, 8px);
-    font-size: var(--forgo-font-size-sm, 0.8125rem);
+    padding: 0 ${panelPad(space(8), 'var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px))')};
+    font-size: var(--forgo-font-size-sm, 0.875rem);
     cursor: pointer;
   }
   .option[aria-selected="true"] {
@@ -175,7 +179,11 @@ export class ForgoCombobox extends FormControl {
     this._status.className = 'sr';
     this._status.setAttribute('role', 'status');
 
-    root.append(this._field, this._panel, this._status);
+    this._control = document.createElement('div');
+    this._control.className = 'control';
+    this._control.setAttribute('part', 'control');
+    this._control.append(this._field);
+    root.append(this._control, this._panel, this._status);
 
     this._options = [];     // { value, label, disabled }
     this._shown = [];       // the current suggestions, in display order
@@ -186,8 +194,8 @@ export class ForgoCombobox extends FormControl {
     this._vlist = new VirtualList(this._list, { render: i => this._row(i), itemHeight: ROW_H, threshold: VIRTUAL_AT });
     this._query = new OptionQuery({ options: () => this._options, onResult: r => this._onResult(r) });
 
-    this._floating = new FloatingController(this._field, this._panel, {
-      host: this, box: this._field, topLayer: true, placement: 'bottom-start',
+    this._floating = new FloatingController(this._control, this._panel, {
+      host: this, box: this._control, topLayer: true, placement: 'bottom-start',
       width: () => popupWidth(this, 'var(--forgo-combobox-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
       gap: 'var(--forgo-combobox-popup-gap, var(--forgo-popup-gap, 0px))',
       onHide: () => this.hide(),

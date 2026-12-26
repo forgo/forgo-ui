@@ -34,6 +34,7 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded, onFocusLeave } from '../../shared/trigger.js';
 import { popupShadow } from '../../shared/look.js';
+import { panelPad, space } from '../../shared/shape.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { hoverIntent } from '../../shared/hover-intent.js';
 
@@ -47,7 +48,7 @@ const styles = css`
     border: var(--forgo-border-width, 1px) solid var(--forgo-popover-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-popover-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-popover-shadow, ${popupShadow});
-    padding: var(--forgo-popover-pad, var(--forgo-space-2, 8px));
+    padding: var(--forgo-popover-pad, ${panelPad(space(8), 'var(--forgo-popover-radius, var(--forgo-radius-panel, 4px))')});
   }
   .panel.open { display: block; }
 `;

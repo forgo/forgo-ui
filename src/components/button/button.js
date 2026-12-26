@@ -37,6 +37,7 @@
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { ring, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -67,9 +68,9 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--forgo-button-gap, 8px);
+    gap: var(--forgo-button-gap, ${space(8)});
     width: auto;
-    min-height: var(--forgo-button-h, var(--_size-h, 28px));
+    min-height: var(--forgo-button-h, var(--_size-h, 32px));
     padding: 0 var(--forgo-button-pad-x, var(--_size-pad, 12px));
     border: var(--forgo-border-width, 1px) solid var(--forgo-button-border, var(--_v-bd));
     border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
@@ -77,7 +78,7 @@ const styles = css`
     color: var(--forgo-button-fg, var(--_v-fg));
     box-shadow: var(--forgo-button-shadow, none);
     font-family: inherit;
-    font-size: var(--forgo-button-font-size, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-button-font-size, var(--_size-text, 0.875rem));
     font-weight: var(--forgo-button-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
@@ -107,7 +108,7 @@ const styles = css`
   button { max-width: 100%; min-width: 0; }
   /* a long label ellipsizes instead of overflowing the layout */
   /* taller than the letters, or overflow would cut the tails of g, p, y */
-  .label { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label { ${trim()} line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   /* icon-only: the empty label must not add a gap */
   :host(:not(:state(slot-default))) .label { display: none; }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */

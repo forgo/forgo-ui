@@ -55,31 +55,32 @@ import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
 import { onFocusLeave } from '../../shared/trigger.js';
 import { borderHover, popupShadow, ring } from '../../shared/look.js';
+import { panelPad, space, trim, within } from '../../shared/shape.js';
 import { popupApi, openAttribute, popupStyles } from '../../shared/popup.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .trigger {
-    display: inline-flex; align-items: center; gap: var(--forgo-space-2, 8px); padding: 3px; margin: 0; font: inherit; cursor: pointer; box-sizing: border-box; min-height: var(--_size-h, 28px);
+    display: inline-flex; align-items: center; gap: var(--forgo-space-2, 8px); padding: ${space(3)}; margin: 0; font: inherit; cursor: pointer; box-sizing: border-box; min-height: var(--_size-h, 32px);
     border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-color-swatch-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f))); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
-  :host([show-value]) .trigger { padding-inline-end: 10px; }
+  :host([show-value]) .trigger { padding-inline-end: ${space(10)}; }
   .trigger:hover { border-color: ${borderHover}; }
   .trigger:focus-visible { outline: none; box-shadow: ${ring}; }
   .chip {
-    display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 28px) - 8px)); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 28px) - 8px));
-    border-radius: calc(var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px)) - 1px);
+    display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2px)); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2px));
+    border-radius: max(min(2px, var(--forgo-radius-control, 4px)), ${within(space(3), 'var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px))')});
     background: linear-gradient(var(--_c), var(--_c)), repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 8px 8px;   /* lint-ok: transparency checker */
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   :host([shape="circle"]) .trigger, :host([shape="circle"]) .chip { border-radius: 999px; }
-  .value { display: none; font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
-  :host([show-value]) .value { display: inline; }
+  .value { ${trim()} display: none; font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
+  :host([show-value]) .value { display: block; }
   .panel {
     display: none; color: inherit;
-    padding: var(--forgo-color-swatch-panel-pad, 12px);
+    padding: var(--forgo-color-swatch-panel-pad, ${panelPad(space(12))});
     background: var(--forgo-color-swatch-panel-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-panel-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-radius-panel, 4px);

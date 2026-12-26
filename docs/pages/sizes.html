@@ -35,28 +35,36 @@
     <p>Change one of these and every control of that size changes. A component’s own variable, such as <code>--forgo-button-h</code>, still wins.</p>
     <table>
       <thead><tr><th scope="col">Written</th><th scope="col">Height</th><th scope="col">Variable</th></tr></thead>
-      <tr><td><code>size="sm"</code><td>24px<td><code>--forgo-control-h-sm</code>
-      <tr><td>nothing<td>28px<td><code>--forgo-control-h</code>
-      <tr><td><code>size="lg"</code><td>36px<td><code>--forgo-control-h-lg</code>
-      <tr><td><code>size="xs"</code><td>20px<td><code>--forgo-control-h-xs</code>, only for what goes inside a control: icons and badges
+      <tr><td><code>size="sm"</code><td>28px, text 13px<td><code>--forgo-control-h-sm</code>
+      <tr><td>nothing<td>32px, text 14px<td><code>--forgo-control-h</code>
+      <tr><td><code>size="lg"</code><td>40px, text 16px<td><code>--forgo-control-h-lg</code>
+      <tr><td><code>size="xs"</code><td>22px, text 12px<td><code>--forgo-control-h-xs</code>, only for what goes inside a control: icons and badges
     </table>
   </section>
 
   <section id="examples">
     <div class="recipe">
-      <h3>Density</h3>
-      <p>One number scales heights and spacing together. Set it on <code>:root</code>, or on an element with <code>data-theme</code>.</p>
+      <h3>Density and text</h3>
+      <p>
+        One number scales heights and spacing, another all text, so a dense screen can stay readable: no text goes below 12px.
+        Set them on <code>:root</code>, or on an element with <code>data-theme</code>.
+      </p>
       <template>
-<forgo-slider id="amount" aria-label="Density" min="0.8" max="1.6" step="0.1" value="1" decimals="1"
-  show-value></forgo-slider>
+<div style="width: 240px">
+  Density <forgo-slider aria-label="Density" min="0.8" max="1.4" step="0.1" value="1" show-value></forgo-slider>
+  Text <forgo-slider aria-label="Text scale" min="0.8" max="1.4" step="0.1" value="1" show-value></forgo-slider>
+</div>
 <div id="dense" data-theme style="display: grid; gap: var(--forgo-space-2); width: 240px">
   <forgo-input aria-label="Email" placeholder="Email"></forgo-input>
   <forgo-input aria-label="Password" type="password" placeholder="Password"></forgo-input>
   <forgo-button full-width variant="solid" intent="accent">Sign in</forgo-button>
 </div>
 <script type="module">
-  const amount = document.getElementById('amount'), dense = document.getElementById('dense');
-  amount.addEventListener('input', () => dense.style.setProperty('--forgo-density', amount.value));
+  const dense = document.getElementById('dense');
+  document.querySelectorAll('forgo-slider').forEach((slider, i) => {
+    const dial = ['--forgo-density', '--forgo-text-scale'][i];
+    slider.addEventListener('input', () => dense.style.setProperty(dial, slider.value));
+  });
 </script>
       </template>
     </div>
@@ -74,11 +82,11 @@
 
   <section id="space">
     <h2>Space and type</h2>
-    <p>The page can use the same steps the components do. Spaces grow with density.</p>
+    <p>The page can use the same steps the components do. Spaces grow with density, text with the text scale.</p>
     <table>
       <thead><tr><th scope="col">Variables</th><th scope="col">Values</th></tr></thead>
       <tr><td><code>--forgo-space-1</code> to <code>-6</code>, and <code>-8</code><td>4, 8, 12, 16, 20, 24 and 32px
-      <tr><td><code>--forgo-font-size-2xs</code> <code>-xs</code> <code>-sm</code> <code>-base</code> <code>-lg</code> <code>-xl</code><td>0.65, 0.69, 0.81, 0.88, 1.1 and 1.5rem
+      <tr><td><code>--forgo-font-size-2xs</code> <code>-xs</code> <code>-sm</code> <code>-base</code> <code>-lg</code> <code>-xl</code><td>12, 13, 14, 16, 20 and 28px
       <tr><td><code>--forgo-glyph-xs</code> <code>-sm</code> <code>-md</code> <code>-lg</code><td>12, 14, 16 and 20px, for icons
     </table>
   </section>

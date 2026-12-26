@@ -46,6 +46,11 @@ custom properties.
    intent as states, so a theme can write `:state(ghost):state(accent)`. Text on
    any color must reach 4.5:1 in every state (`shared-look.spec.js`). Hover and
    press formulas live inside `:hover` / `:active` only — never as always-on variables.
+   **Shape** (`src/shared/shape.js`): gaps and padding are `${space(6)}`, never bare px (hairlines and glyphs
+   may be); `--forgo-radius-control` only on one-line things, `${radiusBox}` on anything taller, `within()` /
+   `panelPad()` for what sits in a rounded panel; labels get `${trim()}` (with `overflow: clip` if they end in
+   "…") and fields `fieldLine()`, so letters are centered in any font. No text under 12px at any
+   `--forgo-text-scale`. `legibility.spec.js` runs every component at the extremes: add yours to its list.
    **Sizes:** every inline control honours `size="sm" | (md) | "lg"` via
    base.js `sizeStyles` (read `--_size-h/-pad/-text/-glyph` *behind* your tier-3
    name); `"xs"` is only for things inside controls (icons, badges). Rows of
@@ -119,7 +124,7 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, cut-text, tip, commands, shortcut, file-type, text, escape
+                           overflow-items, cut-text, tip, shape, commands, shortcut, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
 docs/                      landing, studio (themes), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
@@ -217,7 +222,7 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
       `open` for popups), `formControlContract` (with `restore`),
       `upgradeContract`, `lifecycleContract`, `focusFlowContract` for popups —
       plus RTL, mutation (children added/removed after connect) and content
-      (long / empty) cases where they apply; add the tag to `theme.spec.js`
+      (long / empty) cases where they apply; add it to `legibility.spec.js` and `theme.spec.js`
       (islands) and, if inline, `sizes.spec.js`. Passes under both drivers.
       Known bugs are `test.fixme` (never delete a failing test to go green).
 - [ ] `npm run check` passes

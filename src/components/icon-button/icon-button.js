@@ -36,8 +36,8 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--forgo-icon-button-size, var(--_size-h, 28px));
-    height: var(--forgo-icon-button-size, var(--_size-h, 28px));
+    width: var(--forgo-icon-button-size, var(--_size-h, 32px));
+    height: var(--forgo-icon-button-size, var(--_size-h, 32px));
     padding: 0;
     border: var(--forgo-border-width, 1px) solid var(--forgo-icon-button-border, var(--_v-bd));
     border-radius: var(--forgo-icon-button-radius, var(--forgo-radius-control, 4px));

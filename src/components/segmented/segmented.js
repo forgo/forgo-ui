@@ -31,6 +31,7 @@ import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions, splitList } from '../../shared/options.js';
 import { ring, shadow } from '../../shared/look.js';
+import { trim, within } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
@@ -38,10 +39,10 @@ const styles = css`
     display: inline-flex;
     max-width: 100%;
     /* labels run one step smaller than other controls' text */
-    --_seg-text: var(--forgo-font-size-xs, 0.6875rem);
+    --_seg-text: var(--forgo-font-size-xs, 0.8125rem);
   }
-  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-font-size-2xs, 0.65rem); }
-  :host([size="lg"]) { --_seg-text: var(--forgo-font-size-sm, 0.8125rem); }
+  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-font-size-2xs, 0.75rem); }
+  :host([size="lg"]) { --_seg-text: var(--forgo-font-size-sm, 0.875rem); }
   .wrap {
     display: inline-flex;
     background: var(--forgo-segmented-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
@@ -49,7 +50,7 @@ const styles = css`
     padding: 2px;
     box-sizing: border-box;
     max-width: 100%; min-width: 0;
-    min-height: var(--forgo-segmented-h, var(--_size-h, 28px));
+    min-height: var(--forgo-segmented-h, var(--_size-h, 32px));
     gap: 1px;
   }
   button {
@@ -58,7 +59,7 @@ const styles = css`
     justify-content: center;
     padding: 0 var(--forgo-segmented-pad-x, var(--_size-pad, 12px));
     border: none;
-    border-radius: calc(var(--forgo-segmented-radius, var(--forgo-radius-control, 4px)) - 1px);
+    border-radius: ${within('2px', 'var(--forgo-segmented-radius, var(--forgo-radius-control, 4px))')};
     background: transparent;
     color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     font-family: inherit;
@@ -71,7 +72,7 @@ const styles = css`
     min-width: 0; flex-shrink: 1;
   }
   /* taller than the letters, or the tails of g, p, y are cut */
-  .label { line-height: 1.4; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .label { ${trim()} line-height: 1.4; min-width: 0; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
   button:hover {
     color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
   }

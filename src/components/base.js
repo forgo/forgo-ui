@@ -39,7 +39,8 @@ export const tokens = css`
        Fallbacks match the dark theme defaults. */
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-font-size-sm, 0.8125rem);
+    font-size: var(--forgo-font-size-sm, 0.875rem);
+    letter-spacing: var(--forgo-tracking, normal);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -68,12 +69,14 @@ export const disabledStyles = css`
 `;
 
 /* ── Utilities available in every component shadow ──────────────────
-   .sr — visually hidden, still read by assistive tech. */
+   .sr — visually hidden, still read by assistive tech.
+   Native controls take the page's letter spacing. */
 export const utilityStyles = css`
   .sr {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
+  button, input, textarea { letter-spacing: inherit; }
 `;
 
 /* ── Size vocabulary ─────────────────────────────────────────────────
@@ -81,32 +84,32 @@ export const utilityStyles = css`
    inside controls (icons, badges). One scale for the library, so a row of
    analogous controls at one size lines up; components read the private
    --_size-* variables *behind* their own tier-3 names, e.g.
-     min-height: var(--forgo-input-h, var(--_size-h, 28px));
+     min-height: var(--forgo-input-h, var(--_size-h, 32px));
    so --forgo-input-h still wins. Containers (toolbar, button) pass their
    size to unsized children by letting them inherit --_size-*. */
 export const sizeStyles = css`
   :host {
-    --_size-h: var(--forgo-control-h, 28px);
+    --_size-h: var(--forgo-control-h, 32px);
     --_size-pad: var(--forgo-space-3, 12px);
-    --_size-text: var(--forgo-font-size-sm, 0.8125rem);
+    --_size-text: var(--forgo-font-size-sm, 0.875rem);
     --_size-glyph: var(--forgo-glyph-md, 16px);
   }
   :host([size="xs"]) {
-    --_size-h: var(--forgo-control-h-xs, 20px);
+    --_size-h: var(--forgo-control-h-xs, 22px);
     --_size-pad: var(--forgo-space-1, 4px);
-    --_size-text: var(--forgo-font-size-2xs, 0.65rem);
+    --_size-text: var(--forgo-font-size-2xs, 0.75rem);
     --_size-glyph: var(--forgo-glyph-xs, 12px);
   }
   :host([size="sm"]) {
-    --_size-h: var(--forgo-control-h-sm, 24px);
+    --_size-h: var(--forgo-control-h-sm, 28px);
     --_size-pad: var(--forgo-space-2, 8px);
-    --_size-text: var(--forgo-font-size-xs, 0.6875rem);
+    --_size-text: var(--forgo-font-size-xs, 0.8125rem);
     --_size-glyph: var(--forgo-glyph-sm, 14px);
   }
   :host([size="lg"]) {
-    --_size-h: var(--forgo-control-h-lg, 36px);
+    --_size-h: var(--forgo-control-h-lg, 40px);
     --_size-pad: var(--forgo-space-4, 16px);
-    --_size-text: var(--forgo-font-size-base, 0.875rem);
+    --_size-text: var(--forgo-font-size-base, 1rem);
     --_size-glyph: var(--forgo-glyph-lg, 20px);
   }
 `;

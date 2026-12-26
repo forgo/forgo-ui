@@ -37,12 +37,13 @@ import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } fr
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 import { rest, ring } from '../../shared/look.js';
+import { fieldLine, onLine } from '../../shared/shape.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .control {
     display: inline-flex; align-items: stretch; box-sizing: border-box; flex: 1;
-    height: var(--forgo-number-field-h, var(--_size-h, 28px));
+    height: var(--forgo-number-field-h, var(--_size-h, 32px));
     border: var(--forgo-border-width, 1px) solid var(--forgo-number-field-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-number-field-radius, var(--forgo-radius-control, 4px));
     background: var(--forgo-number-field-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
@@ -53,13 +54,15 @@ const styles = css`
     box-shadow: var(--forgo-number-field-focus-ring, ${ring});
   }
   :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
+  .control::before { ${fieldLine('0')} font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); }
   .field {
+    ${onLine} height: 100%; box-sizing: border-box;
     width: 8ch; flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
     color: var(--forgo-number-field-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font: inherit; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.8125rem)); font-variant-numeric: tabular-nums;
+    font: inherit; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); font-variant-numeric: tabular-nums;
   }
   button {
-    display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 28px)) - 2px); padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 32px)) - 2px); padding: 0;
     border: 0; background: transparent; cursor: pointer;
     color: var(--forgo-number-field-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
   }

@@ -22,6 +22,7 @@
 import { RovingFocus } from './roving-focus.js';
 import { Typeahead } from './typeahead.js';
 import { INTENTS, popupShadow, rest } from './look.js';
+import { panelPad, space, trim } from './shape.js';
 
 const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
@@ -34,7 +35,7 @@ export const menuPanelStyles = sheet(`
     display: none; flex-direction: column;
     min-width: var(--forgo-menu-min-width, 160px); max-width: var(--forgo-menu-max-width, calc(100vw - 16px)); box-sizing: border-box;
     max-height: var(--forgo-menu-max-h, 60vh); overflow-y: auto;
-    padding: var(--forgo-menu-pad, 4px) 0;
+    padding: var(--forgo-menu-pad, ${panelPad(space(4), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}) 0;
     background: var(--forgo-menu-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: var(--forgo-border-width, 1px) solid var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     border-radius: var(--forgo-menu-radius, var(--forgo-radius-panel, 4px));
@@ -44,8 +45,8 @@ export const menuPanelStyles = sheet(`
   .panel.open { display: flex; }
   .forgo-menu-entry {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); flex-shrink: 0;
-    padding: 0 var(--forgo-space-3, 12px); height: var(--forgo-menu-item-h, var(--forgo-control-h, 28px));
-    font-size: var(--forgo-menu-font-size, var(--forgo-font-size-sm, 0.8125rem));
+    padding: 0 ${panelPad(space(12), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}; height: var(--forgo-menu-item-h, var(--forgo-control-h, 32px));
+    font-size: var(--forgo-menu-font-size, var(--forgo-font-size-sm, 0.875rem));
     color: var(--forgo-menu-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     cursor: pointer; white-space: nowrap; outline: none;
   }
@@ -58,13 +59,13 @@ export const menuPanelStyles = sheet(`
     cursor: var(--forgo-disabled-cursor, not-allowed);
     background: none;
   }
-  .forgo-menu-entry-label { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .forgo-menu-entry-label { ${trim()} line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; }
   .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
   .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
   /* an entry with an intent or a color of its own */
   .forgo-menu-entry-colored, .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { color: light-dark(oklch(from var(--_entry) min(l, 0.5) c h), oklch(from var(--_entry) max(l, 0.72) c h)); }
   .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { background: color-mix(in srgb, var(--_entry) 14%, transparent); }
-  .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: 4px 0; background: var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: ${space(4)} 0; background: var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
 `);
 
 /* a color (any CSS color), else the intent's; an app's own intent sets --forgo-intent on the item */

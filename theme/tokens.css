@@ -11,6 +11,8 @@
  *   --forgo-ring, --forgo-ring-danger, --forgo-hover-bg, --forgo-border-hover,
  *   --forgo-overlay-bg, --forgo-shadow-sm | -md | -lg, --forgo-syntax-<role>,
  *   --forgo-tip-bg | -fg (tooltips),
+ *   --forgo-radius-box (anything taller than one line; unset: the control corner, at
+ *   most 12px), --forgo-font-heading, --forgo-tracking (letter spacing),
  *   --forgo-popup-gap, --forgo-popup-shadow, --forgo-popup-joined-radius | -distance,
  *   --forgo-match-bg | -fg | -radius | -shadow | -decoration | -weight (found text)
  * and for one variant only:
@@ -47,19 +49,13 @@
   --forgo-shadow-strength: 1;
 
   /* ── shape ───────────────────────────────────────────────────────── */
-  --forgo-radius-control: 4px;
+  --forgo-radius-control: 4px;   /* one-line things: buttons, fields */
   --forgo-radius-panel: 4px;
   --forgo-border-width: 1px;
 
   /* ── type ────────────────────────────────────────────────────────── */
   --forgo-font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --forgo-font-mono: "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
-  --forgo-font-size-2xs: 0.65rem;
-  --forgo-font-size-xs: 0.6875rem;
-  --forgo-font-size-sm: 0.8125rem;
-  --forgo-font-size-base: 0.875rem;
-  --forgo-font-size-lg: 1.1rem;
-  --forgo-font-size-xl: 1.5rem;
   --forgo-weight-medium: 500;
   --forgo-weight-strong: 600;
 
@@ -73,9 +69,16 @@
   --forgo-z-toast: 10001;
 }
 
-/* ── density: one number scales control heights and spacing ────────────
-   Set it on :root or on any [data-theme] element. */
+/* ── two dials ─────────────────────────────────────────────────────────
+   --forgo-density scales control heights and spacing, --forgo-text-scale all
+   text (never below 12px). Set them on :root or on any [data-theme] element. */
 :root, [data-theme] {
+  --forgo-font-size-2xs:  max(12px, calc(0.75rem * var(--forgo-text-scale, 1)));     /* badges */
+  --forgo-font-size-xs:   max(12px, calc(0.8125rem * var(--forgo-text-scale, 1)));   /* hints, small controls */
+  --forgo-font-size-sm:   max(12px, calc(0.875rem * var(--forgo-text-scale, 1)));    /* controls */
+  --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));        /* reading, large controls */
+  --forgo-font-size-lg:   max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
+  --forgo-font-size-xl:   max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
   --forgo-space-1: calc(4px * var(--forgo-density, 1));
   --forgo-space-2: calc(8px * var(--forgo-density, 1));
   --forgo-space-3: calc(12px * var(--forgo-density, 1));
@@ -85,10 +88,10 @@
   --forgo-space-8: calc(32px * var(--forgo-density, 1));
   /* every inline control shares these heights, so a row of them aligns; xs is
      for things inside a control (icons, badges) */
-  --forgo-control-h-xs: calc(20px * var(--forgo-density, 1));
-  --forgo-control-h-sm: calc(24px * var(--forgo-density, 1));
-  --forgo-control-h: calc(28px * var(--forgo-density, 1));
-  --forgo-control-h-lg: calc(36px * var(--forgo-density, 1));
+  --forgo-control-h-xs: calc(22px * var(--forgo-density, 1));
+  --forgo-control-h-sm: calc(28px * var(--forgo-density, 1));
+  --forgo-control-h: calc(32px * var(--forgo-density, 1));
+  --forgo-control-h-lg: calc(40px * var(--forgo-density, 1));
   --forgo-glyph-xs: 12px;
   --forgo-glyph-sm: 14px;
   --forgo-glyph-md: 16px;

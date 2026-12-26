@@ -34,6 +34,7 @@ import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { rest, ring } from '../../shared/look.js';
+import { radiusBox, trim } from '../../shared/shape.js';
 
 const styles = css`
   :host { display: block; }
@@ -46,11 +47,11 @@ const styles = css`
   .option {
     display: inline-flex;
     align-items: var(--forgo-radio-group-align, center);   /* start: level with the first line */
-    min-height: var(--_size-h, 28px);
+    min-height: var(--_size-h, 32px);
     gap: var(--forgo-space-2, 8px);
     cursor: pointer;
     outline: none;
-    border-radius: var(--forgo-radius-control, 4px);
+    border-radius: ${radiusBox};
   }
   .option[aria-disabled="true"] {
     cursor: var(--forgo-disabled-cursor, not-allowed);
@@ -79,8 +80,8 @@ const styles = css`
     box-shadow: var(--forgo-radio-group-focus-ring, ${ring});
   }
   .text { display: flex; flex-direction: column; gap: 2px; }
-  .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.8125rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; }
-  .desc { font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); line-height: 1.4; }
+  .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.875rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; ${trim('0.25em')} }
+  .desc { font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); line-height: 1.4; }
 `;
 
 export class ForgoRadioGroup extends FormControl {

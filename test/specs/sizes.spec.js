@@ -27,7 +27,7 @@ const ROWS = size => {
   const s = size ? `size="${size}"` : '';
   return [`<forgo-checkbox ${s}>Check</forgo-checkbox>`, `<forgo-switch ${s}>Switch</forgo-switch>`];
 };
-const H = { sm: 24, '': 28, lg: 36 };
+const H = { sm: 28, '': 32, lg: 40 };
 
 suite('sizes', ({ test, each }) => {
   test('size / variant / color are reflecting properties (null or "" removes)', async ({ mount, expect }) => {
@@ -36,7 +36,7 @@ suite('sizes', ({ test, each }) => {
     b.variant = 'primary';
     b.color = 'danger';
     await expect(() => ['size', 'variant', 'color'].map(a => b.getAttribute(a))).toEqual(['sm', 'primary', 'danger']);
-    await expect(() => Math.round(b.getBoundingClientRect().height)).toBe(24);          // the sm control height
+    await expect(() => Math.round(b.getBoundingClientRect().height)).toBe(28);          // the sm control height
     b.setAttribute('size', 'lg');
     await expect(() => b.size).toBe('lg');
     b.size = null;

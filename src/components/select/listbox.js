@@ -21,7 +21,7 @@ import { setContent } from '../../shared/content.js';
 import { enterPick, canAdd, markRow, typedRow, enterStyles } from '../../shared/enter-pick.js';
 import { popupStyles } from '../../shared/popup.js';
 
-const ROW_H = 26;         // px per option (virtual rows are exactly this tall)
+const ROW_H = 28;         // px per option (until measured)
 const VIRTUAL_AT = 200;   // virtualize longer lists
 
 export class ForgoListbox {

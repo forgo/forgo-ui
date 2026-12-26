@@ -32,13 +32,14 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
 import { hover, on, rest, ring } from '../../shared/look.js';
+import { trim } from '../../shared/shape.js';
 
 const styles = css`
   :host {
     display: inline-flex;
     align-items: var(--forgo-checkbox-align, center);   /* start: level with the first line */
     gap: var(--forgo-space-2, 8px);
-    min-height: var(--_size-h, 28px);
+    min-height: var(--_size-h, 32px);
     cursor: pointer;
     user-select: none;
   }
@@ -55,7 +56,8 @@ const styles = css`
     height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     padding: 0;
     border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
-    border-radius: var(--forgo-checkbox-radius, var(--forgo-radius-control, 4px));
+    /* never round enough to be taken for a radio */
+    border-radius: var(--forgo-checkbox-radius, min(var(--forgo-radius-control, 4px), var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.35));
     background: transparent;
     color: var(--forgo-checkbox-check, ${on('accent')});
     cursor: pointer;
@@ -115,13 +117,14 @@ const styles = css`
     gap: 2px;
   }
   .label {
-    font-size: var(--forgo-checkbox-font-size, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-checkbox-font-size, var(--_size-text, 0.875rem));
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     line-height: 1.2;
+    ${trim('0.25em')}
   }
   .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
-    font-size: var(--forgo-font-size-xs, 0.6875rem);
+    font-size: var(--forgo-font-size-xs, 0.8125rem);
     color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     line-height: 1.4;
   }

@@ -33,6 +33,7 @@
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { own, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
@@ -42,12 +43,12 @@ const styles = css`
   /* a soft badge keeps a faint edge, so it reads on any surface */
   :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: ${own.line}; }
   /* its own scale: a badge sits inside controls (md = the xs control height) */
-  :host { --_badge-h: var(--forgo-control-h-xs, 20px); --_badge-pad: 7px; --_badge-text: var(--forgo-font-size-xs, 0.6875rem); }
-  :host([size="xs"]) { --_badge-h: 14px; --_badge-pad: 4px; --_badge-text: var(--forgo-font-size-2xs, 0.65rem); }
-  :host([size="sm"]) { --_badge-h: 16px; --_badge-pad: 5px; --_badge-text: var(--forgo-font-size-2xs, 0.65rem); }
-  :host([size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 24px); --_badge-pad: 10px; --_badge-text: var(--forgo-font-size-sm, 0.8125rem); }
+  :host { --_badge-h: var(--forgo-control-h-xs, 22px); --_badge-pad: ${space(7)}; --_badge-text: var(--forgo-font-size-xs, 0.8125rem); }
+  :host([size="xs"]) { --_badge-h: calc(var(--forgo-control-h-xs, 22px) * 0.82); --_badge-pad: ${space(5)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
+  :host([size="sm"]) { --_badge-h: calc(var(--forgo-control-h-xs, 22px) * 0.91); --_badge-pad: ${space(6)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
+  :host([size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 28px); --_badge-pad: ${space(10)}; --_badge-text: var(--forgo-font-size-sm, 0.875rem); }
   .badge {
-    display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box;
+    display: inline-flex; align-items: center; gap: ${space(4)}; box-sizing: border-box;
     min-height: var(--forgo-badge-h, var(--_badge-h)); padding: 0 var(--forgo-badge-pad-x, var(--_badge-pad));
     border-radius: var(--forgo-badge-radius, 999px);
     font-size: var(--forgo-badge-font-size, var(--_badge-text)); font-weight: var(--forgo-badge-weight, var(--forgo-weight-strong, 600)); line-height: 1;
@@ -58,7 +59,8 @@ const styles = css`
   }
   :host { max-width: 100%; }
   .badge { max-width: 100%; }
-  .text { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .text, .count { ${trim('0.25em')} }
+  .text { line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="left"]), ::slotted([slot="right"]) { display: inline-flex; font-size: 1.1em; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--_i); display: none; }
   :host([dot]) .dot { display: block; }

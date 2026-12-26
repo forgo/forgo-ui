@@ -154,9 +154,12 @@ function cssVarsFor(file, seen = new Set()) {
 const LOOK = { hover: '-hover', active: '-active', soft: '-soft', line: '-border', on: '-fg', text: '-text', rest: '' };
 const SHARED = {
   ring: '--forgo-ring', ringDanger: '--forgo-ring-danger', popupShadow: '--forgo-popup-shadow', hoverBg: '--forgo-hover-bg',
-  borderHover: '--forgo-border-hover', overlay: '--forgo-overlay-bg', 'tip.bg': '--forgo-tip-bg', 'tip.fg': '--forgo-tip-fg',
+  borderHover: '--forgo-border-hover', radiusBox: '--forgo-radius-box', overlay: '--forgo-overlay-bg', 'tip.bg': '--forgo-tip-bg', 'tip.fg': '--forgo-tip-fg',
 };
-function inWords(css) {
+/* shared/shape.js, as the sizes they are at the default density */
+const sizes = css => css.replace(/\$\{(?:panelPad\()?space\((\d+)\)(?:, '[^']*')?\)?\}/g, '$1px').replace(/var\(--forgo-space-\d, (\d+px)\)/g, (all, px) => (css === all ? all : px));
+function inWords(raw) {
+  const css = sizes(raw);
   const [, expr] = /^\$\{([^}]*)\}$/.exec(css) || [];
   const [, tinted] = /^\$\{tint\('(\w+)'/.exec(css) || [];
   if (tinted) return `a tint of --forgo-${tinted}`;

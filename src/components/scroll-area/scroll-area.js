@@ -42,6 +42,7 @@ import { tabbables } from '../../shared/tabbables.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { borderHover, hoverBg, ring } from '../../shared/look.js';
+import { space } from '../../shared/shape.js';
 
 const styles = css`
   :host { display: flex; flex-direction: column; position: relative; min-width: 0; min-height: 0; }
@@ -65,7 +66,7 @@ const styles = css`
     gap: var(--forgo-scroll-area-gap, var(--forgo-space-2, 8px));
   }
   /* room for an overlay scrollbar under a row */
-  :host([orientation="horizontal"]:not([scrollbar="hidden"]):not([buttons]:not([scrollbar]))) .content { padding-block-end: 8px; }
+  :host([orientation="horizontal"]:not([scrollbar="hidden"]):not([buttons]:not([scrollbar]))) .content { padding-block-end: ${space(8)}; }
 
   /* edge fades: a mask, so they work over any background */
   :host(:state(overflowing):not([no-fade])) .viewport {
@@ -85,10 +86,10 @@ const styles = css`
 
   /* the buttons have columns of their own, there whenever the row overflows — so
      nothing is covered, and nothing shifts as an end is reached */
-  :host([buttons][orientation="horizontal"]:state(overflowing)) { flex-direction: row; align-items: center; gap: var(--forgo-scroll-area-button-gap, 4px); }
+  :host([buttons][orientation="horizontal"]:state(overflowing)) { flex-direction: row; align-items: center; gap: var(--forgo-scroll-area-button-gap, ${space(4)}); }
   .btn {
     display: none; flex: none; align-items: center; justify-content: center; order: 1;
-    width: var(--forgo-scroll-area-button-size, 24px); height: var(--forgo-scroll-area-button-size, 24px);
+    width: var(--forgo-scroll-area-button-size, var(--forgo-control-h-sm, 28px)); height: var(--forgo-scroll-area-button-size, var(--forgo-control-h-sm, 28px));
     border-radius: var(--forgo-scroll-area-button-radius, var(--forgo-radius-control, 4px)); cursor: pointer; user-select: none;
     background: var(--forgo-scroll-area-button-bg, transparent);
     color: var(--forgo-scroll-area-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
@@ -101,7 +102,7 @@ const styles = css`
   :host([buttons][orientation="horizontal"]:state(overflowing)) .btn { display: inline-flex; }
   :host(:not(:state(start))) .btn.start, :host(:not(:state(end))) .btn.end { opacity: 0.35; pointer-events: none; }
   /* level with the row, not with the row plus its scrollbar */
-  :host([scrollbar="thin"]) .btn, :host([scrollbar="auto"]) .btn { margin-block-end: 8px; }
+  :host([scrollbar="thin"]) .btn, :host([scrollbar="auto"]) .btn { margin-block-end: ${space(8)}; }
 `;
 
 

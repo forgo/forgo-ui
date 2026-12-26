@@ -182,7 +182,7 @@
             },
             {
               "name": "--forgo-accordion-content-pad",
-              "default": "2px var(--forgo-space-2, 8px) var(--forgo-space-3, 12px)",
+              "default": "2px 8px 12px",
               "description": ""
             },
             {
@@ -202,7 +202,7 @@
             },
             {
               "name": "--forgo-accordion-heading-pad",
-              "default": "9px var(--forgo-space-2, 8px)",
+              "default": "9px 8px",
               "description": ""
             },
             {
@@ -1008,7 +1008,6 @@
             },
             {
               "name": "--forgo-checkbox-radius",
-              "default": "--forgo-radius-control",
               "description": ""
             },
             {
@@ -1300,7 +1299,7 @@
             },
             {
               "name": "--forgo-code-editor-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
@@ -1654,7 +1653,7 @@
             },
             {
               "name": "--forgo-color-picker-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
@@ -1951,7 +1950,7 @@
             },
             {
               "name": "--forgo-color-swatch-size",
-              "default": "calc(var(--_size-h, 28px) - 8px)",
+              "default": "calc(var(--_size-h, 32px) - 2 * 3px - 2px)",
               "description": ""
             }
           ],
@@ -2242,6 +2241,10 @@
           "slots": [],
           "cssParts": [
             {
+              "name": "control",
+              "description": "The bordered box around the text input."
+            },
+            {
               "name": "field",
               "description": "The text input."
             },
@@ -2310,7 +2313,7 @@
             },
             {
               "name": "--forgo-combobox-list-max-h",
-              "default": "240px",
+              "default": "calc(var(--forgo-control-h-sm, 28px) * 8.5)",
               "description": ""
             },
             {
@@ -2559,7 +2562,7 @@
             },
             {
               "name": "--forgo-command-font-size",
-              "default": "1.05rem",
+              "default": "--forgo-font-size-base",
               "description": ""
             },
             {
@@ -3378,12 +3381,12 @@
             },
             {
               "name": "--forgo-date-picker-day-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "32px",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
@@ -3433,7 +3436,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "--forgo-space-3",
+              "default": "12px",
               "description": ""
             },
             {
@@ -3828,12 +3831,12 @@
             },
             {
               "name": "--forgo-date-picker-day-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "32px",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
@@ -3883,7 +3886,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "--forgo-space-3",
+              "default": "12px",
               "description": ""
             },
             {
@@ -4247,12 +4250,12 @@
             },
             {
               "name": "--forgo-date-picker-day-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "32px",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
@@ -4302,7 +4305,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "--forgo-space-3",
+              "default": "12px",
               "description": ""
             },
             {
@@ -4552,12 +4555,12 @@
             },
             {
               "name": "--forgo-drawer-footer-pad",
-              "default": "--forgo-space-3",
+              "default": "12px 20px 16px",
               "description": ""
             },
             {
               "name": "--forgo-drawer-header-pad",
-              "default": "--forgo-space-4",
+              "default": "16px 12px 8px 20px",
               "description": ""
             },
             {
@@ -4582,7 +4585,7 @@
             },
             {
               "name": "--forgo-drawer-pad",
-              "default": "--forgo-space-2",
+              "default": "8px 20px 20px",
               "description": ""
             },
             {
@@ -6298,7 +6301,7 @@
             },
             {
               "name": "--forgo-modal-pad",
-              "default": "--forgo-space-5",
+              "default": "20px",
               "description": ""
             },
             {
@@ -6992,7 +6995,7 @@
             },
             {
               "name": "--forgo-popover-pad",
-              "default": "--forgo-space-2",
+              "default": "8px",
               "description": ""
             },
             {
@@ -7729,7 +7732,7 @@
             },
             {
               "name": "--forgo-scroll-area-button-size",
-              "default": "24px",
+              "default": "--forgo-control-h-sm",
               "description": ""
             },
             {
@@ -9026,7 +9029,7 @@
             },
             {
               "name": "--forgo-switch-h",
-              "default": "calc(var(--_size-h, 28px) * 0.64)",
+              "default": "calc(var(--_size-h, 32px) * 0.64)",
               "description": ""
             },
             {
@@ -10497,7 +10500,7 @@
             },
             {
               "name": "--forgo-textarea-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             }
           ],
@@ -10588,7 +10591,7 @@
             },
             {
               "name": "--forgo-toolbar-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
@@ -10763,7 +10766,7 @@
             },
             {
               "name": "--forgo-tooltip-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
@@ -11081,7 +11084,7 @@
             },
             {
               "name": "--forgo-tree-radius",
-              "default": "--forgo-radius-control",
+              "default": "--forgo-radius-box",
               "description": ""
             },
             {
