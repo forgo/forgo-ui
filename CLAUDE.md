@@ -119,7 +119,7 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, cut-text, tip, commands, file-type, text, escape
+                           overflow-items, cut-text, tip, commands, shortcut, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
 docs/                      landing, studio (themes), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays

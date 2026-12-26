@@ -125,3 +125,7 @@ kbd {
   color: var(--forgo-fg);
   border-color: var(--forgo-fg-muted);
 }
+
+/* the search button's key */
+#search-button kbd { padding: 0 5px; font-size: 0.65rem; line-height: 1.5; background: none; color: var(--forgo-fg-muted); }
+#search-button kbd[hidden] { display: none; }

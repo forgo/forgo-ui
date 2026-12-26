@@ -53,8 +53,11 @@
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
 ### New
+- **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
+  `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
 - **Theme studio** (`docs/studio.html`): edit a theme on real components, or be surprised; readable text guaranteed for random
-  ones; the address is the theme. The landing page wears a new one every few seconds.
+  ones; the address is the theme. The landing page opens with a film: the components
+  playing by themselves while the looks go by.
 - **A page per component** in the docs: `docs/component.html?name=select`, with live examples, four looks, keys and API.
 - The manifest says what every CSS variable falls back to (`default`), read from the code.
 - A select without a search box picks with Space, like a native one. Group headings follow `--forgo-listbox-bg`.

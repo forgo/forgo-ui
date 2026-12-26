@@ -16,7 +16,7 @@ forgo-badge  forgo-alert  forgo-progress  forgo-meter  forgo-code  forgo-code-ed
 forgo-copy-button
 forgo-toolbar  forgo-tree (+ forgo-tree-item)  forgo-context-menu
 forgo-layout  forgo-scroll-area  forgo-splitter  forgo-file-drop
-forgo-color-picker  forgo-color-swatch
+forgo-color-picker  forgo-color-swatch  forgo-command
 ```
 
 ## Preview the demo locally

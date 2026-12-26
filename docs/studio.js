@@ -9,6 +9,9 @@ import { buildStage } from './theme-stage.js';
 import { themeDrift } from './theme-drift.js';
 import { makeTheme, randomName, themeCSS, problems, PLAIN, FONTS } from './theme-make.js';
 import { LOOKS } from './looks.js';
+import { addSearch } from './search.js';
+
+addSearch(document.querySelector('.showcase-topbar-actions'));
 
 const $ = id => document.getElementById(id);
 const COLORS = {

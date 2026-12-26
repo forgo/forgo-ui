@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>forgo/ui, playing by itself</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../theme/default-theme.css">
+  <link rel="stylesheet" href="./reel.css">
+  <script src="./theme.js"></script>
+</head>
+
+<!-- inert: opening a menu or typing here never takes the focus from the page around it -->
+<body inert>
+  <!-- The set for the landing page's film: seen through a moving camera (reel-view.js), played by reel.js. -->
+  <main id="world">
+    <section class="card wide" id="deploy">
+      <div class="sentence">Deploy
+        <forgo-select id="branch" size="lg" width="230" value="main" aria-label="Branch" search="false"><option>main</option><option>checkout</option><option>new-prices</option></forgo-select>
+        to
+        <forgo-select id="env" size="lg" width="230" value="staging" aria-label="Environment" search="false"><option value="staging">Staging</option><option value="production">Production</option></forgo-select></div>
+      <forgo-progress id="ship" aria-label="Deploying" value="0" show-value></forgo-progress>
+    </section>
+    <section class="card tall" id="code">
+      <h2>theme.css</h2>
+      <forgo-code-editor id="editor" aria-label="Theme" no-line-numbers tab-size="2"></forgo-code-editor>
+    </section>
+    <section class="card" id="color">
+      <forgo-color-picker id="picker" aria-label="Accent" value="#7c3aed"></forgo-color-picker>
+    </section>
+    <section class="card" id="dates">
+      <h2>When are you coming?</h2>
+      <forgo-date-picker id="stay" size="lg" range aria-label="Stay" format="d MMM" value="2026-10-02/2026-10-05"></forgo-date-picker>
+      <p id="nights">3 nights</p>
+    </section>
+    <section class="card" id="sound">
+      <div class="desk"></div>
+    </section>
+    <section class="card" id="people">
+      <h2>Who’s in?</h2>
+      <forgo-tags id="names" size="lg" aria-label="Names" placeholder="Type a name"><option>Ada</option><option>Grace</option><option>Linus</option><option>Radia</option></forgo-tags>
+      <forgo-checkbox class="tick">Bring a cake</forgo-checkbox>
+      <forgo-checkbox class="tick">Book the room</forgo-checkbox>
+      <forgo-checkbox class="tick">Tell the neighbors</forgo-checkbox>
+    </section>
+    <section class="card" id="switches">
+      <div class="grid"></div>
+    </section>
+    <section class="card wide" id="chart">
+      <div class="row"><b id="sum">€12,480</b><forgo-segmented id="period" size="lg" aria-label="Period" values="Day,Week,Month" value="Day"></forgo-segmented></div>
+      <div class="bars"></div>
+    </section>
+    <section class="card" id="files">
+      <forgo-tree id="tree" aria-label="Files">
+        <forgo-tree-item value="recipes"><forgo-icon slot="icon" name="folder" fit></forgo-icon>Recipes
+          <forgo-tree-item value="bread"><forgo-icon slot="icon" name="folder" fit></forgo-icon>Bread
+            <forgo-tree-item value="sourdough"><forgo-icon slot="icon" name="file" fit></forgo-icon>sourdough.md</forgo-tree-item>
+            <forgo-tree-item value="focaccia"><forgo-icon slot="icon" name="file" fit></forgo-icon>focaccia.md</forgo-tree-item></forgo-tree-item>
+          <forgo-tree-item value="soup"><forgo-icon slot="icon" name="file" fit></forgo-icon>soup.md</forgo-tree-item></forgo-tree-item>
+        <forgo-tree-item value="photos"><forgo-icon slot="icon" name="folder" fit></forgo-icon>Photos</forgo-tree-item>
+      </forgo-tree>
+    </section>
+    <section class="card" id="shop">
+      <div class="row"><b>Bakery</b><forgo-menu id="more" placement="bottom-end"><forgo-icon-button size="lg" icon="dots-vertical" label="More"></forgo-icon-button>
+        <forgo-menu-item icon="pencil">Rename</forgo-menu-item><forgo-menu-item icon="copy">Duplicate</forgo-menu-item><forgo-menu-item icon="upload">Open the basket</forgo-menu-item></forgo-menu></div>
+      <div class="lines"><span>Sourdough</span><forgo-badge intent="success">Fresh</forgo-badge><span>Rye</span><forgo-badge intent="warn">Two left</forgo-badge><span>Brioche</span><forgo-badge intent="danger">Gone</forgo-badge></div>
+      <forgo-drawer id="basket" within modal="false" size="58%" label="Basket"><h2>Basket</h2><p>Sourdough, two<br>Rye, one</p><forgo-button size="lg" full-width variant="solid" intent="accent">Pay €14</forgo-button></forgo-drawer>
+    </section>
+    <section class="card" id="talk">
+      <forgo-tabs-line id="tabs" value="a" justify="left" size="lg" intent="accent" aria-label="Inbox"><forgo-tab value="a">New</forgo-tab><forgo-tab value="b">Later</forgo-tab><forgo-tab value="c">Done</forgo-tab></forgo-tabs-line>
+      <forgo-alert intent="accent" heading="Grace is typing">She does that a lot.</forgo-alert>
+      <forgo-button id="send" size="lg" variant="solid" intent="accent">Send it</forgo-button>
+    </section>
+  </main>
+  <div id="cursor" popover="manual"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15.5 11.2-7 .9L9 21z"/></svg></div>
+  <script type="module" src="./reel.js"></script>
+</body>
+
+</html>

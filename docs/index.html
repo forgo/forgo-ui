@@ -30,23 +30,30 @@
       </nav>
     </header>
 
-    <main class="lp">
-
-    <!-- Hero: the page wears a new theme every few seconds (landing.js) -->
-    <section class="lp-hero" id="hero">
-      <h1 class="lp-title">Web components that look <span class="lp-accent">like you.</span></h1>
-      <p class="lp-lede">
-        Forty-nine of them, in plain JavaScript modules. No framework, no build step, nothing to install.
-        Set a few CSS variables and everything follows, this page included.
-      </p>
-      <div class="lp-cta">
-        <forgo-button variant="solid" intent="accent" size="lg" id="cta-components">Browse components</forgo-button>
-        <forgo-button size="lg" id="cta-studio">Make a theme</forgo-button>
+    <main>
+    <!-- The film: components playing by themselves (reel-view.js). It can't be touched, and takes no focus. -->
+    <section class="lp-film" id="film">
+      <div class="lp-reel" id="reel"></div>
+      <div class="lp-copy">
+        <h1 class="lp-title">Web components that look <span class="lp-accent">like you.</span></h1>
+        <p class="lp-lede">
+          Fifty of them, in plain JavaScript modules. No framework, no build step, nothing to install.
+        </p>
+        <div class="lp-cta">
+          <forgo-button variant="solid" intent="accent" size="lg" id="cta-components">Browse components</forgo-button>
+          <forgo-button size="lg" id="cta-studio">Make a theme</forgo-button>
+        </div>
       </div>
+      <forgo-button class="lp-pause" size="sm" id="pause">Pause</forgo-button>
+    </section>
+
+    <div class="lp">
+    <section class="lp-section lp-try" id="try">
+      <h2 class="lp-h2">Now you</h2>
+      <p class="lp-section-lede">These are real. The look has a name, and it’s about twenty CSS variables.</p>
       <div class="lp-wearing">
         <span>Wearing <a id="worn" href="./studio.html"></a></span>
         <forgo-button size="sm" id="another">Another</forgo-button>
-        <forgo-button size="sm" variant="ghost" id="drift">Keep changing</forgo-button>
         <forgo-button size="sm" variant="ghost" id="plain">Plain</forgo-button>
       </div>
       <div id="stage"></div>
@@ -123,7 +130,7 @@ ForgoToast.ok("Saved");</code></pre>
         </div>
       </div>
     </section>
-
+    </div>
     </main>
 
     <footer slot="footer" class="lp-footer">

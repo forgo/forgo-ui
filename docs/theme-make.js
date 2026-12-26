@@ -1,7 +1,7 @@
 /**
  * theme-make.js — themes from a name. Pure: no DOM (docs only).
  *
- *   randomName(random?)      'velvet-moss-7'
+ *   randomName(random?)      'velvet-moss-42'; from 70 up it's a bold one, with colorful backgrounds
  *   makeTheme(name)          the same name always gives the same theme:
  *     { name, colors: { bg: [light, dark], … }, radius, panel, border, density, shadow, gap, font }
  *     and `scheme: 'light' | 'dark'` for a look that only comes in one
@@ -85,16 +85,18 @@ export function makeTheme(name) {
   const between = (a, b) => a + random() * (b - a);
 
   const hue = between(0, 360);
-  const tint = pick([0.006, 0.012, 0.025, 0.045, 0.07]);              // how colorful the "grays" are
+  const bold = /-[7-9]\d$/.test(name);
+  const tint = bold ? between(0.09, 0.17) : pick([0.006, 0.012, 0.025, 0.045, 0.07]);              // how colorful the "grays" are
   const accentHue = hue + pick([0, 25, -30, 60, 120, 150, 180, 180, 210]);
   const pop = between(0.13, 0.25);
 
   const light = { bg: between(0.965, 0.99), surface: 0.945, raised: 0.905, sunken: 0.975, border: 0.855 };
-  const dark = { bg: between(0.13, 0.2) };
+  if (bold) { const l0 = between(0.8, 0.9); Object.assign(light, { bg: l0, sunken: l0 + 0.05, surface: l0 + 0.03, raised: l0 - 0.05, border: l0 - 0.14 }); }
+  const dark = { bg: bold ? between(0.24, 0.34) : between(0.13, 0.2) };
   Object.assign(dark, { sunken: dark.bg + 0.03, surface: dark.bg + 0.07, raised: dark.bg + 0.12, border: dark.bg + 0.19 });
-  const t = tint, darkTint = Math.min(t, 0.05);
-  const l = { bg: oklch(light.bg, t * 0.4, hue), surface: oklch(light.surface, t * 0.7, hue), raised: oklch(light.raised, t, hue), sunken: oklch(light.sunken, t * 0.4, hue), border: oklch(light.border, t, hue) };
-  const d = { bg: oklch(dark.bg, darkTint * 0.7, hue), surface: oklch(dark.surface, darkTint, hue), raised: oklch(dark.raised, darkTint, hue), sunken: oklch(dark.sunken, darkTint * 0.8, hue), border: oklch(dark.border, darkTint, hue) };
+  const t = tint, darkTint = bold ? t : Math.min(t, 0.05), seen = bold ? 1 : 0.4;
+  const l = { bg: oklch(light.bg, t * seen, hue), surface: oklch(light.surface, t * 0.7, hue), raised: oklch(light.raised, t, hue), sunken: oklch(light.sunken, t * (bold ? 0.6 : 0.4), hue), border: oklch(light.border, t, hue) };
+  const d = { bg: oklch(dark.bg, darkTint * (bold ? 1 : 0.7), hue), surface: oklch(dark.surface, darkTint, hue), raised: oklch(dark.raised, darkTint, hue), sunken: oklch(dark.sunken, darkTint * 0.8, hue), border: oklch(dark.border, darkTint, hue) };
   const onLight = [l.bg, l.surface, l.raised, l.sunken], onDark = [d.bg, d.surface, d.raised, d.sunken];
   const text = (Ll, Ld, needs) => [readable(Ll, t, hue, onLight, needs, -0.01), readable(Ld, darkTint * 0.5, hue, onDark, needs, 0.01)];
   const signal = (h, c) => [readable(0.6, c, h, [l.bg, l.sunken], 3.2, -0.01), readable(0.74, c * 0.85, h, [d.bg, d.sunken], 4.5, 0.01)];
@@ -104,13 +106,26 @@ export function makeTheme(name) {
     name,
     colors: {
       bg: [l.bg, d.bg], surface: [l.surface, d.surface], 'surface-raised': [l.raised, d.raised], 'surface-sunken': [l.sunken, d.sunken], border: [l.border, d.border],
-      fg: text(0.24, 0.96, 9), 'fg-2': text(0.43, 0.8, 6), 'fg-muted': text(0.52, 0.7, 4.6),
+      fg: text(0.24, 0.96, bold ? 7 : 9), 'fg-2': text(0.43, 0.8, bold ? 5.2 : 6), 'fg-muted': text(0.52, 0.7, 4.6),
       accent: signal(accentHue, pop), success: signal(between(140, 160), 0.17), warn: signal(between(60, 78), 0.16), danger: signal(between(18, 30), 0.21),
     },
     radius, panel: Math.min(radius, 16) + pick([0, 0, 2, 4]),
     border: pick([1, 1, 1, 1, 2]), density: Math.round(between(0.95, 1.15) * 20) / 20,
     shadow: pick([0, 0.6, 1, 1, 1.6]), gap: pick([0, 0, 4, 6, 8]), font: pick(Object.keys(FONTS)),
   };
+}
+
+/** How different two looks feel: hue, brightness, corners, edges, typeface. */
+export function distance(a, b) {
+  const [x, y] = [a, b].map(t => [hexToOklab(t.colors.accent[1]), hexToOklab(t.colors.bg[1])]);
+  const apart = i => Math.hypot(...x[i].map((v, k) => v - y[i][k]));
+  return apart(0) * 3 + apart(1) * 5 + Math.min(1, Math.abs(Math.min(a.radius, 18) - Math.min(b.radius, 18)) / 12) + (a.font !== b.font ? 0.5 : 0) + Math.abs(a.border - b.border) * 0.4;
+}
+
+/** The most different of a handful of random ones: never two alike in a row. */
+export function surprise(from, random = Math.random) {
+  const some = Array.from({ length: 10 }, () => makeTheme(randomName(random)));
+  return some.reduce((best, t) => (distance(t, from) > distance(best, from) ? t : best));
 }
 
 /** The library's own look (theme/tokens.css), to start from. */

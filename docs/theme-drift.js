@@ -2,6 +2,7 @@
  * theme-drift.js — wears a theme, and drifts to the next one (docs only).
  *
  *   const drift = themeDrift(element, { every: 6000, onChange(theme) })
+ *   (steps: how many times a second a fade is redrawn; every one restyles the page)
  *   drift.wear(theme, { now })    go there: a slow crossfade, or at once
  *   drift.play() / drift.pause()  a new random theme every few seconds
  *   drift.next()                  the next one now
@@ -14,7 +15,7 @@ import { makeTheme, randomName, themeVars, blend } from './theme-make.js';
 const FADE = 1600;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function themeDrift(element, { every = 6000, onChange = () => {}, density = true } = {}) {
+export function themeDrift(element, { every = 6000, onChange = () => {}, density = true, steps = 60 } = {}) {
   let worn = null, frame = 0, timer = 0, playing = false;
   const put = theme => {
     const vars = themeVars(theme);
@@ -33,9 +34,11 @@ export function themeDrift(element, { every = 6000, onChange = () => {}, density
       wait();
       if (now || !worn || still.matches) { put(theme); return; }
       const from = worn, start = performance.now();
+      let drawn = -1;
       const step = at => {
-        const t = Math.min(1, Math.max(0, (at - start) / FADE));
-        put(t === 1 ? theme : blend(from, theme, t * t * (3 - 2 * t)));
+        const t = Math.min(1, Math.max(0, (at - start) / FADE)), n = Math.floor(t * steps * FADE / 1000);
+        if (n !== drawn || t === 1) put(t === 1 ? theme : blend(from, theme, t * t * (3 - 2 * t)));
+        drawn = n;
         if (t < 1) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);

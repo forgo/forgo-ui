@@ -36,6 +36,7 @@ suite('theme', ({ test, each }) => {
      tier-2 chain — fails here. */
   const THEMED = {
     'forgo-button': '<forgo-button>Save</forgo-button>',
+    'forgo-command': '<forgo-command shortcut="none"><option>A</option></forgo-command>',
     'forgo-icon-button': '<forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>',
     'forgo-input': '<forgo-input aria-label="I" placeholder="x"></forgo-input>',
     'forgo-textarea': '<forgo-textarea aria-label="T"></forgo-textarea>',
