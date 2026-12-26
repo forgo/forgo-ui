@@ -65,8 +65,9 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { dedent } from '../../shared/text.js';
 import { keymap } from './keymap.js';
 import { PlainEngine } from './plain-engine.js';
-import { hoverBg, rest, ring, shadow, soft, syntaxStyles } from '../../shared/look.js';
-import { radiusBox, space } from '../../shared/shape.js';
+import { hoverBg, rest, shadow, soft, syntaxStyles } from '../../shared/look.js';
+import { space } from '../../shared/shape.js';
+import { edge, field } from '../../shared/kinds.js';
 
 /** Lines rendered beyond the screen, above and below. */
 const OVERSCAN = 8;
@@ -124,9 +125,10 @@ const styles = css`
   :host { display: block; min-width: 0; box-sizing: border-box; height: var(--forgo-code-editor-h, 240px); }
   .frame {
     position: relative; height: 100%; box-sizing: border-box; overflow: hidden; direction: ltr; cursor: text;
-    border: var(--forgo-border-width, 1px) solid var(--forgo-code-editor-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-code-editor-radius, ${radiusBox});
-    background: var(--_bg, var(--forgo-code-editor-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
+    border: 0 solid var(--forgo-code-editor-border, ${field.border}); ${edge(field)}
+    border-radius: var(--forgo-code-editor-radius, ${field.boxRadius});
+    background: var(--_bg, var(--forgo-code-editor-bg, ${field.bg}));
+    box-shadow: ${field.shadow};
     color: var(--_fg, var(--forgo-code-editor-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
     font-family: var(--forgo-code-editor-font, var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace));
     font-size: var(--forgo-code-editor-font-size, var(--forgo-font-size-sm, 0.875rem));
@@ -135,8 +137,8 @@ const styles = css`
   /* a width of its own where the parent has none to give (as a textarea has its columns) */
   .frame::before { content: ''; display: block; width: 240px; max-width: 100%; }
   .frame:has(.input:focus-visible) {
-    border-color: var(--forgo-code-editor-border-focus, ${rest('accent')});
-    box-shadow: var(--forgo-code-editor-focus-ring, ${ring});
+    border-color: var(--forgo-code-editor-border-focus, ${field.borderFocus});
+    box-shadow: var(--forgo-code-editor-focus-ring, ${field.ring});
   }
   :host([disabled]) .frame, :host(:disabled) .frame { cursor: inherit; }
   .scroller { position: absolute; inset: 0; overflow: auto; background: inherit; }

@@ -39,33 +39,36 @@
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { setState } from '../../shared/states.js';
-import { rest, ring, ringDanger, text } from '../../shared/look.js';
+import { rest, text } from '../../shared/look.js';
 import { fieldLine, fieldPad, onLine, space, trim } from '../../shared/shape.js';
+import { edge, field } from '../../shared/kinds.js';
 
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
 
 const INNER = 'calc(var(--forgo-input-h, var(--_size-h, 32px)) - 2 * var(--forgo-border-width, 1px))';
-const PAD = fieldPad('var(--forgo-input-h, var(--_size-h, 32px))', 'var(--forgo-input-radius, var(--forgo-radius-control, 4px))');
+const RADIUS = `var(--forgo-input-radius, ${field.radius})`;
+const PAD = fieldPad('var(--forgo-input-h, var(--_size-h, 32px))', RADIUS);
 const styles = css`
   :host {
     position: relative; display: flex; align-items: center; width: 100%;
     box-sizing: border-box;
     min-height: var(--forgo-input-h, var(--_size-h, 32px));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-input-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-input-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-input-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    border: 0 solid var(--forgo-input-border, ${field.border}); ${edge(field)}
+    border-radius: ${RADIUS};
+    background: var(--forgo-input-bg, ${field.bg});
+    box-shadow: ${field.shadow};
     cursor: text;
     transition: border-color var(--forgo-transition, 150ms ease),
                 box-shadow var(--forgo-transition, 150ms ease);
   }
   :host(:focus-within) {
-    border-color: var(--forgo-input-border-focus, ${rest('accent')});
-    box-shadow: var(--forgo-input-focus-ring, ${ring});
+    border-color: var(--forgo-input-border-focus, ${field.borderFocus});
+    box-shadow: var(--forgo-input-focus-ring, ${field.ring});
   }
-  :host(:state(invalid)) { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) { border-color: ${rest('danger')}; box-shadow: ${field.shadowInvalid}; }
   :host(:state(invalid):focus-within) {
-    box-shadow: var(--forgo-input-focus-ring-danger, ${ringDanger});
+    box-shadow: var(--forgo-input-focus-ring-danger, ${field.ringInvalid});
   }
   :host::before { ${fieldLine(INNER)} font-size: var(--forgo-input-font-size, var(--_size-text, 0.875rem)); }
   .field {

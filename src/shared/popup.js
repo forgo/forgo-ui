@@ -16,7 +16,8 @@
  *   popupStyles   adopt it with a panel shown by FloatingController: resets the
  *                 browser's popover box, and draws a joined field and panel as one
  */
-import { rest, ring, popupShadow } from './look.js';
+import { popupShadow } from './look.js';
+import { field } from './kinds.js';
 import { acceptCommands } from './commands.js';
 
 const listening = new WeakSet();
@@ -61,6 +62,6 @@ popupStyles.replaceSync(`
   [data-forgo-floating] { position: fixed; inset: auto; margin: 0; box-sizing: border-box; }
   /* a joined field and panel are one shape: one border color, and a focus ring that goes around both
      (each hides or clips its own part along the seam) */
-  [data-joined]:not([data-forgo-floating]), .joins-field[data-joined] { border-color: ${rest('accent')} !important; }
-  [data-joined]:is(:focus-visible, :has(:focus-visible)) ~ .joins-field[data-joined] { box-shadow: ${ring}, ${popupShadow}; }
+  [data-joined]:not([data-forgo-floating]), .joins-field[data-joined] { border-color: ${field.borderFocus} !important; }
+  [data-joined]:is(:focus-visible, :has(:focus-visible)) ~ .joins-field[data-joined] { box-shadow: ${field.ring}, ${popupShadow}; }
 `);

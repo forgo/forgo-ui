@@ -96,14 +96,14 @@ export const CONTRASTS = {
 };
 
 /* the best of them, ready to use: theme/looks/<name>.css (scripts/build-looks.mjs) */
-const ready = (palette, type, shape, density = 'regular', contrast = 'balanced') => ({ palette, type, shape, density, contrast });
+const ready = (palette, type, shape, density = 'regular', contrast = 'balanced', character = 'Plain') => ({ palette, type, shape, density, contrast, character });
 export const READY = {
   ink: ready('Ink', 'System', 'square', 'regular', 'bold'),
-  porcelain: ready('Porcelain', 'Humanist', 'soft'),
+  porcelain: ready('Porcelain', 'Humanist', 'soft', 'regular', 'balanced', 'Flat'),
   linen: ready('Linen', 'Editorial', 'soft'),
-  newsprint: ready('Newsprint', 'Book', 'square'),
+  newsprint: ready('Newsprint', 'Book', 'square', 'regular', 'balanced', 'Print'),
   dusk: ready('Dusk', 'Geometric', 'round'),
-  midnight: ready('Midnight', 'System', 'soft', 'compact'),
+  midnight: ready('Midnight', 'System', 'soft', 'regular', 'balanced', 'Tactile'),
   fern: ready('Fern', 'Friendly', 'pill'),
   blush: ready('Blush', 'Friendly', 'round', 'roomy', 'soft'),
   terracotta: ready('Terracotta', 'Slab', 'soft'),

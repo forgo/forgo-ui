@@ -49,10 +49,10 @@ const darker = (c, by) => `color-mix(in oklab, black ${by}, ${c})`;
 const see = (c, by) => `color-mix(in srgb, ${c} ${by}, transparent)`;
 /* black and white contrast equally at luminance 0.179, which is lab lightness 49.4;
    the multiplier pushes either side to the end of the scale */
-const readable = c => `lab(from ${c} calc((49.4 - l) * 999) 0 0 / 1)`;
+const readable = c => `lab(from ${c} calc((49.4 - l) * 99999) 0 0 / 1)`;
 /* a see-through color is judged over the page: near white or near black */
-const readableOver = c => `light-dark(lab(from ${c} calc((49.4 - (l * alpha + 100 * (1 - alpha))) * 999) 0 0 / 1), lab(from ${c} calc((49.4 - l * alpha) * 999) 0 0 / 1))`;
-const asText = c => `light-dark(oklch(from ${c} min(l, 0.5) c h), oklch(from ${c} max(l, 0.72) c h))`;
+const readableOver = c => `light-dark(lab(from ${c} calc((49.4 - (l * alpha + 100 * (1 - alpha))) * 99999) 0 0 / 1), lab(from ${c} calc((49.4 - l * alpha) * 99999) 0 0 / 1))`;
+const asText = c => `light-dark(oklch(from ${c} min(l, 0.47) c h), oklch(from ${c} max(l, 0.72) c h))`;
 
 /* ── fixed intents ───────────────────────────────────────────────────── */
 const known = name => { if (!REST[name]) throw new Error(`look: unknown intent "${name}"`); return REST[name]; };
@@ -63,7 +63,7 @@ export const soft = name => `var(--forgo-${name}-soft, ${see(known(name), SOFT)}
 export const line = name => `var(--forgo-${name}-border, ${see(known(name), '25%')})`;
 export const on = name => `var(--forgo-${name}-fg, ${readable(known(name))})`;
 /** a white knob on the solid color, black once the color is nearly white itself */
-export const knob = name => `lab(from ${known(name)} calc((78 - l) * 999) 0 0 / 1)`;
+export const knob = name => `lab(from ${known(name)} calc((78 - l) * 99999) 0 0 / 1)`;
 export const text = name => `var(--forgo-${name}-text, ${name === 'neutral' ? known(name) : asText(known(name))})`;
 
 /** An intent's color at any strength: tint('accent', '30%'). */

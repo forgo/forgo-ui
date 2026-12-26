@@ -17,7 +17,7 @@
  * @attr {boolean} alpha - Adds the opacity channel (value may be #rrggbbaa).
  * @attr {'hex'|'rgb'|'hsl'} [format=hex] - Which inputs show first.
  * @attr {string} palette - Comma list of colors (or use <option> children).
- * @attr {boolean} eyedropper - Offer the EyeDropper where the browser supports it.
+ * @attr {boolean} eyedropper - A button that picks a color from the screen (Chrome, Edge); elsewhere it opens the system's color window, which has an eyedropper on a Mac.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {string} value - '#rrggbb' or '#rrggbbaa'.
@@ -25,6 +25,8 @@
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The color is changing (drag, keys).
  * @event change - The color was committed.
+ * @event copy - The color was copied (detail { text }).
+ * @event copy-error - Copying failed (detail { text }).
  * @csspart picker - The picker panel.
  * @csspart area - The saturation / brightness area (a 2D slider).
  * @csspart hue - The hue slider.
@@ -32,6 +34,7 @@
  * @csspart preview - The current color.
  * @csspart inputs - The HEX / RGB / HSL inputs row.
  * @csspart format - The format toggle.
+ * @csspart copy - The button that copies the color in the format shown.
  * @csspart palette - The palette (radio group).
  * @csspart eyedropper - The eyedropper button.
  */

@@ -29,48 +29,33 @@
 import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { ForgoBase, css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';
-import { INTENTS, rest, on, hover, active, borderHover, overlay, shadow, ring } from '../../shared/look.js';
+import { INTENTS, active, hover, on, overlay, rest, shadow } from '../../shared/look.js';
 import { headingFont, panelPad, space } from '../../shared/shape.js';
+import { button, buttonStyles, edge, fieldStyles, panel, popup } from '../../shared/kinds.js';
 
 const styles = css`
   dialog {
     box-sizing: border-box; width: min(var(--forgo-modal-width, 420px), 100vw - 2 * var(--forgo-space-4, 16px));
     max-height: calc(100dvh - 2 * var(--forgo-space-4, 16px)); overflow: auto;
     margin: auto; padding: var(--forgo-modal-pad, ${panelPad(space(20), 'var(--forgo-modal-radius, var(--forgo-radius-panel, 4px))')});
-    background: var(--forgo-modal-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    background: ${panel.finish}, var(--forgo-modal-bg, ${popup.bg});
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-modal-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    border: 0 solid var(--forgo-modal-border, ${panel.border}); ${edge(panel)}
     border-radius: var(--forgo-modal-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: ${shadow.lg};
+    box-shadow: var(--forgo-modal-shadow, ${shadow.lg});
   }
   dialog::backdrop { background: ${overlay}; }
   h3 { margin: 0 0 ${space(6)}; font-size: var(--forgo-font-size-base, 1rem); font-family: ${headingFont}; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, 0.875rem); line-height: 1.6; margin-bottom: var(--forgo-space-5, 20px); overflow-wrap: anywhere; }
   .body p { margin: 0; }
-  input {
-    width: 100%; box-sizing: border-box; min-height: var(--forgo-control-h, 32px);
-    padding: 0 var(--forgo-space-2, 8px); margin-bottom: var(--forgo-space-3, 12px);
-    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-bg, light-dark(#ffffff, #09090b)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-sm, 0.875rem); outline: none;
-  }
-  input:focus-visible { border-color: ${rest('accent')}; box-shadow: ${ring}; }
+  ${fieldStyles('.field', { height: 'var(--forgo-control-h, 32px)' })}
+  .field { margin-bottom: ${space(12)}; }
   .actions { display: flex; gap: var(--forgo-space-2, 8px); justify-content: flex-end; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: var(--forgo-space-1, 4px);
-    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-font-size-sm, 0.875rem); font-weight: var(--forgo-weight-medium, 500);
-    min-height: var(--forgo-control-h, 32px); padding: 0 var(--forgo-space-3, 12px);
-    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
-    cursor: pointer; line-height: 1; transition: background var(--forgo-transition, 150ms ease), color var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
-  }
-  .btn:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); border-color: ${borderHover}; }
-  .btn:focus-visible { box-shadow: ${ring}; outline: none; }
+  ${buttonStyles('.btn', { height: 'var(--forgo-control-h, 32px)', size: 'var(--forgo-font-size-sm, 0.875rem)', pad: space(12) })}
   ${INTENTS.map(n => `
-  .btn-${n} { background: ${rest(n)}; color: ${on(n)}; border-color: ${rest(n)}; }
-  .btn-${n}:hover { background: ${hover(n)}; border-color: ${hover(n)}; }
-  .btn-${n}:active { background: ${active(n)}; border-color: ${active(n)}; }`).join('')}
+  .btn-${n} { background: ${button.finish}, ${rest(n)}; color: ${on(n)}; border-color: ${rest(n)}; }
+  .btn-${n}:hover:not(:disabled) { background: ${button.finish}, ${hover(n)}; border-color: ${hover(n)}; }
+  .btn-${n}:active:not(:disabled) { background: ${button.finishActive}, ${active(n)}; border-color: ${active(n)}; }`).join('')}
 `;
 
 const confirmClass = intent => `btn btn-${INTENTS.includes(intent) ? intent : 'accent'}`;
@@ -78,7 +63,7 @@ const confirmClass = intent => `btn btn-${INTENTS.includes(intent) ? intent : 'a
 function mkButton(label, cls) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.textContent = label;
+  b.append(Object.assign(document.createElement('span'), { textContent: label }));
   b.className = cls;
   return b;
 }
@@ -217,7 +202,10 @@ export class ForgoPrompt {
       input.setAttribute('aria-label', message || opts.title || 'Input');
       input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) settle(input.value); });
       /* input sits above the actions, inside the dialog */
-      dialog.insertBefore(input, actions);
+      const field = document.createElement('div');
+      field.className = 'field';
+      field.append(input);
+      dialog.insertBefore(field, actions);
       const cancel = mkButton(opts.cancelText || 'Cancel', 'btn');
       const ok = mkButton(opts.confirmText || 'OK', confirmClass());
       cancel.addEventListener('click', () => settle(null));

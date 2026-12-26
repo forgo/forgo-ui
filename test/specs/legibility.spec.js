@@ -9,11 +9,17 @@
  */
 import '../../src/index.js';
 import { suite } from '../harness/core.js';
+import { READY } from '../../docs/palettes.js';
+import { mix, themeVars } from '../../docs/theme-make.js';
+
+/* the looks that redraw the most */
+const look = name => Object.entries(themeVars(mix(READY[name]))).map(([k, v]) => `${k}: ${v}`).join('; ').replaceAll('"', '&quot;');
 
 const THEMES = {
   'as shipped': '',
   tight: '--forgo-density: .75; --forgo-text-scale: .7; --forgo-radius-control: 0px; --forgo-radius-panel: 0px',
   'large and round': '--forgo-density: 1.25; --forgo-text-scale: 1.35; --forgo-radius-control: 999px; --forgo-radius-panel: 28px',
+  flat: look('porcelain'), tactile: look('midnight'), print: look('newsprint'),
   'small and round': '--forgo-density: .75; --forgo-text-scale: 1.1; --forgo-radius-control: 999px; --forgo-radius-panel: 28px',
 };
 

@@ -1,7 +1,7 @@
 /**
  * studio.js — mix a theme from parts that suit each other, see it on real components, copy the CSS.
  *
- * The address holds the theme: #look=fern-editorial-pill-regular-balanced names its parts, and
+ * The address holds the theme: #look=fern-editorial-pill-regular-balanced-flat names its parts, and
  * anything changed by hand follows: &accent=ff0066-ff88aa&radius=12. So a link is a theme.
  */
 import '../src/index.js';
@@ -9,6 +9,7 @@ import { buildStage } from './theme-stage.js';
 import { themeDrift } from './theme-drift.js';
 import { mix, surprise, themeCSS, advice, lookName, lookOf, PLAIN } from './theme-make.js';
 import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS, READY } from './palettes.js';
+import { CHARACTERS } from './characters.js';
 import { addSearch } from './search.js';
 
 addSearch(document.querySelector('.showcase-topbar-actions'));
@@ -27,7 +28,7 @@ const NUMBERS = {
 };
 /* what each part decides */
 const PARTS = {
-  palette: ['colors', 'scheme'], contrast: ['colors', 'soft'], type: ['font'], shape: Object.keys(SHAPES.soft), density: Object.keys(DENSITIES.regular),
+  palette: ['colors', 'scheme'], contrast: ['colors', 'soft'], type: ['font'], shape: Object.keys(SHAPES.soft), density: Object.keys(DENSITIES.regular), character: ['character'],
 };
 
 buildStage($('stage'));
@@ -59,8 +60,8 @@ $('mood').addEventListener('change', () => { const mood = $('mood').value; for (
 
 $('type').append(...Object.keys(TYPES).map(name => make('option', { value: name }, name)));
 $('type').renderOption = option => { const s = make('span', {}, option.label); s.style.fontFamily = TYPES[option.value].heading ?? TYPES[option.value].sans; return s; };
-for (const [id, all] of [['shape', SHAPES], ['density', DENSITIES], ['contrast', CONTRASTS]]) $(id).append(...Object.keys(all).map(key => make('option', { value: key }, capital(key))));
-for (const part of ['type', 'shape', 'density', 'contrast']) $(part).addEventListener('change', () => choose(part, $(part).value));
+for (const [id, all] of [['shape', SHAPES], ['density', DENSITIES], ['contrast', CONTRASTS], ['character', CHARACTERS]]) $(id).append(...Object.keys(all).map(key => make('option', { value: key }, capital(key))));
+for (const part of ['type', 'shape', 'density', 'contrast', 'character']) $(part).addEventListener('change', () => choose(part, $(part).value));
 
 /* ── fine-tuning ────────────────────────────────────────────────────── */
 for (const [role, label] of Object.entries(COLORS)) {
@@ -101,7 +102,8 @@ function show(next) {
     if (on && !input.checked) $('palettes').scrollTop = c.offsetTop - $('palettes').offsetTop - 90;
     input.checked = on;
   }
-  for (const part of ['type', 'shape', 'density', 'contrast']) if (($(part).value ?? '') !== intact(part)) $(part).value = intact(part);
+  $('character-say').textContent = `${CHARACTERS[next.character].say}.`;
+  for (const part of ['type', 'shape', 'density', 'contrast', 'character']) if (($(part).value ?? '') !== intact(part)) $(part).value = intact(part);
 
   for (const swatch of $('colors').querySelectorAll('[data-role]')) {
     const value = next.colors[swatch.dataset.role][swatch.getAttribute('label').endsWith('dark') ? 1 : 0];
@@ -177,7 +179,7 @@ const baseOf = t => (t.look ? mix(t.look) : PLAIN);
 function toHash(t) {
   const from = baseOf(t), out = new URLSearchParams({ look: t.look ? lookName(t.look) : 'plain' });
   for (const role of Object.keys(COLORS)) if (!same(t.colors[role], from.colors[role])) out.set(role, t.colors[role].map(c => c.slice(1)).join('-'));
-  for (const key of [...Object.keys(NUMBERS), 'font']) if (t[key] !== from[key]) out.set(key, t[key]);
+  for (const key of [...Object.keys(NUMBERS), 'font', 'character']) if (t[key] !== from[key]) out.set(key, t[key]);
   return `#${out}`;
 }
 function fromHash() {
@@ -186,6 +188,7 @@ function fromHash() {
   const t = { ...from, colors: { ...from.colors } };
   for (const role of Object.keys(COLORS)) { const m = /^([0-9a-f]{6})-([0-9a-f]{6})$/i.exec(said.get(role) ?? ''); if (m) t.colors[role] = [`#${m[1]}`, `#${m[2]}`]; }
   for (const [key, [, min, max]] of Object.entries(NUMBERS)) { const v = parseFloat(said.get(key)); if (Number.isFinite(v)) t[key] = Math.min(Math.max(v, min), key === 'radius' ? 99 : max); }
+  if (CHARACTERS[said.get('character')]) t.character = said.get('character');
   if (TYPES[said.get('font')]) t.font = said.get('font');
   return t;
 }

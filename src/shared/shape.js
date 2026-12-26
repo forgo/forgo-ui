@@ -8,6 +8,7 @@
  *                   most 12px. --forgo-radius-control may be a pill; this never is
  *   lineCorner(corner, height)   the corner of a field that a popup joins
  *   within(gap)     the corner of something `gap` inside a rounded panel, so the two run parallel
+ *   around(gap)     the other way round: the corner of a box around rounded things
  *   panelPad(pad)   a panel's padding: `pad`, or more when its corner would reach the content
  *   fieldPad(height) the side padding of a one-line field: 8px, more when it's a pill
  *   headingFont     --forgo-font-heading, else the text font
@@ -38,6 +39,8 @@ const PANEL = 'var(--forgo-radius-panel, 4px)';
 /* a pill's corner stated as what it is, half the line: with a popup joined to one side, 999px would become the whole line */
 export const lineCorner = (corner, height) => `min(${corner}, ${height} / 2)`;
 export const within = (gap, corner = PANEL) => `max(0px, ${corner} - ${gap})`;
+/** The corner of a box `gap` around one-line things, so it follows theirs; square stays square. */
+export const around = (gap, corner = 'var(--forgo-radius-control, 4px)') => `calc(${corner} + min(${corner} * 99, ${gap}))`;
 /* a corner of radius r cuts 0.293r into the box, both ways; the rest is air */
 export const panelPad = (pad, corner = PANEL) => `max(${pad}, ${corner} * 0.4)`;
 

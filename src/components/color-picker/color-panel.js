@@ -4,7 +4,7 @@
  * select family's listbox.js).
  *
  *   colorPanelStyles                         styles for the panel markup
- *   new ColorPanel(container, { onInput(hex), onChange(hex) })
+ *   new ColorPanel(container, { host, onInput(hex), onChange(hex) })   host: fires copy / copy-error
  *     .set(value)                            show a color (any CSS color)
  *     .configure({ alpha, palette, eyedropper, format, disabled })
  *     .hex                                   current value ('#rrggbb' / '#rrggbbaa')
@@ -13,22 +13,25 @@
  * Parts: a saturation/brightness area (a 2D slider: ← → saturation,
  * ↑ ↓ brightness, Shift ×10), hue and opacity channels (APG sliders via
  * shared/range-keys, dragged via shared/pointer-drag), a preview, text
- * inputs for HEX / RGB / HSL (a button cycles the format), an optional
- * palette (a radio group: shared/radio-keys) and the EyeDropper where the
- * browser has one. Hue survives greys and black (HSV is the source of truth).
+ * inputs for HEX / RGB / HSL (a button cycles the format, another copies the color as
+ * it's written there; a whole color pasted into any of them is understood), an optional
+ * palette (a radio group: shared/radio-keys) and an eyedropper: the browser's own where
+ * there is one (Chrome, Edge), else the system's color window, which has one on a Mac. Hue survives greys and black (HSV is the source of truth).
  * `input` fires while a color changes, `change` when it's committed (release,
  * each key, an entered value, a palette pick).
  */
 import { css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
-import { parse, rgbToHsv, hsvToRgb, rgbToHsl, hslToRgb, toHex } from '../../shared/color.js';
+import { parse, rgbToHsv, hsvToRgb, rgbToHsl, hslToRgb, toHex, toRgbString } from '../../shared/color.js';
+import { copyWithFeedback } from '../../shared/clipboard.js';
 import { clamp } from '../../shared/numeric.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 import { rangeKey, sliderKeys } from '../../shared/range-keys.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
-import { rest, ring } from '../../shared/look.js';
-import { centerText, radiusBox, space } from '../../shared/shape.js';
+import { ring, text } from '../../shared/look.js';
+import { buttonStyles, fieldStyles, iconButtonStyles } from '../../shared/kinds.js';
+import { radiusBox, space } from '../../shared/shape.js';
 
 export const colorPanelStyles = css`
   .cp {
@@ -40,7 +43,7 @@ export const colorPanelStyles = css`
   }
   .area {
     position: relative; height: var(--forgo-color-picker-area-h, 150px); outline: none; touch-action: none; cursor: crosshair;
-    border-radius: var(--forgo-color-picker-radius, ${radiusBox});
+    /* every corner is a color: no theme rounds it */
     background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(var(--_h) 100% 50%);   /* lint-ok: the HSV plane itself */
   }
   .area:focus-visible { box-shadow: var(--_focus); }
@@ -49,6 +52,11 @@ export const colorPanelStyles = css`
     border: 2px solid #fff; box-shadow: 0 0 0 1px #0006, inset 0 0 0 1px #0006; translate: -50% -50%;   /* lint-ok: a thumb visible on any color */
     background: var(--_c);
   }
+  /* where a browser's own color window opens from */
+  .eyedrop-box { position: relative; display: contents; }
+  .eyedrop-box:has(.eyedrop:not([hidden])) { display: flex; }
+  .native { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+  .eyedrop[hidden] + .native { display: none; }
   .row { display: flex; align-items: center; gap: ${space(10)}; }
   .preview {
     flex-shrink: 0; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); border-radius: 50%;
@@ -63,31 +71,16 @@ export const colorPanelStyles = css`
   .hue .thumb { background: hsl(var(--_h) 100% 50%); }   /* lint-ok: the hue itself */
   .alpha { background: linear-gradient(to right, transparent, var(--_opaque)), var(--_checker); }
   .cp:not(.with-alpha) .alpha, .cp:not(.with-alpha) .a-field { display: none; }
-  .icon-btn {
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); padding: 0;
-    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer;
-  }
-  .icon-btn:hover { color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .icon-btn:focus-visible, .model:focus-visible { outline: none; box-shadow: var(--_focus); }
-  .icon-btn svg { width: 14px; height: 14px; }
-  .icon-btn[hidden] { display: none; }
+  ${iconButtonStyles('.icon-btn')}
   .inputs { display: flex; gap: ${space(4)}; align-items: flex-end; }
-  .model {
-    flex-shrink: 0; height: var(--forgo-control-h-sm, 28px); padding: 0 ${space(6)}; ${centerText} font: inherit; font-weight: 600; letter-spacing: 0.04em; cursor: pointer;
-    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
-  }
-  .field { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; text-align: center; }
+  ${buttonStyles('.model')}
+  .model { min-width: calc(5ch + 2 * ${space(8)}); }
+  .field { flex: 1; min-width: 0; }
   .field[hidden] { display: none; }
-  .field input {
-    width: 100%; box-sizing: border-box; height: var(--forgo-control-h-sm, 28px); padding: 0 ${space(4)}; text-align: center; font: inherit;
-    font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums;
-    border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
-  }
-  .field input:focus-visible { outline: none; border-color: ${rest('accent')}; }
+  ${fieldStyles('.field-box', { size: 'var(--forgo-font-size-xs, 0.8125rem)', pad: space(4), align: 'center' })}
+  .field-box { font-variant-numeric: tabular-nums; }
   .field.hex { flex: 3; }
+  .copy.done { color: ${text('success')}; }
   .palette { display: flex; flex-wrap: wrap; gap: ${space(6)}; }
   .palette:empty { display: none; }
   .swatch {
@@ -107,10 +100,15 @@ const FIELDS = [
   ['hsl', 'h', 'Hue degrees'], ['hsl', 's', 'Saturation percent'], ['hsl', 'l', 'Lightness percent'],
   ['a', 'a', 'Opacity percent'],
 ];
+/* can this browser read a color off the screen? */
+const samples = () => typeof window !== 'undefined' && 'EyeDropper' in window;
+/* "#369", "rgb(…)", "teal": a color by itself, not one number of it */
+const wholeColor = text => (/^\s*[#a-z]/i.test(text) && (text.includes('#') || text.includes('(') || !/^\s*[0-9a-f]+\s*$/i.test(text)) ? parse(text.trim()) : null);
 const pct = v => `${Math.round(v * 100)}%`;
 
 export class ColorPanel {
-  constructor(container, { onInput, onChange } = {}) {
+  constructor(container, { host, onInput, onChange } = {}) {
+    this._host = host;
     this._onInput = onInput;
     this._onChange = onChange;
     this.hsv = { h: 0, s: 0, v: 0 };
@@ -124,7 +122,7 @@ export class ColorPanel {
     root.innerHTML = `
       <div class="area" part="area" role="slider" tabindex="0" aria-roledescription="2D slider" aria-label="Saturation and brightness" aria-valuemin="0" aria-valuemax="100"><div class="thumb"></div></div>
       <div class="row">
-        <button type="button" class="icon-btn eyedrop" part="eyedropper" aria-label="Pick a color from the screen" hidden></button>
+        <span class="eyedrop-box"><button type="button" class="icon-btn eyedrop" part="eyedropper" hidden></button><input class="native" type="color" tabindex="-1" aria-hidden="true"></span>
         <div class="preview" part="preview"></div>
         <div class="channels">
           <div class="channel hue" part="hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><div class="thumb"></div></div>
@@ -132,9 +130,10 @@ export class ColorPanel {
         </div>
       </div>
       <div class="inputs" part="inputs">
-        <button type="button" class="model" part="format"></button>
+        <button type="button" class="model" part="format"><span></span></button>
       </div>
-      <div class="palette" part="palette" role="radiogroup" aria-label="Palette"></div>`;
+      <div class="palette" part="palette" role="radiogroup" aria-label="Palette"></div>
+      <span class="sr" role="status"></span>`;
     container.appendChild(root);
     this.root = root;
     const $ = s => root.querySelector(s);
@@ -147,16 +146,27 @@ export class ColorPanel {
       input.setAttribute('aria-label', label);
       input.autocomplete = 'off';
       if (f === 'hex') input.spellcheck = false; else input.inputMode = 'numeric';
-      field.appendChild(input);
+      const box = document.createElement('span');
+      box.className = 'field-box';
+      box.append(input);
+      field.appendChild(box);
       $('.inputs').appendChild(field);
     }
+    this._copy = document.createElement('button');
+    this._copy.type = 'button';
+    this._copy.className = 'icon-btn copy';
+    this._copy.setAttribute('part', 'copy');
+    this._showCopied(false);
+    $('.inputs').append(this._copy);
+    this._live = $('[role=status]');
+    this._native = $('.native');
     this._area = $('.area');
     this._hue = $('.hue');
     this._alpha = $('.alpha');
     this._model = $('.model');
     this._eyedrop = $('.eyedrop');
     this._palette = $('.palette');
-    this._inputs = [...root.querySelectorAll('input')];
+    this._inputs = [...root.querySelectorAll('input[data-k]')];
     this._eyedrop.innerHTML = renderIcon('pipette'); // tenet-ok: registry SVG
 
     this._bindArea();
@@ -166,13 +176,34 @@ export class ColorPanel {
     for (const input of this._inputs) {
       input.addEventListener('change', () => this._fromInput(input));
       input.addEventListener('keydown', e => { if (e.key === 'Enter') this._fromInput(input); });
+      input.addEventListener('paste', e => {
+        const c = wholeColor(e.clipboardData?.getData('text') ?? '');
+        if (c) { e.preventDefault(); this._take(c); }
+      });
     }
     this._eyedrop.addEventListener('click', () => this._pickFromScreen());
+    this._native.addEventListener('input', () => { if (this.set({ ...parse(this._native.value), a: this.alpha })) this._emit(false); });
+    this._native.addEventListener('change', () => this._onChange?.(this.hex));
+    this._copy.addEventListener('click', () => copyWithFeedback(this._host ?? this.root, this.text, { live: this._live, setDone: on => this._showCopied(on), copied: `Copied ${this.text}` }));
     this._palette.addEventListener('keydown', e => this._paletteKey(e));
     this._render();
   }
 
   get hex() { return toHex({ ...hsvToRgb(this.hsv), a: this.alpha }, { alpha: this.withAlpha && this.alpha < 1 }); }
+
+  /** The color as it's written in the format shown. */
+  get text() {
+    const c = { ...hsvToRgb(this.hsv), a: this.alpha };
+    if (this.format === 'hex') return this.hex;
+    if (this.format === 'rgb') return toRgbString(c);
+    const { h, s, l } = rgbToHsl(c), whole = `${Math.round(h)} ${pct(s)} ${pct(l)}`;
+    return c.a < 1 ? `hsl(${whole} / ${pct(c.a)})` : `hsl(${whole})`;
+  }
+
+  _showCopied(on) {
+    this._copy.innerHTML = renderIcon(on ? 'check' : 'copy'); // tenet-ok: registry SVG
+    this._copy.classList.toggle('done', on);
+  }
 
   focus(opts) { this._area.focus(opts); }
 
@@ -195,14 +226,15 @@ export class ColorPanel {
     this.withAlpha = alpha;
     if (!alpha) this.alpha = 1;
     this.palette = palette;
-    this._eyedrop.hidden = !(eyedropper && typeof window !== 'undefined' && 'EyeDropper' in window);
+    this._eyedrop.hidden = !(eyedropper && (samples() || this._native.type === 'color'));
+    this._eyedrop.setAttribute('aria-label', samples() ? 'Pick a color from the screen' : 'Open the system color picker');
     if (format && FORMATS.includes(format)) this.format = format;
     this.root.classList.toggle('disabled', disabled);
     for (const el of [this._area, this._hue, this._alpha]) {
       el.tabIndex = disabled ? -1 : 0;
       if (disabled) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
     }
-    for (const el of [...this._inputs, this._model, this._eyedrop]) el.disabled = disabled;
+    for (const el of [...this._inputs, this._model, this._eyedrop, this._copy, this._native]) el.disabled = disabled;
     this._buildPalette();
     this._render();
   }
@@ -265,7 +297,9 @@ export class ColorPanel {
     const val = input.value.trim();
     const rgb = hsvToRgb(this.hsv);
     let next = null;
-    if (k === 'hex') next = parse(val.startsWith('#') ? val : `#${val}`);
+    const whole = wholeColor(val);
+    if (whole && k !== 'hex') { this._take(whole); return; }
+    if (k === 'hex') next = whole ?? parse(`#${val}`);
     else if (k === 'a') { const n = parseFloat(val); if (Number.isFinite(n)) next = { ...rgb, a: clamp(n, 0, 100) / 100 }; }
     else if ('rgb'.includes(k)) { const n = parseFloat(val); if (Number.isFinite(n)) next = { ...rgb, [k]: clamp(Math.round(n), 0, 255) }; }
     else {
@@ -286,7 +320,20 @@ export class ColorPanel {
     this._render(true);                                      // normalized — or reverted when invalid
   }
 
+  /* a color from outside, opacity included when there's a channel for it */
+  _take(c) {
+    const before = this.hex;
+    this.set({ ...c, a: this.withAlpha ? c.a ?? 1 : 1 });
+    if (this.hex !== before) this._emit(true);
+    this._render(true);
+  }
+
   async _pickFromScreen() {
+    if (!samples()) {
+      this._native.value = toHex(hsvToRgb(this.hsv), { alpha: false });
+      try { this._native.showPicker(); } catch { this._native.click(); }
+      return;
+    }
     try {
       const { sRGBHex } = await new window.EyeDropper().open();
       if (this.set(sRGBHex)) this._emit(true);
@@ -345,7 +392,8 @@ export class ColorPanel {
     this._alpha.setAttribute('aria-valuenow', String(Math.round(this.alpha * 100)));
     this._alpha.setAttribute('aria-valuetext', pct(this.alpha));
 
-    this._model.textContent = this.format.toUpperCase();
+    this._copy.setAttribute('aria-label', `Copy ${this.text}`);
+    this._model.firstChild.textContent = this.format.toUpperCase();
     this._model.setAttribute('aria-label', `Color format: ${this.format.toUpperCase()}. Change format`);
     for (const f of r.querySelectorAll('.field[data-f]')) f.hidden = f.dataset.f !== this.format;
     const hsl = rgbToHsl(rgb);

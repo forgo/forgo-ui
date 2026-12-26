@@ -115,11 +115,51 @@
     </div>
   </section>
 
+  <section id="levels">
+    <h2>Three levels</h2>
+    <p>
+      A component looks for its own variable, then its kind’s, then the general one. So you can draw every field once, and one of them
+      differently: <code>--forgo-combobox-bg</code>, then <code>--forgo-field-bg</code>, then <code>--forgo-bg</code>.
+    </p>
+    <table>
+      <thead><tr><th scope="col">Kind</th><th scope="col">Reaches</th><th scope="col">For example</th></tr></thead>
+      <tr><td><code>--forgo-button-*</code><td>Every framed button, those inside other components too<td><code>-plain-bg</code> <code>-finish</code> <code>-shadow</code> <code>-press</code> <code>-case</code>
+      <tr><td><code>--forgo-icon-button-*</code><td>Close, remove, copy, arrows<td><code>-bg-hover</code> <code>-radius</code>
+      <tr><td><code>--forgo-field-*</code><td>Everything you type or pick in<td><code>-bg</code> <code>-border</code> <code>-border-width</code> <code>-shadow</code> <code>-ring</code>
+      <tr><td><code>--forgo-panel-*</code><td>What stands on the page: accordions, code, toolbars, dialogs<td><code>-bg</code> <code>-border-style</code> <code>-finish</code> <code>-shadow</code>
+      <tr><td><code>--forgo-popup-*</code><td>What floats: lists, menus, calendars<td><code>-bg</code> <code>-border</code> <code>-shadow</code> <code>-backdrop</code>
+      <tr><td><code>--forgo-row-*</code><td>Options, menu entries, tree items<td><code>-bg-highlighted</code> <code>-bg-selected</code> <code>-radius</code> <code>-inset</code>
+      <tr><td><code>--forgo-mark-*</code><td>Checkbox, radio, switch<td><code>-bg-checked</code> <code>-border</code> <code>-shadow</code>
+      <tr><td><code>--forgo-track-*</code><td>Slider, progress, meter<td><code>-bg</code> <code>-radius</code> <code>-finish</code>
+    </table>
+    <p>
+      A <em>finish</em> is a see-through layer over whatever color is there, so one gloss suits a blue button and a red one. Heights aren’t in
+      the table on purpose: sizes move together, which keeps rows of controls level.
+    </p>
+    <div class="recipe">
+      <h3>A whole kind at once</h3>
+      <p>Four lines: fields become a line to write on, buttons lose their edge. The color picker’s own button and boxes follow.</p>
+      <template>
+<style>
+  .form { --forgo-field-bg: transparent; --forgo-field-border-width: 0 0 2px; }
+  .form { --forgo-field-radius: 0px; --forgo-button-plain-border: transparent; }
+  .form { display: grid; gap: 14px; width: 240px; }
+</style>
+<div class="form">
+  <forgo-input aria-label="Name" value="Ada"></forgo-input>
+  <forgo-select aria-label="Role" value="ed"><option value="ed">Editor</option></forgo-select>
+  <forgo-color-picker aria-label="Color" value="#0ea5e9"></forgo-color-picker>
+  <forgo-button>Save</forgo-button>
+</div>
+      </template>
+    </div>
+  </section>
+
   <section id="looks">
     <h2>Ready-made looks</h2>
     <p>
       Twelve complete themes in <code>theme/looks</code>: ink, porcelain, linen, newsprint, dusk, midnight, fern, blush, terracotta, terminal,
-      cobalt and lemonade. Load one after the library’s stylesheet, or mix your own from <a href="./palettes.html">41 palettes</a> in
+      cobalt and lemonade. Each is complete: one file, and a component looks the same on any site, alone or not. Or mix your own from <a href="./palettes.html">41 palettes</a> in
       the <a href="./studio.html">studio</a>.
     </p>
     <forgo-code language="html" highlight><template>

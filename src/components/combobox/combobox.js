@@ -79,21 +79,24 @@ import { VirtualList } from '../../shared/virtual-list.js';
 import { OptionQuery, normalizeOptions, matchRange } from '../../shared/option-query.js';
 import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
-import { popupShadow, rest, ring } from '../../shared/look.js';
-import { lineCorner, fieldLine, fieldPad, onLine, panelPad, space } from '../../shared/shape.js';
+import { popupShadow, rest } from '../../shared/look.js';
+import { fieldLine, fieldPad, lineCorner, onLine, panelPad, space } from '../../shared/shape.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
+import { edge, field, popup, row, rowStyles } from '../../shared/kinds.js';
 
 const ROW_H = 28;         // px per suggestion (until measured)
 const VIRTUAL_AT = 100;   // virtualize longer lists
 
+const RADIUS = `var(--forgo-combobox-radius, ${field.radius})`;
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
   .control {
     display: flex; box-sizing: border-box; height: var(--forgo-combobox-h, var(--_size-h, 32px)); cursor: text;
-    border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: ${lineCorner('var(--forgo-combobox-radius, var(--forgo-radius-control, 4px))', 'var(--forgo-combobox-h, var(--_size-h, 32px))')};
-    background: var(--forgo-combobox-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    border: 0 solid var(--forgo-combobox-border, ${field.border}); ${edge(field)}
+    border-radius: ${lineCorner(RADIUS, 'var(--forgo-combobox-h, var(--_size-h, 32px))')};
+    background: var(--forgo-combobox-bg, ${field.bg});
+    box-shadow: ${field.shadow};
     color: var(--forgo-combobox-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-combobox-font-size, var(--_size-text, 0.875rem));
@@ -102,18 +105,19 @@ const styles = css`
   .control::before { ${fieldLine('0')} }
   .field {
     ${onLine} flex: 1; min-width: 0; height: 100%; box-sizing: border-box; text-overflow: ellipsis;
-    padding: 0 ${fieldPad('var(--forgo-combobox-h, var(--_size-h, 32px))', 'var(--forgo-combobox-radius, var(--forgo-radius-control, 4px))')}; border: 0; outline: none; background: none; color: inherit; font: inherit; font-weight: normal;
+    padding: 0 ${fieldPad('var(--forgo-combobox-h, var(--_size-h, 32px))', RADIUS)}; border: 0; outline: none; background: none; color: inherit; font: inherit; font-weight: normal;
   }
   .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .control:has(.field:focus-visible) {
-    border-color: var(--forgo-combobox-border-focus, ${rest('accent')});
-    box-shadow: var(--forgo-combobox-focus-ring, ${ring});
+    border-color: var(--forgo-combobox-border-focus, ${field.borderFocus});
+    box-shadow: var(--forgo-combobox-focus-ring, ${field.ring});
   }
   :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .control:not(:has(:focus-visible)) { box-shadow: ${field.shadowInvalid}; }
   .list {
     padding: ${panelPad(space(4), 'var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px))')} 0;
-    background: var(--forgo-combobox-list-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-list-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    background: var(--forgo-combobox-list-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
+    border: 0 solid var(--forgo-combobox-list-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-combobox-list-shadow, ${popupShadow});
     color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
@@ -132,10 +136,8 @@ const styles = css`
     font-size: var(--forgo-font-size-sm, 0.875rem);
     cursor: pointer;
   }
-  .option[aria-selected="true"] {
-    background: var(--forgo-combobox-option-bg-highlighted, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
-    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
-  }
+  ${rowStyles('.option', { highlighted: '.option[aria-selected="true"]', selected: '.option[aria-current]', hover: false })}
+  .option[aria-selected="true"] { background: var(--forgo-combobox-option-bg-highlighted, ${row.bgHighlighted}); }
   .option[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
 `;
 

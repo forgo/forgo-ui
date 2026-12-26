@@ -42,6 +42,7 @@ import { dedent } from '../../shared/text.js';
 import { loadHighlighter } from './highlighters.js';
 import { ring, syntax, syntaxStyles, text } from '../../shared/look.js';
 import { panelPad, space, trim } from '../../shared/shape.js';
+import { edge, iconButton, iconButtonStyles, panel } from '../../shared/kinds.js';
 
 const BUILTIN = new Map();   // language → highlighter (null: none for it)
 
@@ -49,21 +50,20 @@ const styles = css`
   :host { display: block; min-width: 0; }
   .frame {
     position: relative; border-radius: var(--forgo-code-radius, var(--forgo-radius-panel, 4px));
-    background: var(--_bg, var(--forgo-code-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
-    border: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))));
+    background: var(--_bg, var(--forgo-code-bg, ${panel.page}));
+    border: 0 solid var(--_edge, var(--forgo-code-border, ${panel.border})); ${edge(panel)}
+    box-shadow: ${panel.shadow};
   }
   .header { display: flex; align-items: center; justify-content: space-between; min-height: var(--forgo-control-h, 32px); padding: 0 ${panelPad(space(4))} 0 ${panelPad(space(12))}; border-bottom: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)))); }
   .lang { font-size: var(--forgo-font-size-2xs, 0.75rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not([language])) .header:not(.copyable) { display: none; }
+  ${iconButtonStyles('.copy')}
   .copy {
-    display: inline-flex; align-items: center; gap: ${space(4)}; height: var(--forgo-control-h-sm, 28px); padding: 0 ${space(6)}; border: 0; background: transparent; cursor: pointer;
-    border-radius: var(--forgo-radius-control, 4px); color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, 0.8125rem);
+    width: auto; gap: ${space(4)}; padding: 0 ${space(6)}; line-height: 1; color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
-  .copy:hover { background: var(--_edge, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); color: var(--_fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
-  .copy:focus-visible { outline: none; box-shadow: ${ring}; }
+  .copy:hover:not(:disabled) { background: var(--_edge, ${iconButton.bgHover}); color: var(--_fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .copy span:last-child { ${trim()} line-height: 1.4; }
   .copy.done { color: ${text('success')}; }
-  .copy svg { width: 13px; height: 13px; }
   :host([no-copy]) .copy { display: none; }
   pre {
     display: grid; grid-template-columns: auto 1fr; margin: 0; padding: ${space(12)} ${space(14)}; overflow: auto;

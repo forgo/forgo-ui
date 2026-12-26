@@ -27,16 +27,17 @@ import { copyWithFeedback } from '../../shared/clipboard.js';
 import { trackSlots } from '../../shared/slots.js';
 import { ring, text } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
+import { iconButton } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   button {
     display: inline-flex; align-items: center; justify-content: center; gap: ${space(6)};
     min-width: var(--forgo-copy-button-size, var(--_size-h, 32px)); height: var(--forgo-copy-button-size, var(--_size-h, 32px)); padding: 0 ${space(6)};
-    border: 0; border-radius: var(--forgo-radius-control, 4px); background: transparent; cursor: pointer;
+    border: 0; border-radius: ${iconButton.radius}; background: transparent; cursor: pointer;
     color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
-  button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
+  button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, ${iconButton.bgHover}); }
   button:focus-visible { outline: none; box-shadow: ${ring}; }
   button.done { color: var(--forgo-copy-button-success, ${text('success')}); }
   .icon { line-height: 0; }

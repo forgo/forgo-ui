@@ -2,7 +2,8 @@
 import '../src/index.js';
 import { addSearch } from './search.js';
 import { PALETTES } from './palettes.js';
-import { mix, themeVars, lookName } from './theme-make.js';
+import { mix, suits, themeVars, lookName } from './theme-make.js';
+import { CHARACTERS } from './characters.js';
 
 addSearch(document.querySelector('.showcase-topbar-actions'));
 
@@ -13,7 +14,8 @@ const HALF = `
   <div><forgo-badge intent="success">Paid</forgo-badge><forgo-badge intent="warn">Late</forgo-badge><forgo-badge intent="danger">Lost</forgo-badge><forgo-switch checked size="sm" aria-label="On"></forgo-switch></div>`;
 
 const cards = Object.entries(PALETTES).map(([name, { mood, types, shapes, contrasts }], i) => {
-  const theme = mix({ palette: name, type: types[i % types.length], shape: shapes[i % shapes.length], contrast: contrasts.includes('balanced') ? 'balanced' : contrasts[0] });
+  const look = { palette: name, type: types[i % types.length], shape: shapes[i % shapes.length], contrast: contrasts.includes('balanced') ? 'balanced' : contrasts[0] };
+  const fitting = Object.keys(CHARACTERS).filter(c => suits(c, look)), theme = mix({ ...look, character: fitting[(i + Math.floor(i / 3)) % fitting.length] });
   const card = document.createElement('li');
   card.dataset.mood = mood;
   for (const mode of ['light', 'dark']) {
@@ -27,7 +29,7 @@ const cards = Object.entries(PALETTES).map(([name, { mood, types, shapes, contra
     card.append(half);
   }
   const link = Object.assign(document.createElement('a'), { href: `./studio.html#look=${lookName(theme.look)}`, textContent: name });
-  link.append(Object.assign(document.createElement('span'), { textContent: `${theme.look.type}, ${theme.look.shape}` }));
+  link.append(Object.assign(document.createElement('span'), { textContent: [theme.look.type, theme.look.shape, theme.look.character].filter(w => w !== 'Plain').join(', ').toLowerCase() }));
   card.append(link);
   return card;
 });

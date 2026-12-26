@@ -31,6 +31,11 @@ custom properties.
    text on a color, shadow, syntax colors) is **derived**: use the helpers in
    `src/shared/look.js` (`${hover('accent')}`, `${ring}`…), never the formula or
    the variable. That one rule decides whether something needs a variable.
+   Between general and component sits the **kind** (`src/shared/kinds.js`): `var(--forgo-input-bg, ${field.bg})`
+   for field, panel, popup, row, mark, track and button. Never fall back from a component's name straight to a
+   surface or border; never draw a button, icon button or field inside another component by hand
+   (`buttonStyles()`, `iconButtonStyles()`, `fieldStyles()`). A look sets variables only, never selectors,
+   and `looks.spec.js` holds every shipped one to: readable, visible focus, popups that stand out, level rows.
    Component variables are `--forgo-<tag>[-<part>]-<property>[-<state>]`; one word,
    one meaning (`-fg` text color, `-font-size` size). `npm run lint`
    (`scripts/lint-tokens.mjs`) enforces: names exist in `theme/tokens.css`; literal
@@ -124,9 +129,9 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, cut-text, tip, shape, commands, shortcut, file-type, text, escape
+                           overflow-items, cut-text, tip, shape, kinds, commands, shortcut, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated)
-docs/                      landing, studio and palettes (themes; the parts are palettes.js, mixed by theme-make.js), forms-test, standalone; component.html?name=<x> shows
+docs/                      landing, studio and palettes (themes; the parts are palettes.js and characters.js, mixed by theme-make.js), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component

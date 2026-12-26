@@ -75,6 +75,19 @@ Close to the old look, still readable:
 - New: `--forgo-font-heading`, `--forgo-tracking`. Gaps, padding and rows that were fixed follow density (`shared/shape.js`).
 - `forgo-combobox`: the border is on the new part `control`; `field` is the text input inside it.
 
+### Themes reach the details
+- **Kinds**, a level between "everything" and one component: `--forgo-field-*`, `-panel-*`, `-popup-*`, `-row-*`, `-mark-*`, `-track-*`, and
+  `--forgo-button-*` for every framed button, those inside other components too (`shared/kinds.js`). With none set, nothing changes.
+- **Characters**, the detail work of a look: Flat (porcelain), Tactile (midnight), Print (newsprint). A look file is now complete by itself.
+- Dialogs and drawers take the popup color. Button `-shadow` and the new `-finish` go on solid, outlined and plain buttons only.
+- An outlined icon button is now the plain button's twin.
+- Text on a solid color of middling lightness is always black or white; it could come out gray.
+
+### Color picker
+- The color square is never rounded: `--forgo-color-picker-radius` is gone.
+- A copy button (part `copy`, events `copy`, `copy-error`) copies the color as written: hex, `rgb()` or `hsl()`. Pasting a whole color works in any box.
+- `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
+
 ### New
 - **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
   `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.

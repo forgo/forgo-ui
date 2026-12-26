@@ -47,13 +47,38 @@
 <forgo-color-picker aria-label="Overlay" value="#0ea5e980" alpha format="rgb"></forgo-color-picker>
       </template>
     </div>
+    <div class="recipe">
+      <h3>From the screen</h3>
+      <p>
+        With <code>eyedropper</code>, Chrome and Edge pick any color on the screen. Firefox and Safari don’t let a page do that, so there the
+        button opens the computer’s own color window. On a Mac it has an eyedropper of its own.
+      </p>
+      <template>
+<forgo-color-picker aria-label="Matched color" value="#22c55e" eyedropper></forgo-color-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In and out as text</h3>
+      <p>
+        The copy button takes the color as it’s written: <code>#0ea5e9</code>, <code>rgb(14 165 233)</code> or <code>hsl(199 89% 48%)</code>.
+        Paste a whole color into any of the boxes and it’s understood.
+      </p>
+      <template>
+<forgo-color-picker id="shade" aria-label="Shade" value="#0ea5e9" format="hsl"></forgo-color-picker>
+<output id="copied"></output>
+<script type="module">
+  document.getElementById('shade').addEventListener('copy', e => {
+    if (e.detail?.text) document.getElementById('copied').value = `Copied ${e.detail.text}`;
+  });
+</script>
+      </template>
+    </div>
   </section>
 
   <section id="theming">
     <template>
 <forgo-color-picker aria-label="Color" value="#0ea5e9" style="--forgo-color-picker-width: 100%"></forgo-color-picker>
     </template>
-    <style data-look="Round">--forgo-color-picker-radius: 12px;</style>
   </section>
 
   <section id="keyboard">
@@ -61,7 +86,7 @@
       <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In the square, less or more vivid
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the square, lighter or darker
       <tr><td><kbd>Shift</kbd> and an arrow<td>Ten times as far
-      <tr><td><kbd>Tab</kbd><td>The square, hue, opacity, the numbers, then the palette
+      <tr><td><kbd>Tab</kbd><td>The square, hue, opacity, the numbers, copy, then the palette
     </table>
   </section>
 </article>

@@ -32,7 +32,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
-import { own, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { intentStyles, own, syncLook, variantStyles } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -41,7 +41,7 @@ const styles = css`
     display: inline-flex; vertical-align: middle;
   }
   /* a soft badge keeps a faint edge, so it reads on any surface */
-  :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: ${own.line}; }
+  :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: var(--forgo-badge-soft-border, ${own.line}); }
   /* its own scale: a badge sits inside controls (md = the xs control height) */
   :host { --_badge-h: var(--forgo-control-h-xs, 22px); --_badge-pad: ${space(7)}; --_badge-text: var(--forgo-font-size-xs, 0.8125rem); }
   :host([size="xs"]) { --_badge-h: calc(var(--forgo-control-h-xs, 22px) * 0.82); --_badge-pad: ${space(5)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
@@ -52,7 +52,7 @@ const styles = css`
     min-height: var(--forgo-badge-h, var(--_badge-h)); padding: 0 var(--forgo-badge-pad-x, var(--_badge-pad));
     border-radius: var(--forgo-badge-radius, 999px);
     font-size: var(--forgo-badge-font-size, var(--_badge-text)); font-weight: var(--forgo-badge-weight, var(--forgo-weight-strong, 600)); line-height: 1;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
+    font-variant-numeric: tabular-nums; white-space: nowrap; text-transform: var(--forgo-badge-case, none); letter-spacing: var(--forgo-badge-tracking, inherit);
     color: var(--forgo-badge-fg, var(--_v-fg));
     background: var(--forgo-badge-bg, var(--_v-bg));
     border: var(--forgo-border-width, 1px) solid var(--forgo-badge-border, var(--_v-bd));

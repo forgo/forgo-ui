@@ -12,6 +12,13 @@
  */
 import { surprise, themeVars, blend } from './theme-make.js';
 
+/** Sets a theme's variables on an element, and removes what only the last one had. */
+export function putOn(element, vars) {
+  for (const name of element.wornVars ?? []) if (!(name in vars)) element.style.removeProperty(name);
+  for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
+  element.wornVars = Object.keys(vars);
+}
+
 const FADE = 1600;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -20,7 +27,7 @@ export function themeDrift(element, { every = 6000, onChange = () => {}, density
   const put = theme => {
     const vars = themeVars(theme);
     if (!density) { delete vars['--forgo-density']; delete vars['--forgo-text-scale']; }      // they would move the page under someone reading it
-    for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
+    putOn(element, vars);
     element.style.colorScheme = theme.scheme ?? '';
     worn = theme;
   };

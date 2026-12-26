@@ -38,8 +38,9 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { setState } from '../../shared/states.js';
-import { rest, ring, text } from '../../shared/look.js';
-import { radiusBox, space } from '../../shared/shape.js';
+import { rest, text } from '../../shared/look.js';
+import { space } from '../../shared/shape.js';
+import { edge, field } from '../../shared/kinds.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -52,9 +53,10 @@ const styles = css`
     box-sizing: border-box;
     resize: vertical;
     padding: var(--forgo-textarea-pad, ${space(6)} ${space(8)});
-    border: var(--forgo-border-width, 1px) solid var(--forgo-textarea-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-textarea-radius, ${radiusBox});
-    background: var(--forgo-textarea-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    border: 0 solid var(--forgo-textarea-border, ${field.border}); ${edge(field)}
+    border-radius: var(--forgo-textarea-radius, ${field.boxRadius});
+    background: var(--forgo-textarea-bg, ${field.bg});
+    box-shadow: ${field.shadow};
     color: var(--forgo-textarea-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-textarea-font-size, var(--_size-text, 0.875rem));
@@ -64,14 +66,15 @@ const styles = css`
   }
   .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .field:focus-visible {
-    border-color: var(--forgo-textarea-border-focus, ${rest('accent')});
-    box-shadow: var(--forgo-textarea-focus-ring, ${ring});
+    border-color: var(--forgo-textarea-border-focus, ${field.borderFocus});
+    box-shadow: var(--forgo-textarea-focus-ring, ${field.ring});
   }
   :host([autogrow]) .field { resize: none; overflow-y: auto; }
   @supports (field-sizing: content) {
     :host([autogrow]) .field { field-sizing: content; }
   }
   :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .field:not(:focus-visible) { box-shadow: ${field.shadowInvalid}; }
   .meta { display: flex; justify-content: space-between; gap: ${space(8)}; margin-top: ${space(4)}; min-height: 0; }
   .meta:empty { display: none; }
   .error { color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }

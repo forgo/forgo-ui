@@ -28,25 +28,26 @@
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
 import { shadow } from '../../shared/look.js';
-import { radiusBox, space } from '../../shared/shape.js';
+import { around, radiusBox, space } from '../../shared/shape.js';
 
 const styleSheet = css`
   :host {
     --forgo-tab-radius: var(--forgo-radius-control, 4px);
     --forgo-tab-fg: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     --forgo-tab-fg-hover: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
-    --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-tab-track-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa))));
     --forgo-tab-bg-selected: var(--forgo-tab-track-bg-selected, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     --forgo-tabs-gap: 2px;
   }
   .tablist {
-    background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329));
+    background: var(--forgo-tab-track-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    box-shadow: var(--forgo-tab-track-shadow, none);
     /* the corners follow the tabs inside */
-    border-radius: calc(var(--forgo-radius-control, 4px) + ${space(3)});
+    border-radius: ${around(space(3))};
     padding: ${space(3)};
   }
   :host([orientation="vertical"]) { --forgo-tab-radius: ${radiusBox}; }
-  :host([orientation="vertical"]) .tablist { border-radius: calc(${radiusBox} + ${space(3)}); }
+  :host([orientation="vertical"]) .tablist { border-radius: ${around(space(3), radiusBox)}; }
   ::slotted(forgo-tab[selected]) {
     border-radius: var(--forgo-tab-radius);
     box-shadow: var(--forgo-tab-shadow-selected, ${shadow.sm});
