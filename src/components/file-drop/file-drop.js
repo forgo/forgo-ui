@@ -58,6 +58,7 @@ import { splitList } from '../../shared/options.js';
 import { borderHover, rest, ring, soft, text } from '../../shared/look.js';
 import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
+import { iconButtonStyles } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: block; }
@@ -67,7 +68,7 @@ const styles = css`
     padding: var(--forgo-file-drop-pad, ${panelPad(space(20))} ${panelPad(space(16))});
     color: var(--forgo-file-drop-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     background: var(--forgo-file-drop-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
-    border: 1.5px dashed var(--forgo-file-drop-border, ${borderHover});
+    border: var(--forgo-file-drop-border-width, 1.5px) var(--forgo-file-drop-border-style, dashed) var(--forgo-file-drop-border, ${borderHover});
     border-radius: var(--forgo-file-drop-radius, var(--forgo-radius-panel, 4px));
     transition: background var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
   }
@@ -96,14 +97,7 @@ const styles = css`
   }
   .file-name { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums; }
-  .remove {
-    display: inline-flex; align-items: center; justify-content: center; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); padding: 0;
-    border: 0; border-radius: ${radiusBox}; background: none; cursor: pointer;
-    color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
-  }
-  .remove:hover { color: var(--forgo-fg, light-dark(#18181b, #fafafa)); background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); }
-  .remove:focus-visible { outline: none; box-shadow: ${ring}; }
-  .remove svg { width: 14px; height: 14px; }
+  ${iconButtonStyles('.remove', { color: 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))' })}
   .errors { list-style: none; margin: ${space(6)} 0 0; padding: 0; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-file-drop-error-fg, ${text('danger')}); }
   .errors:empty { display: none; }
   input[type=file] { display: none; }

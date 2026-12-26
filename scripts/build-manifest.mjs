@@ -61,7 +61,11 @@ const { attributeProblems } = await import(pathToFileURL(path.join(ROOT, 'script
 
 const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
 
-const read = p => fs.readFileSync(p, 'utf8');
+const kinds = await import(pathToFileURL(path.join(ROOT, 'src', 'shared', 'kinds.js')).href);
+/* the two buttons own the names every other framed button borrows (shared/kinds.js) */
+const read = p => (/components[\\/](icon-)?button[\\/]/.test(p)
+  ? fs.readFileSync(p, 'utf8').replace(/\$\{(button|iconButton)\.(\w+)\}/g, (all, kind, prop) => kinds[kind][prop] ?? all).replace('${buttonText}', kinds.buttonText).replace(/\$\{scaled\('([^']*)'\)\}/, (all, size) => kinds.scaled(size))
+  : fs.readFileSync(p, 'utf8'));
 function walk(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -151,6 +155,7 @@ function cssVarsFor(file, seen = new Set()) {
 }
 
 /* what a variable falls back to, in a reader's words: another variable, a value, or what decides it */
+const KIND = { boxRadius: 'radius', bgChosen: 'bg-selected' };
 const LOOK = { hover: '-hover', active: '-active', soft: '-soft', line: '-border', on: '-fg', text: '-text', rest: '' };
 const SHARED = {
   ring: '--forgo-ring', ringDanger: '--forgo-ring-danger', popupShadow: '--forgo-popup-shadow', hoverBg: '--forgo-hover-bg',
@@ -163,6 +168,9 @@ function inWords(raw) {
   const [, expr] = /^\$\{([^}]*)\}$/.exec(css) || [];
   const [, tinted] = /^\$\{tint\('(\w+)'/.exec(css) || [];
   if (/^\$\{knob\(/.test(css)) return 'white, or black on a very light accent';
+  /* field.borderWidth → --forgo-field-border-width: a kind, which has fallbacks of its own (shared/kinds.js) */
+  const [, kind, prop] = /\$\{(field|panel|popup|row|mark|track|button)\.(\w+)\}/.exec(css) || [];
+  if (kind) return prop === 'radius' && kind === 'popup' ? '--forgo-radius-panel' : `--forgo-${kind}-${KIND[prop] ?? prop.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`;
   if (tinted) return `a tint of --forgo-${tinted}`;
   if (expr) {
     const [, fn, name] = /^(\w+)\('(\w+)'\)$/.exec(expr) || [];

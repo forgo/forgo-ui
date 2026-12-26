@@ -17,6 +17,7 @@
 import { css, panelHost } from '../base.js';
 import { line, shadow, text } from '../../shared/look.js';
 import { panelPad, space } from '../../shared/shape.js';
+import { edge, popup } from '../../shared/kinds.js';
 
 const styles = css`
   :host {
@@ -30,11 +31,11 @@ const styles = css`
     padding: ${panelPad(space(12))} ${space(20)};
     border-radius: var(--forgo-radius-panel, 4px);
     font-size: var(--forgo-font-size-sm, 0.875rem); font-weight: 500;
-    box-shadow: ${shadow.lg};
-    background: var(--forgo-toast-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    box-shadow: var(--forgo-toast-shadow, ${shadow.lg});
+    background: var(--forgo-toast-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
   }
   .region { display: contents; }
-  .toast { color: var(--forgo-toast-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); border: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
+  .toast { color: var(--forgo-toast-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); border: 0 solid ${popup.border}; ${edge(popup)} }
   ${['accent', 'success', 'warn', 'danger'].map(n => `.toast.${n} { color: ${text(n)}; border-color: ${line(n)}; }`).join('\n  ')}
 `;
 

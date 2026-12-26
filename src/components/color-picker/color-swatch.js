@@ -19,7 +19,7 @@
  * @attr {boolean} alpha - Adds the opacity channel (value may be #rrggbbaa).
  * @attr {'hex'|'rgb'|'hsl'} [format=hex] - Which inputs show first.
  * @attr {string} palette - Comma list of colors (or use <option> children).
- * @attr {boolean} eyedropper - Offer the EyeDropper where the browser supports it.
+ * @attr {boolean} eyedropper - A button that picks a color from the screen (Chrome, Edge); elsewhere it opens the system's color window, which has an eyedropper on a Mac.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {string} value - '#rrggbb' or '#rrggbbaa'.
@@ -32,6 +32,8 @@
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The color is changing.
  * @event change - The color was committed.
+ * @event copy - The color was copied (detail { text }).
+ * @event copy-error - Copying failed (detail { text }).
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (doesn't bubble).
  * @csspart trigger - The button.
@@ -45,6 +47,7 @@
  * @csspart preview - The current color.
  * @csspart inputs - The HEX / RGB / HSL inputs row.
  * @csspart format - The format toggle.
+ * @csspart copy - The button that copies the color in the format shown.
  * @csspart palette - The palette (radio group).
  * @csspart eyedropper - The eyedropper button.
  */
@@ -57,14 +60,15 @@ import { onFocusLeave } from '../../shared/trigger.js';
 import { borderHover, popupShadow, ring } from '../../shared/look.js';
 import { panelPad, space, trim, within } from '../../shared/shape.js';
 import { popupApi, openAttribute, popupStyles } from '../../shared/popup.js';
+import { button, edge, popup } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .trigger {
     display: inline-flex; align-items: center; gap: var(--forgo-space-2, 8px); padding: ${space(3)}; margin: 0; font: inherit; cursor: pointer; box-sizing: border-box; min-height: var(--_size-h, 32px);
-    border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-color-swatch-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f))); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    border: 0 solid var(--forgo-color-swatch-border, ${button.plainBorder}); border-width: ${button.borderWidth};
+    border-radius: var(--forgo-color-swatch-radius, ${button.radius});
+    background: ${button.finish}, var(--forgo-color-swatch-bg, ${button.plainBg}); box-shadow: ${button.shadow}; color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
   :host([show-value]) .trigger { padding-inline-end: ${space(10)}; }
   .trigger:hover { border-color: ${borderHover}; }
@@ -81,8 +85,8 @@ const styles = css`
   .panel {
     display: none; color: inherit;
     padding: var(--forgo-color-swatch-panel-pad, ${panelPad(space(12))});
-    background: var(--forgo-color-swatch-panel-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-color-swatch-panel-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    background: var(--forgo-color-swatch-panel-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
+    border: 0 solid var(--forgo-color-swatch-panel-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-radius-panel, 4px);
     box-shadow: var(--forgo-color-swatch-panel-shadow, ${popupShadow});
   }

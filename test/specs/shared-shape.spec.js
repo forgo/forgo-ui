@@ -1,5 +1,5 @@
 import { suite } from '../harness/core.js';
-import { space, radiusBox, lineCorner, within, panelPad, fieldPad, headingFont, trim, fieldLine, onLine } from '../../src/shared/shape.js';
+import { space, radiusBox, around, lineCorner, within, panelPad, fieldPad, headingFont, trim, fieldLine, onLine } from '../../src/shared/shape.js';
 
 const probe = (host, prop, value) => { host.style.setProperty(prop, value); return getComputedStyle(host).getPropertyValue(prop); };
 const box = (mount, vars = '') => mount(`<div style="${vars}"><p style="margin:0;width:200px;height:100px"></p></div>`).then(d => d.firstElementChild);
@@ -33,6 +33,11 @@ suite('shared/shape', ({ test, each }) => {
   test('a field stays half a line round when a popup squares off one side', async ({ mount, expect }) => {
     const p = await box(mount);
     await expect(() => ['4px', '999px'].map(r => probe(p, 'border-top-left-radius', lineCorner(r, '32px')))).toEqual(['4px', '16px']);
+  });
+
+  test('a box around rounded things follows their corner; around square ones it stays square', async ({ mount, expect }) => {
+    const p = await box(mount);
+    await expect(() => ['0px', '4px', '12px'].map(r => probe(p, 'border-top-left-radius', around('3px', r)))).toEqual(['0px', '7px', '15px']);
   });
 
   test('a pill field keeps its text clear of the curve', async ({ mount, expect }) => {

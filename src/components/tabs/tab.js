@@ -52,6 +52,7 @@ const styles = css`
     font-size: var(--forgo-tab-font-size, var(--_size-text, 0.875rem));
     font-weight: var(--forgo-tab-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
+    text-transform: var(--forgo-tab-case, none); letter-spacing: var(--forgo-tab-tracking, inherit);
     cursor: pointer;
     transition: color var(--forgo-tab-transition, var(--forgo-transition, 150ms ease)),
                 background var(--forgo-tab-transition, var(--forgo-transition, 150ms ease));

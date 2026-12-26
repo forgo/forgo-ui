@@ -76,8 +76,9 @@ import { startDrag } from '../../shared/pointer-drag.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
-import { intentStyles, ring, shadow, syncLook, tip } from '../../shared/look.js';
+import { intentStyles, own, ring, shadow, syncLook, tip } from '../../shared/look.js';
 import { radiusBox, space } from '../../shared/shape.js';
+import { track } from '../../shared/kinds.js';
 
 const styles = css`
   :host {
@@ -95,13 +96,13 @@ const styles = css`
   .track { position: relative; flex: 1; align-self: stretch; min-height: var(--_thumb); cursor: pointer; }
   :host([vertical]) .track { min-width: var(--_thumb); min-height: 0; }
   .rail {
-    position: absolute; border-radius: 999px; overflow: hidden;
-    background: var(--forgo-slider-track-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    position: absolute; border-radius: ${track.radius}; overflow: hidden; box-shadow: ${track.shadow};
+    background: var(--forgo-slider-track-bg, ${track.bg});
   }
   :host(:not([vertical])) .rail { left: 0; right: 0; top: calc(var(--_thumb) / 2 - var(--_track) / 2); height: var(--_track); }
   :host([vertical]) .rail { top: 0; bottom: 0; left: calc(var(--_thumb) / 2 - var(--_track) / 2); width: var(--_track); }
   ::slotted([slot="track"]) { position: absolute; inset: 0; }
-  .fill { position: absolute; background: var(--_accent); }
+  .fill { position: absolute; background: ${track.finish}, var(--_accent); }
   :host([no-fill]) .fill { display: none; }
   /* fill spans display positions --a..--b (0..1) along the thumb-inset length */
   :host(:not([vertical])) .fill { top: 0; bottom: 0; left: calc(var(--a, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2); width: calc((var(--b, 0) - var(--a, 0)) * (100% - var(--_thumb))); }
@@ -113,9 +114,9 @@ const styles = css`
 
   .thumb {
     position: absolute; z-index: 2;
-    width: var(--_thumb); height: var(--_thumb); box-sizing: border-box; border-radius: 50%;
-    background: var(--forgo-slider-thumb-bg, white);
-    border: 2px solid var(--forgo-slider-thumb-border, var(--_accent));
+    width: var(--_thumb); height: var(--_thumb); box-sizing: border-box; border-radius: var(--forgo-slider-thumb-radius, 50%);
+    background: var(--forgo-slider-thumb-finish, none), var(--forgo-slider-thumb-bg, white);
+    border: var(--forgo-slider-thumb-border-width, 2px) solid var(--forgo-slider-thumb-border, var(--_accent));
     box-shadow: var(--forgo-slider-thumb-shadow, ${shadow.sm});
     cursor: grab; outline: none; touch-action: none;
   }

@@ -33,8 +33,9 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
-import { rest, ring } from '../../shared/look.js';
+import { ring } from '../../shared/look.js';
 import { radiusBox, trim } from '../../shared/shape.js';
+import { mark } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: block; }
@@ -63,18 +64,18 @@ const styles = css`
     box-sizing: border-box;
     width: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
     height: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
-    border: 1.5px solid var(--forgo-radio-group-border, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
+    border: ${mark.borderWidth} solid var(--forgo-radio-group-border, ${mark.border}); background: ${mark.bg}; box-shadow: ${mark.shadow};
     border-radius: 50%;
     transition: border-color var(--forgo-transition, 150ms ease);
   }
   .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
-  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, ${rest('accent')}); }
+  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, ${mark.bgChecked}); }
   .option[aria-checked="true"] .dot::after {
     content: '';
     position: absolute;
     inset: calc(var(--forgo-radio-group-size, var(--_size-glyph, 16px)) * 0.19);
     border-radius: 50%;
-    background: var(--forgo-radio-group-checked, ${rest('accent')});
+    background: var(--forgo-radio-group-checked, ${mark.bgChecked});
   }
   .option:focus-visible {
     box-shadow: var(--forgo-radio-group-focus-ring, ${ring});

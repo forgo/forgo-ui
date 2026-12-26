@@ -62,6 +62,7 @@ import { trackSlots } from '../../shared/slots.js';
 import { uid } from '../../shared/ids.js';
 import { overlay, shadow } from '../../shared/look.js';
 import { fieldLine, onLine, panelPad, radiusBox, space, within } from '../../shared/shape.js';
+import { edge, panel, popup, row, rowStyles } from '../../shared/kinds.js';
 
 const RADIUS = 'var(--forgo-command-radius, calc(var(--forgo-radius-panel, 4px) + 4px))';
 const styles = css`
@@ -69,8 +70,8 @@ const styles = css`
   dialog {
     box-sizing: border-box; width: min(var(--forgo-command-width, 600px), 100vw - 24px); max-height: min(560px, 100dvh - 24px - var(--forgo-command-top, 12dvh));
     margin: var(--forgo-command-top, 12dvh) auto auto; padding: 0; flex-direction: column; overflow: hidden;
-    background: var(--forgo-command-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-command-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    background: var(--forgo-command-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop}; color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    border: 0 solid var(--forgo-command-border, ${panel.border}); ${edge(panel)}
     border-radius: ${RADIUS}; box-shadow: var(--forgo-command-shadow, ${shadow.lg});
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
   }
@@ -86,7 +87,8 @@ const styles = css`
   .list:empty { display: none; }
   .group { padding: ${space(10)} ${space(10)} ${space(4)}; font-size: var(--forgo-font-size-xs, 0.8125rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .option { display: flex; align-items: baseline; gap: ${space(12)}; padding: ${space(8)} ${space(10)}; border-radius: min(${radiusBox}, ${within(space(6), RADIUS)}); font-size: var(--forgo-font-size-sm, 0.875rem); cursor: pointer; }
-  .option[aria-selected="true"] { background: var(--forgo-command-option-bg-highlighted, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
+  ${rowStyles('.option', { highlighted: '.option[aria-selected="true"]', selected: '.option[aria-current]', hover: false })}
+  .option[aria-selected="true"] { background: var(--forgo-command-option-bg-highlighted, ${row.bgHighlighted}); }
   .option[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
   .option .match-text { flex: none; max-width: 70%; }
   .description { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }

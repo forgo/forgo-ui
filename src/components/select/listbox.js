@@ -162,7 +162,10 @@ export class ForgoListbox {
     /* Block body: an on* handler that returns false cancels the event, and
        handleKey() returns false for keys it doesn't handle (e.g. letters). */
     this.searchInput.onkeydown = e => { this._onSearchKey(e); };
-    searchWrap.appendChild(this.searchInput);
+    const box = document.createElement('div');
+    box.className = 'forgo-combo-search-field';
+    box.append(this.searchInput);
+    searchWrap.appendChild(box);
     this._root.prepend(searchWrap);
   }
 

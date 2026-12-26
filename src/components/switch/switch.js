@@ -28,8 +28,9 @@
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
-import { knob, rest, ring } from '../../shared/look.js';
+import { knob, ring } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
+import { mark } from '../../shared/kinds.js';
 
 const styles = css`
   :host {
@@ -52,7 +53,8 @@ const styles = css`
     height: var(--_track-h);
     padding: 0;
     border: var(--forgo-border-width, 1px) solid var(--forgo-switch-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: 999px;
+    border-radius: var(--forgo-switch-radius, 999px);
+    box-shadow: var(--forgo-switch-shadow, none);
     background: var(--forgo-switch-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
     cursor: pointer;
     transition: background var(--forgo-switch-transition, var(--forgo-transition, 150ms ease)),
@@ -64,19 +66,20 @@ const styles = css`
     left: 2px;
     width: calc(var(--_track-h) - 6px);
     height: calc(var(--_track-h) - 6px);
-    border-radius: 50%;
-    background: var(--forgo-switch-thumb, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    border-radius: var(--forgo-switch-thumb-radius, 50%);
+    box-shadow: var(--forgo-switch-thumb-shadow, none);
+    background: var(--forgo-switch-thumb-finish, none), var(--forgo-switch-thumb, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     transform: translateY(-50%);
     transition: left var(--forgo-switch-transition, var(--forgo-transition, 150ms ease)),
                 background var(--forgo-switch-transition, var(--forgo-transition, 150ms ease));
   }
   :host([checked]) .track {
-    background: var(--forgo-switch-bg-checked, ${rest('accent')});
-    border-color: var(--forgo-switch-bg-checked, ${rest('accent')});
+    background: var(--forgo-switch-bg-checked, ${mark.bgChecked});
+    border-color: var(--forgo-switch-bg-checked, ${mark.bgChecked});
   }
   :host([checked]) .thumb {
     left: calc(100% - var(--_track-h) + 4px);
-    background: var(--forgo-switch-thumb-checked, ${knob('accent')});
+    background: var(--forgo-switch-thumb-finish, none), var(--forgo-switch-thumb-checked, ${knob('accent')});
   }
   .track:focus-visible {
     outline: none;

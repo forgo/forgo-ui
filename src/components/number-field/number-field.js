@@ -36,24 +36,27 @@
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
-import { rest, ring } from '../../shared/look.js';
+import { rest } from '../../shared/look.js';
 import { fieldLine, onLine } from '../../shared/shape.js';
+import { edge, field } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .control {
     display: inline-flex; align-items: stretch; box-sizing: border-box; flex: 1;
     height: var(--forgo-number-field-h, var(--_size-h, 32px));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-number-field-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-number-field-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-number-field-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    border: 0 solid var(--forgo-number-field-border, ${field.border}); ${edge(field)}
+    border-radius: var(--forgo-number-field-radius, ${field.radius});
+    background: var(--forgo-number-field-bg, ${field.bg});
+    box-shadow: ${field.shadow};
     overflow: hidden;
   }
   .control:has(.field:focus-visible) {
-    border-color: ${rest('accent')};
-    box-shadow: var(--forgo-number-field-focus-ring, ${ring});
+    border-color: ${field.borderFocus};
+    box-shadow: var(--forgo-number-field-focus-ring, ${field.ring});
   }
   :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .control:not(:has(:focus-visible)) { box-shadow: ${field.shadowInvalid}; }
   .control::before { ${fieldLine('0')} font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); }
   .field {
     ${onLine} height: 100%; box-sizing: border-box;

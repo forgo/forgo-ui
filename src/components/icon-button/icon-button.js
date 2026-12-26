@@ -23,12 +23,21 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
-import { ring, soft, text, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { intentStyles, ring, soft, syncLook, text, variantStyles } from '../../shared/look.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
+import { button } from '../../shared/kinds.js';
 
 const styles = css`
   /* quiet until hovered */
   :host(:is(:not([intent]), [intent="neutral"]):not([color], [variant="solid"]):not(:hover:not([disabled]))) { --_v-fg: ${text('neutral')}; }
+  /* outlined, it's a plain button's twin */
+  :host([variant="outline"]:is(:not([intent]), [intent="neutral"]):not([color])) { --_v-bg: ${button.plainBg}; --_v-edge: ${button.plainBorder}; }
+  :host([variant="outline"]:is(:not([intent]), [intent="neutral"]):not([color], [disabled]):hover) { --_v-bg: ${button.plainBgHover}, var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)))); }
+  :host(:is([variant="solid"], [variant="outline"])) button {
+    --_fin: ${button.finish}; --_sh: ${button.shadow};
+    &:hover { --_sh: ${button.shadowHover}; }
+    &:active { --_fin: ${button.finishActive}; --_sh: ${button.shadowActive}; }
+  }
   :host {
     display: inline-flex;
   }
@@ -39,9 +48,11 @@ const styles = css`
     width: var(--forgo-icon-button-size, var(--_size-h, 32px));
     height: var(--forgo-icon-button-size, var(--_size-h, 32px));
     padding: 0;
-    border: var(--forgo-border-width, 1px) solid var(--forgo-icon-button-border, var(--_v-bd));
-    border-radius: var(--forgo-icon-button-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-icon-button-bg, var(--_v-bg));
+    border: 0 solid var(--forgo-icon-button-border, var(--_v-bd));
+    border-width: ${button.borderWidth};
+    box-shadow: var(--_sh, none);
+    border-radius: var(--forgo-icon-button-radius, ${button.radius});
+    background: var(--_fin, none), var(--forgo-icon-button-bg, var(--_v-bg));
     color: var(--forgo-icon-button-fg, var(--_v-fg));
     cursor: pointer;
     transition: var(--forgo-icon-button-transition, var(--forgo-transition, 150ms ease));
@@ -57,12 +68,13 @@ const styles = css`
     height: var(--forgo-icon-button-icon-size, var(--_size-glyph, 16px));
   }
   button:hover {
-    background: var(--forgo-icon-button-bg-hover, var(--_v-bg));
+    background: var(--_fin, none), var(--forgo-icon-button-bg-hover, var(--_v-bg));
     color: var(--forgo-icon-button-fg-hover, var(--_v-fg));
     border-color: var(--forgo-icon-button-border, var(--_v-bd));
   }
   button:active {
-    background: var(--forgo-icon-button-bg-active, var(--_v-bg));
+    transform: ${button.press};
+    background: var(--_fin, none), var(--forgo-icon-button-bg-active, var(--_v-bg));
     color: var(--forgo-icon-button-fg-active, var(--_v-fg));
     border-color: var(--forgo-icon-button-border, var(--_v-bd));
   }

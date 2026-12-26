@@ -45,6 +45,7 @@ const styles = css`
   :host([size="lg"]) { --_seg-text: var(--forgo-font-size-sm, 0.875rem); }
   .wrap {
     display: inline-flex;
+    box-shadow: var(--forgo-segmented-shadow, none);
     background: var(--forgo-segmented-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
     border-radius: var(--forgo-segmented-radius, var(--forgo-radius-control, 4px));
     padding: 2px;
@@ -65,7 +66,7 @@ const styles = css`
     font-family: inherit;
     font-size: var(--forgo-segmented-font-size, var(--_seg-text));
     font-weight: var(--forgo-segmented-weight, var(--forgo-weight-strong, 600));
-    letter-spacing: 0.04em;
+    letter-spacing: var(--forgo-segmented-tracking, 0.04em); text-transform: var(--forgo-segmented-case, none);
     cursor: pointer;
     transition: color var(--forgo-transition, 150ms ease), background var(--forgo-transition, 150ms ease);
     line-height: 1;
@@ -81,8 +82,8 @@ const styles = css`
     cursor: var(--forgo-disabled-cursor, not-allowed);
   }
   button.active {
-    background: var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113));
-    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    background: var(--forgo-segmented-finish-selected, none), var(--forgo-segmented-bg-selected, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    color: var(--forgo-segmented-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     box-shadow: var(--forgo-segmented-shadow-selected, ${shadow.sm});
   }
   button:focus-visible {

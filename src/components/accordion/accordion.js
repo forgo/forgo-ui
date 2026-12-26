@@ -29,6 +29,7 @@ import { uid } from '../../shared/ids.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { ring } from '../../shared/look.js';
 import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
+import { edge, panel, row } from '../../shared/kinds.js';
 
 const itemStyles = css`
   :host { display: block; width: 100%; box-sizing: border-box; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
@@ -43,7 +44,7 @@ const itemStyles = css`
     font: inherit; font-size: var(--forgo-accordion-font-size, var(--forgo-font-size-sm, 0.875rem)); font-weight: var(--forgo-accordion-weight, var(--forgo-weight-medium, 500)); line-height: 1.4;
     border-radius: ${radiusBox};
   }
-  .trigger:hover { background: var(--forgo-accordion-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
+  .trigger:hover { background: var(--forgo-accordion-bg-hover, ${row.bgHighlighted}); }
   .trigger:focus-visible { outline: none; box-shadow: var(--forgo-accordion-focus-ring, ${ring}); }
   .label { ${trim()} flex: 1; font-family: ${headingFont}; }
   .icon { display: inline-flex; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
@@ -159,10 +160,11 @@ const groupStyles = css`
   :host(:is([variant="outline"], [variant="soft"])) .group {
     --_last-rule: 0px;
     padding: 0 ${panelPad(space(4), 'var(--forgo-accordion-radius, var(--forgo-radius-panel, 4px))')};
-    border: var(--forgo-border-width, 1px) solid var(--forgo-accordion-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    border: 0 solid var(--forgo-accordion-border, ${panel.border}); ${edge(panel)}
+    background: ${panel.clear};
     border-radius: var(--forgo-accordion-radius, var(--forgo-radius-panel, 4px));
   }
-  :host([variant="soft"]) .group { background: var(--forgo-accordion-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); }
+  :host([variant="soft"]) .group { background: ${panel.finish}, var(--forgo-accordion-bg, ${panel.bg}); box-shadow: ${panel.shadow}; }
 `;
 
 export class ForgoAccordion extends ForgoBase {

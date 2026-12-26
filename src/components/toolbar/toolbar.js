@@ -28,7 +28,8 @@ import { composedContains, focusControl } from '../../shared/trigger.js';
 import { ownsKey } from '../../shared/key-owner.js';
 import { isRtl } from '../../shared/dir.js';
 import { nextIndex } from '../../shared/list-keys.js';
-import { radiusBox, space } from '../../shared/shape.js';
+import { around, radiusBox, space } from '../../shared/shape.js';
+import { edge, panel } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: block; max-width: 100%; }
@@ -45,9 +46,10 @@ const styles = css`
   :host([variant="soft"]) .bar {
     --_pad: var(--forgo-toolbar-pad, ${space(3)});
     padding: var(--_pad);
-    background: var(--forgo-toolbar-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
-    border-color: var(--forgo-toolbar-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-toolbar-radius, calc(${radiusBox} + var(--_pad)));
+    background: ${panel.finish}, var(--forgo-toolbar-bg, ${panel.surface});
+    border-color: var(--forgo-toolbar-border, ${panel.border}); ${edge(panel)}
+    box-shadow: ${panel.shadow};
+    border-radius: var(--forgo-toolbar-radius, ${around('var(--_pad)', radiusBox)});
   }
   /* one column of controls at their own width, not stretched to the widest */
   :host([orientation="vertical"]) .bar { flex-direction: column; flex-wrap: nowrap; }

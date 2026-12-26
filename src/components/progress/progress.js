@@ -32,19 +32,20 @@ import { setState } from '../../shared/states.js';
 import { parseRange } from '../../shared/range-query.js';
 import { themeColor, colorScale } from '../../shared/color-scale.js';
 import './level.js';
-import { INTENTS, rest } from '../../shared/look.js';
+import { INTENTS, rest, text } from '../../shared/look.js';
+import { track } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: flex; align-items: center; gap: var(--forgo-space-3, 12px); width: 100%; }
   .track {
     position: relative; flex: 1; overflow: hidden;
-    height: var(--forgo-progress-h, 6px); border-radius: var(--forgo-progress-radius, 999px);
-    background: var(--forgo-progress-track-bg, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    height: var(--forgo-progress-h, 6px); border-radius: var(--forgo-progress-radius, ${track.radius}); box-shadow: ${track.shadow};
+    background: var(--forgo-progress-track-bg, ${track.bg});
   }
   .fill {
     height: 100%; width: calc(var(--f, 0) * 100%); border-radius: inherit;
     /* a level's color (set per value) wins over the theme default */
-    background: var(--_level, var(--forgo-progress-fill-bg, ${rest('accent')}));
+    background: ${track.finish}, var(--_level, var(--forgo-progress-fill-bg, ${rest('accent')}));
     transition: width var(--forgo-transition, 150ms ease), background-color var(--forgo-transition, 150ms ease);
   }
   :host(:state(indeterminate)) .fill { width: 35%; position: absolute; animation: slide 1.4s ease-in-out infinite; }

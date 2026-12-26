@@ -23,9 +23,10 @@ import { renderIcon } from '../icon/registry.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
-import { ring, soft } from '../../shared/look.js';
-import { radiusBox, space, trim } from '../../shared/shape.js';
+import { ring } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
+import { row } from '../../shared/kinds.js';
 
 const ITEM = 'forgo-tree-item';
 
@@ -37,18 +38,18 @@ const itemStyles = css`
     gap: var(--forgo-tree-gap, ${space(6)});
     min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 28px));
     padding: 0 var(--forgo-tree-pad-x, ${space(4)});
-    border-radius: var(--forgo-tree-radius, ${radiusBox});
+    border-radius: var(--forgo-tree-radius, ${row.boxRadius});
     color: var(--forgo-tree-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     font-size: var(--forgo-tree-font-size, var(--forgo-font-size-sm, 0.875rem));
     cursor: pointer; user-select: none;
   }
   .row:hover {
-    background: var(--forgo-tree-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
-    color: var(--forgo-tree-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    background: var(--forgo-tree-bg-hover, ${row.bgHighlighted});
+    color: var(--forgo-tree-fg-hover, ${row.fgHighlighted});
   }
   :host(:state(selected)) .row {
-    background: var(--forgo-tree-bg-selected, ${soft('accent')});
-    color: var(--forgo-tree-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    background: var(--forgo-tree-bg-selected, ${row.bgChosen}); box-shadow: ${row.shadowSelected};
+    color: var(--forgo-tree-fg-selected, ${row.fgSelected});
   }
   :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, ${ring}); }
   .toggle {

@@ -2,6 +2,7 @@ import { ForgoColorPicker } from '../../src/components/color-picker/color-picker
 import '../../src/components/color-picker/color-picker.js';
 import '../../src/components/color-picker/color-swatch.js';
 import { suite } from '../harness/core.js';
+import { withClipboard } from '../harness/stubs.js';
 import { a11yContract, formControlContract, upgradeContract, lifecycleContract, disabledContract } from '../harness/conformance.js';
 
 const sr = h => h.shadowRoot;
@@ -95,6 +96,74 @@ suite('forgo-color-picker', api => {
     await user.fill(() => input(h, 'hex'), 'not a color');
     await user.press('Enter');
     await expect(() => [h.value, input(h, 'hex').value]).toEqual(['#ff88ff', 'ff88ff']);
+  });
+
+  test('the color square keeps its corners whatever the theme rounds', async ({ mount, expect }) => {
+    const box = await mount(`<div style="--forgo-radius-control:999px;--forgo-radius-box:40px;--forgo-radius-panel:40px">${markup('aria-label="C" value="#336699"')}</div>`);
+    await expect(() => getComputedStyle(area(box.firstElementChild)).borderRadius).toBe('0px');
+  });
+
+  test('copy: the color in the format shown, opacity too; it says so and fires copy', async ({ mount, user, expect }) => {
+    const h = await mount(markup('aria-label="C" value="#336699" alpha'));
+    const copied = [], heard = [], copy = () => sr(h).querySelector('[part=copy]'), model = () => sr(h).querySelector('.model');
+    h.addEventListener('copy', e => heard.push(e.detail.text));
+    await withClipboard({ writeText: async t => { copied.push(t); } }, async () => {
+      for (let i = 0; i < 3; i++) { await user.click(copy); await user.click(model); }
+      await expect(() => copied).toEqual(['#336699', 'rgb(51 102 153)', 'hsl(210 50% 40%)']);
+      await expect(copy).toHaveAccessibleName('Copy #336699');
+      await expect(() => sr(h).querySelector('[role=status]').textContent).toMatch(/^Copied hsl/);
+      h.value = '#33669980';
+      for (let i = 0; i < 3; i++) { await user.click(copy); await user.click(model); }
+      await expect(() => copied.slice(3)).toEqual(['#33669980', 'rgb(51 102 153 / 50%)', 'hsl(210 50% 40% / 50%)']);
+    });
+    await expect(() => heard).toEqual(copied);
+  });
+
+  test('a whole color typed or pasted into any box is understood, whatever the format', async ({ mount, user, expect }) => {
+    const h = await mount(markup('aria-label="C" value="#000000"'));
+    const changes = [];
+    h.addEventListener('change', () => changes.push(h.value));
+    const paste = (k, text) => { const data = new DataTransfer(); data.setData('text', text); const e = Object.defineProperty(new Event('paste', { bubbles: true, cancelable: true }), 'clipboardData', { value: data }); input(h, k).dispatchEvent(e); return e.defaultPrevented; };
+    await expect(paste('hex', 'rgb(51 102 153)')).toBe(true);
+    await expect(() => [h.value, input(h, 'hex').value]).toEqual(['#336699', '336699']);
+    await user.click(() => sr(h).querySelector('.model'));
+    await expect(paste('r', ' #ff8800 ')).toBe(true);
+    await expect(() => [input(h, 'r').value, input(h, 'g').value, input(h, 'b').value]).toEqual(['255', '136', '0']);
+    await expect(paste('g', '12')).toBe(false);                     // a number is just that channel
+    await user.fill(() => input(h, 'b'), 'hsl(210 50% 40%)');
+    await user.press('Enter');
+    await expect(() => [h.value, changes]).toEqual(['#336699', ['#336699', '#ff8800', '#336699']]);
+  });
+
+  test('eyedropper: the browser\'s where there is one, else the system\'s color window', async ({ mount, user, expect }) => {
+    const had = Object.getOwnPropertyDescriptor(window, 'EyeDropper'), show = HTMLInputElement.prototype.showPicker;
+    try {
+      Object.defineProperty(window, 'EyeDropper', { configurable: true, value: class { open() { return Promise.resolve({ sRGBHex: '#123456' }); } } });
+      const h = await mount(markup('aria-label="C" value="#336699" eyedropper')), button = () => sr(h).querySelector('.eyedrop');
+      await expect(button).toHaveAccessibleName('Pick a color from the screen');
+      await user.click(button);
+      await expect(() => h.value).toBe('#123456');
+
+      delete window.EyeDropper;
+      let opened = null;
+      HTMLInputElement.prototype.showPicker = function showPicker() { opened = this; };
+      const g = await mount(markup('aria-label="C" value="#336699" eyedropper')), other = () => sr(g).querySelector('.eyedrop');
+      await expect(other).toHaveAccessibleName('Open the system color picker');
+      await user.click(other);
+      await expect(() => [opened?.type, opened?.value]).toEqual(['color', '#336699']);
+      let changes = 0;
+      g.addEventListener('change', () => changes++);
+      opened.value = '#ff8800';
+      opened.dispatchEvent(new Event('input'));
+      await expect(() => [g.value, changes]).toEqual(['#ff8800', 0]);
+      opened.dispatchEvent(new Event('change'));
+      await expect(() => changes).toBe(1);
+      const none = await mount(markup('aria-label="C" value="#336699"'));
+      await expect(() => getComputedStyle(sr(none).querySelector('.eyedrop')).display).toBe('none');
+    } finally {
+      HTMLInputElement.prototype.showPicker = show;
+      if (had) Object.defineProperty(window, 'EyeDropper', had); else delete window.EyeDropper;
+    }
   });
 
   test('palette: radios, arrows select, the current color is checked', async ({ mount, user, expect }) => {

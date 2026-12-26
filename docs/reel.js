@@ -13,6 +13,7 @@
  */
 import '../src/index.js';
 import { themeVars, surprise, PLAIN } from './theme-make.js';
+import { putOn } from './theme-drift.js';
 
 const $ = id => document.getElementById(id);
 const inside = (host, selector) => host.shadowRoot.querySelector(selector);
@@ -104,7 +105,7 @@ let view = { look() {}, wearing() {}, echo() {} }, worn = PLAIN;
 const set = (name, value) => { root.style.setProperty(name, value); view.echo(name, value); };
 
 function dress(theme) {
-  for (const [name, value] of Object.entries({ ...themeVars(theme), '--forgo-density': '1.2', '--forgo-text-scale': '1' })) root.style.setProperty(name, value);
+  putOn(root, { ...themeVars(theme), '--forgo-density': '1.2', '--forgo-text-scale': '1' });
   worn = theme;
 }
 

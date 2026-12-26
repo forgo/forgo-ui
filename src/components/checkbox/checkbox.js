@@ -33,6 +33,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
 import { hover, on, rest, ring } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
+import { mark } from '../../shared/kinds.js';
 
 const styles = css`
   :host {
@@ -55,10 +56,11 @@ const styles = css`
     width: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     padding: 0;
-    border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
+    border: ${mark.borderWidth} solid var(--forgo-checkbox-border, ${mark.border});
     /* never round enough to be taken for a radio */
-    border-radius: var(--forgo-checkbox-radius, min(var(--forgo-radius-control, 4px), var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.35));
-    background: transparent;
+    border-radius: var(--forgo-checkbox-radius, min(${mark.radius}, var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.35));
+    background: ${mark.bg};
+    box-shadow: ${mark.shadow};
     color: var(--forgo-checkbox-check, ${on('accent')});
     cursor: pointer;
     flex-shrink: 0;
@@ -88,22 +90,24 @@ const styles = css`
   }
 
   :host([checked]) .control {
-    background: ${rest('accent')};
-    border-color: ${rest('accent')};
+    background: ${mark.bgChecked};
+    border-color: ${mark.bgChecked};
+    box-shadow: ${mark.shadowChecked};
   }
   :host([checked]) .control:hover {
-    background: ${hover('accent')};
-    border-color: ${hover('accent')};
+    background: ${mark.bgCheckedHover};
+    border-color: ${mark.bgCheckedHover};
   }
   :host([checked]) .check { display: block; }
 
   :host([indeterminate]) .control {
-    background: ${rest('accent')};
-    border-color: ${rest('accent')};
+    background: ${mark.bgChecked};
+    border-color: ${mark.bgChecked};
+    box-shadow: ${mark.shadowChecked};
   }
   :host([indeterminate]) .control:hover {
-    background: ${hover('accent')};
-    border-color: ${hover('accent')};
+    background: ${mark.bgCheckedHover};
+    border-color: ${mark.bgCheckedHover};
   }
   :host([indeterminate]) .dash { display: block; }
   :host([indeterminate]) .check { display: none; }

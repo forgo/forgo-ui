@@ -41,23 +41,24 @@ import { trackSlots } from '../../shared/slots.js';
 import { renderIcon } from '../icon/registry.js';
 import { neighborTabbable } from '../../shared/tabbables.js';
 import { focusIsWithin } from '../../shared/trigger.js';
-import { ring, own, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { intentStyles, own, syncLook, variantStyles } from '../../shared/look.js';
 import { headingFont, panelPad, space } from '../../shared/shape.js';
+import { edge, iconButtonStyles, panel } from '../../shared/kinds.js';
 
 const ICONS = { success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
 
 const styles = css`
   /* never wider than comfortable reading, nor than the window with room around it */
   :host { display: block; max-width: min(var(--forgo-alert-max-width, 40rem), 100vw - 2 * var(--forgo-space-4, 16px)); }
-  :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: ${own.line}; }
+  :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: var(--forgo-alert-soft-border, ${own.line}); }
   :host([hidden]) { display: none; }
   .alert {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: ${space(4)} ${space(10)}; align-items: start;
     padding: var(--forgo-alert-pad, ${panelPad(space(12))} ${panelPad(space(14))});
-    border: var(--forgo-border-width, 1px) solid var(--forgo-alert-border, var(--_v-bd));
-    border-left: 3px solid var(--_i);
+    border: 0 solid var(--forgo-alert-border, var(--_v-bd)); ${edge(panel)}
+    border-left: var(--forgo-alert-edge-width, 3px) solid var(--_i);
     border-radius: var(--forgo-alert-radius, var(--forgo-radius-panel, 4px));
-    background: var(--forgo-alert-bg, var(--_v-bg));
+    background: ${panel.finish}, var(--forgo-alert-bg, var(--_v-bg)); box-shadow: var(--forgo-alert-shadow, none);
     color: var(--forgo-alert-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-size: var(--forgo-alert-font-size, var(--forgo-font-size-sm, 0.875rem));
   }
@@ -75,17 +76,16 @@ const styles = css`
   .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-alert-max-lines, 8); overflow: hidden; }
   .actions { display: flex; gap: ${space(8)}; margin-top: ${space(8)}; }
   :host(:not(:state(slot-actions))) .actions { display: none; }
+  ${iconButtonStyles('.dismiss')}
   .dismiss {
-    display: none; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
+    display: none;
     margin: calc(-1 * ${space(5)}) calc(-1 * ${space(7)}) calc(-1 * ${space(5)}) 0;      /* as far from the corner as it is from the top */
     background: color-mix(in srgb, var(--_i) 10%, transparent); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer; line-height: 0;
   }
   :host([dismissible]) .dismiss { display: inline-flex; align-items: center; justify-content: center; }
-  .dismiss:hover { background: color-mix(in srgb, var(--_i) 22%, transparent); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .dismiss:focus-visible { outline: none; box-shadow: ${ring}; }
+  .dismiss:hover:not(:disabled) { background: color-mix(in srgb, var(--_i) 22%, transparent); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   /* on a solid color everything takes the one readable text color */
   :host([variant="solid"]) :is(.alert, .icon, .body, .dismiss) { color: var(--forgo-alert-fg, var(--_v-fg)); }
-  .dismiss svg { width: 14px; height: 14px; }
 `;
 
 /* one sheet, shared by every instance */

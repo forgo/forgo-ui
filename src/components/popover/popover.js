@@ -37,6 +37,7 @@ import { popupShadow } from '../../shared/look.js';
 import { panelPad, space } from '../../shared/shape.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { hoverIntent } from '../../shared/hover-intent.js';
+import { edge, popup } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-block; }
@@ -44,8 +45,8 @@ const styles = css`
     display: none;
     z-index: var(--forgo-z-dropdown, 10000);
     color: var(--forgo-popover-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    background: var(--forgo-popover-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-popover-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    background: var(--forgo-popover-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
+    border: 0 solid var(--forgo-popover-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-popover-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-popover-shadow, ${popupShadow});
     padding: var(--forgo-popover-pad, ${panelPad(space(8), 'var(--forgo-popover-radius, var(--forgo-radius-panel, 4px))')});

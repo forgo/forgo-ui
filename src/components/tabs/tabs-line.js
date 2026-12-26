@@ -37,11 +37,11 @@ const styleSheet = css`
     --forgo-tab-radius: ${radiusBox};
     --forgo-tab-bg-selected: transparent;
     --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    --forgo-tab-indicator: var(--_tab-on, ${rest('accent')});
+    --forgo-tab-indicator: var(--_tab-on, var(--forgo-tabs-line-indicator, ${rest('accent')}));
     --forgo-tabs-gap: 2px;
     /* private: rule + indicator thickness */
     --_lw: var(--forgo-tabs-line-width, 1px);
-    --_iw: max(2px, var(--_lw));
+    --_iw: var(--forgo-tab-indicator-size, max(2px, var(--_lw)));
   }
   /* baseline rule under the strip (horizontal, bottom = default) */
   .tablist { border-bottom: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }

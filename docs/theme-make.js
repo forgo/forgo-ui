@@ -1,10 +1,10 @@
 /**
  * theme-make.js — themes mixed from hand-made parts (palettes.js). Pure: no DOM (docs only).
  *
- *   mix({ palette, type, shape, density, contrast })   → a theme:
- *     { name, look, colors: { bg: [light, dark], … }, radius, panel, border, density, text, shadow, gap, soft, font, scheme? }
+ *   mix({ palette, type, shape, density, contrast, character })   → a theme:
+ *     { name, look, colors: { bg: [light, dark], … }, radius, panel, border, density, text, shadow, gap, soft, font, character, scheme? }
  *     look: what it was mixed from; scheme: 'light' | 'dark' for one that only comes in one
- *   lookName(look) / lookOf(name)   'fern-editorial-pill-regular-balanced', there and back
+ *   lookName(look) / lookOf(name)   'fern-editorial-pill-regular-balanced-flat', there and back
  *   surprise(from?, random?)   a mix whose parts suit each other, and unlike the one you have
  *   themeVars(theme)           { '--forgo-bg': 'light-dark(#…, #…)', … }
  *   themeCSS(theme)            the same as a :root rule, only what differs from the library's own
@@ -13,6 +13,7 @@
  */
 import { parse, toHex, contrast } from '../src/shared/color.js';
 import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS } from './palettes.js';
+import { CHARACTERS } from './characters.js';
 
 /* ── oklab ──────────────────────────────────────────────────────────── */
 const toLinear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -61,9 +62,9 @@ export function readableOn(hex, on, needs) {
 const SIGNALS = { success: [150, 163, 138], warn: [72, 85, 62], danger: [25, 14, 34, 4] };
 const CLEAR = 0.105;
 function signalsFor(accent, on, dark, C) {
-  const strong = Math.min(0.2, 0.14 + C), needs = dark ? 4.5 : 3.2, L = dark ? 0.75 : 0.58;
+  const strong = Math.min(0.2, 0.14 + C), needs = dark ? 4.5 : 3.2, at = { success: dark ? 0.75 : 0.53, warn: dark ? 0.75 : 0.58, danger: dark ? 0.75 : 0.53 };      // on a light page, dark enough for white text
   const [success, warn, danger] = Object.entries(SIGNALS).map(([role, hues]) => [0, dark ? -0.06 : -0.08, 0.07].flatMap(shift =>
-    hues.map(h => readable(L + shift, role === 'danger' ? strong + 0.03 : strong, h, on, needs, dark ? 0.01 : -0.01))));
+    hues.map(h => readable(at[role] + shift, role === 'danger' ? strong + 0.03 : strong, h, on, needs, dark ? 0.01 : -0.01))));
   let best = null;
   for (const s of success) for (const d of danger) for (const w of warn) {
     const least = Math.min(difference(s, accent), difference(w, accent), difference(d, accent), difference(s, w), difference(w, d));
@@ -90,8 +91,8 @@ function shades([page, ink, accent], dark, c) {
   };
 }
 
-const PARTS = { palette: PALETTES, type: TYPES, shape: SHAPES, density: DENSITIES, contrast: CONTRASTS };
-const DEFAULTS = { palette: 'Graphite', type: 'System', shape: 'soft', density: 'regular', contrast: 'balanced' };
+const PARTS = { palette: PALETTES, type: TYPES, shape: SHAPES, density: DENSITIES, contrast: CONTRASTS, character: CHARACTERS };
+const DEFAULTS = { palette: 'Graphite', type: 'System', shape: 'soft', density: 'regular', contrast: 'balanced', character: 'Plain' };
 
 export const lookName = look => Object.keys(PARTS).map(part => look[part].toLowerCase()).join('-');
 /** null when a word in it isn't a part */
@@ -110,9 +111,9 @@ export function mix(choice) {
   const [l, d] = [shades(light, false, c), shades(dark, true, c)];
   const { density, text } = DENSITIES[look.density];
   return {
-    name: `${look.palette}, ${look.type.toLowerCase()}, ${look.shape}`, look,
+    name: `${look.palette}, ${look.type.toLowerCase()}, ${look.shape}${look.character === 'Plain' ? '' : `, ${look.character.toLowerCase()}`}`, look,
     colors: Object.fromEntries(Object.keys(l).map(role => [role, [l[role], d[role]]])),
-    ...SHAPES[look.shape], density, text, soft: c.soft, font: look.type,
+    ...SHAPES[look.shape], density, text, soft: c.soft, font: look.type, character: look.character,
   };
 }
 
@@ -120,15 +121,22 @@ export function mix(choice) {
 export function distance(a, b) {
   const [x, y] = [a, b].map(t => [hexToOklab(t.colors.accent[1]), hexToOklab(t.colors.bg[1]), hexToOklab(t.colors.bg[0])]);
   const apart = i => Math.hypot(...x[i].map((v, k) => v - y[i][k]));
-  return apart(0) * 3 + apart(1) * 5 + apart(2) * 5 + Math.min(1, Math.abs(Math.min(a.radius, 18) - Math.min(b.radius, 18)) / 12) + (a.font !== b.font ? 0.5 : 0);
+  return apart(0) * 3 + apart(1) * 5 + apart(2) * 5 + Math.min(1, Math.abs(Math.min(a.radius, 18) - Math.min(b.radius, 18)) / 12) + (a.font !== b.font ? 0.5 : 0) + (a.character !== b.character ? 0.6 : 0);
 }
 
-/** Only parts that suit the palette. `keep`: parts of the look you have that must stay. */
+/** Does a character suit the rest of a look? */
+export function suits(character, { palette, type, shape, contrast }) {
+  const c = CHARACTERS[character];
+  return c.shapes.includes(shape) && c.contrasts.includes(contrast) && c.moods.includes(PALETTES[palette].mood) && (!c.types || c.types.includes(type));
+}
+
+/** Only parts that suit each other. `keep`: parts of the look you have that must stay. */
 export function surprise(from = PLAIN, random = Math.random, keep = {}) {
   const pick = list => list[Math.floor(random() * list.length)];
   const some = Array.from({ length: 8 }, () => {
     const palette = keep.palette ?? pick(Object.keys(PALETTES)), { types, shapes, contrasts } = PALETTES[palette];
-    return mix({ palette, type: keep.type ?? pick(types), shape: keep.shape ?? pick(shapes), contrast: keep.contrast ?? pick(contrasts), density: keep.density ?? pick(['compact', 'regular', 'regular', 'roomy']) });
+    const look = { palette, type: keep.type ?? pick(types), shape: keep.shape ?? pick(shapes), contrast: keep.contrast ?? pick(contrasts), density: keep.density ?? pick(['compact', 'regular', 'regular', 'roomy']) };
+    return mix({ ...look, character: keep.character ?? pick(Object.keys(CHARACTERS).filter(name => suits(name, look))) });
   });
   /* unlike this one, but not the most unlike: that would keep going from one extreme to the other */
   const other = some.filter(t => t.look.palette !== from.look?.palette || keep.palette);
@@ -143,13 +151,22 @@ export const PLAIN = {
     fg: ['#18181b', '#fafafa'], 'fg-2': ['#52525b', '#a1a1aa'], 'fg-muted': ['#66666f', '#8a8a94'],
     accent: ['#2563eb', '#6d9cff'], success: ['#16a34a', '#22c55e'], warn: ['#d97706', '#f59e0b'], danger: ['#dc2626', '#ef4444'],
   },
-  radius: 4, panel: 4, border: 1, density: 1, text: 1, shadow: 1, gap: 0, soft: 10, font: 'System',
+  radius: 4, panel: 4, border: 1, density: 1, text: 1, shadow: 1, gap: 0, soft: 10, font: 'System', character: 'Plain',
 };
 
 /* ── out ────────────────────────────────────────────────────────────── */
 const n = v => String(Math.round(v * 1000) / 1000);
 
+/** Its character's own variables: the details, one component at a time. */
+export function detailVars(theme) {
+  const [light, dark] = theme.colors.accent.map(c => (ratio(c, '#ffffff') >= ratio(c, '#000000') ? '#ffffff' : '#000000'));
+  return CHARACTERS[theme.character ?? 'Plain'].vars({ ...theme, on: light === dark ? light : `light-dark(${light}, ${dark})` });
+}
+
 export function themeVars(theme) {
+  return { ...baseVars(theme), ...detailVars(theme) };
+}
+function baseVars(theme) {
   const vars = Object.fromEntries(Object.entries(theme.colors).map(([role, [l, d]]) => [`--forgo-${role}`, l === d ? l : `light-dark(${l}, ${d})`]));
   const type = TYPES[theme.font];
   return Object.assign(vars, {
@@ -161,11 +178,23 @@ export function themeVars(theme) {
 }
 
 const USUAL = themeVars(PLAIN);
+/* the steps density and text scale lead to (theme/tokens.css), so a look needs no other file */
+const SPACES = { 'space-1': 4, 'space-2': 8, 'space-3': 12, 'space-4': 16, 'space-5': 20, 'space-6': 24, 'space-8': 32, 'control-h-xs': 22, 'control-h-sm': 28, 'control-h': 32, 'control-h-lg': 40 };
+const TEXTS = { '2xs': 0.75, xs: 0.8125, sm: 0.875, base: 1, lg: 1.25, xl: 1.75 };
+function sizeVars(theme) {
+  const text = theme.text * (TYPES[theme.font].text ?? 1), out = {};
+  if (theme.density !== 1) for (const [name, px] of Object.entries(SPACES)) out[`--forgo-${name}`] = `calc(${px}px * var(--forgo-density, 1))`;
+  if (text !== 1) for (const [name, rem] of Object.entries(TEXTS)) out[`--forgo-font-size-${name}`] = `max(12px, calc(${rem}rem * var(--forgo-text-scale, 1)))`;
+  return out;
+}
+const line = ([name, value]) => `  ${name}: ${value};`;
 export function themeCSS(theme) {
-  const vars = themeVars(theme);
+  const vars = baseVars(theme), details = Object.entries(detailVars(theme));
+  const used = JSON.stringify(details);                  // what a detail refers to must be there, standing alone
   if (vars['--forgo-font-heading'] === vars['--forgo-font-sans']) delete vars['--forgo-font-heading'];
-  for (const [name, value] of Object.entries(vars)) if (USUAL[name] === value && !name.endsWith('font-sans')) delete vars[name];
-  return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
+  for (const [name, value] of Object.entries(vars)) if (USUAL[name] === value && !name.endsWith('font-sans') && !used.includes(`${name})`)) delete vars[name];
+  Object.assign(vars, sizeVars(theme));
+  return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(line).join('\n')}${details.length ? `\n\n  /* details: ${theme.character.toLowerCase()} */\n${details.map(line).join('\n')}` : ''}\n}`;
 }
 
 export function blend(a, b, t) {
@@ -174,7 +203,7 @@ export function blend(a, b, t) {
   const round = (x, y) => (t >= 1 ? y : go(Math.min(x, 18), Math.min(y, 18)));
   const near = t < 0.5 ? a : b;
   return {
-    name: near.name, look: near.look, scheme: near.scheme, font: near.font,
+    name: near.name, look: near.look, scheme: near.scheme, font: near.font, character: near.character,
     colors: Object.fromEntries(Object.keys(b.colors).map(role => [role, [0, 1].map(m => between(a.colors[role][m], b.colors[role][m], t))])),
     radius: round(a.radius, b.radius), ...Object.fromEntries(['panel', 'border', 'density', 'text', 'shadow', 'gap', 'soft'].map(key => [key, go(a[key], b[key])])),
   };

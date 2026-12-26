@@ -23,6 +23,7 @@ import { RovingFocus } from './roving-focus.js';
 import { Typeahead } from './typeahead.js';
 import { INTENTS, popupShadow, rest } from './look.js';
 import { panelPad, space, trim } from './shape.js';
+import { edge, popup, row, rowStyles } from './kinds.js';
 
 const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
@@ -36,8 +37,8 @@ export const menuPanelStyles = sheet(`
     min-width: var(--forgo-menu-min-width, 160px); max-width: var(--forgo-menu-max-width, calc(100vw - 16px)); box-sizing: border-box;
     max-height: var(--forgo-menu-max-h, 60vh); overflow-y: auto;
     padding: var(--forgo-menu-pad, ${panelPad(space(4), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}) 0;
-    background: var(--forgo-menu-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+    background: var(--forgo-menu-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
+    border: 0 solid var(--forgo-menu-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-menu-radius, var(--forgo-radius-panel, 4px));
     box-shadow: var(--forgo-menu-shadow, ${popupShadow});
     z-index: var(--forgo-z-dropdown, 10000);
@@ -50,10 +51,8 @@ export const menuPanelStyles = sheet(`
     color: var(--forgo-menu-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     cursor: pointer; white-space: nowrap; outline: none;
   }
-  .forgo-menu-entry:hover, .forgo-menu-entry.active {
-    background: var(--forgo-menu-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
-    color: var(--forgo-menu-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-  }
+  ${rowStyles('.forgo-menu-entry', { highlighted: '.forgo-menu-entry.active', selected: '.forgo-menu-entry[aria-checked="true"]' })}
+  .forgo-menu-entry:hover, .forgo-menu-entry.active { background: var(--forgo-menu-bg-hover, ${row.bgHighlighted}); color: var(--forgo-menu-fg-hover, ${row.fgHighlighted}); }
   .forgo-menu-entry[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5);
     cursor: var(--forgo-disabled-cursor, not-allowed);
@@ -63,7 +62,7 @@ export const menuPanelStyles = sheet(`
   .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
   .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
   /* an entry with an intent or a color of its own */
-  .forgo-menu-entry-colored, .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { color: light-dark(oklch(from var(--_entry) min(l, 0.5) c h), oklch(from var(--_entry) max(l, 0.72) c h)); }
+  .forgo-menu-entry-colored, .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { color: light-dark(oklch(from var(--_entry) min(l, 0.47) c h), oklch(from var(--_entry) max(l, 0.72) c h)); }
   .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { background: color-mix(in srgb, var(--_entry) 14%, transparent); }
   .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: ${space(4)} 0; background: var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
 `);

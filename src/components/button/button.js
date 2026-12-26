@@ -36,18 +36,19 @@
  */
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
-import { ring, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { intentStyles, ring, syncLook, variantStyles } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
+import { button, buttonText, scaled } from '../../shared/kinds.js';
 
 const styles = css`
   /* a plain button sits on the theme's own surfaces rather than a tint of gray */
   :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color])) {
-    --_v-bg: var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)); --_v-edge: var(--forgo-border, light-dark(#e0e0e4, #27272a));
+    --_v-bg: ${button.plainBg}; --_v-edge: ${button.plainBorder};
   }
   :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):hover) {
-    --_v-bg: var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)));
+    --_v-bg: ${button.plainBgHover}, var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
   }
   :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):active) {
     --_v-bg: var(--_i-active, color-mix(in oklab, var(--forgo-fg, light-dark(#18181b, #fafafa)) max(0%, var(--forgo-active-shift, 24%) - var(--forgo-hover-shift, 12%)), var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
@@ -72,13 +73,15 @@ const styles = css`
     width: auto;
     min-height: var(--forgo-button-h, var(--_size-h, 32px));
     padding: 0 var(--forgo-button-pad-x, var(--_size-pad, 12px));
-    border: var(--forgo-border-width, 1px) solid var(--forgo-button-border, var(--_v-bd));
+    border: 0 solid var(--forgo-button-border, var(--_v-bd));
+    border-width: ${button.borderWidth};
     border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-button-bg, var(--_v-bg));
+    background: var(--_fin, none), var(--forgo-button-bg, var(--_v-bg));
     color: var(--forgo-button-fg, var(--_v-fg));
-    box-shadow: var(--forgo-button-shadow, none);
+    box-shadow: var(--_sh, none);
     font-family: inherit;
-    font-size: var(--forgo-button-font-size, var(--_size-text, 0.875rem));
+    font-size: var(--forgo-button-font-size, ${scaled('var(--_size-text, 0.875rem)')});
+    ${buttonText}
     font-weight: var(--forgo-button-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
@@ -88,13 +91,20 @@ const styles = css`
                 color var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
                 box-shadow var(--forgo-button-transition, var(--forgo-transition, 150ms ease));
   }
+  /* a body to light: solid, outlined and plain ones have it; a tint and a bare label don't */
+  :host(:not([variant="ghost"], [variant="soft"])) button {
+    --_fin: ${button.finish}; --_sh: ${button.shadow};
+    &:hover { --_sh: ${button.shadowHover}; }
+    &:active { --_fin: ${button.finishActive}; --_sh: ${button.shadowActive}; }
+  }
   button:hover {
-    background: var(--forgo-button-bg-hover, var(--_v-bg));
+    background: var(--_fin, none), var(--forgo-button-bg-hover, var(--_v-bg));
     color: var(--forgo-button-fg-hover, var(--forgo-button-fg, var(--_v-fg)));
     border-color: var(--forgo-button-border-hover, var(--forgo-button-border, var(--_v-bd)));
   }
   button:active {
-    background: var(--forgo-button-bg-active, var(--_v-bg));
+    transform: ${button.press};
+    background: var(--_fin, none), var(--forgo-button-bg-active, var(--_v-bg));
     color: var(--forgo-button-fg-active, var(--forgo-button-fg, var(--_v-fg)));
     border-color: var(--forgo-button-border-active, var(--forgo-button-border, var(--_v-bd)));
   }
