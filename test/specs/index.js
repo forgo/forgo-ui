@@ -35,6 +35,7 @@ import './radio-group.spec.js';
 import './scroll-area.spec.js';
 import './segmented.spec.js';
 import './select.spec.js';
+import './shared-commands.spec.js';
 import './shared-announce.spec.js';
 import './shared-clipboard.spec.js';
 import './shared-color.spec.js';

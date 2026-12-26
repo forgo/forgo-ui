@@ -21,6 +21,7 @@
  * @slot - The <forgo-accordion-item>s.
  * @csspart group - The wrapper around the sections.
  */
+import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css, isDisabled } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { focusIsWithin } from '../../shared/trigger.js';
@@ -76,6 +77,9 @@ const itemStyles = css`
  * @attr {number} heading-level - Heading level (1–6); defaults to the accordion's.
  * @prop {boolean} open - Expanded.
  * @method toggle(force?) - Open, close, or flip; fires toggle.
+ * @command --show - Open.
+ * @command --hide - Close.
+ * @command --toggle - Open or close.
  * @event toggle - Opened or closed (bubbles; detail { open }).
  * @slot - The panel content.
  * @slot heading - Rich heading content (instead of the heading attribute).
@@ -107,6 +111,7 @@ export class ForgoAccordionItem extends ForgoBase {
     this._panel = root.querySelector('.panel');
     root.querySelector('.icon').innerHTML = renderIcon('chevron-down'); // tenet-ok: registry SVG
     this._btn.addEventListener('click', () => this.toggle(undefined, true));
+    acceptCommands(this, { '--show': () => this.toggle(true, true), '--hide': () => this.toggle(false, true), '--toggle': () => this.toggle(undefined, true) });
   }
 
   connectedCallback() { this._sync(); }

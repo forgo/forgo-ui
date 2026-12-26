@@ -6,7 +6,8 @@
  *     …content…
  *     <div slot="footer"><forgo-button>Save</forgo-button></div>
  *   </forgo-drawer>
- *   document.getElementById('settings').show();
+ *   <forgo-button commandfor="settings" command="--show">Settings</forgo-button>
+ *   document.getElementById('settings').show();        // or from code
  *
  * Modal by default (showModal): top layer, the rest of the page inert and its
  * scroll locked, named by the header (or `label`). Focus moves to the content's
@@ -51,6 +52,9 @@
  * @method show() - Open.
  * @method hide(returnValue) - Close, with an optional returnValue.
  * @method toggle() - Open or close.
+ * @command --show - Open.
+ * @command --hide - Close.
+ * @command --toggle - Open or close.
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (detail { returnValue }).
  * @event cancel - Escape / backdrop / × (cancelable — preventDefault keeps it open).
@@ -65,6 +69,7 @@
  * @csspart body - The scrolling body.
  * @csspart footer - The footer row.
  */
+import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { tabbables, wrapTab, deepActive } from '../../shared/tabbables.js';
@@ -205,6 +210,7 @@ export class ForgoDrawer extends ForgoBase {
     this._footer.classList.add('empty');
 
     this._closeBtn.addEventListener('click', () => this._requestClose());
+    acceptCommands(this, { '--show': () => this.show(), '--hide': () => this.hide(), '--toggle': () => this.toggle() });
     /* modal Escape → the dialog's cancel event; route it through cancel / persistent */
     this._dialog.addEventListener('cancel', e => {
       e.preventDefault();

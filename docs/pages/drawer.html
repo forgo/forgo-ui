@@ -14,7 +14,7 @@
   .shop p { margin: 12px 0; }
 </style>
 <div class="shop">
-  <forgo-button id="cart-open">Basket (2)</forgo-button>
+  <forgo-button commandfor="cart" command="--show">Basket (2)</forgo-button>
   <p>This drawer belongs to this box, so that’s all it covers.</p>
   <forgo-drawer id="cart" within size="240">
     <span slot="header">Basket</span>
@@ -22,10 +22,6 @@
     <forgo-button slot="footer" full-width variant="solid" intent="accent">Pay €21</forgo-button>
   </forgo-drawer>
 </div>
-<script type="module">
-  const cart = document.getElementById('cart');
-  document.getElementById('cart-open').addEventListener('click', () => cart.show());
-</script>
   </template>
 
   <div class="playground" data-tag="forgo-drawer" data-attrs='{"open":true,"within":"","modal":"false"}' data-controls='[{"attr":"within","hide":true}]' data-stage="height: 340px; position: relative; overflow: hidden"
@@ -33,48 +29,37 @@
 
   <section id="examples">
     <div class="recipe">
-      <h3>Over the whole window</h3>
-      <p>The page behind waits, dimmed. Esc, the ×, or a click outside closes it.</p>
+      <h3>Opened by a button</h3>
+      <p>The page behind waits, dimmed. Esc, the ×, or a click outside closes it, and any button can with <code>command="--hide"</code>.</p>
       <template>
-<forgo-button id="settings-open">Settings</forgo-button>
+<forgo-button commandfor="settings" command="--show">Settings</forgo-button>
 <forgo-drawer id="settings">
   <span slot="header">Settings</span>
   <forgo-switch checked>Email alerts</forgo-switch>
-  <forgo-button slot="footer" variant="solid" intent="accent">Save</forgo-button>
+  <forgo-button slot="footer" variant="solid" intent="accent" commandfor="settings" command="--hide">
+    Save
+  </forgo-button>
 </forgo-drawer>
-<script type="module">
-  const settings = document.getElementById('settings');
-  document.getElementById('settings-open').addEventListener('click', () => settings.show());
-  settings.querySelector('[slot="footer"]').addEventListener('click', () => settings.hide());
-</script>
       </template>
     </div>
     <div class="recipe">
       <h3>While you keep working</h3>
       <p><code>modal="false"</code> leaves the page usable. <code>slide-from="none"</code> fades it in.</p>
       <template>
-<forgo-button id="inspect-open">Inspect</forgo-button>
+<forgo-button commandfor="inspect" command="--toggle">Inspect</forgo-button>
 <forgo-drawer id="inspect" modal="false" slide-from="none" size="280" label="Inspector">
   <p>Scroll the page, press things. This stays.</p>
 </forgo-drawer>
-<script type="module">
-  const inspect = document.getElementById('inspect');
-  document.getElementById('inspect-open').addEventListener('click', () => inspect.toggle());
-</script>
       </template>
     </div>
     <div class="recipe">
       <h3>From below</h3>
       <p>Any edge will do. <code>persistent</code> means only the × or your code can close it.</p>
       <template>
-<forgo-button id="share-open">Share</forgo-button>
+<forgo-button commandfor="share" command="--show">Share</forgo-button>
 <forgo-drawer id="share" side="bottom" size="200" persistent label="Share">
   <p>Copy the link, or pick someone.</p>
 </forgo-drawer>
-<script type="module">
-  const share = document.getElementById('share');
-  document.getElementById('share-open').addEventListener('click', () => share.show());
-</script>
       </template>
     </div>
   </section>

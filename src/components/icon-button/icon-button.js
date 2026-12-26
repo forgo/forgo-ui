@@ -14,6 +14,8 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {boolean} toggle - Clicks flip pressed and fire change.
  * @attr {boolean} pressed - On (exposes aria-pressed).
+ * @attr {string} commandfor - The id of what it acts on: a drawer, a modal, a menu, any popup.
+ * @attr {string} command - What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element).
  * @attr {boolean} disabled - Disabled.
  * @prop {boolean} pressed - On.
  * @event change - Toggled (toggle mode).
@@ -22,6 +24,7 @@
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { ring, soft, text, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { invoker, commandProperties } from '../../shared/commands.js';
 
 const styles = css`
   /* quiet until hovered */
@@ -78,7 +81,7 @@ const look = css`${intentStyles()}${variantStyles('ghost')}`;
 const LOOK = { variant: 'ghost' };
 
 export class ForgoIconButton extends ForgoBase {
-  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle', 'variant', 'intent', 'color'];
+  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle', 'variant', 'intent', 'color', 'commandfor', 'command'];
 
   constructor() {
     super();
@@ -89,6 +92,7 @@ export class ForgoIconButton extends ForgoBase {
     this._btn.type = 'button';
     this._btn.setAttribute('part', 'button');
     root.appendChild(this._btn);
+    this._invoker = invoker(this, this._btn);
     this._btn.addEventListener('click', () => {
       if (!this.hasAttribute('toggle') || isDisabled(this)) return;
       this.pressed = !this.pressed;
@@ -102,9 +106,14 @@ export class ForgoIconButton extends ForgoBase {
     this._sync('label');
     this._sync('disabled');
     this._sync('pressed');
+    this._invoker.sync();
   }
 
-  attributeChangedCallback(name) { this._sync(name); }
+  disconnectedCallback() { this._invoker.stop(); }
+
+  attributeChangedCallback(name) {
+    if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); } else this._sync(name);
+  }
 
   _sync(name) {
     if (name === 'variant' || name === 'intent' || name === 'color') syncLook(this, this._internals, LOOK);
@@ -126,4 +135,5 @@ export class ForgoIconButton extends ForgoBase {
   focus(opts) { this._btn.focus(opts); }
 }
 
+commandProperties(ForgoIconButton);
 customElements.define('forgo-icon-button', ForgoIconButton);

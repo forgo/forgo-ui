@@ -68,7 +68,7 @@ const SLOT_PRESETS = {
   loading: '<span slot="loading">Fetching…</span>',
 };
 const LEADING = /^(left|icon|start|header|heading|prefix)$/;
-const SKIP_ATTRS = new Set(['name', 'for']);
+const SKIP_ATTRS = new Set(['name', 'for', 'commandfor', 'command']);      // they name something else on the page
 const OPENS = new Set(['forgo-modal', 'forgo-drawer']);
 /* no visible change at rest, by name, or by what the API says about them */
 const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autocomplete', 'inputmode', 'title', 'autofocus', 'spellcheck',

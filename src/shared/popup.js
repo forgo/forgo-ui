@@ -5,6 +5,7 @@
  *   el.open                 is it open? (settable; also the `open` attribute)
  *   el.show()  el.hide()  el.toggle(force?)
  *   'open' / 'close'        events, fired by FloatingController; they don't bubble
+ *   --show --hide --toggle  commands (shared/commands.js), from any button's commandfor
  *
  * A component writes show() and hide(), and:
  *   static observedAttributes = [..., 'open']
@@ -16,6 +17,9 @@
  *                 browser's popover box, and draws a joined field and panel as one
  */
 import { rest, ring, popupShadow } from './look.js';
+import { acceptCommands } from './commands.js';
+
+const listening = new WeakSet();
 
 export function popupApi(Class, isOpen) {
   Object.defineProperty(Class.prototype, 'open', {
@@ -23,6 +27,15 @@ export function popupApi(Class, isOpen) {
     get() { return !!isOpen(this); },
     set(v) { if (v) this.show(); else this.hide(); },
   });
+  /* any button can ask, with no script: commandfor="id" command="--toggle" */
+  const connected = Class.prototype.connectedCallback;
+  Class.prototype.connectedCallback = function connectedCallback() {
+    if (!listening.has(this)) {
+      listening.add(this);
+      acceptCommands(this, { '--show': () => this.show(), '--hide': () => this.hide(), '--toggle': () => this.toggle() });
+    }
+    connected?.call(this);
+  };
   Class.prototype.toggle ??= function toggle(force) {
     if (force ?? !this.open) this.show(); else this.hide();
   };

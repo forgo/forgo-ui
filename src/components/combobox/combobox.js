@@ -66,6 +66,7 @@
  * @csspart option - Each suggestion.
  * @csspart message - Loading / empty / "showing n of m" line.
  */
+import { pressing } from '../../shared/commands.js';
 import { enterMode, closeMode, enterPick, canAdd, markRow, typedRow, enterStyles } from '../../shared/enter-pick.js';
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
@@ -200,7 +201,7 @@ export class ForgoCombobox extends FormControl {
     this._field.addEventListener('input', () => { this._undo = null; this._onInput(); });
     this._field.addEventListener('mousedown', () => { this._undo = null; });
     this._field.addEventListener('keydown', e => this._onKey(e));
-    this._field.addEventListener('blur', () => { this._undo = null; this.hide(); this._commitText(); });
+    this._field.addEventListener('blur', () => { this._undo = null; if (!pressing(this)) this.hide(); this._commitText(); });
     /* open-on="focus": focusing or clicking the field shows suggestions */
     this._field.addEventListener('focus', () => this._suggest());
     this._field.addEventListener('click', () => this._suggest());

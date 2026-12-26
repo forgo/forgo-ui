@@ -40,6 +40,7 @@ function categories(m) {
   if (m.members.length) cats.push(['Properties & methods', table(['Member', 'Type', 'Description'],
     m.members.map(x => [code(x.kind === 'method' ? x.signature || `${x.name}()` : x.name), x.type ? typeCell(x.type.text) : x.kind, x.description]))]);
   if (m.events.length) cats.push(['Events', table(['Event', 'Description'], m.events.map(e => [code(e.name), e.description]))]);
+  if (m.commands?.length) cats.push(['Commands', table(['Command', 'What it does, from any button with commandfor'], m.commands.map(c => [code(c.name), c.description]))]);
   if (m.slots.length) cats.push(['Slots', table(['Slot', 'Description'], m.slots.map(s => [code(s.name || '(default)'), s.description]))]);
   if (m.cssParts.length) cats.push(['Parts', table(['Part', 'Description'], m.cssParts.map(p => [code(`::part(${p.name})`), p.description]))]);
   if (m.cssProperties.length) cats.push(['CSS variables', table(['Variable', 'Otherwise', 'Description'], m.cssProperties.map(p => [code(p.name), otherwise(p.default), p.description]))]);

@@ -25,6 +25,8 @@
  *   composed tree (crossing shadow roots and slots)? Used to restore focus to the trigger only when
  *   focus was actually in the panel, never after an outside click.
  */
+import { pressing } from './commands.js';
+
 export function controlOf(el) {
   if (!el) return null;
   return el.button
@@ -61,6 +63,7 @@ export function focusControl(el, opts) {
 
 export function onFocusLeave(host, fn) {
   host.addEventListener('focusout', e => {
+    if (pressing(host)) return;                    // to a button that's for this very popup: it decides
     if (!(e.relatedTarget && composedContains(host, e.relatedTarget))) fn(e);
   });
 }
