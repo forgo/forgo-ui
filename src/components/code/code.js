@@ -116,7 +116,9 @@ export class ForgoCode extends ForgoBase {
     if (this._code != null) return this._code;
     if (this.hasAttribute('code')) return this.getAttribute('code');
     const tpl = this.querySelector(':scope > template');
-    return dedent(tpl ? tpl.content.textContent : this.textContent);
+    if (!tpl) return dedent(this.textContent);
+    /* markup in it is source, tags and all; plain text is as written, with nothing escaped */
+    return dedent(tpl.content.firstElementChild ? tpl.innerHTML.replaceAll('=""', '') : tpl.content.textContent);
   }
   set code(v) { this._code = v == null ? null : String(v); this._render(); }
 

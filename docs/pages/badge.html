@@ -1,0 +1,68 @@
+<article data-tags="forgo-badge" data-related="alert tags">
+  <h1>Badge</h1>
+  <p class="doc-lede">A word, a count or a dot that says what state something is in.</p>
+
+  <template class="hero">
+<style>
+  .orders { width: min(100%, 420px); border-collapse: collapse; font-size: 0.95rem; }
+  .orders td { padding: 11px 4px; border-bottom: 1px solid var(--forgo-border); }
+  .orders td:last-child { text-align: end; }
+</style>
+<table class="orders">
+  <tr><td>#1043<td>Ada<td><forgo-badge intent="success"><forgo-icon slot="left" name="check"></forgo-icon>Paid</forgo-badge>
+  <tr><td>#1042<td>Linus<td><forgo-badge intent="warn">Awaiting payment</forgo-badge>
+  <tr><td>#1041<td>Grace<td><forgo-badge>Shipped</forgo-badge>
+  <tr><td>#1040<td>Radia<td><forgo-badge intent="danger">Refunded</forgo-badge>
+</table>
+  </template>
+
+  <div class="playground" data-tag="forgo-badge" data-attrs='{"intent":"accent"}' data-content='Beta'></div>
+  <div class="variant-grid" data-tag="forgo-badge" data-content="Label"
+       data-rows='{"variant":["solid","soft","outline","ghost"]}'
+       data-cols='{"intent":["","accent","success","warn","danger"]}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Counts</h3>
+      <p><code>max</code> keeps big ones short. <code>label</code> gives the number a meaning when it’s read aloud: “120 unread”.</p>
+      <template>
+<forgo-badge variant="solid" intent="danger" count="7" label="unread"></forgo-badge>
+<forgo-badge variant="solid" intent="danger" count="120" max="99" label="unread"></forgo-badge>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A dot</h3>
+      <p>Color alone says nothing to some people, so give a dot a <code>label</code>.</p>
+      <template>
+<span><forgo-badge dot intent="success" label="Online"></forgo-badge> Ada</span>
+<span><forgo-badge dot label="Away"></forgo-badge> Grace</span>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Your own meanings</h3>
+      <p>Use any word as an <code>intent</code> and give it a color in your CSS. It works on every component that has one.</p>
+      <template>
+<style>
+  [intent="vip"] { --forgo-intent: #a21caf; }
+</style>
+<forgo-badge intent="vip">VIP</forgo-badge>
+<forgo-badge intent="vip" variant="solid">VIP</forgo-badge>
+<forgo-button intent="vip" variant="soft">Invite to the preview</forgo-button>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+  <forgo-badge intent="accent">Beta</forgo-badge><forgo-badge intent="success">Paid</forgo-badge>
+  <forgo-badge variant="solid" intent="danger">Late</forgo-badge>
+</div>
+    </template>
+    <style data-look="Poster">
+      --forgo-badge-border: #111111;
+      --forgo-badge-radius: 0px;
+    </style>
+    <style data-look="Terminal">--forgo-badge-radius: 0px;</style>
+  </section>
+</article>

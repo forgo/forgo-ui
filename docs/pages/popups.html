@@ -1,0 +1,84 @@
+<article data-related="popover menu select tooltip">
+  <h1>Popups</h1>
+  <p class="doc-lede">
+    Lists, menus, calendars, tooltips: everything that opens beside something else behaves the same way and answers to the same few settings.
+  </p>
+
+  <template class="hero">
+<style>
+  .try { display: grid; gap: 20px; width: min(100%, 400px); }
+  .try > div { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>
+<div class="try" id="try">
+  <forgo-slider id="gap" aria-label="Gap" max="16" value="0" show-value value-text="{value}px gap"></forgo-slider>
+  <div>
+    <forgo-select id="plan" aria-label="Plan" width="130" value="pro" search="false">
+      <option value="free">Free</option><option value="pro">Pro</option><option value="team">Team</option>
+    </forgo-select>
+    <forgo-date-picker aria-label="From" value="2026-10-01"></forgo-date-picker>
+    <forgo-menu placement="bottom-start"><forgo-button>More</forgo-button>
+      <forgo-menu-item>Rename</forgo-menu-item><forgo-menu-item>Duplicate</forgo-menu-item></forgo-menu>
+  </div>
+</div>
+<script type="module">
+  const [gap, area, plan] = ['gap', 'try', 'plan'].map(id => document.getElementById(id));
+  const set = () => area.style.setProperty('--forgo-popup-gap', `${gap.value}px`);
+  gap.addEventListener('input', () => { set(); plan.show(); });
+  gap.addEventListener('click', () => { plan.hide(); plan.show(); }); // what a click opens, it doesn’t close
+  set();
+</script>
+  </template>
+
+  <section id="gap-section">
+    <h2>The gap</h2>
+    <p>
+      At 0 a list joins its field: they share an edge, and the corners that touch are square. With any gap they’re two separate shapes. The most
+      specific setting wins.
+    </p>
+    <table>
+      <thead><tr><th scope="col">For</th><th scope="col">Write</th></tr></thead>
+      <tr><td>One of them<td><code>offset="6"</code>
+      <tr><td>One kind<td><code>--forgo-select-popup-gap: 6px</code>
+      <tr><td>All of them<td><code>--forgo-popup-gap: 6px</code>
+      <tr><td>If you say nothing<td>0 for fields, 4px for menus and popovers, 6px for tooltips
+    </table>
+  </section>
+
+  <section id="same">
+    <h2>What they share</h2>
+    <table>
+      <thead><tr><th scope="col">To</th><th scope="col">Use</th></tr></thead>
+      <tr><td>Open and close from code<td><code>open</code>, <code>show()</code>, <code>hide()</code>, <code>toggle()</code>
+      <tr><td>Know when it happens<td>The <code>open</code> and <code>close</code> events. They don’t bubble
+      <tr><td>Choose a side<td><code>placement="bottom-start"</code>. It turns around when there’s no room
+      <tr><td>Set how wide a list is<td><code>popup-width="content"</code>, or a length
+      <tr><td>Change every shadow<td><code>--forgo-popup-shadow</code>
+      <tr><td>Keep joined corners round<td><code>--forgo-popup-joined-radius</code>
+      <tr><td>Stay joined across a small gap<td><code>--forgo-popup-joined-distance</code>
+    </table>
+  </section>
+
+  <section id="manners">
+    <h2>Manners</h2>
+    <p>
+      They’re drawn above everything and can’t be clipped by a box around them. <kbd>Esc</kbd> closes only the top one and puts you back where
+      you were. A click elsewhere closes them without taking focus from what you clicked. One closes when you tab out of it, or when the thing it
+      belongs to scrolls out of view.
+    </p>
+  </section>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Opened by something else</h3>
+      <p>Any button of yours can open one.</p>
+      <template>
+<forgo-button id="pick">Choose a date</forgo-button>
+<forgo-date-picker id="when" aria-label="When"></forgo-date-picker>
+<script type="module">
+  const when = document.getElementById('when');
+  document.getElementById('pick').addEventListener('click', () => when.show());
+</script>
+      </template>
+    </div>
+  </section>
+</article>

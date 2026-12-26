@@ -1,0 +1,95 @@
+<article data-tags="forgo-toolbar" data-related="icon-button segmented menu">
+  <h1>Toolbar</h1>
+  <p class="doc-lede">
+    Puts controls in a row and makes them one stop for Tab, so a keyboard gets past twelve buttons in one press.
+  </p>
+
+  <template class="hero">
+<style>
+  .write { display: grid; gap: 10px; width: min(100%, 460px); }
+  .write [contenteditable] { min-height: 80px; outline: none; font-size: 1rem; line-height: 1.6; }
+</style>
+<div class="write">
+  <forgo-toolbar aria-label="Formatting" variant="soft">
+    <forgo-icon-button data-do="undo" icon="undo" label="Undo"></forgo-icon-button>
+    <forgo-icon-button data-do="redo" icon="redo" label="Redo"></forgo-icon-button>
+    <hr>
+    <forgo-icon-button data-do="bold" icon="bold" label="Bold"></forgo-icon-button>
+    <forgo-icon-button data-do="italic" icon="italic" label="Italic"></forgo-icon-button>
+    <forgo-icon-button data-do="underline" icon="underline" label="Underline"></forgo-icon-button>
+  </forgo-toolbar>
+  <div contenteditable role="textbox" aria-multiline="true" aria-label="Letter">
+    Dear Ada, select <b>some of this</b> and press a button.
+  </div>
+</div>
+<script type="module">
+  document.querySelectorAll('[data-do]').forEach(button => {
+    button.addEventListener('mousedown', event => event.preventDefault()); // keep the selection
+    button.addEventListener('click', () => document.execCommand(button.dataset.do));
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-toolbar" data-attrs='{"aria-label":"Formatting","variant":"soft"}'
+       data-content='<forgo-icon-button toggle icon="undo" label="Undo"></forgo-icon-button><forgo-icon-button icon="redo" label="Redo" disabled></forgo-icon-button><hr><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><forgo-icon-button toggle icon="underline" label="Underline"></forgo-icon-button><hr><forgo-icon-button icon="trash" label="Clear formatting"></forgo-icon-button>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>All kinds of controls</h3>
+      <p>They take the toolbar’s <code>size</code>. An <code>&lt;hr&gt;</code> separates groups.</p>
+      <template>
+<forgo-toolbar aria-label="Text" variant="soft" size="sm">
+  <forgo-segmented aria-label="Block" values="Text,H1,H2" value="Text"></forgo-segmented>
+  <hr>
+  <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+  <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+  <hr>
+  <forgo-button variant="solid" intent="accent">Publish</forgo-button>
+</forgo-toolbar>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>With a text field</h3>
+      <p>A field keeps the keys it needs: the arrows move its caret, and leave it only at either end.</p>
+      <template>
+<forgo-toolbar aria-label="Find in page">
+  <forgo-input aria-label="Find" placeholder="Find…" width="180"></forgo-input>
+  <forgo-icon-button icon="chevron-left" label="Previous match"></forgo-icon-button>
+  <forgo-icon-button icon="chevron-right" label="Next match"></forgo-icon-button>
+</forgo-toolbar>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Upright</h3>
+      <p>Then <kbd>↑</kbd> and <kbd>↓</kbd> move through it.</p>
+      <template>
+<forgo-toolbar aria-label="Tools" orientation="vertical" variant="soft">
+  <forgo-icon-button icon="pencil" label="Draw"></forgo-icon-button>
+  <forgo-icon-button icon="copy" label="Duplicate"></forgo-icon-button>
+  <hr>
+  <forgo-icon-button icon="trash" label="Delete"></forgo-icon-button>
+</forgo-toolbar>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-toolbar aria-label="Text" variant="soft">
+  <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+  <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+  <hr>
+  <forgo-icon-button icon="trash" label="Clear"></forgo-icon-button>
+</forgo-toolbar>
+    </template>
+    <style data-look="Round">--forgo-toolbar-radius: 99px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>Into the toolbar, to the control used last, and out again
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>The control before or after
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>First or last control
+    </table>
+  </section>
+</article>

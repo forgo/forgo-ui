@@ -1,0 +1,67 @@
+<article data-tags="forgo-color-picker" data-related="color-swatch">
+  <h1>Color picker</h1>
+  <p class="doc-lede">
+    Pick a color by eye or by number. It’s always open; for one behind a small button, use <a href="?name=color-swatch">Color swatch</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }
+  .brand > div { display: grid; gap: 12px; width: 200px; }
+</style>
+<div class="brand">
+  <forgo-color-picker id="brand" aria-label="Brand color" value="#7c3aed"
+    palette="#ef4444, #f59e0b, #22c55e, #0ea5e9, #7c3aed, #ec4899"></forgo-color-picker>
+  <div id="sample">
+    <forgo-button variant="solid" intent="accent">Follow</forgo-button>
+    <forgo-button variant="soft" intent="accent">Message</forgo-button>
+    <forgo-switch checked>Notify me</forgo-switch>
+    <forgo-progress aria-label="Profile" value="70"></forgo-progress>
+  </div>
+</div>
+<script type="module">
+  const brand = document.getElementById('brand'), sample = document.getElementById('sample');
+  const paint = () => sample.style.setProperty('--forgo-accent', brand.value);
+  brand.addEventListener('input', paint);
+  paint();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-color-picker" data-attrs='{"aria-label":"Accent color","name":"accent","value":"#6d9cff","palette":"#ef4444, #f59e0b, #22c55e, #0ea5e9, #6d9cff, #a855f7, #ec4899, #64748b"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Named colors</h3>
+      <p>Use <code>&lt;option&gt;</code> elements to give the palette names people can hear as well as see.</p>
+      <template>
+<forgo-color-picker aria-label="Label color" value="#e11d48">
+  <option value="#e11d48">Rose</option><option value="#0ea5e9">Sky</option>
+  <option value="#16a34a">Moss</option><option value="#f59e0b">Amber</option>
+</forgo-color-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>See-through colors</h3>
+      <p><code>alpha</code> adds opacity. The value becomes <code>#rrggbbaa</code>.</p>
+      <template>
+<forgo-color-picker aria-label="Overlay" value="#0ea5e980" alpha format="rgb"></forgo-color-picker>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-color-picker aria-label="Color" value="#0ea5e9" style="--forgo-color-picker-width: 100%"></forgo-color-picker>
+    </template>
+    <style data-look="Round">--forgo-color-picker-radius: 12px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In the square, less or more vivid
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the square, lighter or darker
+      <tr><td><kbd>Shift</kbd> and an arrow<td>Ten times as far
+      <tr><td><kbd>Tab</kbd><td>The square, hue, opacity, the numbers, then the palette
+    </table>
+  </section>
+</article>

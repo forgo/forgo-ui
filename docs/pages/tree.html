@@ -1,0 +1,114 @@
+<article data-tags="forgo-tree, forgo-tree-item" data-related="accordion menu">
+  <h1>Tree</h1>
+  <p class="doc-lede">Things inside things: folders, settings, an outline. Items nest in the HTML the way they nest on screen.</p>
+
+  <template class="hero">
+<style>
+  .files { display: grid; gap: 14px; width: 280px; }
+  .files output { font: 0.75rem var(--forgo-font-mono); color: var(--forgo-fg-muted); }
+</style>
+<div class="files">
+  <forgo-tree id="files" aria-label="Files">
+    <forgo-tree-item value="recipes" expanded>
+      <forgo-icon slot="icon" name="folder" fit></forgo-icon>Recipes
+      <forgo-tree-item value="recipes/bread" expanded>
+        <forgo-icon slot="icon" name="folder" fit></forgo-icon>Bread
+        <forgo-tree-item value="recipes/bread/sourdough.md" selected>
+          <forgo-icon slot="icon" name="file" fit></forgo-icon>sourdough.md</forgo-tree-item>
+        <forgo-tree-item value="recipes/bread/focaccia.md">
+          <forgo-icon slot="icon" name="file" fit></forgo-icon>focaccia.md
+          <forgo-badge slot="end" size="xs" intent="accent">new</forgo-badge></forgo-tree-item>
+      </forgo-tree-item>
+      <forgo-tree-item value="recipes/soup.md">
+        <forgo-icon slot="icon" name="file" fit></forgo-icon>soup.md</forgo-tree-item>
+    </forgo-tree-item>
+    <forgo-tree-item value="shopping.md">
+      <forgo-icon slot="icon" name="file" fit></forgo-icon>shopping.md</forgo-tree-item>
+  </forgo-tree>
+  <output id="path"></output>
+</div>
+<script type="module">
+  const files = document.getElementById('files'), path = document.getElementById('path');
+  const show = () => { path.textContent = files.value; };
+  files.addEventListener('change', show);
+  show();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-tree" data-attrs='{"aria-label":"Project files"}'
+       data-content='<forgo-tree-item value="src" expanded><forgo-icon slot="icon" name="folder" fit></forgo-icon>src<forgo-tree-item value="src/index.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>index.js</forgo-tree-item><forgo-tree-item value="src/components"><forgo-icon slot="icon" name="folder" fit></forgo-icon>components<forgo-tree-item value="src/components/tree.js"><forgo-icon slot="icon" name="file" fit></forgo-icon>tree.js</forgo-tree-item></forgo-tree-item></forgo-tree-item><forgo-tree-item value="package.json"><forgo-icon slot="icon" name="file" fit></forgo-icon>package.json</forgo-tree-item>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>For getting around</h3>
+      <p>With <code>selection="none"</code> nothing stays selected; <code>select</code> says which one was pressed.</p>
+      <template>
+<forgo-tree aria-label="Settings" selection="none" style="width: 240px">
+  <forgo-tree-item expanded>Account
+    <forgo-tree-item><forgo-icon slot="icon" name="user" fit></forgo-icon>Profile</forgo-tree-item>
+    <forgo-tree-item><forgo-icon slot="icon" name="key" fit></forgo-icon>Security</forgo-tree-item>
+  </forgo-tree-item>
+  <forgo-tree-item>Workspace
+    <forgo-tree-item>Members</forgo-tree-item>
+    <forgo-tree-item disabled>Billing</forgo-tree-item>
+  </forgo-tree-item>
+</forgo-tree>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Several at once</h3>
+      <p>Shift for a run of items, <kbd>⌘</kbd> or <kbd>Ctrl</kbd> for one more.</p>
+      <template>
+<forgo-tree aria-label="Photos" selection="multiple" style="width: 240px">
+  <forgo-tree-item selected>beach.jpg</forgo-tree-item>
+  <forgo-tree-item selected>dunes.jpg</forgo-tree-item>
+  <forgo-tree-item>harbor.jpg</forgo-tree-item>
+</forgo-tree>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Load it when it’s opened</h3>
+      <p>A <code>lazy</code> item can be opened before it has children, and shows “Loading…” until you add them.</p>
+      <template>
+<forgo-tree id="remote" aria-label="Remote folders" style="width: 240px">
+  <forgo-tree-item lazy>Archive 2025</forgo-tree-item>
+  <forgo-tree-item lazy>Archive 2024</forgo-tree-item>
+</forgo-tree>
+<script type="module">
+  document.getElementById('remote').addEventListener('toggle', async event => {
+    const folder = event.target;
+    if (!event.detail.expanded || folder.items.length) return;
+    await new Promise(done => setTimeout(done, 700)); // your fetch() goes here
+    folder.append(...['January', 'February', 'March'].map(name => {
+      const item = document.createElement('forgo-tree-item');
+      item.textContent = name;
+      return item;
+    }));
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-tree aria-label="Files">
+  <forgo-tree-item expanded>docs<forgo-tree-item selected>theme.md</forgo-tree-item><forgo-tree-item>nav.md</forgo-tree-item></forgo-tree-item>
+</forgo-tree>
+    </template>
+    <style data-look="Poster">--forgo-tree-bg-selected: #ffd60a;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>The tree is one stop for Tab.</p>
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>The item above or below
+      <tr><td><kbd>→</kbd><td>Opens a branch, then goes into it
+      <tr><td><kbd>←</kbd><td>Closes a branch, then goes to its parent
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Selects
+      <tr><td><kbd>*</kbd><td>Opens every branch at this level
+      <tr><td>Letters<td>Jump to an item by name
+      <tr><td><kbd>Shift</kbd> <kbd>↑</kbd> <kbd>↓</kbd><td>When several can be selected, adds the next one
+    </table>
+  </section>
+</article>

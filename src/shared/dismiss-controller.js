@@ -12,8 +12,15 @@
  * The click that opens it never closes it: an app's own button can call show()
  * from its click handler, though that same click then travels on to the document.
  *
+ * A click counts even if what was clicked stops it from travelling (another
+ * popup's trigger, an app's own handler): it's noticed on the way down, and
+ * acted on once its own handlers have run, so a button that toggles still can.
+ *
  * Popups inside popups: Escape goes to the one opened last, and only to it,
  * whether that one listens here or handles the key itself (`escape: false`).
+ *
+ * belongsTo(element, host): clicks in `element` count as inside the popup of `host`
+ * (a side panel that adjusts it, say), so they don't close it.
  *
  * Usage:
  *   this._dismiss = new DismissController({
@@ -25,6 +32,9 @@
  *   this._dismiss.disable();  // on close
  *   this._dismiss.destroy();
  */
+
+const _belongs = new WeakMap();
+export function belongsTo(element, host) { _belongs.set(element, host); }
 
 /** group name -> Set of enabled controllers in that group */
 const _groups = new Map();
@@ -45,9 +55,18 @@ export class DismissController {
   constructor(opts) {
     this.opts = opts || {};
     this._enabled = false;
-    this._onClick = e => {
-      if (e.timeStamp <= this._since) return;            // it began before this opened: the click that did it
-      if (!this.opts.isInside(e.target)) this.opts.onDismiss();
+    const judge = (at, target) => {
+      if (!this._enabled || at <= this._since) return;   // it began before this opened: the click that did it
+      if (!inside(target)) this.opts.onDismiss();
+    };
+    const inside = target => {
+      for (let n = target; n; n = n.parentNode) if (_belongs.has(n) && this.opts.isInside(_belongs.get(n))) return true;
+      return this.opts.isInside(target);
+    };
+    this._onClick = e => { this._arrived = e; judge(e.timeStamp, e.target); };
+    this._onClickDown = e => {
+      const { timeStamp, target } = e, was = inside(target);       // before a handler moves things about
+      setTimeout(() => { if (!was && this._arrived !== e) judge(timeStamp, target); });
     };
     this._onKeydown = e => {
       if (e.key !== 'Escape' || _top !== this || e.defaultPrevented) return;
@@ -71,6 +90,7 @@ export class DismissController {
     if (!_stack.length) document.addEventListener('keydown', _noteTop, true);
     _stack.push(this);
     document.addEventListener('click', this._onClick);
+    document.addEventListener('click', this._onClickDown, true);
     if (this.opts.escape !== false) document.addEventListener('keydown', this._onKeydown);
   }
 
@@ -80,6 +100,8 @@ export class DismissController {
     _stack.splice(_stack.indexOf(this), 1);
     if (!_stack.length) document.removeEventListener('keydown', _noteTop, true);
     document.removeEventListener('click', this._onClick);
+    document.removeEventListener('click', this._onClickDown, true);
+    this._arrived = null;
     document.removeEventListener('keydown', this._onKeydown);
     const group = this.opts.group;
     if (group && _groups.has(group)) _groups.get(group).delete(this);

@@ -11,7 +11,7 @@
  * @wraps input
  * @attr {string} value - Native: Initial values, delimiter-separated.
  * @attr {string} placeholder - Native: Placeholder text.
- * @attr {string} [delimiter=,] - Commits an entry as it's typed.
+ * @attr {string} delimiter - A character that commits an entry as it's typed (Enter always does), and joins the value (else a comma).
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").

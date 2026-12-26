@@ -47,6 +47,14 @@ suite('forgo-combobox', api => {
   focusFlowContract(api, popup);
   lifecycleContract(api, popup);
 
+  test('the placeholder shows from the start, and follows the attribute', async ({ mount, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="City" placeholder="A city"></forgo-combobox>');
+    const field = host.shadowRoot.querySelector('input');
+    await expect(() => field.placeholder).toBe('A city');
+    host.setAttribute('placeholder', 'A town');
+    await expect(() => field.placeholder).toBe('A town');
+  });
+
   test('typing filters, opens, and highlights the match', async ({ mount, user, expect }) => {
     const host = await mount(markup('aria-label="City"'));
     await user.click(field(host));

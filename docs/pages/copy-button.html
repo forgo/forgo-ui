@@ -1,0 +1,42 @@
+<article data-tags="forgo-copy-button" data-related="code icon-button">
+  <h1>Copy button</h1>
+  <p class="doc-lede">Copies some text and shows that it did. The same is said aloud to screen readers.</p>
+
+  <template class="hero">
+<style>
+  .key { display: flex; align-items: center; gap: 8px; }
+</style>
+<div class="key">
+  <forgo-input size="lg" id="link" aria-label="Invite link" readonly width="280"
+    value="https://forgo.shop/join/7f3k2"></forgo-input>
+  <forgo-copy-button size="lg" for="link" label="Copy invite link"></forgo-copy-button>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-copy-button" data-attrs='{"value":"npm i forgo-ui"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Copy a value, or a field</h3>
+      <p><code>value</code> is the text itself. <code>for</code> names an element: its value is copied, or its text.</p>
+      <template>
+<forgo-copy-button value="npm i forgo-ui"></forgo-copy-button>
+<span><b id="code">SPRING-24</b> <forgo-copy-button for="code" label="Copy code"></forgo-copy-button></span>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>With words</h3>
+      <p>Content turns it into a text button.</p>
+      <template>
+<forgo-copy-button value="SPRING-24">Copy code</forgo-copy-button>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<span>SPRING-24 <forgo-copy-button value="SPRING-24"></forgo-copy-button></span>
+    </template>
+    <style data-look="Round">--forgo-copy-button-success: light-dark(#7c3aed, #a78bfa);</style>
+  </section>
+</article>

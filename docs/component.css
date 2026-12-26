@@ -34,7 +34,13 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .recipe { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
 .recipe p { margin-top: 4px; font-size: var(--forgo-font-size-sm); line-height: 1.6; }
 .recipe .example-preview { padding: 20px; border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); background: var(--forgo-surface-sunken); }
-.recipe .example-preview > forgo-select:not([width]) { max-width: 280px; }
+.recipe .example-preview > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 280px; }
+.recipe .example-preview > :is(forgo-textarea, forgo-file-drop) { width: min(100%, 420px); }
+.recipe .example-preview > :is(forgo-slider, forgo-progress, forgo-meter):not([vertical], [width]) { width: min(100%, 420px); }
+.recipe .example-preview { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe .example-preview > :is(p, forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder, forgo-accordion, forgo-accordion-item, forgo-code):not([style*="width"]) { width: 100%; }
+.recipe .example-preview > p { margin: 0; }
+.recipe .example-preview > forgo-alert { flex: 0 1 100%; }
 .recipe form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .recipe output { font: var(--forgo-font-size-xs) var(--forgo-font-mono); color: var(--forgo-fg-2); }
 @container (max-width: 720px) {
@@ -43,12 +49,16 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 }
 
 /* looks */
-.look-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.look-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 860px) { .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 440px) { .look-grid { grid-template-columns: minmax(0, 1fr); } }
 .look {
   display: flex; flex-direction: column; gap: 6px; padding: 28px 20px 36px;
   border: 1px solid var(--forgo-border); border-radius: 8px; background: var(--forgo-bg); color: var(--forgo-fg);
   font: var(--forgo-font-size-sm) var(--forgo-font-sans); outline: 2px solid transparent; outline-offset: 2px;
 }
+.look { min-width: 0; }
+.look > * { max-width: 100%; }
 .look[data-current] { outline-color: var(--forgo-accent); }
 .looks > forgo-segmented { margin: 16px 0 10px; }
 
@@ -61,8 +71,17 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .doc-scroll { overflow-x: auto; }
 .looks + .doc-scroll { margin-top: 32px; }
 
+.doc-related { margin: -8px 0 20px; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-muted); }
+.doc-tag { margin: 28px 0 10px; }
+section > h2 + p + .doc-tag { margin-top: 0; }
+
 .doc .api { margin: 0; padding: 0; border: 0; }
-.doc .api-title, .doc .api-tag { display: none; }
+.doc .api-title, .doc [data-api]:not(.several) .api-tag { display: none; }
+.doc [data-api] .api-element + .api-element { margin-top: 40px; }
+.doc .api-tag code { padding: 0; background: none; }
+
+/* swatches in tables */
+.sw { display: inline-block; width: 40px; height: 20px; vertical-align: middle; border: 1px solid var(--forgo-border); border-radius: 4px; }
 
 @media (max-width: 720px) { .doc { padding: 24px 16px 64px; } }
 .doc .api-table { font-size: var(--forgo-font-size-sm); }
@@ -70,5 +89,6 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .doc .pg-title { display: none; }
 .doc .pg-toolbar { justify-content: flex-end; }
 .doc .playground { border-color: var(--forgo-border); margin: 0; }
-.doc .pg-stage > forgo-select:not([width]) { max-width: 260px; }
-.doc p code { padding: 1px 5px; font-size: 0.85em; }
+.doc .pg-stage > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 260px; }
+.doc .pg-stage > forgo-textarea { width: min(100%, 360px); }
+.doc p code { padding: 1px 5px; font-size: 0.85em; white-space: nowrap; }

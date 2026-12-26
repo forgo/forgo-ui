@@ -1,46 +1,46 @@
 /**
- * nav.js — every component the docs cover, by group, in one list.
+ * nav.js — every page of the docs, by group, in one list.
  *
- *   GROUPS → [[group, [[label, name | { old: section }], …]], …]
- *     name: its page is docs/pages/<name>.html; { old }: still a section of the one-page showcase
+ *   GROUPS → [[group, { name: label }], …]   name: docs/pages/<name>.html
+ *   PAGES → every name     labelOf(name) → its label
  *   navLinks(current) → a <nav>'s groups of links, `current` marked
  */
-const old = section => ({ old: section });
 export const GROUPS = [
-  ['Form', [
-    ['Button', old('button')], ['Checkbox', old('checkbox')], ['Color picker', old('color')], ['Color swatch', old('color')],
-    ['Combobox', old('combobox')], ['Creatable', old('creatable')], ['Date picker', old('date-picker')], ['Datetime picker', old('datetime-picker')],
-    ['File drop', old('file-drop')], ['Input', old('input')], ['Multiselect', old('select')], ['Number field', old('number-field')],
-    ['Radio group', old('radio-group')], ['Segmented', old('segmented')], ['Select', 'select'], ['Slider', old('slider')],
-    ['Switch', old('switch')], ['Tags', old('select')], ['Textarea', old('textarea')], ['Time picker', old('time-picker')],
-  ]],
-  ['Display', [
-    ['Alert', old('alert')], ['Badge', old('badge')], ['Code', old('code')], ['Code editor', old('code-editor')], ['Copy button', old('code')],
-    ['Icon', old('icon')], ['Icon button', old('icon')], ['Meter', old('progress')], ['Progress', old('progress')],
-  ]],
-  ['Navigation', [['Accordion', old('accordion')], ['Tabs', old('tabs')], ['Toolbar', old('toolbar')], ['Tree', old('tree')]]],
-  ['Layout', [['Layout', old('layout')], ['Scroll area', old('scroll-area')], ['Splitter', old('splitter')]]],
-  ['Overlays', [
-    ['Context menu', old('popover-menu')], ['Drawer', old('drawer')], ['Menu', old('popover-menu')], ['Modal', old('modal')],
-    ['Popover', old('popover-menu')], ['Toast', old('modal')], ['Tooltip', old('tooltip')],
-  ]],
+  ['Foundations', { theme: 'Theme', sizes: 'Sizes', popups: 'Popups' }],
+  ['Form', {
+    button: 'Button', checkbox: 'Checkbox', 'color-picker': 'Color picker', 'color-swatch': 'Color swatch', combobox: 'Combobox',
+    creatable: 'Creatable', 'date-picker': 'Date picker', 'datetime-picker': 'Datetime picker', 'file-drop': 'File drop', input: 'Input',
+    multiselect: 'Multiselect', 'number-field': 'Number field', 'radio-group': 'Radio group', segmented: 'Segmented', select: 'Select',
+    slider: 'Slider', switch: 'Switch', tags: 'Tags', textarea: 'Textarea', 'time-picker': 'Time picker',
+  }],
+  ['Display', {
+    alert: 'Alert', badge: 'Badge', code: 'Code', 'code-editor': 'Code editor', 'copy-button': 'Copy button', icon: 'Icon',
+    'icon-button': 'Icon button', meter: 'Meter', progress: 'Progress',
+  }],
+  ['Navigation', { accordion: 'Accordion', tabs: 'Tabs', toolbar: 'Toolbar', tree: 'Tree' }],
+  ['Layout', { layout: 'Layout', 'scroll-area': 'Scroll area', splitter: 'Splitter' }],
+  ['Overlays', {
+    'context-menu': 'Context menu', drawer: 'Drawer', menu: 'Menu', modal: 'Modal', popover: 'Popover', toast: 'Toast', tooltip: 'Tooltip',
+  }],
 ];
 
-export const PAGES = GROUPS.flatMap(([, items]) => items.map(([, to]) => to)).filter(to => typeof to === 'string');
+const LABELS = Object.assign({}, ...GROUPS.map(([, pages]) => pages));
+export const PAGES = Object.keys(LABELS);
+export const labelOf = name => LABELS[name] || name;
 
 export function navLinks(current) {
-  return GROUPS.map(([title, items]) => {
+  return GROUPS.map(([title, pages]) => {
     const group = document.createElement('div');
     group.className = 'showcase-nav-group';
     const heading = document.createElement('div');
     heading.className = 'showcase-nav-heading';
     heading.textContent = title;
-    group.append(heading, ...items.map(([label, to]) => {
+    group.append(heading, ...Object.entries(pages).map(([name, label]) => {
       const a = document.createElement('a');
       a.className = 'showcase-nav-link';
       a.textContent = label;
-      a.href = to.old ? `./components_showcase.html#${to.old}` : `./component.html?name=${to}`;
-      if (to === current) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
+      a.href = `./component.html?name=${name}`;
+      if (name === current) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
       return a;
     }));
     return group;

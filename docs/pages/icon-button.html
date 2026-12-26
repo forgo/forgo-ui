@@ -1,0 +1,64 @@
+<article data-tags="forgo-icon-button" data-related="button toolbar icon">
+  <h1>Icon button</h1>
+  <p class="doc-lede">A button with only an icon, for actions people know by sight. Its <code>label</code> is what everyone else hears.</p>
+
+  <template class="hero">
+<style>
+  .player { display: flex; align-items: center; gap: 6px; }
+  .player span { min-width: 150px; font-size: 0.95rem; }
+</style>
+<div class="player">
+  <span id="track">Goldberg Variations</span>
+  <forgo-icon-button size="lg" toggle icon="check" label="In your library" pressed></forgo-icon-button>
+  <forgo-icon-button size="lg" icon="copy" id="link" label="Copy link"></forgo-icon-button>
+  <forgo-icon-button size="lg" icon="trash" id="remove" label="Remove" intent="danger"></forgo-icon-button>
+</div>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.getElementById('link').addEventListener('click', () => ForgoToast.ok('Link copied'));
+  document.getElementById('remove').addEventListener('click', () => {
+    document.getElementById('track').textContent = 'Removed';
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-icon-button" data-attrs='{"icon":"pencil","label":"Edit"}'
+       data-controls='[{"attr":"icon","type":"icon","label":"icon"}]'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>On and off</h3>
+      <p>With <code>toggle</code> a click flips <code>pressed</code>, and it’s announced as a toggle button.</p>
+      <template>
+<forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+<forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Louder</h3>
+      <p>It’s <code>ghost</code> by default. The variants and intents are the same as a <a href="?name=button">button</a>’s.</p>
+      <template>
+<forgo-icon-button variant="solid" intent="accent" icon="plus" label="New"></forgo-icon-button>
+<forgo-icon-button variant="soft" icon="filter" label="Filter"></forgo-icon-button>
+<forgo-icon-button variant="outline" icon="upload" label="Upload"></forgo-icon-button>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="display: flex; gap: 6px">
+  <forgo-icon-button variant="solid" intent="accent" icon="plus" label="New"></forgo-icon-button>
+  <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
+  <forgo-icon-button icon="trash" label="Delete" intent="danger"></forgo-icon-button>
+</div>
+    </template>
+    <style data-look="Poster">--forgo-icon-button-border: #111111;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Presses it, or flips a toggle
+    </table>
+  </section>
+</article>

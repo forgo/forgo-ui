@@ -1,0 +1,102 @@
+<article data-tags="forgo-tooltip" data-related="popover">
+  <h1>Tooltip</h1>
+  <p class="doc-lede">
+    A line of help behind a small icon. It opens on hover, on focus and on a tap. The library also uses tooltips to show any text it had to cut
+    off, and you can do the same with yours.
+  </p>
+
+  <template class="hero">
+<style>
+  .token { display: grid; gap: 6px; width: min(100%, 300px); font-size: 0.95rem; }
+  .token span { display: flex; align-items: center; gap: 6px; }
+</style>
+<div class="token">
+  <span>API key
+    <forgo-tooltip text="Anyone with this key can read your orders. You can replace it at any time."></forgo-tooltip></span>
+  <forgo-input size="lg" type="password" aria-label="API key" value="fk_live_7f3k2a91" readonly></forgo-input>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-tooltip" data-attrs='{"text":"Used to authenticate requests."}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Any side</h3>
+      <p>It turns around when there isn’t room.</p>
+      <template>
+<div style="display: flex; gap: 20px">
+  <forgo-tooltip placement="top" text="Above"></forgo-tooltip>
+  <forgo-tooltip placement="right" text="On the right"></forgo-tooltip>
+  <forgo-tooltip placement="bottom" text="Below"></forgo-tooltip>
+  <forgo-tooltip placement="left" text="On the left"></forgo-tooltip>
+</div>
+      </template>
+    </div>
+  </section>
+
+  <section id="cut-off-text">
+    <h2>Text that’s cut off</h2>
+    <p>
+      Whenever a component ends its text in “…”, resting the pointer on it or moving to it with the keyboard shows all of it. Nothing to set
+      up, and nothing appears when the text fits.
+    </p>
+    <div class="recipe">
+      <h3>Built in</h3>
+      <p>In fields, lists, menus, buttons, tabs and trees.</p>
+      <template>
+<forgo-select aria-label="Region" width="190" value="eu">
+  <option value="eu">Europe, Middle East and Africa (Frankfurt)</option>
+  <option value="us">North America, east coast (Virginia)</option>
+</forgo-select>
+<forgo-button style="width: 190px">Export the quarterly figures as CSV</forgo-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Off</h3>
+      <p><code>no-tooltip</code> works on one element, or on anything around it.</p>
+      <template>
+<forgo-button no-tooltip style="width: 190px">Export the quarterly figures as CSV</forgo-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>For your own text</h3>
+      <p><code>cutTextTooltips</code> covers an element and all that’s in it, now and later. Drag the corner: the tooltips go away as the text
+        fits.</p>
+      <template>
+<style>
+  .narrow { width: 380px; max-width: 100%; padding-bottom: 12px; }
+  .narrow { overflow: hidden; resize: horizontal; }
+  .narrow table { width: 100%; table-layout: fixed; }
+  .narrow td { padding: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+<div class="narrow">
+  <table id="papers">
+    <tr><td>quarterly-report-final-v3.pdf<td>/finance/2026/q3/for-the-board
+    <tr><td>supplier-contracts-signed.zip<td>/legal/contracts
+  </table>
+</div>
+<script type="module">
+  import { cutTextTooltips } from 'forgo-ui';
+  cutTextTooltips(document.getElementById('papers'));
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<span>Fee <forgo-tooltip text="1.4% and €0.25 for each payment."></forgo-tooltip></span>
+    </template>
+    <style data-look="Poster">
+      --forgo-tooltip-bg: #111111;
+      --forgo-tooltip-fg: #ffffff;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>Reaches the icon, which opens the tip
+      <tr><td><kbd>Esc</kbd><td>Closes the tip without leaving the icon
+    </table>
+  </section>
+</article>

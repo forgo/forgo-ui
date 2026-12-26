@@ -1,0 +1,66 @@
+<article data-tags="forgo-number-field" data-related="slider input">
+  <h1>Number field</h1>
+  <p class="doc-lede">
+    A number you can type, step or hold down a key for. What you type is checked, never quietly changed.
+  </p>
+
+  <template class="hero">
+<style>
+  .order { display: flex; align-items: center; gap: 20px; font-size: 1.05rem; }
+  .order b { min-width: 5ch; text-align: end; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+</style>
+<div class="order">
+  <span>Sourdough, €4.50</span>
+  <forgo-number-field id="loaves" size="lg" aria-label="Loaves" value="2" min="1" max="12" width="120"></forgo-number-field>
+  <b id="price"></b>
+</div>
+<script type="module">
+  const loaves = document.getElementById('loaves'), price = document.getElementById('price');
+  const show = () => {
+    price.textContent = loaves.checkValidity() ? `€${(loaves.valueAsNumber * 4.5).toFixed(2)}` : '—';
+  };
+  loaves.addEventListener('input', show);
+  show();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-number-field" data-attrs='{"aria-label":"Quantity","value":"1","min":"0","max":"10"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Within limits</h3>
+      <p>Each button goes gray at its limit. Type 99 and the field says it’s too much, and keeps what you typed.</p>
+      <template>
+<forgo-number-field aria-label="Guests" value="2" min="1" max="8" width="120"></forgo-number-field>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Decimals</h3>
+      <p><code>step</code> sets how fine it goes. <code>step="any"</code> takes any number and steps by 1.</p>
+      <template>
+<forgo-number-field aria-label="Price" value="9.99" min="0" step="0.01" width="120"></forgo-number-field>
+<forgo-number-field aria-label="Latitude" value="52.3702" step="any" width="140"></forgo-number-field>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-number-field aria-label="Seats" value="4" min="1"></forgo-number-field>
+    </template>
+    <style data-look="Round">--forgo-number-field-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-number-field-bg: #ffffff;
+      --forgo-number-field-h: 36px;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>One step up or down
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd><td>Ten steps
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>The smallest or largest allowed
+      <tr><td><kbd>Enter</kbd><td>Submits the form
+    </table>
+  </section>
+</article>

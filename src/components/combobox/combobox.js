@@ -221,6 +221,7 @@ export class ForgoCombobox extends FormControl {
       this._built = true;
       this._options = normalizeOptions(readOptions(this));
       this._default = this.getAttribute('value') || '';
+      this._field.placeholder = this.getAttribute('placeholder') || '';
       this._setValue(this._default);
       this._replayEarly();
     }

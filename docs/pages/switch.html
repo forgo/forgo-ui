@@ -1,0 +1,76 @@
+<article data-tags="forgo-switch" data-related="checkbox segmented">
+  <h1>Switch</h1>
+  <p class="doc-lede">
+    On or off, taking effect at once. If the choice waits for a Save button, a <a href="?name=checkbox">checkbox</a> says so better.
+  </p>
+
+  <template class="hero">
+<style>
+  .alerts { width: min(100%, 340px); }
+  .alerts label { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+  .alerts label + label { border-top: 1px solid var(--forgo-border); }
+  .alerts span { flex: 1; font-size: 0.95rem; }
+  .alerts small { display: block; color: var(--forgo-fg-muted); }
+</style>
+<div class="alerts">
+  <label><span>Someone replies<small>Push and email</small></span>
+    <forgo-switch checked aria-label="Someone replies"></forgo-switch></label>
+  <label><span>Weekly summary<small>Mondays at 9:00</small></span>
+    <forgo-switch checked aria-label="Weekly summary"></forgo-switch></label>
+  <label><span>Product news<small>About once a month</small></span>
+    <forgo-switch aria-label="Product news"></forgo-switch></label>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-switch" data-attrs='{"checked":true}' data-content='Email alerts'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Reacting to it</h3>
+      <p><code>change</code> fires when someone flips it, not when your code does.</p>
+      <template>
+<forgo-switch id="wifi" checked>Wi-Fi</forgo-switch>
+<output id="state">On</output>
+<script type="module">
+  const wifi = document.getElementById('wifi'), state = document.getElementById('state');
+  wifi.addEventListener('change', () => { state.textContent = wifi.checked ? 'On' : 'Off'; });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Sizes</h3>
+      <p>The track grows with the text.</p>
+      <template>
+<forgo-switch size="sm" checked>Small</forgo-switch>
+<forgo-switch checked>Medium</forgo-switch>
+<forgo-switch size="lg" checked>Large</forgo-switch>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Label on the left</h3>
+      <p>And one nobody can change.</p>
+      <template>
+<forgo-switch label-position="left" checked>Location</forgo-switch>
+<forgo-switch disabled>Managed by your company</forgo-switch>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-switch checked>Wi-Fi</forgo-switch>
+<forgo-switch>Bluetooth</forgo-switch>
+    </template>
+    <style data-look="Round">
+      --forgo-switch-w: 44px;
+      --forgo-switch-h: 24px;
+      --forgo-switch-bg-checked: light-dark(#16a34a, #22c55e);
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Space</kbd> <kbd>Enter</kbd><td>Flips it
+    </table>
+  </section>
+</article>

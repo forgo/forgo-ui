@@ -224,4 +224,7 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
       (`data-controls` only to override); examples as `.example > template.src`
       (shown formatted + highlighted via `formatHTML` / `<forgo-code highlight>`);
       `docs/standalone.html` updated
+- [ ] Its page, `docs/pages/<name>.html` (listed in `docs/nav.js`; format in `docs/component.js`):
+      what it's for in one or two plain sentences, a real opening demo, playground, examples whose
+      code runs, theming, keys. Parts that only work together share a page; anything else has its own
 - [ ] Registered in `src/index.js`; README component list updated

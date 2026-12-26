@@ -46,6 +46,7 @@ import { borderHover, hoverBg, ring } from '../../shared/look.js';
 const styles = css`
   :host { display: flex; flex-direction: column; position: relative; min-width: 0; min-height: 0; }
   .viewport {
+    position: relative;      /* so what's positioned inside it is clipped and scrolls too */
     flex: 1 1 auto; min-width: 0; min-height: 0; max-height: inherit; overflow: auto; outline: none;
     border-radius: inherit; overscroll-behavior: var(--forgo-scroll-area-overscroll, auto);
     scrollbar-width: thin;

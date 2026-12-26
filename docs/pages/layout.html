@@ -1,0 +1,129 @@
+<article data-tags="forgo-layout" data-related="splitter scroll-area drawer">
+  <h1>Layout</h1>
+  <p class="doc-lede">
+    The frame of an app: a header, a footer, columns, and a middle that scrolls by itself. It fills the window, so the page as a whole never
+    scrolls. These docs are inside one.
+  </p>
+
+  <template class="hero">
+<style>
+  .frame { width: 100%; height: 320px; border: 1px solid var(--forgo-border); border-radius: 8px; overflow: hidden; }
+  .frame :is(header, footer) { padding: 8px 14px; font-size: 0.8rem; }
+  .frame :is(nav, aside, main) { padding: 14px; font-size: 0.85rem; line-height: 1.7; }
+  .frame main { min-height: 700px; }
+</style>
+<div class="frame">
+  <forgo-layout fill="container" resizable left-size="150" right-size="150">
+    <header slot="header">Mail</header>
+    <nav slot="left" aria-label="Folders">Inbox<br>Sent<br>Drafts</nav>
+    <main>Drag either edge, or press Enter on it to close that side. Scroll here: only this column moves.</main>
+    <aside slot="right" aria-label="Details">From Ada<br>2 attachments</aside>
+    <footer slot="footer">3 unread</footer>
+  </forgo-layout>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-layout" data-attrs='{"fill":"container","resizable":"left"}' data-style="height: 320px; width: 100%"
+       data-content='<div slot="header" class="lo-bar">Header</div><nav slot="left" class="lo-pad" aria-label="Demo nav">Left column</nav><div class="lo-pad">Main content</div><div slot="footer" class="lo-bar">Footer</div>'
+       data-controls='[{"attr":"fill","hide":true}]'
+       data-slots='{"header":"<div slot=\"header\" class=\"lo-bar\">Header</div>","footer":"<div slot=\"footer\" class=\"lo-bar\">Footer</div>","left":"<nav slot=\"left\" class=\"lo-pad\" aria-label=\"Demo nav\">Left column</nav>","right":"<aside slot=\"right\" class=\"lo-pad\" aria-label=\"Demo details\">Right column</aside>","left-header":"<div slot=\"left-header\" class=\"lo-bar\">Left header</div>","left-footer":"<div slot=\"left-footer\" class=\"lo-bar\">Left footer</div>","main-header":"<div slot=\"main-header\" class=\"lo-bar\">Main header</div>","main-footer":"<div slot=\"main-footer\" class=\"lo-bar\">Main footer</div>","right-header":"<div slot=\"right-header\" class=\"lo-bar\">Right header</div>","right-footer":"<div slot=\"right-footer\" class=\"lo-bar\">Right footer</div>"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>A whole app</h3>
+      <p>Without <code>fill="container"</code>, it fills the window. The parts you leave out take no room. Your own
+        <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> and <code>&lt;main&gt;</code> are the landmarks.</p>
+      <template>
+<div style="width: 100%; height: 200px">
+  <forgo-layout fill="container" left-size="140">
+    <nav slot="left" aria-label="Sections" style="padding: 12px">Orders<br>Customers</nav>
+    <strong slot="left-header" style="padding: 10px 12px; display: block">Forgo shop</strong>
+    <main style="padding: 12px">Orders</main>
+  </forgo-layout>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Open and close a side</h3>
+      <p><code>toggle('left')</code> does it from code. <code>input</code>, <code>change</code> and <code>toggle</code> tell you when people do.</p>
+      <template>
+<div style="width: 100%; height: 180px">
+  <forgo-layout id="panes" fill="container" resizable="left" left-size="140">
+    <nav slot="left" aria-label="Folders" style="padding: 12px">Folders</nav>
+    <main style="padding: 12px; display: grid; gap: 10px; justify-items: start">
+      <forgo-button size="sm" id="flip">Folders</forgo-button>
+      <output id="panes-said">Resize the folders</output>
+    </main>
+  </forgo-layout>
+</div>
+<script type="module">
+  const panes = document.getElementById('panes'), said = document.getElementById('panes-said');
+  document.getElementById('flip').addEventListener('click', () => panes.toggle('left'));
+  for (const type of ['input', 'change', 'toggle']) {
+    panes.addEventListener(type, event => {
+      if (event.target === panes) said.textContent = `${type} ${JSON.stringify(event.detail)}`;
+    });
+  }
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A drawer inside a column</h3>
+      <p>Put a <a href="?name=drawer">drawer</a> in a column with <code>within</code> and it stays in that column.</p>
+      <template>
+<div style="width: 100%; height: 220px">
+  <forgo-layout fill="container" left-size="130">
+    <nav slot="left" aria-label="Views" style="padding: 12px">Views</nav>
+    <main style="padding: 12px">
+      <forgo-button size="sm" id="filters-open">Filters</forgo-button>
+      <forgo-drawer id="filters" within side="left" size="200">
+        <span slot="header">Filters</span>
+        <forgo-checkbox checked>Unread</forgo-checkbox>
+      </forgo-drawer>
+    </main>
+  </forgo-layout>
+</div>
+<script type="module">
+  const filters = document.getElementById('filters');
+  document.getElementById('filters-open').addEventListener('click', () => filters.show());
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="geometry">
+    <h2>Its measurements</h2>
+    <p>Everything inside a layout can read where its parts are, in pixels, from these variables. They’re kept up to date as sides move.</p>
+    <table>
+      <thead><tr><th scope="col">Variable</th><th scope="col">What it is</th></tr></thead>
+      <tr><td><code>--forgo-layout-header-size</code> <code>-footer-size</code><td>How tall the header and footer are
+      <tr><td><code>--forgo-layout-left-current</code> <code>-right-current</code><td>How wide the sides are now
+      <tr><td><code>--forgo-layout-left-size</code> <code>-right-size</code><td>How wide they are when open
+      <tr><td><code>--forgo-layout-body-top</code> <code>-right</code> <code>-bottom</code> <code>-left</code><td>The area between header and footer, as distances from the window’s edges
+      <tr><td><code>--forgo-layout-main-top</code> <code>-right</code> <code>-bottom</code> <code>-left</code><td>The same for the middle column
+    </table>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="height: 150px">
+  <forgo-layout fill="container" resizable="left" left-size="70" left-min="50" style="--forgo-layout-main-min: 60px">
+    <header slot="header" style="padding: 6px 10px">Mail</header>
+    <nav slot="left" aria-label="Folders" style="padding: 10px">Inbox</nav>
+    <main style="padding: 10px">Hello</main>
+  </forgo-layout>
+</div>
+    </template>
+    <style data-look="Poster">--forgo-layout-header-bg: #ffd60a;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>These work on the handle between two columns.</p>
+    <table class="keys">
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Resize; with <kbd>Shift</kbd>, ten times as far
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>As small or as large as it goes
+      <tr><td><kbd>Enter</kbd><td>Closes the side, or opens it again
+      <tr><td><kbd>Esc</kbd><td>While dragging, puts it back
+    </table>
+  </section>
+</article>

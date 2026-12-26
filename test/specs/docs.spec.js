@@ -6,7 +6,7 @@
 import { suite } from '../harness/core.js';
 import { PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
-const PAGES = ['index.html', 'components_showcase.html', 'component.html?name=select', 'forms-test.html', 'standalone.html'];
+const PAGES = ['index.html', 'components_showcase.html', 'forms-test.html', 'standalone.html'];
 
 async function load(mount, page, hash = '') {
   const frame = await mount(`<iframe title="${page}" style="width:1280px;height:900px;border:0"></iframe>`);
@@ -373,19 +373,96 @@ suite('docs', ({ test, each }) => {
     return loaded;
   }
 
-  each(COMPONENT_PAGES.map(name => ({ name })), r => `component page ${r.name}: complete, and it only names variables that exist`, async ({ mount, expect }, { name }) => {
-    const { doc, errors } = await page(mount, name);
-    await expect(() => doc.querySelectorAll('h1').length).toBe(1);
-    await expect(() => doc.querySelector('.showcase-nav [aria-current="page"]')?.getAttribute('href')).toBe(`./component.html?name=${name}`);
-    await expect(() => [...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1))).toEqual([...doc.querySelectorAll('.doc section[id]')].map(s => s.id));
-    await expect(() => doc.querySelectorAll('.api-table').length > 1).toBe(true);
+  test('component pages: together they document every element', async ({ expect }) => {
+    const manifest = await (await fetch('../custom-elements.json')).json();
+    const all = manifest.modules.flatMap(m => m.declarations || []).map(d => d.tagName).sort();
+    const sources = await Promise.all(COMPONENT_PAGES.map(async name => (await fetch(`../docs/pages/${name}.html`)).text()));
+    const covered = new Set(sources.flatMap(s => (s.match(/data-tags="([^"]*)"/)?.[1] || '').split(/[\s,]+/)));
+    await expect(all.filter(t => !covered.has(t))).toEqual([]);
+  });
+
+  each(COMPONENT_PAGES.map(name => ({ name })), r => `component page ${r.name}: complete, renders, and names only things that exist`, async ({ mount, expect }, { name }) => {
+    const { doc, win, errors } = await page(mount, name);
     const source = await (await fetch(`../docs/pages/${name}.html`)).text();
-    const known = [await (await fetch('../theme/tokens.css')).text(), await (await fetch('../custom-elements.json')).text()].join();
-    const named = new Set(source.match(/--forgo-[a-z0-9-]+/g));
-    await expect([...named].filter(v => !new RegExp(`${v}(?![\\w-])`).test(known) && !/^--forgo-(match|popup|ring|shadow)/.test(v))).toEqual([]);
-    const long = [...doc.querySelectorAll('.doc forgo-code')].flatMap(c => (c.code || '').split('\n')).filter(l => l.length > 100);
-    await expect(long).toEqual([]);
-    await expect(errors).toEqual([]);
+    const manifest = await (await fetch('../custom-elements.json')).json();
+    const api = new Map(manifest.modules.flatMap(m => m.declarations || []).map(d => [d.tagName, d]));
+    const problems = [];
+    if (doc.querySelectorAll('h1').length !== 1) problems.push('not one h1');
+    if (doc.querySelector('.showcase-nav [aria-current="page"]')?.getAttribute('href') !== `./component.html?name=${name}`) problems.push('not marked in the nav');
+    const same = [[...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1)), [...doc.querySelectorAll('.doc section[id]')].map(s => s.id)];
+    if (String(same[0]) !== String(same[1])) problems.push(`contents ${same[0]} for sections ${same[1]}`);
+    const ids = [...doc.querySelectorAll('.doc [id]')].map(n => n.id);
+    problems.push(...ids.filter((id, i) => ids.indexOf(id) !== i).map(id => `id ${id} twice`));
+
+    /* the variables, attributes and pages it names */
+    const known = [await (await fetch('../theme/tokens.css')).text(), JSON.stringify(manifest)].join();
+    const derived = /^--forgo-(match|popup|ring|shadow|syntax|intent|layout|toast|density|space|control|glyph|(neutral|accent|success|warn|danger)-(hover|active|soft|border|fg|text))\b/;
+    problems.push(...new Set(source.match(/--forgo-[a-z0-9-]+/g)?.filter(v => !derived.test(v) && !new RegExp(`${v}(?![\\w-])`).test(known)).map(v => `no variable ${v}`)));
+    problems.push(...[...source.matchAll(/\?name=([\w-]+)/g)].map(m => m[1]).filter(n => !COMPONENT_PAGES.includes(n)).map(n => `no page ${n}`));
+    problems.push(...(source.match(/data-related="([^"]*)"/)?.[1] || '').split(' ').filter(n => n && !COMPONENT_PAGES.includes(n)).map(n => `no related page ${n}`));
+    for (const el of doc.querySelectorAll('.example-preview *, .look *, .pg-stage *')) {
+      const d = api.get(el.localName);
+      for (const { name: a, value } of d ? el.attributes : []) {
+        if (/^(aria-|data-)|^(id|class|style|slot|name|for|hidden|tabindex|role|selected)$/.test(a)) continue;
+        const known = d.attributes.find(x => x.name === a);
+        const words = /^'/.test(known?.type?.text) && !/string/.test(known.type.text) ? [...known.type.text.matchAll(/'([^']*)'/g)].map(m => m[1]) : null;
+        if (!known) problems.push(`<${el.localName} ${a}>: not an attribute it has`);
+        else if (words && value && !words.includes(value)) problems.push(`<${el.localName} ${a}="${value}">: not one of ${words}`);
+      }
+      if (!d || INVISIBLE.has(el.localName) || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
+      if (el.parentElement.closest('forgo-tree-item:not([expanded])')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) problems.push(`<${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
+    }
+    for (const c of doc.querySelectorAll('.doc forgo-code')) {
+      if (!(c.code || '').trim()) problems.push('blank code');
+      problems.push(...(c.code || '').split('\n').filter(l => l.length > (c.closest('.doc-hero') ? 120 : 100) && !c.closest('.playground')).map(l => `long line ${l}`));
+    }
+    for (const pg of doc.querySelectorAll('.playground')) if (!pg.querySelector('.pg-code')) problems.push(`${pg.dataset.tag}: no playground`);
+    const main = doc.querySelector('.doc');
+    if (main.scrollWidth > main.clientWidth + 1) problems.push(`the page is ${main.scrollWidth - main.clientWidth}px too wide`);
+    await expect([...new Set(problems)]).toEqual([]);
+    await expect([errors, undefinedForgo(doc)]).toEqual([[], []]);
+    await expect(win.scrollY).toBe(0);
+  });
+
+  /* one line per page: what its demos should do */
+  const DEMOS = {
+    checkbox: async ($, fire) => { $('#all').checked = true; fire($('#all'), 'change'); return $('.packing').querySelectorAll('forgo-checkbox:not([checked])').length === 0 || [...$('.packing').children].every(c => c.checked); },
+    'number-field': async ($, fire) => { $('#loaves').value = '4'; fire($('#loaves'), 'input'); return $('#price').textContent === '€18.00'; },
+    'radio-group': async ($, fire) => { $('#shipping').value = '12'; fire($('#shipping'), 'change'); return $('#total').textContent === 'Total: €48'; },
+    segmented: async ($, fire) => { $('#period').value = 'Day'; fire($('#period'), 'change'); return $('#count').textContent === '109 visits' && $('.bars').children.length === 12; },
+    multiselect: async ($, fire) => { $('#guests').value = 'ada'; fire($('#guests'), 'change'); return $('#table').textContent.startsWith('A table for 2'); },
+    'date-picker': async ($, fire) => { $('#stay').value = '2026-10-02/2026-10-09'; fire($('#stay'), 'change'); return $('#nights').textContent === '7 nights'; },
+    'datetime-picker': async ($, fire) => { const z = $('.zone'); z.value = '2026-10-02T15:00:00Z'; fire(z, 'change'); return $('[aria-label="Tokyo"]').value.startsWith('2026-10-02T15:00'); },
+    'color-picker': async ($, fire) => { $('#brand').value = '#00ff00'; fire($('#brand'), 'input'); return $('#sample').style.getPropertyValue('--forgo-accent') === '#00ff00'; },
+    slider: async ($, fire) => { const was = $('.tone path').getAttribute('d'); $('#pitch').value = '8000'; fire($('#pitch'), 'input'); return $('.tone path').getAttribute('d') !== was; },
+    meter: async ($, fire) => { $('#secret').value = 'a much longer one'; fire($('#secret'), 'input'); await new Promise(r => setTimeout(r, 50)); return $('#verdict').textContent === 'Strong'; },
+    tree: async $ => { const f = $('#remote').firstElementChild; f.toggle(true); await new Promise(r => setTimeout(r, 900)); return f.items.length === 3; },
+    menu: async $ => { $('#actions forgo-menu-item').click(); return $('#last').textContent === 'You chose “Rename”'; },
+    drawer: async $ => { $('#cart-open').click(); return $('#cart').open; },
+    layout: async $ => { $('#flip').click(); return $('#panes-said').textContent.startsWith('toggle'); },
+    sizes: async ($, fire) => { $('#which').value = 'lg'; fire($('#which'), 'change'); return [...new Set([...$('.line').children].slice(0, 5).map(c => c.offsetHeight))].join() === '36'; },
+    popups: async ($, fire) => { $('#gap').value = '8'; fire($('#gap'), 'input'); return $('#try').style.getPropertyValue('--forgo-popup-gap') === '8px'; },
+    alert: async $ => { $('#check').click(); return $('#result forgo-alert')?.textContent.startsWith('Connected'); },
+    modal: async ($, fire, doc) => { $('#erase').click(); await new Promise(r => setTimeout(r, 80)); return [...doc.body.children].some(n => n.shadowRoot?.querySelector('dialog[open]')); },
+    toast: async ($, fire, doc) => { $('#ok').click(); await new Promise(r => setTimeout(r, 120)); return doc.getElementById('forgo-toasts').shadowRoot.querySelectorAll('.toast').length === 1; },
+  };
+  each(Object.keys(DEMOS).map(name => ({ name })), r => `component page ${r.name}: its demo works, and it fits a phone`, async ({ mount, expect }, { name }) => {
+    const { doc, win, frame } = await page(mount, name);
+    const fire = (el, type) => el.dispatchEvent(new win.Event(type, { bubbles: true }));
+    await expect(await DEMOS[name](s => doc.querySelector(s), fire, doc)).toBe(true);
+    frame.style.width = '390px';
+    await new Promise(r => setTimeout(r, 150));
+    const main = doc.querySelector('.doc');
+    await expect(() => main.scrollWidth - main.clientWidth <= 1).toBe(true);
+  });
+
+  test('component page: an example’s script runs once', async ({ mount, expect }) => {
+    const { doc } = await page(mount, 'icon');
+    const names = () => [...doc.querySelectorAll('.icons button')].map(b => b.textContent);
+    await expect(() => names().length > 20).toBe(true);
+    await expect(() => names().length - new Set(names()).size).toBe(0);
   });
 
   test('component page: the code shown is what runs (form, custom rows, server options), and looks swap their CSS', async ({ mount, expect }) => {

@@ -51,6 +51,7 @@
 import { meta, unionValues } from './api.js';
 import { formatSnippet, codeBlock } from './snippets.js';
 import { frameThrottle } from '../src/shared/frame.js';
+import { belongsTo } from '../src/shared/dismiss-controller.js';
 import { icons } from '../src/components/icon/registry.js';
 
 /* demo content per slot name (a page can override with data-slots) */
@@ -369,11 +370,7 @@ async function buildPlayground(root) {
   let pressed = false;
   side.addEventListener('pointerdown', () => { pressed = true; setTimeout(() => { pressed = false; }); }, true);
   if (hasPopup) {
-    side.addEventListener('click', e => {
-      if (!target.open) return;
-      e.stopPropagation();
-      for (const own of side.querySelectorAll('forgo-select[open], forgo-combobox[open]')) if (!own.contains(e.target)) own.hide();
-    });
+    belongsTo(side, target);
     stage.addEventListener('focusout', e => { if (target.open && (pressed || side.contains(e.relatedTarget))) e.stopPropagation(); }, true);
   }
   root.playground = { target, refresh };
