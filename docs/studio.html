@@ -31,38 +31,56 @@
     <aside slot="left" class="su-side" aria-label="Theme">
       <div class="su-name">
         <h1 id="name"></h1>
-        <p id="health" aria-live="polite"></p>
         <div class="su-row">
           <forgo-button id="random" variant="solid" intent="accent">Surprise me</forgo-button>
           <forgo-button id="back" disabled>Back</forgo-button>
           <forgo-button id="drift" variant="ghost">Keep changing</forgo-button>
         </div>
-        <label class="su-field">Start from
-          <forgo-select id="start" aria-label="Start from" placeholder="A look…" search="false">
-            <option value="plain">Plain</option><option value="Round">Round</option><option value="Paper">Paper</option>
-            <option value="Terminal">Terminal</option><option value="Poster">Poster</option>
-          </forgo-select></label>
+        <div id="advice" aria-live="polite"></div>
       </div>
-      <section aria-labelledby="g-colors">
-        <header><h2 id="g-colors">Colors</h2><forgo-switch size="sm" class="keep" data-keep="colors" label-position="left">Keep</forgo-switch></header>
-        <div class="su-colors" id="colors"><span></span><span>Light</span><span>Dark</span></div>
-      </section>
-      <section aria-labelledby="g-shape">
-        <header><h2 id="g-shape">Shape</h2><forgo-switch size="sm" class="keep" data-keep="shape" label-position="left">Keep</forgo-switch></header>
-        <div id="shape"></div>
+      <section aria-labelledby="g-palette">
+        <header><h2 id="g-palette">Palette</h2><forgo-switch size="sm" class="keep" data-keep="palette" label-position="left">Keep</forgo-switch></header>
+        <forgo-segmented id="mood" size="sm" aria-label="Mood" value="all">
+          <option value="all">All</option><option value="quiet">Quiet</option><option value="tinted">Tinted</option><option value="vivid">Vivid</option>
+        </forgo-segmented>
+        <div class="su-palettes" id="palettes" role="radiogroup" aria-labelledby="g-palette"></div>
+        <a class="su-more" href="./palettes.html">See them all at work</a>
       </section>
       <section aria-labelledby="g-type">
         <header><h2 id="g-type">Type</h2><forgo-switch size="sm" class="keep" data-keep="type" label-position="left">Keep</forgo-switch></header>
-        <forgo-select id="font" aria-label="Typeface" search="false"></forgo-select>
+        <forgo-select id="type" aria-label="Type" search="false"></forgo-select>
       </section>
-      <p class="su-note">“Keep” holds a group still while you try others.</p>
+      <section aria-labelledby="g-shape">
+        <header><h2 id="g-shape">Shape</h2><forgo-switch size="sm" class="keep" data-keep="shape" label-position="left">Keep</forgo-switch></header>
+        <forgo-segmented id="shape" aria-label="Shape"></forgo-segmented>
+      </section>
+      <section aria-labelledby="g-density">
+        <header><h2 id="g-density">Density</h2><forgo-switch size="sm" class="keep" data-keep="density" label-position="left">Keep</forgo-switch></header>
+        <forgo-segmented id="density" aria-label="Density"></forgo-segmented>
+      </section>
+      <section aria-labelledby="g-contrast">
+        <header><h2 id="g-contrast">Contrast</h2><forgo-switch size="sm" class="keep" data-keep="contrast" label-position="left">Keep</forgo-switch></header>
+        <forgo-segmented id="contrast" aria-label="Contrast"></forgo-segmented>
+      </section>
+      <forgo-accordion>
+        <forgo-accordion-item heading="Fine-tune numbers">
+          <p class="su-note">The brighter part of a track is where most themes look right. You can leave it.</p>
+          <div id="numbers"></div>
+        </forgo-accordion-item>
+        <forgo-accordion-item heading="Fine-tune colors">
+          <div class="su-colors" id="colors"><span></span><span>Light</span><span>Dark</span></div>
+        </forgo-accordion-item>
+      </forgo-accordion>
+      <p class="su-note">“Keep” holds a choice still while you try others.</p>
     </aside>
 
     <main class="su-main">
       <div id="stage"></div>
       <div class="su-out">
         <div><h2>Your theme</h2>
-          <p>Put this after the library’s stylesheet, or on its own. The address of this page is the theme too: share it or keep it.</p></div>
+          <p>Put this after the library’s stylesheet, or on its own. The address of this page is the theme too: share it or keep it.</p>
+          <label class="su-field">Ready-made <forgo-select id="start" aria-label="Ready-made" placeholder="Pick one…" search="false"></forgo-select></label>
+          <p class="su-note">These also come as files, in <code>theme/looks</code>.</p></div>
         <forgo-code id="css" language="css" highlight label="The theme’s CSS"></forgo-code>
       </div>
     </main>

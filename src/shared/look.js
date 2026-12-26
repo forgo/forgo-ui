@@ -6,6 +6,7 @@
  *   for a fixed intent (name: neutral | accent | success | warn | danger)
  *     rest(name)  hover(name)  active(name)  soft(name)  line(name)
  *     on(name)    text on the solid color: black or white, whichever contrasts more
+ *     knob(name)  a white knob on it, black on a color too light to show one
  *     text(name)  the color as text: light enough on dark, dark enough on light
  *   each can be set exactly: --forgo-<name>-hover | -active | -soft | -border | -fg | -text
  *
@@ -61,6 +62,8 @@ export const active = name => `var(--forgo-${name}-active, ${darker(known(name),
 export const soft = name => `var(--forgo-${name}-soft, ${see(known(name), SOFT)})`;
 export const line = name => `var(--forgo-${name}-border, ${see(known(name), '25%')})`;
 export const on = name => `var(--forgo-${name}-fg, ${readable(known(name))})`;
+/** a white knob on the solid color, black once the color is nearly white itself */
+export const knob = name => `lab(from ${known(name)} calc((78 - l) * 999) 0 0 / 1)`;
 export const text = name => `var(--forgo-${name}-text, ${name === 'neutral' ? known(name) : asText(known(name))})`;
 
 /** An intent's color at any strength: tint('accent', '30%'). */

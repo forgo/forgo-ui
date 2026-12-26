@@ -78,8 +78,10 @@ Close to the old look, still readable:
 ### New
 - **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
   `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
-- **Theme studio** (`docs/studio.html`): edit a theme on real components, or be surprised; readable text guaranteed for random
-  ones; the address is the theme. The landing page opens with a film: the components
+- **Theme studio** (`docs/studio.html`): a look is a palette, type, shape, density and contrast, made by hand to suit each other; mix
+  them, be surprised, or fine-tune, with advice that can fix itself. The address is the theme.
+- **Twelve ready-made looks** in `theme/looks/*.css` (`npm run looks` writes them); all 41 palettes on `docs/palettes.html`.
+- The switch's knob turns black on an accent too light to show a white one. The landing page opens with a film: the components
   playing by themselves while the looks go by.
 - **A page per component** in the docs: `docs/component.html?name=select`, with live examples, four looks, keys and API.
 - The manifest says what every CSS variable falls back to (`default`), read from the code.

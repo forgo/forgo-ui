@@ -4,7 +4,7 @@ import '../src/index.js';
 import { codeBlock } from './snippets.js';
 import { buildStage } from './theme-stage.js';
 import { themeDrift, prefersStill } from './theme-drift.js';
-import { surprise, PLAIN } from './theme-make.js';
+import { surprise, lookName, PLAIN } from './theme-make.js';
 import { openReel } from './reel-view.js';
 import { addSearch } from './search.js';
 
@@ -22,7 +22,7 @@ const look = themeDrift(document.documentElement, {
   steps: 20,                                            // the film needs the time more
   onChange(theme) {
     $('worn').textContent = theme.name;
-    $('worn').href = theme === PLAIN ? './studio.html' : `./studio.html#name=${theme.name}`;
+    $('worn').href = theme === PLAIN ? './studio.html' : `./studio.html#look=${lookName(theme.look)}`;
   },
 });
 look.wear(surprise(PLAIN), { now: true });

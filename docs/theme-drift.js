@@ -10,7 +10,7 @@
  * People who asked for less motion get no crossfade, and it never plays by itself
  * for them. It waits while the page is hidden. Slow fades, never flashes.
  */
-import { makeTheme, randomName, themeVars, blend } from './theme-make.js';
+import { surprise, themeVars, blend } from './theme-make.js';
 
 const FADE = 1600;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,7 +19,7 @@ export function themeDrift(element, { every = 6000, onChange = () => {}, density
   let worn = null, frame = 0, timer = 0, playing = false;
   const put = theme => {
     const vars = themeVars(theme);
-    if (!density) delete vars['--forgo-density'];        // it would move the page under someone reading it
+    if (!density) { delete vars['--forgo-density']; delete vars['--forgo-text-scale']; }      // they would move the page under someone reading it
     for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
     element.style.colorScheme = theme.scheme ?? '';
     worn = theme;
@@ -43,7 +43,7 @@ export function themeDrift(element, { every = 6000, onChange = () => {}, density
       };
       frame = requestAnimationFrame(step);
     },
-    next() { drift.wear(makeTheme(randomName())); },
+    next() { drift.wear(surprise(worn ?? undefined)); },
     play() { playing = true; wait(); },
     pause() { playing = false; clearTimeout(timer); },
   };
