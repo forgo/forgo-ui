@@ -61,6 +61,7 @@ import './components/date-picker/datetime-picker.js';
 export { ForgoModal, ForgoConfirm, ForgoPrompt } from './components/modal/modal.js';
 export { ForgoToast } from './components/toast/toast.js';
 export { renderIcon } from './components/icon/registry.js';
+export { cutTextTooltips } from './shared/cut-text.js';
 export { esc } from './shared/escape.js';
 export { position, autoUpdate, floatingParent, scrollParents } from './shared/positioning.js';
 export { trapFocus } from './shared/focus-trap.js';

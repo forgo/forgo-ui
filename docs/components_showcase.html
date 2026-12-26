@@ -1892,6 +1892,54 @@ server:
                 </template>
               </div>
             </div>
+
+            <div class="demo-box" id="cut-off-text">
+              <div class="demo-label">Cut-off text: rest the pointer on anything ending in “…”, or Tab to it</div>
+              <div class="example">
+                <template class="src">
+<forgo-select aria-label="Region" width="190" value="eu">
+  <option value="eu">Europe, Middle East and Africa (Frankfurt)</option>
+  <option value="us">North America, east coast (Virginia)</option>
+  <option value="ap">Asia Pacific, south-east (Singapore)</option>
+  <option value="sa">South America (São Paulo)</option>
+</forgo-select>
+<forgo-button style="width: 190px">Export the quarterly figures as CSV</forgo-button>
+<forgo-segmented aria-label="Period" style="width: 190px"
+  values="Yesterday,Last seven days,This quarter"></forgo-segmented>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box">
+              <div class="demo-label">Turned off with no-tooltip</div>
+              <div class="example">
+                <template class="src">
+<forgo-button no-tooltip style="width: 190px">
+  Export the quarterly figures as CSV
+</forgo-button>
+                </template>
+              </div>
+            </div>
+
+            <div class="demo-box demo-box-wide">
+              <div class="demo-label">Your own elements: one call covers every cell, and rows added later. Drag the box’s corner: a tooltip shows only while its text is cut</div>
+              <div class="example">
+                <template class="src">
+<div class="cut-demo">
+<table id="files">
+  <tr><th>File</th><th>Where it is</th><th>Changed by</th></tr>
+  <tr><td>quarterly-report-final-v3-reviewed.pdf</td><td>/finance/2026/q3/reports/for-the-board</td><td>Sam Okonkwo-Lindqvist</td></tr>
+  <tr><td>notes.md</td><td>/finance/2026/q3/reports/drafts/not-for-sharing</td><td>Ana</td></tr>
+  <tr><td>supplier-contracts-signed-2026.zip</td><td>/legal/contracts</td><td>The procurement team in Lisbon</td></tr>
+</table>
+</div>
+<script type="module">
+  import { cutTextTooltips } from "forgo-ui";
+  cutTextTooltips(document.getElementById("files"));
+</script>
+                </template>
+              </div>
+            </div>
           </div>
         </div>
 

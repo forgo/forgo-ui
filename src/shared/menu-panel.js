@@ -32,7 +32,7 @@ export const menuPanelStyles = sheet(`
   .panel {
     color: inherit;
     display: none; flex-direction: column;
-    min-width: var(--forgo-menu-min-width, 160px);
+    min-width: var(--forgo-menu-min-width, 160px); max-width: var(--forgo-menu-max-width, calc(100vw - 16px)); box-sizing: border-box;
     max-height: var(--forgo-menu-max-h, 60vh); overflow-y: auto;
     padding: var(--forgo-menu-pad, 4px) 0;
     background: var(--forgo-menu-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
@@ -58,6 +58,7 @@ export const menuPanelStyles = sheet(`
     cursor: var(--forgo-disabled-cursor, not-allowed);
     background: none;
   }
+  .forgo-menu-entry-label { line-height: 1.4; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
   .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
   /* an entry with an intent or a color of its own */
@@ -129,6 +130,7 @@ export class MenuPanel {
         entry.appendChild(icon);
       }
       const label = document.createElement('span');
+      label.className = 'forgo-menu-entry-label';
       label.textContent = item.textContent.replace(/\s+/g, ' ').trim() || item.getAttribute('value') || '';
       entry.appendChild(label);
       const index = this.entries.length;

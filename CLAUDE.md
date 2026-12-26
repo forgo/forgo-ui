@@ -119,7 +119,7 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, file-type, text, escape
+                           overflow-items, cut-text, tip, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
 docs/                      landing, components_showcase, forms-test, standalone
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
@@ -164,7 +164,9 @@ var(--forgo-popup-gap, 0px))'`; it owns gap, joined corners, shadow, fitting and
 the open / close events) with `popupApi` from `shared/popup.js` (`open`, `show()`,
 `hide()`, `toggle()`; add the tag to `shared-popup.spec.js`), `hoverIntent` for
 hover popups, `OverflowItems` for rows that scroll or overflow into a menu,
-`matchContent` to highlight found text, `DismissController` for outside-click/Esc,
+`matchContent` to highlight found text, `cutTextTooltips(this)` in the
+constructor of anything that ends its text in "…" (document `no-tooltip`; `text-overflow`
+needs a block, not a flex box), `DismissController` for outside-click/Esc,
 `RovingFocus` / `nextIndex` for arrow-key lists, `radio-keys` for radio groups,
 `rangeKey` for slider-like keys, `OptionQuery` / `filterOptions` for suggestion
 lists (local matching, or a sync / async `source` with aborts), `VirtualList`

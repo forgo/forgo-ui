@@ -13,14 +13,17 @@
  * @attr {string} panel - Id of the element this tab controls (becomes its tabpanel).
  * @attr {boolean} disabled - Not selectable; skipped by keys.
  * @attr {'left'|'center'|'right'} justify - Per-tab content alignment.
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @slot - The label.
  * @slot left - Leading adornment.
  * @slot right - Trailing adornment.
+ * @csspart label - The text.
  * @csspart tab - The tab.
  */
 import { ForgoBase, css } from '../base.js';
 import { uid } from '../../shared/ids.js';
 import { ring } from '../../shared/look.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
   :host {
@@ -48,13 +51,12 @@ const styles = css`
     font-size: var(--forgo-tab-font-size, var(--_size-text, 0.8125rem));
     font-weight: var(--forgo-tab-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     cursor: pointer;
     transition: color var(--forgo-tab-transition, var(--forgo-transition, 150ms ease)),
                 background var(--forgo-tab-transition, var(--forgo-transition, 150ms ease));
   }
+  /* taller than the letters, or the tails of g, p, y are cut */
+  .label { line-height: 1.4; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :host([justify="left"]) .tab { justify-content: flex-start; }
   :host([justify="center"]) .tab { justify-content: center; }
   :host([justify="right"]) .tab { justify-content: flex-end; }
@@ -86,11 +88,12 @@ const styles = css`
 export class ForgoTab extends ForgoBase {
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.createShadow(styles);
     root.innerHTML =
       '<div class="tab" part="tab">' +
       '<slot name="left"></slot>' +
-      '<slot></slot>' +
+      '<span class="label" part="label"><slot></slot></span>' +
       '<slot name="right"></slot>' +
       '</div>';
   }

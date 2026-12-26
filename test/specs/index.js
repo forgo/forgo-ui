@@ -41,6 +41,8 @@ import './shared-color.spec.js';
 import './shared-color-scale.spec.js';
 import './shared-content.spec.js';
 import './shared-css-length.spec.js';
+import './shared-cut-text.spec.js';
+import './shared-tip.spec.js';
 import './shared-date-format.spec.js';
 import './shared-date-parse.spec.js';
 import './shared-datetime.spec.js';

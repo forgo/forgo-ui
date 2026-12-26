@@ -18,6 +18,7 @@
  * @tag forgo-menu
  * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens.
  * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -36,6 +37,7 @@ import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
 import { ensureMenuItem } from './menu-item.js';
 import { renderIcon } from '../icon/registry.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 ensureMenuItem();
 
@@ -47,6 +49,7 @@ export class ForgoMenu extends HTMLElement {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this._internals = this.attachInternals();
     /* manual slotting: only the trigger renders; <forgo-menu-item>s are data */
     const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });

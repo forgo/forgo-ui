@@ -26,6 +26,7 @@
  * @csspart item - Each overflow menu entry.
  * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
  * @attr {boolean} separator - Draw the rail.
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';

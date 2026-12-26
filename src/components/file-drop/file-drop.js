@@ -26,6 +26,7 @@
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a file to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {File[]} files - The chosen files (also value).
  * @method remove(file) - Remove one (also clear()).
  * @prop {HTMLFormElement|null} form - The owning form.
@@ -55,6 +56,7 @@ import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { splitList } from '../../shared/options.js';
 import { borderHover, rest, ring, soft, text } from '../../shared/look.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
   :host { display: block; }
@@ -121,6 +123,7 @@ export class ForgoFileDrop extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.createShadow(styles);
     root.innerHTML = `
       <button type="button" class="zone" part="zone" aria-describedby="hint">

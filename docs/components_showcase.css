@@ -566,3 +566,11 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
    shadow root, so the page styles them through the part names they carry */
 #demo-cb-people::part(person) { display: flex; flex-direction: column; padding: 4px 0; line-height: 1.3; white-space: normal; }
 #demo-cb-people::part(person-role) { color: var(--forgo-fg-muted); font-size: 0.75rem; }
+
+/* the tooltip page's table of cut-off text */
+.cut-demo { width: 480px; max-width: 100%; overflow: hidden; resize: horizontal; padding-bottom: 12px; }
+.cut-demo table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--forgo-font-size-sm); }
+.cut-demo :is(th, td) {
+  padding: 6px 10px; text-align: start; border-bottom: 1px solid var(--forgo-border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

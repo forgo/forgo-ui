@@ -25,6 +25,7 @@
  * @csspart item - Each overflow menu entry.
  * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
  * @attr {number} line-width - Baseline thickness in px (sets --forgo-tabs-line-width).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';

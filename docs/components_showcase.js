@@ -2,7 +2,7 @@
 
 /* The JS APIs are not globals — import them from the barrel (this also
    guarantees every custom element is registered before the demos run). */
-import { ForgoToast, ForgoConfirm, ForgoPrompt } from "../src/index.js";
+import { ForgoToast, ForgoConfirm, ForgoPrompt, cutTextTooltips } from "../src/index.js";
 import { icons } from "../src/components/icon/registry.js";
 import { units } from "../src/shared/format.js";
 import { formatSnippet, codeBlock } from "./snippets.js";
@@ -38,6 +38,9 @@ import { renderApiPanels } from "./api-panel.js";
     pre.replaceWith(codeBlock(pre.textContent.trim(), { language: "js", className: "example-code api-snippet" }));
   });
 })();
+
+/* the tooltip page's table */
+cutTextTooltips(document.getElementById("files"));
 
 /* the date picker's "days that can't be picked" example */
 (function () {

@@ -50,6 +50,7 @@
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -78,6 +79,7 @@ import { matchContent, matchStyles } from '../../shared/match.js';
 import { setContent } from '../../shared/content.js';
 import { popupShadow, rest, ring } from '../../shared/look.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const ROW_H = 26;         // px per suggestion (virtual rows are exactly this tall)
 const VIRTUAL_AT = 100;   // virtualize longer lists
@@ -85,7 +87,7 @@ const VIRTUAL_AT = 100;   // virtualize longer lists
 const styles = css`
   :host { display: block; width: 100%; box-sizing: border-box; }
   .field {
-    display: block; width: 100%; box-sizing: border-box;
+    display: block; width: 100%; box-sizing: border-box; text-overflow: ellipsis;
     min-height: var(--forgo-combobox-h, var(--_size-h, 28px));
     padding: 0 var(--forgo-space-2, 8px);
     border: var(--forgo-border-width, 1px) solid var(--forgo-combobox-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
@@ -138,6 +140,7 @@ export class ForgoCombobox extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.createShadow([matchStyles, popupStyles, enterStyles, styles]);
     const id = uid('cb');
 

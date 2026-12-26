@@ -29,6 +29,7 @@
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -50,6 +51,7 @@ import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 /* this component's theming surface → the shared combo trigger styles */
 const vars = css`
@@ -73,6 +75,7 @@ export class ForgoMultiselect extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this.createShadow(comboTriggerStyles);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }

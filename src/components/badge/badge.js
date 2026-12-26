@@ -20,6 +20,7 @@
  * @attr {number} max - Cap for count.
  * @attr {boolean} dot - Only a status dot.
  * @attr {string} label - Words for AT ("unread messages" → "120 unread messages").
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @slot - The text.
  * @slot left - Leading icon.
  * @slot right - Trailing icon.
@@ -32,6 +33,7 @@
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { own, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
   :host {
@@ -76,6 +78,7 @@ export class ForgoBadge extends ForgoBase {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.createShadow([look, styles]);
     root.innerHTML =
       '<span class="badge" part="badge"><span class="dot" part="dot"></span><slot name="left"></slot>' +

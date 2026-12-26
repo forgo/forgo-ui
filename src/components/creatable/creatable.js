@@ -26,6 +26,7 @@
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The pending text changed.
  * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -43,6 +44,7 @@ import { readText } from '../../shared/clipboard.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, comboDropdownStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 /* this component's theming surface → the shared combo trigger styles */
 const vars = css`
@@ -66,6 +68,7 @@ export class ForgoCreatable extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this.createShadow(comboTriggerStyles);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
