@@ -86,34 +86,31 @@ export const CHARACTERS = {
   },
 
   Print: {
-    say: 'Rules and small capitals, like a good newspaper', shapes: ['square'], contrasts: ['balanced', 'bold'], moods: ['quiet'], types: ['Book', 'Editorial', 'Slab', 'Humanist'],
+    say: 'Ink on paper: a wash to write on, one thin rule under it', shapes: ['square'], contrasts: ['balanced', 'bold'], moods: ['quiet'], types: ['Book', 'Editorial', 'Slab', 'Humanist'],
     vars: () => {
-      const caps = { case: 'uppercase', tracking: '0.07em' };
+      /* three things only: paper, a wash of ink, and one thin rule. What's on is solid ink */
+      const wash = see('fg', 5), ink = 'var(--forgo-fg)', paper = 'var(--forgo-bg)';
       return {
-        '--forgo-ring': '0 0 0 2px var(--forgo-bg), 0 0 0 4px var(--forgo-fg)',
-        '--forgo-button-case': caps.case, '--forgo-button-tracking': caps.tracking, '--forgo-button-text-scale': '0.88', '--forgo-button-weight': '600',
-        '--forgo-button-plain-bg': 'transparent', '--forgo-button-plain-bg-hover': see('fg', 9), '--forgo-button-plain-border': 'var(--forgo-fg)', '--forgo-button-plain-border-hover': 'var(--forgo-fg)',
-        /* one rule to write on */
-        '--forgo-field-bg': 'transparent', '--forgo-field-border': 'var(--forgo-fg)', '--forgo-field-border-focus': 'var(--forgo-fg)', '--forgo-field-border-width': '0 0 1px', '--forgo-field-radius': '0px',
-        '--forgo-field-ring': '0 2px 0 var(--forgo-accent)', '--forgo-field-shadow-invalid': '0 1px 0 var(--forgo-danger)', '--forgo-field-ring-invalid': '0 2px 0 var(--forgo-danger)',
-        '--forgo-textarea-bg': 'repeating-linear-gradient(transparent 0 calc(1.5em - 1px), var(--forgo-border) calc(1.5em - 1px) 1.5em) 0 6px local',
-        /* a double rule above, a thin one below */
-        '--forgo-panel-bg': 'var(--forgo-bg)', '--forgo-panel-border': 'var(--forgo-fg)', '--forgo-panel-border-width': '3px 0 1px', '--forgo-panel-border-style': 'double none solid',
-        '--forgo-drawer-border-width': '3px', '--forgo-drawer-border-style': 'double', '--forgo-alert-edge-width': '0px',
-        '--forgo-popup-bg': 'var(--forgo-surface-sunken)', '--forgo-popup-border': 'var(--forgo-fg)', '--forgo-popup-shadow': 'none',
-        '--forgo-row-shadow': 'inset 0 -1px 0 var(--forgo-border)', '--forgo-row-shadow-selected': 'inset 0 -2px 0 var(--forgo-fg)', '--forgo-row-bg-highlighted': see('fg', 8), '--forgo-tree-bg-selected': 'transparent',
+        '--forgo-ring': `0 0 0 2px ${paper}, 0 0 0 4px ${ink}`,
+        '--forgo-button-weight': '600', '--forgo-button-plain-bg': 'transparent', '--forgo-button-plain-bg-hover': see('fg', 9), '--forgo-button-plain-border': ink, '--forgo-button-plain-border-hover': ink,
+        '--forgo-field-bg': wash, '--forgo-field-border': see('fg', 60), '--forgo-field-border-focus': ink, '--forgo-field-border-width': '0 0 1px', '--forgo-field-radius': '0px',
+        '--forgo-field-ring': `0 1px 0 ${ink}`, '--forgo-field-shadow-invalid': '0 1px 0 var(--forgo-danger)', '--forgo-field-ring-invalid': '0 2px 0 var(--forgo-danger)',
+        '--forgo-code-editor-bg': step(5),
+        '--forgo-panel-bg': 'var(--forgo-surface-sunken)', '--forgo-panel-border': see('fg', 22),
+        '--forgo-popup-bg': 'var(--forgo-surface-sunken)', '--forgo-popup-border': ink, '--forgo-popup-shadow': 'none',
+        '--forgo-alert-edge-width': '2px', '--forgo-alert-soft-border': 'transparent',
+        '--forgo-row-bg-highlighted': see('fg', 8), '--forgo-row-bg-selected': ink, '--forgo-row-fg-selected': paper, '--forgo-row-bg-selected-highlighted': see('fg', 86),
         '--forgo-match-bg': 'transparent', '--forgo-match-decoration': 'underline', '--forgo-match-weight': '700',
-        '--forgo-mark-radius': '0px', '--forgo-mark-border': 'var(--forgo-fg)', '--forgo-mark-border-width': '1px', '--forgo-mark-bg-checked': 'var(--forgo-fg)', '--forgo-checkbox-check': 'var(--forgo-bg)',
-        '--forgo-switch-radius': '0px', '--forgo-switch-thumb-radius': '0px', '--forgo-switch-bg': 'transparent', '--forgo-switch-border': 'var(--forgo-fg)', '--forgo-switch-thumb': 'var(--forgo-fg)', '--forgo-switch-thumb-checked': 'var(--forgo-bg)',
-        '--forgo-track-radius': '0px', '--forgo-track-bg': 'var(--forgo-border)', '--forgo-slider-fill-bg': 'var(--forgo-fg)', '--forgo-progress-fill-bg': 'var(--forgo-fg)',
-        '--forgo-slider-track-h': '2px', '--forgo-slider-thumb-radius': '0px', '--forgo-slider-thumb-bg': 'var(--forgo-bg)', '--forgo-slider-thumb-shadow': 'none',
-        '--forgo-segmented-bg': 'transparent', '--forgo-segmented-shadow': 'inset 0 0 0 1px var(--forgo-fg)', '--forgo-segmented-bg-selected': 'var(--forgo-fg)', '--forgo-segmented-fg-selected': 'var(--forgo-bg)', '--forgo-segmented-shadow-selected': 'none',
-        '--forgo-segmented-case': caps.case, '--forgo-segmented-tracking': caps.tracking,
-        '--forgo-tab-case': caps.case, '--forgo-tab-tracking': caps.tracking, '--forgo-tab-indicator-size': '3px', '--forgo-tabs-line-indicator': 'var(--forgo-fg)',
-        '--forgo-tab-track-bg': 'transparent', '--forgo-tab-track-shadow': 'inset 0 0 0 1px var(--forgo-fg)', '--forgo-tab-track-bg-selected': 'var(--forgo-fg)', '--forgo-tab-track-fg-selected': 'var(--forgo-bg)', '--forgo-tab-shadow-selected': 'none',
-        '--forgo-badge-radius': '0px', '--forgo-badge-case': caps.case, '--forgo-badge-tracking': '0.05em',
-        '--forgo-file-drop-border-style': 'double', '--forgo-file-drop-border-width': '3px', '--forgo-file-drop-border': 'var(--forgo-fg)', '--forgo-file-drop-bg': 'transparent',
-        '--forgo-date-picker-shadow-today': 'inset 0 -2px 0 var(--forgo-fg)',
+        '--forgo-mark-radius': '0px', '--forgo-mark-border': ink, '--forgo-mark-border-width': '1px', '--forgo-mark-bg-checked': ink, '--forgo-checkbox-check': paper,
+        '--forgo-switch-bg': 'transparent', '--forgo-switch-border': ink, '--forgo-switch-thumb': ink, '--forgo-switch-thumb-checked': paper,
+        '--forgo-track-bg': see('fg', 16), '--forgo-slider-fill-bg': ink, '--forgo-progress-fill-bg': ink, '--forgo-slider-track-h': '2px', '--forgo-progress-h': '4px',
+        '--forgo-slider-thumb-bg': paper, '--forgo-slider-thumb-shadow': 'none',
+        '--forgo-segmented-bg': wash, '--forgo-segmented-bg-selected': ink, '--forgo-segmented-fg-selected': paper, '--forgo-segmented-shadow-selected': 'none', '--forgo-segmented-tracking': '0',
+        '--forgo-tab-indicator-size': '2px', '--forgo-tabs-line-indicator': ink,
+        '--forgo-tab-track-bg': wash, '--forgo-tab-track-bg-selected': ink, '--forgo-tab-track-fg-selected': paper, '--forgo-tab-shadow-selected': 'none',
+        '--forgo-badge-radius': '0px', '--forgo-badge-soft-border': 'transparent',
+        '--forgo-file-drop-bg': wash, '--forgo-file-drop-border': see('fg', 45), '--forgo-file-drop-border-width': '1px',
+        '--forgo-date-picker-shadow-today': `inset 0 -2px 0 ${ink}`,
       };
     },
   },

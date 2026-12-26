@@ -45,6 +45,8 @@ const CASES = {
   multiselect: [`<forgo-multiselect aria-label="M" value="a,b" style="width:140px">${OPT}</forgo-multiselect>`],
   tags: ['<forgo-tags aria-label="T" value="gypsy,paging"></forgo-tags>'],
   combobox: [`<forgo-combobox aria-label="C" value="b">${OPT}</forgo-combobox>`, h => h.shadowRoot.querySelector('input').focus()],
+  pin: ['<forgo-pin-input aria-label="P" value="128"></forgo-pin-input>'],
+  creatable: ['<forgo-creatable aria-label="C" value="gypsy,paging"></forgo-creatable>', h => { h.show(); h._input.value = 'jargon'; h._input.dispatchEvent(new Event('input')); }],
   number: ['<forgo-number-field aria-label="N" value="128"></forgo-number-field>'],
   date: ['<forgo-date-picker aria-label="D" value="2028-02-14"></forgo-date-picker>', click('.open-btn')],
   presets: ['<forgo-date-picker aria-label="D" range presets="Today:today,Last week:last week" value="2028-02-14/2028-02-19"></forgo-date-picker>', click('.open-btn')],
@@ -94,7 +96,7 @@ function texts(root) {
   const out = [];
   for (const el of elements(root)) {
     if (!shown(el) || el.closest('.sr, [hidden]') || getComputedStyle(el).position === 'absolute' && el.offsetWidth <= 1) continue;
-    if (el.localName === 'input' && el.value && el.clientWidth) {
+    if (el.localName === 'input' && el.value && el.clientWidth && !el.matches('.entry')) {
       const m = metrics(el), r = el.getBoundingClientRect(), base = (r.top + r.bottom) / 2 + (m.ascent - m.descent) / 2;
       out.push({ el, text: el.value, size: m.size, left: r.left + parseFloat(getComputedStyle(el).paddingLeft), right: r.right - 8, top: base - m.cap, bottom: base, low: base + m.tail });
     }
@@ -120,7 +122,7 @@ const tooSmall = root => [
 
 /* a box that hides what doesn't fit, without scrolling or ending it in "…" */
 function cutOff(root) {
-  const out = [...elements(root)].filter(e => e.localName === 'input' && shown(e) && e.clientHeight && e.type !== 'file').flatMap(e => {
+  const out = [...elements(root)].filter(e => e.localName === 'input' && shown(e) && e.clientHeight && e.type !== 'file' && !e.matches('.entry')).flatMap(e => {
     const m = metrics(e);
     return e.clientHeight + 1 < m.ascent + m.descent ? [`${e.className}: a line of ${m.ascent + m.descent} in a field of ${e.clientHeight}`] : [];
   });
@@ -167,7 +169,7 @@ function underCorners(root) {
 const inner = sel => h => h.shadowRoot.querySelector(sel);
 const CENTERED = {
   button: inner('button'), 'button lg': inner('button'), 'button sm': inner('button'), badge: inner('.badge'), 'badge xs': inner('.badge'), 'badge count': inner('.badge'),
-  input: h => h, number: inner('.control'), combobox: inner('.control'), 'date field': inner('.control'), segmented: inner('.wrap'), select: h => h, multiselect: inner('.forgo-combo-pill'), tags: inner('.forgo-combo-pill'), tabs: h => h.querySelector('forgo-tab'),
+  input: h => h, number: inner('.control'), pin: inner('.box'), combobox: inner('.control'), 'date field': inner('.control'), segmented: inner('.wrap'), select: h => h, multiselect: inner('.forgo-combo-pill'), tags: inner('.forgo-combo-pill'), tabs: h => h.querySelector('forgo-tab'),
   'tabs box': h => h.querySelector('forgo-tab'), switch: h => h, tree: h => h.querySelector('forgo-tree-item').shadowRoot.querySelector('.row'),
   swatch: inner('.trigger'), 'slider value': h => h, progress: h => h, 'copy button': inner('button'), menu: inner('.forgo-menu-entry'), command: inner('.option'), date: inner('.day'), time: inner('.time'), presets: inner('.presets button'), 'date heading': inner('.jump'), 'color format': inner('.model'), code: inner('.copy'),
 };

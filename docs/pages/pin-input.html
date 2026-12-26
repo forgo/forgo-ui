@@ -1,0 +1,110 @@
+<article data-tags="forgo-pin-input" data-related="input number-field">
+  <h1>PIN input</h1>
+  <p class="doc-lede">
+    For a short code, one box per character: from a text, an email, an authenticator app or a security key, or a PIN people know. Paste the
+    whole message if you like; it finds the code.
+  </p>
+
+  <template class="hero">
+<style>
+  .verify { display: grid; justify-items: center; gap: 14px; text-align: center; }
+  .verify p { margin: 0; color: var(--forgo-fg-2); }
+</style>
+<form class="verify">
+  <strong>Check your email</strong>
+  <p>We sent a six-digit code to ada@example.com.</p>
+  <forgo-pin-input size="lg" group="3" name="code" aria-label="Code from your email" required auto-submit></forgo-pin-input>
+  <p id="said">Any code works, except 000000.</p>
+</form>
+<script type="module">
+  const form = document.querySelector('.verify'), code = form.elements.code, said = document.getElementById('said');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    said.textContent = 'Checking…';
+    await new Promise(done => setTimeout(done, 600)); // your fetch() goes here
+    if (code.value === '000000') code.setError('That code has expired. Ask for a new one.');
+    said.textContent = code.value === '000000' ? '' : 'Welcome back, Ada.';
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-pin-input" data-attrs='{"aria-label":"Code","value":"12"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Paste anything with a code in it</h3>
+      <p>Copy the message, click any box, and paste. A full code always starts at the first box. Part of one goes where you are.</p>
+      <template>
+<div style="display: grid; gap: 12px; justify-items: start">
+  <forgo-copy-button value="Your Forgo code is 482 913. Don’t share it with anyone.">Copy the message</forgo-copy-button>
+  <forgo-pin-input group="3" aria-label="Code from the message"></forgo-pin-input>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A PIN</h3>
+      <p><code>mask</code> shows dots. <code>autocomplete="off"</code> keeps phones from offering a code from your messages.</p>
+      <template>
+<forgo-pin-input length="4" mask autocomplete="off" value="2580" aria-label="Card PIN"></forgo-pin-input>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Letters too</h3>
+      <p>For recovery codes and invitations. Small letters become capitals, and dashes in what’s pasted are ignored.</p>
+      <template>
+<forgo-pin-input length="8" group="4" characters="any" uppercase placeholder="·" aria-label="Recovery code"></forgo-pin-input>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>When it’s wrong</h3>
+      <p><code>setError()</code> says why and selects the code, so typing starts over. The message goes as soon as they do.</p>
+      <template>
+<div style="display: grid; gap: 12px; justify-items: start">
+  <forgo-pin-input id="wrong" value="123456" aria-label="Code"></forgo-pin-input>
+  <forgo-button size="sm" id="check">Check it</forgo-button>
+</div>
+<script type="module">
+  const field = document.getElementById('wrong');
+  document.getElementById('check').addEventListener('click', () => {
+    field.focus();
+    field.setError('That’s not the code we sent.');
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Security keys</h3>
+      <p>
+        A key set to 6 or 8 digits types them here and presses Enter, which submits. A YubiKey’s long code has 44 letters: too many for
+        boxes, so use an <a href="?name=input">input</a>.
+      </p>
+      <template>
+<forgo-pin-input length="8" aria-label="Code from your key"></forgo-pin-input>
+<forgo-input autocomplete="one-time-code" aria-label="Touch your YubiKey" placeholder="Touch your YubiKey"></forgo-input>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-pin-input length="4" value="48" aria-label="Code"></forgo-pin-input>
+    </template>
+    <style data-look="Round">--forgo-pin-input-gap: 8px;</style>
+    <style data-look="Terminal">--forgo-pin-input-gap: 0px;</style>
+    <style data-look="Poster">
+      --forgo-pin-input-bg: #ffffff;
+      --forgo-pin-input-weight: 700;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <p>It’s one stop for Tab.</p>
+    <table class="keys">
+      <tr><td>A character<td>Fills the box and goes to the next; over one that’s filled, replaces it
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>The box before or after
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>The first box, or the first empty one
+      <tr><td><kbd>Backspace</kbd><td>Clears this box, then the one before
+      <tr><td><kbd>Enter</kbd><td>Submits the form
+    </table>
+  </section>
+</article>

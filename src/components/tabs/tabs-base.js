@@ -23,7 +23,7 @@
  *
  * Container attributes (see each subclass for which apply):
  *   value, orientation(vertical), tab-position(top|bottom|left|right),
- *   span(fill|fit-content), justify(left|right), separator, overflow,
+ *   span(fill|fit-content), justify(left|center|right), separator, overflow,
  *   intent, color, size.
  */
 import { css, baseSheets, sizeInheritStyles } from '../base.js';
@@ -62,6 +62,14 @@ const baseStyles = css`
     align-items: stretch;
     justify-content: flex-start;
   }
+  /* where the words sit in a tab wider than they are: one that fills its share, or one in a column (which reads from its start) */
+  :host([orientation="vertical"]) { --forgo-tab-justify: flex-start; }
+  :host(:is([span="fill"], [orientation="vertical"])[justify="left"]) { --forgo-tab-justify: flex-start; }
+  :host(:is([span="fill"], [orientation="vertical"])[justify="center"]) { --forgo-tab-justify: center; }
+  :host(:is([span="fill"], [orientation="vertical"])[justify="right"]) { --forgo-tab-justify: flex-end; }
+  /* a column as wide as its longest tab, or as wide as there's room (the column, not the host: a page may give that a width) */
+  :host([orientation="vertical"][span="fit-content"]) .tablist { width: fit-content; max-width: 100%; }
+  :host([orientation="vertical"]) ::slotted(forgo-tab) { flex: none !important; }
   /* span: fill stretches tabs to share the strip; fit keeps natural width */
   :host([span="fill"]) ::slotted(forgo-tab) { flex: 1 1 0; min-width: 0; }
   :host([span="fit-content"]) ::slotted(forgo-tab) { flex: 0 0 auto; }

@@ -151,4 +151,21 @@ suite('forgo-creatable', api => {
     box.scrollTop = 500;
     await expect(() => list().matches(':popover-open')).toBe(false);
   });
+
+  test('what is being typed sits level with the entries, looks like one, and is not there before a letter is', async ({ mount, user, expect }) => {
+    const h = await mount('<forgo-creatable aria-label="C" value="gypsy"></forgo-creatable>'), all = () => [...h.shadowRoot.querySelectorAll('.forgo-combo-pill')];
+    h.show();
+    await expect(() => all().filter(p => p.offsetParent).length).toBe(1);
+    await expect(() => h.shadowRoot.activeElement?.localName).toBe('input');
+    await user.type('paging');
+    const box = p => { const r = p.getBoundingClientRect(); return [Math.round(r.top * 2), Math.round(r.height * 2)]; };
+    await expect(() => all().length === 2 && String(box(all()[0])) === String(box(all()[1]))).toBe(true);
+    await user.press('Enter');
+    await expect(() => h.value).toBe('gypsy,paging');
+    const empty = await mount('<forgo-creatable aria-label="D"></forgo-creatable>');
+    empty.show();
+    await expect(() => empty.shadowRoot.activeElement?.localName).toBe('input');
+    await user.type('a');
+    await expect(() => empty.shadowRoot.querySelector('.forgo-creatable-ghost').getBoundingClientRect().width > 8).toBe(true);
+  });
 });

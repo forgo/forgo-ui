@@ -7,6 +7,25 @@
 (function () {
   var KEY = "forgo-theme";
 
+  /* A ready-made look for the docs themselves (look-switch.js): its stylesheet goes in now, so the page
+     is never drawn without it. Pages that dress themselves say data-look="none" on this script. */
+  var LOOK = "forgo-look", me = document.currentScript, own = me.dataset.look === "none", sheet = null;
+  function look() { try { return own ? "" : (localStorage.getItem(LOOK) || "").replace(/[^a-z]/g, ""); } catch (e) { return ""; } }
+  function putLook() {
+    var name = look();
+    if (sheet) { sheet.remove(); sheet = null; }
+    if (!name) return;
+    sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = new URL("../theme/looks/" + name + ".css", me.src).href;
+    document.head.append(sheet);
+  }
+  function wear(name) {
+    try { if (name) localStorage.setItem(LOOK, name); else localStorage.removeItem(LOOK); } catch (e) { /* ignore */ }
+    putLook();
+  }
+  putLook();
+
   function stored() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
@@ -72,5 +91,5 @@
     } catch (e) { /* Safari <14 */ }
   }
 
-  window.forgoTheme = { toggle: toggle, set: set, mode: mode, apply: apply };
+  window.forgoTheme = { look: look, wear: wear, toggle: toggle, set: set, mode: mode, apply: apply };
 })();

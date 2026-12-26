@@ -170,12 +170,13 @@ export class ForgoTreeItem extends ForgoBase {
     setState(this._internals, 'leaf', !branch);
     setState(this._internals, 'expanded', open);
     setState(this._internals, 'loading', loading);
-    setState(this._internals, 'selected', this.selected);
     this._group.hidden = !open;
     this._internals.ariaExpanded = branch ? String(open) : null;
     this._internals.ariaBusy = loading ? 'true' : null;
     this._internals.ariaDisabled = this.hasAttribute('disabled') ? 'true' : null;
     const selection = this.closest('forgo-tree')?.getAttribute('selection') || 'single';
+    /* the attribute stays, so switching back finds what was selected; a tree that selects nothing shows nothing selected */
+    setState(this._internals, 'selected', this.selected && selection !== 'none');
     this._internals.ariaSelected = selection === 'none' ? null : String(this.selected);
   }
 
@@ -264,7 +265,7 @@ export class ForgoTree extends ForgoBase {
   get multiple() { return this.selection === 'multiple'; }
   get items() { return [...this.querySelectorAll(ITEM)]; }
   get visibleItems() { return this.items.filter(it => this._shown(it)); }
-  get selectedItems() { return this.items.filter(it => it.selected); }
+  get selectedItems() { return this.selection === 'none' ? [] : this.items.filter(it => it.selected); }
 
   get value() {
     const sel = this.selectedItems.map(it => it.value);

@@ -40,6 +40,7 @@ import './components/color-picker/color-swatch.js';
 import './components/input/input.js';
 import './components/textarea/textarea.js';
 import './components/number-field/number-field.js';
+import './components/pin-input/pin-input.js';
 import './components/select/select.js';
 import './components/multiselect/multiselect.js';
 import './components/tags/tags.js';

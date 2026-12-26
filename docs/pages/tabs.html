@@ -25,11 +25,11 @@
   </template>
 
   <div class="playground" data-tag="forgo-tabs-line" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a"}'
-       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
+       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab><forgo-tab value="d">Members</forgo-tab><forgo-tab value="e">Integrations</forgo-tab><forgo-tab value="f">Billing</forgo-tab>'></div>
   <div class="playground" data-tag="forgo-tabs-box" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a"}'
-       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
+       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab><forgo-tab value="d">Members</forgo-tab><forgo-tab value="e">Integrations</forgo-tab><forgo-tab value="f">Billing</forgo-tab>'></div>
   <div class="playground" data-tag="forgo-tabs-folder" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a","separator":true}'
-       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
+       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab><forgo-tab value="d">Members</forgo-tab><forgo-tab value="e">Integrations</forgo-tab><forgo-tab value="f">Billing</forgo-tab>'></div>
 
   <section id="examples">
     <div class="recipe">
@@ -82,14 +82,32 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>How wide, and where</h3>
+      <p><code>span="fill"</code> shares the whole row. <code>justify</code> places the tabs in the row, or the words in tabs that fill it.</p>
+      <template>
+<forgo-tabs-box value="a" justify="left" aria-label="At the start">
+  <forgo-tab value="a">Day</forgo-tab><forgo-tab value="b">Week</forgo-tab><forgo-tab value="c">Month</forgo-tab>
+</forgo-tabs-box>
+<forgo-tabs-box value="a" span="fill" aria-label="Sharing the row">
+  <forgo-tab value="a">Day</forgo-tab><forgo-tab value="b">Week</forgo-tab><forgo-tab value="c">Month</forgo-tab>
+</forgo-tabs-box>
+<forgo-tabs-line value="a" span="fill" justify="left" aria-label="Sharing the row, words at the start">
+  <forgo-tab value="a">Day</forgo-tab><forgo-tab value="b">Week</forgo-tab><forgo-tab value="c">Month</forgo-tab>
+</forgo-tabs-line>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Down the side</h3>
-      <p>With icons, and one that can’t be chosen.</p>
+      <p>With icons, and one that can’t be chosen. <code>span="fit-content"</code> makes the column as wide as its longest tab.</p>
       <template>
 <forgo-tabs-line orientation="vertical" value="profile" aria-label="Settings" style="width: 180px">
-  <forgo-tab value="profile" justify="left"><forgo-icon slot="left" name="user"></forgo-icon>Profile</forgo-tab>
-  <forgo-tab value="keys" justify="left"><forgo-icon slot="left" name="key"></forgo-icon>Keys</forgo-tab>
-  <forgo-tab value="admin" justify="left" disabled><forgo-icon slot="left" name="shield"></forgo-icon>Admin</forgo-tab>
+  <forgo-tab value="profile"><forgo-icon slot="left" name="user"></forgo-icon>Profile</forgo-tab>
+  <forgo-tab value="keys"><forgo-icon slot="left" name="key"></forgo-icon>Keys</forgo-tab>
+  <forgo-tab value="admin" disabled><forgo-icon slot="left" name="shield"></forgo-icon>Admin</forgo-tab>
 </forgo-tabs-line>
+<forgo-tabs-box orientation="vertical" span="fit-content" value="profile" aria-label="Settings, narrow">
+  <forgo-tab value="profile">Profile</forgo-tab><forgo-tab value="keys">Security keys</forgo-tab>
+</forgo-tabs-box>
       </template>
     </div>
   </section>

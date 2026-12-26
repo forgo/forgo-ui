@@ -225,4 +225,14 @@ suite('forgo-tree', api => {
     await user.press('ArrowDown');
     await expect(at('late')).toBeFocused();
   });
+
+  test('selection="none" after something was selected: nothing looks or counts as selected; switching back finds it', async ({ mount, expect }) => {
+    const tree = await mount('<forgo-tree aria-label="T"><forgo-tree-item selected>One</forgo-tree-item><forgo-tree-item>Two</forgo-tree-item></forgo-tree>');
+    const one = tree.querySelector('forgo-tree-item'), bg = () => getComputedStyle(one.shadowRoot.querySelector('.row')).backgroundColor;
+    await expect(() => one.matches(':state(selected)')).toBe(true);
+    tree.setAttribute('selection', 'none');
+    await expect(() => [one.matches(':state(selected)'), bg(), tree.value]).toEqual([false, 'rgba(0, 0, 0, 0)', '']);
+    tree.setAttribute('selection', 'single');
+    await expect(() => [one.matches(':state(selected)'), tree.value]).toEqual([true, 'One']);
+  });
 });

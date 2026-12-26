@@ -36,11 +36,17 @@
       </template>
     </div>
     <div class="recipe">
-      <h3>Prefer a suggestion</h3>
-      <p>With <code>enter-picks="only"</code>, type “rea”: Enter takes the one match left. If you meant “rea”,
-        <kbd>Backspace</kbd> gives it back.</p>
+      <h3>Enter takes the match</h3>
+      <p>Type “rea”. By default Enter adds what you typed. With <code>enter-picks="only"</code> it takes the last suggestion left, and with
+        <code>"best"</code> the strongest one. If you meant “rea”, <kbd>Backspace</kbd> gives it back.</p>
       <template>
-<forgo-tags aria-label="Skills" enter-picks="only" placeholder="Type “rea”">
+<forgo-tags aria-label="Skills" placeholder="Adds “rea”">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-tags>
+<forgo-tags aria-label="Skills" enter-picks="only" placeholder="The only one left">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-tags>
+<forgo-tags aria-label="Skills" enter-picks="best" placeholder="The best match">
   <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
 </forgo-tags>
       </template>

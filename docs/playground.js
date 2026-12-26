@@ -12,6 +12,10 @@
  *                                                 overrides / extras (optional)
  *        data-slots='{"left": "<forgo-icon name=\"star\"></forgo-icon>"}'
  *                                                 slot demo content (optional; presets otherwise)
+ *        data-presets='{"Mail": {"attrs": {…}, "slots": ["left", …], "content": "…"}}'
+ *                                                 whole set-ups to start from (optional)
+ *        data-groups='{"Left side": ["left-size", "slot:left", …]}'
+ *                                                 settings that belong together, attributes and slots (optional)
  *        data-style="height: 200px"               demo sizing (optional; kept out of the snippet)
  *        data-stage="height: 300px"               stage styling (optional)
  *   ></div>
@@ -75,7 +79,7 @@ const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autoc
   'strict', 'open-on', 'limit', 'sort', 'async', 'debounce', 'emit', 'keyboard-mode', 'key-step-multiplier', 'output-step', 'snap', 'min-gap',
   'thumb-labels', 'heading-level', 'live', 'panel', 'persistent', 'track-items', 'native-wheel', 'copied-label', 'delimiter', 'search',
   'close-label', 'slide-from', 'step', 'collapsible', 'indent-tabs', 'tab-size', 'no-sticky', 'left-label', 'right-label', 'left-min', 'left-max',
-  'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on', 'no-tooltip']);
+  'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on', 'no-tooltip', 'auto-submit', 'uppercase', 'characters']);
 /* the same, for one component */
 const BEHAVIOR_OF = new Set(['forgo-button justify', 'forgo-tab justify', 'forgo-code wrap', 'forgo-textarea wrap', 'forgo-icon label', 'forgo-badge label',
   'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal']);
@@ -100,17 +104,21 @@ const NEEDS = {
   ...Object.fromEntries(['slider', 'progress', 'meter'].flatMap(t => [
     [`forgo-${t} value-position`, 'show-value'], [`forgo-${t} value-width`, 'show-value'], [`forgo-${t} value-align`, 'value-position=top|value-position=bottom'],
   ])),
+  ...Object.fromEntries(['line', 'box', 'folder'].map(t => [`forgo-tabs-${t} overflow`, 'orientation!=vertical'])),
   ...Object.fromEntries(['right-size', 'right-collapsed', 'right-label', 'right-min', 'right-max'].map(a => [`forgo-layout ${a}`, 'slot:right'])),
 };
 const met = (target, need) => need.split('|').some(n => {
   if (n === 'empty') return !target.value;
   if (n.startsWith('slot:')) return [...target.children].some(k => k.slot === n.slice(5));
+  if (n.includes('!=')) { const [a, not] = n.split('!='); return target.getAttribute(a) !== not; }
   const [name, value] = n.split('=');
   return value === undefined ? target.hasAttribute(name) : target.getAttribute(name) === value;
 });
 const needText = need => {
   if (need === 'empty') return 'shows while empty';
-  const first = need.split('|')[0]; return `needs ${first.startsWith('slot:') ? `the ${first.slice(5)} slot` : first.replace('=', ' = ')}`;
+  const first = need.split('|')[0];
+  if (first.includes('!=')) return `not when ${first.replace('!=', ' = ')}`;
+  return `needs ${first.startsWith('slot:') ? `the ${first.slice(5)} slot` : first.replace('=', ' = ')}`;
 };
 const VALUE_IS_DATA = new Set(['forgo-checkbox', 'forgo-switch', 'forgo-copy-button', 'forgo-tab']);
 const INPUT_LIMITS = new Set(['min', 'max', 'maxlength', 'type']);
@@ -151,7 +159,8 @@ function specFor(attr) {
   if (type === 'number') return { ...base, type: 'number' };
   if (values) {
     const options = attr.default != null ? values : ['', ...values];
-    const short = options.length <= 4 && options.join('').length <= 24;
+    /* side by side only where every word fits: about 7px a letter and 24px around each */
+    const short = options.length <= 4 && options.join('').length * 7 + options.length * 24 <= 204;
     return { ...base, type: short ? 'segmented' : 'select', options };
   }
   return { ...base, type: 'text' };
@@ -348,18 +357,41 @@ async function buildPlayground(root) {
   }
   new MutationObserver(refresh).observe(target, { attributes: true, childList: true, subtree: true, characterData: true });
 
+  /* what belongs together, side by side */
+  const grouped = Object.entries(json(root.dataset.groups, {})).map(([title, names]) => {
+    const rows = names.map(n => {
+      const at = r => (n.startsWith('slot:') ? r.querySelector(`[data-slot="${n.slice(5)}"]`) : r.querySelector(`[data-attr="${n}"]`));
+      for (const from of [attrRows, behaviorRows, slots.rows]) { const i = from.findIndex(at); if (i >= 0) return from.splice(i, 1)[0]; }
+      return null;
+    }).filter(Boolean);
+    return [title, rows];
+  });
+
+  /* whole set-ups: what it's for, before its settings one by one */
+  const presets = Object.entries(json(root.dataset.presets, {}));
+  const start = presets.length ? el('forgo-segmented', { 'aria-label': 'Start from', size: 'sm', class: 'pg-presets', value: presets[0][0] }, ...presets.map(([name]) => el('option', { value: name, text: name }))) : null;
+  const wear = name => {
+    const { attrs = {}, content = '' } = Object.fromEntries(presets)[name];
+    for (const s of specs) if (!s.prop) target.removeAttribute(s.attr);
+    for (const [k, v] of Object.entries(attrs)) target.setAttribute(k, v === true ? '' : String(v));
+    target.innerHTML = content; // tenet-ok: trusted demo markup from the page author
+    refresh();
+  };
+  start?.addEventListener('change', () => wear(start.value));
+  if (start) wear(presets[0][0]);
+
   const group = (title, rows) => (rows.length
     ? [el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} ${title.toLowerCase()}` },
         el('div', { class: 'pg-group-title', 'aria-hidden': 'true', text: title }), ...rows)]
     : []);
   root.append(
     el('div', { class: 'pg-main' },
-      el('div', { class: 'pg-toolbar' }, el('span', { class: 'pg-title', text: 'Playground' }), themeSwitch),
+      el('div', { class: 'pg-toolbar' }, start ?? el('span', { class: 'pg-title', text: 'Playground' }), themeSwitch),
       stage, code),
     el('div', { class: 'pg-side' },
       el('div', { class: 'pg-controls' },
         ...(attrRows.length || popupRows.length || behaviorRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
-        ...group('Attributes', attrRows), ...group('Popup', popupRows), ...group('Slots', slots.rows),
+        ...group('Attributes', attrRows), ...grouped.flatMap(([title, rows]) => group(title, rows)), ...group('Popup', popupRows), ...group('Slots', slots.rows),
         ...(behaviorRows.length ? [el('forgo-accordion-item', { class: 'pg-behavior', heading: `Behavior (${behaviorRows.length})`, open: !attrRows.length && !popupRows.length && !slots.rows.length },
           el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} behavior` }, ...behaviorRows))] : []),
         ...(methodRows.length ? group('Methods', [el('div', { class: 'pg-methods' }, ...methodRows)]) : [])),

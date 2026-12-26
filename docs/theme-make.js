@@ -7,6 +7,7 @@
  *   lookName(look) / lookOf(name)   'fern-editorial-pill-regular-balanced-flat', there and back
  *   surprise(from?, random?)   a mix whose parts suit each other, and unlike the one you have
  *   themeVars(theme)           { '--forgo-bg': 'light-dark(#…, #…)', … }
+ *   cleanVars()                takes off what another theme's details set further out
  *   themeCSS(theme)            the same as a :root rule, only what differs from the library's own
  *   blend(a, b, t)             a theme between two (colors in oklab, so no muddy grays halfway)
  *   advice(theme)              what would look or read badly, in words: [{ say, fix: theme → theme, reading }]
@@ -162,6 +163,9 @@ export function detailVars(theme) {
   const [light, dark] = theme.colors.accent.map(c => (ratio(c, '#ffffff') >= ratio(c, '#000000') ? '#ffffff' : '#000000'));
   return CHARACTERS[theme.character ?? 'Plain'].vars({ ...theme, on: light === dark ? light : `light-dark(${light}, ${dark})` });
 }
+
+/** Everything any character sets, taken off: for a theme worn inside a page that wears another. */
+export const cleanVars = () => Object.fromEntries(Object.values(CHARACTERS).flatMap(c => Object.keys(c.vars({ on: '' }))).map(name => [name, 'initial']));
 
 export function themeVars(theme) {
   return { ...baseVars(theme), ...detailVars(theme) };

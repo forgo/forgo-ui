@@ -33,6 +33,16 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Paste a whole list</h3>
+      <p>Copy the column, open the field and paste. Each line becomes an entry, and one that’s already there is skipped.</p>
+      <template>
+<forgo-copy-button value="ada@example.com
+grace@example.com
+linus@example.com">Copy three addresses</forgo-copy-button>
+<forgo-creatable aria-label="Invite" value="grace@example.com" placeholder="Addresses"></forgo-creatable>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Check each entry</h3>
       <p>Return a message to turn one away. The check may be async, so it can ask a server. Try “admin”.</p>
       <template>
@@ -57,5 +67,15 @@
       --forgo-creatable-pill-bg: #ffd60a;
       --forgo-creatable-pill-fg: #111111;
     </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td>A letter, <kbd>Enter</kbd>, <kbd>↓</kbd><td>Opens the field to type in; a letter is already the first of the entry
+      <tr><td><kbd>Enter</kbd><td>Adds what’s typed; with nothing typed, closes
+      <tr><td><kbd>Tab</kbd><td>Adds what’s typed and moves on
+      <tr><td><kbd>Backspace</kbd><td>With nothing typed, takes the last entry away
+      <tr><td><kbd>Esc</kbd><td>Closes without adding
+    </table>
   </section>
 </article>
