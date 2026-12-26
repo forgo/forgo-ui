@@ -20,7 +20,8 @@
  *                   day); not for a flex box, whose text it can't reach
  *   fieldLine(height)   the same for an <input>, which clips a trimmed line: goes on ::before of
  *                   the flex or grid box around it, an empty line as high as the box with its letters
- *                   centered; the input (${onLine}) lines up with it. Same font and size
+ *                   centered; the input (${onLine}) lines up with it. Same font and size.
+ *                   In a grid give the height in full: Safari can't read a percentage there
  *
  * All values are CSS text, for css`gap: ${space(6)}`.
  */
