@@ -10130,7 +10130,7 @@
               "type": {
                 "text": "'top'|'bottom'|'left'|'right'"
               },
-              "description": "Which side of the content the tabs sit on."
+              "description": "Which side of the content the tabs sit on: top (the default) or bottom in a row, left (the default) or right in a column. One from the other axis means the default."
             },
             {
               "name": "separator",
@@ -10379,7 +10379,7 @@
               "type": {
                 "text": "'top'|'bottom'|'left'|'right'"
               },
-              "description": "Which side of the content the tabs sit on."
+              "description": "Which edge of the tabs the line runs along: top or bottom (the default) in a row, left or right (the default) in a column. One from the other axis means the default."
             },
             {
               "name": "line-width",

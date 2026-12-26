@@ -23,7 +23,7 @@
  * @csspart overflow - The ⋯ button.
  * @csspart overflow-panel - The overflow menu.
  * @csspart item - Each overflow menu entry.
- * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which side of the content the tabs sit on.
+ * @attr {'top'|'bottom'|'left'|'right'} tab-position - Which edge of the tabs the line runs along: top or bottom (the default) in a row, left or right (the default) in a column. One from the other axis means the default.
  * @attr {number} line-width - Baseline thickness in px (sets --forgo-tabs-line-width).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  */
@@ -51,15 +51,15 @@ const styleSheet = css`
   }
 
   .strip { --_pull-end: var(--_lw); }
-  :host([tab-position="top"]) .strip { --_pull-end: 0px; --_pull-start: var(--_lw); }
+  :host([tab-position="top"]:not([orientation="vertical"])) .strip { --_pull-end: 0px; --_pull-start: var(--_lw); }
 
   /* horizontal, indicator on top */
-  :host([tab-position="top"]) .tablist {
+  :host([tab-position="top"]:not([orientation="vertical"])) .tablist {
     border-bottom: none;
     border-top: var(--_lw) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
-  :host([tab-position="top"]) ::slotted(forgo-tab) { margin-bottom: 0 !important; margin-top: calc(-1 * var(--_lw)) !important; }
-  :host([tab-position="top"]) ::slotted(forgo-tab[selected]) {
+  :host([tab-position="top"]:not([orientation="vertical"])) ::slotted(forgo-tab) { margin-bottom: 0 !important; margin-top: calc(-1 * var(--_lw)) !important; }
+  :host([tab-position="top"]:not([orientation="vertical"])) ::slotted(forgo-tab[selected]) {
     box-shadow: inset 0 var(--_iw) 0 0 var(--forgo-tab-indicator, ${rest('accent')});
   }
 

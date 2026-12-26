@@ -264,4 +264,20 @@ suite('forgo-tabs', api => {
     tabs.setAttribute('span', 'fit-content');
     await expect(() => tab.getBoundingClientRect().width < 120).toBe(true);
   });
+
+  test('folder tabs in a column: the selected one has an edge on every side but the one it opens to', async ({ mount, expect }) => {
+    for (const [side, open] of [['left', 'right'], ['right', 'left']]) {
+      const t = await mount(`<forgo-tabs-folder aria-label="T" value="a" orientation="vertical" separator tab-position="${side}"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-folder>`);
+      const seen = tab => ['top', 'right', 'bottom', 'left'].filter(e => { const s = getComputedStyle(tab); return parseFloat(s.getPropertyValue(`border-${e}-width`)) > 0 && !/, 0\)|transparent/.test(s.getPropertyValue(`border-${e}-color`)); });
+      await expect(() => seen(t.children[0])).toEqual(['top', 'right', 'bottom', 'left'].filter(e => e !== open));
+      await expect(() => seen(t.children[1])).toEqual([]);
+    }
+  });
+
+  each(['line', 'folder'].flatMap(style => [['horizontal', ['left', 'right']], ['vertical', ['top', 'bottom']]].flatMap(([way, sides]) => sides.map(side => ({ style, way, side })))), r => `forgo-tabs-${r.style}, ${r.way}: tab-position="${r.side}" means the usual side`, async ({ mount, expect }, { style, way, side }) => {
+    const make = extra => `<forgo-tabs-${style} aria-label="T" value="a" separator orientation="${way}" ${extra}><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-${style}>`;
+    const box = await mount(`<div>${make('')}${make(`tab-position="${side}"`)}</div>`);
+    const look = t => [t.shadowRoot.querySelector('.tablist'), ...t.children].map(e => { const s = getComputedStyle(e); return [s.borderWidth, s.borderColor, s.margin, s.boxShadow, s.borderRadius].join('|'); });
+    await expect(() => look(box.children[1])).toEqual(look(box.children[0]));
+  });
 });

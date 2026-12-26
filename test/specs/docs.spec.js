@@ -546,4 +546,37 @@ suite('docs', ({ test, each }) => {
       await expect(radius).toBe('4px');
     } finally { if (had === null) localStorage.removeItem('forgo-look'); else localStorage.setItem('forgo-look', had); }
   });
+
+  test('studio: density and text size show on the stage', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'studio.html', '#look=linen-system-soft-regular');
+    const height = () => doc.querySelector('#stage forgo-input').getBoundingClientRect().height, size = () => parseFloat(win.getComputedStyle(doc.querySelector('#stage .st-hint')).fontSize);
+    await expect(height).toBe(32);
+    const pick = doc.getElementById('density'), was = size();
+    pick.value = 'compact';
+    pick.dispatchEvent(new win.Event('change'));
+    await until(() => height() === 28);                    // it fades there
+    pick.value = 'roomy';
+    pick.dispatchEvent(new win.Event('change'));
+    await until(() => height() > 36 && size() > was);
+  }, { timeout: 12000 });
+
+  test('component pages change without loading again; Back returns; the page is dressed before it is shown', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'component.html?name=badge');
+    await until(() => doc.querySelector('.doc-toc a'));
+    win.stayed = true;
+    const link = name => [...doc.querySelectorAll('.showcase-nav-link')].find(a => a.search === `?name=${name}`);
+    link('button').click();
+    await expect(() => doc.querySelector('.doc h1').textContent).toBe('Button');
+    await expect(() => [win.stayed, doc.querySelectorAll('.doc article').length, win.location.search, link('button').getAttribute('aria-current'), link('badge').hasAttribute('aria-current'), doc.title]).toEqual([true, 1, '?name=button', 'page', false, 'Button · forgo/ui']);
+    await until(() => doc.querySelector('.playground').playground);
+    win.history.back();
+    await expect(() => doc.querySelector('.doc h1').textContent).toBe('Badge');
+    /* asked twice in a row, the last one wins */
+    link('tree').click(); link('menu').click();
+    await expect(() => doc.querySelector('.doc h1').textContent).toBe('Menu');
+    await new Promise(r => setTimeout(r, 300));
+    await expect(() => [doc.querySelector('.doc h1').textContent, doc.querySelectorAll('.doc article').length]).toEqual(['Menu', 1]);
+    const css = await (await fetch('../docs/style.css')).text();
+    await expect(css.includes('forgo-layout:not(:defined) { visibility: hidden; }')).toBe(true);
+  }, { timeout: 15000 });
 });

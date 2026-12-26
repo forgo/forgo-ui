@@ -144,19 +144,30 @@ function complete(article, tags, metas) {
 
 const main = document.getElementById('doc');
 
+const pageName = () => new URLSearchParams(location.search).get('name') || PAGES[0];
+let turn = 0, leaving = null;
+
 async function build() {
-  const name = new URLSearchParams(location.search).get('name') || PAGES[0];
-  document.querySelector('.showcase-nav').append(...navLinks(name));
+  const name = pageName(), mine = ++turn;
+  if (!document.querySelector('.showcase-nav').children.length) document.querySelector('.showcase-nav').append(...navLinks(name));
   if (!PAGES.includes(name)) {
     main.append(el('h1', { text: 'No such page' }), el('p', { class: 'doc-lede', text: 'Pick a component on the left.' }));
     return;
   }
   const html = await (await fetch(new URL(`./pages/${name}.html`, import.meta.url))).text();
   const article = document.importNode(new DOMParser().parseFromString(html, 'text/html').querySelector('article'), true);
-  const tags = list(article.dataset.tags);
+  const tags = list(article.dataset.tags), metas = (await Promise.all(tags.map(meta))).filter(Boolean);
+  if (mine !== turn) return;                    // another page was asked for since
   document.title = `${article.querySelector('h1').textContent} · forgo/ui`;
-  complete(article, tags, (await Promise.all(tags.map(meta))).filter(Boolean));
-  main.append(article);                // the examples' scripts run now
+  complete(article, tags, metas);
+  /* everything above happened out of sight: the last page stays until this one is ready */
+  main.querySelectorAll(':scope > article').forEach(old => old.remove());
+  main.prepend(article);               // the examples' scripts run now
+  for (const a of document.querySelectorAll('.showcase-nav-link')) {
+    const on = a.search === `?name=${name}`;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
   await Promise.all([
     initPlaygrounds(article),
     ...[...article.querySelectorAll('[data-api]')].map(async box => box.append(await apiPanel(list(box.dataset.api)))),
@@ -166,6 +177,8 @@ async function build() {
 
 /* On this page: the section being read is marked */
 function contents(article) {
+  leaving?.abort();
+  leaving = new AbortController();
   const toc = document.querySelector('.doc-toc');
   const sections = [...article.querySelectorAll('section[id]')];
   const links = sections.map(s => {
@@ -173,7 +186,7 @@ function contents(article) {
     h.append(' ', el('a', { class: 'doc-anchor', href: `#${s.id}`, 'aria-label': `Link to ${title}`, text: '#' }));
     return el('a', { href: `#${s.id}`, text: title });
   });
-  toc.append(el('div', { class: 'showcase-nav-heading', text: 'On this page' }), ...links);
+  toc.replaceChildren(el('div', { class: 'showcase-nav-heading', text: 'On this page' }), ...links);
   const scroller = document.getElementById('shell').scrollerOf('main');
   const mark = () => {
     const line = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.3;
@@ -181,8 +194,9 @@ function contents(article) {
     const at = end ? sections.length - 1 : Math.max(0, sections.findLastIndex(s => s.getBoundingClientRect().top <= line));
     links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
   };
-  scroller.addEventListener('scroll', mark, { passive: true });
-  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  scroller.addEventListener('scroll', mark, { passive: true, signal: leaving.signal });
+  const at = document.getElementById(location.hash.slice(1));
+  if (at) at.scrollIntoView(); else scroller.scrollTop = 0;
   mark();
 }
 
@@ -205,5 +219,21 @@ function fit() {
 
 addSearch(document.querySelector('.showcase-topbar-actions'));
 addLookSwitch(document.querySelector('.showcase-topbar-actions'));
+
+/* From one component to the next without loading the page again, so nothing flashes. A link opened
+   in a new tab, or to anywhere else, is the browser's. */
+addEventListener('click', e => {
+  const link = e.target.closest?.('a[href]');
+  if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target) return;
+  const to = new URL(link.href);
+  if (to.origin !== location.origin || to.pathname !== location.pathname || to.search === location.search) return;
+  e.preventDefault();
+  history.pushState(null, '', to);
+  shown = to.search;
+  document.getElementById('nav-drawer')?.hide();
+  build();
+});
+let shown = location.search;
+addEventListener('popstate', () => { if (location.search !== shown) build(); shown = location.search; });
 
 export const ready = customElements.whenDefined('forgo-layout').then(build).then(fit);

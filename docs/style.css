@@ -13,6 +13,12 @@
   padding: 0;
 }
 
+/* until the components are there, the page is only its own color: nothing unstyled to flash */
+html { background: var(--forgo-bg); }
+forgo-layout:not(:defined) { visibility: hidden; }
+/* where the browser can, one page fades into the next */
+@view-transition { navigation: auto; }
+
 body {
   font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
   background: var(--forgo-bg);
