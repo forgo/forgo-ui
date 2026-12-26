@@ -1,0 +1,77 @@
+<article data-tags="forgo-code" data-related="code-editor copy-button">
+  <h1>Code</h1>
+  <p class="doc-lede">
+    Code to read and copy, highlighted if you like. Every snippet on these pages is one. To edit code, use
+    <a href="?name=code-editor">Code editor</a>.
+  </p>
+
+  <template class="hero">
+<forgo-code language="js" highlight line-numbers style="width: min(100%, 520px)"><template>
+const tea = { green: 80, black: 95, white: 75 };
+
+// how long to wait for the kettle to cool
+function wait(kind, water = 100) {
+  const spare = water - tea[kind];
+  return `${Math.ceil(spare / 5)} minutes`;
+}
+</template></forgo-code>
+  </template>
+
+  <div class="playground" data-tag="forgo-code" data-attrs='{"language":"css","highlight":true}'
+       data-content='<template>
+:root {
+  --forgo-accent: #6d9cff; /* brand */
+}
+</template>'
+       data-controls='[{"attr":"code","hide":true}]'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Markup, as it is</h3>
+      <p>Put it in a <code>&lt;template&gt;</code> and there’s nothing to escape. Shared indentation is taken off.</p>
+      <template>
+<forgo-code language="html" highlight><template>
+  <forgo-button variant="solid" intent="accent">Save</forgo-button>
+</template></forgo-code>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Long lines</h3>
+      <p>They scroll, or <code>wrap</code>.</p>
+      <template>
+<forgo-code wrap language="sh"
+  code="curl https://api.example.com/v1/orders --header 'Accept: application/json' --compressed"></forgo-code>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Another highlighter</h3>
+      <p>HTML, CSS and JavaScript are built in. For anything else, hand over a function that returns nodes. This one marks numbers.</p>
+      <template>
+<forgo-code id="log" language="log" code="200 GET /orders 12ms
+404 GET /favicon.ico 1ms"></forgo-code>
+<script type="module">
+  document.getElementById('log').highlighter = text => text.split(/(\d+)/).map((part, i) => {
+    if (i % 2 === 0) return document.createTextNode(part);
+    const mark = document.createElement('b');
+    mark.textContent = part;
+    return mark;
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-code language="css" highlight code="a { color: teal }"></forgo-code>
+    </template>
+    <style data-look="Paper">
+      --forgo-syntax-property: light-dark(#8a3b12, #f0b78a);
+      --forgo-syntax-tag: light-dark(#5b6b1f, #c3d17a);
+    </style>
+    <style data-look="Terminal">
+      --forgo-syntax-property: #d7ffe1;
+      --forgo-syntax-tag: #6dff94;
+    </style>
+  </section>
+</article>

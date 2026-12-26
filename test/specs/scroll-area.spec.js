@@ -19,6 +19,12 @@ suite('forgo-scroll-area', api => {
     part: h => h.viewport, role: 'region', name: 'Notes', focusVisible: false,
   });
 
+  test('positioned content (hidden labels) stays inside: it never widens the page', async ({ mount, expect }) => {
+    const box = await mount(`<div style="width:200px;overflow:auto"><forgo-scroll-area orientation="horizontal">
+      ${'<span style="flex:none;width:120px">x<i style="position:absolute;width:1px;height:1px">hidden</i></span>'.repeat(6)}</forgo-scroll-area></div>`);
+    await expect(() => box.scrollWidth).toBe(200);
+  });
+
   test('fades mark the edges with hidden content, following scroll', async ({ mount, expect }) => {
     await mount(V());
     await expect(has('overflowing')).toBe(true);

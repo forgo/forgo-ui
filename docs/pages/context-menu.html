@@ -1,0 +1,59 @@
+<article data-tags="forgo-context-menu, forgo-menu-item" data-related="menu">
+  <h1>Context menu</h1>
+  <p class="doc-lede">
+    A <a href="?name=menu">menu</a> that opens at the pointer on a right-click or a long press. Never the only way to do something: people
+    who don’t think to right-click will never find it.
+  </p>
+
+  <template class="hero">
+<style>
+  #photo {
+    display: grid; place-items: end center; padding: 14px; width: min(100%, 380px);
+    height: 180px; border-radius: 8px; color: #fff;
+    background: linear-gradient(#7fb2d9, #e8c9a0 55%, #56714a 55%, #2d3e29); font-weight: 600; user-select: none;
+  }
+</style>
+<div id="photo" tabindex="0">Right-click the view</div>
+<forgo-context-menu for="photo">
+  <forgo-menu-item icon="copy">Copy</forgo-menu-item>
+  <forgo-menu-item icon="upload">Share…</forgo-menu-item>
+  <forgo-menu-item icon="info" disabled>Location</forgo-menu-item>
+  <hr>
+  <forgo-menu-item icon="trash" intent="danger">Move to trash</forgo-menu-item>
+</forgo-context-menu>
+  </template>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>For its parent, or by id</h3>
+      <p>Left alone, it belongs to the element it’s in. <code>open</code> says where: <code>detail.target</code> is what was under the
+        pointer.</p>
+      <template>
+<div id="rows" tabindex="0" style="display: grid; gap: 4px; width: 220px">
+  <span>Invoice 1043</span><span>Invoice 1042</span>
+  <forgo-context-menu id="row-menu">
+    <forgo-menu-item icon="mail">Send again</forgo-menu-item>
+    <forgo-menu-item icon="copy">Copy number</forgo-menu-item>
+  </forgo-context-menu>
+</div>
+<output id="row"></output>
+<script type="module">
+  document.getElementById('row-menu').addEventListener('open', event => {
+    const row = event.detail.target.closest('span');
+    document.getElementById('row').textContent = row ? `Opened on ${row.textContent}` : '';
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="keyboard">
+    <p>The target needs to be focusable, or to have something focusable in it.</p>
+    <table class="keys">
+      <tr><td><kbd>Shift</kbd> <kbd>F10</kbd>, or the menu key<td>Opens it on the focused element
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> and letters<td>Move through the items
+      <tr><td><kbd>Enter</kbd><td>Chooses one
+      <tr><td><kbd>Esc</kbd><td>Closes it and returns to where you were
+    </table>
+  </section>
+</article>

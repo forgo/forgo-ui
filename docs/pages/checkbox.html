@@ -1,0 +1,97 @@
+<article data-tags="forgo-checkbox" data-related="switch radio-group multiselect">
+  <h1>Checkbox</h1>
+  <p class="doc-lede">
+    Yes or no, or any number from a list. For a setting that takes effect at once, use a <a href="?name=switch">switch</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .packing { display: grid; gap: 10px; width: 260px; }
+  .packing > :first-child { padding-bottom: 10px; border-bottom: 1px solid var(--forgo-border); }
+  .packing forgo-checkbox + forgo-checkbox { margin-inline-start: 22px; }
+</style>
+<div class="packing">
+  <forgo-checkbox size="lg" label="Pack for the weekend" id="all"></forgo-checkbox>
+  <forgo-checkbox label="Passport" checked></forgo-checkbox>
+  <forgo-checkbox label="Charger" checked></forgo-checkbox>
+  <forgo-checkbox label="Swimming things" description="The hotel has a pool"></forgo-checkbox>
+</div>
+<script type="module">
+  const all = document.getElementById('all');
+  const items = [...document.querySelectorAll('.packing forgo-checkbox:not(#all)')];
+  const sync = () => {
+    const packed = items.filter(item => item.checked).length;
+    all.checked = packed === items.length;
+    all.indeterminate = packed > 0 && packed < items.length;
+  };
+  all.addEventListener('change', () => items.forEach(item => { item.checked = all.checked; }));
+  items.forEach(item => item.addEventListener('change', sync));
+  sync();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-checkbox" data-content='Accept terms'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>With a description</h3>
+      <p>A second line under the label. The whole of it can be clicked.</p>
+      <template>
+<forgo-checkbox checked label="Email me"
+  description="When someone replies or mentions you"></forgo-checkbox>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Some, not all</h3>
+      <p><code>indeterminate</code> is for a checkbox that stands for others. A click clears it.</p>
+      <template>
+<forgo-checkbox indeterminate label="3 of 8 selected"></forgo-checkbox>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Must be checked</h3>
+      <p><code>required</code> holds the form back until it is.</p>
+      <template>
+<form id="terms">
+  <forgo-checkbox name="terms" value="accepted" required>I accept the terms</forgo-checkbox>
+  <forgo-button>Continue</forgo-button>
+  <output></output>
+</form>
+<script type="module">
+  const form = document.getElementById('terms');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.querySelector('output').textContent = `terms=${new FormData(form).get('terms')}`;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Label on the left</h3>
+      <p>For lining boxes up along the right edge.</p>
+      <template>
+<forgo-checkbox label-position="left" checked>Remember me</forgo-checkbox>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-checkbox checked>Weekly digest</forgo-checkbox>
+<forgo-checkbox indeterminate>Mentions</forgo-checkbox>
+<forgo-checkbox>Everything</forgo-checkbox>
+    </template>
+    <style data-look="Round">
+      --forgo-checkbox-size: 18px;
+      --forgo-checkbox-radius: 6px;
+    </style>
+    <style data-look="Poster">--forgo-checkbox-size: 18px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Space</kbd><td>Checks or unchecks it
+      <tr><td><kbd>Enter</kbd><td>Nothing, as with a native checkbox
+    </table>
+  </section>
+</article>

@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="./components_showcase.css">
   <link rel="stylesheet" href="./component.css">
   <script src="./theme.js"></script>
+  <!-- examples import "forgo-ui" as an app would -->
+  <script type="importmap">{ "imports": { "forgo-ui": "../src/index.js", "forgo-ui/": "../src/" } }</script>
 </head>
 
 <body>
@@ -22,7 +24,7 @@
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
       </a>
       <div class="showcase-topbar-actions">
-        <a class="showcase-toplink" href="./components_showcase.html">All on one page</a>
+        <a class="showcase-toplink" href="./components_showcase.html">Old gallery</a>
         <forgo-segmented id="theme-mode" aria-label="Theme" value="system">
           <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
         </forgo-segmented>

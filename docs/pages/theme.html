@@ -1,0 +1,129 @@
+<article data-related="sizes popups">
+  <h1>Theme</h1>
+  <p class="doc-lede">
+    A theme is a short list of CSS variables: the colors you see when nothing is happening, and a few numbers for shape. Hover, press, tints,
+    focus rings and readable text are worked out from those.
+  </p>
+
+  <section id="theming">
+    <h2>The same app, four ways</h2>
+    <p>Nothing differs but the CSS below. Click one to see all of it.</p>
+    <template>
+<strong style="font-size: 1.05rem">Autumn sale</strong>
+<forgo-input aria-label="Name" value="Autumn sale"></forgo-input>
+<forgo-select aria-label="Discount" value="20" search="false">
+  <option value="10">10% off</option><option value="20">20% off</option><option value="30">30% off</option>
+</forgo-select>
+<forgo-switch checked>Email customers</forgo-switch>
+<forgo-slider aria-label="Budget" value="60"></forgo-slider>
+<div style="display: flex; gap: 6px; margin: 4px 0">
+  <forgo-badge intent="success">Live</forgo-badge><forgo-badge intent="warn">3 days left</forgo-badge>
+</div>
+<div style="display: flex; gap: 8px">
+  <forgo-button variant="solid" intent="accent">Save</forgo-button><forgo-button>Cancel</forgo-button>
+</div>
+    </template>
+  </section>
+
+  <section id="colors">
+    <h2>The colors you write</h2>
+    <p>Each is a pair: light first, dark second. Set any of them on any element and everything inside it follows.</p>
+    <table>
+      <thead><tr><th scope="col">Now</th><th scope="col">Variable</th><th scope="col">Where you see it</th></tr></thead>
+      <tr><td><i class="sw" style="background: var(--forgo-bg)"></i><td><code>--forgo-bg</code><td>The page, and inside fields
+      <tr><td><i class="sw" style="background: var(--forgo-surface)"></i><td><code>--forgo-surface</code><td>Controls
+      <tr><td><i class="sw" style="background: var(--forgo-surface-raised)"></i><td><code>--forgo-surface-raised</code><td>Highlighted rows, tracks
+      <tr><td><i class="sw" style="background: var(--forgo-surface-sunken)"></i><td><code>--forgo-surface-sunken</code><td>Panels, lists, dialogs
+      <tr><td><i class="sw" style="background: var(--forgo-border)"></i><td><code>--forgo-border</code><td>Every edge
+      <tr><td><i class="sw" style="background: var(--forgo-fg)"></i><td><code>--forgo-fg</code><td>Text
+      <tr><td><i class="sw" style="background: var(--forgo-fg-2)"></i><td><code>--forgo-fg-2</code><td>Quieter text
+      <tr><td><i class="sw" style="background: var(--forgo-fg-muted)"></i><td><code>--forgo-fg-muted</code><td>Placeholders, hints
+      <tr><td><i class="sw" style="background: var(--forgo-accent)"></i><td><code>--forgo-accent</code><td>Selection, focus, the main action
+      <tr><td><i class="sw" style="background: var(--forgo-success)"></i><td><code>--forgo-success</code><td>It went well
+      <tr><td><i class="sw" style="background: var(--forgo-warn)"></i><td><code>--forgo-warn</code><td>Careful
+      <tr><td><i class="sw" style="background: var(--forgo-danger)"></i><td><code>--forgo-danger</code><td>Errors, and things that can’t be undone
+    </table>
+  </section>
+
+  <section id="numbers">
+    <h2>The numbers</h2>
+    <table>
+      <thead><tr><th scope="col">Variable</th><th scope="col">Otherwise</th><th scope="col">What it changes</th></tr></thead>
+      <tr><td><code>--forgo-radius-control</code> <code>-panel</code><td>4px<td>Corners of controls, and of panels
+      <tr><td><code>--forgo-border-width</code><td>1px<td>Every edge
+      <tr><td><code>--forgo-density</code><td>1<td>Heights and spacing together. See <a href="?name=sizes">Sizes</a>
+      <tr><td><code>--forgo-font-sans</code> <code>--forgo-font-mono</code><td>Inter, SF Mono<td>Typefaces
+      <tr><td><code>--forgo-shadow-strength</code><td>1<td>Shadows; 0 removes them
+      <tr><td><code>--forgo-soft-strength</code><td>10%<td>How strong tints are
+      <tr><td><code>--forgo-hover-shift</code> <code>--forgo-active-shift</code><td>12%, 24%<td>How far a color moves when hovered, and when pressed
+    </table>
+  </section>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>One element at a time</h3>
+      <p>A variable set on an element reaches everything in it, and nothing else.</p>
+      <template>
+<div style="--forgo-accent: light-dark(#be185d, #f472b6); display: flex; gap: 14px">
+  <forgo-button variant="solid" intent="accent">Follow</forgo-button>
+  <forgo-checkbox checked>Notify me</forgo-checkbox>
+</div>
+<forgo-button variant="solid" intent="accent">Not me</forgo-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Light and dark, side by side</h3>
+      <p>It follows <code>color-scheme</code>. <code>data-theme</code> sets that for the page or any part of it.</p>
+      <template>
+<style>
+  .half { display: grid; gap: 10px; width: 180px; padding: 16px; }
+  .half { background: var(--forgo-bg); border: 1px solid var(--forgo-border); }
+</style>
+<div style="display: flex; flex-wrap: wrap">
+  <div class="half" data-theme="light"><forgo-input aria-label="Light" value="Light"></forgo-input>
+    <forgo-button variant="soft" intent="accent">Day</forgo-button></div>
+  <div class="half" data-theme="dark"><forgo-input aria-label="Dark" value="Dark"></forgo-input>
+    <forgo-button variant="soft" intent="accent">Night</forgo-button></div>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>An exact hover</h3>
+      <p>Anything worked out can be written out instead: <code>-hover</code>, <code>-active</code>, <code>-soft</code>, <code>-border</code>,
+        <code>-fg</code>.</p>
+      <template>
+<div style="--forgo-accent: #15803d; --forgo-accent-hover: #ca8a04; --forgo-accent-active: #b91c1c">
+  <forgo-button variant="solid" intent="accent">Green, amber, red</forgo-button>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Your own meanings</h3>
+      <p>Any word can be an <code>intent</code>. Give it a color and every component knows it.</p>
+      <template>
+<style>
+  [intent="confidential"] { --forgo-intent: light-dark(#7c3aed, #a78bfa); }
+</style>
+<forgo-badge intent="confidential">Confidential</forgo-badge>
+<forgo-button intent="confidential" variant="soft">Request access</forgo-button>
+      </template>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Setting it up</h2>
+    <p>
+      The stylesheet is optional: components carry the same values inside. Load it to style the page around them with the same variables, then
+      write yours after it.
+    </p>
+    <forgo-code language="html" highlight><template>
+<link rel="stylesheet" href="forgo-ui/theme/default-theme.css">
+<style>
+  :root {
+    --forgo-accent: light-dark(#0f766e, #2dd4bf);
+    --forgo-radius-control: 8px;
+  }
+</style>
+</template></forgo-code>
+  </section>
+</article>

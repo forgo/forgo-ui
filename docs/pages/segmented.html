@@ -1,0 +1,83 @@
+<article data-tags="forgo-segmented" data-related="radio-group tabs select">
+  <h1>Segmented</h1>
+  <p class="doc-lede">
+    A few short choices side by side, one of them on. Good for switching a view, a period or a unit.
+  </p>
+
+  <template class="hero">
+<style>
+  .visits { display: grid; gap: 18px; width: min(100%, 420px); }
+  .visits header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .visits b { font-size: 1.6rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+  .bars i {
+    flex: 1; border-radius: 3px 3px 0 0; background: var(--forgo-accent); transition: height 250ms ease;
+  }
+</style>
+<div class="visits">
+  <header>
+    <b id="count"></b>
+    <forgo-segmented id="period" aria-label="Period" values="Day,Week,Month" value="Week"></forgo-segmented>
+  </header>
+  <div class="bars" aria-hidden="true"></div>
+</div>
+<script type="module">
+  const data = {
+    Day: [2, 1, 1, 4, 9, 14, 18, 16, 19, 12, 8, 5],
+    Week: [88, 94, 120, 131, 109, 61, 54],
+    Month: [610, 580, 702, 690, 744, 801, 768, 830, 812, 905],
+  };
+  const period = document.getElementById('period'), bars = document.querySelector('.bars');
+  const show = () => {
+    const values = data[period.value], most = Math.max(...values);
+    bars.replaceChildren(...values.map(value => {
+      const bar = document.createElement('i');
+      bar.style.height = `${value / most * 100}%`;
+      return bar;
+    }));
+    const sum = values.reduce((a, b) => a + b);
+    document.getElementById('count').textContent = `${sum.toLocaleString('en')} visits`;
+  };
+  period.addEventListener('change', show);
+  show();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-segmented" data-attrs='{"aria-label":"View","values":"Day,Week,Month","value":"Week"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>The short way</h3>
+      <p>When the label is the value, a comma list will do.</p>
+      <template>
+<forgo-segmented aria-label="Match" values="Any,All" value="All"></forgo-segmented>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Labels and values apart</h3>
+      <p>Use <code>&lt;option&gt;</code> elements. In a form it submits the chosen value under its <code>name</code>.</p>
+      <template>
+<forgo-segmented name="size" aria-label="Shirt size" value="md">
+  <option value="sm">S</option><option value="md">M</option>
+  <option value="lg">L</option><option value="xl" disabled>XL</option>
+</forgo-segmented>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-segmented aria-label="Unit" values="Miles,Km" value="Km"></forgo-segmented>
+    </template>
+    <style data-look="Round">--forgo-segmented-pad-x: 16px;</style>
+    <style data-look="Poster">--forgo-segmented-bg: #ffd60a;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>The group is one stop for Tab.</p>
+    <table class="keys">
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Move and select
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>First or last
+    </table>
+  </section>
+</article>

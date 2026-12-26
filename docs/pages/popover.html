@@ -1,0 +1,84 @@
+<article data-tags="forgo-popover" data-related="tooltip menu modal">
+  <h1>Popover</h1>
+  <p class="doc-lede">
+    A small panel with anything in it, opened by the control it belongs to. For a list of actions use a <a href="?name=menu">menu</a>; for a
+    line of help, a <a href="?name=tooltip">tooltip</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .filter { display: grid; gap: 14px; width: 230px; padding: 14px; }
+  .filter strong { font-size: 0.9rem; }
+</style>
+<forgo-popover label="Filter shoes" placement="bottom">
+  <forgo-button size="lg"><forgo-icon slot="left" name="filter"></forgo-icon>Filter</forgo-button>
+  <div class="filter">
+    <strong>Size</strong>
+    <forgo-slider aria-label="Size" range min="35" max="48" value="39,43" show-value value-position="top"></forgo-slider>
+    <forgo-checkbox checked>In stock only</forgo-checkbox>
+    <forgo-checkbox>On sale</forgo-checkbox>
+  </div>
+</forgo-popover>
+  </template>
+
+  <div class="playground" data-tag="forgo-popover" data-attrs='{"label":"Details"}'
+       data-content='<forgo-button>Open popover</forgo-button><div class="popover-body"><p>Any markup can go here.</p></div>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>First the trigger, then the rest</h3>
+      <p>The first child opens it. Everything after is the panel, and keeps the styles of your page.</p>
+      <template>
+<forgo-popover label="Shortcuts">
+  <forgo-button>Shortcuts</forgo-button>
+  <p style="margin: 0; padding: 10px"><kbd>⌘</kbd> <kbd>K</kbd> Search</p>
+</forgo-popover>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>On hover</h3>
+      <p>It opens on focus too, and the pointer can cross the gap to reach it.</p>
+      <template>
+<forgo-popover trigger="hover" placement="top" label="Ada">
+  <forgo-button variant="ghost">Ada</forgo-button>
+  <div style="padding: 12px; width: 180px">Designer in Lisbon. It’s 14:20 there.</div>
+</forgo-popover>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Closing it yourself</h3>
+      <p>Like everything that opens, it has <code>show()</code>, <code>hide()</code> and <code>toggle()</code>.</p>
+      <template>
+<forgo-popover id="naming" label="Rename">
+  <forgo-button>Rename</forgo-button>
+  <form style="display: flex; gap: 8px; padding: 10px">
+    <forgo-input aria-label="Name" value="Untitled" width="140"></forgo-input>
+    <forgo-button variant="solid" intent="accent">Save</forgo-button>
+  </form>
+</forgo-popover>
+<script type="module">
+  const naming = document.getElementById('naming');
+  naming.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    naming.hide();
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-popover label="Note"><forgo-button>Open me</forgo-button>
+  <p style="margin: 0; padding: 10px; color: var(--forgo-fg)">Same panel, new clothes.</p></forgo-popover>
+    </template>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>On the trigger, opens or closes it
+      <tr><td><kbd>Tab</kbd><td>From the trigger into the panel, then on to what follows it. Leaving closes it
+      <tr><td><kbd>Esc</kbd><td>Closes it and returns to the trigger
+    </table>
+  </section>
+</article>

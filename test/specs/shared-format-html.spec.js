@@ -52,6 +52,10 @@ suite('shared/format-html', ({ test }) => {
     await expect(() => formatHTML(out)).toBe(out);
   });
 
+  test('a one-rule <style> written on lines of its own stays there', async ({ expect }) => {
+    await expect(formatHTML('<style>\n  .a { color: red }\n</style>')).toBe('<style>\n  .a { color: red }\n</style>');
+  });
+
   test('<script> / <style> content is raw text: never entity-escaped', async ({ expect }) => {
     const out = formatHTML('<script>if (a < b && c) go(`?q=1&x=2`);</script><style>a > b { content: "&"; }</style><pre>a < b</pre>');
     await expect(() => out).toBe('<script>if (a < b && c) go(`?q=1&x=2`);</script>\n<style>a > b { content: "&"; }</style>\n<pre>a &lt; b</pre>');

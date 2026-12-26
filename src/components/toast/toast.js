@@ -70,6 +70,7 @@ export class ForgoToast {
     const el = document.createElement('div');
     el.className = 'toast ' + intent;
     el.textContent = text;
+    el.style.order = ForgoToast._count = (ForgoToast._count || 0) + 1;      // newest last, whichever region it's in
     el.onclick = () => { el.remove(); };
 
     await ForgoToast._container();

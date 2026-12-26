@@ -1,0 +1,59 @@
+<article data-tags="forgo-file-drop" data-related="input progress">
+  <h1>File drop</h1>
+  <p class="doc-lede">
+    Drop files or browse for them. It looks inside each file, so a zip renamed <code>.png</code> is turned away, with a reason.
+  </p>
+
+  <template class="hero">
+<style>
+  .send { width: min(100%, 420px); }
+</style>
+<forgo-file-drop class="send" label="Receipts" name="receipts" multiple max-files="5" max-size="5MB"
+  accept="image/*,.pdf"></forgo-file-drop>
+  </template>
+
+  <div class="playground" data-tag="forgo-file-drop" data-attrs='{"label":"Attachments","name":"attachments","multiple":true,"accept":"image/*,.pdf","max-size":"5MB"}' data-style="width: min(100%, 420px)"></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Your own words</h3>
+      <p>The prompt is the content, and the <code>hint</code> slot goes under it. Left out, the hint is written from the limits.</p>
+      <template>
+<forgo-file-drop aria-label="Avatar" name="avatar" accept="image/png,image/jpeg" max-size="2MB">
+  Drop a picture of yourself, or <u>choose one</u>
+  <span slot="hint">PNG or JPEG, up to 2 MB</span>
+</forgo-file-drop>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>What was chosen, what was refused</h3>
+      <p><code>change</code> says the list changed. <code>reject</code> gives the file, the reason and a message.</p>
+      <template>
+<forgo-file-drop id="notes" aria-label="Notes" multiple accept=".txt,.md" max-size="100kB"></forgo-file-drop>
+<output id="said">Nothing yet</output>
+<script type="module">
+  const drop = document.getElementById('notes'), said = document.getElementById('said');
+  drop.addEventListener('change', () => { said.textContent = `${drop.files.length} chosen`; });
+  drop.addEventListener('reject', event => {
+    said.textContent = `${event.detail.file.name}: ${event.detail.message}`;
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-file-drop aria-label="Files" accept="image/*"></forgo-file-drop>
+    </template>
+    <style data-look="Round">--forgo-file-drop-radius: 20px;</style>
+    <style data-look="Poster">--forgo-file-drop-bg: #ffffff;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>On the zone, opens the file picker
+      <tr><td><kbd>Tab</kbd><td>Moves to each file’s remove button. After removing one, focus goes to the next
+    </table>
+  </section>
+</article>

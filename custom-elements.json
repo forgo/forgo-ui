@@ -148,50 +148,62 @@
           "cssProperties": [
             {
               "name": "--forgo-accordion-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-accordion-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-accordion-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-accordion-content-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-accordion-content-pad",
+              "default": "2px var(--forgo-space-2, 8px) var(--forgo-space-3, 12px)",
               "description": ""
             },
             {
               "name": "--forgo-accordion-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-accordion-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-accordion-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-accordion-heading-pad",
+              "default": "9px var(--forgo-space-2, 8px)",
               "description": ""
             },
             {
               "name": "--forgo-accordion-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-accordion-transition",
+              "default": "--forgo-transition-slow",
               "description": ""
             },
             {
               "name": "--forgo-accordion-weight",
+              "default": "--forgo-weight-medium",
               "description": ""
             }
           ],
@@ -338,42 +350,52 @@
           "cssProperties": [
             {
               "name": "--forgo-alert-bg",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-alert-border",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-alert-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-alert-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-alert-icon-align",
+              "default": "center",
               "description": ""
             },
             {
               "name": "--forgo-alert-max-lines",
+              "default": "8",
               "description": ""
             },
             {
               "name": "--forgo-alert-max-width",
+              "default": "40rem",
               "description": ""
             },
             {
               "name": "--forgo-alert-pad",
+              "default": "12px 14px",
               "description": ""
             },
             {
               "name": "--forgo-alert-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-alert-weight",
+              "default": "--forgo-weight-strong",
               "description": ""
             }
           ],
@@ -516,34 +538,42 @@
           "cssProperties": [
             {
               "name": "--forgo-badge-bg",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-badge-border",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-badge-fg",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-badge-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-badge-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-badge-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-badge-radius",
+              "default": "999px",
               "description": ""
             },
             {
               "name": "--forgo-badge-weight",
+              "default": "--forgo-weight-strong",
               "description": ""
             }
           ],
@@ -671,74 +701,92 @@
           "cssProperties": [
             {
               "name": "--forgo-button-bg",
+              "default": "variant and intent",
               "description": "Background."
             },
             {
               "name": "--forgo-button-bg-active",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-button-bg-hover",
+              "default": "variant and intent",
               "description": "Background on hover."
             },
             {
               "name": "--forgo-button-border",
+              "default": "variant and intent",
               "description": "Border color."
             },
             {
               "name": "--forgo-button-border-active",
+              "default": "--forgo-button-border",
               "description": ""
             },
             {
               "name": "--forgo-button-border-hover",
+              "default": "--forgo-button-border",
               "description": ""
             },
             {
               "name": "--forgo-button-fg",
+              "default": "variant and intent",
               "description": "Text color."
             },
             {
               "name": "--forgo-button-fg-active",
+              "default": "--forgo-button-fg",
               "description": ""
             },
             {
               "name": "--forgo-button-fg-hover",
+              "default": "--forgo-button-fg",
               "description": ""
             },
             {
               "name": "--forgo-button-focus-ring",
+              "default": "--forgo-ring",
               "description": "Focus ring."
             },
             {
               "name": "--forgo-button-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-button-gap",
+              "default": "8px",
               "description": ""
             },
             {
               "name": "--forgo-button-h",
+              "default": "size",
               "description": "Height (defaults to the size height)."
             },
             {
               "name": "--forgo-button-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-button-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-button-shadow",
+              "default": "none",
               "description": ""
             },
             {
               "name": "--forgo-button-transition",
+              "default": "--forgo-transition",
               "description": ""
             },
             {
               "name": "--forgo-button-weight",
+              "default": "--forgo-weight-medium",
               "description": ""
             }
           ],
@@ -906,26 +954,32 @@
           "cssProperties": [
             {
               "name": "--forgo-checkbox-align",
+              "default": "center",
               "description": ""
             },
             {
               "name": "--forgo-checkbox-border",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-checkbox-check",
+              "default": "--forgo-accent-fg",
               "description": ""
             },
             {
               "name": "--forgo-checkbox-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-checkbox-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-checkbox-size",
+              "default": "size",
               "description": ""
             }
           ],
@@ -1137,78 +1191,97 @@
           "cssProperties": [
             {
               "name": "--forgo-code-editor-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-bracket-border",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-caret",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-font",
+              "default": "--forgo-font-mono",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-gutter-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-gutter-fg-active",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-h",
+              "default": "240px",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-line-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-line-height",
+              "default": "1.5",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-more-bg",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-selection-bg",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-sticky-bg-hover",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
               "name": "--forgo-code-editor-sticky-shadow",
+              "default": "--forgo-shadow-sm",
               "description": ""
             }
           ],
@@ -1350,30 +1423,37 @@
           "cssProperties": [
             {
               "name": "--forgo-code-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-code-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-code-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-code-font-size",
+              "default": "--forgo-font-size-xs",
               "description": ""
             },
             {
               "name": "--forgo-code-gutter-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-code-max-h",
+              "default": "none",
               "description": ""
             },
             {
               "name": "--forgo-code-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             }
           ],
@@ -1530,18 +1610,22 @@
           "cssProperties": [
             {
               "name": "--forgo-color-picker-area-h",
+              "default": "150px",
               "description": ""
             },
             {
               "name": "--forgo-color-picker-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-color-picker-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-color-picker-width",
+              "default": "240px",
               "description": ""
             }
           ],
@@ -1793,38 +1877,47 @@
           "cssProperties": [
             {
               "name": "--forgo-color-swatch-bg",
+              "default": "--forgo-surface",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-panel-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-panel-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-panel-pad",
+              "default": "12px",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-panel-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-color-swatch-size",
+              "default": "calc(var(--_size-h, 28px) - 8px)",
               "description": ""
             }
           ],
@@ -2124,70 +2217,87 @@
           "cssProperties": [
             {
               "name": "--forgo-combobox-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-combobox-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-combobox-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-combobox-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-combobox-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-combobox-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-combobox-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-combobox-list-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-combobox-list-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-combobox-list-max-h",
+              "default": "240px",
               "description": ""
             },
             {
               "name": "--forgo-combobox-list-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-combobox-list-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-combobox-option-bg-highlighted",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-combobox-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-combobox-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-combobox-popup-width",
+              "default": "--forgo-popup-width",
               "description": ""
             },
             {
               "name": "--forgo-combobox-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -2296,22 +2406,27 @@
           "cssProperties": [
             {
               "name": "--forgo-copy-button-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-copy-button-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-copy-button-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-copy-button-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-copy-button-success",
+              "default": "--forgo-success-text",
               "description": ""
             }
           ],
@@ -2360,8 +2475,7 @@
               "type": {
                 "text": "string"
               },
-              "default": ",",
-              "description": "Commits an entry as it's typed."
+              "description": "A character that commits an entry as it's typed (Enter always does), and joins the value (else a comma)."
             },
             {
               "name": "size",
@@ -2514,70 +2628,87 @@
           "cssProperties": [
             {
               "name": "--forgo-creatable-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-creatable-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-creatable-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-creatable-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-creatable-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-creatable-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-creatable-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-creatable-pill-bg",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-creatable-pill-fg",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-creatable-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-creatable-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-creatable-popup-width",
+              "default": "--forgo-popup-width",
               "description": ""
             },
             {
               "name": "--forgo-creatable-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-listbox-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-listbox-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-listbox-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-listbox-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             }
           ],
@@ -2892,90 +3023,112 @@
           "cssProperties": [
             {
               "name": "--forgo-date-picker-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-active",
+              "default": "a tint of --forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-hover",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-range",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-selected",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-border-today",
+              "default": "--forgo-accent-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-size",
+              "default": "32px",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg-selected",
+              "default": "--forgo-accent-fg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg-today",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-font",
+              "default": "--forgo-font-sans",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-pad",
+              "default": "--forgo-space-3",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -3306,90 +3459,112 @@
           "cssProperties": [
             {
               "name": "--forgo-date-picker-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-active",
+              "default": "a tint of --forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-hover",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-range",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-selected",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-border-today",
+              "default": "--forgo-accent-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-size",
+              "default": "32px",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg-selected",
+              "default": "--forgo-accent-fg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg-today",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-font",
+              "default": "--forgo-font-sans",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-pad",
+              "default": "--forgo-space-3",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -3689,90 +3864,112 @@
           "cssProperties": [
             {
               "name": "--forgo-date-picker-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-active",
+              "default": "a tint of --forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-hover",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-range",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-bg-selected",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-border-today",
+              "default": "--forgo-accent-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-day-size",
+              "default": "32px",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg-selected",
+              "default": "--forgo-accent-fg",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-fg-today",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-font",
+              "default": "--forgo-font-sans",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-pad",
+              "default": "--forgo-space-3",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-panel-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-date-picker-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -3973,66 +4170,82 @@
           "cssProperties": [
             {
               "name": "--forgo-drawer-backdrop",
+              "default": "--forgo-overlay-bg",
               "description": ""
             },
             {
               "name": "--forgo-drawer-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-drawer-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-drawer-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-drawer-footer-pad",
+              "default": "--forgo-space-3",
               "description": ""
             },
             {
               "name": "--forgo-drawer-header-pad",
+              "default": "--forgo-space-4",
               "description": ""
             },
             {
               "name": "--forgo-drawer-inset-bottom",
+              "default": "0px",
               "description": ""
             },
             {
               "name": "--forgo-drawer-inset-left",
+              "default": "0px",
               "description": ""
             },
             {
               "name": "--forgo-drawer-inset-right",
+              "default": "0px",
               "description": ""
             },
             {
               "name": "--forgo-drawer-inset-top",
+              "default": "0px",
               "description": ""
             },
             {
               "name": "--forgo-drawer-pad",
+              "default": "--forgo-space-2",
               "description": ""
             },
             {
               "name": "--forgo-drawer-rule",
+              "default": "0px",
               "description": ""
             },
             {
               "name": "--forgo-drawer-shadow",
+              "default": "--forgo-shadow-lg",
               "description": ""
             },
             {
               "name": "--forgo-drawer-size",
+              "default": "min(420px, 90%)",
               "description": ""
             },
             {
               "name": "--forgo-drawer-transition",
+              "default": "--forgo-transition-slow",
               "description": ""
             },
             {
               "name": "--forgo-drawer-z",
+              "default": "--forgo-z-overlay",
               "description": ""
             }
           ],
@@ -4232,54 +4445,67 @@
           "cssProperties": [
             {
               "name": "--forgo-file-drop-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-bg-hover",
+              "default": "--forgo-surface",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-bg-over",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-border",
+              "default": "--forgo-border-hover",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-border-over",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-error-fg",
+              "default": "--forgo-danger",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-hint-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-icon-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-pad",
+              "default": "20px 16px",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-file-drop-row-bg",
+              "default": "--forgo-surface",
               "description": ""
             }
           ],
@@ -4402,58 +4628,72 @@
           "cssProperties": [
             {
               "name": "--forgo-icon-button-bg",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-bg-active",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-bg-hover",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-bg-pressed",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-border",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-fg",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-fg-active",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-fg-hover",
+              "default": "variant and intent",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-fg-pressed",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-icon-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-icon-button-transition",
+              "default": "--forgo-transition",
               "description": ""
             }
           ],
@@ -4520,6 +4760,7 @@
           "cssProperties": [
             {
               "name": "--forgo-icon-size",
+              "default": "size",
               "description": ""
             }
           ],
@@ -4733,42 +4974,52 @@
           "cssProperties": [
             {
               "name": "--forgo-input-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-input-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-input-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-input-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-input-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-input-focus-ring-danger",
+              "default": "--forgo-ring-danger",
               "description": ""
             },
             {
               "name": "--forgo-input-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-input-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-input-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-input-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -5039,50 +5290,62 @@
           "cssProperties": [
             {
               "name": "--forgo-layout-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-layout-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-layout-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-layout-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-layout-footer-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-layout-handle-color",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-layout-handle-color-active",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-layout-handle-hit",
+              "default": "9px",
               "description": ""
             },
             {
               "name": "--forgo-layout-handle-size",
+              "default": "1px",
               "description": ""
             },
             {
               "name": "--forgo-layout-header-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-layout-main-min",
+              "default": "240px",
               "description": ""
             },
             {
               "name": "--forgo-layout-side-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             }
           ],
@@ -5186,54 +5449,67 @@
           "cssProperties": [
             {
               "name": "--forgo-menu-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-menu-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-menu-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-menu-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-h",
+              "default": "60vh",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-width",
+              "default": "calc(100vw - 16px)",
               "description": ""
             },
             {
               "name": "--forgo-menu-min-width",
+              "default": "160px",
               "description": ""
             },
             {
               "name": "--forgo-menu-pad",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-menu-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-menu-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             }
           ],
@@ -5408,58 +5684,72 @@
           "cssProperties": [
             {
               "name": "--forgo-menu-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-menu-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-menu-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-menu-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-h",
+              "default": "60vh",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-width",
+              "default": "calc(100vw - 16px)",
               "description": ""
             },
             {
               "name": "--forgo-menu-min-width",
+              "default": "160px",
               "description": ""
             },
             {
               "name": "--forgo-menu-pad",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-menu-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-menu-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-menu-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             }
           ],
@@ -5520,22 +5810,27 @@
           "cssProperties": [
             {
               "name": "--forgo-modal-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-modal-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-modal-pad",
+              "default": "--forgo-space-5",
               "description": ""
             },
             {
               "name": "--forgo-modal-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-modal-width",
+              "default": "420px",
               "description": ""
             }
           ],
@@ -5756,70 +6051,87 @@
           "cssProperties": [
             {
               "name": "--forgo-listbox-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-listbox-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-listbox-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-listbox-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-pill-bg",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-pill-fg",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-popup-width",
+              "default": "--forgo-popup-width",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -5995,34 +6307,42 @@
           "cssProperties": [
             {
               "name": "--forgo-number-field-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-number-field-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-number-field-button-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-number-field-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-number-field-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-number-field-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-number-field-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-number-field-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -6151,30 +6471,37 @@
           "cssProperties": [
             {
               "name": "--forgo-popover-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-popover-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-popover-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-popover-pad",
+              "default": "--forgo-space-2",
               "description": ""
             },
             {
               "name": "--forgo-popover-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-popover-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-popover-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             }
           ],
@@ -6400,18 +6727,22 @@
           "cssProperties": [
             {
               "name": "--forgo-progress-fill-bg",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-progress-h",
+              "default": "6px",
               "description": ""
             },
             {
               "name": "--forgo-progress-radius",
+              "default": "999px",
               "description": ""
             },
             {
               "name": "--forgo-progress-track-bg",
+              "default": "--forgo-surface-raised",
               "description": ""
             }
           ],
@@ -6688,30 +7019,37 @@
           "cssProperties": [
             {
               "name": "--forgo-radio-group-align",
+              "default": "center",
               "description": ""
             },
             {
               "name": "--forgo-radio-group-border",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-radio-group-checked",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-radio-group-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-radio-group-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-radio-group-gap",
+              "default": "--forgo-space-2",
               "description": ""
             },
             {
               "name": "--forgo-radio-group-size",
+              "default": "size",
               "description": ""
             }
           ],
@@ -6846,46 +7184,57 @@
           "cssProperties": [
             {
               "name": "--forgo-scroll-area-button-bg",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-button-bg-hover",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-button-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-button-gap",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-button-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-button-size",
+              "default": "24px",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-fade",
+              "default": "24px",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-gap",
+              "default": "--forgo-space-2",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-overscroll",
+              "default": "auto",
               "description": ""
             },
             {
               "name": "--forgo-scroll-area-thumb",
+              "default": "--forgo-border-hover",
               "description": ""
             }
           ],
@@ -7016,30 +7365,37 @@
           "cssProperties": [
             {
               "name": "--forgo-segmented-bg",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-segmented-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-segmented-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-segmented-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-segmented-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-segmented-shadow-selected",
+              "default": "--forgo-shadow-sm",
               "description": ""
             },
             {
               "name": "--forgo-segmented-weight",
+              "default": "--forgo-weight-strong",
               "description": ""
             }
           ],
@@ -7260,70 +7616,87 @@
           "cssProperties": [
             {
               "name": "--forgo-listbox-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-listbox-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-listbox-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-listbox-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-select-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-select-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-select-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-select-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-select-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-select-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-select-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-select-pill-bg",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-select-pill-fg",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-select-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-select-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-select-popup-width",
+              "default": "--forgo-popup-width",
               "description": ""
             },
             {
               "name": "--forgo-select-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -7691,50 +8064,62 @@
           "cssProperties": [
             {
               "name": "--forgo-slider-fill-bg",
+              "default": "intent",
               "description": ""
             },
             {
               "name": "--forgo-slider-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-slider-length",
+              "default": "200px",
               "description": ""
             },
             {
               "name": "--forgo-slider-thumb-bg",
+              "default": "white",
               "description": ""
             },
             {
               "name": "--forgo-slider-thumb-border",
+              "default": "intent",
               "description": ""
             },
             {
               "name": "--forgo-slider-thumb-shadow",
+              "default": "--forgo-shadow-sm",
               "description": ""
             },
             {
               "name": "--forgo-slider-thumb-size",
+              "default": "16px",
               "description": ""
             },
             {
               "name": "--forgo-slider-tick-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-slider-tooltip-bg",
+              "default": "--forgo-tip-bg",
               "description": ""
             },
             {
               "name": "--forgo-slider-tooltip-fg",
+              "default": "--forgo-tip-fg",
               "description": ""
             },
             {
               "name": "--forgo-slider-track-bg",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-slider-track-h",
+              "default": "4px",
               "description": ""
             }
           ],
@@ -7896,26 +8281,32 @@
           "cssProperties": [
             {
               "name": "--forgo-splitter-color",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-splitter-color-active",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-splitter-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-splitter-hit",
+              "default": "9px",
               "description": ""
             },
             {
               "name": "--forgo-splitter-pane-min",
+              "default": "0",
               "description": ""
             },
             {
               "name": "--forgo-splitter-size",
+              "default": "1px",
               "description": ""
             }
           ],
@@ -8066,50 +8457,62 @@
           "cssProperties": [
             {
               "name": "--forgo-switch-bg",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-switch-bg-checked",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-switch-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-switch-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-switch-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-switch-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-switch-gap",
+              "default": "--forgo-space-2",
               "description": ""
             },
             {
               "name": "--forgo-switch-h",
+              "default": "calc(var(--_size-h, 28px) * 0.64)",
               "description": ""
             },
             {
               "name": "--forgo-switch-thumb",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-switch-thumb-checked",
+              "default": "white",
               "description": ""
             },
             {
               "name": "--forgo-switch-transition",
+              "default": "--forgo-transition",
               "description": ""
             },
             {
               "name": "--forgo-switch-w",
+              "default": "calc(var(--_track-h) * 1.78)",
               "description": ""
             }
           ],
@@ -8204,66 +8607,82 @@
           "cssProperties": [
             {
               "name": "--forgo-tab-bg",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-tab-bg-hover",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-tab-bg-selected",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg-selected",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tab-flex",
+              "default": "0 0 auto",
               "description": ""
             },
             {
               "name": "--forgo-tab-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-tab-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-gap",
+              "default": "8px",
               "description": ""
             },
             {
               "name": "--forgo-tab-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-justify",
+              "default": "center",
               "description": ""
             },
             {
               "name": "--forgo-tab-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-radius",
+              "default": "0",
               "description": ""
             },
             {
               "name": "--forgo-tab-transition",
+              "default": "--forgo-transition",
               "description": ""
             },
             {
               "name": "--forgo-tab-weight",
+              "default": "--forgo-weight-medium",
               "description": ""
             }
           ],
@@ -8398,90 +8817,112 @@
           "cssProperties": [
             {
               "name": "--forgo-menu-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-menu-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-menu-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-menu-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-h",
+              "default": "60vh",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-width",
+              "default": "calc(100vw - 16px)",
               "description": ""
             },
             {
               "name": "--forgo-menu-min-width",
+              "default": "160px",
               "description": ""
             },
             {
               "name": "--forgo-menu-pad",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-menu-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-menu-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-menu-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg-selected",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tab-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-tab-shadow-selected",
+              "default": "--forgo-shadow-sm",
               "description": ""
             },
             {
               "name": "--forgo-tab-track-bg-selected",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-tabs-gap",
+              "default": "2px",
               "description": ""
             }
           ],
@@ -8630,86 +9071,107 @@
           "cssProperties": [
             {
               "name": "--forgo-menu-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-menu-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-menu-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-menu-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-h",
+              "default": "60vh",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-width",
+              "default": "calc(100vw - 16px)",
               "description": ""
             },
             {
               "name": "--forgo-menu-min-width",
+              "default": "160px",
               "description": ""
             },
             {
               "name": "--forgo-menu-pad",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-menu-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-menu-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-menu-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg-selected",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tab-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-tab-surface",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-tabs-gap",
+              "default": "2px",
               "description": ""
             }
           ],
@@ -8858,90 +9320,112 @@
           "cssProperties": [
             {
               "name": "--forgo-menu-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-menu-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-menu-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-menu-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-menu-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
+              "default": "--forgo-control-h",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-h",
+              "default": "60vh",
               "description": ""
             },
             {
               "name": "--forgo-menu-max-width",
+              "default": "calc(100vw - 16px)",
               "description": ""
             },
             {
               "name": "--forgo-menu-min-width",
+              "default": "160px",
               "description": ""
             },
             {
               "name": "--forgo-menu-pad",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-menu-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-menu-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-menu-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-tab-fg-selected",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tab-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-indicator",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-tab-pad-x",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tab-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-tabs-gap",
+              "default": "2px",
               "description": ""
             },
             {
               "name": "--forgo-tabs-line-width",
+              "default": "1px",
               "description": ""
             }
           ],
@@ -9154,70 +9638,87 @@
           "cssProperties": [
             {
               "name": "--forgo-listbox-bg",
+              "default": "--forgo-surface-sunken",
               "description": ""
             },
             {
               "name": "--forgo-listbox-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-listbox-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             },
             {
               "name": "--forgo-listbox-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-tags-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-tags-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-tags-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-tags-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tags-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-tags-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tags-h",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-tags-pill-bg",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-tags-pill-fg",
+              "default": "--forgo-accent-text",
               "description": ""
             },
             {
               "name": "--forgo-tags-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-tags-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-tags-popup-width",
+              "default": "--forgo-popup-width",
               "description": ""
             },
             {
               "name": "--forgo-tags-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -9408,38 +9909,47 @@
           "cssProperties": [
             {
               "name": "--forgo-textarea-bg",
+              "default": "--forgo-bg",
               "description": ""
             },
             {
               "name": "--forgo-textarea-border",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-textarea-border-focus",
+              "default": "--forgo-accent",
               "description": ""
             },
             {
               "name": "--forgo-textarea-fg",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-textarea-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-textarea-font-size",
+              "default": "size",
               "description": ""
             },
             {
               "name": "--forgo-textarea-pad",
+              "default": "6px 8px",
               "description": ""
             },
             {
               "name": "--forgo-textarea-placeholder",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-textarea-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             }
           ],
@@ -9510,26 +10020,32 @@
           "cssProperties": [
             {
               "name": "--forgo-toolbar-bg",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-toolbar-border",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-toolbar-gap",
+              "default": "2px",
               "description": ""
             },
             {
               "name": "--forgo-toolbar-pad",
+              "default": "0",
               "description": ""
             },
             {
               "name": "--forgo-toolbar-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-toolbar-sep",
+              "default": "--forgo-border",
               "description": ""
             }
           ],
@@ -9649,58 +10165,72 @@
           "cssProperties": [
             {
               "name": "--forgo-tooltip-bg",
+              "default": "--forgo-tip-bg",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-border",
+              "default": "transparent",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-fg",
+              "default": "--forgo-tip-fg",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-font-size",
+              "default": "--forgo-font-size-xs",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-max-lines",
+              "default": "8",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-max-width",
+              "default": "280px",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-pad-x",
+              "default": "9px",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-pad-y",
+              "default": "5px",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-popup-gap",
+              "default": "--forgo-popup-gap",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-trigger-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-tooltip-trigger-fg-hover",
+              "default": "--forgo-fg-2",
               "description": ""
             }
           ],
@@ -9929,66 +10459,82 @@
           "cssProperties": [
             {
               "name": "--forgo-tree-bg-hover",
+              "default": "--forgo-surface-raised",
               "description": ""
             },
             {
               "name": "--forgo-tree-bg-selected",
+              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-tree-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
               "name": "--forgo-tree-fg-hover",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tree-fg-selected",
+              "default": "--forgo-fg",
               "description": ""
             },
             {
               "name": "--forgo-tree-focus-ring",
+              "default": "--forgo-ring",
               "description": ""
             },
             {
               "name": "--forgo-tree-font-size",
+              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-tree-gap",
+              "default": "6px",
               "description": ""
             },
             {
               "name": "--forgo-tree-guide",
+              "default": "--forgo-border",
               "description": ""
             },
             {
               "name": "--forgo-tree-icon-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-tree-indent",
+              "default": "16px",
               "description": ""
             },
             {
               "name": "--forgo-tree-pad-x",
+              "default": "4px",
               "description": ""
             },
             {
               "name": "--forgo-tree-radius",
+              "default": "--forgo-radius-control",
               "description": ""
             },
             {
               "name": "--forgo-tree-row-h",
+              "default": "--forgo-control-h-sm",
               "description": ""
             },
             {
               "name": "--forgo-tree-toggle-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
               "name": "--forgo-tree-transition",
+              "default": "120ms ease",
               "description": ""
             }
           ],

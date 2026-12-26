@@ -53,12 +53,17 @@
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
 ### New
-- **A page per component** in the docs, starting with Select: `docs/component.html?name=select`.
+- **A page per component** in the docs: `docs/component.html?name=select`, with live examples, four looks, keys and API.
+- The manifest says what every CSS variable falls back to (`default`), read from the code.
 - A select without a search box picks with Space, like a native one. Group headings follow `--forgo-listbox-bg`.
 - **Cut-off text shows itself.** Text a component ends in "…" (buttons, badges, tabs, segmented options, select
   values and rows, pills, menus, trees, file names) has a tooltip with all of it, on hover or keyboard focus, only
   while it is cut off. `no-tooltip` turns it off. For your own elements: `cutTextTooltips(table)`.
 - `--forgo-menu-max-width`; a menu is never wider than the window.
+- Fixed: a combobox didn't show its `placeholder` until the attribute changed; markup in a `<forgo-code>`'s
+  `<template>` lost its tags; hidden labels inside a `<forgo-scroll-area>` could widen the page; `forgo-creatable` was documented as splitting on commas by default (it doesn't as you type).
+- Fixed: a popup stayed open when the thing clicked elsewhere stopped the click, so a menu could open on top of an
+  open calendar. Toasts stack in the order they came.
 - **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
   `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
   `search`, combobox's `limit` and `sort`.

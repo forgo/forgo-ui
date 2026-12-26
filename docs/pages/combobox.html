@@ -1,0 +1,128 @@
+<article data-tags="forgo-combobox" data-related="select tags input">
+  <h1>Combobox</h1>
+  <p class="doc-lede">
+    A text field that suggests. Free text is fine unless you say otherwise. If people should only choose, and never type something new, a
+    <a href="?name=select">select</a> is simpler.
+  </p>
+
+  <template class="hero">
+<style>
+  .trip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font-size: 1.35rem; }
+  .trip forgo-combobox { --forgo-combobox-font-size: 1.1rem; }
+</style>
+<div class="trip">
+  Fly from
+  <forgo-combobox size="lg" class="airport" aria-label="From" value="Amsterdam" width="190"></forgo-combobox>
+  to
+  <forgo-combobox size="lg" class="airport" aria-label="To" placeholder="Anywhere" width="190"></forgo-combobox>
+</div>
+<script type="module">
+  const cities = ['Amsterdam', 'Athens', 'Barcelona', 'Bogotá', 'Cape Town', 'Kraków', 'Lisbon', 'Málaga',
+    'Montréal', 'Nairobi', 'New York', 'Oslo', 'Reykjavík', 'São Paulo', 'Seoul', 'Tokyo', 'Zürich'];
+  document.querySelectorAll('.airport').forEach(field => field.setOptions(cities));
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-combobox" data-attrs='{"aria-label":"City","placeholder":"Start typing a city…"}'
+       data-content='<option value="nyc">New York</option><option value="sf">San Francisco</option><option value="sea">Seattle</option><option value="aus">Austin</option>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Free text, with help</h3>
+      <p>The best matches come first, whatever the case or accents: “zur” finds Zürich. What you type is kept even if nothing matches.</p>
+      <template>
+<forgo-combobox aria-label="City" placeholder="A city">
+  <option>Zürich</option><option>Zagreb</option><option>Lisbon</option><option>New York</option>
+</forgo-combobox>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Only from the list</h3>
+      <p><code>strict</code> still lets you type to find it, but the form waits for a real option.</p>
+      <template>
+<forgo-combobox strict aria-label="Currency" placeholder="Currency">
+  <option value="eur">Euro</option><option value="usd">US dollar</option><option value="jpy">Yen</option>
+</forgo-combobox>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Suggestions from a server</h3>
+      <p>Give it a <code>source</code>. It waits for a pause in typing and cancels the question before if a newer one comes. Loading, nothing found
+        and errors are all shown.</p>
+      <template>
+<forgo-combobox id="country" aria-label="Country" placeholder="Try “an”"></forgo-combobox>
+<script type="module">
+  const names = ['Canada', 'Denmark', 'Finland', 'France', 'Germany', 'Iceland', 'Ireland', 'Japan',
+    'Netherlands', 'New Zealand', 'Norway', 'Poland', 'Switzerland', 'Thailand'];
+  // usually: (query, { signal }) => fetch(`/countries?q=${query}`, { signal }).then(r => r.json())
+  document.getElementById('country').source = async query => {
+    await new Promise(done => setTimeout(done, 400));
+    return names.filter(name => name.toLowerCase().includes(query.toLowerCase()));
+  };
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Rows of your own</h3>
+      <p><code>renderOption</code> draws a row, at any height. <code>displayValue</code> is what the field says once it’s picked.</p>
+      <template>
+<forgo-combobox id="person" aria-label="Assign to" placeholder="Assign to…"></forgo-combobox>
+<style>
+  #person::part(who) { display: grid; padding: 5px 0; line-height: 1.35; }
+  #person::part(role) { font-size: 0.75rem; color: var(--forgo-fg-muted); }
+</style>
+<script type="module">
+  const field = document.getElementById('person');
+  field.setOptions([
+    { value: 'ada', label: 'Ada', role: 'Design' },
+    { value: 'grace', label: 'Grace', role: 'Engineering, on call this week' },
+    { value: 'radia', label: 'Radia', role: 'Networks' },
+  ]);
+  field.renderOption = person => {
+    const row = document.createElement('span'), role = document.createElement('span');
+    row.setAttribute('part', 'who');
+    role.setAttribute('part', 'role');
+    role.textContent = person.role;
+    row.append(person.label, role);
+    return row;
+  };
+  field.displayValue = person => `${person.label} (${person.role.split(',')[0]})`;
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A very long list</h3>
+      <p>Only the rows in view are in the page. <code>limit="0"</code> takes away the usual cap of 50.</p>
+      <template>
+<forgo-combobox id="parts" aria-label="Part number" limit="0" placeholder="20,000 parts"></forgo-combobox>
+<script type="module">
+  const ids = Array.from({ length: 20000 }, (_, i) => `PN-${String(i).padStart(5, '0')}`);
+  document.getElementById('parts').setOptions(ids);
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-combobox aria-label="Fruit" value="Pear">
+  <option>Apple</option><option>Pear</option><option>Plum</option><option>Quince</option>
+</forgo-combobox>
+    </template>
+    <style data-look="Round">--forgo-combobox-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-combobox-bg: #ffffff;
+      --forgo-combobox-h: 36px;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <p>Focus stays in the field the whole time.</p>
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Move through the suggestions
+      <tr><td><kbd>Enter</kbd><td>Picks the highlighted one
+      <tr><td><kbd>Esc</kbd><td>Closes the list; when it’s closed, clears the field
+      <tr><td><kbd>Alt</kbd> <kbd>↓</kbd><td>Opens the list without moving
+    </table>
+  </section>
+</article>

@@ -1,0 +1,85 @@
+<article data-tags="forgo-input" data-related="textarea number-field combobox">
+  <h1>Input</h1>
+  <p class="doc-lede">
+    One line of text. It’s the browser’s own field underneath, so autofill, validation and phone keyboards work as they always have.
+  </p>
+
+  <template class="hero">
+<style>
+  .signup { display: grid; gap: 14px; width: min(100%, 320px); }
+  .signup label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--forgo-fg-2); }
+</style>
+<form class="signup" id="signup">
+  <label>Address<forgo-input size="lg" name="site" prefix="forgo.shop/" aria-label="Address"
+    placeholder="your-name" required pattern="[a-z0-9\-]+" title="Lowercase letters, digits and dashes"></forgo-input></label>
+  <label>Password<forgo-input size="lg" name="password" type="password" aria-label="Password"
+    autocomplete="new-password" required minlength="8"></forgo-input></label>
+  <forgo-button size="lg" full-width variant="solid" intent="accent">Create your shop</forgo-button>
+</form>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  const form = document.getElementById('signup');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    ForgoToast.ok(`forgo.shop/${new FormData(form).get('site')} is yours`);
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-input" data-attrs='{"aria-label":"Playground input","placeholder":"Type here"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Passwords can be seen</h3>
+      <p><code>type="password"</code> comes with a button that shows it.</p>
+      <template>
+<forgo-input type="password" aria-label="Password" value="correct horse"></forgo-input>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Fixed text in front</h3>
+      <p>It’s shown, but isn’t part of the value.</p>
+      <template>
+<forgo-input prefix="https://" aria-label="Website" placeholder="example.com"></forgo-input>
+<forgo-input prefix="@" aria-label="Username" placeholder="username"></forgo-input>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Your own errors</h3>
+      <p>Native checks run by themselves. For something only your server knows, call <code>setError</code>; it holds the form back until
+        <code>clearError</code>.</p>
+      <template>
+<forgo-input id="user" aria-label="Username" value="admin"></forgo-input>
+<script type="module">
+  const user = document.getElementById('user');
+  const check = () => {
+    if (user.value === 'admin') user.setError('That name is taken');
+    else user.clearError();
+  };
+  user.addEventListener('input', check);
+  check();
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Width</h3>
+      <p>It fills its container unless you give it a width.</p>
+      <template>
+<forgo-input width="90" aria-label="Postcode" placeholder="1015 CS"></forgo-input>
+<forgo-input width="16ch" aria-label="Phone" type="tel" placeholder="+31 6 1234 5678"></forgo-input>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-input aria-label="Email" value="ada@example.com"></forgo-input>
+<forgo-input aria-label="Name" placeholder="Name"></forgo-input>
+    </template>
+    <style data-look="Round">--forgo-input-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-input-bg: #ffffff;
+      --forgo-input-h: 36px;
+    </style>
+  </section>
+</article>

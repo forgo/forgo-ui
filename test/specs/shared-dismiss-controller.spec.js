@@ -1,7 +1,19 @@
-import { DismissController } from '../../src/shared/dismiss-controller.js';
+import { DismissController, belongsTo } from '../../src/shared/dismiss-controller.js';
 import { suite } from '../harness/core.js';
 
 suite('shared/dismiss-controller', ({ test }) => {
+  test('belongsTo: a panel elsewhere counts as inside, for that popup only', async ({ mount, user, expect }) => {
+    const box = await mount('<div><div id="pop">popup</div><div id="other">other</div><button id="side">side</button></div>');
+    const $ = s => box.querySelector(s), closed = [];
+    const make = id => new DismissController({ isInside: t => $(id).contains(t), onDismiss: () => { closed.push(id); } });
+    const [pop, other] = [make('#pop'), make('#other')];
+    belongsTo($('#side'), $('#pop'));
+    pop.enable(); other.enable();
+    await user.click($('#side'));
+    await expect(() => closed).toEqual(['#other']);
+    pop.destroy(); other.destroy();
+  });
+
   test('outside click and Escape dismiss while enabled; inside clicks do not', async ({ mount, user, expect }) => {
     const host = await mount('<div><button id=in>in</button></div><button id=out>out</button>');
     let n = 0;

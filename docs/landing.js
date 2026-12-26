@@ -8,7 +8,7 @@ const go = (id, href) => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("click", () => { window.location.href = href; });
 };
-go("cta-components", "./components_showcase.html");
+go("cta-components", "./component.html?name=theme");
 go("cta-forms", "./forms-test.html");
 
 /* Install snippets are <forgo-code highlight> (copy built in). */

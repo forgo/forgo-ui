@@ -18,6 +18,26 @@ suite('forgo-popover', api => {
     isOpen: host => host.shadowRoot.querySelector('.panel').classList.contains('open'),
     works: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); await user.press('Escape'); },
   });
+  test('a click elsewhere closes it even if that click is stopped; your own toggle button still toggles', async ({ mount, user, expect }) => {
+    const box = await mount(`<div style="display:flex;gap:140px">
+      <forgo-popover id="a"><button>a</button><p>A</p></forgo-popover>
+      <forgo-popover id="b"><button>b</button><p>B</p></forgo-popover>
+      <button id="stops">stops</button><button id="toggles">toggles</button></div>`);
+    const $ = s => box.querySelector(s), open = () => [$('#a').open, $('#b').open];
+    $('#stops').addEventListener('click', e => e.stopPropagation());
+    $('#toggles').addEventListener('click', () => $('#a').toggle());
+    await user.click($('#a button'));
+    await expect(open).toEqual([true, false]);
+    await user.click($('#b button'));                          // another popup's trigger: one at a time
+    await expect(open).toEqual([false, true]);
+    await user.click($('#stops'));
+    await expect(open).toEqual([false, false]);
+    await user.click($('#toggles'));
+    await expect(open).toEqual([true, false]);
+    await user.click($('#toggles'));
+    await expect(open).toEqual([false, false]);
+  });
+
   test('click toggles; trigger exposes aria-expanded; panel is a named dialog', async ({ mount, user, expect }) => {
     await mount(markup);
     const t = () => document.getElementById('trigger');

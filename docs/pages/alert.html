@@ -1,0 +1,81 @@
+<article data-tags="forgo-alert" data-related="toast modal badge">
+  <h1>Alert</h1>
+  <p class="doc-lede">
+    A message in the page that stays until it’s dealt with. For one that comes and goes, use a <a href="?name=toast">toast</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .account { display: grid; gap: 12px; width: min(100%, 460px); }
+</style>
+<div class="account">
+  <forgo-alert id="payment" intent="danger" heading="Your last payment didn’t go through" dismissible>
+    We’ll try again on Friday. Your shop stays open until then.
+    <forgo-button slot="actions" size="sm" variant="solid" intent="danger" id="card">Update card</forgo-button>
+  </forgo-alert>
+  <forgo-alert intent="success">Your domain is connected.</forgo-alert>
+</div>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.getElementById('card').addEventListener('click', () => {
+    document.getElementById('payment').dismiss();
+    ForgoToast.ok('Paid. Thank you!');
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-alert" data-attrs='{"intent":"accent","heading":"Heads up","dismissible":true}' data-content='This is an inline message.'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>What it means</h3>
+      <p><code>intent</code> sets the color and the icon together.</p>
+      <template>
+<forgo-alert>Comments are closed on this post.</forgo-alert>
+<forgo-alert intent="accent" heading="New version">Reload to get it.</forgo-alert>
+<forgo-alert intent="success" heading="Saved">Your changes are live.</forgo-alert>
+<forgo-alert intent="warn" heading="Almost full">You’ve used 90% of your storage.</forgo-alert>
+<forgo-alert intent="danger" heading="Offline">We can’t reach the server.</forgo-alert>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Read out when it appears</h3>
+      <p>Add <code>live</code> to an alert you put in the page later. Warnings and errors interrupt; the rest wait their turn.</p>
+      <template>
+<forgo-button id="check">Check the connection</forgo-button>
+<div id="result"></div>
+<script type="module">
+  document.getElementById('check').addEventListener('click', () => {
+    const alert = document.createElement('forgo-alert');
+    alert.setAttribute('live', '');
+    alert.setAttribute('intent', 'success');
+    alert.textContent = `Connected, ${new Date().toLocaleTimeString()}`;
+    document.getElementById('result').replaceChildren(alert);
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Dismissing it</h3>
+      <p><code>dismiss</code> fires first, and you can stop it. Afterwards focus moves on to the next control, never back to the top of the page.</p>
+      <template>
+<forgo-alert id="tip" dismissible heading="Tip">Press ⌘K to search.</forgo-alert>
+<script type="module">
+  document.getElementById('tip').addEventListener('dismiss', event => {
+    // event.preventDefault() keeps it; a good place to remember they’ve seen it
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-alert intent="warn" heading="Almost full">2 GB left.</forgo-alert>
+    </template>
+    <style data-look="Poster">
+      --forgo-alert-bg: #ffd60a;
+      --forgo-alert-border: #111111;
+    </style>
+  </section>
+</article>

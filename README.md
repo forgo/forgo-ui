@@ -38,7 +38,7 @@ Then open **http://localhost:8000/** (the root `index.html` redirects to `docs/`
 directly to:
 
 - **http://localhost:8000/docs/** — overview / landing page
-- **http://localhost:8000/docs/components_showcase.html** — the component gallery
+- **http://localhost:8000/docs/component.html?name=theme** — a page for every component
   (every component, with copyable markup and a dark/light toggle)
 - **http://localhost:8000/docs/forms-test.html** — form participation
   (`ElementInternals`): submit and watch the `FormData`

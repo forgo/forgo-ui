@@ -1,0 +1,113 @@
+<article data-tags="forgo-button" data-related="icon-button segmented toolbar menu">
+  <h1>Button</h1>
+  <p class="doc-lede">
+    Does something when pressed. How strong it looks and what it means are separate choices, so a quiet delete button is
+    as easy to write as a loud one.
+  </p>
+
+  <template class="hero">
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .bar p { flex-basis: 100%; margin: 0 0 6px; text-align: center; font-size: 1.1rem; color: var(--forgo-fg); }
+</style>
+<div class="bar">
+  <p id="status" aria-live="polite">Publish “Autumn collection” to 3 shops?</p>
+  <forgo-button size="lg" variant="ghost" intent="danger">Discard draft</forgo-button>
+  <forgo-button size="lg">Save for later</forgo-button>
+  <forgo-button size="lg" variant="solid" intent="accent">
+    <forgo-icon slot="left" name="upload"></forgo-icon>Publish
+  </forgo-button>
+</div>
+<script type="module">
+  const said = { 'Discard draft': 'Draft gone', 'Save for later': 'Saved for later', Publish: 'Live in 3 shops' };
+  document.querySelector('.bar').addEventListener('click', event => {
+    const button = event.target.closest('forgo-button');
+    if (button) document.getElementById('status').textContent = said[button.textContent.trim()];
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-button" data-content='Save changes'></div>
+  <div class="variant-grid" data-tag="forgo-button" data-content="Label"
+       data-rows='{"intent":["","accent","success","warn","danger"]}'
+       data-cols='{"variant":["solid","soft","outline","ghost"]}'
+       data-states='["","disabled"]'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Strength and meaning</h3>
+      <p><code>variant</code> is how strong it looks. <code>intent</code> is what it means. With neither, it’s an ordinary button.</p>
+      <template>
+<forgo-button variant="solid" intent="accent">Save</forgo-button>
+<forgo-button>Cancel</forgo-button>
+<forgo-button variant="ghost" intent="danger">Delete</forgo-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>With an icon</h3>
+      <p>On either side. An icon alone needs an <code>aria-label</code>; <a href="?name=icon-button">Icon button</a> is made for that.</p>
+      <template>
+<forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New project</forgo-button>
+<forgo-button>Continue<forgo-icon slot="right" name="chevron-right"></forgo-icon></forgo-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In a form</h3>
+      <p>It submits, like a native button, unless <code>type</code> says otherwise. <kbd>Enter</kbd> in a field presses it too.</p>
+      <template>
+<form id="rename">
+  <forgo-input name="title" aria-label="Title" value="Untitled" required width="180"></forgo-input>
+  <forgo-button variant="solid" intent="accent">Rename</forgo-button>
+  <forgo-button type="reset" variant="ghost">Reset</forgo-button>
+  <output></output>
+</form>
+<script type="module">
+  const form = document.getElementById('rename');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.querySelector('output').textContent = `Renamed to ${new FormData(form).get('title')}`;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Any color</h3>
+      <p><code>color</code> takes any CSS color. Hover, press and readable text are worked out from it.</p>
+      <template>
+<forgo-button variant="solid" color="rebeccapurple">Follow</forgo-button>
+<forgo-button variant="solid" color="gold">Upgrade</forgo-button>
+<forgo-button variant="soft" color="teal">Join the call</forgo-button>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Full width</h3>
+      <p>For a narrow panel or a phone.</p>
+      <template>
+<div style="width: 240px">
+  <forgo-button full-width variant="solid" intent="accent">Sign in</forgo-button>
+</div>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+  <forgo-button variant="solid" intent="accent">Save</forgo-button>
+  <forgo-button>Cancel</forgo-button>
+  <forgo-button variant="ghost" intent="danger">Delete</forgo-button>
+</div>
+    </template>
+    <style data-look="Round">--forgo-button-pad-x: 16px;</style>
+    <style data-look="Poster">
+      --forgo-button-shadow: 3px 3px 0 #111111;
+      --forgo-button-weight: 700;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Presses it
+    </table>
+  </section>
+</article>

@@ -1,21 +1,31 @@
 /**
  * component.js — turns pages/<name>.html into a component's page (docs only).
  *
- * A page file is plain HTML with a few hooks:
- *   <article data-tag="forgo-select"> an <h1>, a .doc-lede, then <section id>s with an <h2> each
- *   .example > template.src [data-fold]   shown live and as code. Its <script type="module"> is the
- *                                         code that runs: what you read can't differ from what you see
- *   .playground, .variant-grid            see playground.js
- *   .looks > template[data-name]          a <style> whose rule is applied to a copy of .looks > template.demo;
- *                                         the code of the one you're using is shown below
- *   [data-api]                            the API tables of its tags
+ * A page file is plain HTML; what every page has in common is added here:
+ *
+ *   <article data-tags="forgo-tabs-line, forgo-tab"      the elements it documents (none: a page of prose)
+ *            data-related="segmented accordion">         pages worth knowing about too
+ *     <h1>, <p class="doc-lede">
+ *     <template class="hero">                            the opening demo; its code is folded
+ *     <div class="playground" …>                         one or more, see playground.js
+ *     <section id="examples"> <div class="recipe"><h3>, <p>, <template>
+ *     <section id="theming"> <template>                  shown in every look (looks.js);
+ *                            <style data-look="Round">   lines a look needs for this component
+ *     <section id="keyboard"> <table class="keys">       rows of key, what it does
+ *     <section id="anything-else"> <h2> …
+ *     (the API is added at the end)
+ *
+ * An example's <script type="module"> is the code that runs: what you read
+ * can't differ from what you see. It imports "forgo-ui" as an app would (the
+ * import map is in component.html).
  */
 import '../src/index.js';
 import { formatSnippet, codeBlock } from './snippets.js';
 import { meta, importLine } from './api.js';
 import { apiPanel } from './api-panel.js';
 import { initPlaygrounds } from './playground.js';
-import { navLinks, PAGES } from './nav.js';
+import { navLinks, PAGES, labelOf } from './nav.js';
+import { LOOKS, lookCSS } from './looks.js';
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -23,34 +33,52 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
+const list = s => (s || '').split(/[\s,]+/).filter(Boolean);
+
+/* the heading and opening line of the sections every page shares */
+const SHARED = {
+  playground: ['Playground', 'Every setting it has. The code below always matches what you see.'],
+  examples: ['Examples', 'The code shown is the code that’s running.'],
+  theming: ['Theming', 'Four looks, made by setting CSS variables and nothing else. Click one to see its CSS.'],
+  keyboard: ['Keyboard', ''],
+  api: ['API', ''],
+};
 
 /* ── examples ───────────────────────────────────────────────────────── */
 
-/* a parsed <script> never runs; a created one does */
-function run(script) {
-  const live = el('script', { type: 'module' });
-  live.textContent = script.textContent;
-  script.replaceWith(live);
+/* Whether a <script> that was parsed elsewhere and copied here runs is up to the
+   browser (Chrome: yes, Firefox: no). One made here runs, once, everywhere. */
+const freshScript = old => {
+  const script = el('script', { type: 'module' });
+  script.textContent = old.textContent;
+  old.replaceWith(script);
+};
+
+function example(tpl, { fold = false } = {}) {
+  const preview = el('div', { class: 'example-preview' });
+  const content = document.importNode(tpl.content, true);
+  content.querySelectorAll('script').forEach(freshScript);      // before it's in the page
+  preview.append(content);
+  const code = codeBlock(formatSnippet(tpl.content, { width: 80 }));
+  return [preview, fold ? el('forgo-accordion-item', { class: 'example-fold', heading: 'Code' }, code) : code];
 }
 
-function example(box) {
-  const tpl = box.querySelector('template.src');
-  const preview = el('div', { class: 'example-preview' });
-  preview.append(document.importNode(tpl.content, true));
-  const code = codeBlock(formatSnippet(tpl.content, { width: 80 }));
-  tpl.replaceWith(preview, 'fold' in tpl.dataset ? el('forgo-accordion-item', { class: 'example-fold', heading: 'Code' }, code) : code);
-  preview.querySelectorAll('script').forEach(run);
+function recipe(box) {
+  const tpl = box.querySelector('template');
+  const about = [...box.children].filter(n => n !== tpl);
+  box.replaceChildren(el('div', {}, ...about), el('div', { class: 'example' }, ...example(tpl)));
 }
 
 /* ── looks: the same component, dressed by CSS variables only ───────── */
 
-function looks(box) {
-  const demo = box.querySelector('template.demo');
-  const all = [...box.querySelectorAll('template[data-name]')].map((t, i) => {
-    const css = t.content.querySelector('style').textContent.trim(), cls = css.match(/^\.([\w-]+)/)[1];
-    const card = el('div', { class: `look ${cls}`, role: 'group', 'aria-label': t.dataset.name }, document.importNode(demo.content, true));
+function looks(section) {
+  const demo = section.querySelector('template');
+  const own = Object.fromEntries([...section.querySelectorAll('style[data-look]')].map(s => [s.dataset.look, s.textContent]));
+  const box = el('div', { class: 'looks' });
+  const all = Object.keys(LOOKS).map((name, i) => {
+    const card = el('div', { class: `look look-${name.toLowerCase()}`, role: 'group', 'aria-label': name }, document.importNode(demo.content, true));
     for (const type of ['focusin', 'pointerdown']) card.addEventListener(type, () => choose(i));
-    return { name: t.dataset.name, css, card };
+    return { name, css: lookCSS(name, own[name]), card };
   });
   const pick = el('forgo-segmented', { 'aria-label': 'Look', size: 'sm', value: '0' }, ...all.map((l, i) => el('option', { value: i, text: l.name })));
   const code = codeBlock(all[0].css, { language: 'css', label: 'All of its CSS' });
@@ -60,8 +88,50 @@ function looks(box) {
     code.setAttribute('code', all[i].css);
   }
   pick.addEventListener('change', () => choose(Number(pick.value)));
-  box.replaceChildren(el('style', { text: all.map(l => l.css).join('\n') }), el('div', { class: 'look-grid' }, ...all.map(l => l.card)), pick, code);
+  box.append(el('style', { text: all.map(l => l.css).join('\n') }), el('div', { class: 'look-grid' }, ...all.map(l => l.card)), pick, code);
+  demo.replaceWith(box);
+  section.querySelectorAll('style[data-look]').forEach(s => s.remove());
   choose(0);
+}
+
+/* ── the parts every page shares ────────────────────────────────────── */
+
+function complete(article, tags, metas) {
+  const lede = article.querySelector('.doc-lede');
+  const related = list(article.dataset.related);
+  if (related.length) {
+    lede.after(el('p', { class: 'doc-related' }, 'See also ', ...related.flatMap((name, i) => [i ? ', ' : '', el('a', { href: `?name=${name}`, text: labelOf(name) })])));
+  }
+  if (metas.length) {
+    const lines = [...new Set(metas.map(importLine))].join('\n');
+    (article.querySelector('.doc-related') || lede).after(codeBlock(lines, { language: 'js', className: 'section-import', label: 'Import' }));
+  }
+  const hero = article.querySelector(':scope > template.hero');
+  if (hero) hero.replaceWith(el('div', { class: 'doc-hero example' }, ...example(hero, { fold: true })));
+
+  const grounds = [...article.querySelectorAll(':scope > .playground, :scope > .variant-grid')];
+  if (grounds.length) {
+    const section = el('section', { id: 'playground' });
+    grounds[0].before(section);
+    const several = grounds.filter(g => g.matches('.playground')).length > 1;
+    for (const g of grounds) section.append(...(several && g.matches('.playground') ? [el('h3', { class: 'doc-tag' }, el('code', { text: `<${g.dataset.tag}>` }))] : []), g);
+  }
+  if (tags.length) article.append(el('section', { id: 'api' }, el('div', { 'data-api': tags.join(','), class: tags.length > 1 ? 'several' : '' })));
+  for (const [id, [title, intro]] of Object.entries(SHARED)) {
+    const section = article.querySelector(`:scope > #${id}`);
+    if (!section || section.querySelector(':scope > h2')) continue;
+    const said = section.firstElementChild?.matches('p');
+    section.prepend(el('h2', { text: title }), ...(intro && !said ? [el('p', { text: intro })] : []));
+  }
+  article.querySelectorAll('.recipe').forEach(recipe);
+  article.querySelectorAll('#theming').forEach(looks);
+  for (const table of article.querySelectorAll('table')) {
+    table.classList.add('doc-table');
+    if (table.matches('.keys') && !table.tHead) table.prepend(el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Key' }), el('th', { scope: 'col', text: 'What it does' }))));
+    const scroll = el('div', { class: 'doc-scroll' });
+    table.replaceWith(scroll);
+    scroll.append(table);
+  }
 }
 
 /* ── the page ───────────────────────────────────────────────────────── */
@@ -77,15 +147,13 @@ async function build() {
   }
   const html = await (await fetch(new URL(`./pages/${name}.html`, import.meta.url))).text();
   const article = document.importNode(new DOMParser().parseFromString(html, 'text/html').querySelector('article'), true);
-  const { tag } = article.dataset, m = await meta(tag);
+  const tags = list(article.dataset.tags);
   document.title = `${article.querySelector('h1').textContent} · forgo/ui`;
-  article.querySelector('.doc-lede').after(codeBlock(importLine(m), { language: 'js', className: 'section-import', label: 'Import' }));
-  article.querySelectorAll('.looks').forEach(looks);
-  main.append(article);
-  article.querySelectorAll('.example').forEach(example);
+  complete(article, tags, (await Promise.all(tags.map(meta))).filter(Boolean));
+  main.append(article);                // the examples' scripts run now
   await Promise.all([
     initPlaygrounds(article),
-    ...[...article.querySelectorAll('[data-api]')].map(async box => box.append(await apiPanel(box.dataset.api.split(',').map(t => t.trim())))),
+    ...[...article.querySelectorAll('[data-api]')].map(async box => box.append(await apiPanel(list(box.dataset.api)))),
   ]);
   contents(article);
 }
@@ -95,9 +163,9 @@ function contents(article) {
   const toc = document.querySelector('.doc-toc');
   const sections = [...article.querySelectorAll('section[id]')];
   const links = sections.map(s => {
-    const h = s.querySelector('h2');
-    h.append(' ', el('a', { class: 'doc-anchor', href: `#${s.id}`, 'aria-label': `Link to ${h.textContent.trim()}`, text: '#' }));
-    return el('a', { href: `#${s.id}`, text: h.firstChild.textContent.trim() });
+    const h = s.querySelector('h2'), title = h.textContent.trim();
+    h.append(' ', el('a', { class: 'doc-anchor', href: `#${s.id}`, 'aria-label': `Link to ${title}`, text: '#' }));
+    return el('a', { href: `#${s.id}`, text: title });
   });
   toc.append(el('div', { class: 'showcase-nav-heading', text: 'On this page' }), ...links);
   const scroller = document.getElementById('shell').scrollerOf('main');
@@ -115,6 +183,7 @@ function contents(article) {
 /* narrow windows: the contents go first, then the nav moves into a drawer */
 function fit() {
   const shell = document.getElementById('shell'), nav = document.querySelector('.showcase-nav');
+  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
   const drawer = el('forgo-drawer', { id: 'nav-drawer', side: 'left', within: '' }, el('span', { slot: 'header', text: 'Components' }));
   const copy = nav.cloneNode(true);
   copy.removeAttribute('slot');

@@ -1,0 +1,74 @@
+<article data-tags="forgo-splitter" data-related="layout">
+  <h1>Splitter</h1>
+  <p class="doc-lede">Two panes and a line between them that people can move, by hand or by keyboard.</p>
+
+  <template class="hero">
+<style>
+  .compare { width: min(100%, 520px); height: 240px; border-radius: 8px; overflow: hidden; }
+  .compare div { height: 100%; display: grid; place-items: center; font-size: 0.9rem; font-weight: 600; }
+  .compare [slot="start"] { background: linear-gradient(#fce7c8, #f3a76a); color: #4a2511; }
+  .compare [slot="end"] { background: linear-gradient(#1a2a4f, #0c1022); color: #dbe6ff; }
+</style>
+<forgo-splitter class="compare" value="62" label="Day and night">
+  <div slot="start">Day</div>
+  <div slot="end">Night</div>
+</forgo-splitter>
+  </template>
+
+  <div class="playground" data-tag="forgo-splitter" data-attrs='{"value":"35","min":"15","max":"75","label":"Sidebar width","collapsible":true}' data-style="height: 200px; width: min(100%, 520px); border: 1px solid var(--forgo-border); border-radius: 6px"
+       data-content='<div slot="start" class="split-pane">Sidebar</div><div slot="end" class="split-pane">Content</div>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>One inside another</h3>
+      <p>For a sidebar, an editor and a terminal. Double-click the sidebar’s edge to close it.</p>
+      <template>
+<style>
+  .ide { width: 100%; height: 240px; border: 1px solid var(--forgo-border); }
+  .ide div { padding: 12px; }
+</style>
+<forgo-splitter class="ide" value="28" min="15" max="50" collapsible label="Sidebar width">
+  <div slot="start">Files</div>
+  <forgo-splitter slot="end" vertical value="65" min="20" max="90" label="Terminal height">
+    <div slot="start">Editor</div>
+    <div slot="end">Terminal</div>
+  </forgo-splitter>
+</forgo-splitter>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Remember where it was</h3>
+      <p><code>change</code> fires when the line is let go. Save the value and set it next time.</p>
+      <template>
+<forgo-splitter id="kept" label="Notes width" style="width: 100%; height: 100px">
+  <div slot="start">Notes</div><div slot="end">Preview</div>
+</forgo-splitter>
+<output id="kept-at"></output>
+<script type="module">
+  const kept = document.getElementById('kept');
+  kept.addEventListener('change', () => {
+    document.getElementById('kept-at').textContent = `Saved ${Math.round(kept.value)}%`;
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-splitter label="Width" style="height: 90px"><div slot="start">Left</div><div slot="end">Right</div></forgo-splitter>
+    </template>
+    <style data-look="Round">--forgo-splitter-size: 4px;</style>
+    <style data-look="Poster">--forgo-splitter-size: 4px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Move the line (<kbd>↑</kbd> <kbd>↓</kbd> when the panes are stacked)
+      <tr><td><kbd>Shift</kbd> and an arrow<td>Ten steps
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>As small or as large as it goes
+      <tr><td><kbd>Enter</kbd><td>Closes the first pane, or opens it again, if it’s <code>collapsible</code>
+      <tr><td><kbd>Esc</kbd><td>While dragging, puts it back
+    </table>
+  </section>
+</article>

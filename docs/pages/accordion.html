@@ -1,0 +1,79 @@
+<article data-tags="forgo-accordion, forgo-accordion-item" data-related="tabs tree">
+  <h1>Accordion</h1>
+  <p class="doc-lede">
+    Sections that open and close under their headings. Use it when people need one or two of them, not all. An item also works by itself.
+  </p>
+
+  <template class="hero">
+<forgo-accordion single style="width: min(100%, 480px)">
+  <forgo-accordion-item heading="When will it arrive?" open>
+    Two or three working days. You’ll get a link to follow it as soon as it leaves us.
+  </forgo-accordion-item>
+  <forgo-accordion-item heading="What if it doesn’t fit?">
+    Send it back within 30 days. The label is in the box.
+  </forgo-accordion-item>
+  <forgo-accordion-item heading="Do you repair things?">
+    For as long as we can get the parts, and we keep those for ten years.
+  </forgo-accordion-item>
+</forgo-accordion>
+  </template>
+
+  <div class="playground" data-tag="forgo-accordion"
+       data-content='<forgo-accordion-item heading="Shipping" open>Orders ship within 2–3 business days.</forgo-accordion-item><forgo-accordion-item heading="Returns" open>Return anything within 30 days.</forgo-accordion-item><forgo-accordion-item heading="Warranty">Covered for two years.</forgo-accordion-item>'></div>
+  <div class="playground" data-tag="forgo-accordion-item" data-attrs='{"heading":"Shipping","open":true}'
+       data-content='Orders ship within 2–3 business days.'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>One at a time</h3>
+      <p><code>single</code> closes the last one when another opens.</p>
+      <template>
+<forgo-accordion single variant="outline">
+  <forgo-accordion-item heading="Shipping" open>Two or three working days.</forgo-accordion-item>
+  <forgo-accordion-item heading="Returns">Within 30 days.</forgo-accordion-item>
+  <forgo-accordion-item heading="Warranty" disabled>Two years.</forgo-accordion-item>
+</forgo-accordion>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A rich heading</h3>
+      <p>Put markup in the <code>heading</code> slot.</p>
+      <template>
+<forgo-accordion>
+  <forgo-accordion-item open>
+    <span slot="heading">Checks <forgo-badge size="sm" intent="danger">2 failed</forgo-badge></span>
+    Two tests need a look before this can be merged.
+  </forgo-accordion-item>
+</forgo-accordion>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>By itself</h3>
+      <p>One item is a simple “show more”.</p>
+      <template>
+<forgo-accordion-item heading="Advanced settings">
+  <forgo-switch>Keep the old links working</forgo-switch>
+</forgo-accordion-item>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-accordion single>
+  <forgo-accordion-item heading="Shipping" open>Two or three days.</forgo-accordion-item>
+  <forgo-accordion-item heading="Returns">Within 30 days.</forgo-accordion-item>
+</forgo-accordion>
+    </template>
+    <style data-look="Poster">--forgo-accordion-weight: 700;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>Closed sections are skipped by Tab.</p>
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Opens or closes the section
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Move between headings
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>First or last heading
+    </table>
+  </section>
+</article>

@@ -1,0 +1,63 @@
+<article data-tags="forgo-color-swatch" data-related="color-picker popover">
+  <h1>Color swatch</h1>
+  <p class="doc-lede">A color, shown as a small button. Press it and the <a href="?name=color-picker">color picker</a> opens beside it.</p>
+
+  <template class="hero">
+<style>
+  .note { display: grid; justify-items: center; gap: 20px; }
+  .paper {
+    width: 240px; padding: 24px; border-radius: 8px; font: 1.15rem Georgia, serif; line-height: 1.5;
+    background: var(--back, #fef3c7); color: var(--ink, #451a03);
+  }
+  .note > :last-child { display: flex; gap: 10px; }
+</style>
+<div class="note">
+  <div class="paper">Milk, bread, and the good olives.</div>
+  <div>
+    <forgo-color-swatch data-set="--back" label="Paper" value="#fef3c7" show-value></forgo-color-swatch>
+    <forgo-color-swatch data-set="--ink" label="Ink" value="#451a03" show-value></forgo-color-swatch>
+  </div>
+</div>
+<script type="module">
+  const paper = document.querySelector('.paper');
+  document.querySelectorAll('[data-set]').forEach(swatch =>
+    swatch.addEventListener('input', () => paper.style.setProperty(swatch.dataset.set, swatch.value)));
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-color-swatch" data-attrs='{"label":"Brand color","value":"#22c55e","show-value":true}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Round, with a palette</h3>
+      <p>The label names the button and the popup, along with the color itself.</p>
+      <template>
+<forgo-color-swatch label="Accent" value="#6d9cff" shape="circle">
+  <option value="#ef4444">Red</option><option value="#22c55e">Green</option>
+  <option value="#6d9cff">Blue</option>
+</forgo-color-swatch>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>With opacity</h3>
+      <p>See-through colors show the checkerboard behind them.</p>
+      <template>
+<forgo-color-swatch label="Shadow" value="#00000040" alpha show-value></forgo-color-swatch>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-color-swatch label="Sky" value="#0ea5e9" show-value></forgo-color-swatch>
+    </template>
+    <style data-look="Round">--forgo-color-swatch-panel-pad: 16px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Opens the picker
+      <tr><td><kbd>Esc</kbd><td>Closes it and returns to the button
+    </table>
+  </section>
+</article>

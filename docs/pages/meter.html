@@ -1,0 +1,99 @@
+<article data-tags="forgo-meter, forgo-level" data-related="progress slider">
+  <h1>Meter</h1>
+  <p class="doc-lede">
+    How much of something there is: storage, battery, load. It can change color as the value crosses lines you draw. For
+    something that’s getting done, use <a href="?name=progress">Progress</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .disk { display: grid; gap: 18px; width: min(100%, 420px); }
+</style>
+<div class="disk">
+  <forgo-meter id="used" aria-label="Storage" max="256" value="148" show-value value-position="top"
+    value-align="start" value-text="{value} of 256 GB used" style="--forgo-progress-h: 12px">
+    <forgo-level when="percent < 75" intent="success"></forgo-level>
+    <forgo-level when="75 <= percent < 90" intent="warn" label="Filling up"></forgo-level>
+    <forgo-level when="percent >= 90" intent="danger" label="Nearly full"></forgo-level>
+  </forgo-meter>
+  <forgo-slider id="fill" aria-label="Fill the disk" max="256" value="148"></forgo-slider>
+</div>
+<script type="module">
+  const used = document.getElementById('used'), fill = document.getElementById('fill');
+  fill.addEventListener('input', () => { used.value = fill.value; });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-meter" data-attrs='{"aria-label":"Disk","value":"0.7","show-value":true,"levels":"value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"}'
+       data-controls='[{"attr":"value","step":"0.01"},{"attr":"min","step":"0.01"},{"attr":"max","step":"0.01"}]'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Colors by rule</h3>
+      <p>Rules are written like CSS ranges. When two apply, the later one wins.</p>
+      <template>
+<forgo-meter aria-label="Mornings" value="0.3" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+<forgo-meter aria-label="Evenings" value="0.92" show-value
+  levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Rules with words</h3>
+      <p>A <code>&lt;forgo-level&gt;</code> can add a label, which is read aloud after the value: “92%, Critical”. Its <code>name</code> becomes a
+        <code>:state(level-critical)</code> for your CSS.</p>
+      <template>
+<forgo-meter aria-label="CPU" value="92" max="100" show-value>
+  <forgo-level when="value < 85" intent="success" name="ok"></forgo-level>
+  <forgo-level when="value >= 85" intent="danger" label="Critical" name="critical"></forgo-level>
+</forgo-meter>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A color that slides</h3>
+      <p><code>color-scale</code> blends between colors instead of jumping.</p>
+      <template>
+<forgo-meter aria-label="Cool" value="0.15" color-scale="success, warn, danger"></forgo-meter>
+<forgo-meter aria-label="Warm" value="0.5" color-scale="success, warn, danger"></forgo-meter>
+<forgo-meter aria-label="Hot" value="0.85" color-scale="success, warn, danger"></forgo-meter>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Decided in code</h3>
+      <p><code>levelFor</code> gets the value and returns a color, a label or both. It has the last word.</p>
+      <template>
+<forgo-input id="secret" aria-label="Password" value="tulips" width="220"></forgo-input>
+<forgo-meter id="strength" aria-label="Strength" max="16" value="6" width="220"></forgo-meter>
+<output id="verdict">Weak</output>
+<script type="module">
+  const secret = document.getElementById('secret'), strength = document.getElementById('strength');
+  strength.levelFor = ({ ratio }) => ({
+    color: `hsl(${Math.round(ratio * 130)} 70% 42%)`,
+    label: ratio < 0.5 ? 'Weak' : ratio < 0.9 ? 'Good' : 'Strong',
+  });
+  secret.addEventListener('input', () => { strength.value = Math.min(16, secret.value.length); });
+  strength.addEventListener('levelchange', () => {
+    document.getElementById('verdict').textContent = strength.level.label;
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <p>A meter is drawn like <a href="?name=progress">progress</a> and shares its variables.</p>
+    <template>
+<forgo-meter aria-label="Battery" value="0.72" show-value></forgo-meter>
+    </template>
+    <style data-look="Round">--forgo-progress-h: 12px;</style>
+    <style data-look="Terminal">
+      --forgo-progress-h: 12px;
+      --forgo-progress-radius: 0px;
+    </style>
+    <style data-look="Poster">
+      --forgo-progress-h: 14px;
+      --forgo-progress-radius: 0px;
+      --forgo-progress-track-bg: #ffffff;
+    </style>
+  </section>
+</article>

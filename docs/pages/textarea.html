@@ -1,0 +1,66 @@
+<article data-tags="forgo-textarea" data-related="input code-editor">
+  <h1>Textarea</h1>
+  <p class="doc-lede">More than one line of text. It can grow as you type and count what’s left.</p>
+
+  <template class="hero">
+<style>
+  .reply { display: grid; gap: 10px; width: min(100%, 440px); }
+  .reply forgo-button { justify-self: end; }
+</style>
+<div class="reply">
+  <forgo-textarea aria-label="Reply" autogrow rows="2" max-rows="8" maxlength="280" show-count
+    value="Thanks, this works well for us. Two small things before we sign off:"></forgo-textarea>
+  <forgo-button id="send" variant="solid" intent="accent">Reply</forgo-button>
+</div>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.getElementById('send').addEventListener('click', () => {
+    document.querySelector('.reply forgo-textarea').value = '';
+    ForgoToast.ok('Reply sent');
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-textarea" data-attrs='{"aria-label":"Note","placeholder":"Type a few lines…","maxlength":"140","show-count":true}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Grows with the text</h3>
+      <p>From <code>rows</code> up to <code>max-rows</code>, then it scrolls.</p>
+      <template>
+<forgo-textarea aria-label="Note" autogrow rows="1" max-rows="6"
+  placeholder="Press Enter a few times"></forgo-textarea>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Counting</h3>
+      <p>The count is read out only when you’re close to the limit.</p>
+      <template>
+<forgo-textarea aria-label="Bio" maxlength="140" show-count placeholder="A short bio"></forgo-textarea>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Your own errors</h3>
+      <p>The message is shown under the field and tied to it for screen readers.</p>
+      <template>
+<forgo-textarea id="report" aria-label="Report" value="It broke"></forgo-textarea>
+<script type="module">
+  const report = document.getElementById('report');
+  const check = () => (report.value.length < 20
+    ? report.setError('Tell us a little more: 20 characters or so')
+    : report.clearError());
+  report.addEventListener('input', check);
+  check();
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-textarea aria-label="Note" rows="3" value="Bring the blue folder."></forgo-textarea>
+    </template>
+    <style data-look="Round">--forgo-textarea-radius: 14px;</style>
+    <style data-look="Poster">--forgo-textarea-bg: #ffffff;</style>
+  </section>
+</article>
