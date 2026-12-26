@@ -25,8 +25,8 @@ export const dateStyles = css`
   .box::after, .field { grid-area: 1 / 1; box-sizing: border-box; padding: 0 2px 0 var(--forgo-space-2, 8px); font: inherit; font-variant-numeric: inherit; }
   .box::after { content: attr(data-reserve); white-space: pre; height: 0; overflow: hidden; visibility: hidden; padding-inline-end: 4px; }
   .field { width: 100%; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: inherit; }
-  .field::placeholder { color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
-  .zone { flex: none; padding: 0 4px; font-size: var(--forgo-font-size-2xs, 0.65rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); white-space: nowrap; }
+  .field::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .zone { flex: none; padding: 0 4px; font-size: var(--forgo-font-size-2xs, 0.65rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); white-space: nowrap; }
   .zone:empty { display: none; }
 
   button {
@@ -73,7 +73,7 @@ export const dateStyles = css`
   table { border-collapse: separate; border-spacing: 0 2px; }
   th {
     width: var(--forgo-date-picker-day-size, 32px); height: 24px; padding: 0;
-    font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
   }
   td { padding: 0; }
   .day {
@@ -97,7 +97,7 @@ export const dateStyles = css`
   .times { display: flex; align-items: stretch; }
   .times:not(:first-child, [hidden] + *) { border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
   .times > div { display: flex; flex-direction: column; min-width: 84px; }
-  .times h3 { margin: 0; padding: 8px 12px 4px; font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
+  .times h3 { margin: 0; padding: 8px 12px 4px; font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .list { flex: 1 1 0; min-height: 200px; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: thin; }
   .time {
     height: 26px; line-height: 26px; padding: 0 8px; border-radius: var(--forgo-radius-control, 4px); cursor: pointer; white-space: nowrap;

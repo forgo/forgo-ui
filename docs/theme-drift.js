@@ -1,0 +1,50 @@
+/**
+ * theme-drift.js — wears a theme, and drifts to the next one (docs only).
+ *
+ *   const drift = themeDrift(element, { every: 6000, onChange(theme) })
+ *   drift.wear(theme, { now })    go there: a slow crossfade, or at once
+ *   drift.play() / drift.pause()  a new random theme every few seconds
+ *   drift.next()                  the next one now
+ *
+ * People who asked for less motion get no crossfade, and it never plays by itself
+ * for them. It waits while the page is hidden. Slow fades, never flashes.
+ */
+import { makeTheme, randomName, themeVars, blend } from './theme-make.js';
+
+const FADE = 1600;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+export function themeDrift(element, { every = 6000, onChange = () => {}, density = true } = {}) {
+  let worn = null, frame = 0, timer = 0, playing = false;
+  const put = theme => {
+    const vars = themeVars(theme);
+    if (!density) delete vars['--forgo-density'];        // it would move the page under someone reading it
+    for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
+    element.style.colorScheme = theme.scheme ?? '';
+    worn = theme;
+  };
+  const wait = () => { clearTimeout(timer); if (playing) timer = setTimeout(() => (document.hidden ? wait() : drift.next()), every); };
+  const drift = {
+    get theme() { return worn; },
+    get playing() { return playing; },
+    wear(theme, { now = false } = {}) {
+      cancelAnimationFrame(frame);
+      onChange(theme);
+      wait();
+      if (now || !worn || still.matches) { put(theme); return; }
+      const from = worn, start = performance.now();
+      const step = at => {
+        const t = Math.min(1, Math.max(0, (at - start) / FADE));
+        put(t === 1 ? theme : blend(from, theme, t * t * (3 - 2 * t)));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    },
+    next() { drift.wear(makeTheme(randomName())); },
+    play() { playing = true; wait(); },
+    pause() { playing = false; clearTimeout(timer); },
+  };
+  return drift;
+}
+
+export const prefersStill = () => still.matches;

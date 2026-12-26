@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../theme/default-theme.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./landing.css">
+  <link rel="stylesheet" href="./theme-stage.css">
   <script src="./theme.js"></script>
 </head>
 
@@ -20,59 +21,35 @@
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
       </a>
       <nav class="lp-nav">
-        <a class="showcase-toplink" href="#features">Features</a>
+        <a class="showcase-toplink" href="./component.html?name=button">Components</a>
+        <a class="showcase-toplink" href="./studio.html">Theme studio</a>
         <a class="showcase-toplink" href="#install">Install</a>
-        <a class="showcase-toplink" href="./component.html?name=theme">Components</a>
-        <a class="showcase-toplink" href="./forms-test.html">Forms</a>
-        <a class="showcase-toplink" href="../test/">Tests</a>
-        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">Light</button>
+        <forgo-segmented id="theme-mode" size="sm" aria-label="Light or dark" value="system">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </forgo-segmented>
       </nav>
     </header>
 
     <main class="lp">
 
-    <!-- Hero -->
-    <section class="lp-hero">
-      <div class="lp-hero-copy">
-        <span class="lp-eyebrow">Web Components · v0.4</span>
-        <h1 class="lp-title">UI components with <span class="lp-accent">zero dependencies.</span></h1>
-        <p class="lp-lede">
-          A portable component library in native ES modules — <strong>no bundler, no
-          framework, no build step.</strong> Every component is Shadow-DOM
-          encapsulated, form controls participate in real <code>&lt;form&gt;</code>s via
-          <code>ElementInternals</code>, and the whole surface themes through CSS
-          custom properties.
-        </p>
-        <div class="lp-cta">
-          <forgo-button variant="solid" intent="accent" size="lg" id="cta-components">Browse components</forgo-button>
-          <forgo-button size="lg" id="cta-forms">Form demo</forgo-button>
-        </div>
-        <p class="lp-meta">MIT licensed · drop in a <code>&lt;script type="module"&gt;</code> · works from any static host or CDN</p>
+    <!-- Hero: the page wears a new theme every few seconds (landing.js) -->
+    <section class="lp-hero" id="hero">
+      <h1 class="lp-title">Web components that look <span class="lp-accent">like you.</span></h1>
+      <p class="lp-lede">
+        Forty-nine of them, in plain JavaScript modules. No framework, no build step, nothing to install.
+        Set a few CSS variables and everything follows, this page included.
+      </p>
+      <div class="lp-cta">
+        <forgo-button variant="solid" intent="accent" size="lg" id="cta-components">Browse components</forgo-button>
+        <forgo-button size="lg" id="cta-studio">Make a theme</forgo-button>
       </div>
-
-      <div class="lp-hero-demo" aria-hidden="false">
-        <div class="lp-card">
-          <div class="lp-card-row">
-            <forgo-button variant="solid" intent="accent">Save changes</forgo-button>
-            <forgo-button variant="ghost">Cancel</forgo-button>
-          </div>
-          <forgo-select placeholder="Choose a role…">
-            <option value="admin">Admin</option>
-            <option value="editor">Editor</option>
-            <option value="viewer">Viewer</option>
-          </forgo-select>
-          <forgo-multiselect placeholder="Scopes…">
-            <option value="api:read">api:read</option>
-            <option value="api:write">api:write</option>
-            <option value="admin:full">admin:full</option>
-          </forgo-multiselect>
-          <div class="lp-card-row">
-            <forgo-checkbox checked label="Email notifications"></forgo-checkbox>
-            <forgo-tooltip text="Components inherit your theme tokens automatically." placement="top"></forgo-tooltip>
-          </div>
-          <forgo-segmented values="Day,Week,Month" value="Week"></forgo-segmented>
-        </div>
+      <div class="lp-wearing">
+        <span>Wearing <a id="worn" href="./studio.html"></a></span>
+        <forgo-button size="sm" id="another">Another</forgo-button>
+        <forgo-button size="sm" variant="ghost" id="drift">Keep changing</forgo-button>
+        <forgo-button size="sm" variant="ghost" id="plain">Plain</forgo-button>
       </div>
+      <div id="stage"></div>
     </section>
 
     <!-- Features -->
@@ -91,8 +68,8 @@
         </div>
         <div class="lp-feature">
           <forgo-icon name="shield"></forgo-icon>
-          <h3>Shadow-DOM encapsulated</h3>
-          <p>Styles never leak in or out. The only public surface is a documented set of CSS variables.</p>
+          <h3>Every browser</h3>
+          <p>Tested in Firefox, Chrome and Safari. Your page’s styles can’t break a component, nor the other way round.</p>
         </div>
         <div class="lp-feature">
           <forgo-icon name="key"></forgo-icon>
@@ -101,13 +78,13 @@
         </div>
         <div class="lp-feature">
           <forgo-icon name="filter"></forgo-icon>
-          <h3>Three-tier theming</h3>
-          <p>Primitive tokens → semantic aliases → per-component variables. Light/dark is a single remap.</p>
+          <h3>Any look</h3>
+          <p>A theme is about twenty CSS variables. Hover, press, focus and readable text are worked out from them.</p>
         </div>
         <div class="lp-feature">
           <forgo-icon name="user"></forgo-icon>
-          <h3>Accessible by default</h3>
-          <p>ARIA roles, roving tabindex, focus traps and keyboard navigation are built in.</p>
+          <h3>Works for everyone</h3>
+          <p>Full keyboard use, screen reader names and roles, right-to-left, and less motion for those who ask.</p>
         </div>
       </div>
     </section>

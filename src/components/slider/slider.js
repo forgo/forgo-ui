@@ -143,10 +143,10 @@ const styles = css`
   .tick { position: absolute; pointer-events: auto; cursor: pointer; }
   :host(:not([vertical])) .tick { left: calc(var(--t) * (100% - var(--_thumb)) + var(--_thumb) / 2); top: calc(var(--_thumb) / 2 + var(--_track) / 2 + 3px); transform: translateX(-50%); }
   :host([vertical]) .tick { bottom: calc(var(--t) * (100% - var(--_thumb)) + var(--_thumb) / 2); left: calc(var(--_thumb) / 2 + var(--_track) / 2 + 3px); transform: translateY(50%); display: flex; align-items: center; }
-  .mark { display: block; width: 1px; height: 5px; margin: 0 auto; background: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .mark { display: block; width: 1px; height: 5px; margin: 0 auto; background: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host([vertical]) .mark { width: 5px; height: 1px; margin: 0; }
   .tick.active .mark { background: var(--_accent); }
-  .tick-label { display: block; margin-top: 2px; font-size: var(--forgo-font-size-2xs, 0.65rem); color: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); white-space: nowrap; text-align: center; }
+  .tick-label { display: block; margin-top: 2px; font-size: var(--forgo-font-size-2xs, 0.65rem); color: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); white-space: nowrap; text-align: center; }
   :host([vertical]) .tick-label { margin: 0 0 0 4px; }
   /* room below the track for tick marks / labels */
   :host(:state(ticks):not([vertical])) .track { padding-bottom: 10px; }

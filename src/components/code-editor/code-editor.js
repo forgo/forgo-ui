@@ -146,7 +146,7 @@ const styles = css`
   .numbers { position: absolute; left: 0; right: 0; }
   .number {
     position: relative; height: var(--_lh); padding: 0 14px 0 8px; text-align: right; white-space: pre;
-    color: var(--_num, var(--forgo-code-editor-gutter-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))));
+    color: var(--_num, var(--forgo-code-editor-gutter-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))));
   }
   .number.current { color: var(--_num-on, var(--forgo-code-editor-gutter-fg-active, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)))); }
   .chevron { position: absolute; right: 1px; width: 12px; text-align: center; cursor: pointer; opacity: 0; transition: opacity var(--forgo-transition, 150ms ease); }
@@ -160,7 +160,7 @@ const styles = css`
   .marks > div, .carets > div { position: absolute; height: var(--_lh); box-sizing: border-box; }
   .current-line { left: 0; right: 0; background: var(--_line, var(--forgo-code-editor-line-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)))); }
   .selected { background: var(--_sel, var(--forgo-code-editor-selection-bg, ${soft('accent')})); }
-  .bracket { background: var(--_match, transparent); border: var(--forgo-border-width, 1px) solid var(--_match-line, var(--forgo-code-editor-bracket-border, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)))); border-radius: 2px; }
+  .bracket { background: var(--_match, transparent); border: var(--forgo-border-width, 1px) solid var(--_match-line, var(--forgo-code-editor-bracket-border, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)))); border-radius: 2px; }
   .caret { width: 2px; background: var(--_caret, var(--forgo-code-editor-caret, ${rest('accent')})); visibility: hidden; animation: blink 1.1s steps(1) infinite; }
   .frame:has(.input:focus) .caret { visibility: visible; }
   @keyframes blink { 50% { opacity: 0; } }

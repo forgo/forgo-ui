@@ -4,9 +4,10 @@
  * `width` attributes must be honoured, and fields must be wide enough to use.
  */
 import { suite } from '../harness/core.js';
+import { makeTheme, randomName, problems, blend, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
 import { PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
-const PAGES = ['index.html', 'components_showcase.html', 'forms-test.html', 'standalone.html'];
+const PAGES = ['index.html', 'studio.html', 'components_showcase.html', 'forms-test.html', 'standalone.html'];
 
 async function load(mount, page, hash = '') {
   const frame = await mount(`<iframe title="${page}" style="width:1280px;height:900px;border:0"></iframe>`);
@@ -372,6 +373,56 @@ suite('docs', ({ test, each }) => {
     await mod.ready;
     return loaded;
   }
+
+  test('random themes: always readable, light and dark, also halfway through a fade; a name is a theme', async ({ expect }) => {
+    const names = Array.from({ length: 300 }, () => randomName());
+    const themes = names.map(makeTheme);
+    await expect(themes.filter(t => problems(t).length).map(t => t.name)).toEqual([]);
+    await expect(themes.filter((t, i) => problems(blend(t, themes[(i + 1) % 300], 0.5)).length).map(t => t.name)).toEqual([]);
+    await expect(themeCSS(makeTheme('velvet-moss-42'))).toBe(themeCSS(makeTheme('velvet-moss-42')));
+    await expect(themeVars(blend(themes[0], themes[1], 1))).toEqual(themeVars(themes[1]));
+    await expect(problems(PLAIN)).toEqual([]);
+    const tokens = await (await fetch('../theme/tokens.css')).text();
+    await expect(Object.entries(PLAIN.colors).filter(([role, [l, d]]) => !new RegExp(`--forgo-${role}:\\s+light-dark\\(${l}, ${d}\\)`).test(tokens)).map(([r]) => r)).toEqual([]);
+  });
+
+  test('studio: the address is the theme; edits, Keep and Back', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'studio.html', '#name=candy-lagoon-21&radius=12&accent=ff0066-ff88aa');
+    const $ = id => doc.getElementById(id), css = () => $('css').getAttribute('code'), fire = (el, type) => el.dispatchEvent(new win.Event(type));
+    await expect(() => [$('name').textContent, css().includes('--forgo-accent: light-dark(#ff0066, #ff88aa)'), css().includes('--forgo-radius-control: 12px')]).toEqual(['candy-lagoon-21', true, true]);
+    const slider = doc.querySelector('[data-shape=radius]');
+    slider.value = 3;
+    fire(slider, 'input');
+    await expect(() => [win.location.hash.includes('radius=3'), $('stage').style.getPropertyValue('--forgo-radius-control')]).toEqual([true, '3px']);
+    doc.querySelector('[data-keep=shape]').checked = true;
+    $('random').click();
+    await expect(() => $('name').textContent !== 'candy-lagoon-21').toBe(true);
+    await expect(() => slider.value).toBe(3);
+    $('back').click();
+    await expect(() => $('name').textContent).toBe('candy-lagoon-21');
+    $('start').value = 'Poster';
+    fire($('start'), 'change');
+    await expect(() => css().includes('color-scheme: light')).toBe(true);
+    const page = doc.querySelector('[data-role=fg]');
+    page.value = '#eeeeee';
+    fire(page, 'input');
+    await expect(() => $('health').textContent.startsWith('Hard to read')).toBe(true);
+    await expect(() => $('health').textContent).toMatch(/fg on/);
+  });
+
+  test('landing: wears a theme, changes when asked, stops when asked, goes back to plain', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'index.html');
+    const $ = id => doc.getElementById(id), bg = () => doc.documentElement.style.getPropertyValue('--forgo-bg');
+    const first = $('worn').textContent;
+    await expect(first).toMatch(/^[a-z]+-[a-z]+-\d+$/);
+    $('another').click();
+    await expect(() => $('worn').textContent !== first).toBe(true);
+    if ($('drift').textContent.startsWith('Stop')) $('drift').click();
+    await expect(() => $('drift').textContent).toBe('Keep changing');
+    $('plain').click();
+    await new Promise(r => setTimeout(r, 1900));
+    await expect(bg).toBe('light-dark(#ffffff, #09090b)');
+  });
 
   test('component pages: together they document every element', async ({ expect }) => {
     const manifest = await (await fetch('../custom-elements.json')).json();

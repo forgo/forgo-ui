@@ -61,7 +61,7 @@ const styles = css`
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
-  .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .field:focus-visible {
     border-color: var(--forgo-textarea-border-focus, ${rest('accent')});
     box-shadow: var(--forgo-textarea-focus-ring, ${ring});
@@ -75,7 +75,7 @@ const styles = css`
   .meta:empty { display: none; }
   .error { color: ${text('danger')}; font-size: 0.85em; }
   .error:empty { display: none; }
-  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); font-variant-numeric: tabular-nums; }
+  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
   .count.near { color: ${text('warn')}; }
   .count.over { color: ${text('danger')}; }
 `;

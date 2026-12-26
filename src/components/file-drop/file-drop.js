@@ -78,12 +78,12 @@ const styles = css`
     border-style: solid;
   }
   :host(:state(invalid)) .zone { border-color: var(--forgo-file-drop-error-fg, ${rest('danger')}); }
-  .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .icon svg { width: 22px; height: 22px; }
   .title { font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .title:empty { display: none; }
   .prompt { font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .hint { font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .hint { font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not(:state(hint))) .hint { display: none; }
   .list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .list:empty { display: none; }
@@ -94,11 +94,11 @@ const styles = css`
     font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
   .file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-size { color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums; }
+  .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums; }
   .remove {
     display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
     border: 0; border-radius: var(--forgo-radius-control, 4px); background: none; cursor: pointer;
-    color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
   }
   .remove:hover { color: var(--forgo-fg, light-dark(#18181b, #fafafa)); background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); }
   .remove:focus-visible { outline: none; box-shadow: ${ring}; }

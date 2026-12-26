@@ -32,7 +32,7 @@ import { shadow } from '../../shared/look.js';
 const styleSheet = css`
   :host {
     --forgo-tab-radius: 5px;
-    --forgo-tab-fg: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    --forgo-tab-fg: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     --forgo-tab-fg-hover: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     --forgo-tab-bg-selected: var(--forgo-tab-track-bg-selected, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));

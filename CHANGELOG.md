@@ -53,6 +53,8 @@
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
 ### New
+- **Theme studio** (`docs/studio.html`): edit a theme on real components, or be surprised; readable text guaranteed for random
+  ones; the address is the theme. The landing page wears a new one every few seconds.
 - **A page per component** in the docs: `docs/component.html?name=select`, with live examples, four looks, keys and API.
 - The manifest says what every CSS variable falls back to (`default`), read from the code.
 - A select without a search box picks with Space, like a native one. Group headings follow `--forgo-listbox-bg`.
@@ -71,6 +73,7 @@
 - **Tested in Firefox too**, with real input: `npm test -- --browser=firefox` (also `edge`, `safari`, `all`). Fixed there: drawers
   slide out instead of vanishing, long lists no longer jump when a row changes height, text half a pixel too long gets its
   tooltip, and a scroll area with controls in it isn't an extra Tab stop.
+- Muted text is a touch stronger, so hints on a highlighted row reach 4.5:1 too.
 - **Safari** passes the same tests with scripted input. Fixed there: a long value in a combobox gets its tooltip.
 - **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
   `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
