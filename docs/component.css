@@ -1,13 +1,13 @@
 /* component.css — a component's own page (component.html). Everything reads
    the theme's variables, so a theme restyles the docs too. */
 .doc { max-width: 1040px; margin: 0 auto; padding: 40px 40px 96px; container-type: inline-size; }
-.doc h1 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; }
+.doc h1:where(:not(.example-preview *, .pg-stage *, .look *)) { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; }
 .doc-lede { max-width: 62ch; margin: 10px 0 20px; font-size: 1.05rem; line-height: 1.6; color: var(--forgo-fg-2); text-wrap: pretty; }
 .doc forgo-code.section-import { max-width: none; margin: 0 0 28px; }
 .doc section { margin-top: 64px; scroll-margin-top: 24px; }
 .doc section > h2 { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; color: var(--forgo-fg); }
 .doc section > h2 + p { max-width: 68ch; margin: 6px 0 20px; font-size: var(--forgo-font-size-base); text-wrap: pretty; }
-.doc h3 { font-size: var(--forgo-font-size-base); font-weight: 600; color: var(--forgo-fg); }
+.doc h3:where(:not(.example-preview *, .pg-stage *, .look *)) { font-size: var(--forgo-font-size-base); font-weight: 600; color: var(--forgo-fg); }
 .doc-anchor { color: var(--forgo-fg-muted); font-weight: 400; opacity: 0; }
 h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 
@@ -33,7 +33,7 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 
 /* examples: what it's for on the left, live, code under it */
 .recipe { scroll-margin-top: 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
-.recipe p { margin-top: 4px; font-size: var(--forgo-font-size-sm); line-height: 1.6; }
+.recipe > div:first-child p { margin-top: 4px; font-size: var(--forgo-font-size-sm); line-height: 1.6; }
 .recipe .example-preview { padding: 20px; border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); background: var(--forgo-surface-sunken); }
 .recipe .example-preview > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 280px; }
 .recipe .example-preview > :is(forgo-textarea, forgo-file-drop) { width: min(100%, 420px); }
@@ -92,7 +92,7 @@ section > h2 + p + .doc-tag { margin-top: 0; }
 .doc .playground { border-color: var(--forgo-border); margin: 0; }
 .doc .pg-stage > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 260px; }
 .doc .pg-stage > forgo-textarea { width: min(100%, 360px); }
-.doc p code { padding: 1px 5px; font-size: 0.85em; white-space: nowrap; }
+.doc p code:where(:not(.example-preview *, .pg-stage *, .look *)) { padding: 1px 5px; font-size: 0.85em; white-space: nowrap; }
 /* one that needs the room: its settings go under it, in columns */
 .playground[data-wide] { grid-template-columns: minmax(0, 1fr); }
 .playground[data-wide] .pg-main { display: contents; }
@@ -101,3 +101,5 @@ section > h2 + p + .doc-tag { margin-top: 0; }
 .playground[data-wide] .pg-toolbar { justify-content: space-between; }
 .playground[data-wide] .pg-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px 28px; align-items: start; max-height: none; }
 .playground .pg-presets + .pg-theme { margin-inline-start: auto; }
+
+.type-step { margin: 0; padding: 10px 0; color: var(--forgo-fg); border-block-end: 1px solid var(--forgo-border); }

@@ -6,6 +6,7 @@
  *   parseShortcut('none')      → null (as is anything it can't read)
  *   matchesShortcut(event, shortcut)    a key by itself never fires while someone types in a field
  *   shortcutLabel(shortcut)    '⌘K', 'Ctrl+K', '/'
+ *   shortcutKeys(shortcut)     key by key: [{ cap: '⌘', said: 'Command' }, { cap: 'K', said: 'K' }]
  */
 const onMac = () => /^(Mac|iP)/.test(navigator.platform);
 const MODIFIERS = { ctrl: 'ctrl', control: 'ctrl', meta: 'meta', cmd: 'meta', command: 'meta', alt: 'alt', option: 'alt', shift: 'shift' };
@@ -38,4 +39,16 @@ export function shortcutLabel(s, mac = onMac()) {
   const key = s.key.length === 1 ? s.key.toUpperCase() : s.key[0].toUpperCase() + s.key.slice(1);
   const names = mac ? { ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘' } : { ctrl: 'Ctrl+', alt: 'Alt+', shift: 'Shift+', meta: 'Win+' };
   return Object.keys(names).filter(n => s[n]).map(n => names[n]).join('') + key;
+}
+
+/* keys whose cap is a sign, with their name */
+const SIGNS = { arrowup: ['↑', 'Up arrow'], arrowdown: ['↓', 'Down arrow'], arrowleft: ['←', 'Left arrow'], arrowright: ['→', 'Right arrow'], up: ['↑', 'Up arrow'], down: ['↓', 'Down arrow'], left: ['←', 'Left arrow'], right: ['→', 'Right arrow'], escape: ['Esc', 'Escape'], esc: ['Esc', 'Escape'], pageup: ['Page Up', 'Page Up'], pagedown: ['Page Down', 'Page Down'], delete: ['Del', 'Delete'] };
+const MAC = { ctrl: ['⌃', 'Control'], alt: ['⌥', 'Option'], shift: ['⇧', 'Shift'], meta: ['⌘', 'Command'] };
+const PC = { ctrl: ['Ctrl', 'Control'], alt: ['Alt', 'Alt'], shift: ['Shift', 'Shift'], meta: ['Win', 'Windows'] };
+
+export function shortcutKeys(s, mac = onMac()) {
+  if (!s) return [];
+  const names = mac ? MAC : PC, plain = s.key.length === 1 ? s.key.toUpperCase() : s.key[0].toUpperCase() + s.key.slice(1);
+  const modifier = names[s.key === 'mod' ? (mac ? 'meta' : 'ctrl') : MODIFIERS[s.key]];                      // a modifier by itself: keys="mod"
+  return [...Object.keys(names).filter(n => s[n]).map(n => names[n]), modifier ?? SIGNS[s.key] ?? [plain, plain]].map(([cap, said]) => ({ cap, said }));
 }

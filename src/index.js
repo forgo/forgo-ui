@@ -38,6 +38,8 @@ import './components/file-drop/file-drop.js';
 import './components/color-picker/color-picker.js';
 import './components/color-picker/color-swatch.js';
 import './components/input/input.js';
+import './components/prose/prose.js';
+import './components/kbd/kbd.js';
 import './components/textarea/textarea.js';
 import './components/number-field/number-field.js';
 import './components/pin-input/pin-input.js';

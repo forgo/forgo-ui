@@ -5627,6 +5627,55 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/kbd/kbd.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoKbd",
+          "tagName": "forgo-kbd",
+          "customElement": true,
+          "summary": "Keys on the keyboard, named as the reader's own keyboard names them.",
+          "description": "<forgo-kbd keys=\"mod+k\"></forgo-kbd>        ⌘ K on a Mac, Ctrl K elsewhere\n  <forgo-kbd keys=\"shift+arrowup\"></forgo-kbd>\n  <forgo-kbd keys=\"g i\"></forgo-kbd>          one, then the other\n  <forgo-kbd>Esc</forgo-kbd>                  or just what you write\n\nScreen readers hear the names (\"Command K\"), not the signs.",
+          "attributes": [
+            {
+              "name": "keys",
+              "type": {
+                "text": "string"
+              },
+              "description": "A shortcut: keys joined by +, with mod for ⌘ on a Mac and Ctrl elsewhere; a space between keys pressed one after the other."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "What's on the key, when there's no `keys`."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "key",
+              "description": "Each key."
+            }
+          ],
+          "cssProperties": [],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-kbd",
+          "declaration": {
+            "name": "ForgoKbd",
+            "module": "src/components/kbd/kbd.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/layout/layout.js",
       "declarations": [
         {
@@ -7907,6 +7956,88 @@
           "declaration": {
             "name": "ForgoMeter",
             "module": "src/components/progress/progress.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/prose/prose.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoProse",
+          "tagName": "forgo-prose",
+          "customElement": true,
+          "summary": "Ordinary HTML, set in the theme's type: headings, paragraphs, lists, quotes, code, keys, pictures and simple tables. For articles, help, and whatever a CMS or Markdown gives you.",
+          "description": "<forgo-prose>\n    <h1>Bread</h1>\n    <p>Flour, water, salt, and <a href=\"/time\">time</a>.</p>\n  </forgo-prose>\n\nYour HTML stays where it is, in the page: search engines and screen readers read it as\nalways, and it's there before any script. The component adds one stylesheet to the page\n(or to the shadow root it's in) that reaches only its own content, and stops at any other\nforgo element inside it and at anything with class=\"not-prose\".",
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'"
+              },
+              "default": "md",
+              "description": "sm: small print, and text beside controls."
+            },
+            {
+              "name": "measure",
+              "type": {
+                "text": "string"
+              },
+              "description": "The longest a line may get: \"60\" (characters), any CSS length, or \"none\" (default: 68 characters; pictures, code and tables may be wider)."
+            },
+            {
+              "name": "lede",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The first paragraph is an introduction, a little larger."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Your HTML."
+            }
+          ],
+          "cssParts": [],
+          "cssProperties": [
+            {
+              "name": "--forgo-prose-code-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-prose-code-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-prose-gap",
+              "default": "1.15em",
+              "description": ""
+            },
+            {
+              "name": "--forgo-prose-link-fg",
+              "default": "--forgo-accent-text",
+              "description": ""
+            },
+            {
+              "name": "--forgo-prose-quote-border",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-prose",
+          "declaration": {
+            "name": "ForgoProse",
+            "module": "src/components/prose/prose.js"
           }
         }
       ]

@@ -15,7 +15,7 @@ export const GROUPS = [
   }],
   ['Display', {
     alert: 'Alert', badge: 'Badge', code: 'Code', 'code-editor': 'Code editor', 'copy-button': 'Copy button', icon: 'Icon',
-    'icon-button': 'Icon button', meter: 'Meter', progress: 'Progress',
+    'icon-button': 'Icon button', kbd: 'Keys', meter: 'Meter', progress: 'Progress', prose: 'Prose',
   }],
   ['Navigation', { accordion: 'Accordion', command: 'Command palette', tabs: 'Tabs', toolbar: 'Toolbar', tree: 'Tree' }],
   ['Layout', { layout: 'Layout', 'scroll-area': 'Scroll area', splitter: 'Splitter' }],

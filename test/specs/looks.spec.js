@@ -87,6 +87,7 @@ const PAGE = `
   <forgo-tree aria-label="t"><forgo-tree-item selected>Home</forgo-tree-item><forgo-tree-item>About</forgo-tree-item></forgo-tree>
   <forgo-file-drop aria-label="f"></forgo-file-drop><forgo-code language="js" code="let page = 1;" line-numbers></forgo-code>
   <forgo-color-picker aria-label="c" value="#0ea5e9"></forgo-color-picker><forgo-slider aria-label="v" value="60" show-value tooltip="always"></forgo-slider>
+  <forgo-prose><h2>Bread</h2><p>Flour, <a href="#x">water</a>, <code>salt</code> and <kbd>Esc</kbd>.</p><blockquote>Wait.</blockquote><pre><code>knead()</code></pre></forgo-prose><forgo-kbd keys="mod+k"></forgo-kbd>
   <forgo-checkbox checked>Yes</forgo-checkbox><forgo-switch checked>On</forgo-switch>`;
 const POPUPS = {
   select: [`<forgo-select aria-label="s" value="b">${OPT}</forgo-select>`, inner('.forgo-combo-dropdown'), h => h.shadowRoot.querySelectorAll('[role=option]')],

@@ -1,0 +1,87 @@
+<article data-tags="forgo-prose" data-related="kbd code theme">
+  <h1>Prose</h1>
+  <p class="doc-lede">
+    Wrap ordinary HTML in it and it’s set in the theme’s type. For articles, help pages, and whatever a CMS or Markdown gives you.
+  </p>
+
+  <template class="hero">
+<forgo-prose lede style="width: min(100%, 560px); text-align: start">
+  <h2>Bread, without hurry</h2>
+  <p>Four things go into it: flour, water, salt and time. Only one of them can’t be bought.</p>
+  <p>Mix the first three until no dry flour is left, then <a href="#wait">leave it alone</a> for eighteen hours. Set a timer: press
+    <kbd>T</kbd>, type <code>18h</code>, and go to bed.</p>
+  <blockquote>The dough does the work. You’re only the landlord.</blockquote>
+  <ol>
+    <li>Fold it over itself, twice.</li>
+    <li>Let it rest under a cloth for two hours.</li>
+    <li>Bake it covered, very hot, for half an hour.</li>
+  </ol>
+</forgo-prose>
+  </template>
+
+  <div class="playground" data-tag="forgo-prose" data-stage="align-items: flex-start; justify-content: flex-start"
+       data-content='<h2>A title</h2><p>An opening paragraph, with a <a href="#x">link</a> and some <code>code</code>.</p><h3>A heading</h3><p>Text, <strong>strong</strong> and <em>stressed</em>.</p><ul><li>One thing</li><li>Another</li></ul>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>With components in it</h3>
+      <p>They keep their own look, and stand off from the text like any paragraph.</p>
+      <template>
+<forgo-prose>
+  <h3>Before you start</h3>
+  <p>Check the oven first.</p>
+  <forgo-alert intent="warn" heading="It gets hot">Use a cloth for the lid.</forgo-alert>
+  <p>Then weigh the flour.</p>
+</forgo-prose>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Small print</h3>
+      <p><code>size="sm"</code> for text beside controls, and <code>measure</code> for the longest a line may be, in characters.</p>
+      <template>
+<forgo-prose size="sm" measure="44">
+  <p>We write once a month at most. <a href="#stop">Stop whenever you like</a>, and we’ll delete your address the same day.</p>
+</forgo-prose>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Code, tables, pictures</h3>
+      <p>Simple ones look right as they are. Wide ones may be wider than the text.</p>
+      <template>
+<forgo-prose>
+  <pre><code>const dough = mix(flour, water, salt);
+await hours(18);</code></pre>
+  <table>
+    <tr><th>What</th><th>How much</th></tr>
+    <tr><td>Flour</td><td>400 g</td></tr>
+    <tr><td>Water</td><td>300 g</td></tr>
+  </table>
+</forgo-prose>
+      </template>
+    </div>
+  </section>
+
+  <section id="steps">
+    <h2>The steps</h2>
+    <p>
+      Everything is set in one of eight steps. A theme can change the size, weight, leading, tracking and case of each, for example
+      <code>--forgo-type-title-weight</code>.
+    </p>
+    <div id="type-steps"></div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-prose size="sm">
+  <h2>Bread</h2>
+  <p>Flour, water, salt and <a href="#time">time</a>. Press <kbd>T</kbd> to set a timer.</p>
+  <blockquote>Wait for it.</blockquote>
+</forgo-prose>
+    </template>
+    <style data-look="Paper">--forgo-type-heading-weight: 400;</style>
+    <style data-look="Poster">
+      --forgo-type-heading-weight: 800;
+      --forgo-prose-quote-border: #111111;
+    </style>
+  </section>
+</article>
