@@ -54,7 +54,7 @@ const styles = css`
     width: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     padding: 0;
-    border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     border-radius: var(--forgo-checkbox-radius, var(--forgo-radius-control, 4px));
     background: transparent;
     color: var(--forgo-checkbox-check, ${on('accent')});
@@ -122,7 +122,7 @@ const styles = css`
   .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
     font-size: var(--forgo-font-size-xs, 0.6875rem);
-    color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     line-height: 1.4;
   }
 `;

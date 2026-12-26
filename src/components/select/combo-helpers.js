@@ -50,7 +50,7 @@ export const comboTriggerStyles = css`
     color: var(--_combo-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .forgo-combo-placeholder { color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .forgo-combo-placeholder { color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .forgo-combo-pills {
     display: flex; flex-wrap: wrap; gap: 3px; flex: 1; min-width: 0;
     align-items: center; padding: 2px 0;
@@ -70,7 +70,7 @@ export const comboTriggerStyles = css`
   }
   .forgo-combo-pill-x:hover { opacity: 1; }
   .forgo-combo-chevron {
-    flex-shrink: 0; color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    flex-shrink: 0; color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     line-height: 0; margin-left: auto; transition: transform var(--forgo-transition, 150ms ease);
   }
   :host([open]) .forgo-combo-chevron { transform: rotate(180deg); }
@@ -81,7 +81,7 @@ export const comboTriggerStyles = css`
     font-size: var(--_combo-text, var(--_size-text, 0.8125rem));
     min-width: 40px; flex: 1; padding: 0; height: calc(var(--_combo-h, var(--_size-h, 28px)) - 8px); line-height: calc(var(--_combo-h, var(--_size-h, 28px)) - 8px); width: 0;
   }
-  .forgo-combo-tag-input::placeholder { color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .forgo-combo-tag-input::placeholder { color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .forgo-creatable-ghost {
     background: transparent; opacity: 0.7;
     border: 1px dashed ${rest('accent')};
@@ -118,10 +118,10 @@ export const comboDropdownStyles = css`
     font-size: var(--forgo-font-size-sm, 0.8125rem); outline: none;
   }
   .forgo-combo-search input:focus { border-color: ${rest('accent')}; }
-  .forgo-combo-search input::placeholder { color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
+  .forgo-combo-search input::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .forgo-combo-header, .forgo-combo-footer {
     padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px);
-    font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); flex-shrink: 0;
+    font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); flex-shrink: 0;
   }
   .forgo-combo-header { border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
   .forgo-combo-footer { border-top: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
@@ -138,16 +138,16 @@ export const comboDropdownStyles = css`
   .forgo-combo-option[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
   .forgo-combo-group {
     padding: 4px var(--forgo-space-2, 8px) 2px; font-size: var(--forgo-font-size-xs, 0.6875rem);
-    font-weight: 600; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); letter-spacing: 0.04em;
+    font-weight: 600; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); letter-spacing: 0.04em;
     position: sticky; top: 0; background: var(--forgo-listbox-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
   }
-  .forgo-combo-empty { padding: var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); text-align: center; }
+  .forgo-combo-empty { padding: var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); text-align: center; }
   .forgo-creatable-feedback {
     padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem);
     border-top: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); min-height: 24px; display: flex; align-items: center;
   }
   .forgo-creatable-feedback:empty { display: none; }
-  .forgo-creatable-hint { color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
+  .forgo-creatable-hint { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .forgo-creatable-hint strong { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-weight: 600; }
   .forgo-creatable-err { color: ${text('danger')}; }
   .forgo-creatable-feedback kbd {

@@ -1,0 +1,36 @@
+/**
+ * theme-stage.js — a page of components to see a theme on, for the landing page
+ * and the studio (docs only).   buildStage(element)
+ */
+const HTML = `
+<section class="st-card">
+  <h3>Autumn sale</h3>
+  <forgo-input aria-label="Name" value="Autumn sale"></forgo-input>
+  <div class="st-pair">
+    <forgo-select aria-label="Discount" value="20" search="false"><option value="10">10% off</option><option value="20">20% off</option><option value="30">30% off</option></forgo-select>
+    <forgo-date-picker aria-label="Ends" value="2026-10-31" format="d MMM"></forgo-date-picker>
+  </div>
+  <forgo-multiselect aria-label="Shops" value="lisbon,oslo"><option value="lisbon">Lisbon</option><option value="oslo">Oslo</option><option value="kyoto">Kyoto</option></forgo-multiselect>
+  <forgo-switch checked>Email customers</forgo-switch>
+  <div class="st-row"><forgo-button variant="solid" intent="accent">Publish</forgo-button><forgo-button>Save draft</forgo-button><forgo-button variant="ghost" intent="danger">Delete</forgo-button></div>
+</section>
+<section class="st-card">
+  <div class="st-row st-between"><h3>€12,480</h3><forgo-segmented aria-label="Period" values="Day,Week,Month" value="Week"></forgo-segmented></div>
+  <div class="st-bars" aria-hidden="true"><i style="height:52%"></i><i style="height:68%"></i><i style="height:44%"></i><i style="height:86%"></i><i style="height:100%"></i><i style="height:72%"></i><i style="height:58%"></i></div>
+  <forgo-progress aria-label="Goal" value="72" show-value></forgo-progress>
+  <forgo-tabs-line aria-label="Orders" value="all" justify="left" intent="accent"><forgo-tab value="all">All</forgo-tab><forgo-tab value="open">Open</forgo-tab><forgo-tab value="sent">Sent</forgo-tab></forgo-tabs-line>
+  <div class="st-lines"><span>Ada</span><forgo-badge intent="success">Paid</forgo-badge><span>Linus</span><forgo-badge intent="warn">Waiting</forgo-badge><span>Grace</span><forgo-badge intent="danger">Refunded</forgo-badge></div>
+</section>
+<section class="st-card">
+  <forgo-alert intent="accent" heading="Two people are here">Grace is editing the prices.</forgo-alert>
+  <forgo-toolbar aria-label="Text" variant="soft"><forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button><forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button><hr><forgo-icon-button icon="undo" label="Undo"></forgo-icon-button></forgo-toolbar>
+  <forgo-textarea aria-label="Note" rows="2" value="Warm colors, short words."></forgo-textarea>
+  <forgo-radio-group aria-label="Roast" value="medium" orientation="horizontal"><option value="light">Light</option><option value="medium">Medium</option><option value="dark">Dark</option></forgo-radio-group>
+  <forgo-slider aria-label="Volume" value="64" show-value></forgo-slider>
+  <div class="st-row"><forgo-checkbox checked>Free shipping</forgo-checkbox><forgo-menu placement="bottom-start"><forgo-button>More</forgo-button><forgo-menu-item icon="pencil">Rename</forgo-menu-item><forgo-menu-item icon="copy">Duplicate</forgo-menu-item></forgo-menu></div>
+</section>`;
+
+export function buildStage(element) {
+  element.classList.add('st');
+  element.innerHTML = HTML; // tenet-ok: a constant
+}

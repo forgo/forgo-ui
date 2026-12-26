@@ -36,7 +36,7 @@ const triggerStyles = css`
   :host { display: inline-flex; align-items: center; vertical-align: middle; }
   .trigger {
     display: inline-flex; align-items: center;
-    color: var(--forgo-tooltip-trigger-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    color: var(--forgo-tooltip-trigger-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     cursor: help; line-height: 0; outline: none;
   }
   .trigger:hover, .trigger:focus-visible {

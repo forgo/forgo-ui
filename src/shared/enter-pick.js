@@ -55,7 +55,7 @@ const sheet = text => { const s = new CSSStyleSheet(); s.replaceSync(text); retu
 export const enterStyles = sheet(`
   .enter-row::after {
     content: ''; flex: none; box-sizing: border-box; min-width: 28px; margin-inline-start: auto; padding-inline-start: 8px;
-    text-align: end; white-space: nowrap; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    text-align: end; white-space: nowrap; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
   }
   .enter-row[aria-current]::after { content: '✓'; content: '✓' / ''; }
   .enter-row[data-enter="pick"]::after { content: '↵'; content: '↵' / ''; }

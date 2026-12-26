@@ -52,7 +52,7 @@ const styles = css`
     border: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))));
   }
   .header { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 0 4px 0 12px; border-bottom: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)))); }
-  .lang { font-size: var(--forgo-font-size-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .lang { font-size: var(--forgo-font-size-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not([language])) .header:not(.copyable) { display: none; }
   .copy {
     display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border: 0; background: transparent; cursor: pointer;
@@ -73,7 +73,7 @@ const styles = css`
   pre:focus-visible { outline: none; box-shadow: inset ${ring}; }
   code { font: inherit; white-space: pre; }
   :host([wrap]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)))); white-space: pre; }
+  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)))); white-space: pre; }
   :host([line-numbers]) .gutter { display: block; }
 
   /* one palette for every code component: --forgo-syntax-<role> (shared/look.js) */

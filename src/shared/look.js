@@ -90,7 +90,7 @@ const VIOLET = 'light-dark(#7c3aed, #a78bfa)';
 const SYNTAX = {
   keyword: text('danger'), fn: text('accent'), tag: text('accent'), type: VIOLET, attr: VIOLET, property: VIOLET,
   string: text('success'), number: text('warn'), entity: text('warn'),
-  comment: 'var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))', punct: 'var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))',
+  comment: 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))', punct: 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))',
 };
 export const SYNTAX_ROLES = Object.keys(SYNTAX);
 export const syntax = role => `var(--forgo-syntax-${role}, ${SYNTAX[role]})`;

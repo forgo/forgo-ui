@@ -100,7 +100,7 @@ const styles = css`
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
-  .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .field:focus-visible {
     border-color: var(--forgo-combobox-border-focus, ${rest('accent')});
     box-shadow: var(--forgo-combobox-focus-ring, ${ring});
@@ -118,7 +118,7 @@ const styles = css`
   }
   .list.open { display: flex; flex-direction: column; }
   .listbox { min-height: 0; max-height: var(--forgo-combobox-list-max-h, 240px); overflow-y: auto; overscroll-behavior: contain; }
-  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); }
+  .message { padding: 4px var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .message:empty { display: none; }
   .listbox:empty + .message { padding-block: 6px; }
   .option {

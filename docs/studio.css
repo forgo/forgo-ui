@@ -1,0 +1,20 @@
+/* studio.css — the theme studio. The side keeps the page's own look; only the stage wears the theme. */
+.su-side { display: flex; flex-direction: column; gap: 26px; padding: 20px 18px 40px; }
+.su-side h1 { font: 650 1.2rem var(--forgo-font-mono); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.su-side h2 { font-size: var(--forgo-font-size-sm); font-weight: 650; letter-spacing: 0; color: var(--forgo-fg); }
+.su-side section > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.su-name { display: flex; flex-direction: column; gap: 12px; }
+#health { font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); line-height: 1.5; margin-top: -8px; }
+#health.bad { color: light-dark(#a04a00, #f5b04a); }
+.su-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.su-field { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.su-colors { display: grid; grid-template-columns: 1fr 44px 44px; gap: 5px 8px; align-items: center; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.su-colors > span:nth-child(-n+3) { font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); }
+#shape { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: center; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.su-note { font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); }
+.su-main { min-height: 100%; }
+#stage { padding: 28px; background: var(--forgo-bg); color: var(--forgo-fg); }
+.su-out { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; padding: 28px; border-top: 1px solid var(--forgo-border); }
+.su-out h2 { font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; color: var(--forgo-fg); margin-bottom: 6px; }
+.su-out p { font-size: var(--forgo-font-size-sm); }
+@media (max-width: 1000px) { .su-out { grid-template-columns: minmax(0, 1fr); } }

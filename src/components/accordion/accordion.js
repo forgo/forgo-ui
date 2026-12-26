@@ -45,7 +45,7 @@ const itemStyles = css`
   .trigger:hover { background: var(--forgo-accordion-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
   .trigger:focus-visible { outline: none; box-shadow: var(--forgo-accordion-focus-ring, ${ring}); }
   .label { flex: 1; }
-  .icon { display: inline-flex; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
+  .icon { display: inline-flex; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
   .icon svg { width: 16px; height: 16px; }
   :host([open]) .icon { transform: rotate(180deg); }
   /* height animation: 0fr → 1fr; visibility keeps collapsed content out of tab order / AT */

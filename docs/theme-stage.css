@@ -1,0 +1,15 @@
+/* the components a theme is shown on: landing page and studio */
+.st { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; align-items: start; }
+.st-card {
+  display: flex; flex-direction: column; gap: var(--forgo-space-3); min-width: 0; padding: var(--forgo-space-5);
+  background: var(--forgo-surface-sunken); color: var(--forgo-fg);
+  border: var(--forgo-border-width) solid var(--forgo-border); border-radius: var(--forgo-radius-panel);
+  font-family: var(--forgo-font-sans); font-size: var(--forgo-font-size-sm);
+}
+.st-card h3 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; color: var(--forgo-fg); }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--forgo-space-2); }
+.st-between { justify-content: space-between; }
+.st-pair { display: grid; grid-template-columns: 1fr auto; gap: var(--forgo-space-2); }
+.st-bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+.st-bars i { flex: 1; background: var(--forgo-accent); border-radius: min(var(--forgo-radius-control), 8px) min(var(--forgo-radius-control), 8px) 0 0; }
+.st-lines { display: grid; grid-template-columns: 1fr auto; gap: var(--forgo-space-2); align-items: center; }

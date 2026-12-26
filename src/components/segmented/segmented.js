@@ -60,7 +60,7 @@ const styles = css`
     border: none;
     border-radius: calc(var(--forgo-segmented-radius, var(--forgo-radius-control, 4px)) - 1px);
     background: transparent;
-    color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f));
+    color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     font-family: inherit;
     font-size: var(--forgo-segmented-font-size, var(--_seg-text));
     font-weight: var(--forgo-segmented-weight, var(--forgo-weight-strong, 600));

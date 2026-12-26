@@ -53,7 +53,7 @@ const itemStyles = css`
   .toggle {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 16px; height: 16px; border-radius: 3px;
-    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     transition: transform var(--forgo-tree-transition, 120ms ease);
   }
   .toggle svg { width: 14px; height: 14px; }
@@ -64,7 +64,7 @@ const itemStyles = css`
   :host(:dir(rtl):state(expanded)) .toggle { transform: rotate(90deg); }
   .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="icon"]), ::slotted([slot="end"]) { display: inline-flex; flex-shrink: 0; }
-  ::slotted([slot="icon"]) { color: var(--forgo-tree-icon-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f))); }
+  ::slotted([slot="icon"]) { color: var(--forgo-tree-icon-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   /* a guide line under each open branch, below the middle of its arrow */
   .group { position: relative; padding-inline-start: var(--forgo-tree-indent, 16px); }
   .group::before {
@@ -76,7 +76,7 @@ const itemStyles = css`
   .loading {
     display: none; min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 24px)); align-items: center;
     padding-inline-start: calc(var(--forgo-tree-pad-x, 4px) + 22px);
-    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)));
+    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     font-size: var(--forgo-font-size-xs, 0.6875rem);
   }
   :host(:state(loading)) .loading { display: flex; }

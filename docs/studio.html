@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Theme studio · forgo/ui</title>
+  <link rel="stylesheet" href="../theme/default-theme.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./components_showcase.css">
+  <link rel="stylesheet" href="./theme-stage.css">
+  <link rel="stylesheet" href="./studio.css">
+  <script src="./theme.js"></script>
+</head>
+
+<body>
+  <forgo-layout id="shell" resizable="left" left-size="330" left-min="280" left-max="460">
+    <header slot="header" class="showcase-topbar">
+      <a class="showcase-brand" href="./index.html">
+        <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
+      </a>
+      <div class="showcase-topbar-actions">
+        <a class="showcase-toplink" href="./component.html?name=theme">How themes work</a>
+        <a class="showcase-toplink" href="./component.html?name=button">Components</a>
+        <forgo-segmented id="theme-mode" size="sm" aria-label="Light or dark" value="system">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </forgo-segmented>
+      </div>
+    </header>
+
+    <aside slot="left" class="su-side" aria-label="Theme">
+      <div class="su-name">
+        <h1 id="name"></h1>
+        <p id="health" aria-live="polite"></p>
+        <div class="su-row">
+          <forgo-button id="random" variant="solid" intent="accent">Surprise me</forgo-button>
+          <forgo-button id="back" disabled>Back</forgo-button>
+          <forgo-button id="drift" variant="ghost">Keep changing</forgo-button>
+        </div>
+        <label class="su-field">Start from
+          <forgo-select id="start" aria-label="Start from" placeholder="A look…" search="false">
+            <option value="plain">Plain</option><option value="Round">Round</option><option value="Paper">Paper</option>
+            <option value="Terminal">Terminal</option><option value="Poster">Poster</option>
+          </forgo-select></label>
+      </div>
+      <section aria-labelledby="g-colors">
+        <header><h2 id="g-colors">Colors</h2><forgo-switch size="sm" class="keep" data-keep="colors" label-position="left">Keep</forgo-switch></header>
+        <div class="su-colors" id="colors"><span></span><span>Light</span><span>Dark</span></div>
+      </section>
+      <section aria-labelledby="g-shape">
+        <header><h2 id="g-shape">Shape</h2><forgo-switch size="sm" class="keep" data-keep="shape" label-position="left">Keep</forgo-switch></header>
+        <div id="shape"></div>
+      </section>
+      <section aria-labelledby="g-type">
+        <header><h2 id="g-type">Type</h2><forgo-switch size="sm" class="keep" data-keep="type" label-position="left">Keep</forgo-switch></header>
+        <forgo-select id="font" aria-label="Typeface" search="false"></forgo-select>
+      </section>
+      <p class="su-note">“Keep” holds a group still while you try others.</p>
+    </aside>
+
+    <main class="su-main">
+      <div id="stage"></div>
+      <div class="su-out">
+        <div><h2>Your theme</h2>
+          <p>Put this after the library’s stylesheet, or on its own. The address of this page is the theme too: share it or keep it.</p></div>
+        <forgo-code id="css" language="css" highlight label="The theme’s CSS"></forgo-code>
+      </div>
+    </main>
+  </forgo-layout>
+  <script type="module" src="./studio.js"></script>
+</body>
+
+</html>
