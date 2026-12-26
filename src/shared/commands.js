@@ -45,9 +45,14 @@ export function commandTarget(node) {
   return node.commandForElement ?? null;
 }
 
-export function pressing(host) {
-  return [...host.ownerDocument.querySelectorAll(':active')].some(n => commandTarget(n) === host);
-}
+/* what the pointer went down on, until its click is over or a key is used. Not relatedTarget: Safari doesn't
+   focus a button that's clicked. One set of listeners for the page. */
+let pressed = [];
+document.addEventListener('pointerdown', e => { pressed = e.composedPath(); }, true);
+document.addEventListener('keydown', () => { pressed = []; }, true);
+document.addEventListener('click', () => setTimeout(() => { pressed = []; }), true);
+
+export function pressing(host) { return pressed.some(n => commandTarget(n) === host); }
 
 /** The two properties a native button has, on a class of ours. */
 export function commandProperties(Class) {

@@ -37,17 +37,30 @@ export function cutTextTooltips(el) {
   return () => enrolled.delete(el);
 }
 
+let ruler;
+function textWidth(text, cs) {
+  ruler ??= document.createElement('canvas').getContext('2d');
+  ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  return ruler.measureText(text).width + (parseFloat(cs.letterSpacing) || 0) * text.length;
+}
+
 export function isCut(el) {
   const cs = getComputedStyle(el);
   if (cs.webkitLineClamp > 0) return cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 1;
-  if (cs.textOverflow !== 'ellipsis' || cs.overflowX === 'visible' || !el.clientWidth) return false;
-  if (el.scrollWidth > el.clientWidth) return !(el.localName === 'input' && (el.type === 'password' || el.matches(':focus')));
-  if (el.localName === 'input' || cs.whiteSpace !== 'nowrap') return false;
+  /* a field always clips its text, though Safari calls its overflow visible */
+  if (cs.textOverflow !== 'ellipsis' || !el.clientWidth || (cs.overflowX === 'visible' && el.localName !== 'input')) return false;
+  const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, side) => sum + parseFloat(cs[side]), 0);
+  const room = el.getBoundingClientRect().width - edges;
+  if (el.localName === 'input') {
+    if (el.type === 'password' || el.matches(':focus')) return false;
+    return el.scrollWidth > el.clientWidth || textWidth(el.value, cs) > room + 1;       // Safari's scrollWidth leaves out a field's text
+  }
+  if (el.scrollWidth > el.clientWidth) return true;
+  if (cs.whiteSpace !== 'nowrap') return false;
   /* scrollWidth and clientWidth are whole pixels, and half a pixel too much already shows "…": measure exactly */
   const range = document.createRange();
   range.selectNodeContents(el);
-  const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, side) => sum + parseFloat(cs[side]), 0);
-  return range.getBoundingClientRect().width > el.getBoundingClientRect().width - edges + 0.1;
+  return range.getBoundingClientRect().width > room + 0.1;
 }
 
 const UNREAD = 'button, svg, style, script, template, .sr, [aria-hidden="true"], [hidden]';

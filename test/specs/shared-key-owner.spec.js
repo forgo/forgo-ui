@@ -11,9 +11,10 @@ suite('shared/key-owner', ({ test }) => {
     await expect(() => ownsKey(make('<div role="textbox"></div>'), 'ArrowUp')).toBe(false);
   });
 
-  test('multiline text owns every navigation key', async ({ expect }) => {
+  test('multiline text owns every navigation key', async ({ mount, expect }) => {
     for (const html of ['<textarea></textarea>', '<div contenteditable="true"></div>', '<div role="textbox" aria-multiline="true"></div>']) {
-      await expect(() => ownsKey(make(html), 'ArrowUp') && ownsKey(make(html), 'End')).toBe(true);
+      const el = await mount(html);                    // in the page: Safari calls nothing editable outside it
+      await expect(() => ownsKey(el, 'ArrowUp') && ownsKey(el, 'End')).toBe(true);
     }
   });
 
