@@ -60,7 +60,6 @@ export class ForgoListbox {
     this._async = false;
     this._debounce = 0;
     this._debounceTimer = null;
-    this._searchable = !(opts && opts.searchable === false);
     this._combobox = opts && opts.combobox;
     this._isSelected = (opts && opts.isSelected) || (() => false);
     this._enterMode = opts?.enterMode || (() => 'none');
@@ -81,28 +80,7 @@ export class ForgoListbox {
     this.dropdown.id = this.uid;
     this._root = this.dropdown;
 
-    /* Search input at top of dropdown (optional) */
-    if (this._searchable) {
-      const searchWrap = document.createElement('div');
-      searchWrap.className = 'forgo-combo-search';
-      this.searchInput = document.createElement('input');
-      this.searchInput.type = 'text';
-      this.searchInput.placeholder = 'Search\u2026';
-      this.searchInput.setAttribute('aria-label', 'Search options');
-      /* The search field is the popup's combobox: options live in the same
-         shadow root, so aria-controls / aria-activedescendant resolve. */
-      this.searchInput.setAttribute('role', 'combobox');
-      this.searchInput.setAttribute('aria-autocomplete', 'list');
-      this.searchInput.setAttribute('aria-expanded', 'true');
-      this.searchInput.setAttribute('aria-controls', this.uid + '-listbox');
-      this.searchInput.oninput = () => { this.filter(this.searchInput.value, this._excludeSet); };
-      /* Block body: an on* handler that returns false cancels the event, and
-         handleKey() returns false for keys it doesn't handle (e.g. letters). */
-      this.searchInput.onkeydown = e => { this._onSearchKey(e); };
-      searchWrap.appendChild(this.searchInput);
-      this._root.appendChild(searchWrap);
-    }
-
+    this.searchInput = null;
     this.viewport = document.createElement('div');
     this.viewport.className = 'forgo-combo-viewport';
     this.viewport.id = this.uid + '-listbox';
@@ -111,6 +89,7 @@ export class ForgoListbox {
 
     ownerRoot.appendChild(this.dropdown);
     if (this._combobox) this._combobox.setAttribute('aria-controls', this.viewport.id);
+    this.setSearchable(!(opts && opts.searchable === false));
 
     this.dropdown.classList.add('joins-field');
     this._floating = new FloatingController(owner, this.dropdown, {
@@ -158,6 +137,35 @@ export class ForgoListbox {
     if (this.isOpen) this._refresh(this._query || '');
   }
 
+  /** With or without a search box at the top of the list. */
+  setSearchable(on) {
+    if (on === !!this.searchInput) return;
+    if (!on) {
+      this._searchWrap.remove();
+      this.searchInput = null;
+      if (this.isOpen) { this.filter('', this._excludeSet); this._combobox?.focus(); }
+      return;
+    }
+    const searchWrap = this._searchWrap = document.createElement('div');
+    searchWrap.className = 'forgo-combo-search';
+    this.searchInput = document.createElement('input');
+    this.searchInput.type = 'text';
+    this.searchInput.placeholder = 'Search\u2026';
+    this.searchInput.setAttribute('aria-label', 'Search options');
+    /* The search field is the popup's combobox: options live in the same
+       shadow root, so aria-controls / aria-activedescendant resolve. */
+    this.searchInput.setAttribute('role', 'combobox');
+    this.searchInput.setAttribute('aria-autocomplete', 'list');
+    this.searchInput.setAttribute('aria-expanded', 'true');
+    this.searchInput.setAttribute('aria-controls', this.uid + '-listbox');
+    this.searchInput.oninput = () => { this.filter(this.searchInput.value, this._excludeSet); };
+    /* Block body: an on* handler that returns false cancels the event, and
+       handleKey() returns false for keys it doesn't handle (e.g. letters). */
+    this.searchInput.onkeydown = e => { this._onSearchKey(e); };
+    searchWrap.appendChild(this.searchInput);
+    this._root.prepend(searchWrap);
+  }
+
   setHeader(text) { this._setSlot('header', text); }
   setFooter(text) { this._setSlot('footer', text); }
   enableAsync(ms) { this._async = true; this._debounce = ms || 200; }
@@ -169,7 +177,7 @@ export class ForgoListbox {
     if (!el) {
       el = document.createElement('div');
       el.className = cls;
-      if (which === 'header') this._root.insertBefore(el, this.viewport);
+      if (which === 'header') this.viewport.before(el);
       else this._root.appendChild(el);
     }
     el.textContent = text;
@@ -255,7 +263,7 @@ export class ForgoListbox {
     if (this.idx >= 0) this._applyHighlight();       // now that it can scroll
     this._dismiss.enable();
     /* Focus search input after paint so dropdown is visible */
-    if (this.searchInput) requestAnimationFrame(() => this.searchInput.focus());
+    if (this.searchInput) requestAnimationFrame(() => this.searchInput?.focus());
   }
 
   close() {

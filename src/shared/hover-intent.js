@@ -8,7 +8,8 @@
  *   betweenRects(x, y, a, b)   is the point in the corridor joining two boxes?
  *     pure: the straight-sided region between the edges that face each other
  *
- * `anchor` and `panel` may be functions. Touch is ignored: it has no hover.
+ * `anchor`, `panel` and `closeDelay` may be functions; `when()` (optional) says
+ * whether hovering opens it at all just now. Touch is ignored: it has no hover.
  */
 export function betweenRects(x, y, a, b, slack = 2) {
   const vertical = b.top >= a.bottom - 1 || b.bottom <= a.top + 1;
@@ -25,13 +26,13 @@ export function betweenRects(x, y, a, b, slack = 2) {
 const inside = (x, y, r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 const call = v => (typeof v === 'function' ? v() : v);
 
-export function hoverIntent(host, { anchor, panel, isOpen, show, hide, openDelay = 0, closeDelay = 150 }) {
+export function hoverIntent(host, { anchor, panel, isOpen, show, hide, when, openDelay = 0, closeDelay = 150 }) {
   let timer = 0, following = false;
   const later = (fn, ms) => { clearTimeout(timer); timer = ms ? setTimeout(fn, ms) : (fn(), 0); };
   const onMove = e => {
     const a = call(anchor).getBoundingClientRect(), b = call(panel).getBoundingClientRect();
     const { clientX: x, clientY: y } = e;
-    if (inside(x, y, a) || inside(x, y, b) || betweenRects(x, y, a, b)) { clearTimeout(timer); timer = 0; } else if (!timer) later(hide, closeDelay);
+    if (inside(x, y, a) || inside(x, y, b) || betweenRects(x, y, a, b)) { clearTimeout(timer); timer = 0; } else if (!timer) later(hide, call(closeDelay));
   };
   const follow = on => {
     if (on === following) return;
@@ -39,7 +40,7 @@ export function hoverIntent(host, { anchor, panel, isOpen, show, hide, openDelay
     document[on ? 'addEventListener' : 'removeEventListener']('pointermove', onMove, { passive: true });
   };
   host.addEventListener('pointerenter', e => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || (when && !when())) return;
     later(() => { timer = 0; show(); if (isOpen()) follow(true); }, isOpen() ? 0 : openDelay);
   });
   host.addEventListener('pointerleave', () => { if (!isOpen()) { clearTimeout(timer); timer = 0; } });

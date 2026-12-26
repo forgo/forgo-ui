@@ -262,4 +262,17 @@ suite('forgo-select', api => {
     host.setAttribute('placeholder', 'Two');
     await expect(() => host.shadowRoot.querySelector('.forgo-combo-placeholder').textContent).toBe('Two');
   });
+
+  test('search and popup-width are live, open or not', async ({ mount, expect }) => {
+    const el = await mount('<forgo-select aria-label="S" width="150"><option>One</option><option>Two</option></forgo-select>');
+    const box = () => !!el.shadowRoot.querySelector('.forgo-combo-search input');
+    el.setAttribute('search', 'false');
+    await expect(box).toBe(false);
+    el.show();
+    el.setAttribute('search', 'true');
+    await expect(box).toBe(true);
+    el.setAttribute('popup-width', '300');
+    await expect(() => Math.round(el.shadowRoot.querySelector('.forgo-combo-dropdown').getBoundingClientRect().width)).toBe(300);
+    el.hide();
+  });
 });

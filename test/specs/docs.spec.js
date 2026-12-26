@@ -333,4 +333,46 @@ suite('docs', ({ test, each }) => {
     doc.querySelectorAll('.example-preview *').forEach(check);
     await expect(() => [...new Set(problems)]).toEqual([]);
   });
+
+  test('playground: the open switch opens and closes every popup, and it stays open while you use the panel', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'components_showcase.html');
+    const problems = [];
+    let checked = 0;
+    const settle = () => new Promise(r => setTimeout(r, 60));
+    for (const pg of doc.querySelectorAll('.playground')) {
+      const group = pg.querySelector('[role=group][aria-label$=" popup"]');
+      if (!group) continue;
+      checked++;
+      win.location.hash = pg.closest('.section').id;
+      await settle();
+      pg.scrollIntoView();                                     // a popup closes when its field is out of view
+      await settle();
+      const { target } = pg.playground, sw = group.querySelector('[data-attr="open"]'), tag = target.localName;
+      const is = async (want, when) => { await settle(); if (target.open !== want || sw.checked !== want) problems.push(`${tag} ${when}: open ${target.open}, switch ${sw.checked}`); };
+      sw.click();
+      await is(true, 'switched on');
+      [...pg.querySelectorAll('.pg-row')].find(r => !r.contains(sw)).querySelector('label').click();
+      await is(true, 'after using another control');
+      sw.click();
+      await is(false, 'switched off');
+      target.show();
+      await is(true, 'opened by the component');
+      target.hide();
+      await is(false, 'closed by the component');
+    }
+    await expect(problems).toEqual([]);
+    await expect(checked).toBe(12);
+  }, { timeout: 20000 });
+
+  test('playground: every attribute is live, and a setting that needs another says so', async ({ mount, expect }) => {
+    const manifest = await (await fetch('../custom-elements.json')).json();
+    const dead = manifest.modules.flatMap(m => m.declarations || []).flatMap(d => (d.attributes || []).filter(a => /read once/i.test(a.description || '')).map(a => `${d.tagName} ${a.name}`));
+    await expect(dead).toEqual([]);
+    const { doc } = await load(mount, 'components_showcase.html', '#badge');
+    const pg = doc.querySelector('#badge .playground'), max = pg.querySelector('[data-attr="max"]');
+    const note = max.parentElement.querySelector('.pg-need');
+    await expect(() => [max.hasAttribute('disabled'), note.hidden, note.textContent]).toEqual([true, false, 'needs count']);
+    pg.playground.target.setAttribute('count', '120');
+    await expect(() => [max.hasAttribute('disabled'), note.hidden]).toEqual([false, true]);
+  });
 });

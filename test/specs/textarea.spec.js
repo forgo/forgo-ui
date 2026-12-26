@@ -103,4 +103,17 @@ suite('forgo-textarea', api => {
     await user.press('Tab');
     await expect(() => changes).toBe(1);
   });
+
+  test('show-count and autogrow are live', async ({ mount, expect }) => {
+    const el = await mount('<forgo-textarea aria-label="T" maxlength="10" autogrow></forgo-textarea>');
+    const count = () => el.shadowRoot.querySelector('.count')?.textContent ?? null, field = el.shadowRoot.querySelector('textarea');
+    await expect(count).toBe(null);
+    el.setAttribute('show-count', '');
+    await expect(count).toBe('0 / 10');
+    el.removeAttribute('show-count');
+    await expect(count).toBe(null);
+    await expect(() => field.hasAttribute('show-count')).toBe(false);
+    el.removeAttribute('autogrow');
+    await expect(() => field.style.minHeight).toBe('');
+  });
 });

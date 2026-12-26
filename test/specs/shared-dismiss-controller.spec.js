@@ -49,4 +49,16 @@ suite('shared/dismiss-controller', ({ test }) => {
     d.disable(); d.disable();
     await expect(() => n).toBe(1);
   });
+
+  test('the click that opens it does not close it, though it goes on to the document', async ({ mount, user, expect }) => {
+    await mount('<button id=out>out</button>');
+    let n = 0;
+    const d = new DismissController({ isInside: () => false, onDismiss: () => n++ });
+    document.getElementById('out').addEventListener('click', () => d.enable(), { once: true });
+    await user.click('#out');
+    await expect(() => n).toBe(0);
+    await user.click('#out');
+    await expect(() => n).toBe(1);
+    d.destroy();
+  });
 });

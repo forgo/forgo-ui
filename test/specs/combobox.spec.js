@@ -323,4 +323,17 @@ suite('forgo-combobox', api => {
     await expect(() => row().innerText).toBe('San Francisco');
     await expect(() => row().querySelector('mark').textContent).toBe('Fran');
   });
+
+  test('limit and sort apply to the open list', async ({ mount, expect }) => {
+    const el = await mount('<forgo-combobox aria-label="C"><option>pear</option><option>fig</option><option>apple</option></forgo-combobox>');
+    const rows = () => [...el.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent.trim());
+    el.show();
+    await expect(rows).toEqual(['pear', 'fig', 'apple']);
+    el.setAttribute('sort', 'label');
+    await expect(rows).toEqual(['apple', 'fig', 'pear']);
+    el.setAttribute('limit', '1');
+    await expect(() => rows()[0]).toBe('apple');
+    await expect(() => rows().length).toBe(1);
+    el.hide();
+  });
 });

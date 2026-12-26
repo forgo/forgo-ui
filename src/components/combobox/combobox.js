@@ -235,6 +235,7 @@ export class ForgoCombobox extends FormControl {
       if (val == null) this._field.removeAttribute('placeholder'); else this._field.placeholder = val;
     }
     this._syncState();
+    if (this.open && (name === 'limit' || name === 'sort')) this._run(this._queryText(), { immediate: true, open: true });
   }
 
   /* ── form-associated lifecycle ── */

@@ -89,7 +89,7 @@ const styles = css`
 `;
 
 export class ForgoColorSwatch extends ColorHost(FormControl) {
-  static observedAttributes = [...COLOR_ATTRS, 'label', 'aria-label', 'placement', 'open'];
+  static observedAttributes = [...COLOR_ATTRS, 'label', 'aria-label', 'open'];
 
   constructor() {
     super();
@@ -114,7 +114,6 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
 
   attributeChangedCallback(name) {
     if (openAttribute(this, name)) return;
-    if (name === 'placement') { this._floating.opts.placement = this.getAttribute('placement') || 'bottom-start'; return; }
     super.attributeChangedCallback(name);
   }
 

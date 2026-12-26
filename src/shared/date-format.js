@@ -5,6 +5,7 @@
  *     unit: 'year' | 'month' | … | 'dayPeriod' | 'weekday', or null for what's between
  *   formatDate(civil, format, opts) → the texts joined
  *   segmentAt(segments, caret) → the segment the caret is in (or beside), with { start, end }
+ *   knownLocale(tag) → the tag, or undefined when it isn't one
  *   dateOrder(format, locale) → 'ymd' | 'mdy' | 'dmy' …   how bare numbers are read
  *   widestDates(format, opts) → a few of the longest texts it can produce, to size a field
  *
@@ -19,6 +20,11 @@ const TOKEN = /'([^']*)'|y+|M+|d+|E+|H+|h+|m+|s+|S+|a+|[^yMdEHhmsSa']+/g;
 const UNIT = { y: 'year', M: 'month', d: 'day', E: 'weekday', H: 'hour', h: 'hour', m: 'minute', s: 'second', S: 'fraction', a: 'dayPeriod' };
 const STYLES = new Set(['short', 'medium', 'long', 'full']);
 const pad = (n, w) => String(n).padStart(w, '0');
+
+/** A language tag that can be used, else undefined (while one is being typed, say). */
+export function knownLocale(tag) {
+  try { return Intl.getCanonicalLocales(tag || [])[0]; } catch { return undefined; }
+}
 
 const cache = new Map();
 function intl(locale, opts) {

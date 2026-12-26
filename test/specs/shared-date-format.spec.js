@@ -1,5 +1,5 @@
 import { suite } from '../harness/core.js';
-import { dateOrder, formatDate, isoPattern, segmentAt, segments, widestDates } from '../../src/shared/date-format.js';
+import { dateOrder, formatDate, isoPattern, segmentAt, segments, widestDates, knownLocale } from '../../src/shared/date-format.js';
 
 const c = { y: 2026, mo: 10, d: 1, h: 14, mi: 5, s: 9, ns: 123456789 };
 const plain = s => s.replace(/\s/g, ' ');       // Intl puts narrow no-break spaces before AM / PM
@@ -31,5 +31,9 @@ suite('shared/date-format', ({ test, each }) => {
     let over = 0;
     for (let mo = 1; mo <= 12; mo++) for (let d = 1; d <= 28; d++) if (formatDate({ y: 2026, mo, d }, format, { locale: 'en' }).length > longest) over++;
     await expect(over).toBe(0);
+  });
+
+  test('a language tag that is not one is no locale, rather than an error', async ({ expect }) => {
+    await expect(['de', 'EN-us', 'f', '200px', '', null].map(knownLocale)).toEqual(['de', 'en-US', undefined, undefined, undefined, undefined]);
   });
 });

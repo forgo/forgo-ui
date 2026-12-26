@@ -116,4 +116,30 @@ suite('forgo-popover', api => {
     await user.press('Escape');
     await expect(() => [isOpen('outer'), isOpen('inner')]).toEqual([true, false]);
   });
+
+  test("an app's own button can open it from a click", async ({ mount, user, expect }) => {
+    await mount(`${markup}<button id=mine>Show</button>`);
+    document.getElementById('mine').addEventListener('click', () => document.querySelector('forgo-popover').show());
+    await user.click('#mine');
+    await expect(open).toBe(true);
+  });
+
+  test('trigger, label, placement and offset are live, open or not', async ({ mount, user, expect }) => {
+    await mount(`<div style="padding:150px">${markup}</div>`);
+    const pop = document.querySelector('forgo-popover'), t = document.getElementById('trigger');
+    pop.setAttribute('trigger', 'hover');
+    await user.click(t);
+    pop.hide();
+    t.click();
+    await expect(open).toBe(false);                            // clicks no longer open it
+    pop.setAttribute('trigger', 'click');
+    t.click();
+    await expect(open).toBe(true);
+    pop.setAttribute('placement', 'right');
+    pop.setAttribute('offset', '30');
+    await expect(() => Math.round(panel().getBoundingClientRect().left - t.getBoundingClientRect().right)).toBe(30);
+    pop.setAttribute('label', 'Renamed');
+    await expect(panel).toHaveAccessibleName('Renamed');
+    pop.hide();
+  });
 });

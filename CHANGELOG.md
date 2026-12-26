@@ -53,6 +53,9 @@
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
 ### New
+- **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
+  `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
+  `search`, combobox's `limit` and `sort`.
 - `forgo-code-editor`: many cursors, VS Code's keys and mouse, folding; highlighting from an engine handed to it.
 - **Popups share one engine.** The gap is set per instance (`offset`), component (`--forgo-select-popup-gap`) or
   theme (`--forgo-popup-gap`); fields and their lists touch by default and join into one shape
@@ -81,6 +84,8 @@
 - Slider `tick-labels="all | ends"`; labels that would overlap are left out.
 
 ### Fixed
+- A popup opened by your own button (`popover.show()` in a click handler) no longer closes again on that same click.
+- A `locale` that isn't a language tag is ignored instead of throwing.
 - Select with `enableAsync()`: answering a search with `setOptions()` started another one.
 - A slider, progress or meter never changes size as its value gets longer: it keeps room for the widest.
 - Tabs: a wide selected tab could push the "⋯" button out; tabs stretched a grid or flex row instead of overflowing.

@@ -83,7 +83,7 @@ const styles = css`
 const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
 
 export class ForgoTextarea extends FormControl {
-  static observedAttributes = ['value', 'disabled', 'aria-label', 'max-rows', ...FWD];
+  static observedAttributes = ['value', 'disabled', 'aria-label', 'max-rows', 'autogrow', 'show-count', ...FWD];
 
   constructor() {
     super();
@@ -117,7 +117,6 @@ export class ForgoTextarea extends FormControl {
       for (const a of FWD) this._fwd(a);
       this._field.value = this.getAttribute('value') || '';
       this._replayEarly();
-      if (this.hasAttribute('show-count')) this._meta.appendChild(this._count);
     }
     this._syncDisabled();
     syncLabel(this, this._internals, this._field);
@@ -130,7 +129,8 @@ export class ForgoTextarea extends FormControl {
     if (name === 'value') { if (this._field.value !== (val || '')) { this._field.value = val || ''; this._grow(); this._sync(); } }
     else if (name === 'disabled') this._syncDisabled();
     else if (name === 'aria-label') syncLabel(this, this._internals, this._field);
-    else if (name === 'max-rows') this._grow();
+    else if (name === 'max-rows' || name === 'autogrow') this._grow();
+    else if (name === 'show-count') this._sync();
     else { this._fwd(name); this._grow(); this._sync(); }
   }
 
@@ -148,7 +148,7 @@ export class ForgoTextarea extends FormControl {
 
   /* Autogrow: CSS field-sizing where available (capped by max-height), else measure. */
   _grow() {
-    if (!this.hasAttribute('autogrow')) { this._field.style.maxHeight = ''; return; }
+    if (!this.hasAttribute('autogrow')) { for (const p of ['maxHeight', 'minHeight', 'height']) this._field.style[p] = ''; return; }
     const cs = getComputedStyle(this._field);
     const line = parseFloat(cs.lineHeight) || 20;
     const chrome = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
@@ -169,7 +169,9 @@ export class ForgoTextarea extends FormControl {
     const max = parseInt(this.getAttribute('maxlength'), 10);
     const describedBy = [];
     if (this._customError) describedBy.push('error');
-    if (this.hasAttribute('show-count')) {
+    const counts = this.hasAttribute('show-count');
+    if (counts !== !!this._count.parentNode) { if (counts) this._meta.append(this._count); else this._count.remove(); }
+    if (counts) {
       const n = this._field.value.length;
       this._count.textContent = max > 0 ? `${n} / ${max}` : String(n);
       const left = max - n;

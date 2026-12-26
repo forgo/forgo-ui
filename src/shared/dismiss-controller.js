@@ -9,6 +9,9 @@
  * same group (e.g. only one menu open at a time), replacing ad-hoc
  * `document.querySelectorAll('forgo-menu')` sweeps.
  *
+ * The click that opens it never closes it: an app's own button can call show()
+ * from its click handler, though that same click then travels on to the document.
+ *
  * Popups inside popups: Escape goes to the one opened last, and only to it,
  * whether that one listens here or handles the key itself (`escape: false`).
  *
@@ -43,6 +46,7 @@ export class DismissController {
     this.opts = opts || {};
     this._enabled = false;
     this._onClick = e => {
+      if (e.timeStamp <= this._since) return;            // it began before this opened: the click that did it
       if (!this.opts.isInside(e.target)) this.opts.onDismiss();
     };
     this._onKeydown = e => {
@@ -55,6 +59,7 @@ export class DismissController {
   enable() {
     if (this._enabled) return;
     this._enabled = true;
+    this._since = performance.now();
     /* Close peers in the same group before this one takes over. */
     const group = this.opts.group;
     if (group) {
