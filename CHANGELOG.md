@@ -52,6 +52,29 @@
   stronger for the same reason.
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
+### Sizes: larger, and never below 12px
+
+| | Before | After |
+|---|---|---|
+| Control (`--forgo-control-h`) | 28px, text 13px | **32px, text 14px** |
+| Small, `sm` | 24px, text 11px | 28px, text 13px |
+| Large, `lg` | 36px, text 14px | 40px, text 16px |
+| Inside controls, `xs` | 20px, text 10.4px | 22px, text 12px |
+| `--forgo-font-size-2xs` … `-xl` | 10.4, 11, 13, 14, 17.6, 24px | 12, 13, 14, 16, 20, 28px |
+
+Close to the old look, still readable:
+
+```css
+:root { --forgo-density: 0.875; --forgo-text-scale: 0.93; }
+```
+
+- `--forgo-text-scale` moves all text, apart from `--forgo-density` (heights and gaps). The 12px floor holds at any setting.
+- Labels and field text are centered by their letters, in any font (`text-box`; where a browser lacks it, as before).
+- `--forgo-radius-control` is for one-line things. What's taller takes `--forgo-radius-box`: the control corner, up to 12px. Panel padding
+  grows with its corner, so nothing is cut off at any radius.
+- New: `--forgo-font-heading`, `--forgo-tracking`. Gaps, padding and rows that were fixed follow density (`shared/shape.js`).
+- `forgo-combobox`: the border is on the new part `control`; `field` is the text input inside it.
+
 ### New
 - **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
   `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.

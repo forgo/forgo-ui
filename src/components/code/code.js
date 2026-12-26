@@ -41,6 +41,7 @@ import { copyWithFeedback } from '../../shared/clipboard.js';
 import { dedent } from '../../shared/text.js';
 import { loadHighlighter } from './highlighters.js';
 import { ring, syntax, syntaxStyles, text } from '../../shared/look.js';
+import { panelPad, space, trim } from '../../shared/shape.js';
 
 const BUILTIN = new Map();   // language → highlighter (null: none for it)
 
@@ -51,29 +52,30 @@ const styles = css`
     background: var(--_bg, var(--forgo-code-bg, var(--forgo-bg, light-dark(#ffffff, #09090b))));
     border: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))));
   }
-  .header { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 0 4px 0 12px; border-bottom: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)))); }
-  .lang { font-size: var(--forgo-font-size-2xs, 0.65rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  .header { display: flex; align-items: center; justify-content: space-between; min-height: var(--forgo-control-h, 32px); padding: 0 ${panelPad(space(4))} 0 ${panelPad(space(12))}; border-bottom: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)))); }
+  .lang { font-size: var(--forgo-font-size-2xs, 0.75rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not([language])) .header:not(.copyable) { display: none; }
   .copy {
-    display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border: 0; background: transparent; cursor: pointer;
-    border-radius: var(--forgo-radius-control, 4px); color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, 0.6875rem);
+    display: inline-flex; align-items: center; gap: ${space(4)}; height: var(--forgo-control-h-sm, 28px); padding: 0 ${space(6)}; border: 0; background: transparent; cursor: pointer;
+    border-radius: var(--forgo-radius-control, 4px); color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
   .copy:hover { background: var(--_edge, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); color: var(--_fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .copy:focus-visible { outline: none; box-shadow: ${ring}; }
+  .copy span:last-child { ${trim()} line-height: 1.4; }
   .copy.done { color: ${text('success')}; }
   .copy svg { width: 13px; height: 13px; }
   :host([no-copy]) .copy { display: none; }
   pre {
-    display: grid; grid-template-columns: auto 1fr; margin: 0; padding: 12px 14px; overflow: auto;
+    display: grid; grid-template-columns: auto 1fr; margin: 0; padding: ${space(12)} ${space(14)}; overflow: auto;
     max-height: var(--forgo-code-max-h, none); tab-size: 2;
-    font-size: var(--forgo-code-font-size, var(--forgo-font-size-xs, 0.6875rem)); line-height: 1.6;
+    font-size: var(--forgo-code-font-size, var(--forgo-font-size-xs, 0.8125rem)); line-height: 1.6;
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
     color: var(--_fg, var(--forgo-code-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
   }
   pre:focus-visible { outline: none; box-shadow: inset ${ring}; }
   code { font: inherit; white-space: pre; }
   :host([wrap]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .gutter { display: none; padding-right: 14px; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)))); white-space: pre; }
+  .gutter { display: none; padding-right: ${space(14)}; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)))); white-space: pre; }
   :host([line-numbers]) .gutter { display: block; }
 
   /* one palette for every code component: --forgo-syntax-<role> (shared/look.js) */

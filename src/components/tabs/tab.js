@@ -23,6 +23,7 @@
 import { ForgoBase, css } from '../base.js';
 import { uid } from '../../shared/ids.js';
 import { ring } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
@@ -38,17 +39,17 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: var(--forgo-tab-justify, center);
-    gap: var(--forgo-tab-gap, 8px);
+    gap: var(--forgo-tab-gap, ${space(8)});
     flex: 1 1 auto;
     min-width: 0;
-    min-height: var(--forgo-tab-h, var(--_size-h, 28px));
+    min-height: var(--forgo-tab-h, var(--_size-h, 32px));
     padding: 0 var(--forgo-tab-pad-x, var(--_size-pad, 12px));
     box-sizing: border-box;
     border: none;
     border-radius: var(--forgo-tab-radius, 0);
     background: var(--forgo-tab-bg, transparent);
     color: var(--forgo-tab-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
-    font-size: var(--forgo-tab-font-size, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-tab-font-size, var(--_size-text, 0.875rem));
     font-weight: var(--forgo-tab-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     cursor: pointer;
@@ -56,7 +57,7 @@ const styles = css`
                 background var(--forgo-tab-transition, var(--forgo-transition, 150ms ease));
   }
   /* taller than the letters, or the tails of g, p, y are cut */
-  .label { line-height: 1.4; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .label { ${trim()} line-height: 1.4; min-width: 0; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
   :host([justify="left"]) .tab { justify-content: flex-start; }
   :host([justify="center"]) .tab { justify-content: center; }
   :host([justify="right"]) .tab { justify-content: flex-end; }

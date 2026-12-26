@@ -117,7 +117,7 @@ kbd {
   border: 1px solid var(--forgo-border);
   border-radius: var(--forgo-radius-control);
   padding: var(--forgo-space-1, 4px) var(--forgo-space-3, 12px);
-  min-height: var(--forgo-control-h-sm, 24px);
+  min-height: var(--forgo-control-h-sm, 28px);
   cursor: pointer;
   transition: all var(--forgo-transition, 150ms ease);
 }
@@ -127,5 +127,5 @@ kbd {
 }
 
 /* the search button's key */
-#search-button kbd { padding: 0 5px; font-size: 0.65rem; line-height: 1.5; background: none; color: var(--forgo-fg-muted); }
+#search-button kbd { padding: 0 5px; font-size: 0.75rem; line-height: 1.5; background: none; color: var(--forgo-fg-muted); }
 #search-button kbd[hidden] { display: none; }

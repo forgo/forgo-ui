@@ -80,6 +80,7 @@ import { frameThrottle } from '../../shared/frame.js';
 import { lockScroll } from '../../shared/scroll-lock.js';
 import { cssLength } from '../../shared/css-length.js';
 import { overlay, ring, shadow } from '../../shared/look.js';
+import { headingFont } from '../../shared/shape.js';
 
 const D = 'var(--forgo-drawer-transition, var(--forgo-transition-slow, 250ms ease))';
 const styles = css`
@@ -155,11 +156,11 @@ const styles = css`
     border-bottom: var(--forgo-drawer-rule, 0px) solid var(--forgo-drawer-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
   .header.empty { justify-content: flex-end; }
-  .title { flex: 1; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; }
+  .title { flex: 1; min-width: 0; margin: 0; font-size: var(--forgo-font-size-base, 1rem); font-family: ${headingFont}; line-height: 1.4; font-weight: var(--forgo-weight-strong, 600); overflow-wrap: anywhere; }
   .header.empty .title { display: none; }
   .close {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
+    width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
     background: transparent; color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer;
   }
   .close:hover { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }

@@ -310,7 +310,7 @@ suite('docs', ({ test, each }) => {
     menu: async $ => { $('#actions forgo-menu-item').click(); return $('#last').textContent === 'You chose “Rename”'; },
     drawer: async $ => { $('[commandfor=cart]').button.click(); return $('#cart').open; },
     layout: async $ => { $('#flip').button.click(); return $('#panes-said').textContent.startsWith('toggle'); },
-    sizes: async ($, fire) => { $('#which').value = 'lg'; fire($('#which'), 'change'); return [...new Set([...$('.line').children].slice(0, 5).map(c => c.offsetHeight))].join() === '36'; },
+    sizes: async ($, fire) => { $('#which').value = 'lg'; fire($('#which'), 'change'); return [...new Set([...$('.line').children].slice(0, 5).map(c => c.offsetHeight))].join() === '40'; },
     popups: async ($, fire) => { $('#gap').value = '8'; fire($('#gap'), 'input'); return $('#try').style.getPropertyValue('--forgo-popup-gap') === '8px'; },
     alert: async $ => { $('#check').click(); return $('#result forgo-alert')?.textContent.startsWith('Connected'); },
     modal: async ($, fire, doc) => { $('#erase').click(); await new Promise(r => setTimeout(r, 80)); return [...doc.body.children].some(n => n.shadowRoot?.querySelector('dialog[open]')); },

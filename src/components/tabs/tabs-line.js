@@ -30,10 +30,11 @@
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
 import { rest } from '../../shared/look.js';
+import { radiusBox } from '../../shared/shape.js';
 
 const styleSheet = css`
   :host {
-    --forgo-tab-radius: 4px;
+    --forgo-tab-radius: ${radiusBox};
     --forgo-tab-bg-selected: transparent;
     --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     --forgo-tab-indicator: var(--_tab-on, ${rest('accent')});

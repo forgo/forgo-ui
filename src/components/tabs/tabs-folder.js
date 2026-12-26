@@ -30,10 +30,12 @@
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
+import { radiusBox } from '../../shared/shape.js';
 
 const styleSheet = css`
   :host {
-    --forgo-tab-radius: 6px 6px 0 0;
+    --_r: calc(${radiusBox} + 2px);
+    --forgo-tab-radius: var(--_r) var(--_r) 0 0;
     --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     --forgo-tab-bg-selected: var(--forgo-tab-surface, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     --forgo-tabs-gap: 3px;
@@ -43,6 +45,7 @@ const styleSheet = css`
     border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));
   }
   ::slotted(forgo-tab) {
+    border-radius: var(--forgo-tab-radius);
     border: var(--forgo-border-width, 1px) solid transparent;
     border-bottom: none;
     margin-bottom: -1px !important;
@@ -55,7 +58,7 @@ const styleSheet = css`
   :host([tab-position="bottom"]) .strip { --_pull-end: 0px; --_pull-start: 1px; }
 
   /* horizontal, tabs hang from a top rail */
-  :host([tab-position="bottom"]) { --forgo-tab-radius: 0 0 6px 6px; }
+  :host([tab-position="bottom"]) { --forgo-tab-radius: 0 0 var(--_r) var(--_r); }
   :host([tab-position="bottom"]) .tablist { align-items: flex-start; }
   :host([tab-position="bottom"][separator]) .tablist {
     border-bottom: none;
@@ -72,7 +75,7 @@ const styleSheet = css`
   }
 
   /* vertical: folder tabs on the left rail (default) */
-  :host([orientation="vertical"]) { --forgo-tab-radius: 6px 0 0 6px; }
+  :host([orientation="vertical"]) { --forgo-tab-radius: var(--_r) 0 0 var(--_r); }
   :host([orientation="vertical"]) .tablist { align-items: stretch; }
   :host([orientation="vertical"][separator]) .tablist {
     border-bottom: none;
@@ -85,7 +88,7 @@ const styleSheet = css`
     margin-right: -1px !important;
     justify-content: flex-start;
   }
-  :host([orientation="vertical"][tab-position="right"]) { --forgo-tab-radius: 0 6px 6px 0; }
+  :host([orientation="vertical"][tab-position="right"]) { --forgo-tab-radius: 0 var(--_r) var(--_r) 0; }
   :host([orientation="vertical"][tab-position="right"][separator]) .tablist {
     border-right: none;
     border-left: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a));

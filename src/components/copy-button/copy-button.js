@@ -24,20 +24,24 @@
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
+import { trackSlots } from '../../shared/slots.js';
 import { ring, text } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   button {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-width: var(--forgo-copy-button-size, var(--_size-h, 28px)); height: var(--forgo-copy-button-size, var(--_size-h, 28px)); padding: 0 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: ${space(6)};
+    min-width: var(--forgo-copy-button-size, var(--_size-h, 32px)); height: var(--forgo-copy-button-size, var(--_size-h, 32px)); padding: 0 ${space(6)};
     border: 0; border-radius: var(--forgo-radius-control, 4px); background: transparent; cursor: pointer;
-    color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.6875rem);
+    color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
   button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
   button:focus-visible { outline: none; box-shadow: ${ring}; }
   button.done { color: var(--forgo-copy-button-success, ${text('success')}); }
   .icon { line-height: 0; }
+  .text { ${trim()} line-height: 1.4; }
+  :host(:not(:state(slot-default))) .text { display: none; }
   .icon svg { width: var(--_size-glyph, 16px); height: var(--_size-glyph, 16px); }
 `;
 
@@ -47,12 +51,14 @@ export class ForgoCopyButton extends ForgoBase {
   constructor() {
     super();
     const root = this.createShadow(styles);
-    root.innerHTML = '<button type="button" part="button"><span class="icon"></span><slot></slot></button><span class="sr" role="status"></span>';
+    root.innerHTML = '<button type="button" part="button"><span class="icon"></span><span class="text"><slot></slot></span></button><span class="sr" role="status"></span>';
     this._btn = root.querySelector('button');
     this._icon = root.querySelector('.icon');
     this._status = root.querySelector('[role=status]');
     this._icon.innerHTML = renderIcon('copy'); // tenet-ok: registry SVG
     this._btn.addEventListener('click', () => this.copy());
+    this._internals = this.attachInternals();
+    trackSlots(this, this._internals);
   }
 
   connectedCallback() { this._sync(); }

@@ -146,8 +146,6 @@ export function themeVars(theme) {
   const vars = Object.fromEntries(Object.entries(theme.colors).map(([role, [l, d]]) => [`--forgo-${role}`, l === d ? l : `light-dark(${l}, ${d})`]));
   vars['--forgo-radius-control'] = `${n(theme.radius)}px`;
   vars['--forgo-radius-panel'] = `${n(theme.panel)}px`;
-  /* what holds several lines isn't a pill */
-  for (const tag of ['textarea', 'code-editor', 'file-drop']) vars[`--forgo-${tag}-radius`] = `${n(Math.min(theme.radius, 16))}px`;
   vars['--forgo-border-width'] = `${n(theme.border)}px`;
   vars['--forgo-density'] = n(theme.density);
   vars['--forgo-shadow-strength'] = n(theme.shadow);
@@ -160,7 +158,6 @@ const USUAL = themeVars(PLAIN);
 export function themeCSS(theme) {
   const vars = themeVars(theme);
   for (const [name, value] of Object.entries(vars)) if (USUAL[name] === value && !name.endsWith('font-sans')) delete vars[name];
-  if (theme.radius <= 16) for (const tag of ['textarea', 'code-editor', 'file-drop']) delete vars[`--forgo-${tag}-radius`];
   return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
 }
 

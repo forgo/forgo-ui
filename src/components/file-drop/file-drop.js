@@ -56,14 +56,15 @@ import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { splitList } from '../../shared/options.js';
 import { borderHover, rest, ring, soft, text } from '../../shared/look.js';
+import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
   :host { display: block; }
   .zone {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${space(6)};
     width: 100%; box-sizing: border-box; margin: 0; font: inherit; text-align: center; cursor: pointer;
-    padding: var(--forgo-file-drop-pad, 20px 16px);
+    padding: var(--forgo-file-drop-pad, ${panelPad(space(20))} ${panelPad(space(16))});
     color: var(--forgo-file-drop-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     background: var(--forgo-file-drop-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     border: 1.5px dashed var(--forgo-file-drop-border, ${borderHover});
@@ -80,30 +81,30 @@ const styles = css`
   :host(:state(invalid)) .zone { border-color: var(--forgo-file-drop-error-fg, ${rest('danger')}); }
   .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .icon svg { width: 22px; height: 22px; }
-  .title { font-size: var(--forgo-font-size-sm, 0.8125rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .title { font-family: ${headingFont}; font-size: var(--forgo-font-size-sm, 0.875rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .title:empty { display: none; }
-  .prompt { font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .hint { font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  .prompt { font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .hint { font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not(:state(hint))) .hint { display: none; }
-  .list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .list { list-style: none; margin: ${space(8)} 0 0; padding: 0; display: flex; flex-direction: column; gap: ${space(4)}; }
   .list:empty { display: none; }
   .file {
-    display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px 0 10px;
-    border-radius: var(--forgo-radius-control, 4px);
+    display: flex; align-items: center; gap: ${space(8)}; min-height: var(--forgo-control-h, 32px); padding: 0 2px 0 ${space(10)};
+    border-radius: ${radiusBox};
     background: var(--forgo-file-drop-row-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
-    font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
-  .file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--forgo-font-size-xs, 0.6875rem); font-variant-numeric: tabular-nums; }
+  .file-name { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+  .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums; }
   .remove {
-    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
-    border: 0; border-radius: var(--forgo-radius-control, 4px); background: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); padding: 0;
+    border: 0; border-radius: ${radiusBox}; background: none; cursor: pointer;
     color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
   }
   .remove:hover { color: var(--forgo-fg, light-dark(#18181b, #fafafa)); background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); }
   .remove:focus-visible { outline: none; box-shadow: ${ring}; }
   .remove svg { width: 14px; height: 14px; }
-  .errors { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-file-drop-error-fg, ${text('danger')}); }
+  .errors { list-style: none; margin: ${space(6)} 0 0; padding: 0; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-file-drop-error-fg, ${text('danger')}); }
   .errors:empty { display: none; }
   input[type=file] { display: none; }
 `;

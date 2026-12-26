@@ -49,10 +49,15 @@
     <h2>The numbers</h2>
     <table>
       <thead><tr><th scope="col">Variable</th><th scope="col">Otherwise</th><th scope="col">What it changes</th></tr></thead>
-      <tr><td><code>--forgo-radius-control</code> <code>-panel</code><td>4px<td>Corners of controls, and of panels
+      <tr><td><code>--forgo-radius-control</code><td>4px<td>Corners of one-line things: buttons, fields. Any size is safe, a pill too
+      <tr><td><code>--forgo-radius-panel</code><td>4px<td>Corners of panels, popups and dialogs. Their padding grows with them
+      <tr><td><code>--forgo-radius-box</code><td>the control corner, up to 12px<td>Corners of what’s taller than one line: text areas, calendar days, list rows, tooltips
       <tr><td><code>--forgo-border-width</code><td>1px<td>Every edge
       <tr><td><code>--forgo-density</code><td>1<td>Heights and spacing together. See <a href="?name=sizes">Sizes</a>
-      <tr><td><code>--forgo-font-sans</code> <code>--forgo-font-mono</code><td>Inter, SF Mono<td>Typefaces
+      <tr><td><code>--forgo-text-scale</code><td>1<td>All text, never below 12px
+      <tr><td><code>--forgo-font-sans</code> <code>--forgo-font-mono</code><td>Inter, SF Mono<td>Typefaces. Labels stay centered in any font
+      <tr><td><code>--forgo-font-heading</code><td>the text font<td>Titles of dialogs, drawers, alerts, calendars
+      <tr><td><code>--forgo-tracking</code><td>normal<td>Space between letters, like <code>0.01em</code>
       <tr><td><code>--forgo-shadow-strength</code><td>1<td>Shadows; 0 removes them
       <tr><td><code>--forgo-soft-strength</code><td>10%<td>How strong tints are
       <tr><td><code>--forgo-hover-shift</code> <code>--forgo-active-shift</code><td>12%, 24%<td>How far a color moves when hovered, and when pressed

@@ -29,15 +29,16 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
 import { rest, ring } from '../../shared/look.js';
+import { trim } from '../../shared/shape.js';
 
 const styles = css`
   :host {
     display: inline-flex;
     align-items: center;
     gap: var(--forgo-switch-gap, var(--forgo-space-2, 8px));
-    min-height: var(--_size-h, 28px);
-    /* the track scales with the control height: 18px at md */
-    --_track-h: var(--forgo-switch-h, calc(var(--_size-h, 28px) * 0.64));
+    min-height: var(--_size-h, 32px);
+    /* the track scales with the control height: 20px at md */
+    --_track-h: var(--forgo-switch-h, calc(var(--_size-h, 32px) * 0.64));
     --_track-w: var(--forgo-switch-w, calc(var(--_track-h) * 1.78));
     cursor: pointer;
     user-select: none;
@@ -84,7 +85,8 @@ const styles = css`
   :host { max-width: 100%; }
   .label {
     min-width: 0; overflow-wrap: anywhere;
-    font-size: var(--forgo-switch-font-size, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-switch-font-size, var(--_size-text, 0.875rem));
+    line-height: 1.4; ${trim('0.25em')}
     color: var(--forgo-switch-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   .label:not(.has-content) { display: none; }

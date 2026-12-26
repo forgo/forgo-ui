@@ -28,10 +28,11 @@
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
 import { shadow } from '../../shared/look.js';
+import { radiusBox, space } from '../../shared/shape.js';
 
 const styleSheet = css`
   :host {
-    --forgo-tab-radius: 5px;
+    --forgo-tab-radius: var(--forgo-radius-control, 4px);
     --forgo-tab-fg: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     --forgo-tab-fg-hover: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-fg, light-dark(#18181b, #fafafa)));
@@ -40,11 +41,14 @@ const styleSheet = css`
   }
   .tablist {
     background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329));
-    border-radius: var(--forgo-radius-control, 4px);
-    padding: 3px;
+    /* the corners follow the tabs inside */
+    border-radius: calc(var(--forgo-radius-control, 4px) + ${space(3)});
+    padding: ${space(3)};
   }
-  :host([orientation="vertical"]) .tablist { padding: 3px; }
+  :host([orientation="vertical"]) { --forgo-tab-radius: ${radiusBox}; }
+  :host([orientation="vertical"]) .tablist { border-radius: calc(${radiusBox} + ${space(3)}); }
   ::slotted(forgo-tab[selected]) {
+    border-radius: var(--forgo-tab-radius);
     box-shadow: var(--forgo-tab-shadow-selected, ${shadow.sm});
   }
 `;

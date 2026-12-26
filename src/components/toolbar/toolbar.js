@@ -28,6 +28,7 @@ import { composedContains, focusControl } from '../../shared/trigger.js';
 import { ownsKey } from '../../shared/key-owner.js';
 import { isRtl } from '../../shared/dir.js';
 import { nextIndex } from '../../shared/list-keys.js';
+import { radiusBox, space } from '../../shared/shape.js';
 
 const styles = css`
   :host { display: block; max-width: 100%; }
@@ -38,23 +39,23 @@ const styles = css`
     padding: var(--forgo-toolbar-pad, 0);
     background: var(--forgo-toolbar-bg, transparent);
     border: var(--forgo-border-width, 1px) solid var(--forgo-toolbar-border, transparent);
-    border-radius: var(--forgo-toolbar-radius, var(--forgo-radius-control, 4px));
+    border-radius: var(--forgo-toolbar-radius, ${radiusBox});
   }
   /* the corners follow the controls inside: their radius plus the space around them */
   :host([variant="soft"]) .bar {
-    --_pad: var(--forgo-toolbar-pad, 3px);
+    --_pad: var(--forgo-toolbar-pad, ${space(3)});
     padding: var(--_pad);
     background: var(--forgo-toolbar-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
     border-color: var(--forgo-toolbar-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-toolbar-radius, calc(var(--forgo-radius-control, 4px) + var(--_pad)));
+    border-radius: var(--forgo-toolbar-radius, calc(${radiusBox} + var(--_pad)));
   }
   /* one column of controls at their own width, not stretched to the widest */
   :host([orientation="vertical"]) .bar { flex-direction: column; flex-wrap: nowrap; }
   ::slotted(hr) {
-    align-self: stretch; width: 1px; height: auto; margin: 3px 4px !important; border: 0 !important;
+    align-self: stretch; width: 1px; height: auto; margin: ${space(3)} ${space(4)} !important; border: 0 !important;
     background: var(--forgo-toolbar-sep, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
   }
-  :host([orientation="vertical"]) ::slotted(hr) { width: auto; height: 1px; margin: 4px 3px !important; }
+  :host([orientation="vertical"]) ::slotted(hr) { width: auto; height: 1px; margin: ${space(4)} ${space(3)} !important; }
 `;
 
 /* Was the latest input a Tab press? Only Tab entry is redirected to the

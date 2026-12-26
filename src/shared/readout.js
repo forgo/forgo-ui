@@ -25,11 +25,12 @@
  *                                              padding, e.g. 'var(--_thumb)'
  */
 import { cssLength } from './css-length.js';
+import { trim } from './shape.js';
 
 export const readoutStyles = new CSSStyleSheet();
 readoutStyles.replaceSync(`
   .value { flex: none; box-sizing: border-box; }
-  .value-text { display: inline-block; white-space: nowrap; }
+  .value-text { display: inline-block; white-space: nowrap; line-height: 1.4; ${trim()} }
   .value[data-reserve] { display: inline-grid; }
   .value[data-reserve]::after { content: attr(data-reserve); white-space: pre; height: 0; overflow: hidden; visibility: hidden; }
   /* beside the track */

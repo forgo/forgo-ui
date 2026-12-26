@@ -49,7 +49,11 @@ suite('forgo-badge', api => {
 
   test('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
     await mount('<forgo-badge>gypsy</forgo-badge>');
-    const text = () => document.querySelector('forgo-badge').shadowRoot.querySelector('.text');
-    await expect(() => text().scrollHeight - text().clientHeight).toBe(0);
+    const text = document.querySelector('forgo-badge').shadowRoot.querySelector('.text'), s = getComputedStyle(text), r = text.getBoundingClientRect();
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = pen.measureText('gypsy');
+    /* room below the middle for half the capitals' height and the tails */
+    await expect(() => r.height / 2 >= pen.measureText('H').actualBoundingBoxAscent / 2 + down && r.height >= up + down).toBe(true);
   });
 });

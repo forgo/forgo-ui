@@ -39,6 +39,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { setState } from '../../shared/states.js';
 import { rest, ring, text } from '../../shared/look.js';
+import { radiusBox, space } from '../../shared/shape.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -50,13 +51,13 @@ const styles = css`
     width: 100%;
     box-sizing: border-box;
     resize: vertical;
-    padding: var(--forgo-textarea-pad, 6px 8px);
+    padding: var(--forgo-textarea-pad, ${space(6)} ${space(8)});
     border: var(--forgo-border-width, 1px) solid var(--forgo-textarea-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-textarea-radius, var(--forgo-radius-control, 4px));
+    border-radius: var(--forgo-textarea-radius, ${radiusBox});
     background: var(--forgo-textarea-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
     color: var(--forgo-textarea-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-textarea-font-size, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-textarea-font-size, var(--_size-text, 0.875rem));
     line-height: 1.5;
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
@@ -71,11 +72,11 @@ const styles = css`
     :host([autogrow]) .field { field-sizing: content; }
   }
   :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
-  .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 0; }
+  .meta { display: flex; justify-content: space-between; gap: ${space(8)}; margin-top: ${space(4)}; min-height: 0; }
   .meta:empty { display: none; }
-  .error { color: ${text('danger')}; font-size: 0.85em; }
+  .error { color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
   .error:empty { display: none; }
-  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
+  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
   .count.near { color: ${text('warn')}; }
   .count.over { color: ${text('danger')}; }
 `;

@@ -61,7 +61,9 @@ import { nextIndex } from '../../shared/list-keys.js';
 import { trackSlots } from '../../shared/slots.js';
 import { uid } from '../../shared/ids.js';
 import { overlay, shadow } from '../../shared/look.js';
+import { fieldLine, onLine, panelPad, radiusBox, space, within } from '../../shared/shape.js';
 
+const RADIUS = 'var(--forgo-command-radius, calc(var(--forgo-radius-panel, 4px) + 4px))';
 const styles = css`
   :host { display: contents; }
   dialog {
@@ -69,27 +71,28 @@ const styles = css`
     margin: var(--forgo-command-top, 12dvh) auto auto; padding: 0; flex-direction: column; overflow: hidden;
     background: var(--forgo-command-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     border: var(--forgo-border-width, 1px) solid var(--forgo-command-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
-    border-radius: var(--forgo-command-radius, calc(var(--forgo-radius-panel, 4px) + 4px)); box-shadow: var(--forgo-command-shadow, ${shadow.lg});
+    border-radius: ${RADIUS}; box-shadow: var(--forgo-command-shadow, ${shadow.lg});
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
   }
   dialog[open] { display: flex; }
   dialog::backdrop { background: var(--forgo-command-backdrop, ${overlay}); }
-  .top { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-command-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .top { display: flex; align-items: center; gap: ${space(10)}; padding: 0 ${panelPad(space(16), RADIUS)}; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-command-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .top svg { width: 18px; height: 18px; flex: none; }
-  .field { flex: 1; min-width: 0; height: 52px; padding: 0; border: 0; outline: none; background: none; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); font: inherit; font-size: var(--forgo-command-font-size, 1.05rem); }
+  .top::before { ${fieldLine('calc(var(--forgo-control-h, 32px) * 1.6)')} font-size: var(--forgo-command-font-size, var(--forgo-font-size-base, 1rem)); margin-inline-end: calc(-1 * ${space(10)}); }
+  .field { flex: 1; min-width: 0; ${onLine} height: calc(var(--forgo-control-h, 32px) * 1.6); padding: 0; border: 0; outline: none; background: none; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); font: inherit; font-size: var(--forgo-command-font-size, var(--forgo-font-size-base, 1rem)); }
   .field::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .field::-webkit-search-cancel-button { display: none; }
-  .list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scroll-padding: 30px 6px; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: ${space(6)}; scroll-padding: var(--forgo-control-h, 32px) ${space(6)}; }
   .list:empty { display: none; }
-  .group { padding: 10px 10px 4px; font-size: var(--forgo-font-size-xs, 0.6875rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
-  .option { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: max(0px, min(var(--forgo-radius-control, 4px), 10px)); font-size: var(--forgo-font-size-base, 0.875rem); cursor: pointer; }
+  .group { padding: ${space(10)} ${space(10)} ${space(4)}; font-size: var(--forgo-font-size-xs, 0.8125rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .option { display: flex; align-items: baseline; gap: ${space(12)}; padding: ${space(8)} ${space(10)}; border-radius: min(${radiusBox}, ${within(space(6), RADIUS)}); font-size: var(--forgo-font-size-sm, 0.875rem); cursor: pointer; }
   .option[aria-selected="true"] { background: var(--forgo-command-option-bg-highlighted, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))); }
   .option[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
   .option .match-text { flex: none; max-width: 70%; }
-  .description { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; font-size: var(--forgo-font-size-sm, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
-  .message { margin: 0; padding: 26px 16px; text-align: center; font-size: var(--forgo-font-size-base, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
+  .description { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
+  .message { margin: 0; padding: ${space(26)} ${space(16)}; text-align: center; font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
   .message:empty { display: none; }
-  .footer { display: none; padding: 8px 16px; border-top: var(--forgo-border-width, 1px) solid var(--forgo-command-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
+  .footer { display: none; padding: ${space(8)} ${panelPad(space(16), RADIUS)}; border-top: var(--forgo-border-width, 1px) solid var(--forgo-command-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
   :host(:state(slot-footer)) .footer { display: block; }
 `;
 

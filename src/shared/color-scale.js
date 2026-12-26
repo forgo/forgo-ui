@@ -13,6 +13,7 @@
  *     space: 'oklch' (perceptually even) — colorScale(stops, { space: 'srgb' }) for another
  */
 import { INTENTS, rest } from './look.js';
+import { space } from './shape.js';
 export const THEME_COLORS = Object.fromEntries(INTENTS.map(n => [n, rest(n)]));
 
 export function themeColor(name) {

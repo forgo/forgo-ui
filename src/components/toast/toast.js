@@ -16,6 +16,7 @@
  */
 import { css, panelHost } from '../base.js';
 import { line, shadow, text } from '../../shared/look.js';
+import { panelPad, space } from '../../shared/shape.js';
 
 const styles = css`
   :host {
@@ -26,9 +27,9 @@ const styles = css`
   }
   .toast {
     pointer-events: auto; cursor: pointer;
-    padding: var(--forgo-space-3, 12px) var(--forgo-space-5, 20px);
+    padding: ${panelPad(space(12))} ${space(20)};
     border-radius: var(--forgo-radius-panel, 4px);
-    font-size: var(--forgo-font-size-base, 0.875rem); font-weight: 500;
+    font-size: var(--forgo-font-size-sm, 0.875rem); font-weight: 500;
     box-shadow: ${shadow.lg};
     background: var(--forgo-toast-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
   }

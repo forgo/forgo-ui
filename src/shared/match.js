@@ -12,12 +12,13 @@
  * The weight stays the text's own unless a theme sets it, so nothing shifts while typing.
  */
 import { tint } from './look.js';
+import { trim } from './shape.js';
 
 const sheet = text => { const s = new CSSStyleSheet(); s.replaceSync(text); return s; };
 
 export const matchStyles = sheet(`
   /* one inline box: loose text in a flex row would become separate items, and lose its spaces */
-  .match-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+  .match-text { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: pre; }
   mark {
     background: var(--forgo-match-bg, ${tint('accent', '30%')});
     color: var(--forgo-match-fg, inherit);

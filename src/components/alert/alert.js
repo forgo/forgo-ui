@@ -42,6 +42,7 @@ import { renderIcon } from '../icon/registry.js';
 import { neighborTabbable } from '../../shared/tabbables.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { ring, own, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { headingFont, panelPad, space } from '../../shared/shape.js';
 
 const ICONS = { success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
 
@@ -51,14 +52,14 @@ const styles = css`
   :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: ${own.line}; }
   :host([hidden]) { display: none; }
   .alert {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start;
-    padding: var(--forgo-alert-pad, 12px 14px);
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: ${space(4)} ${space(10)}; align-items: start;
+    padding: var(--forgo-alert-pad, ${panelPad(space(12))} ${panelPad(space(14))});
     border: var(--forgo-border-width, 1px) solid var(--forgo-alert-border, var(--_v-bd));
     border-left: 3px solid var(--_i);
     border-radius: var(--forgo-alert-radius, var(--forgo-radius-panel, 4px));
     background: var(--forgo-alert-bg, var(--_v-bg));
     color: var(--forgo-alert-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font-size: var(--forgo-alert-font-size, var(--forgo-font-size-sm, 0.8125rem));
+    font-size: var(--forgo-alert-font-size, var(--forgo-font-size-sm, 0.875rem));
   }
   .icon { color: var(--_i); line-height: 0; align-self: var(--forgo-alert-icon-align, center); }
   .icon svg { width: 16px; height: 16px; }
@@ -68,15 +69,15 @@ const styles = css`
   :host(:not([dismissible])) .alert { grid-template-columns: auto minmax(0, 1fr); }
   :host(:not([dismissible])[icon="none"]) .alert { grid-template-columns: minmax(0, 1fr); }
   :host(:not([heading]):not(:state(slot-heading))) .heading { display: none; }
-  .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; overflow-wrap: anywhere; }
+  .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; font-family: ${headingFont}; overflow-wrap: anywhere; }
   .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); line-height: 1.5; overflow-wrap: anywhere; }
   /* past this many lines, an ellipsis: a long message must not take over the page */
   .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-alert-max-lines, 8); overflow: hidden; }
-  .actions { display: flex; gap: 8px; margin-top: 8px; }
+  .actions { display: flex; gap: ${space(8)}; margin-top: ${space(8)}; }
   :host(:not(:state(slot-actions))) .actions { display: none; }
   .dismiss {
-    display: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
-    margin: -4px -6px -4px 0;      /* as far from the corner as it is from the top */
+    display: none; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
+    margin: calc(-1 * ${space(5)}) calc(-1 * ${space(7)}) calc(-1 * ${space(5)}) 0;      /* as far from the corner as it is from the top */
     background: color-mix(in srgb, var(--_i) 10%, transparent); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer; line-height: 0;
   }
   :host([dismissible]) .dismiss { display: inline-flex; align-items: center; justify-content: center; }

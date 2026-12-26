@@ -90,7 +90,7 @@ const baseStyles = css`
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    min-height: var(--forgo-tab-h, var(--_size-h, 28px));
+    min-height: var(--forgo-tab-h, var(--_size-h, 32px));
     padding: 0 var(--forgo-tab-pad-x, var(--_size-pad, 12px));
     border: none;
     background: transparent;

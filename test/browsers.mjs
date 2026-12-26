@@ -109,6 +109,7 @@ async function firefox({ width, height, headed, onError }) {
       return JSON.parse(r.result.value);
     },
     act: actions => send('input.performActions', { context, actions }),
+    shot: () => send('browsingContext.captureScreenshot', { context }),
     async release() {
       await send('input.releaseActions', { context });
       /* tabbing past the last control goes to the browser's own bars: come back for the next test */
