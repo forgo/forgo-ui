@@ -68,7 +68,7 @@ const vars = css`
 `;
 
 export class ForgoSelect extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width', 'placeholder', 'open'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'value', 'width', 'placeholder', 'search', 'open'];
 
   constructor() {
     super();
@@ -105,12 +105,11 @@ export class ForgoSelect extends FormControl {
     root.appendChild(wrap);
     this._ph = ph;
 
-    const searchable = this.getAttribute('search') !== 'false';
     this._listbox = new ForgoListbox(this, (v, l) => this._pick(v, l), {
       combobox: this._trigger, box: wrap,
       gap: 'var(--forgo-select-popup-gap, var(--forgo-popup-gap, 0px))',
       width: () => popupWidth(this, 'var(--forgo-select-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
-      searchable: searchable,
+      searchable: this.getAttribute('search') !== 'false',
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
       isSelected: v => !!v && v === this._value,
@@ -157,6 +156,7 @@ export class ForgoSelect extends FormControl {
     if (!this._built || openAttribute(this, name)) return;
     if (name === 'value') { this.value = val || ''; return; }
     if (name === 'placeholder') { this._ph = val || 'Select…'; this._renderValue(); return; }
+    if (name === 'search') { this._listbox.setSearchable(val !== 'false'); return; }
     this._syncState();
   }
 

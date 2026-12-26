@@ -10,7 +10,7 @@
  * @tag forgo-tooltip
  * @attr {string} text - The tip text.
  * @attr {string} [label=More info] - The trigger's accessible name.
- * @attr {'top'|'bottom'|'left'|'right'} [placement=top] - Where the tip opens (read on open).
+ * @attr {'top'|'bottom'|'left'|'right'} [placement=top] - Where the tip opens.
  * @attr {number} offset - Gap in px, for this one (default: the theme's, 6).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @prop {boolean} open - Open.
@@ -68,7 +68,7 @@ const panelStyles = css`
 `;
 
 export class ForgoTooltip extends ForgoBase {
-  static observedAttributes = ['text', 'label', 'open', 'placement', 'offset'];
+  static observedAttributes = ['text', 'label', 'open'];
 
   constructor() {
     super();
@@ -94,7 +94,7 @@ export class ForgoTooltip extends ForgoBase {
 
     this._internals = this.attachInternals();
     this._floating = new FloatingController(this._trigger, this._panel, {
-      host: this, topLayer: true, join: false, gap: 'var(--forgo-tooltip-popup-gap, var(--forgo-popup-gap, 6px))',
+      host: this, topLayer: true, placement: 'top', join: false, gap: 'var(--forgo-tooltip-popup-gap, var(--forgo-popup-gap, 6px))',
       onHide: () => this.hide(),
     });
     this._dismiss = new DismissController({ isInside: () => true, onDismiss: () => this.hide() });   // Escape only
@@ -119,8 +119,6 @@ export class ForgoTooltip extends ForgoBase {
   attributeChangedCallback(name) { if (!openAttribute(this, name)) this._sync(); }
 
   _sync() {
-    const n = parseFloat(this.getAttribute('offset'));
-    Object.assign(this._floating.opts, { placement: this.getAttribute('placement') || 'top', offset: Number.isFinite(n) ? n : null });
     this._text.textContent = this.getAttribute('text') || '';
     this._trigger.setAttribute('aria-label', this.getAttribute('label') || 'More info');
   }

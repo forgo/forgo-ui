@@ -42,6 +42,8 @@
  *   shadow     clipped at the anchor's edge: it may fill the gap, never fall on the field
  *   fitting    held to the room on its side (its own content scrolls), re-placed when
  *              the anchor or the panel changes size, closed when the anchor leaves view
+ *   live       with `host`: its `placement`, `offset` and `popup-width` attributes, read
+ *              here (so a component only documents them), while open too
  *   events     with `host`: `open` / `close` events (they don't bubble, like a dialog's),
  *              the `open` attribute and :state(open)
  *
@@ -101,12 +103,20 @@ export class FloatingController {
 
   get isOpen() { return this._isOpen; }
 
+  /* one instance's own say, by attribute; else what the component asked for */
+  _own(name) {
+    const { host, [name]: usual } = this.opts, v = host?.getAttribute(name);
+    if (!v) return usual;
+    if (name !== 'offset') return v;
+    return Number.isFinite(parseFloat(v)) ? parseFloat(v) : usual;
+  }
+
   /** Recompute and apply the panel's position. */
   reposition() {
     const { panel, anchor, opts } = this, css = panel.style;
     if (opts.width) this._size(opts.width());
     const cs = getComputedStyle(panel);
-    const gap = opts.offset ?? (parseFloat(cs.scrollMarginTop) || 0);
+    const gap = this._own('offset') ?? (parseFloat(cs.scrollMarginTop) || 0);
     const joined = opts.join !== false && anchor instanceof Element && gap <= (parseFloat(cs.scrollMarginLeft) || 0);
     /* at (nearly) no gap the two borders share a line */
     const overlap = joined ? Math.max(0, (parseFloat(cs.borderTopWidth) || 0) - gap) : 0;
@@ -114,7 +124,7 @@ export class FloatingController {
     /* held shorter than its content: its natural height is what it had before */
     const now = panel.getBoundingClientRect().height;
     const natural = this._held && now >= this._held ? Math.max(this._natural, now) : now;
-    const pos = position(anchor, panel, { placement: opts.placement || 'bottom', offset: gap - overlap, padding: opts.padding, height: natural });
+    const pos = position(anchor, panel, { placement: this._own('placement') || 'bottom', offset: gap - overlap, padding: opts.padding, height: natural });
     this._natural = natural;
     this._held = natural > pos.room ? pos.room : 0;
     css.maxHeight = this._held ? `${this._held}px` : '';
@@ -171,6 +181,7 @@ export class FloatingController {
     this.reposition();
     this.panel.style.visibility = '';
     this._cleanup = autoUpdate(this.anchor, this.panel, () => this.reposition(), { onHide: this.opts.onHide || (() => this.close()) });
+    if (this.opts.host) (this._live ??= new MutationObserver(() => this.reposition())).observe(this.opts.host, { attributes: true, attributeFilter: ['placement', 'offset', 'popup-width'] });
     this._tell(true);
   }
 
@@ -179,6 +190,7 @@ export class FloatingController {
     if (!this._isOpen) return;
     const hadFocus = this.opts.restoreFocus !== false && focusIsWithin(this.panel);
     this._isOpen = false;
+    this._live?.disconnect();
     this.panel.classList.remove(this._openClass);
     if (this._topLayer && this.panel.matches(':popover-open')) this.panel.hidePopover();
     if (this._cleanup) { this._cleanup(); this._cleanup = null; }

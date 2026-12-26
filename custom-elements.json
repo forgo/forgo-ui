@@ -4520,14 +4520,14 @@
                 "text": "'text'|'email'|'password'|'search'|'url'|'tel'|'number'"
               },
               "default": "text",
-              "description": "Native: Input type (read once, at connect)."
+              "description": "Native: Input type."
             },
             {
               "name": "prefix",
               "type": {
                 "text": "string"
               },
-              "description": "Fixed leading text (read once)."
+              "description": "Fixed leading text."
             },
             {
               "name": "value",
@@ -5288,7 +5288,7 @@
                 "text": "'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'"
               },
               "default": "bottom-end",
-              "description": "Where the menu opens (read once)."
+              "description": "Where the menu opens."
             },
             {
               "name": "open",
@@ -5994,7 +5994,7 @@
                 "text": "'click'|'hover'|'click hover'"
               },
               "default": "click",
-              "description": "What opens it (read once)."
+              "description": "What opens it."
             },
             {
               "name": "placement",
@@ -6002,7 +6002,7 @@
                 "text": "'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'"
               },
               "default": "bottom",
-              "description": "Where it opens (read once)."
+              "description": "Where it opens."
             },
             {
               "name": "offset",
@@ -6017,7 +6017,7 @@
                 "text": "number"
               },
               "default": "150",
-              "description": "Hover mode: ms before closing (read once)."
+              "description": "Hover mode: ms before closing."
             },
             {
               "name": "label",
@@ -9451,7 +9451,7 @@
                 "text": "'top'|'bottom'|'left'|'right'"
               },
               "default": "top",
-              "description": "Where the tip opens (read on open)."
+              "description": "Where the tip opens."
             },
             {
               "name": "offset",

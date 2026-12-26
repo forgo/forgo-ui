@@ -14,10 +14,10 @@
  * outside click closes without stealing focus.
  *
  * @tag forgo-popover
- * @attr {'click'|'hover'|'click hover'} [trigger=click] - What opens it (read once).
- * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom] - Where it opens (read once).
+ * @attr {'click'|'hover'|'click hover'} [trigger=click] - What opens it.
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom] - Where it opens.
  * @attr {number} offset - Gap from the trigger in px, for this one (default: the theme's, 4).
- * @attr {number} [hover-close-delay=150] - Hover mode: ms before closing (read once).
+ * @attr {number} [hover-close-delay=150] - Hover mode: ms before closing.
  * @attr {string} label - Names the panel as a dialog.
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @prop {boolean} open - Open.
@@ -53,7 +53,7 @@ const styles = css`
 `;
 
 export class ForgoPopover extends HTMLElement {
-  static observedAttributes = ['open', 'offset'];
+  static observedAttributes = ['open', 'label'];
 
   constructor() {
     super();
@@ -73,8 +73,7 @@ export class ForgoPopover extends HTMLElement {
     if (this._built || !this._trigger) { openOnConnect(this); return; }
     this._built = true;
 
-    const label = this.getAttribute('label');
-    if (label) { this._panel.setAttribute('role', 'dialog'); this._panel.setAttribute('aria-label', label); }
+    this._syncLabel();
 
     whenUpgraded(this._trigger).then(() => {
       controlOf(this._trigger).setAttribute('aria-expanded', String(this.open));
@@ -82,27 +81,22 @@ export class ForgoPopover extends HTMLElement {
 
     this._floating = new FloatingController(this._trigger, this._panel, {
       host: this, topLayer: true,
-      placement: this.getAttribute('placement') || 'bottom',
+      placement: 'bottom',
       gap: 'var(--forgo-popover-popup-gap, var(--forgo-popup-gap, 4px))',
       onHide: () => this.hide(),
     });
-    this._syncOffset();
     this._dismiss = new DismissController({
       isInside: t => this.contains(t),
       onDismiss: () => this.hide(),
     });
 
-    const mode = this.getAttribute('trigger') || 'click';
-    if (mode.includes('click')) {
-      this._trigger.addEventListener('click', e => { e.stopPropagation(); this.toggle(); });
-    }
-    if (mode.includes('hover')) {
-      this._hover = hoverIntent(this, {
-        anchor: () => this._trigger, panel: () => this._panel,
-        isOpen: () => this.open, show: () => this.show(), hide: () => this.hide(),
-        closeDelay: parseInt(this.getAttribute('hover-close-delay'), 10) || 150,
-      });
-    }
+    const on = how => (this.getAttribute('trigger') || 'click').includes(how);
+    this._trigger.addEventListener('click', e => { if (on('click')) { e.stopPropagation(); this.toggle(); } });
+    this._hover = hoverIntent(this, {
+      anchor: () => this._trigger, panel: () => this._panel, when: () => on('hover'),
+      isOpen: () => this.open, show: () => this.show(), hide: () => this.hide(),
+      closeDelay: () => parseInt(this.getAttribute('hover-close-delay'), 10) || 150,
+    });
     /* close when focus leaves the popover (trigger + panel) */
     onFocusLeave(this, () => { if (this.open) this.hide({ restoreFocus: false }); });
     openOnConnect(this);
@@ -110,13 +104,12 @@ export class ForgoPopover extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (!this._built || openAttribute(this, name)) return;
-    this._syncOffset();
+    this._syncLabel();
   }
 
-  _syncOffset() {
-    const n = parseFloat(this.getAttribute('offset'));
-    this._floating.opts.offset = Number.isFinite(n) ? n : null;
-    if (this.open) this._floating.reposition();
+  _syncLabel() {
+    const label = this.getAttribute('label');
+    for (const [k, v] of [['role', 'dialog'], ['aria-label', label]]) if (label) this._panel.setAttribute(k, v); else this._panel.removeAttribute(k);
   }
 
   disconnectedCallback() {

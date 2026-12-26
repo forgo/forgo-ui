@@ -142,4 +142,19 @@ suite('forgo-input', api => {
     host.setAttribute('maxlength', '3');
     await expect(() => host.shadowRoot.querySelector('input').maxLength).toBe(3);
   });
+
+  test('type and prefix are live', async ({ mount, expect }) => {
+    const el = await mount('<forgo-input aria-label="F" value="abc"></forgo-input>');
+    const q = s => el.shadowRoot.querySelector(s);
+    el.setAttribute('type', 'password');
+    await expect(() => [q('input').type, !!q('.toggle')]).toEqual(['password', true]);
+    q('.toggle').click();
+    await expect(() => q('input').type).toBe('text');
+    el.setAttribute('type', 'email');
+    await expect(() => [q('input').type, !!q('.toggle'), el.checkValidity()]).toEqual(['email', false, false]);
+    el.setAttribute('prefix', '@');
+    await expect(() => q('input').previousElementSibling?.textContent).toBe('@');
+    el.removeAttribute('prefix');
+    await expect(() => q('.prefix')).toBe(null);
+  });
 });

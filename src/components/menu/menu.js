@@ -16,7 +16,7 @@
  * The panel renders in the top layer.
  *
  * @tag forgo-menu
- * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens (read once).
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens.
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @prop {boolean} open - Open.
  * @method show() - Open.
@@ -64,7 +64,7 @@ export class ForgoMenu extends HTMLElement {
     this._built = true;
     this._slot.assign(this._trigger);
     this._floating = new FloatingController(this._trigger, this._panel, {
-      host: this, topLayer: true, placement: this.getAttribute('placement') || 'bottom-end',
+      host: this, topLayer: true, placement: 'bottom-end',
       gap: 'var(--forgo-menu-popup-gap, var(--forgo-popup-gap, 4px))',
       onHide: () => this.hide(),
     });

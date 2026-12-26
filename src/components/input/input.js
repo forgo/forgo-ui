@@ -11,8 +11,8 @@
  *
  * @tag forgo-input
  * @wraps input
- * @attr {'text'|'email'|'password'|'search'|'url'|'tel'|'number'} [type=text] - Native: Input type (read once, at connect).
- * @attr {string} prefix - Fixed leading text (read once).
+ * @attr {'text'|'email'|'password'|'search'|'url'|'tel'|'number'} [type=text] - Native: Input type.
+ * @attr {string} prefix - Fixed leading text.
  * @attr {string} value - Native: The value; also the reset default.
  * @attr {string} placeholder - Native: Placeholder text.
  * @attr {string} pattern - Native: Regex the value must match.
@@ -99,7 +99,7 @@ const styles = css`
 
 export class ForgoInput extends FormControl {
   /* forwarded attributes stay live after connect */
-  static get observedAttributes() { return [...new Set([...FWD, 'disabled', 'aria-label', 'width'])]; }
+  static get observedAttributes() { return [...new Set([...FWD, 'type', 'prefix', 'disabled', 'aria-label', 'width'])]; }
 
   constructor() {
     super();
@@ -110,19 +110,10 @@ export class ForgoInput extends FormControl {
     syncWidth(this);
     if (this._built) { this._sync(); return; }
     this._built = true;
-    const type = this.getAttribute('type') || 'text';
-    const prefix = this.getAttribute('prefix');
     const root = this.shadowRoot;
 
-    if (prefix) {
-      const pre = document.createElement('span');
-      pre.className = 'prefix';
-      pre.textContent = prefix;
-      root.appendChild(pre);
-    }
-
     this._input = document.createElement('input');
-    this._input.type = type;
+    this._input.type = this.getAttribute('type') || 'text';
     this._input.className = 'field';
     for (const a of FWD) if (this.hasAttribute(a)) this._input.setAttribute(a, this.getAttribute(a));
     root.appendChild(this._input);
@@ -142,21 +133,8 @@ export class ForgoInput extends FormControl {
 
     if (this.hasAttribute('autofocus')) requestAnimationFrame(() => this._input.focus());
 
-    if (type === 'password') {
-      const tog = document.createElement('button');
-      tog.type = 'button';
-      tog.className = 'toggle';
-      tog.textContent = 'Show';
-      tog.setAttribute('aria-label', 'Toggle password visibility');
-      tog.tabIndex = -1;
-      tog.onclick = () => {
-        const vis = this._input.type === 'text';
-        this._input.type = vis ? 'password' : 'text';
-        tog.textContent = vis ? 'Show' : 'Hide';
-        tog.classList.toggle('active', !vis);
-      };
-      root.appendChild(tog);
-    }
+    this._syncPrefix();
+    this._syncType();
 
     /* Clicking the host (or a linked <label for>) focuses the inner field. */
     this.addEventListener('click', () => this._input.focus());
@@ -170,6 +148,8 @@ export class ForgoInput extends FormControl {
     if (!this._input) return;
     if (name === 'disabled') this._syncDisabled();
     else if (name === 'aria-label') syncLabel(this, this._internals, this._input);
+    else if (name === 'type') { this._syncType(); this._sync(); }
+    else if (name === 'prefix') this._syncPrefix();
     else if (name === 'value') { if (this._input.value !== val) this._input.value = val || ''; this._sync(); }
     else if (FWD.includes(name)) {
       if (val == null) this._input.removeAttribute(name); else this._input.setAttribute(name, val);
@@ -180,6 +160,35 @@ export class ForgoInput extends FormControl {
   formDisabledCallback() { this._syncDisabled(); }
   formResetCallback() { this.value = this.getAttribute('value') || ''; this.clearError(); }
   formStateRestoreCallback(state) { if (typeof state === 'string') this.value = state; }
+
+  _syncPrefix() {
+    const text = this.getAttribute('prefix');
+    if (!text) { this._prefix?.remove(); return; }
+    if (!this._prefix) { this._prefix = document.createElement('span'); this._prefix.className = 'prefix'; }
+    this._prefix.textContent = text;
+    this._input.before(this._prefix);
+  }
+
+  /* a password starts hidden, with a button that shows it */
+  _syncType() {
+    const type = this.getAttribute('type') || 'text';
+    this._input.type = type;
+    this._toggle?.remove();
+    if (type !== 'password') return;
+    const tog = this._toggle = document.createElement('button');
+    tog.type = 'button';
+    tog.className = 'toggle';
+    tog.textContent = 'Show';
+    tog.setAttribute('aria-label', 'Toggle password visibility');
+    tog.tabIndex = -1;
+    tog.onclick = () => {
+      const vis = this._input.type === 'text';
+      this._input.type = vis ? 'password' : 'text';
+      tog.textContent = vis ? 'Show' : 'Hide';
+      tog.classList.toggle('active', !vis);
+    };
+    this.shadowRoot.appendChild(tog);
+  }
 
   _syncDisabled() {
     if (this._input) this._input.disabled = isDisabled(this);

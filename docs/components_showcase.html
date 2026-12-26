@@ -772,7 +772,8 @@
             <code>numeric</code> / <code>scale</code> / <code>series</code> / <code>format</code> / <code>pointer-drag</code> modules.
           </p>
 
-          <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label":"Playground slider","value":"40","show-value":true,"tooltip":"drag"}'></div>
+          <div class="playground" data-tag="forgo-slider" data-attrs='{"aria-label":"Playground slider","value":"40","show-value":true,"tooltip":"drag"}'
+               data-slots='{"track":"<span slot=\"track\" style=\"background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)\"></span>"}'></div>
 
           <div class="demo-grid">
             <div class="demo-box demo-box-wide">
@@ -979,7 +980,7 @@
           </p>
           <div class="playground" data-tag="forgo-select" data-attrs='{"aria-label":"Fruit","placeholder":"Pick a fruit"}'
                data-content='<option value="apple">Apple</option><option value="banana">Banana</option><option value="cherry">Cherry</option><option value="kiwi">Kiwi</option>'
-               data-controls='[{"attr":"search","type":"segmented","options":["","false"]}]'></div>
+               data-controls='[{"attr":"search","type":"segmented","options":["true","false"]}]'></div>
           <div class="playground" data-tag="forgo-multiselect" data-attrs='{"aria-label":"Toppings","placeholder":"Toppings"}'
                data-content='<option value="cheese">Cheese</option><option value="olives">Olives</option><option value="basil">Basil</option><option value="peppers">Peppers</option>'></div>
           <div class="playground" data-tag="forgo-tags" data-attrs='{"aria-label":"Labels","placeholder":"Add labels"}'
@@ -1438,7 +1439,7 @@ server:
             semantics, roving tabindex, arrow-key nav, and an auto-detecting overflow
             menu. <code>intent</code> or <code>color</code> tints the selected tab.
           </p>
-          <div class="playground" data-tag="forgo-tabs-line" data-attrs='{"aria-label":"Sections","value":"a"}'
+          <div class="playground" data-tag="forgo-tabs-line" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a"}'
                data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab>'></div>
           <div class="playground" data-tag="forgo-tab" data-attrs='{"value":"a"}'
                data-content='Overview'></div>
@@ -2060,7 +2061,7 @@ ForgoToast.err("Something went wrong");</code></pre>
             <code>--forgo-drawer-inset-*</code>) — see <a href="#layout"><code>&lt;forgo-layout&gt;</code></a>.
             <code>modal="false"</code> leaves the page usable and layers by <code>--forgo-drawer-z</code>.
           </p>
-          <div class="playground" data-tag="forgo-drawer" data-attrs='{"open":true,"within":"","modal":"false"}' data-stage="height: 340px; position: relative; overflow: hidden"
+          <div class="playground" data-tag="forgo-drawer" data-attrs='{"open":true,"within":"","modal":"false"}' data-controls='[{"attr":"within","hide":true}]' data-stage="height: 340px; position: relative; overflow: hidden"
                data-content='<span slot="header">Settings</span><p>Change anything on the right while it is open.</p><forgo-switch checked>Email alerts</forgo-switch><forgo-button slot="footer" variant="solid" intent="accent">Save</forgo-button>'></div>
           <div class="demo-grid">
             <div class="demo-box">

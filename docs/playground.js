@@ -24,6 +24,10 @@
  * - Attributes that don't change what's shown at rest (validation, names for
  *   assistive tech, how it reacts) are folded under Behavior, so a control
  *   that seems to do nothing is never mixed in with the visible ones.
+ * - What only shows in something's popup is grouped under Popup, with Open
+ *   first; the popup stays open while you use the panel beside it.
+ * - A setting that needs another one first (a badge's max: a count) is
+ *   disabled until then, and says what it needs.
  * - Something that opens (modal, drawer) gets an Open button in the stage.
  * - Slots: a toggle per named slot inserts / removes demo content; text-only
  *   default content gets a text field.
@@ -71,9 +75,45 @@ const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autoc
   'thumb-labels', 'heading-level', 'live', 'panel', 'persistent', 'track-items', 'native-wheel', 'copied-label', 'delimiter', 'search',
   'close-label', 'slide-from', 'step', 'collapsible', 'indent-tabs', 'tab-size', 'no-sticky', 'left-label', 'right-label', 'left-min', 'left-max',
   'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on']);
+/* the same, for one component */
+const BEHAVIOR_OF = new Set(['forgo-button justify', 'forgo-tab justify', 'forgo-code wrap', 'forgo-textarea wrap', 'forgo-icon label', 'forgo-badge label',
+  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal']);
+/* only visible in the open popup (accordion items and drawers also have `open`, but no popup) */
+const POPUP = new Set(['open', 'placement', 'offset', 'popup-width', 'trigger', 'hover-close-delay', 'presets', 'interval', 'first-day', 'palette', 'alpha',
+  'eyedropper', 'search', 'limit', 'sort']);
+const POPUP_OF = new Set(['forgo-tooltip text', 'forgo-color-swatch format']);
+const NOT_POPUPS = new Set(['forgo-accordion-item', 'forgo-drawer', 'forgo-modal']);
+/* needs another setting first: an attribute, attribute=value, slot:name or an empty value (any of them, separated by |) */
+const NEEDS = {
+  ...Object.fromEntries(['time-picker', 'datetime-picker', 'date-picker', 'number-field', 'creatable'].map(t => [`forgo-${t} placeholder`, 'empty'])),
+  'forgo-badge max': 'count',
+  'forgo-combobox debounce': 'async',
+  'forgo-popover hover-close-delay': 'trigger=hover|trigger=click hover',
+  'forgo-textarea max-rows': 'autogrow',
+  'forgo-slider tick-labels': 'ticks|tick-preset|scale=log',
+  'forgo-slider tick-preset': 'scale=log',
+  'forgo-slider log-base': 'scale=log',
+  'forgo-slider min-gap': 'range',
+  'forgo-slider thumb-labels': 'range',
+  'forgo-slider tooltip-placement': 'tooltip=drag|tooltip=always|tooltip=focus',
+  ...Object.fromEntries(['slider', 'progress', 'meter'].flatMap(t => [
+    [`forgo-${t} value-position`, 'show-value'], [`forgo-${t} value-width`, 'show-value'], [`forgo-${t} value-align`, 'value-position=top|value-position=bottom'],
+  ])),
+  ...Object.fromEntries(['right-size', 'right-collapsed', 'right-label', 'right-min', 'right-max'].map(a => [`forgo-layout ${a}`, 'slot:right'])),
+};
+const met = (target, need) => need.split('|').some(n => {
+  if (n === 'empty') return !target.value;
+  if (n.startsWith('slot:')) return [...target.children].some(k => k.slot === n.slice(5));
+  const [name, value] = n.split('=');
+  return value === undefined ? target.hasAttribute(name) : target.getAttribute(name) === value;
+});
+const needText = need => {
+  if (need === 'empty') return 'shows while empty';
+  const first = need.split('|')[0]; return `needs ${first.startsWith('slot:') ? `the ${first.slice(5)} slot` : first.replace('=', ' = ')}`;
+};
 const VALUE_IS_DATA = new Set(['forgo-checkbox', 'forgo-switch', 'forgo-copy-button', 'forgo-tab']);
 const INPUT_LIMITS = new Set(['min', 'max', 'maxlength', 'type']);
-const isBehavior = (tag, a) => BEHAVIOR.has(a.attr) || (a.attr === 'value' && VALUE_IS_DATA.has(tag)) ||
+const isBehavior = (tag, a) => BEHAVIOR.has(a.attr) || BEHAVIOR_OF.has(`${tag} ${a.attr}`) || (a.attr === 'value' && VALUE_IS_DATA.has(tag)) ||
   (INPUT_LIMITS.has(a.attr) && /^forgo-(input|button|number-field|(date|time|datetime)-picker)$/.test(tag) && !(tag === 'forgo-input' && a.attr === 'type')) ||
   (a.attr === 'label' && /accessible name|names the|\bnames\b/i.test(a.help || '') && !/^A title/.test(a.help || ''));
 
@@ -164,7 +204,11 @@ function makeControl(c, target, changed) {
     read = live();
   }
   ctl.dataset.attr = c.attr;
-  return { row: el('div', { class: 'pg-row' }, el('label', { for: id, text: c.label, title: c.help || null }), ctl), read };
+  const row = el('div', { class: 'pg-row' }, el('label', { for: id, text: c.label, title: c.help || null }), ctl);
+  const need = NEEDS[`${target.localName} ${c.attr}`];
+  if (!need) return { row, read };
+  const note = row.appendChild(el('span', { class: 'pg-need', text: needText(need) }));
+  return { row, read() { read(); const ok = met(target, need); ctl.toggleAttribute('disabled', !ok); note.hidden = ok; } };
 }
 
 /** the Slots group: a toggle per named slot, a text field for text-only default content */
@@ -246,10 +290,12 @@ async function buildPlayground(root) {
     else specs.push({ label: o.attr, fallback: '', type: 'text', ...o });
   }
   const changed = (c, v) => { apply(target, c, v); refresh(); };
-  const attrRows = [], behaviorRows = [], readers = [];
+  const attrRows = [], popupRows = [], behaviorRows = [], readers = [];
+  const hasPopup = !NOT_POPUPS.has(tag) && specs.some(s => s.attr === 'open');
   for (const s of specs) {
     const { row, read } = makeControl(s, target, changed);
-    (isBehavior(tag, s) ? behaviorRows : attrRows).push(row);
+    if (hasPopup && (POPUP.has(s.attr) || POPUP_OF.has(`${tag} ${s.attr}`))) popupRows[s.attr === 'open' ? 'unshift' : 'push'](row);
+    else (isBehavior(tag, s) ? behaviorRows : attrRows).push(row);
     readers.push(read);
   }
   const slots = slotControls(m, target, { ...SLOT_PRESETS, ...json(root.dataset.slots, {}) });
@@ -311,13 +357,25 @@ async function buildPlayground(root) {
       stage, code),
     el('div', { class: 'pg-side' },
       el('div', { class: 'pg-controls' },
-        ...(attrRows.length || behaviorRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
-        ...group('Attributes', attrRows), ...group('Slots', slots.rows),
-        ...(behaviorRows.length ? [el('forgo-accordion-item', { class: 'pg-behavior', heading: `Behavior (${behaviorRows.length})`, open: !attrRows.length && !slots.rows.length },
+        ...(attrRows.length || popupRows.length || behaviorRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
+        ...group('Attributes', attrRows), ...group('Popup', popupRows), ...group('Slots', slots.rows),
+        ...(behaviorRows.length ? [el('forgo-accordion-item', { class: 'pg-behavior', heading: `Behavior (${behaviorRows.length})`, open: !attrRows.length && !popupRows.length && !slots.rows.length },
           el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} behavior` }, ...behaviorRows))] : []),
         ...(methodRows.length ? group('Methods', [el('div', { class: 'pg-methods' }, ...methodRows)]) : [])),
       el('div', { class: 'pg-log-wrap' }, el('div', { class: 'pg-group-title', text: 'Events' }), log)),
   );
+  /* the panel is part of the demo: using it neither closes the target's popup nor counts as leaving it */
+  const side = root.querySelector('.pg-side');
+  let pressed = false;
+  side.addEventListener('pointerdown', () => { pressed = true; setTimeout(() => { pressed = false; }); }, true);
+  if (hasPopup) {
+    side.addEventListener('click', e => {
+      if (!target.open) return;
+      e.stopPropagation();
+      for (const own of side.querySelectorAll('forgo-select[open], forgo-combobox[open]')) if (!own.contains(e.target)) own.hide();
+    });
+    stage.addEventListener('focusout', e => { if (target.open && (pressed || side.contains(e.relatedTarget))) e.stopPropagation(); }, true);
+  }
   root.playground = { target, refresh };
   await Promise.all([tag, 'forgo-switch', 'forgo-select', 'forgo-segmented', 'forgo-number-field', 'forgo-input', 'forgo-code']
     .map(t => customElements.whenDefined(t)));

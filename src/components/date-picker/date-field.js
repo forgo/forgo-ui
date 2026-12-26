@@ -21,7 +21,7 @@ import { revealIn } from '../../shared/scroll.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { GRANULARITIES, addDays, addMonths, atLeast, civil, compare, daysInMonth, formatISO, nowIn, parseISO, sameDay, step, toCivil, toInstant, truncate, validZone, weekday, zoneLabel } from '../../shared/datetime.js';
-import { dateOrder, formatDate, segmentAt, segments, widestDates } from '../../shared/date-format.js';
+import { dateOrder, formatDate, segmentAt, segments, widestDates, knownLocale } from '../../shared/date-format.js';
 import { parseLoose, splitRange } from '../../shared/date-parse.js';
 import { dateStyles } from './date-styles.js';
 
@@ -148,7 +148,7 @@ export class DateField extends FormControl {
     const granularity = GRANULARITIES.includes(g) && atLeast(g, COARSEST[kind]) && atLeast(FINEST[kind], g) ? g : USUAL[kind];
     let zone = kind === 'datetime' ? this.getAttribute('time-zone') || 'UTC' : 'local';
     if (zone !== 'none' && !validZone(zone)) { console.warn(`<${this.localName}>: unknown time zone "${zone}"`); zone = 'UTC'; }
-    const locale = this.getAttribute('locale') || document.documentElement.lang || navigator.language || 'en-US';
+    const locale = knownLocale(this.getAttribute('locale')) || knownLocale(document.documentElement.lang) || navigator.language || 'en-US';
     const format = this.getAttribute('format') || '';
     const range = this.hasAttribute('range');
     this._cfg = { kind, granularity, zone, locale, format, range, days: kind !== 'time', clock: kind !== 'date', opts: { locale, kind, granularity } };

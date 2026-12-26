@@ -470,6 +470,8 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
 .pg-methods { display: flex; flex-wrap: wrap; gap: 6px; }
 .pg-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
 .pg-row label { font: 11px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-fg-2); overflow-wrap: anywhere; }
+.pg-need { grid-column: 2; font-size: 11px; color: var(--forgo-fg-muted); }
+.pg-need[hidden] { display: none; }
 .pg-row forgo-number-field { justify-self: start; }
 .pg-log-wrap { border-top: 1px solid var(--forgo-border); padding-top: 8px; }
 .pg-log-wrap .pg-group-title { margin-bottom: 4px; }
