@@ -28,7 +28,7 @@
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
-import { rest, ring } from '../../shared/look.js';
+import { knob, rest, ring } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
 
 const styles = css`
@@ -76,7 +76,7 @@ const styles = css`
   }
   :host([checked]) .thumb {
     left: calc(100% - var(--_track-h) + 4px);
-    background: var(--forgo-switch-thumb-checked, white);
+    background: var(--forgo-switch-thumb-checked, ${knob('accent')});
   }
   .track:focus-visible {
     outline: none;

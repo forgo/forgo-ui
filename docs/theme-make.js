@@ -1,42 +1,18 @@
 /**
- * theme-make.js — themes from a name. Pure: no DOM (docs only).
+ * theme-make.js — themes mixed from hand-made parts (palettes.js). Pure: no DOM (docs only).
  *
- *   randomName(random?)      'velvet-moss-42'; from 70 up it's a bold one, with colorful backgrounds
- *   makeTheme(name)          the same name always gives the same theme:
- *     { name, colors: { bg: [light, dark], … }, radius, panel, border, density, shadow, gap, font }
- *     and `scheme: 'light' | 'dark'` for a look that only comes in one
- *   themeVars(theme)         { '--forgo-bg': 'light-dark(#…, #…)', … }
- *   themeCSS(theme)          the same as a :root rule, only what differs from the library's own
- *   blend(a, b, t)           a theme between two (colors in oklab, so no muddy grays halfway)
- *   problems(theme)          text that would be hard to read: [{ mode, what, ratio, needs }]
- *
- * A random theme isn't random everywhere. The hue, how colorful the grays are and the
- * shape are chances; lightness is nearly fixed, and nudged until text can be read.
+ *   mix({ palette, type, shape, density, contrast })   → a theme:
+ *     { name, look, colors: { bg: [light, dark], … }, radius, panel, border, density, text, shadow, gap, soft, font, scheme? }
+ *     look: what it was mixed from; scheme: 'light' | 'dark' for one that only comes in one
+ *   lookName(look) / lookOf(name)   'fern-editorial-pill-regular-balanced', there and back
+ *   surprise(from?, random?)   a mix whose parts suit each other, and unlike the one you have
+ *   themeVars(theme)           { '--forgo-bg': 'light-dark(#…, #…)', … }
+ *   themeCSS(theme)            the same as a :root rule, only what differs from the library's own
+ *   blend(a, b, t)             a theme between two (colors in oklab, so no muddy grays halfway)
+ *   advice(theme)              what would look or read badly, in words: [{ say, fix: theme → theme, reading }]
  */
 import { parse, toHex, contrast } from '../src/shared/color.js';
-
-/* ── names and chance ───────────────────────────────────────────────── */
-const FIRST = ['velvet', 'quiet', 'copper', 'electric', 'dusty', 'lunar', 'salted', 'neon', 'slow', 'paper', 'wild', 'glass', 'smoked', 'candy',
-  'northern', 'static', 'golden', 'midnight', 'powder', 'burnt', 'tidal', 'sugar', 'iron', 'faded', 'ripe', 'solar', 'misty', 'loud', 'silk', 'frozen'];
-const SECOND = ['moss', 'comet', 'harbor', 'peach', 'thunder', 'orchid', 'canyon', 'lagoon', 'ember', 'plum', 'static', 'meadow', 'cobalt', 'coral',
-  'fog', 'saffron', 'violet', 'cactus', 'marble', 'mango', 'tundra', 'poppy', 'indigo', 'clay', 'fern', 'mirage', 'cherry', 'dune', 'jade', 'aurora'];
-
-export function randomName(random = Math.random) {
-  const pick = list => list[Math.floor(random() * list.length)];
-  return `${pick(FIRST)}-${pick(SECOND)}-${Math.floor(random() * 90) + 10}`;
-}
-
-/* a name → a stream of numbers from 0 to 1, the same every time (FNV-1a, mulberry32) */
-function chance(name) {
-  let h = 2166136261;
-  for (const ch of name) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
-  return () => {
-    h = (h + 0x6D2B79F5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS } from './palettes.js';
 
 /* ── oklab ──────────────────────────────────────────────────────────── */
 const toLinear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -68,118 +44,173 @@ function readable(L, C, h, on, needs, step) {
   return hex;
 }
 
-/* ── a theme ────────────────────────────────────────────────────────── */
-export const FONTS = {
-  System: 'system-ui, sans-serif',
-  Rounded: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui, sans-serif',
-  Humanist: 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif',
-  Geometric: 'Avenir, Montserrat, Corbel, "URW Gothic", sans-serif',
-  Serif: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
-  Slab: 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", serif',
-  Mono: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
-};
+/* ── mixing ─────────────────────────────────────────────────────────── */
+export const between = (a, b, t) => { const [p, q] = [hexToOklab(a), hexToOklab(b)]; return linearToHex(oklabToLinear(p.map((v, i) => v + (q[i] - v) * t))); };
+export const difference = (a, b) => { const [p, q] = [hexToOklab(a), hexToOklab(b)]; return Math.hypot(...p.map((v, i) => v - q[i])); };
+const lch = hex => { const [L, a, b] = hexToOklab(hex); return [L, Math.hypot(a, b), (Math.atan2(b, a) * 180 / Math.PI + 360) % 360]; };
+export const colorfulness = hex => lch(hex)[1];
+export const hueOf = hex => lch(hex)[2];
+/** a hex color, moved lighter or darker until it reads on all of `on` */
+export function readableOn(hex, on, needs) {
+  const [L, C, h] = lch(hex), step = lch(on[0])[0] > 0.5 ? -0.008 : 0.008;
+  return on.every(bg => ratio(hex, bg) >= needs) ? hex : readable(L, C, h, on, needs, step);
+}
 
-export function makeTheme(name) {
-  const random = chance(name);
-  const pick = list => list[Math.floor(random() * list.length)];
-  const between = (a, b) => a + random() * (b - a);
+/* success, warning and danger keep their meaning but give way to the accent: the usual hues if those are clear
+   of it and of each other, else the clearest three. Steps in hue, then a little lighter or darker */
+const SIGNALS = { success: [150, 163, 138], warn: [72, 85, 62], danger: [25, 14, 34, 4] };
+const CLEAR = 0.105;
+function signalsFor(accent, on, dark, C) {
+  const strong = Math.min(0.2, 0.14 + C), needs = dark ? 4.5 : 3.2, L = dark ? 0.75 : 0.58;
+  const [success, warn, danger] = Object.entries(SIGNALS).map(([role, hues]) => [0, dark ? -0.06 : -0.08, 0.07].flatMap(shift =>
+    hues.map(h => readable(L + shift, role === 'danger' ? strong + 0.03 : strong, h, on, needs, dark ? 0.01 : -0.01))));
+  let best = null;
+  for (const s of success) for (const d of danger) for (const w of warn) {
+    const least = Math.min(difference(s, accent), difference(w, accent), difference(d, accent), difference(s, w), difference(w, d));
+    if (least >= CLEAR) return { success: s, warn: w, danger: d };
+    if (!best || least > best.least) best = { least, success: s, warn: w, danger: d };
+  }
+  return best;
+}
 
-  const hue = between(0, 360);
-  const bold = /-[7-9]\d$/.test(name);
-  const tint = bold ? between(0.09, 0.17) : pick([0.006, 0.012, 0.025, 0.045, 0.07]);              // how colorful the "grays" are
-  const accentHue = hue + pick([0, 25, -30, 60, 120, 150, 180, 180, 210]);
-  const pop = between(0.13, 0.25);
-
-  const light = { bg: between(0.965, 0.99), surface: 0.945, raised: 0.905, sunken: 0.975, border: 0.855 };
-  if (bold) { const l0 = between(0.8, 0.9); Object.assign(light, { bg: l0, sunken: l0 + 0.05, surface: l0 + 0.03, raised: l0 - 0.05, border: l0 - 0.14 }); }
-  const dark = { bg: bold ? between(0.24, 0.34) : between(0.13, 0.2) };
-  Object.assign(dark, { sunken: dark.bg + 0.03, surface: dark.bg + 0.07, raised: dark.bg + 0.12, border: dark.bg + 0.19 });
-  const t = tint, darkTint = bold ? t : Math.min(t, 0.05), seen = bold ? 1 : 0.4;
-  const l = { bg: oklch(light.bg, t * seen, hue), surface: oklch(light.surface, t * 0.7, hue), raised: oklch(light.raised, t, hue), sunken: oklch(light.sunken, t * (bold ? 0.6 : 0.4), hue), border: oklch(light.border, t, hue) };
-  const d = { bg: oklch(dark.bg, darkTint * (bold ? 1 : 0.7), hue), surface: oklch(dark.surface, darkTint, hue), raised: oklch(dark.raised, darkTint, hue), sunken: oklch(dark.sunken, darkTint * 0.8, hue), border: oklch(dark.border, darkTint, hue) };
-  const onLight = [l.bg, l.surface, l.raised, l.sunken], onDark = [d.bg, d.surface, d.raised, d.sunken];
-  const text = (Ll, Ld, needs) => [readable(Ll, t, hue, onLight, needs, -0.01), readable(Ld, darkTint * 0.5, hue, onDark, needs, 0.01)];
-  const signal = (h, c) => [readable(0.6, c, h, [l.bg, l.sunken], 3.2, -0.01), readable(0.74, c * 0.85, h, [d.bg, d.sunken], 4.5, 0.01)];
-
-  const radius = pick([0, 2, 4, 6, 8, 10, 14, 99]);
+function shades([page, ink, accent], dark, c) {
+  const C = colorfulness(page);
+  const bg = page, at = t => between(page, ink, t);
+  /* panels: a step up from a dark page, whiter than a light one */
+  const sunken = dark ? at(0.035) : between(page, '#ffffff', C > 0.05 ? 0.4 : 0.55);
+  const surface = at(dark ? 0.09 : 0.045), raised = at(dark ? 0.15 : 0.1);
+  const all = [bg, surface, raised, sunken];
+  const text = (t, needs) => readableOn(between(ink, page, t), all, needs);
+  const fill = readableOn(accent, [bg, sunken], c.needs === 7 ? 4.5 : 3.2);
+  const { success, warn, danger } = signalsFor(fill, [bg, sunken], dark, C);
   return {
-    name,
-    colors: {
-      bg: [l.bg, d.bg], surface: [l.surface, d.surface], 'surface-raised': [l.raised, d.raised], 'surface-sunken': [l.sunken, d.sunken], border: [l.border, d.border],
-      fg: text(0.24, 0.96, bold ? 7 : 9), 'fg-2': text(0.43, 0.8, bold ? 5.2 : 6), 'fg-muted': text(0.52, 0.7, 4.6),
-      accent: signal(accentHue, pop), success: signal(between(140, 160), 0.17), warn: signal(between(60, 78), 0.16), danger: signal(between(18, 30), 0.21),
-    },
-    radius, panel: Math.min(radius, 16) + pick([0, 0, 2, 4]),
-    border: pick([1, 1, 1, 1, 2]), density: Math.round(between(0.95, 1.15) * 20) / 20,
-    shadow: pick([0, 0.6, 1, 1, 1.6]), gap: pick([0, 0, 4, 6, 8]), font: pick(Object.keys(FONTS)),
+    bg, surface, 'surface-raised': raised, 'surface-sunken': sunken, border: at(c.edge + (dark ? 0.06 : 0)),
+    fg: readableOn(ink, all, 7), 'fg-2': text(c.quiet, Math.max(c.needs, 5.2)), 'fg-muted': text(c.muted, c.needs),
+    accent: fill, success, warn, danger,
   };
 }
 
-/** How different two looks feel: hue, brightness, corners, edges, typeface. */
-export function distance(a, b) {
-  const [x, y] = [a, b].map(t => [hexToOklab(t.colors.accent[1]), hexToOklab(t.colors.bg[1])]);
-  const apart = i => Math.hypot(...x[i].map((v, k) => v - y[i][k]));
-  return apart(0) * 3 + apart(1) * 5 + Math.min(1, Math.abs(Math.min(a.radius, 18) - Math.min(b.radius, 18)) / 12) + (a.font !== b.font ? 0.5 : 0) + Math.abs(a.border - b.border) * 0.4;
+const PARTS = { palette: PALETTES, type: TYPES, shape: SHAPES, density: DENSITIES, contrast: CONTRASTS };
+const DEFAULTS = { palette: 'Graphite', type: 'System', shape: 'soft', density: 'regular', contrast: 'balanced' };
+
+export const lookName = look => Object.keys(PARTS).map(part => look[part].toLowerCase()).join('-');
+/** null when a word in it isn't a part */
+export function lookOf(name) {
+  const words = String(name).toLowerCase().split('-'), look = {};
+  for (const [i, [part, all]] of Object.entries(PARTS).entries()) {
+    const found = Object.keys(all).find(key => key.toLowerCase() === words[i]);
+    if (words[i] && !found) return null;
+    look[part] = found ?? DEFAULTS[part];
+  }
+  return look;
 }
 
-/** The most different of a handful of random ones: never two alike in a row. */
-export function surprise(from, random = Math.random) {
-  const some = Array.from({ length: 10 }, () => makeTheme(randomName(random)));
-  return some.reduce((best, t) => (distance(t, from) > distance(best, from) ? t : best));
+export function mix(choice) {
+  const look = { ...DEFAULTS, ...choice }, { light, dark } = PALETTES[look.palette], c = CONTRASTS[look.contrast];
+  const [l, d] = [shades(light, false, c), shades(dark, true, c)];
+  const { density, text } = DENSITIES[look.density];
+  return {
+    name: `${look.palette}, ${look.type.toLowerCase()}, ${look.shape}`, look,
+    colors: Object.fromEntries(Object.keys(l).map(role => [role, [l[role], d[role]]])),
+    ...SHAPES[look.shape], density, text, soft: c.soft, font: look.type,
+  };
+}
+
+/** How different two themes feel: hue, brightness, corners, edges, typeface. */
+export function distance(a, b) {
+  const [x, y] = [a, b].map(t => [hexToOklab(t.colors.accent[1]), hexToOklab(t.colors.bg[1]), hexToOklab(t.colors.bg[0])]);
+  const apart = i => Math.hypot(...x[i].map((v, k) => v - y[i][k]));
+  return apart(0) * 3 + apart(1) * 5 + apart(2) * 5 + Math.min(1, Math.abs(Math.min(a.radius, 18) - Math.min(b.radius, 18)) / 12) + (a.font !== b.font ? 0.5 : 0);
+}
+
+/** Only parts that suit the palette. `keep`: parts of the look you have that must stay. */
+export function surprise(from = PLAIN, random = Math.random, keep = {}) {
+  const pick = list => list[Math.floor(random() * list.length)];
+  const some = Array.from({ length: 8 }, () => {
+    const palette = keep.palette ?? pick(Object.keys(PALETTES)), { types, shapes, contrasts } = PALETTES[palette];
+    return mix({ palette, type: keep.type ?? pick(types), shape: keep.shape ?? pick(shapes), contrast: keep.contrast ?? pick(contrasts), density: keep.density ?? pick(['compact', 'regular', 'regular', 'roomy']) });
+  });
+  /* unlike this one, but not the most unlike: that would keep going from one extreme to the other */
+  const other = some.filter(t => t.look.palette !== from.look?.palette || keep.palette);
+  return other.find(t => distance(t, from) > 1.1) ?? other.reduce((best, t) => (distance(t, from) > distance(best, from) ? t : best), some[0]);
 }
 
 /** The library's own look (theme/tokens.css), to start from. */
 export const PLAIN = {
-  name: 'plain',
+  name: 'Plain',
   colors: {
     bg: ['#ffffff', '#09090b'], surface: ['#f1f1f4', '#1a1a1f'], 'surface-raised': ['#e7e7ea', '#232329'], 'surface-sunken': ['#f9f9fb', '#111113'], border: ['#e0e0e4', '#27272a'],
     fg: ['#18181b', '#fafafa'], 'fg-2': ['#52525b', '#a1a1aa'], 'fg-muted': ['#66666f', '#8a8a94'],
     accent: ['#2563eb', '#6d9cff'], success: ['#16a34a', '#22c55e'], warn: ['#d97706', '#f59e0b'], danger: ['#dc2626', '#ef4444'],
   },
-  radius: 4, panel: 4, border: 1, density: 1, shadow: 1, gap: 0, font: 'System',
+  radius: 4, panel: 4, border: 1, density: 1, text: 1, shadow: 1, gap: 0, soft: 10, font: 'System',
 };
 
 /* ── out ────────────────────────────────────────────────────────────── */
-const n = v => String(Math.round(v * 100) / 100);
+const n = v => String(Math.round(v * 1000) / 1000);
 
 export function themeVars(theme) {
   const vars = Object.fromEntries(Object.entries(theme.colors).map(([role, [l, d]]) => [`--forgo-${role}`, l === d ? l : `light-dark(${l}, ${d})`]));
-  vars['--forgo-radius-control'] = `${n(theme.radius)}px`;
-  vars['--forgo-radius-panel'] = `${n(theme.panel)}px`;
-  vars['--forgo-border-width'] = `${n(theme.border)}px`;
-  vars['--forgo-density'] = n(theme.density);
-  vars['--forgo-shadow-strength'] = n(theme.shadow);
-  vars['--forgo-popup-gap'] = `${n(theme.gap)}px`;
-  vars['--forgo-font-sans'] = FONTS[theme.font];
-  return vars;
+  const type = TYPES[theme.font];
+  return Object.assign(vars, {
+    '--forgo-radius-control': `${n(theme.radius)}px`, '--forgo-radius-panel': `${n(theme.panel)}px`, '--forgo-border-width': `${n(theme.border)}px`,
+    '--forgo-density': n(theme.density), '--forgo-text-scale': n(theme.text * (type.text ?? 1)),
+    '--forgo-shadow-strength': n(theme.shadow), '--forgo-popup-gap': `${n(theme.gap)}px`, '--forgo-soft-strength': `${n(theme.soft)}%`,
+    '--forgo-font-sans': type.sans, '--forgo-font-heading': type.heading ?? type.sans, '--forgo-tracking': type.tracking ?? 'normal',
+  });
 }
 
 const USUAL = themeVars(PLAIN);
 export function themeCSS(theme) {
   const vars = themeVars(theme);
+  if (vars['--forgo-font-heading'] === vars['--forgo-font-sans']) delete vars['--forgo-font-heading'];
   for (const [name, value] of Object.entries(vars)) if (USUAL[name] === value && !name.endsWith('font-sans')) delete vars[name];
   return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
 }
 
 export function blend(a, b, t) {
-  const mix = (x, y) => x + (y - x) * t;
-  const color = (x, y) => { const [p, q] = [hexToOklab(x), hexToOklab(y)]; return linearToHex(oklabToLinear(p.map((v, i) => mix(v, q[i])))); };
+  const go = (x, y) => x + (y - x) * t;
   /* a pill's 99 is past what can be seen: start from where it stops mattering */
-  const round = (x, y) => (t >= 1 ? y : mix(Math.min(x, 18), Math.min(y, 18)));
+  const round = (x, y) => (t >= 1 ? y : go(Math.min(x, 18), Math.min(y, 18)));
+  const near = t < 0.5 ? a : b;
   return {
-    name: t < 0.5 ? a.name : b.name, scheme: t < 0.5 ? a.scheme : b.scheme, font: t < 0.5 ? a.font : b.font,
-    colors: Object.fromEntries(Object.keys(b.colors).map(role => [role, [0, 1].map(m => color(a.colors[role][m], b.colors[role][m]))])),
-    radius: round(a.radius, b.radius), panel: mix(a.panel, b.panel),
-    border: mix(a.border, b.border), density: mix(a.density, b.density), shadow: mix(a.shadow, b.shadow), gap: mix(a.gap, b.gap),
+    name: near.name, look: near.look, scheme: near.scheme, font: near.font,
+    colors: Object.fromEntries(Object.keys(b.colors).map(role => [role, [0, 1].map(m => between(a.colors[role][m], b.colors[role][m], t))])),
+    radius: round(a.radius, b.radius), ...Object.fromEntries(['panel', 'border', 'density', 'text', 'shadow', 'gap', 'soft'].map(key => [key, go(a[key], b[key])])),
   };
 }
 
-export function problems({ colors }) {
-  const out = [];
-  for (const [i, mode] of ['light', 'dark'].entries()) {
-    const check = (text, on, needs) => { const r = ratio(colors[text][i], colors[on][i]); if (r < needs) out.push({ mode, what: `${text} on ${on}`, ratio: Math.round(r * 10) / 10, needs }); };
-    for (const text of ['fg', 'fg-2', 'fg-muted']) for (const on of ['bg', 'surface', 'surface-raised', 'surface-sunken']) check(text, on, 4.5);
-    check('accent', 'bg', 3);
+/* ── advice ─────────────────────────────────────────────────────────── */
+const WORDS = {
+  bg: 'the page', surface: 'controls', 'surface-raised': 'highlighted rows', 'surface-sunken': 'panels', border: 'Borders',
+  fg: 'Text', 'fg-2': 'Quieter text', 'fg-muted': 'Hints', accent: 'The accent', success: 'success', warn: 'warning', danger: 'danger',
+};
+const BEHIND = ['bg', 'surface', 'surface-raised', 'surface-sunken'];
+
+export function advice(theme) {
+  const out = [], { colors } = theme, modes = ['light', 'dark'].filter(m => !theme.scheme || theme.scheme === m);
+  const paint = (role, i, hex) => t => ({ ...t, colors: { ...t.colors, [role]: t.colors[role].map((was, k) => (k === i ? hex : was)) } });
+  for (const mode of modes) {
+    const i = mode === 'light' ? 0 : 1, of = role => colors[role][i];
+    for (const [role, needs] of [['fg', 4.5], ['fg-2', 4.5], ['fg-muted', 4.5]]) {
+      const worst = BEHIND.filter(on => ratio(of(role), of(on)) < needs).sort((a, b) => ratio(of(role), of(a)) - ratio(of(role), of(b)))[0];
+      if (worst) out.push({ reading: true, say: `${WORDS[role]} ${role === 'fg-muted' ? 'are' : 'is'} hard to read on ${WORDS[worst]} in ${mode}`, fix: paint(role, i, bestOn(of(role), BEHIND.map(of), needs + 0.1)) });
+    }
+    if (ratio(of('accent'), of('bg')) < 3) out.push({ reading: true, say: `The accent hardly shows on the page in ${mode}`, fix: paint('accent', i, bestOn(of('accent'), [of('bg'), of('surface-sunken')], 3.2)) });
+    for (const role of ['success', 'warn', 'danger']) {
+      if (difference(of('accent'), of(role)) >= 0.06) continue;
+      const other = SIGNALS[role].map(h => { const [L, C] = lch(of(role)); return oklch(L, C, h); }).sort((a, b) => difference(b, of('accent')) - difference(a, of('accent')))[0];
+      const far = difference(other, of('accent')) >= 0.06;
+      out.push({ say: `The accent looks like ${WORDS[role]} in ${mode}`, fix: far ? paint(role, i, other) : null });
+    }
   }
+  if (theme.panel < Math.min(theme.radius, 12) - 4) out.push({ say: 'Panels are squarer than what’s in them', fix: t => ({ ...t, panel: Math.min(t.radius, 16) + 2 }) });
+  if (28 * theme.density < 24) out.push({ say: 'Small controls are hard to hit with a finger', fix: t => ({ ...t, density: 0.875 }) });
   return out;
+}
+/* the way that works: a page in the middle may need text to go lighter, or darker */
+function bestOn(hex, on, needs) {
+  const [L, C, h] = lch(hex), ways = [-0.01, 0.01].map(step => readable(L, C, h, on, needs, step));
+  const worst = c => Math.min(...on.map(bg => ratio(c, bg)));
+  return ways.sort((a, b) => (worst(b) >= needs) - (worst(a) >= needs) || (worst(a) >= needs ? difference(a, hex) - difference(b, hex) : worst(b) - worst(a)))[0];
 }

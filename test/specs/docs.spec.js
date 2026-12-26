@@ -4,10 +4,12 @@
  * `width` attributes must be honoured, and fields must be wide enough to use.
  */
 import { suite } from '../harness/core.js';
-import { makeTheme, randomName, problems, blend, surprise, distance, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
+import { mix, advice, blend, surprise, distance, difference, colorfulness, hueOf, lookName, lookOf, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
+import { PALETTES, TYPES, READY } from '../../docs/palettes.js';
+import { parse, contrast } from '../../src/shared/color.js';
 import { GROUPS, PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
-const PAGES = ['index.html', 'studio.html', 'forms-test.html', 'standalone.html'];
+const PAGES = ['index.html', 'studio.html', 'palettes.html', 'forms-test.html', 'standalone.html'];
 
 async function load(mount, page, hash = '') {
   const frame = await mount(`<iframe title="${page}" style="width:1280px;height:900px;border:0"></iframe>`);
@@ -142,15 +144,57 @@ suite('docs', ({ test, each }) => {
       await expect(() => shell.scrollerOf('main').scrollHeight > shell.scrollerOf('main').clientHeight).toBe(true);
     });
 
-  test('random themes: always readable, light and dark, also halfway through a fade; a name is a theme', async ({ expect }) => {
-    const names = Array.from({ length: 300 }, () => randomName());          // calm and bold ones
-    const themes = names.map(makeTheme);
-    await expect(themes.filter(t => problems(t).length).map(t => t.name)).toEqual([]);
-    await expect(themes.filter((t, i) => problems(blend(t, themes[(i + 1) % 300], 0.5)).length).map(t => t.name)).toEqual([]);
-    await expect(themeCSS(makeTheme('velvet-moss-42'))).toBe(themeCSS(makeTheme('velvet-moss-42')));
-    await expect(themeVars(blend(themes[0], themes[1], 1))).toEqual(themeVars(themes[1]));
-    await expect(problems(PLAIN)).toEqual([]);
-    await expect(distance(surprise(themes[0]), themes[0]) > distance(themes[0], themes[0])).toBe(true);
+  /* the rules every palette keeps, in every contrast it allows, light and dark */
+  test('palettes: text reads everywhere, no muddy page, and the accent is not mistaken for a meaning', async ({ expect }) => {
+    const wrong = [], ratio = (a, b) => contrast(parse(a), parse(b));
+    for (const [palette, { mood, contrasts, types }] of Object.entries(PALETTES)) for (const strength of contrasts) {
+      const { colors } = mix({ palette, contrast: strength }), needs = strength === 'bold' ? 7 : 4.5;
+      for (const i of [0, 1]) {
+        const c = role => colors[role][i], where = `${palette} ${strength} ${i ? 'dark' : 'light'}`;
+        for (const text of ['fg', 'fg-2', 'fg-muted']) for (const on of ['bg', 'surface', 'surface-raised', 'surface-sunken']) if (ratio(c(text), c(on)) < needs) wrong.push(`${where}: ${text} on ${on}`);
+        if (ratio(c('accent'), c('bg')) < 3) wrong.push(`${where}: the accent hardly shows`);
+        for (const role of ['success', 'warn', 'danger']) if (difference(c('accent'), c(role)) < 0.09) wrong.push(`${where}: the accent looks like ${role}`);
+        const color = colorfulness(c('bg')), hue = hueOf(c('bg'));
+        if (color > 0.03 && hue > 85 && hue < 135 && !(i === 0 && ratio(c('bg'), '#ffffff') < 1.3)) wrong.push(`${where}: a muddy page`);
+        if (mood !== 'vivid' && color > 0.06) wrong.push(`${where}: too colorful for ${mood}`);
+      }
+      if (types.some(t => !TYPES[t])) wrong.push(`${palette}: no such type`);
+    }
+    await expect(wrong).toEqual([]);
+    await expect(Object.keys(PALETTES).length >= 40).toBe(true);
+  });
+
+  test('mixing: chance picks only what suits; a name is a look; a fade stays readable; advice comes with a fix that works', async ({ expect }) => {
+    let seed = 1;
+    const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const themes = [PLAIN];
+    for (let i = 0; i < 300; i++) themes.push(surprise(themes.at(-1), random));
+    await expect(themes.filter(t => advice(t).length).map(t => t.name)).toEqual([]);
+    await expect(themes.slice(1).filter(({ look }) => { const p = PALETTES[look.palette]; return !p.types.includes(look.type) || !p.shapes.includes(look.shape) || !p.contrasts.includes(look.contrast); })).toEqual([]);
+    await expect([new Set(themes.map(t => t.name)).size > 140, new Set(themes.slice(1).map(t => t.look.palette)).size > 35]).toEqual([true, true]);
+    const halfway = themes.slice(1).filter((t, i) => advice(blend(themes[i], t, 0.5)).some(a => a.reading));
+    await expect(halfway.length <= 3).toBe(true);
+    const { palette, shape } = surprise(themes[5], random, { palette: 'Linen', shape: 'square' }).look;
+    await expect([palette, shape]).toEqual(['Linen', 'square']);
+    await expect(lookOf(lookName(themes[9].look))).toEqual(themes[9].look);
+    await expect([lookOf('fern')?.palette, lookOf('velvet-moss-42')]).toEqual(['Fern', null]);
+    await expect(themeVars(blend(themes[1], themes[2], 1))).toEqual(themeVars(themes[2]));
+    await expect(distance(themes[2], themes[1]) > 0).toBe(true);
+
+    let bad = { ...PLAIN, radius: 20, panel: 0, density: 0.7, colors: { ...PLAIN.colors, 'fg-muted': ['#c0c0c0', '#444444'], accent: ['#eeeeee', '#f04848'] } };
+    const said = advice(bad).map(a => a.say);
+    await expect(said.length >= 5).toBe(true);
+    for (let i = 0; i < 12 && advice(bad).some(a => a.fix); i++) bad = advice(bad).find(a => a.fix).fix(bad);
+    await expect(advice(bad).map(a => a.say)).toEqual([]);
+  });
+
+  test('theme/looks: the ready-made looks are what the studio makes', async ({ expect }) => {
+    const css = await Promise.all(Object.keys(READY).map(name => fetch(`../theme/looks/${name}.css`).then(r => r.text())));
+    await expect(Object.values(READY).filter((look, i) => !css[i].includes(themeCSS(mix(look)).split('\n').slice(1).join('\n')))).toEqual([]);
+  });
+
+  test('the plain theme is theme/tokens.css', async ({ expect }) => {
+    await expect(advice(PLAIN)).toEqual([]);
     const tokens = await (await fetch('../theme/tokens.css')).text();
     await expect(Object.entries(PLAIN.colors).filter(([role, [l, d]]) => !new RegExp(`--forgo-${role}:\\s+light-dark\\(${l}, ${d}\\)`).test(tokens)).map(([r]) => r)).toEqual([]);
   });
@@ -182,28 +226,41 @@ suite('docs', ({ test, each }) => {
     win.localStorage.removeItem('forgo-search-key');
   });
 
-  test('studio: the address is the theme; edits, Keep and Back', async ({ mount, expect }) => {
-    const { doc, win } = await load(mount, 'studio.html', '#name=candy-lagoon-21&radius=12&accent=ff0066-ff88aa');
+  test('studio: the address is the theme; parts, edits, Keep, Back and Fix it', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'studio.html', '#look=fern-editorial-pill&radius=12&accent=ff0066-ff88aa');
     const $ = id => doc.getElementById(id), css = () => $('css').getAttribute('code'), fire = (el, type) => el.dispatchEvent(new win.Event(type));
-    await expect(() => [$('name').textContent, css().includes('--forgo-accent: light-dark(#ff0066, #ff88aa)'), css().includes('--forgo-radius-control: 12px')]).toEqual(['candy-lagoon-21', true, true]);
-    const slider = doc.querySelector('[data-shape=radius]');
+    await expect(() => [$('name').textContent, css().includes('--forgo-accent: light-dark(#ff0066, #ff88aa)'), css().includes('--forgo-radius-control: 12px')]).toEqual(['Fern, editorial, pill', true, true]);
+    /* a part shows as chosen only while nothing it decides was changed */
+    await expect(() => [$('type').value, $('density').value, $('shape').value || '', doc.querySelector('.su-chip :checked')]).toEqual(['Editorial', 'regular', '', null]);
+    const slider = doc.querySelector('[data-number=radius]');
     slider.value = 3;
     fire(slider, 'input');
     await expect(() => [win.location.hash.includes('radius=3'), $('stage').style.getPropertyValue('--forgo-radius-control')]).toEqual([true, '3px']);
+    /* another part leaves changes by hand alone */
+    $('type').value = 'Mono';
+    fire($('type'), 'change');
+    await expect(() => [$('name').textContent, slider.value, css().includes('#ff0066')]).toEqual(['Fern, mono, pill', 3, true]);
     doc.querySelector('[data-keep=shape]').checked = true;
+    doc.querySelector('[data-keep=type]').checked = true;
     $('random').click();
-    await expect(() => $('name').textContent !== 'candy-lagoon-21').toBe(true);
-    await expect(() => slider.value).toBe(3);
+    await expect(() => [$('name').textContent.startsWith('Fern'), slider.value, $('type').value]).toEqual([false, 3, 'Mono']);
     $('back').click();
-    await expect(() => $('name').textContent).toBe('candy-lagoon-21');
-    $('start').value = 'Poster';
+    await expect(() => $('name').textContent).toBe('Fern, mono, pill');
+    doc.querySelector('.su-chip [value=Linen]').click();
+    await expect(() => [doc.querySelector('.su-chip :checked')?.value, css().includes('#ff0066')]).toEqual(['Linen', false]);
+    $('start').value = 'terminal';
     fire($('start'), 'change');
-    await expect(() => css().includes('color-scheme: light')).toBe(true);
-    const page = doc.querySelector('[data-role=fg]');
-    page.value = '#eeeeee';
-    fire(page, 'input');
-    await expect(() => $('health').textContent.startsWith('Hard to read')).toBe(true);
-    await expect(() => $('health').textContent).toMatch(/fg on/);
+    await expect(() => [$('name').textContent, $('shape').value]).toEqual(['Terminal, mono, square', 'square']);
+    await expect(() => $('advice').textContent).toBe('Easy to read, light and dark.');
+    const hint = doc.querySelector('[data-role=fg-muted]');
+    hint.value = '#dddddd';
+    fire(hint, 'input');
+    await expect(() => $('advice').textContent).toMatch(/Hints are hard to read on highlighted rows in light/);
+    $('advice').querySelector('forgo-button').click();
+    await expect(() => $('advice').textContent).toBe('Easy to read, light and dark.');
+    /* an address from before looks had names still opens on something */
+    win.location.hash = '#name=velvet-moss-42';
+    await expect(() => /^\w+, \w+, \w+$/.test($('name').textContent)).toBe(true);
   });
 
   test('landing: the film plays every scene without a fault, never takes the focus, and pauses; another look, or plain', async ({ mount, note, expect }) => {

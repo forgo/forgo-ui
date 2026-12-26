@@ -102,7 +102,7 @@ const styles = css`
   .control::before { ${fieldLine('0')} }
   .field {
     ${onLine} flex: 1; min-width: 0; height: 100%; box-sizing: border-box; text-overflow: ellipsis;
-    padding: 0 ${fieldPad('var(--forgo-combobox-h, var(--_size-h, 32px))', 'var(--forgo-combobox-radius, var(--forgo-radius-control, 4px))')}; border: 0; outline: none; background: none; color: inherit; font: inherit;
+    padding: 0 ${fieldPad('var(--forgo-combobox-h, var(--_size-h, 32px))', 'var(--forgo-combobox-radius, var(--forgo-radius-control, 4px))')}; border: 0; outline: none; background: none; color: inherit; font: inherit; font-weight: normal;
   }
   .field::placeholder { color: var(--forgo-combobox-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .control:has(.field:focus-visible) {

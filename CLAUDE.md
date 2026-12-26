@@ -125,12 +125,12 @@ src/shared/                behaviour shared across components — each with a sp
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, shape, commands, shortcut, file-type, text, escape
-theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
-docs/                      landing, studio (themes), forms-test, standalone; component.html?name=<x> shows
+theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated)
+docs/                      landing, studio and palettes (themes; the parts are palettes.js, mixed by theme-make.js), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
-scripts/                   lint-tokens.mjs, check-tenets.mjs, build-manifest.mjs
+scripts/                   lint-tokens.mjs, check-tenets.mjs, build-manifest.mjs, build-looks.mjs
 custom-elements.json       the API (generated from the JSDoc headers; drives the docs)
 ```
 
@@ -201,6 +201,7 @@ any future cross-component geometry.
 - `npm run dev` — `scripts/serve.mjs` (no-store); http://localhost:8000/ (docs), `/test/` (visual test runner)
 - `npm run tokens` — regenerate `theme/tokens.json`
 - `npm run lint` — token contract, manifest freshness + docs/code agreement, tenets
+- `npm run looks` — regenerate `theme/looks/` after touching `docs/palettes.js` or `docs/theme-make.js`
 - `npm run manifest` — regenerate `custom-elements.json` after touching a header
 - `npm test` — headless Chrome, trusted (CDP) input; `-- --driver=synthetic` for synthetic;
   `-- --grep=<text>`; `-- --runner` runs through the visual runner UI (self-test)

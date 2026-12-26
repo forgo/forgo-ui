@@ -104,7 +104,7 @@ let view = { look() {}, wearing() {}, echo() {} }, worn = PLAIN;
 const set = (name, value) => { root.style.setProperty(name, value); view.echo(name, value); };
 
 function dress(theme) {
-  for (const [name, value] of Object.entries({ ...themeVars(theme), '--forgo-density': '1.2' })) root.style.setProperty(name, value);
+  for (const [name, value] of Object.entries({ ...themeVars(theme), '--forgo-density': '1.2', '--forgo-text-scale': '1' })) root.style.setProperty(name, value);
   worn = theme;
 }
 

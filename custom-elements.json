@@ -9039,7 +9039,7 @@
             },
             {
               "name": "--forgo-switch-thumb-checked",
-              "default": "white",
+              "default": "white, or black on a very light accent",
               "description": ""
             },
             {

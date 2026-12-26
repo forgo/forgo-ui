@@ -28,6 +28,21 @@ const HTML = `
   <forgo-radio-group aria-label="Roast" value="medium" orientation="horizontal"><option value="light">Light</option><option value="medium">Medium</option><option value="dark">Dark</option></forgo-radio-group>
   <forgo-slider aria-label="Volume" value="64" show-value></forgo-slider>
   <div class="st-row"><forgo-checkbox checked>Free shipping</forgo-checkbox><forgo-menu placement="bottom-start"><forgo-button>More</forgo-button><forgo-menu-item icon="pencil">Rename</forgo-menu-item><forgo-menu-item icon="copy">Duplicate</forgo-menu-item></forgo-menu></div>
+</section>
+<section class="st-card st-wide">
+  <div class="st-row st-between"><h3>Invite people</h3><forgo-badge count="4" label="invited"></forgo-badge></div>
+  <div class="st-form">
+    <label>Email <forgo-input type="email" aria-label="Email" placeholder="ada@example.com"></forgo-input></label>
+    <label>Role <forgo-combobox aria-label="Role" value="Can edit and publish everything"><option>Can look</option><option>Can comment</option><option>Can edit and publish everything</option></forgo-combobox></label>
+    <label>Seats <forgo-number-field aria-label="Seats" value="3"></forgo-number-field></label>
+  </div>
+  <p class="st-hint">They get an email with a link that works for seven days.</p>
+  <div class="st-list">
+    <span>Augusta Ada King, Countess of Lovelace</span><small>Joined 3 March</small><span><forgo-badge size="sm">Owner</forgo-badge></span>
+    <span>Grace Hopper</span><small>Joined yesterday</small><span><forgo-badge size="sm" intent="accent">Editor</forgo-badge></span>
+    <span>Linus</span><small>Hasn’t answered</small><span><forgo-badge size="sm" intent="warn">Invited</forgo-badge></span>
+    <span>Radia Perlman</span><small>Joined 12 April</small><span><forgo-badge size="sm">Reader</forgo-badge></span>
+  </div>
 </section>`;
 
 export function buildStage(element) {

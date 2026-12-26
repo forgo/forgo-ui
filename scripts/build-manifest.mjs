@@ -162,6 +162,7 @@ function inWords(raw) {
   const css = sizes(raw);
   const [, expr] = /^\$\{([^}]*)\}$/.exec(css) || [];
   const [, tinted] = /^\$\{tint\('(\w+)'/.exec(css) || [];
+  if (/^\$\{knob\(/.test(css)) return 'white, or black on a very light accent';
   if (tinted) return `a tint of --forgo-${tinted}`;
   if (expr) {
     const [, fn, name] = /^(\w+)\('(\w+)'\)$/.exec(expr) || [];

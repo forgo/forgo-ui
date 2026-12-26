@@ -59,7 +59,7 @@ const styles = css`
     ${onLine} height: 100%; box-sizing: border-box;
     width: 8ch; flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
     color: var(--forgo-number-field-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font: inherit; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); font-variant-numeric: tabular-nums;
+    font: inherit; font-weight: normal; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); font-variant-numeric: tabular-nums;
   }
   button {
     display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 32px)) - 2px); padding: 0;
