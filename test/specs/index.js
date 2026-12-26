@@ -68,6 +68,8 @@ import './shared-list-keys.spec.js';
 import './shared-look.spec.js';
 import './shared-shape.spec.js';
 import './shared-kinds.spec.js';
+import './shared-one-time-code.spec.js';
+import './pin-input.spec.js';
 import './legibility.spec.js';
 import './looks.spec.js';
 import './shared-match.spec.js';

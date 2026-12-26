@@ -46,6 +46,24 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Enter takes the match</h3>
+      <p>
+        Type “rea”. By default Enter keeps what you typed. With <code>enter-picks="only"</code> it takes the last option left, marked ↵, and
+        with <code>"best"</code> the strongest one at any time. Meant “rea” after all? <kbd>Backspace</kbd> gives it back.
+      </p>
+      <template>
+<forgo-combobox aria-label="Skill" placeholder="Keeps “rea”">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-combobox>
+<forgo-combobox aria-label="Skill" enter-picks="only" placeholder="The only one left">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-combobox>
+<forgo-combobox aria-label="Skill" enter-picks="best" placeholder="The best match">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-combobox>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Suggestions from a server</h3>
       <p>Give it a <code>source</code>. It waits for a pause in typing and cancels the question before if a newer one comes. Loading, nothing found
         and errors are all shown.</p>

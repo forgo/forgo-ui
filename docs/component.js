@@ -27,6 +27,8 @@ import { initPlaygrounds } from './playground.js';
 import { navLinks, PAGES, labelOf } from './nav.js';
 import { LOOKS, lookCSS } from './looks.js';
 import { addSearch, slug } from './search.js';
+import { addLookSwitch } from './look-switch.js';
+import { cleanVars, themeVars, PLAIN } from './theme-make.js';
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -78,7 +80,7 @@ function looks(section) {
   const own = Object.fromEntries([...section.querySelectorAll('style[data-look]')].map(s => [s.dataset.look, s.textContent]));
   const box = el('div', { class: 'looks' });
   const all = Object.keys(LOOKS).map((name, i) => {
-    const card = el('div', { class: `look look-${name.toLowerCase()}`, role: 'group', 'aria-label': name }, document.importNode(demo.content, true));
+    const card = el('div', { class: `look look-${name.toLowerCase()}`, role: 'group', 'aria-label': name, 'data-theme': '' }, document.importNode(demo.content, true));
     for (const type of ['focusin', 'pointerdown']) card.addEventListener(type, () => choose(i));
     return { name, css: lookCSS(name, own[name]), card };
   });
@@ -90,7 +92,9 @@ function looks(section) {
     code.setAttribute('code', all[i].css);
   }
   pick.addEventListener('change', () => choose(Number(pick.value)));
-  box.append(el('style', { text: all.map(l => l.css).join('\n') }), el('div', { class: 'look-grid' }, ...all.map(l => l.card)), pick, code);
+  /* each card starts from the library's own look, whatever the page wears */
+  const plain = `.look {\n${Object.entries({ ...cleanVars(), ...themeVars(PLAIN) }).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
+  box.append(el('style', { text: [plain, ...all.map(l => l.css)].join('\n') }), el('div', { class: 'look-grid' }, ...all.map(l => l.card)), pick, code);
   demo.replaceWith(box);
   section.querySelectorAll('style[data-look]').forEach(s => s.remove());
   choose(0);
@@ -200,5 +204,6 @@ function fit() {
 }
 
 addSearch(document.querySelector('.showcase-topbar-actions'));
+addLookSwitch(document.querySelector('.showcase-topbar-actions'));
 
 export const ready = customElements.whenDefined('forgo-layout').then(build).then(fit);

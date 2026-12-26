@@ -26,7 +26,8 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .doc-hero .example-preview {
   align-items: center; justify-content: center; min-height: 240px; padding: 40px 24px; gap: 28px;
   border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel);
-  background: radial-gradient(color-mix(in srgb, var(--forgo-fg) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px, var(--forgo-surface-sunken);
+  /* dots at the edges only: some looks have see-through fields */
+  background: radial-gradient(closest-side, var(--forgo-surface-sunken) 72%, transparent), radial-gradient(color-mix(in srgb, var(--forgo-fg) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px, var(--forgo-surface-sunken);
 }
 .example-fold { --forgo-accordion-border: transparent; --forgo-accordion-font-size: var(--forgo-font-size-sm); --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-heading-pad: 4px 0; }
 
@@ -92,3 +93,11 @@ section > h2 + p + .doc-tag { margin-top: 0; }
 .doc .pg-stage > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 260px; }
 .doc .pg-stage > forgo-textarea { width: min(100%, 360px); }
 .doc p code { padding: 1px 5px; font-size: 0.85em; white-space: nowrap; }
+/* one that needs the room: its settings go under it, in columns */
+.playground[data-wide] { grid-template-columns: minmax(0, 1fr); }
+.playground[data-wide] .pg-main { display: contents; }
+.playground[data-wide] :is(.pg-side, .pg-code) { order: 1; }
+.playground[data-wide] .pg-stage { padding: 0; overflow: hidden; }
+.playground[data-wide] .pg-toolbar { justify-content: space-between; }
+.playground[data-wide] .pg-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px 28px; align-items: start; max-height: none; }
+.playground .pg-presets + .pg-theme { margin-inline-start: auto; }

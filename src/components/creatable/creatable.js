@@ -105,6 +105,7 @@ export class ForgoCreatable extends FormControl {
     this._ghost.className = 'forgo-combo-pill forgo-creatable-ghost';
     this._ghost.style.display = 'none';
     this._ghost.setAttribute('aria-hidden', 'true');
+    this._ghost.append(Object.assign(document.createElement('span'), { className: 'forgo-combo-pill-text' }));      // built like a real pill, so it sits like one
     this._pillArea.appendChild(this._ghost);
 
     this._phEl = document.createElement('span');
@@ -135,7 +136,10 @@ export class ForgoCreatable extends FormControl {
     this._input.type = 'text';
     this._input.placeholder = ph;
     this._input.setAttribute('aria-label', 'Add value');
-    inputWrap.appendChild(this._input);
+    let box = document.createElement('div');
+    box.className = 'forgo-combo-search-field';
+    box.append(this._input);
+    inputWrap.appendChild(box);
     dr.appendChild(inputWrap);
 
     this._feedbackEl = document.createElement('div');
@@ -248,8 +252,7 @@ export class ForgoCreatable extends FormControl {
       if (this._delim && v.indexOf(this._delim) !== -1) { this._commitMulti(v); return; }
       /* Update ghost text but clear invalid state until validation resolves */
       let text = v.trim();
-      this._ghost.textContent = text;
-      this._ghost.style.display = this.open ? '' : 'none';
+      this._setGhost(text);
       this._ghost.classList.remove('invalid');
       if (this._validateDebounce > 0) {
         clearTimeout(this._validateTimer);
@@ -322,9 +325,6 @@ export class ForgoCreatable extends FormControl {
     if (!this._built || this.open || isDisabled(this)) return;
     this._trigger.setAttribute('aria-expanded', 'true');
     this._phEl.style.display = 'none';
-    this._pillArea.style.display = '';
-    this._ghost.style.display = '';
-    this._ghost.textContent = '';
     this._floating.open();
     this._dismiss.enable();
     this._syncFeedback();
@@ -343,7 +343,7 @@ export class ForgoCreatable extends FormControl {
     this._trigger.setAttribute('aria-expanded', 'false');
     this._floating.close();
     this._dismiss.disable();
-    this._ghost.style.display = 'none';
+    this._setGhost('');
     this._syncPlaceholder();
   }
 
@@ -461,7 +461,7 @@ export class ForgoCreatable extends FormControl {
   _syncPlaceholder() {
     _comboFormSync(this, this._internals, this._values, this._trigger, this._delim || ',');
     let hasPills = this._values.length > 0;
-    this._pillArea.style.display = hasPills ? '' : 'none';
+    this._pillArea.style.display = hasPills || this._ghost.style.display !== 'none' ? '' : 'none';
     if (!this.open) {
       this._phEl.textContent = hasPills ? '' : this._ph;
       this._phEl.style.display = hasPills ? 'none' : '';
@@ -472,10 +472,16 @@ export class ForgoCreatable extends FormControl {
     announce(this._live, text);
   }
 
+  /* what's being typed, as the pill it would become */
+  _setGhost(text) {
+    this._ghost.firstChild.textContent = text;
+    this._ghost.style.display = this.open && text ? '' : 'none';
+    if (this._values.length === 0) this._pillArea.style.display = this._ghost.style.display;
+  }
+
   _syncGhost() {
     let text = this._input.value.trim();
-    this._ghost.textContent = text;
-    this._ghost.style.display = this.open ? '' : 'none';
+    this._setGhost(text);
     /* Ghost reflects invalid state from the feedback area (which handles
        both sync and async validation) plus the local duplicate check */
     let invalid = false;

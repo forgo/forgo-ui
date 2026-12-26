@@ -83,12 +83,21 @@ Close to the old look, still readable:
 - An outlined icon button is now the plain button's twin.
 - Text on a solid color of middling lightness is always black or white; it could come out gray.
 
+### Fixed
+- Creatable: its field looks like every other, and the entry being typed sits level with the rest.
+- Tree: with `selection="none"`, what was selected before no longer looks selected.
+
 ### Color picker
 - The color square is never rounded: `--forgo-color-picker-radius` is gone.
 - A copy button (part `copy`, events `copy`, `copy-error`) copies the color as written: hex, `rgb()` or `hsl()`. Pasting a whole color works in any box.
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-pin-input`**: a one-time code or a PIN, one box per character. Paste the code, or the whole message it came in, with any box
+  active; autofill, security keys, `mask`, `group`, `auto-submit`. `shared/one-time-code.js` finds the code.
+- **The docs wear any ready-made look** (the select in the top bar), so every example can be seen in it.
+- Layout: sides slide open and shut; `--forgo-layout-shadow-scrolled` lifts a header while content is under it; `:state(main-scrolled)`.
+- Tabs: `justify="center"`; `justify` and `span` work in columns too, where words now start at the left.
 - **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
   `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
 - **Theme studio** (`docs/studio.html`): a look is a palette, type, shape, density and contrast, made by hand to suit each other; mix

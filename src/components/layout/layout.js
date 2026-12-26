@@ -86,6 +86,7 @@
  * @cssstate resizing - A handle is being dragged.
  * @cssstate left-collapsed - The left column is collapsed.
  * @cssstate right-collapsed - The right column is collapsed.
+ * @cssstate main-scrolled - The main column isn't at its top (also left-scrolled, right-scrolled).
  */
 import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
@@ -127,9 +128,9 @@ const styles = css`
     display: grid; min-height: 0; min-width: 0; overflow: clip;
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns:
-      min(var(--_lw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - var(--_rw, 0px) - 2 * var(--_hs))))
+      min(var(--_forgo-lw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - var(--_forgo-rw, 0px) - 2 * var(--_hs))))
       var(--_lh, 0px) minmax(0, 1fr) var(--_rh, 0px)
-      min(var(--_rw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - 2 * var(--_hs))));
+      min(var(--_forgo-rw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - 2 * var(--_hs))));
   }
   .col { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: clip; }
   .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); }
@@ -144,6 +145,16 @@ const styles = css`
   :host(:not(:state(slot-right-header))) .right > .col-header,
   :host(:not(:state(slot-right-footer))) .right > .col-footer { display: none; }
   .col[data-collapsed] { visibility: hidden; }
+  /* content passing under a header or over a footer: a theme can lift them (--forgo-layout-shadow-scrolled) */
+  .header, .footer, .col-header, .col-footer { position: relative; z-index: 1; transition: box-shadow var(--forgo-layout-transition, var(--forgo-transition-slow, 250ms ease)); }
+  .col-header, .col-footer { background: inherit; }
+  ${['left', 'main', 'right'].map(r => `:host(:state(${r}-scrolled)) .${r} > .col-header`).join(', ')},
+  :host(:state(main-scrolled):not(:state(slot-main-header))) .header { box-shadow: var(--forgo-layout-shadow-scrolled, none); }
+  /* a side slides open and shut; a column that's new is just there */
+  .body.moves { transition: --_forgo-lw var(--forgo-layout-transition, var(--forgo-transition-slow, 250ms ease)), --_forgo-rw var(--forgo-layout-transition, var(--forgo-transition-slow, 250ms ease)); }
+  .body.moves .col { transition: visibility 0s; }
+  .body.moves .col[data-collapsed] { transition: visibility 0s var(--_out, 200ms); }
+  :host(:state(resizing)) .body.moves { transition: none; }
 
   .handle {
     position: relative; z-index: 1; outline: none; touch-action: none;
@@ -162,6 +173,9 @@ const styles = css`
   :host(:state(resizing)) { user-select: none; cursor: col-resize; }
   @media (prefers-reduced-motion: reduce) { .handle { transition: none; } }
 `;
+
+/* registered, so a width can move from one number to the next */
+for (const name of ['--_forgo-lw', '--_forgo-rw']) { try { CSS.registerProperty({ name, syntax: '<length>', inherits: true, initialValue: '0px' }); } catch { /* already, or not supported: the sides then jump */ } }
 
 const SIDES = ['left', 'right'];
 const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
@@ -212,6 +226,10 @@ export class ForgoLayout extends ForgoBase {
     trackSlots(this, this._internals);
     for (const slot of root.querySelectorAll('slot')) slot.addEventListener('slotchange', () => this._sync());
     this._measure = frameThrottle(() => this._publish());
+    for (const region of ['left', 'main', 'right']) {
+      const scroller = this.scrollerOf(region);
+      scroller.addEventListener('scroll', () => setState(this._internals, `${region}-scrolled`, scroller.scrollTop > 0), { passive: true });
+    }
   }
 
   connectedCallback() {
@@ -271,12 +289,15 @@ export class ForgoLayout extends ForgoBase {
       if (collapsed && !wasCollapsed) this._rescueFocus(side);
       colEl.toggleAttribute('data-collapsed', collapsed);
       colEl.inert = collapsed;
-      s.setProperty(`--_${side[0]}w`, present && !collapsed ? `${this._sizeOf(side)}px` : '0px');
+      s.setProperty(`--_forgo-${side[0]}w`, present && !collapsed ? `${this._sizeOf(side)}px` : '0px');
       /* the handle: a border when there's a column, a real separator when resizable (kept while collapsed) */
       s.setProperty(`--_${side[0]}h`, present && (!collapsed || resizable) ? 'var(--_hs)' : '0px');
       this._syncHandle(side, resizable);
       setState(this._internals, `${side}-collapsed`, collapsed);
       if (collapsed !== wasCollapsed && this.isConnected && this._synced) {
+        this._body.classList.add('moves');
+        clearTimeout(this._still);
+        this._still = setTimeout(() => this._body.classList.remove('moves'), 800);
         this.dispatchEvent(new CustomEvent('toggle', { bubbles: true, detail: { side, collapsed } }));
       }
     }

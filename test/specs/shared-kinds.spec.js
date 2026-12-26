@@ -12,6 +12,9 @@ const FIELDS = {
   'number-field': ['<forgo-number-field aria-label="F"></forgo-number-field>', inner('.control')],
   'date-picker': ['<forgo-date-picker aria-label="F"></forgo-date-picker>', inner('.control')],
   select: [`<forgo-select aria-label="F">${OPT}</forgo-select>`, inner('.forgo-combo')],
+  'pin-input': ['<forgo-pin-input aria-label="F"></forgo-pin-input>', inner('.box')],
+  creatable: ['<forgo-creatable aria-label="F"></forgo-creatable>', inner('.forgo-combo')],
+  'creatable’s entry': ['<forgo-creatable aria-label="F"></forgo-creatable>', inner('.forgo-combo-search-field'), h => h.show()],
   tags: ['<forgo-tags aria-label="F"></forgo-tags>', inner('.forgo-combo')],
   'code-editor': ['<forgo-code-editor aria-label="F"></forgo-code-editor>', inner('.frame')],
   'the color picker’s': ['<forgo-color-picker aria-label="F"></forgo-color-picker>', inner('.field-box')],
@@ -74,5 +77,21 @@ suite('shared/kinds', ({ test, each }) => {
   test('pressing moves only what can be pressed', async ({ mount, expect }) => {
     const b = await show(mount, '--forgo-button-press: translateY(3px)', ['<forgo-button disabled>B</forgo-button>', inner('button')]);
     await expect(() => css(b, 'transform')).toBe('none');
+  });
+
+  /* a control a component forgot to dress looks like the browser's own */
+  const OPEN = { 'forgo-creatable': h => h.show(), 'forgo-select': h => h.show(), 'forgo-multiselect': h => h.show(), 'forgo-command': h => h.show(), 'forgo-date-picker': h => h.show(), 'forgo-datetime-picker': h => h.show(), 'forgo-color-swatch': h => h.show(), 'forgo-drawer': h => h.show(), 'forgo-tabs-line': h => h.setAttribute('overflow', '') };
+  const ALL = ['accordion-item', 'alert', 'button', 'checkbox', 'code', 'code-editor', 'color-picker', 'color-swatch', 'combobox', 'command', 'copy-button', 'creatable', 'date-picker', 'datetime-picker', 'drawer', 'file-drop', 'icon-button', 'input', 'multiselect', 'number-field', 'pin-input', 'segmented', 'select', 'switch', 'tabs-line', 'tags', 'textarea', 'time-picker'].map(t => `forgo-${t}`);
+  each(ALL.map(tag => ({ tag })), r => `${r.tag}: no native control left as the browser draws it`, async ({ mount, expect }, { tag }) => {
+    const box = await mount(`<div data-theme="dark"><${tag} aria-label="x" label="x" dismissible removable eyedropper type="${tag === 'forgo-input' ? 'password' : ''}">${/segmented|select|combo/.test(tag) ? OPT : ''}</${tag}><button>x</button><input></div>`);
+    const host = box.firstElementChild, bare = Object.fromEntries([...box.children].slice(1).map(e => [e.localName, getComputedStyle(e)]));
+    OPEN[tag]?.(host);
+    await new Promise(r => setTimeout(r, 60));
+    const left = [...host.shadowRoot.querySelectorAll('button, input')].filter(e => {
+      const s = getComputedStyle(e), native = bare[e.localName];
+      return s.display !== 'none' && s.opacity !== '0' && e.type !== 'file' && (/(in|out)set/.test(s.borderTopStyle) || (s.backgroundColor === native.backgroundColor && s.borderTopWidth === native.borderTopWidth && s.borderTopWidth !== '0px'));
+    });
+    await expect(left.map(e => `${e.localName}.${e.className}`)).toEqual([]);
+    host.hide?.();
   });
 });

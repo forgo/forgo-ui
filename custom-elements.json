@@ -5932,8 +5932,18 @@
               "description": ""
             },
             {
+              "name": "--forgo-layout-shadow-scrolled",
+              "default": "none",
+              "description": ""
+            },
+            {
               "name": "--forgo-layout-side-bg",
               "default": "--forgo-surface-sunken",
+              "description": ""
+            },
+            {
+              "name": "--forgo-layout-transition",
+              "default": "--forgo-transition-slow",
               "description": ""
             }
           ],
@@ -5949,6 +5959,10 @@
             {
               "name": "right-collapsed",
               "description": "The right column is collapsed."
+            },
+            {
+              "name": "main-scrolled",
+              "description": "The main column isn't at its top (also left-scrolled, right-scrolled)."
             }
           ],
           "commands": [
@@ -7065,6 +7079,274 @@
           "declaration": {
             "name": "ForgoNumberField",
             "module": "src/components/number-field/number-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/pin-input/pin-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoPinInput",
+          "tagName": "forgo-pin-input",
+          "customElement": true,
+          "summary": "A field for a short code, one box per character: a one-time code from a text, an email, an authenticator app or a security key, or a PIN.",
+          "description": "<forgo-pin-input name=\"code\" aria-label=\"Code from your email\"></forgo-pin-input>\n  <forgo-pin-input length=\"4\" mask aria-label=\"PIN\"></forgo-pin-input>\n  <forgo-pin-input length=\"8\" group=\"4\" characters=\"any\" uppercase aria-label=\"Recovery code\"></forgo-pin-input>\n\nIt's one real text field drawn as boxes, so everything that fills in a code works: the\nphone's \"from Messages\" suggestion, password managers, a security key that types, and\npaste. Paste a code, or the whole message it came in, with any box active: a full code\nfills every box from the first. Typing over a character replaces it.\n\nKeyboard: ← → Home End move between boxes; Backspace deletes; Enter submits the form.",
+          "attributes": [
+            {
+              "name": "length",
+              "type": {
+                "text": "number"
+              },
+              "default": "6",
+              "description": "How many characters."
+            },
+            {
+              "name": "characters",
+              "type": {
+                "text": "'digits'|'letters'|'any'"
+              },
+              "default": "digits",
+              "description": "What may be typed (any: letters and digits). Digits bring up the number pad on phones."
+            },
+            {
+              "name": "uppercase",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Letters become capitals."
+            },
+            {
+              "name": "group",
+              "type": {
+                "text": "number"
+              },
+              "description": "A wider space after every so many boxes: 3 shows 123 456."
+            },
+            {
+              "name": "mask",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Show dots instead of the characters."
+            },
+            {
+              "name": "auto-submit",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Submit the form as soon as the last box is filled."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: The value; also the reset default."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "One character, shown in every empty box, such as \"0\" (not the native placeholder)."
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "default": "one-time-code",
+              "description": "Native: Autofill hint; \"off\" for a PIN people know by heart."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Read-only."
+            },
+            {
+              "name": "autofocus",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Focus on connect."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size on the shared control scale (not the native size)."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Form field name."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Must be filled in to submit."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Disabled (also via <fieldset disabled>)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's typed so far."
+            },
+            {
+              "kind": "field",
+              "name": "complete",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Is every box filled?"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement|null"
+              },
+              "description": "The owning form."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "Show an error and select what's typed, so typing starts over (also clearError())."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "signature": "checkValidity()",
+              "description": "Validity, like native controls (also reportValidity())."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "The value changed."
+            },
+            {
+              "name": "change",
+              "description": "Committed: filled in completely, or left."
+            },
+            {
+              "name": "complete",
+              "description": "The last box was filled (detail { value }). preventDefault() stops auto-submit."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "boxes",
+              "description": "The row."
+            },
+            {
+              "name": "box",
+              "description": "One box."
+            },
+            {
+              "name": "error",
+              "description": "The error message."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-pin-input-bg",
+              "default": "--forgo-field-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-border",
+              "default": "--forgo-field-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-focus-ring",
+              "default": "--forgo-field-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-font-size",
+              "default": "calc(var(--_size-text, 0.875rem) * 1.15)",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-gap",
+              "default": "6px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-group-gap",
+              "default": "12px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-h",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-radius",
+              "default": "--forgo-field-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-w",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-weight",
+              "default": "--forgo-weight-medium",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "complete",
+              "description": "Every box is filled."
+            },
+            {
+              "name": "invalid",
+              "description": "It has an error."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-pin-input",
+          "declaration": {
+            "name": "ForgoPinInput",
+            "module": "src/components/pin-input/pin-input.js"
           }
         }
       ]
@@ -9549,21 +9831,21 @@
               "type": {
                 "text": "'fill'|'fit-content'"
               },
-              "description": "Tab widths."
+              "description": "Tab widths: share the whole row, or only as wide as their words. In a column: the whole width, or as wide as the longest."
             },
             {
               "name": "justify",
               "type": {
-                "text": "'left'|'right'"
+                "text": "'left'|'center'|'right'"
               },
-              "description": "Align the tabs."
+              "description": "Where the tabs sit in the row; where the words sit in tabs that fill it, or in a column (default: center; in a column, left)."
             },
             {
               "name": "overflow",
               "type": {
                 "text": "'menu'|'scroll'|'scroll-menu'"
               },
-              "description": "When the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
+              "description": "In a row, when the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -9804,21 +10086,21 @@
               "type": {
                 "text": "'fill'|'fit-content'"
               },
-              "description": "Tab widths."
+              "description": "Tab widths: share the whole row, or only as wide as their words. In a column: the whole width, or as wide as the longest."
             },
             {
               "name": "justify",
               "type": {
-                "text": "'left'|'right'"
+                "text": "'left'|'center'|'right'"
               },
-              "description": "Align the tabs."
+              "description": "Where the tabs sit in the row; where the words sit in tabs that fill it, or in a column (default: center; in a column, left)."
             },
             {
               "name": "overflow",
               "type": {
                 "text": "'menu'|'scroll'|'scroll-menu'"
               },
-              "description": "When the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
+              "description": "In a row, when the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -10053,21 +10335,21 @@
               "type": {
                 "text": "'fill'|'fit-content'"
               },
-              "description": "Tab widths."
+              "description": "Tab widths: share the whole row, or only as wide as their words. In a column: the whole width, or as wide as the longest."
             },
             {
               "name": "justify",
               "type": {
-                "text": "'left'|'right'"
+                "text": "'left'|'center'|'right'"
               },
-              "description": "Align the tabs."
+              "description": "Where the tabs sit in the row; where the words sit in tabs that fill it, or in a column (default: center; in a column, left)."
             },
             {
               "name": "overflow",
               "type": {
                 "text": "'menu'|'scroll'|'scroll-menu'"
               },
-              "description": "When the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
+              "description": "In a row, when the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",

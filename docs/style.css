@@ -102,6 +102,7 @@ kbd {
 }
 .showcase-brand-ui { color: var(--forgo-accent); }
 .showcase-toplink {
+  white-space: nowrap;
   font-size: var(--forgo-font-size-sm);
   color: var(--forgo-fg-2);
   text-decoration: none;

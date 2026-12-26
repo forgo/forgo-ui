@@ -129,9 +129,10 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, cut-text, tip, shape, kinds, commands, shortcut, file-type, text, escape
+                           overflow-items, cut-text, tip, shape, kinds, one-time-code, commands, shortcut, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated)
-docs/                      landing, studio and palettes (themes; the parts are palettes.js and characters.js, mixed by theme-make.js), forms-test, standalone; component.html?name=<x> shows
+docs/                      (the top bar's look switch dresses every page in theme/looks/*: check new pages in a few)
+                           landing, studio and palettes (themes; the parts are palettes.js and characters.js, mixed by theme-make.js), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component

@@ -44,6 +44,18 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>How eager, and when it closes</h3>
+      <p><code>enter-picks="best"</code> takes the strongest match before it’s the only one. <code>close-on="pick"</code> closes after each choice.</p>
+      <template>
+<forgo-multiselect aria-label="Skills" enter-picks="best" placeholder="The best match">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-multiselect>
+<forgo-multiselect aria-label="Skills" close-on="pick" placeholder="One at a time">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-multiselect>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>In a form</h3>
       <p>Every choice is submitted under the same name, as a native multiple select does.</p>
       <template>

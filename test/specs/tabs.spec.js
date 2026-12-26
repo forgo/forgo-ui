@@ -248,4 +248,20 @@ suite('forgo-tabs', api => {
     }
     await expect(bottoms[1]).toBe(bottoms[0]);
   });
+
+  each(['line', 'box', 'folder'].flatMap(style => ['horizontal', 'vertical'].map(way => ({ style, way }))), r => `forgo-tabs-${r.style}, ${r.way}: justify and span show`, async ({ mount, expect }, { style, way }) => {
+    const box = await mount(`<div style="width:400px"><forgo-tabs-${style} aria-label="T" value="a" orientation="${way}" style="width:100%"><forgo-tab value="a">Aa</forgo-tab><forgo-tab value="b">Bbbbb</forgo-tab></forgo-tabs-${style}></div>`);
+    const tabs = box.firstElementChild, tab = tabs.children[0];
+    /* where the word sits, as a share of the space it has */
+    const word = () => { const l = tab.shadowRoot.querySelector('.label').getBoundingClientRect(), o = tabs.getBoundingClientRect(); return Math.round(l.left - o.left); };
+    const seen = {};
+    for (const justify of ['left', 'center', 'right']) { tabs.setAttribute('justify', justify); await new Promise(r => setTimeout(r, 30)); seen[justify] = word(); }
+    await expect(seen.left < seen.center && seen.center < seen.right).toBe(true);
+    tabs.setAttribute('span', 'fill');
+    await expect(() => Math.round(tab.getBoundingClientRect().width) >= (way === 'vertical' ? 380 : 180)).toBe(true);
+    for (const justify of ['left', 'center', 'right']) { tabs.setAttribute('justify', justify); await new Promise(r => setTimeout(r, 30)); seen[justify] = word(); }
+    await expect(seen.left < seen.center && seen.center < seen.right).toBe(true);
+    tabs.setAttribute('span', 'fit-content');
+    await expect(() => tab.getBoundingClientRect().width < 120).toBe(true);
+  });
 });

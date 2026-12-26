@@ -97,7 +97,6 @@ export const comboTriggerStyles = css`
     border: 1px dashed ${rest('accent')};
     color: ${text('accent')};
   }
-  .forgo-creatable-ghost:empty { min-width: 32px; }
   .forgo-creatable-ghost.invalid {
     border-color: ${rest('danger')};
     color: ${text('danger')};

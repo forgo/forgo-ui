@@ -6,10 +6,12 @@
 import { suite } from '../harness/core.js';
 import { mix, advice, blend, surprise, distance, difference, colorfulness, hueOf, lookName, lookOf, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
 import { PALETTES, TYPES, READY } from '../../docs/palettes.js';
-import { parse, contrast } from '../../src/shared/color.js';
+import { parse, contrast, luminance } from '../../src/shared/color.js';
 import { GROUPS, PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
 const PAGES = ['index.html', 'studio.html', 'palettes.html', 'forms-test.html', 'standalone.html'];
+
+const until = async (what, ms = 5000) => { const end = Date.now() + ms; while (!what()) { if (Date.now() > end) throw new Error(`never: ${what}`); await new Promise(r => setTimeout(r, 30)); } };
 
 async function load(mount, page, hash = '') {
   const frame = await mount(`<iframe title="${page}" style="width:1280px;height:900px;border:0"></iframe>`);
@@ -353,6 +355,7 @@ suite('docs', ({ test, each }) => {
 
   /* one line per page: what its demos should do */
   const DEMOS = {
+    'pin-input': async ($, fire, doc) => { const c = doc.querySelector('.verify forgo-pin-input'); c.value = '000000'; doc.querySelector('.verify').requestSubmit(); await new Promise(r => setTimeout(r, 900)); return c.validationMessage.startsWith('That code'); },
     checkbox: async ($, fire) => { $('#all').checked = true; fire($('#all'), 'change'); return $('.packing').querySelectorAll('forgo-checkbox:not([checked])').length === 0 || [...$('.packing').children].every(c => c.checked); },
     'number-field': async ($, fire) => { $('#loaves').value = '4'; fire($('#loaves'), 'input'); return $('#price').textContent === '€18.00'; },
     'radio-group': async ($, fire) => { $('#shipping').value = '12'; fire($('#shipping'), 'change'); return $('#total').textContent === 'Total: €48'; },
@@ -494,5 +497,53 @@ suite('docs', ({ test, each }) => {
     await expect(() => [max.hasAttribute('disabled'), note.hidden, note.textContent]).toEqual([true, false, 'needs count']);
     pg.playground.target.setAttribute('count', '120');
     await expect(() => [max.hasAttribute('disabled'), note.hidden]).toEqual([false, true]);
+  });
+
+  /* the docs are made of the components: whatever they wear, they must hold up */
+  const WORN = ['button', 'creatable', 'layout', 'tabs', 'tree', 'color-picker', 'date-picker', 'theme'];
+  each(['porcelain', 'midnight', 'newsprint', 'terminal', 'lemonade'].map((look, i) => ({ look, pages: WORN.filter((_, k) => k % 5 === i || (k + 2) % 5 === i) })), r => `docs wearing ${r.look}: ${r.pages.join(', ')} read well and fit`, async ({ mount, expect }, { look, pages }) => {
+    const had = localStorage.getItem('forgo-look');
+    localStorage.setItem('forgo-look', look);
+    const wrong = [], lum = c => { const { r, g, b } = parse(c); return luminance({ r, g, b }); };
+    try {
+      for (const page of pages) {
+        const { doc, win } = await load(mount, `component.html?name=${page}`);
+        await until(() => doc.querySelector('.doc-toc a'));
+        await new Promise(r => setTimeout(r, 300));
+        if (![...doc.styleSheets].some(s => s.href?.endsWith(`/looks/${look}.css`))) wrong.push(`${page}: not wearing it`);
+        const main = doc.getElementById('shell').scrollerOf('main');
+        if (main.scrollWidth > main.clientWidth + 1) wrong.push(`${page}: too wide by ${main.scrollWidth - main.clientWidth}`);
+        for (const el of doc.querySelectorAll('.doc :is(h1, h2, h3, p, td, th, code, label, .pg-group-title), .showcase-nav-link, .doc-toc a')) {
+          if (!el.checkVisibility() || el.closest('.look, .example-preview, .pg-stage')) continue;
+          let fill = null;
+          for (let n = el; n && !fill; n = n.parentElement ?? n.getRootNode().host) { const c = win.getComputedStyle(n).backgroundColor; if (!/, 0\)$|transparent/.test(c)) fill = c; }
+          const text = win.getComputedStyle(el).color;
+          if (!/^rgb/.test(text) || !/^rgb\(/.test(fill ?? '')) continue;
+          const [hi, lo] = [lum(text), lum(fill)].sort((a, b) => b - a), ratio = (hi + 0.05) / (lo + 0.05);
+          if (ratio < 4.4) wrong.push(`${page}: "${el.textContent.trim().slice(0, 20)}" ${ratio.toFixed(2)}`);
+        }
+      }
+    } finally { if (had === null) localStorage.removeItem('forgo-look'); else localStorage.setItem('forgo-look', had); }
+    await expect([...new Set(wrong)]).toEqual([]);
+  }, { timeout: 30000 });
+
+  test('the look switch dresses the docs, and is remembered', async ({ mount, expect }) => {
+    const had = localStorage.getItem('forgo-look');
+    localStorage.removeItem('forgo-look');
+    try {
+      const { doc, win } = await load(mount, 'component.html?name=badge');
+      await until(() => doc.getElementById('look'));
+      const pick = doc.getElementById('look'), radius = () => win.getComputedStyle(doc.documentElement).getPropertyValue('--forgo-radius-control').trim();
+      await expect(radius).toBe('4px');
+      pick.value = 'fern';
+      pick.dispatchEvent(new win.Event('change'));
+      await expect(radius).toBe('99px');
+      await expect(() => localStorage.getItem('forgo-look')).toBe('fern');
+      /* the four looks further down are still themselves */
+      await expect(() => win.getComputedStyle(doc.querySelector('.look-terminal')).getPropertyValue('--forgo-radius-control').trim()).toBe('0px');
+      pick.value = '';
+      pick.dispatchEvent(new win.Event('change'));
+      await expect(radius).toBe('4px');
+    } finally { if (had === null) localStorage.removeItem('forgo-look'); else localStorage.setItem('forgo-look', had); }
   });
 });
