@@ -4,7 +4,7 @@
  * `width` attributes must be honoured, and fields must be wide enough to use.
  */
 import { suite } from '../harness/core.js';
-import { makeTheme, randomName, problems, blend, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
+import { makeTheme, randomName, problems, blend, surprise, distance, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
 import { GROUPS, PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
 const PAGES = ['index.html', 'studio.html', 'forms-test.html', 'standalone.html'];
@@ -30,7 +30,7 @@ async function load(mount, page, hash = '') {
 const undefinedForgo = doc => [...doc.querySelectorAll(':not(:defined)')].filter(n => n.localName.startsWith('forgo-')).map(n => n.localName);
 
 /* Elements that are legitimately zero-size (data holders, closed overlays). */
-const INVISIBLE = new Set(['forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
+const INVISIBLE = new Set(['forgo-command', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
 const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
@@ -143,15 +143,43 @@ suite('docs', ({ test, each }) => {
     });
 
   test('random themes: always readable, light and dark, also halfway through a fade; a name is a theme', async ({ expect }) => {
-    const names = Array.from({ length: 300 }, () => randomName());
+    const names = Array.from({ length: 300 }, () => randomName());          // calm and bold ones
     const themes = names.map(makeTheme);
     await expect(themes.filter(t => problems(t).length).map(t => t.name)).toEqual([]);
     await expect(themes.filter((t, i) => problems(blend(t, themes[(i + 1) % 300], 0.5)).length).map(t => t.name)).toEqual([]);
     await expect(themeCSS(makeTheme('velvet-moss-42'))).toBe(themeCSS(makeTheme('velvet-moss-42')));
     await expect(themeVars(blend(themes[0], themes[1], 1))).toEqual(themeVars(themes[1]));
     await expect(problems(PLAIN)).toEqual([]);
+    await expect(distance(surprise(themes[0]), themes[0]) > distance(themes[0], themes[0])).toBe(true);
     const tokens = await (await fetch('../theme/tokens.css')).text();
     await expect(Object.entries(PLAIN.colors).filter(([role, [l, d]]) => !new RegExp(`--forgo-${role}:\\s+light-dark\\(${l}, ${d}\\)`).test(tokens)).map(([r]) => r)).toEqual([]);
+  });
+
+  test('search: a button and a key; finds pages, examples and the API; the key can be changed', async ({ mount, expect }) => {
+    const { doc, win } = await page(mount, 'select');
+    win.localStorage.removeItem('forgo-search-key');
+    const palette = doc.getElementById('site-search'), field = palette.shadowRoot.querySelector('.field');
+    const rows = () => [...palette.shadowRoot.querySelectorAll('[role=option]')].map(r => r.textContent);
+    doc.getElementById('search-button').button.click();
+    await expect(() => [palette.open, rows()[0], rows().length > 30]).toEqual([true, 'Theme', true]);
+    const type = text => { field.value = text; field.dispatchEvent(new win.InputEvent('input', { bubbles: true })); };
+    type('slid');
+    await expect(() => rows()[0]).toBe('Slider');
+    type('popup-width');
+    await expect(() => rows().some(r => r === 'popup-widthattribute of forgo-select')).toBe(true);
+    type('options from a server');
+    await expect(() => rows()[0]).toBe('Options from a serverSelect');
+    await expect(() => !!doc.getElementById('options-from-a-server')).toBe(true);
+    type('--forgo-slider-track-h');
+    await expect(() => rows()[0]).toBe('--forgo-slider-track-hotherwise 4px');
+    const pick = palette.querySelector('forgo-segmented');
+    pick.value = '/';
+    pick.dispatchEvent(new win.Event('change'));
+    await expect(() => [palette.getAttribute('shortcut'), doc.querySelector('#search-button kbd').textContent]).toEqual(['/', '/']);
+    palette.hide();
+    doc.body.dispatchEvent(new win.KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    await expect(() => palette.open).toBe(true);
+    win.localStorage.removeItem('forgo-search-key');
   });
 
   test('studio: the address is the theme; edits, Keep and Back', async ({ mount, expect }) => {
@@ -178,19 +206,34 @@ suite('docs', ({ test, each }) => {
     await expect(() => $('health').textContent).toMatch(/fg on/);
   });
 
-  test('landing: wears a theme, changes when asked, stops when asked, goes back to plain', async ({ mount, expect }) => {
-    const { doc } = await load(mount, 'index.html');
-    const $ = id => doc.getElementById(id), bg = () => doc.documentElement.style.getPropertyValue('--forgo-bg');
-    const first = $('worn').textContent;
-    await expect(first).toMatch(/^[a-z]+-[a-z]+-\d+$/);
+  test('landing: the film plays every scene without a fault, never takes the focus, and pauses; another look, or plain', async ({ mount, note, expect }) => {
+    const { doc, win } = await load(mount, 'index.html');
+    const $ = id => doc.getElementById(id);
+    await expect(() => !!win.forgoFilm).toBe(true);
+    const { reel } = win.forgoFilm;
+    if (!win.forgoFilm.playing) $('pause').click();                  // it doesn't start by itself for people who want less motion
+    await expect(() => win.forgoFilm.playing).toBe(true);
+    const link = doc.querySelector('.showcase-toplink');
+    link.focus();
+    reel.speed = 40;
+    reel.light = true;
+    const seen = new Set(), taken = [];
+    for (let i = 0; i < 900 && !(seen.size >= 12 && reel.scene === 'deploy'); i++) {
+      seen.add(reel.scene);
+      if (doc.activeElement !== link) taken.push(reel.scene);
+      await new Promise(r => setTimeout(r, 30));
+    }
+    await note([...seen].join(' '));
+    await expect([seen.size >= 12, reel.errors, taken]).toEqual([true, [], []]);
+    $('pause').click();
+    await expect(() => [win.forgoFilm.playing, $('pause').textContent]).toEqual([false, 'Play']);
+    const worn = $('worn').textContent;
     $('another').click();
-    await expect(() => $('worn').textContent !== first).toBe(true);
-    if ($('drift').textContent.startsWith('Stop')) $('drift').click();
-    await expect(() => $('drift').textContent).toBe('Keep changing');
+    await expect(() => $('worn').textContent !== worn).toBe(true);
     $('plain').click();
     await new Promise(r => setTimeout(r, 1900));
-    await expect(bg).toBe('light-dark(#ffffff, #09090b)');
-  });
+    await expect(() => doc.documentElement.style.getPropertyValue('--forgo-bg')).toBe('light-dark(#ffffff, #09090b)');
+  }, { timeout: 40000 });
 
   test('component pages: together they document every element', async ({ expect }) => {
     const manifest = await (await fetch('../custom-elements.json')).json();

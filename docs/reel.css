@@ -1,0 +1,39 @@
+/* reel.css — the set of the landing page's film. Sized to be filmed: everything a third larger.
+   No blurs (shadows, filters): under a moving camera they are redrawn every frame. */
+html { font-size: 21px; overflow: hidden; background: var(--forgo-bg); }
+body { margin: 0; color: var(--forgo-fg); font-family: var(--forgo-font-sans); -webkit-font-smoothing: antialiased; }
+:root { --forgo-glyph-xs: 16px; --forgo-glyph-sm: 19px; --forgo-glyph-md: 22px; --forgo-glyph-lg: 27px; }
+
+#world { box-sizing: border-box; display: grid; width: 3120px; height: 2120px; padding: 260px; gap: 44px; grid-template: repeat(3, 1fr) / repeat(4, 1fr); }
+.card {
+  position: relative; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 44px; min-width: 0;
+  background: var(--forgo-surface-sunken); border: var(--forgo-border-width) solid var(--forgo-border);
+  border-radius: calc(var(--forgo-radius-panel) * 1.6);
+}
+.wide { grid-column: span 2; }
+.tall { grid-row: span 2; }
+h2, b { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+b { font-size: 2.1rem; font-variant-numeric: tabular-nums; }
+p { margin: 0; font-size: 1.05rem; line-height: 1.6; color: var(--forgo-fg-2); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+
+.sentence { display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 2.6rem; font-weight: 650; letter-spacing: -0.03em; --forgo-select-font-size: 1.45rem; --forgo-select-h: 64px; }
+#editor { flex: 1; --forgo-code-editor-font-size: 23px; --forgo-code-editor-line-height: 38px; --forgo-code-editor-h: 100%; min-height: 0; }
+#code { justify-content: flex-start; }
+#picker { --forgo-color-picker-width: 100%; --forgo-color-picker-area-h: 230px; }
+#nights { font-size: 1.5rem; font-weight: 600; color: var(--forgo-accent); }
+.desk { display: flex; justify-content: space-between; --forgo-slider-length: 320px; --forgo-slider-track-h: 8px; --forgo-slider-thumb-size: 30px; }
+.grid { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 34px 20px; --forgo-switch-w: 72px; --forgo-switch-h: 40px; }
+.bars { display: flex; align-items: flex-end; gap: 14px; height: 250px; }
+.bars i { flex: 1; background: var(--forgo-accent); border-radius: min(var(--forgo-radius-control), 14px) min(var(--forgo-radius-control), 14px) 0 0; }
+#tree { --forgo-tree-row-h: 46px; --forgo-tree-font-size: 1.05rem; --forgo-tree-indent: 26px; }
+.lines { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 22px; font-size: 1.15rem; }
+#ship { --forgo-progress-h: 14px; }
+
+/* the hand */
+#cursor { position: fixed; inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; overflow: visible; width: 0; height: 0; background: none; pointer-events: none; }
+#cursor svg { position: absolute; left: -7px; top: -4px; width: 58px; height: 58px; fill: var(--forgo-fg); stroke: var(--forgo-bg); stroke-width: 1.6; stroke-linejoin: round; transform-origin: 8px 4px; }
+#cursor i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; box-sizing: border-box; border: 7px solid var(--forgo-accent); border-radius: 50%; opacity: 0; }
+
+/* a new theme spreads from where the hand clicked (reel.js animates the circle) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

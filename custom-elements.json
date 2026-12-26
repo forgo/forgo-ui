@@ -2379,6 +2379,250 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/command/command.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoCommand",
+          "tagName": "forgo-command",
+          "customElement": true,
+          "summary": "A command palette: press a shortcut, type a few letters, go.",
+          "description": "<forgo-command placeholder=\"Search…\">\n    <optgroup label=\"Pages\">\n      <option href=\"/orders\">Orders</option>\n    </optgroup>\n    <option commandfor=\"settings\" command=\"--show\" description=\"Name, email, password\">Settings</option>\n  </forgo-command>\n  palette.addEventListener('pick', e => run(e.detail.value));\n  palette.source = async (query, { signal }) => results;\n\nOpens with ⌘K (Ctrl+K on Windows and Linux) unless `shortcut` says otherwise;\na button can open it with commandfor. Picking an option fires `pick`; unless\nthat's prevented, one with an `href` goes there and one with a `commandfor`\nsends its command. ⌘ or Ctrl with Enter opens an href in a new tab.\n\nBuilt on the native <dialog>: the page behind is inert, focus stays in the\nfield (aria-activedescendant follows the arrows) and returns when it closes.\nOptions match case- and accent-insensitively, the best first, and stay in\ntheir groups.",
+          "attributes": [
+            {
+              "name": "shortcut",
+              "type": {
+                "text": "string"
+              },
+              "default": "mod+k",
+              "description": "The key that opens it: \"mod+k\" (⌘ on a Mac, Ctrl elsewhere), \"/\", \"ctrl+shift+p\"… or \"none\"."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "Search…",
+              "description": "Placeholder text."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Search",
+              "description": "Its accessible name."
+            },
+            {
+              "name": "limit",
+              "type": {
+                "text": "number"
+              },
+              "default": "50",
+              "description": "Most options shown at once."
+            },
+            {
+              "name": "debounce",
+              "type": {
+                "text": "number"
+              },
+              "default": "150",
+              "description": "Delay (ms) before asking a source."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "source",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(query, { signal, limit }) → options | Promise<options>; replaces the options in the page. Each: { value, label, description, group, href, disabled }."
+            },
+            {
+              "kind": "field",
+              "name": "shortcutLabel",
+              "type": {
+                "text": "string"
+              },
+              "description": "The shortcut as people read it: \"⌘K\". Read-only."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "setOptions",
+              "signature": "setOptions(options)",
+              "description": "Replace the options."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
+            }
+          ],
+          "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Closed (doesn't bubble)."
+            },
+            {
+              "name": "pick",
+              "description": "An option was chosen (cancelable; detail { value, option, newTab })."
+            }
+          ],
+          "slots": [
+            {
+              "name": "footer",
+              "description": "Under the list: hints, a setting."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "dialog",
+              "description": "The palette."
+            },
+            {
+              "name": "field",
+              "description": "The text field."
+            },
+            {
+              "name": "list",
+              "description": "The options."
+            },
+            {
+              "name": "group",
+              "description": "A group's heading."
+            },
+            {
+              "name": "option",
+              "description": "An option."
+            },
+            {
+              "name": "description",
+              "description": "An option's second line."
+            },
+            {
+              "name": "message",
+              "description": "\"Nothing found\", \"Searching…\"."
+            },
+            {
+              "name": "footer",
+              "description": "Under the list."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-command-backdrop",
+              "default": "--forgo-overlay-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-bg",
+              "default": "--forgo-surface-sunken",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-border",
+              "default": "--forgo-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-font-size",
+              "default": "1.05rem",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-option-bg-highlighted",
+              "default": "--forgo-surface-raised",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-radius",
+              "default": "calc(var(--forgo-radius-panel, 4px) + 4px)",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-shadow",
+              "default": "--forgo-shadow-lg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-top",
+              "default": "12dvh",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-width",
+              "default": "600px",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "slot-footer",
+              "description": "It has a footer."
+            }
+          ],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-command",
+          "declaration": {
+            "name": "ForgoCommand",
+            "module": "src/components/command/command.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/copy-button/copy-button.js",
       "declarations": [
         {

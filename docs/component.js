@@ -26,6 +26,7 @@ import { apiPanel } from './api-panel.js';
 import { initPlaygrounds } from './playground.js';
 import { navLinks, PAGES, labelOf } from './nav.js';
 import { LOOKS, lookCSS } from './looks.js';
+import { addSearch, slug } from './search.js';
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -66,6 +67,7 @@ function example(tpl, { fold = false } = {}) {
 function recipe(box) {
   const tpl = box.querySelector('template');
   const about = [...box.children].filter(n => n !== tpl);
+  box.id = slug(box.querySelector('h3').textContent);              // search links here
   box.replaceChildren(el('div', {}, ...about), el('div', { class: 'example' }, ...example(tpl)));
 }
 
@@ -196,5 +198,7 @@ function fit() {
     sync();
   }
 }
+
+addSearch(document.querySelector('.showcase-topbar-actions'));
 
 export const ready = customElements.whenDefined('forgo-layout').then(build).then(fit);

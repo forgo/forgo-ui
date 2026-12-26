@@ -1,38 +1,49 @@
-/* landing.js — the overview page: it wears a new theme every few seconds (ES module).
-   Importing the barrel guarantees the custom elements are registered. */
+/* landing.js — the overview page: a film of components playing by themselves, then the same
+   things to touch (ES module). Importing the barrel guarantees the elements are registered. */
 import '../src/index.js';
 import { codeBlock } from './snippets.js';
 import { buildStage } from './theme-stage.js';
 import { themeDrift, prefersStill } from './theme-drift.js';
-import { makeTheme, randomName, PLAIN } from './theme-make.js';
+import { surprise, PLAIN } from './theme-make.js';
+import { openReel } from './reel-view.js';
+import { addSearch } from './search.js';
+
+addSearch(document.querySelector('.lp-nav'));
 
 const $ = id => document.getElementById(id);
 const go = (id, href) => $(id).addEventListener('click', () => { location.href = href; });
 go('cta-components', './component.html?name=button');
 go('cta-studio', './studio.html');
-
 buildStage($('stage'));
 
-/* ── the themes ─────────────────────────────────────────────────────── */
-const drift = themeDrift(document.documentElement, {
-  density: false,
+/* ── the page wears what the film wears ─────────────────────────────── */
+const look = themeDrift(document.documentElement, {
+  density: false,                                       // or the page would move under you
+  steps: 20,                                            // the film needs the time more
   onChange(theme) {
     $('worn').textContent = theme.name;
     $('worn').href = theme === PLAIN ? './studio.html' : `./studio.html#name=${theme.name}`;
   },
 });
-let wanted = false;                                     // they (or we) asked for it to keep changing
-const say = () => { $('drift').textContent = wanted ? 'Stop changing' : 'Keep changing'; };
-const want = on => { wanted = on; if (on) drift.play(); else drift.pause(); say(); };
+look.wear(surprise(PLAIN), { now: true });
 
-$('another').addEventListener('click', () => drift.next());
-$('drift').addEventListener('click', () => { want(!wanted); if (wanted) drift.next(); });
-$('plain').addEventListener('click', () => { want(false); drift.wear(PLAIN); });
+/* ── the film ───────────────────────────────────────────────────────── */
+const narrow = matchMedia('(max-width: 820px)');
+let film = null, wanted = !prefersStill(), seen = true;
+const sync = () => {
+  if (film) { if (wanted && seen) film.play(); else film.pause(); }
+  $('pause').textContent = wanted ? 'Pause' : 'Play';
+};
+$('pause').addEventListener('click', () => { wanted = !wanted; sync(); });
+$('another').addEventListener('click', () => { const next = surprise(look.theme); look.wear(next); film?.reel.dress(next); });
+$('plain').addEventListener('click', () => { look.wear(PLAIN); film?.reel.dress(PLAIN); });
+/* scrolled past it, it stops, and so do the changes */
+new IntersectionObserver(([box]) => { seen = box.isIntersecting; sync(); }, { threshold: 0.25 }).observe($('film'));
+sync();
 
-drift.wear(makeTheme(randomName()), { now: true });
-want(!prefersStill());
-/* once you've scrolled on to read, it holds still */
-new IntersectionObserver(([hero]) => { if (wanted) { if (hero.isIntersecting) drift.play(); else drift.pause(); } }).observe($('hero'));
+openReel($('reel'), { theme: look.theme, onWear: theme => look.wear(theme),
+  onEcho: (name, value) => document.documentElement.style.setProperty(name, value), focus: () => (narrow.matches ? [0.5, 0.27] : [0.68, 0.5]) })
+  .then(opened => { film = opened; $('reel').classList.add('on'); window.forgoFilm = film; sync(); });
 
 /* ── install snippets: <forgo-code highlight> (copy built in) ───────── */
 document.querySelectorAll('pre.lp-code').forEach(pre => {

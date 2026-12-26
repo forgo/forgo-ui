@@ -45,6 +45,7 @@ import './components/multiselect/multiselect.js';
 import './components/tags/tags.js';
 import './components/creatable/creatable.js';
 import './components/combobox/combobox.js';
+import './components/command/command.js';
 import './components/drawer/drawer.js';
 import './components/accordion/accordion.js';
 import './components/badge/badge.js';

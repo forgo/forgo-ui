@@ -3,6 +3,7 @@
  * Each entry is a function returning the inner SVG content.
  */
 export const icons = {
+  'search': () => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.6-4.6"/>',
   'menu': () => '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
   'dots-vertical': () => '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
   'pencil': () => '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',

@@ -1,0 +1,83 @@
+<article data-tags="forgo-command" data-related="combobox menu modal">
+  <h1>Command palette</h1>
+  <p class="doc-lede">
+    Press a key, type a few letters, go. It finds pages, runs commands, or both. This site’s own search is one.
+  </p>
+
+  <template class="hero">
+<forgo-button size="lg" commandfor="palette" command="--show">
+  <forgo-icon slot="left" name="search"></forgo-icon>What now?
+</forgo-button>
+<span id="chose" aria-live="polite">Nothing yet</span>
+<forgo-command id="palette" shortcut="none" placeholder="Type “ship”…">
+  <optgroup label="Orders">
+    <option value="ship" description="12 waiting">Ship today’s orders</option>
+    <option value="refund">Refund an order</option><option value="print">Print packing slips</option>
+  </optgroup>
+  <optgroup label="Shop">
+    <option value="sale" description="Autumn, 20% off">Start the sale</option><option value="hours">Change opening hours</option>
+    <option value="close" disabled description="Only the owner can">Close the shop</option>
+  </optgroup>
+</forgo-command>
+<script type="module">
+  document.getElementById('palette').addEventListener('pick', event => {
+    document.getElementById('chose').textContent = event.detail.option.label;
+  });
+</script>
+  </template>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>The key that opens it</h3>
+      <p>⌘K, or Ctrl+K on Windows and Linux. Set <code>shortcut</code> to any other, or to <code>none</code>. If your page has already
+        used the key, the palette leaves it alone.</p>
+      <template>
+<forgo-command id="by-key" shortcut="mod+shift+e" placeholder="Recipes…">
+  <option>Sourdough</option><option>Focaccia</option><option>Pumpkin soup</option>
+</forgo-command>
+<p>Press <kbd id="key"></kbd></p>
+<script type="module">
+  document.getElementById('key').textContent = document.getElementById('by-key').shortcutLabel;
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Links and commands</h3>
+      <p>An option with an <code>href</code> goes there; <kbd>⌘</kbd> or <kbd>Ctrl</kbd> with <kbd>Enter</kbd> opens a new tab. One with a
+        <code>commandfor</code> acts like a <a href="?name=popups#commands">button that needs no script</a>.</p>
+      <template>
+<forgo-button commandfor="places" command="--show">Go to…</forgo-button>
+<forgo-command id="places" shortcut="none">
+  <optgroup label="Pages"><option href="?name=theme">Theme</option><option href="?name=sizes">Sizes</option></optgroup>
+  <option commandfor="note" command="--show">Leave a note</option>
+</forgo-command>
+<forgo-drawer id="note" size="300" label="Note"><forgo-textarea aria-label="Note"></forgo-textarea></forgo-drawer>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Search anything</h3>
+      <p>Give it a <code>source</code>. It waits for a pause in typing, and an old answer never replaces a newer one.</p>
+      <template>
+<forgo-button commandfor="cities" command="--show">Find a city</forgo-button>
+<forgo-command id="cities" shortcut="none" placeholder="A city…"></forgo-command>
+<script type="module">
+  const names = ['Amsterdam', 'Athens', 'Bogotá', 'Kraków', 'Lisbon', 'Málaga', 'Oslo', 'Zürich'];
+  document.getElementById('cities').source = async query => {
+    await new Promise(done => setTimeout(done, 200)); // your fetch() goes here
+    return names.filter(name => name.toLowerCase().includes(query.toLowerCase()));
+  };
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="keyboard">
+    <p>Focus stays in the field, and goes back to where you were afterwards.</p>
+    <table class="keys">
+      <tr><td>The shortcut<td>Opens it; again, closes it
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Move through what was found
+      <tr><td><kbd>Enter</kbd><td>Picks it. With <kbd>⌘</kbd> or <kbd>Ctrl</kbd>, a link opens in a new tab
+      <tr><td><kbd>Esc</kbd><td>Closes it
+    </table>
+  </section>
+</article>

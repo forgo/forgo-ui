@@ -31,7 +31,7 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .example-fold { --forgo-accordion-border: transparent; --forgo-accordion-font-size: var(--forgo-font-size-sm); --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-heading-pad: 4px 0; }
 
 /* examples: what it's for on the left, live, code under it */
-.recipe { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
+.recipe { scroll-margin-top: 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
 .recipe p { margin-top: 4px; font-size: var(--forgo-font-size-sm); line-height: 1.6; }
 .recipe .example-preview { padding: 20px; border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); background: var(--forgo-surface-sunken); }
 .recipe .example-preview > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 280px; }
