@@ -52,6 +52,7 @@ export class VirtualList {
     this._onResize = frameThrottle(() => this._measure());
     this._ro = new ResizeObserver(this._onResize);
     viewport.addEventListener('scroll', this._onScroll, { passive: true });
+    viewport.style.overflowAnchor = 'none';     // it keeps the row in view still itself; twice would make it jump
   }
 
   setCount(n) {

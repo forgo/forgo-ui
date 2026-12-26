@@ -186,7 +186,8 @@ export class ForgoScrollArea extends ForgoBase {
 
     /* keyboard access to an overflowing region with nothing focusable in it */
     const needsStop = (yOn || xOn) && !tabbables(this).some(el => el !== v);
-    if (needsStop) v.tabIndex = 0; else v.removeAttribute('tabindex');
+    /* -1, not nothing: browsers make a scrolling box a Tab stop of their own accord, some even with controls inside */
+    v.tabIndex = needsStop ? 0 : -1;
 
     const { before, after } = this.hasAttribute('track-items') ? this._over.update() : { before: [], after: [] };
     const hidden = { hiddenStart: before.length, hiddenEnd: after.length };

@@ -198,6 +198,9 @@ any future cross-component geometry.
 - `npm run manifest` — regenerate `custom-elements.json` after touching a header
 - `npm test` — headless Chrome, trusted (CDP) input; `-- --driver=synthetic` for synthetic;
   `-- --grep=<text>`; `-- --runner` runs through the visual runner UI (self-test)
+- `npm test -- --browser=firefox` — the same with real input in hidden Firefox; must pass too. `--browser=safari` opens a
+  Safari window on the desktop of whoever is at the Mac: ask them first. It uses scripted input, and never real Command keys
+  (test/browsers.mjs)
 - `npm run test:headed` — visual runner in a real Chrome window with trusted input
 - `npm run check` — lint + tenets + tests; must pass before committing
 

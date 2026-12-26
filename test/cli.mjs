@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 /**
- * forgo-ui test CLI — zero dependencies (Node ≥ 22 built-ins + a local Chrome).
+ * forgo-ui test CLI — zero dependencies (Node ≥ 22 built-ins + local browsers).
  *
  *   node test/cli.mjs                     headless Chrome, trusted (CDP) input
  *   node test/cli.mjs --driver=synthetic  headless, in-page synthetic input
+ *   node test/cli.mjs --browser=firefox   or safari, edge (default: chrome); real input in each
+ *   node test/cli.mjs --browser=all       one after the other: chrome, firefox, safari
+ *                                         (Safari opens a window; its input is synthetic unless --driver=trusted,
+ *                                         and Command is never pressed for real: it would run Safari's own shortcuts)
  *   node test/cli.mjs --grep="forgo-button › disabled"
  *   node test/cli.mjs --headed            open the visual runner in a real window (trusted input)
  *   node test/cli.mjs --runner            run headless *through* the visual runner UI (self-test of the UI + iframe input)
@@ -25,13 +29,16 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { keyDef, MODIFIERS } from './harness/keys.js';
 import { startServer } from '../scripts/serve.mjs';
+import { openBrowser, inputActions } from './browsers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => {
   const [k, ...v] = a.replace(/^--/, '').split('=');
   return [k, v.length ? v.join('=') : true];
 }));
-const DRIVER = args.driver || 'trusted';
+const BROWSER = args.browser || 'chrome';
+/* Safari can't be hidden: real keys would share the desktop with whoever is using it, so it has to be asked for */
+const DRIVER = args.driver || (BROWSER === 'safari' ? 'synthetic' : 'trusted');
 const HEADED = !!args.headed;
 const TIMEOUT = Number(args.timeout || 300_000);
 
@@ -43,7 +50,17 @@ const green = s => c(32, s), red = s => c(31, s), dim = s => c(2, s), yellow = s
 /* ── 1. static server: scripts/serve.mjs (no-store) ─────────────────── */
 
 /* ── 2. chrome ──────────────────────────────────────────────────────── */
+const EDGE = {
+  darwin: ['/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'],
+  win32: [`${process.env['PROGRAMFILES(X86)']}\\Microsoft\\Edge\\Application\\msedge.exe`],
+  linux: ['/usr/bin/microsoft-edge'],
+};
 function findChrome() {
+  if (BROWSER === 'edge') {
+    const edge = process.env.EDGE_PATH || EDGE[process.platform]?.find(p => fs.existsSync(p));
+    if (!edge) throw new Error('Edge not found — set EDGE_PATH');
+    return edge;
+  }
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   const candidates = {
     darwin: ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -163,7 +180,57 @@ function inputBridge(cdp, session) {
   };
 }
 
-/* ── main ───────────────────────────────────────────────────────────── */
+/* ── Firefox, Safari: the page queues, we ask ───────────────────────── */
+async function mainWebDriver() {
+  const server = await startServer();
+  const failures = [], consoleErrors = [];
+  const STUCK_MS = Number(args['stuck-after'] || 30_000);
+  let browser, exitCode = 1;
+  const done = async () => { await browser?.close(); server.closeAllConnections?.(); server.close(); };
+  process.on('SIGINT', async () => { await done(); process.exit(130); });
+  try {
+    browser = await openBrowser(BROWSER, { width: 1280, height: 900, headed: HEADED, onError: e => consoleErrors.push(e) });
+    const query = new URLSearchParams({ mode: 'ci', driver: DRIVER, bridge: 'queue', ...(BROWSER === 'safari' && { nocommand: '1' }), ...(args.grep && { grep: args.grep }) });
+    await browser.go(`http://127.0.0.1:${server.address().port}/test/frame.html?${query}`);
+    const ends = Date.now() + TIMEOUT;
+    let summary = null, current = '', heard = Date.now(), started = false;
+    while (!summary) {
+      const messages = await browser.call('return window.__forgoBridge ? __forgoBridge.next() : []');
+      if (messages.length) heard = Date.now();
+      for (const m of messages) {
+        if (m.kind === 'input') {
+          let error = null;
+          try { await (m.op === 'reset' ? browser.release() : browser.act(inputActions(m.op, m.args))); } catch (e) { error = e.message; }
+          if (args.debug) console.log(dim(`  [input] ${m.op} ${JSON.stringify(m.args)} ${error || 'ok'}`));
+          await browser.call(`__forgoCdpResolve(${m.id}, null, ${JSON.stringify(error)})`);
+        } else if (m.type === 'run-start') { started = true; console.log(dim(`forgo-ui tests — ${m.total} tests, ${m.driver} driver, ${browser.name}\n`)); }
+        else if (m.type === 'test-start') current = m.id;
+        else if (m.type === 'test-end') printResult(m.result, failures);
+        else if (m.type === 'run-end') summary = m;
+      }
+      if (!messages.length) await new Promise(r => setTimeout(r, 50));
+      if (!summary && Date.now() - heard > (started ? STUCK_MS : 20_000)) summary = started ? { stuck: current } : { noStart: true };
+      if (!summary && Date.now() > ends) summary = { timeout: true };
+    }
+    exitCode = printSummary(summary, failures, consoleErrors, STUCK_MS);
+  } catch (e) {
+    console.error(red(`test runner error: ${e.message}`));
+  } finally {
+    await done();
+    process.exit(exitCode);
+  }
+}
+
+/* every browser, each in a process of its own */
+function mainAll() {
+  const rest = process.argv.slice(2).filter(a => !a.startsWith('--browser'));
+  const failed = ['chrome', 'firefox', ...(process.platform === 'darwin' ? ['safari'] : [])]
+    .filter(b => { console.log(bold(`\n${b}`)); return spawnSync(process.execPath, [fileURLToPath(import.meta.url), `--browser=${b}`, ...rest], { stdio: 'inherit' }).status !== 0; });
+  console.log(failed.length ? red(`\n✗ failed in ${failed.join(', ')}`) : green('\n✓ passed in every browser'));
+  process.exit(failed.length ? 1 : 0);
+}
+
+/* ── Chrome, Edge ───────────────────────────────────────────────────── */
 async function main() {
   const server = await startServer();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -258,26 +325,7 @@ async function main() {
 
     clearTimeout(watchdog);
     clearTimeout(startTimer);
-    if (summary.loadError || summary.noStart) {
-      console.log(red(`\n✗ the run never started${summary.loadError ? ' — a module threw while loading' : ' (no run-start in 20s)'}`));
-      exitCode = 1;
-    } else if (summary.stuck) {
-      console.log(red(`\n✗ stuck: "${summary.stuck}" did not finish within ${STUCK_MS}ms — the page may be frozen (e.g. an infinite loop)`));
-    } else if (summary.timeout) {
-      console.log(red(`\n✗ run timed out after ${TIMEOUT}ms`));
-      exitCode = 1;
-    } else {
-      console.log(`\n${bold('Summary')}  ${green(`${summary.passed} passed`)}  ${summary.failed ? red(`${summary.failed} failed`) : dim('0 failed')}  ${summary.fixme ? yellow(`${summary.fixme} fixme`) : ''}  ${dim(`${summary.ms}ms`)}`);
-      exitCode = summary.failed ? 1 : 0;
-    }
-    if (failures.length) {
-      console.log(red(`\nFailures:`));
-      for (const f of failures) console.log(`  ${red('✗')} ${f}`);
-    }
-    if (consoleErrors.length) {
-      console.log(yellow(`\nPage errors (${consoleErrors.length}):`));
-      consoleErrors.slice(0, 20).forEach(e => console.log('  ' + dim(e.split('\n').slice(0, 3).join('\n    '))));
-    }
+    exitCode = printSummary(summary, failures, consoleErrors, STUCK_MS);
     cdp.close();
   } catch (e) {
     console.error(red(`test runner error: ${e.message}`));
@@ -286,6 +334,27 @@ async function main() {
     /* exit explicitly: a wedged socket or child must never keep CI waiting */
     process.exit(exitCode);
   }
+}
+
+function printSummary(summary, failures, consoleErrors, STUCK_MS) {
+  if (summary.loadError || summary.noStart) {
+    console.log(red(`\n✗ the run never started${summary.loadError ? ' — a module threw while loading' : ' (no run-start in 20s)'}`));
+  } else if (summary.stuck) {
+    console.log(red(`\n✗ stuck: "${summary.stuck}" did not finish within ${STUCK_MS}ms — the page may be frozen (e.g. an infinite loop)`));
+  } else if (summary.timeout) {
+    console.log(red(`\n✗ run timed out after ${TIMEOUT}ms`));
+  } else {
+    console.log(`\n${bold('Summary')}  ${green(`${summary.passed} passed`)}  ${summary.failed ? red(`${summary.failed} failed`) : dim('0 failed')}  ${summary.fixme ? yellow(`${summary.fixme} fixme`) : ''}  ${dim(`${summary.ms}ms`)}`);
+  }
+  if (failures.length) {
+    console.log(red(`\nFailures:`));
+    for (const f of failures) console.log(`  ${red('✗')} ${f}`);
+  }
+  if (consoleErrors.length) {
+    console.log(yellow(`\nPage errors (${consoleErrors.length}):`));
+    consoleErrors.slice(0, 20).forEach(e => console.log('  ' + dim(e.split('\n').slice(0, 3).join('\n    '))));
+  }
+  return summary.passed !== undefined && !summary.failed ? 0 : 1;
 }
 
 function printResult(r, failures) {
@@ -306,4 +375,6 @@ function printResult(r, failures) {
   }
 }
 
-main();
+if (BROWSER === 'all') mainAll();
+else if (BROWSER === 'firefox' || BROWSER === 'safari') mainWebDriver();
+else main();

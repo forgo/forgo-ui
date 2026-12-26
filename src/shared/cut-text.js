@@ -43,10 +43,11 @@ export function isCut(el) {
   if (cs.textOverflow !== 'ellipsis' || cs.overflowX === 'visible' || !el.clientWidth) return false;
   if (el.scrollWidth > el.clientWidth) return !(el.localName === 'input' && (el.type === 'password' || el.matches(':focus')));
   if (el.localName === 'input' || cs.whiteSpace !== 'nowrap') return false;
-  /* scrollWidth is whole pixels: half a pixel too much already shows "…" */
+  /* scrollWidth and clientWidth are whole pixels, and half a pixel too much already shows "…": measure exactly */
   const range = document.createRange();
   range.selectNodeContents(el);
-  return range.getBoundingClientRect().width > el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.1;
+  const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, side) => sum + parseFloat(cs[side]), 0);
+  return range.getBoundingClientRect().width > el.getBoundingClientRect().width - edges + 0.1;
 }
 
 const UNREAD = 'button, svg, style, script, template, .sr, [aria-hidden="true"], [hidden]';

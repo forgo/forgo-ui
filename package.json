@@ -32,6 +32,7 @@
     "tokens": "node scripts/lint-tokens.mjs",
     "lint": "node scripts/lint-tokens.mjs --check && node scripts/build-manifest.mjs --check && node scripts/check-tenets.mjs",
     "test": "node test/cli.mjs",
+    "test:all": "node test/cli.mjs --browser=all",
     "test:headed": "node test/cli.mjs --headed",
     "check": "npm run lint && npm test",
     "manifest": "node scripts/build-manifest.mjs"

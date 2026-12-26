@@ -40,7 +40,7 @@ suite('forgo-scroll-area', api => {
     await mount(V('', 2));
     await expect(has('overflowing')).toBe(false);
     await expect(() => getComputedStyle(area().viewport).maskImage).toBe('none');
-    await expect(() => area().viewport.hasAttribute('tabindex')).toBe(false);
+    await expect(() => area().viewport.tabIndex).toBe(-1);
   });
 
   test('keyboard: an overflowing region without focusable content is a Tab stop and scrolls', async ({ mount, user, expect }) => {
