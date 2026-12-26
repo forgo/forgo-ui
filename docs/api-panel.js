@@ -50,7 +50,7 @@ export async function apiPanel(tags) {
     const m = await meta(tag);
     if (!m) continue;
     const cats = categories(m);
-    const tabs = el('forgo-tabs-line', { 'aria-label': `${tag} API`, value: '0', 'size': 'sm', class: 'api-tabs' });
+    const tabs = el('forgo-tabs-line', { 'aria-label': `${tag} API`, value: '0', 'size': 'sm', justify: 'left', class: 'api-tabs' });
     const panels = el('div', { class: 'api-panels' });
     cats.forEach(([label, content], i) => {
       const id = `api-${++seq}`;

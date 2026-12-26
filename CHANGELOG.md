@@ -53,6 +53,8 @@
 - **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
 
 ### New
+- **A page per component** in the docs, starting with Select: `docs/component.html?name=select`.
+- A select without a search box picks with Space, like a native one. Group headings follow `--forgo-listbox-bg`.
 - **Cut-off text shows itself.** Text a component ends in "…" (buttons, badges, tabs, segmented options, select
   values and rows, pills, menus, trees, file names) has a tooltip with all of it, on hover or keyboard focus, only
   while it is cut off. `no-tooltip` turns it off. For your own elements: `cutTextTooltips(table)`.

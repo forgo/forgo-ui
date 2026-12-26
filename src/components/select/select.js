@@ -132,7 +132,8 @@ export class ForgoSelect extends FormControl {
         if (!this._listbox.isOpen) {
           this.show();
         } else if (!this._listbox.searchInput) {
-          this._listbox.handleKey(e);
+          /* Space picks, as in a native select (unless it's part of the word being typed) */
+          if (!this._listbox.handleKey(e) && e.key === ' ') this._listbox.pickActive();
         }
       } else if (this._listbox.searchInput && Typeahead.isChar(e)) {
         e.preventDefault();

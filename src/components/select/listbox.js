@@ -298,6 +298,9 @@ export class ForgoListbox {
     return this._roving.handleKey(e);
   }
 
+  /** Pick the highlighted option. */
+  pickActive() { const o = this.filtered[this.idx]; if (o && !o.disabled) this.onPick(o.value, o.label); }
+
   _render() {
     this._vlist.setCount(this.filtered.length);
     if (!this.filtered.length) {

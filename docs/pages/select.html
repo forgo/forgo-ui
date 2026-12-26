@@ -1,0 +1,299 @@
+<article data-tag="forgo-select">
+  <h1>Select</h1>
+  <p class="doc-lede">
+    Pick one from a list. It works like the browser’s own <code>&lt;select&gt;</code>, with the same options and the same place in a form,
+    and adds search, rows of your own and a look you control.
+  </p>
+
+  <div class="doc-hero example">
+    <template class="src" data-fold>
+<style>
+  .deploy {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px;
+    font-size: 1.35rem; letter-spacing: -0.015em;
+    --forgo-select-font-size: 1.1rem;
+    --forgo-font-size-sm: 0.95rem;
+    --forgo-select-radius: 8px;
+    --forgo-listbox-radius: 8px;
+  }
+  #command { padding: 0; background: none; color: var(--forgo-fg-2); }
+</style>
+<div class="deploy">
+  Deploy
+  <forgo-select size="lg" id="branch" aria-label="Branch" value="main" width="150" popup-width="260">
+    <optgroup label="Recent">
+      <option value="main">main</option><option value="feat/checkout">feat/checkout</option>
+      <option value="fix/tax-rounding">fix/tax-rounding</option>
+    </optgroup>
+    <optgroup label="Older">
+      <option value="feat/invoices">feat/invoices</option><option value="chore/cleanup">chore/cleanup</option>
+      <option value="spike/search">spike/search</option>
+    </optgroup>
+  </forgo-select>
+  to
+  <forgo-select size="lg" id="env" aria-label="Environment" value="production" width="150" search="false">
+    <option value="production">Production</option><option value="staging">Staging</option>
+    <option value="preview">Preview</option>
+  </forgo-select>
+  in
+  <forgo-select size="lg" id="region" aria-label="Region" value="paris" width="130" popup-width="content">
+    <option value="paris">Paris</option><option value="virginia">Northern Virginia</option>
+    <option value="sydney">Sydney</option><option value="saopaulo">São Paulo</option>
+    <option value="singapore" disabled>Singapore (full)</option>
+  </forgo-select>
+</div>
+<code id="command" aria-live="polite"></code>
+<script type="module">
+  const [branch, env, region] = ['branch', 'env', 'region'].map(id => document.getElementById(id));
+  const show = () => {
+    command.textContent = `$ deploy ${branch.value} --env ${env.value} --region ${region.value}`;
+  };
+  document.querySelector('.deploy').addEventListener('change', show);
+  show();
+</script>
+    </template>
+  </div>
+
+  <section id="playground">
+    <h2>Playground</h2>
+    <p>Every setting it has. The code below it always matches what you see.</p>
+    <div class="playground" data-tag="forgo-select" data-attrs='{"aria-label":"Fruit","placeholder":"Pick a fruit"}'
+         data-content='<option value="apple">Apple</option><option value="banana">Banana</option><option value="cherry">Cherry</option><option value="kiwi">Kiwi</option>'
+         data-controls='[{"attr":"search","type":"segmented","options":["true","false"]}]'></div>
+  </section>
+
+  <section id="examples">
+    <h2>Examples</h2>
+    <p>The code shown is the code that’s running.</p>
+
+    <div class="recipe">
+      <div><h3>In a form</h3><p>It submits, resets and validates with the form. No hidden input.</p></div>
+      <div class="example"><template class="src">
+<form id="invite">
+  <forgo-select name="role" aria-label="Role" placeholder="Choose a role…" required width="180">
+    <option value="admin">Admin</option><option value="editor">Editor</option>
+    <option value="viewer">Viewer</option>
+  </forgo-select>
+  <forgo-button type="submit" variant="solid">Invite</forgo-button>
+  <output></output>
+</form>
+<script type="module">
+  const form = document.getElementById('invite');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.querySelector('output').textContent = `role=${new FormData(form).get('role')}`;
+  });
+</script>
+      </template></div>
+    </div>
+
+    <div class="recipe">
+      <div><h3>Short lists</h3><p>Leave out the search box. Typing a letter still jumps to an option, as it does natively.</p></div>
+      <div class="example"><template class="src">
+<forgo-select aria-label="Priority" value="normal" search="false">
+  <option value="urgent">Urgent</option><option value="high">High</option>
+  <option value="normal">Normal</option><option value="low">Low</option>
+</forgo-select>
+      </template></div>
+    </div>
+
+    <div class="recipe">
+      <div><h3>Enter picks the match</h3><p>Type “rea”. Once one option is left, it’s marked ↵ and Enter takes it.
+        With <code>enter-picks="best"</code>, Enter takes the strongest match before that.</p></div>
+      <div class="example"><template class="src">
+<forgo-select aria-label="Skill" placeholder="Only when one is left">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-select>
+<forgo-select aria-label="Skill" placeholder="Best match" enter-picks="best">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-select>
+      </template></div>
+    </div>
+
+    <div class="recipe">
+      <div><h3>Your own rows</h3><p><code>renderOption</code> draws a row and <code>renderValue</code> the chosen one.
+        Return a node or a string. Search still matches the label.</p></div>
+      <div class="example"><template class="src">
+<forgo-select id="assignee" aria-label="Assignee" placeholder="Nobody yet"></forgo-select>
+<style>
+  #assignee::part(person) { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+  #assignee::part(face) {
+    display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+    font-size: 10px; font-weight: 700; color: #fff; background: #7c3aed;
+  }
+</style>
+<script type="module">
+  const assignee = document.getElementById('assignee');
+  const person = option => {
+    const row = document.createElement('span'), face = document.createElement('span');
+    row.setAttribute('part', 'person');
+    face.setAttribute('part', 'face');
+    face.textContent = option.label[0];
+    row.append(face, option.label);
+    return row;
+  };
+  assignee.renderOption = person;
+  assignee.renderValue = option => option && person(option);
+  const team = ['Ada', 'Grace', 'Linus', 'Radia'];
+  assignee.setOptions(team.map(name => ({ value: name, label: name })));
+</script>
+      </template></div>
+    </div>
+
+    <div class="recipe">
+      <div><h3>Options from a server</h3><p>It asks once you pause typing. Answer with <code>setOptions</code>.
+        This one takes 300 ms to reply.</p></div>
+      <div class="example"><template class="src">
+<forgo-select id="country" aria-label="Country" placeholder="Search countries…"></forgo-select>
+<script type="module">
+  const country = document.getElementById('country');
+  const names = ['Argentina', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'France', 'Germany',
+    'Japan', 'Kenya', 'Morocco', 'Norway', 'Peru', 'Portugal', 'Spain', 'Vietnam'];
+  let latest = 0;
+  country.enableAsync(200);
+  country.addEventListener('search', async event => {
+    const asked = ++latest, text = event.detail.query.toLowerCase();
+    await new Promise(done => setTimeout(done, 300)); // your fetch() goes here
+    if (asked !== latest) return;                     // a newer question is on its way
+    const found = names.filter(name => name.toLowerCase().includes(text));
+    country.setOptions(found.map(name => ({ value: name, label: name })));
+  });
+</script>
+      </template></div>
+    </div>
+
+    <div class="recipe">
+      <div><h3>Thousands of options</h3><p>Only the rows in view are in the page, so 20,000 open as fast as 20.</p></div>
+      <div class="example"><template class="src">
+<forgo-select id="part" aria-label="Part number" placeholder="20,000 parts…"></forgo-select>
+<script type="module">
+  const parts = Array.from({ length: 20000 }, (_, i) => `PN-${String(i).padStart(5, '0')}`);
+  document.getElementById('part').setOptions(parts.map(id => ({ value: id, label: id })));
+</script>
+      </template></div>
+    </div>
+
+    <div class="recipe">
+      <div><h3>List width</h3><p>As wide as the field, as wide as its options, or any width you say.</p></div>
+      <div class="example"><template class="src">
+<forgo-select aria-label="Region" width="120" value="eu" popup-width="content">
+  <option value="us">us-east-1 (Northern Virginia)</option>
+  <option value="eu">eu-west-3 (Paris)</option>
+  <option value="ap">ap-southeast-2 (Sydney)</option>
+</forgo-select>
+<forgo-select aria-label="Per page" width="260" value="25" popup-width="90" search="false">
+  <option>10</option><option>25</option><option>50</option>
+</forgo-select>
+      </template></div>
+    </div>
+  </section>
+
+  <section id="theming">
+    <h2>Theming</h2>
+    <p>One component, four looks, and nothing but CSS variables. Open one, then read its CSS below.</p>
+    <div class="looks">
+      <template class="demo">
+<span aria-hidden="true">Plan</span>
+<forgo-select aria-label="Plan" value="pro">
+  <optgroup label="Personal"><option value="free">Free</option><option value="pro">Pro</option></optgroup>
+  <optgroup label="Company"><option value="team">Team</option><option value="enterprise">Enterprise</option></optgroup>
+</forgo-select>
+      </template>
+      <template data-name="Round"><style>
+.look-round {
+  --forgo-accent: light-dark(#7c3aed, #a78bfa);
+  --forgo-select-bg: var(--forgo-surface);
+  --forgo-select-border: transparent;
+  --forgo-select-radius: 99px;
+  --forgo-select-h: 36px;
+  --forgo-select-popup-gap: 6px;
+  --forgo-radius-control: 99px;
+  --forgo-listbox-radius: 16px;
+}
+      </style></template>
+      <template data-name="Paper"><style>
+.look-paper {
+  --forgo-bg: light-dark(#fffaf3, #1d1712);
+  --forgo-surface-sunken: light-dark(#fffdf9, #251e18);
+  --forgo-surface-raised: light-dark(#f4e6d4, #3a2f26);
+  --forgo-border: light-dark(#e2cfb8, #4a3c30);
+  --forgo-fg: light-dark(#3b2a1a, #f6eadb);
+  --forgo-fg-2: light-dark(#6b5440, #d3bfa8);
+  --forgo-fg-muted: light-dark(#7d654f, #ab967f);
+  --forgo-accent: light-dark(#b4530a, #f0a35e);
+  --forgo-font-sans: Georgia, "Iowan Old Style", serif;
+  --forgo-select-font-size: 0.95rem;
+}
+      </style></template>
+      <template data-name="Terminal"><style>
+.look-terminal {
+  --forgo-bg: #050805;
+  --forgo-surface-sunken: #050805;
+  --forgo-surface-raised: #11391c;
+  --forgo-border: #1f7a3a;
+  --forgo-fg: #6dff94;
+  --forgo-fg-2: #46d870;
+  --forgo-fg-muted: #35a857;
+  --forgo-accent: #6dff94;
+  --forgo-font-sans: var(--forgo-font-mono);
+  --forgo-radius-control: 0px;
+  --forgo-radius-panel: 0px;
+  --forgo-popup-shadow: none;
+}
+      </style></template>
+      <template data-name="Poster"><style>
+.look-poster {
+  --forgo-bg: #fff3b0;
+  --forgo-surface-sunken: #ffffff;
+  --forgo-surface-raised: #ffd60a;
+  --forgo-border: #111111;
+  --forgo-fg: #111111;
+  --forgo-fg-2: #111111;
+  --forgo-fg-muted: #4a4a4a;
+  --forgo-accent: #d00000;
+  --forgo-border-width: 2px;
+  --forgo-radius-control: 0px;
+  --forgo-radius-panel: 0px;
+  --forgo-select-bg: #ffffff;
+  --forgo-select-h: 36px;
+  --forgo-select-popup-gap: 6px;
+  --forgo-listbox-shadow: 5px 5px 0 #111111;
+}
+      </style></template>
+    </div>
+
+    <div class="doc-scroll"><table class="doc-table">
+      <thead><tr><th scope="col">To change</th><th scope="col">Set</th><th scope="col">Otherwise</th></tr></thead>
+      <tbody>
+        <tr><td>Field color</td><td><code>--forgo-select-bg</code> <code>-fg</code> <code>-placeholder</code></td><td><code>--forgo-bg</code> <code>--forgo-fg</code> <code>--forgo-fg-muted</code></td></tr>
+        <tr><td>Field edge</td><td><code>--forgo-select-border</code> <code>-radius</code></td><td><code>--forgo-border</code> <code>--forgo-radius-control</code></td></tr>
+        <tr><td>Focused or open</td><td><code>--forgo-select-border-focus</code> <code>-focus-ring</code></td><td><code>--forgo-accent</code> <code>--forgo-ring</code></td></tr>
+        <tr><td>Field size</td><td><code>--forgo-select-h</code> <code>-font-size</code></td><td>the <code>size</code> attribute</td></tr>
+        <tr><td>List</td><td><code>--forgo-listbox-bg</code> <code>-border</code> <code>-radius</code> <code>-shadow</code></td><td><code>--forgo-surface-sunken</code> <code>--forgo-border</code> <code>--forgo-radius-panel</code> <code>--forgo-popup-shadow</code></td></tr>
+        <tr><td>Space between them</td><td><code>--forgo-select-popup-gap</code></td><td><code>--forgo-popup-gap</code>, or none: the list joins the field</td></tr>
+        <tr><td>Found text</td><td><code>--forgo-match-bg</code> <code>-fg</code> <code>-weight</code></td><td>a tint of <code>--forgo-accent</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="keyboard">
+    <h2>Keyboard</h2>
+    <p>Picking an option, or pressing Esc, brings you back to the field.</p>
+    <div class="doc-scroll"><table class="doc-table">
+      <thead><tr><th scope="col">Key</th><th scope="col">Closed</th><th scope="col">Open</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Opens the list</td><td>Moves through the options</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Opens the list</td><td>Picks the highlighted option</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Opens the list</td><td>Types a space in the search box; without one, picks</td></tr>
+        <tr><td>A letter</td><td>Opens the list and searches</td><td>Searches; without a search box, jumps to a match</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td></td><td>Clears the search, then closes</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Next control</td><td>Closes, then next control</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="api">
+    <h2>API</h2>
+    <div data-api="forgo-select"></div>
+  </section>
+</article>
