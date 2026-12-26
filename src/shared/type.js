@@ -16,9 +16,9 @@ const SM = 'var(--forgo-font-size-sm, 0.875rem)', XXS = 'var(--forgo-font-size-2
 
 /* size, weight, line height, letter spacing, case */
 const TYPE = {
-  display:    [`calc(${XL} * 1.75)`, 700, 1.08, '-0.035em'],
-  title:      [`calc(${XL} * 1.28)`, 700, 1.15, '-0.03em'],
-  heading:    [`calc(${LG} * 1.1)`, 650, 1.3, '-0.02em'],
+  display:    [`calc(${XL} * 1.75)`, 700, 1.08, '-0.025em'],
+  title:      [`calc(${XL} * 1.28)`, 700, 1.15, '-0.018em'],
+  heading:    [`calc(${LG} * 1.1)`, 650, 1.3, '-0.01em'],
   subheading: [BASE, 600, 1.4, 'normal'],
   lede:       [`calc(${BASE} * 1.08)`, 400, 1.6, 'var(--forgo-tracking, normal)'],
   body:       [BASE, 400, 1.65, 'var(--forgo-tracking, normal)'],

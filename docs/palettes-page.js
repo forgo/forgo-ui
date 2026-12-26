@@ -5,6 +5,7 @@ import { addLookSwitch } from './look-switch.js';
 import { PALETTES } from './palettes.js';
 import { cleanVars, mix, suits, themeVars, lookName } from './theme-make.js';
 import { CHARACTERS } from './characters.js';
+import { putOn } from './theme-drift.js';
 
 addSearch(document.querySelector('.showcase-topbar-actions'));
 addLookSwitch(document.querySelector('.showcase-topbar-actions'));
@@ -24,7 +25,7 @@ const cards = Object.entries(PALETTES).map(([name, { mood, types, shapes, contra
     const half = document.createElement('div');
     half.className = 'pal-half';
     half.dataset.theme = mode;
-    for (const [key, value] of Object.entries({ ...cleanVars(), ...themeVars(theme) })) half.style.setProperty(key, value);
+    putOn(half, { ...cleanVars(), ...themeVars(theme) });
     half.innerHTML = HALF; // tenet-ok: a constant
     half.firstElementChild.textContent = name;
     half.inert = true;

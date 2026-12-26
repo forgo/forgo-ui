@@ -10,6 +10,7 @@ import { themeDrift } from './theme-drift.js';
 import { mix, surprise, themeCSS, advice, lookName, lookOf, PLAIN } from './theme-make.js';
 import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS, READY } from './palettes.js';
 import { CHARACTERS } from './characters.js';
+import { FONTS, fontStack } from './fonts.js';
 import { addSearch } from './search.js';
 
 addSearch(document.querySelector('.showcase-topbar-actions'));
@@ -59,7 +60,8 @@ $('palettes').append(...chips);
 $('mood').addEventListener('change', () => { const mood = $('mood').value; for (const c of chips) c.hidden = mood !== 'all' && c.dataset.mood !== mood; });
 
 $('type').append(...Object.keys(TYPES).map(name => make('option', { value: name }, name)));
-$('type').renderOption = option => { const s = make('span', {}, option.label); s.style.fontFamily = TYPES[option.value].heading ?? TYPES[option.value].sans; return s; };
+$('type').renderOption = option => { const s = make('span', {}, option.label); const font = TYPES[option.value].heading ?? TYPES[option.value].sans;
+  s.style.fontFamily = FONTS[font] ? fontStack(font) : font; return s; };
 for (const [id, all] of [['shape', SHAPES], ['density', DENSITIES], ['contrast', CONTRASTS], ['character', CHARACTERS]]) $(id).append(...Object.keys(all).map(key => make('option', { value: key }, capital(key))));
 for (const part of ['type', 'shape', 'density', 'contrast', 'character']) $(part).addEventListener('change', () => choose(part, $(part).value));
 
