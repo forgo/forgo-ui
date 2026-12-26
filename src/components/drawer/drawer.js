@@ -140,6 +140,8 @@ const styles = css`
   dialog:not([open]) .sheet { transform: var(--_off); }
   @starting-style { :host([slide-from="none"]) dialog[open] .sheet { opacity: 0; } }
   :host([slide-from="none"]) dialog:not([open]) .sheet { opacity: 0; }
+  /* browsers that can't keep a closing dialog in the top layer: it stays drawn while it slides out */
+  dialog.leaving { display: block; pointer-events: none; z-index: var(--forgo-drawer-z, var(--forgo-z-overlay, 9999)); }
   @media (prefers-reduced-motion: reduce) { dialog, .sheet { transition: none; } }
 
   .header {
@@ -168,6 +170,8 @@ const styles = css`
   .footer.empty { display: none; }
 `;
 
+/* a closing dialog can finish its transition in the top layer */
+const KEEPS_LEAVING = CSS.supports('overlay', 'auto');
 const INSETS = ['--_t', '--_r', '--_b', '--_l'];
 
 export class ForgoDrawer extends ForgoBase {
@@ -272,7 +276,14 @@ export class ForgoDrawer extends ForgoBase {
   hide(returnValue) {
     if (!this._dialog.open) return;
     if (returnValue !== undefined) this.returnValue = String(returnValue);
+    if (!KEEPS_LEAVING) this._leave();
     this._dialog.close();
+  }
+
+  _leave() {
+    const { classList } = this._dialog;
+    classList.add('leaving');
+    requestAnimationFrame(() => Promise.allSettled(this._sheet.getAnimations().map(a => a.finished)).then(() => classList.remove('leaving')));
   }
 
   toggle(force) { if (force ?? !this._dialog.open) this.show(); else this.hide(); }

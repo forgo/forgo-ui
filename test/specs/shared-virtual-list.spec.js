@@ -93,6 +93,7 @@ suite('shared/virtual-list', ({ test }) => {
     list.scrollToIndex(500);
     viewport.scrollTop = 500 * 20;                                              // row 500 at the top
     await frame();
+    await frame();                                                              // browsers differ in which frame hears of a scroll
     const top = () => Math.round(list.itemAt(500).getBoundingClientRect().top - viewport.getBoundingClientRect().top);
     await expect(top).toBe(0);
     list.itemAt(499).style.height = '80px';                                     // the row just above (overscan) grows by 60

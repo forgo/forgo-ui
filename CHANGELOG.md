@@ -64,6 +64,9 @@
   `<template>` lost its tags; hidden labels inside a `<forgo-scroll-area>` could widen the page; `forgo-creatable` was documented as splitting on commas by default (it doesn't as you type).
 - Fixed: a popup stayed open when the thing clicked elsewhere stopped the click, so a menu could open on top of an
   open calendar. Toasts stack in the order they came.
+- **Tested in Firefox too**, with real input: `npm test -- --browser=firefox` (also `edge`, `safari`, `all`). Fixed there: drawers
+  slide out instead of vanishing, long lists no longer jump when a row changes height, text half a pixel too long gets its
+  tooltip, and a scroll area with controls in it isn't an extra Tab stop.
 - **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
   `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
   `search`, combobox's `limit` and `sort`.
