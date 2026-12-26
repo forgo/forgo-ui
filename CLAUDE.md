@@ -121,7 +121,8 @@ src/shared/                behaviour shared across components — each with a sp
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
-docs/                      landing, components_showcase, forms-test, standalone
+docs/                      landing, components_showcase, forms-test, standalone; component.html?name=<x> shows
+                           pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
 scripts/                   lint-tokens.mjs, check-tenets.mjs, build-manifest.mjs

@@ -4,8 +4,9 @@
  * `width` attributes must be honoured, and fields must be wide enough to use.
  */
 import { suite } from '../harness/core.js';
+import { PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
-const PAGES = ['index.html', 'components_showcase.html', 'forms-test.html', 'standalone.html'];
+const PAGES = ['index.html', 'components_showcase.html', 'component.html?name=select', 'forms-test.html', 'standalone.html'];
 
 async function load(mount, page, hash = '') {
   const frame = await mount(`<iframe title="${page}" style="width:1280px;height:900px;border:0"></iframe>`);
@@ -363,6 +364,51 @@ suite('docs', ({ test, each }) => {
     await expect(problems).toEqual([]);
     await expect(checked).toBe(12);
   }, { timeout: 20000 });
+
+  /* a component's own page (docs/pages/<name>.html) */
+  async function page(mount, name, hash = '') {
+    const loaded = await load(mount, `component.html?name=${name}`, hash);
+    const mod = await loaded.win.eval("import('/docs/component.js')");
+    await mod.ready;
+    return loaded;
+  }
+
+  each(COMPONENT_PAGES.map(name => ({ name })), r => `component page ${r.name}: complete, and it only names variables that exist`, async ({ mount, expect }, { name }) => {
+    const { doc, errors } = await page(mount, name);
+    await expect(() => doc.querySelectorAll('h1').length).toBe(1);
+    await expect(() => doc.querySelector('.showcase-nav [aria-current="page"]')?.getAttribute('href')).toBe(`./component.html?name=${name}`);
+    await expect(() => [...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1))).toEqual([...doc.querySelectorAll('.doc section[id]')].map(s => s.id));
+    await expect(() => doc.querySelectorAll('.api-table').length > 1).toBe(true);
+    const source = await (await fetch(`../docs/pages/${name}.html`)).text();
+    const known = [await (await fetch('../theme/tokens.css')).text(), await (await fetch('../custom-elements.json')).text()].join();
+    const named = new Set(source.match(/--forgo-[a-z0-9-]+/g));
+    await expect([...named].filter(v => !new RegExp(`${v}(?![\\w-])`).test(known) && !/^--forgo-(match|popup|ring|shadow)/.test(v))).toEqual([]);
+    const long = [...doc.querySelectorAll('.doc forgo-code')].flatMap(c => (c.code || '').split('\n')).filter(l => l.length > 100);
+    await expect(long).toEqual([]);
+    await expect(errors).toEqual([]);
+  });
+
+  test('component page: the code shown is what runs (form, custom rows, server options), and looks swap their CSS', async ({ mount, expect }) => {
+    const { doc, win } = await page(mount, 'select');
+    const $ = s => doc.querySelector(s);
+    $('#branch').value = 'fix/tax-rounding';
+    $('#branch').dispatchEvent(new win.Event('change', { bubbles: true }));
+    await expect(() => $('#command').textContent).toBe('$ deploy fix/tax-rounding --env production --region paris');
+    $('#invite forgo-select').value = 'editor';
+    $('#invite').requestSubmit();
+    await expect(() => $('#invite output').textContent).toBe('role=editor');
+    $('#assignee').show();
+    await expect(() => $('#assignee').shadowRoot.querySelectorAll('[part=face]').length).toBe(4);
+    $('#assignee').hide();
+    $('#country').scrollIntoView();                              // a popup closes when its field is out of view
+    await new Promise(r => setTimeout(r, 60));
+    $('#country').show();
+    await expect(() => $('#country').shadowRoot.querySelectorAll('[role=option]').length).toBe(15);
+    $('#country').hide();
+    $('.look-poster').dispatchEvent(new win.Event('pointerdown'));
+    await expect(() => $('.looks > forgo-code').code.startsWith('.look-poster')).toBe(true);
+    await expect(() => $('.looks > forgo-segmented').value).toBe('3');
+  });
 
   test('playground: every attribute is live, and a setting that needs another says so', async ({ mount, expect }) => {
     const manifest = await (await fetch('../custom-elements.json')).json();

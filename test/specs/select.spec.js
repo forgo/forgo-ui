@@ -180,6 +180,26 @@ suite('forgo-select', api => {
     await expect(() => host.value).toBe('b');
   });
 
+  test('select-only: Space opens the list, then picks (and is a space in the middle of a word)', async ({ mount, user, expect }) => {
+    const host = await mount(`<forgo-select aria-label="City" search="false">
+      <option value="ny">New York</option><option value="no">New Orleans</option><option value="p">Paris</option></forgo-select>`);
+    const active = () => host.shadowRoot.querySelector('.active')?.textContent.trim();
+    host.focus();
+    await user.press(' ');
+    await expect(() => host.open).toBe(true);
+    await user.press('End');
+    await user.press(' ');
+    await expect(() => [host.value, host.open]).toEqual(['p', false]);
+    for (const key of 'new o') await user.press(key);
+    await expect(() => [active(), host.open, host.value]).toEqual(['New Orleans', true, 'p']);
+  });
+
+  test('group headings are the color of the list they stick to', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-select aria-label="F" style="--forgo-listbox-bg: rgb(1, 2, 3)"><optgroup label="G"><option>a</option></optgroup></forgo-select>`);
+    host.show();
+    await expect(() => getComputedStyle(host.shadowRoot.querySelector('.forgo-combo-group')).backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+
   test('select-only (search="false"): typing jumps to an option; Home/End', async ({ mount, user, expect }) => {
     const host = await mount(`<forgo-select aria-label="Fruit" search="false">
       <option value="a">Apple</option><option value="b">Banana</option><option value="c">Cherry</option><option value="d">Blueberry</option>

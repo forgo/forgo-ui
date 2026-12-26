@@ -139,7 +139,7 @@ export const comboDropdownStyles = css`
   .forgo-combo-group {
     padding: 4px var(--forgo-space-2, 8px) 2px; font-size: var(--forgo-font-size-xs, 0.6875rem);
     font-weight: 600; color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); letter-spacing: 0.04em;
-    position: sticky; top: 0; background: var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113));
+    position: sticky; top: 0; background: var(--forgo-listbox-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
   }
   .forgo-combo-empty { padding: var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.6875rem); color: var(--forgo-fg-muted, light-dark(#6b6b74, #85858f)); text-align: center; }
   .forgo-creatable-feedback {
