@@ -56,3 +56,9 @@
 .pal li > a:focus-visible { outline: none; }
 .pal li > a:focus-visible::after { box-shadow: 0 0 0 2px var(--forgo-bg), 0 0 0 4px var(--forgo-accent); }
 .pal li > a span { font-weight: 400; color: var(--forgo-fg-muted); }
+
+/* fonts.html */
+.pal > h2 { margin-top: 48px; font-size: 1.35rem; letter-spacing: -0.02em; font-weight: 650; color: var(--forgo-fg); }
+.pal li.font-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: var(--forgo-surface-sunken); border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); }
+.font-card > div { display: flex; align-items: center; gap: 8px; }
+.font-card > small { font: var(--forgo-font-size-xs) system-ui, sans-serif; color: var(--forgo-fg-muted); }

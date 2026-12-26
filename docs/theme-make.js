@@ -8,13 +8,15 @@
  *   surprise(from?, random?)   a mix whose parts suit each other, and unlike the one you have
  *   themeVars(theme)           { '--forgo-bg': 'light-dark(#…, #…)', … }
  *   cleanVars()                takes off what another theme's details set further out
- *   themeCSS(theme)            the same as a :root rule, only what differs from the library's own
+ *   themeCSS(theme, fonts?)    the same as a :root rule, only what differs from the library's own, with its
+ *                              fonts from that folder (default ../fonts, next to theme/looks)
  *   blend(a, b, t)             a theme between two (colors in oklab, so no muddy grays halfway)
  *   advice(theme)              what would look or read badly, in words: [{ say, fix: theme → theme, reading }]
  */
 import { parse, toHex, contrast } from '../src/shared/color.js';
 import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS } from './palettes.js';
 import { CHARACTERS } from './characters.js';
+import { FONTS, fontFaces, fontStack } from './fonts.js';
 
 /* ── oklab ──────────────────────────────────────────────────────────── */
 const toLinear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -156,6 +158,10 @@ export const PLAIN = {
 };
 
 /* ── out ────────────────────────────────────────────────────────────── */
+/* one of our fonts by name, or a CSS list as it is */
+const stack = font => (FONTS[font] ? fontStack(font) : font);
+const fontsOf = theme => { const { sans, heading, mono } = TYPES[theme.font]; return [sans, heading, mono].filter(f => FONTS[f]); };
+
 const n = v => String(Math.round(v * 1000) / 1000);
 
 /** Its character's own variables: the details, one component at a time. */
@@ -170,6 +176,7 @@ export const cleanVars = () => Object.fromEntries(Object.values(CHARACTERS).flat
 export function themeVars(theme) {
   return { ...baseVars(theme), ...detailVars(theme) };
 }
+const MONO = '"SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace';      // theme/tokens.css
 function baseVars(theme) {
   const vars = Object.fromEntries(Object.entries(theme.colors).map(([role, [l, d]]) => [`--forgo-${role}`, l === d ? l : `light-dark(${l}, ${d})`]));
   const type = TYPES[theme.font];
@@ -177,7 +184,7 @@ function baseVars(theme) {
     '--forgo-radius-control': `${n(theme.radius)}px`, '--forgo-radius-panel': `${n(theme.panel)}px`, '--forgo-border-width': `${n(theme.border)}px`,
     '--forgo-density': n(theme.density), '--forgo-text-scale': n(theme.text * (type.text ?? 1)),
     '--forgo-shadow-strength': n(theme.shadow), '--forgo-popup-gap': `${n(theme.gap)}px`, '--forgo-soft-strength': `${n(theme.soft)}%`,
-    '--forgo-font-sans': type.sans, '--forgo-font-heading': type.heading ?? type.sans, '--forgo-tracking': type.tracking ?? 'normal',
+    '--forgo-font-sans': stack(type.sans), '--forgo-font-heading': stack(type.heading ?? type.sans), '--forgo-font-mono': type.mono ? stack(type.mono) : MONO, '--forgo-tracking': type.tracking ?? 'normal',
   });
 }
 
@@ -192,13 +199,14 @@ function sizeVars(theme) {
   return out;
 }
 const line = ([name, value]) => `  ${name}: ${value};`;
-export function themeCSS(theme) {
+export function themeCSS(theme, fonts = '../fonts') {
   const vars = baseVars(theme), details = Object.entries(detailVars(theme));
   const used = JSON.stringify(details);                  // what a detail refers to must be there, standing alone
   if (vars['--forgo-font-heading'] === vars['--forgo-font-sans']) delete vars['--forgo-font-heading'];
   for (const [name, value] of Object.entries(vars)) if (USUAL[name] === value && !name.endsWith('font-sans') && !used.includes(`${name})`)) delete vars[name];
   Object.assign(vars, sizeVars(theme));
-  return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(line).join('\n')}${details.length ? `\n\n  /* details: ${theme.character.toLowerCase()} */\n${details.map(line).join('\n')}` : ''}\n}`;
+  const faces = fontFaces(fontsOf(theme), fonts);
+  return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(line).join('\n')}${details.length ? `\n\n  /* details: ${theme.character.toLowerCase()} */\n${details.map(line).join('\n')}` : ''}\n}${faces ? `\n\n/* its fonts: copy theme/fonts too, and point these at it */\n${faces}` : ''}`;
 }
 
 export function blend(a, b, t) {

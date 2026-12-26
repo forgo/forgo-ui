@@ -3,7 +3,8 @@
  *
  *   PALETTES   name → { mood, light: [page, text, accent], dark: [page, text, accent], types, shapes, contrasts }
  *              the steps between page and text are worked out in theme-make.js; light and dark are drawn separately
- *   TYPES      name → { sans, heading?, tracking?, text? }      fonts people already have; text: a size correction
+ *   TYPES      name → { sans, heading?, mono?, tracking?, text? }   a font of ours (fonts.js) or a CSS list; text: a size
+ *              correction, tracking: letter spacing, so all of them read alike at one size
  *   SHAPES     corners, gap and shadow that belong together
  *   DENSITIES  heights, gaps and text together
  *   CONTRASTS  edges, quiet text and tints, from soft to bold
@@ -50,28 +51,30 @@ export const PALETTES = {
 
   /* vivid: the page is the color */
   Ultraviolet: p('vivid', '#ddd2ff #1c0a4a #5a1fe0', '#22104f #f1eaff #c6a6ff', ['Geometric', 'System'], 'round pill', CLEAR),
-  Lemonade:    p('vivid', '#fff0a3 #2b2300 #0a4fd6', '#0d1f52 #fff6d6 #ffdc4a', ['Geometric', 'Slab', 'Friendly'], 'square round pill', CLEAR),
-  Flamingo:    p('vivid', '#ffd0dc #4a0620 #a80440', '#4a0d2a #ffe7ee #ff9fbe', ['Friendly', 'Geometric'], 'round pill'),
+  Lemonade:    p('vivid', '#fff0a3 #2b2300 #0a4fd6', '#0d1f52 #fff6d6 #ffdc4a', ['Headline', 'Geometric', 'Slab', 'Friendly'], 'square round pill', CLEAR),
+  Flamingo:    p('vivid', '#ffd0dc #4a0620 #a80440', '#4a0d2a #ffe7ee #ff9fbe', ['Headline', 'Friendly', 'Geometric'], 'round pill'),
   Mint:        p('vivid', '#bff3da #04301f #3c2fbf', '#05352a #dcfff0 #7ff0c0', ['Friendly', 'Geometric'], 'round pill'),
-  Cobalt:      p('vivid', '#cddfff #06194a #1238c9', '#0b2a86 #eef4ff #ffd166', ['Geometric', 'System'], 'square soft round', CLEAR),
-  Tangerine:   p('vivid', '#ffd6b0 #3d1500 #7b1560', '#40190b #ffeadb #ffa45c', ['Slab', 'Geometric', 'Friendly'], 'soft round pill'),
+  Cobalt:      p('vivid', '#cddfff #06194a #1238c9', '#0b2a86 #eef4ff #ffd166', ['Headline', 'Geometric', 'System'], 'square soft round', CLEAR),
+  Tangerine:   p('vivid', '#ffd6b0 #3d1500 #7b1560', '#40190b #ffeadb #ffa45c', ['Headline', 'Slab', 'Geometric', 'Friendly'], 'soft round pill'),
   Aqua:        p('vivid', '#b5ecf3 #04303a #075a85', '#04404c #e0fbff #6fe6f5', SANS, 'round pill'),
   Grape:       p('vivid', '#eacffc #2f0a4d #7a0fb5', '#3a0f5c #f8eaff #e9a0ff', ['Friendly', 'Geometric'], 'round pill'),
-  Poppy:       p('vivid', '#ffe4dc #3a0a05 #b8230f', '#5a0e10 #ffecea #ffb39c', ['Geometric', 'Slab', 'Editorial'], 'square round', CLEAR),
-  Peacock:     p('vivid', '#b2eae0 #052e33 #6a1fb0', '#063b44 #e0fbf7 #ff9ecb', ['Geometric', 'Editorial'], 'soft round'),
+  Poppy:       p('vivid', '#ffe4dc #3a0a05 #b8230f', '#5a0e10 #ffecea #ffb39c', ['Headline', 'Geometric', 'Slab', 'Editorial'], 'square round', CLEAR),
+  Peacock:     p('vivid', '#b2eae0 #052e33 #6a1fb0', '#063b44 #e0fbf7 #ff9ecb', ['Headline', 'Geometric', 'Editorial'], 'soft round'),
   Royal:       p('vivid', '#e0d9ff #1a1046 #960670', '#241a6b #f0edff #ff8fd8', ['Editorial', 'Geometric'], 'soft round pill'),
   Forest:      p('vivid', '#cdebd4 #0d2b18 #8a2c0d', '#0f3a24 #e6f7ea #ffb27a', ['Humanist', 'Editorial', 'Slab'], 'square soft round'),
 };
 
+const SOURCE = { text: 1.08, tracking: '0.01em' }, FIG = { text: 1.05, tracking: '0.012em' };
 export const TYPES = {
   System:    { sans: 'system-ui, sans-serif' },
-  Friendly:  { sans: 'ui-rounded, "SF Pro Rounded", Nunito, Quicksand, "Trebuchet MS", system-ui, sans-serif' },
-  Humanist:  { sans: 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif', text: 1.04 },
-  Geometric: { sans: '"Avenir Next", Avenir, Montserrat, Corbel, "URW Gothic", sans-serif' },
-  Editorial: { sans: 'system-ui, sans-serif', heading: '"Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", Georgia, serif' },
-  Book:      { sans: 'Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif', text: 1.04 },
-  Slab:      { sans: 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif', heading: 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", serif', text: 1.04 },
-  Mono:      { sans: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace', tracking: '-0.01em', text: 0.95 },
+  Friendly:  { sans: 'nunito', text: 1.05, tracking: '0.01em' },
+  Humanist:  { sans: 'source-sans-3', ...SOURCE },
+  Geometric: { sans: 'figtree', ...FIG },
+  Editorial: { sans: 'source-sans-3', heading: 'fraunces', ...SOURCE },
+  Book:      { sans: 'literata', text: 1.03, tracking: '0.004em' },
+  Slab:      { sans: 'source-sans-3', heading: 'bitter', ...SOURCE },
+  Headline:  { sans: 'figtree', heading: 'bricolage-grotesque', ...FIG },
+  Mono:      { sans: 'jetbrains-mono', mono: 'jetbrains-mono', text: 0.96 },
 };
 
 export const SHAPES = {
@@ -109,5 +112,5 @@ export const READY = {
   terracotta: ready('Terracotta', 'Slab', 'soft'),
   terminal: ready('Terminal', 'Mono', 'square', 'compact'),
   cobalt: ready('Cobalt', 'Geometric', 'round'),
-  lemonade: ready('Lemonade', 'Geometric', 'pill', 'regular', 'bold'),
+  lemonade: ready('Lemonade', 'Headline', 'pill', 'regular', 'bold'),
 };

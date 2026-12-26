@@ -7,9 +7,10 @@ import { suite } from '../harness/core.js';
 import { mix, advice, blend, surprise, distance, difference, colorfulness, hueOf, lookName, lookOf, themeVars, themeCSS, PLAIN } from '../../docs/theme-make.js';
 import { PALETTES, TYPES, READY } from '../../docs/palettes.js';
 import { parse, contrast, luminance } from '../../src/shared/color.js';
+import { FONTS, fontFaces } from '../../docs/fonts.js';
 import { GROUPS, PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
-const PAGES = ['index.html', 'studio.html', 'palettes.html', 'forms-test.html', 'standalone.html'];
+const PAGES = ['index.html', 'studio.html', 'palettes.html', 'fonts.html', 'forms-test.html', 'standalone.html'];
 
 const until = async (what, ms = 5000) => { const end = Date.now() + ms; while (!what()) { if (Date.now() > end) throw new Error(`never: ${what}`); await new Promise(r => setTimeout(r, 30)); } };
 
@@ -193,6 +194,35 @@ suite('docs', ({ test, each }) => {
   test('theme/looks: the ready-made looks are what the studio makes', async ({ expect }) => {
     const css = await Promise.all(Object.keys(READY).map(name => fetch(`../theme/looks/${name}.css`).then(r => r.text())));
     await expect(Object.values(READY).filter((look, i) => !css[i].includes(themeCSS(mix(look)).split('\n').slice(1).join('\n')))).toEqual([]);
+  });
+
+  /* ── the fonts ── */
+  const urls = css => [...css.matchAll(/url\("([^"]+)"\)/g)].map(m => m[1]);
+  test('fonts: every file and its license are there, and every look names only fonts it brings', async ({ expect }) => {
+    const wrong = [], there = async path => (await fetch(path)).ok || wrong.push(path);
+    await Promise.all(Object.keys(FONTS).flatMap(name => [there(`../theme/fonts/${name}/LICENSE.txt`), ...urls(fontFaces([name], '../theme/fonts')).map(there)]));
+    for (const name of Object.keys(READY)) {
+      const css = await (await fetch(`../theme/looks/${name}.css`)).text();
+      const brought = new Set([...css.matchAll(/@font-face \{ font-family: "([^"]+)"/g)].map(m => m[1]));
+      const named = [...css.matchAll(/--forgo-font-(?:sans|heading|mono): ([^;]+);/g)].map(m => m[1]).join();
+      for (const { family } of Object.values(FONTS)) if (named.includes(`"${family}"`) !== brought.has(family) || brought.has(family) !== brought.has(`${family} stand-in`)) wrong.push(`${name}: ${family}`);
+      await Promise.all(urls(css).map(u => there(new URL(u, new URL('../theme/looks/', location.href)).href)));
+    }
+    await expect(wrong).toEqual([]);
+  });
+
+  each(Object.keys(FONTS).map(font => ({ font })), r => `fonts: nothing moves when ${r.font} arrives`, async ({ mount, expect }, { font }) => {
+    const { family } = FONTS[font], words = 'The dough rests for eighteen hours, untouched, and then it goes into a very hot oven. '.repeat(4);
+    const box = await mount(`<div style="width:420px"><style>${fontFaces([font], new URL('../theme/fonts', location.href).href)}</style><p></p><p></p><span></span><br><span></span></div>`);
+    const [real, stand] = box.querySelectorAll('p'), [wide, wideStand] = box.querySelectorAll('span');
+    for (const [n, f] of [[real, family], [stand, `${family} stand-in`], [wide, family], [wideStand, `${family} stand-in`]]) n.style.cssText = `font: 16px/normal "${f}"; margin: 0; white-space: ${n.localName === 'span' ? 'nowrap' : 'normal'}`;
+    real.textContent = stand.textContent = words;
+    wide.textContent = wideStand.textContent = words.slice(0, 85);
+    await document.fonts.load(`16px "${family}"`);
+    await expect(document.fonts.check(`16px "${family}"`)).toBe(true);
+    await expect(Math.abs(wide.offsetWidth / wideStand.offsetWidth - 1) < 0.04).toBe(true);
+    const line = n => { n.textContent = 'One line'; return n.offsetHeight; };
+    await expect(Math.abs(line(real) - line(stand)) <= 1).toBe(true);
   });
 
   test('the plain theme is theme/tokens.css', async ({ expect }) => {

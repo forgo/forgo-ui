@@ -18,6 +18,7 @@
     "./default-theme.css": "./theme/default-theme.css",
     "./tokens.css": "./theme/tokens.css",
     "./looks/*": "./theme/looks/*",
+    "./fonts/*": "./theme/fonts/*",
     "./components/*": "./src/components/*",
     "./shared/*": "./src/shared/*"
   },

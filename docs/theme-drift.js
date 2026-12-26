@@ -11,9 +11,18 @@
  * for them. It waits while the page is hidden. Slow fades, never flashes.
  */
 import { surprise, themeVars, blend } from './theme-make.js';
+import { FONTS, fontFaces } from './fonts.js';
 
 /** Sets a theme's variables on an element, and removes what only the last one had. */
+/* our fonts, for a theme worn without its stylesheet: a page fetches one only when something is set in it */
+function bringFonts(doc) {
+  if (doc.forgoFonts) return;
+  doc.forgoFonts = true;
+  doc.head.append(Object.assign(doc.createElement('style'), { textContent: fontFaces(Object.keys(FONTS), new URL('../theme/fonts', import.meta.url).href) }));
+}
+
 export function putOn(element, vars) {
+  bringFonts(element.ownerDocument);
   if (element !== document.documentElement && !element.hasAttribute('data-theme')) element.setAttribute('data-theme', '');      // where density and text size are worked out (theme/tokens.css)
   for (const name of element.wornVars ?? []) if (!(name in vars)) element.style.removeProperty(name);
   for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);

@@ -18,6 +18,7 @@ export const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 const pages = [
   ...GROUPS.flatMap(([group, items]) => Object.entries(items).map(([name, label]) => ({ value: name, label, group, href: here(`component.html?name=${name}`) }))),
   { value: 'studio', label: 'Theme studio', group: 'Foundations', href: here('studio.html') },
+  { value: 'fonts', label: 'Fonts', group: 'Foundations', href: here('fonts.html') },
   { value: 'palettes', label: 'Palettes', group: 'Foundations', href: here('palettes.html') },
 ];
 

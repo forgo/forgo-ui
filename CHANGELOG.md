@@ -82,6 +82,8 @@ Close to the old look, still readable:
 - Dialogs and drawers take the popup color. Button `-shadow` and the new `-finish` go on solid, outlined and plain buttons only.
 - An outlined icon button is now the plain button's twin.
 - Text on a solid color of middling lightness is always black or white; it could come out gray.
+- **Fonts**: eight free families in `theme/fonts`, each with its license, in eight pairs. A look brings the one or two it uses, and nothing
+  moves when they arrive. Keep `theme/fonts` next to `theme/looks`; the plain theme still uses the reader's own font.
 
 ### Fixed
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
