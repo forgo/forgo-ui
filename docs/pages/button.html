@@ -71,6 +71,17 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Opens something</h3>
+      <p><code>commandfor</code> is the id of what it acts on, <code>command</code> what to do. No script. See
+        <a href="?name=popups#commands">Popups</a>.</p>
+      <template>
+<forgo-button commandfor="help" command="--toggle">Help</forgo-button>
+<forgo-drawer id="help" modal="false" size="280" label="Help">
+  <p>Press ? at any time to see this again.</p>
+</forgo-drawer>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Any color</h3>
       <p><code>color</code> takes any CSS color. Hover, press and readable text are worked out from it.</p>
       <template>

@@ -22,6 +22,7 @@
  * @csspart trigger - The info button.
  * @csspart tip - The tooltip.
  */
+import { pressing } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
@@ -89,7 +90,7 @@ export class ForgoTooltip extends ForgoBase {
       show: () => this.show(), hide: () => this.hide(), closeDelay: 100,
     });
     this._trigger.addEventListener('focus', () => this.show());
-    this._trigger.addEventListener('blur', () => this.hide());
+    this._trigger.addEventListener('blur', () => { if (!pressing(this)) this.hide(); });
     /* toggletip: click / Enter / Space toggle */
     this._trigger.addEventListener('click', () => { this.open ? this.hide() : this.show(); });
     this._trigger.addEventListener('keydown', e => {

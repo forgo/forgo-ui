@@ -42,17 +42,17 @@
     </div>
     <div class="recipe">
       <h3>Your own content</h3>
-      <p>Write it once in the page. <code>show()</code> gives a promise: <code>true</code> for Confirm, <code>false</code> for Cancel, Esc or a
-        click outside.</p>
+      <p>Write it once in the page and let a button open it. <code>close</code> brings the answer: <code>true</code> for Confirm,
+        <code>false</code> for Cancel, Esc or a click outside. From code, <code>await show()</code> gives you the same.</p>
       <template>
 <forgo-modal id="ship" heading="Ship 12 orders?" intent="success">
   <p>Everyone gets an email with a link to follow their parcel.</p>
 </forgo-modal>
-<forgo-button id="ship-it">Ship</forgo-button>
+<forgo-button commandfor="ship" command="--show">Ship</forgo-button>
 <output id="shipped"></output>
 <script type="module">
-  document.getElementById('ship-it').addEventListener('click', async () => {
-    const yes = await document.getElementById('ship').show();
+  document.getElementById('ship').addEventListener('close', event => {
+    const yes = event.detail.returnValue;
     document.getElementById('shipped').textContent = yes ? 'On their way' : 'Not yet';
   });
 </script>

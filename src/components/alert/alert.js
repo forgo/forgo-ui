@@ -21,6 +21,7 @@
  * @attr {boolean} live - Announce it: danger/warn → role=alert, others → role=status.
  * @attr {string} icon - Icon name override, or "none".
  * @method dismiss() - Hide it (fires a cancelable dismiss first).
+ * @command --dismiss - Hide it, as its own button does.
  * @event dismiss - About to hide (cancelable — preventDefault keeps it).
  * @slot - The message.
  * @slot heading - Rich heading content.
@@ -34,6 +35,7 @@
  * @cssstate slot-heading - A heading is slotted.
  * @cssstate slot-actions - Actions are slotted.
  */
+import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { renderIcon } from '../icon/registry.js';
@@ -113,6 +115,7 @@ export class ForgoAlert extends ForgoBase {
     dismiss.addEventListener('click', () => this.dismiss());
     this._internals = this.attachInternals();
     trackSlots(this, this._internals);
+    acceptCommands(this, { '--dismiss': () => this.dismiss() });
   }
 
   connectedCallback() { this._sync(); }

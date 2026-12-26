@@ -64,6 +64,10 @@
   `<template>` lost its tags; hidden labels inside a `<forgo-scroll-area>` could widen the page; `forgo-creatable` was documented as splitting on commas by default (it doesn't as you type).
 - Fixed: a popup stayed open when the thing clicked elsewhere stopped the click, so a menu could open on top of an
   open calendar. Toasts stack in the order they came.
+- **Buttons that need no script:** `<forgo-button commandfor="cart" command="--toggle">`, the web's Invoker Commands API. From
+  forgo-button, forgo-icon-button, forgo-menu-item or a plain `<button>`; `--show`, `--hide` and `--toggle` for every popup,
+  drawer, modal and accordion item, `--toggle-left` / `-right` for a layout, `--dismiss` for an alert.
+- `forgo-modal` has `open`, `hide()`, `toggle()` and `open` / `close` events; `close` carries the answer.
 - **Tested in Firefox too**, with real input: `npm test -- --browser=firefox` (also `edge`, `safari`, `all`). Fixed there: drawers
   slide out instead of vanishing, long lists no longer jump when a row changes height, text half a pixel too long gets its
   tooltip, and a scroll area with controls in it isn't an extra Tab stop.

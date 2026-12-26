@@ -17,6 +17,7 @@
  *    * @prop {string} value - The current value.
  *    * @method show() - Open it.
  *    * @event change - The value was committed.
+ *    * @command --dismiss - Hide it.                  (from a button's commandfor; popups get theirs from popupApi)
  *    * @slot - Default: the label text.                (default slot)
  *    * @slot left - Leading icon.
  *    * @csspart badge - The pill.
@@ -32,6 +33,7 @@
  *     slots that aren't author-facing)
  *   - every observedAttributes entry is an @attr (aria-* excepted)
  *   - every event the file dispatches is an @event (forgo-* internal events excepted)
+ *   - every command an element accepts is a @command, and the other way round
  *   - every @cssprop exists in the code
  *   - attribute names (a component owns its names, so it must not borrow HTML's):
  *       · no HTML global attribute name (title, hidden, popover…) unless it is
@@ -200,7 +202,7 @@ function parseBlock(raw) {
     else if (doc.tags.length) doc.tags[doc.tags.length - 1] += line.trim() ? ' ' + line.trim() : '';
     else doc.free.push(line);
   }
-  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], internalSlots: [] };
+  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], commands: [], internalSlots: [] };
   const free = doc.free.join('\n').trim();
   const [first, ...rest] = free.split(/\n\s*\n/);
   out.summary = (first || '').replace(/\s+/g, ' ').trim();
@@ -233,6 +235,7 @@ function parseBlock(raw) {
         out.slots.push(isDefault ? { name: '', description: splitDesc(after) } : { name: id, description }); break;
       }
       case 'internal-slot': out.internalSlots.push(id); break;
+      case 'command': out.commands.push({ name: id, description }); break;
       case 'csspart': out.cssParts.push({ name: id, description }); break;
       case 'cssprop': case 'cssproperty': out.cssProperties.push({ name: id, ...(dflt !== undefined && { default: dflt }), description }); break;
       case 'cssstate': out.cssStates.push({ name: id, description }); break;
@@ -273,6 +276,9 @@ export function buildManifest() {
       });
       for (const p of d.cssProperties) if (!mine.includes(p.name)) problems.push(`${where}: <${tag}> @cssprop ${p.name} is not used by the code`);
       for (const msg of attributeProblems(d)) problems.push(`${where}: <${tag}> ${msg}`);
+      /* what a button's commandfor can ask: popups share three (shared/popup.js), others say their own */
+      const commands = new RegExp(`popupApi\\(${cls}\\b`).test(facts.text)
+        ? [['--show', 'Open.'], ['--hide', 'Close.'], ['--toggle', 'Open or close.']].map(([name, description]) => ({ name, description })) : d.commands;
       const described = Object.fromEntries(d.cssProperties.map(p => [p.name, p]));
       declarations.push({
         kind: 'class', name: cls, tagName: tag, customElement: true,
@@ -283,6 +289,7 @@ export function buildManifest() {
           return { name, ...(dflt && { default: dflt }), description: '', ...described[name] };
         }),
         cssStates: d.cssStates,
+        ...(commands.length && { commands }),
         _internal: d.internalSlots, _short: short,
       });
     }
@@ -296,6 +303,10 @@ export function buildManifest() {
     for (const p of docParts) if (!facts.parts.includes(p)) problems.push(`${where}: @csspart "${p}" doesn't exist in the code`);
     const docAttrs = union('attributes').map(a => a.name);
     for (const a of facts.observed) if (!a.startsWith('aria-') && !docAttrs.includes(a)) problems.push(`${where}: observed attribute "${a}" is not documented (@attr)`);
+    const docCommands = docs.flatMap(d => d.commands).map(c => c.name);
+    const codeCommands = [...facts.code.matchAll(/acceptCommands\(this, \{([^\n]*)\}\)/g)].flatMap(m => [...m[1].matchAll(/'(--[\w-]+)'/g)].map(x => x[1]));
+    for (const c of codeCommands) if (!docCommands.includes(c)) problems.push(`${where}: accepts "${c}" but has no @command ${c}`);
+    for (const c of docCommands) if (!codeCommands.includes(c)) problems.push(`${where}: @command "${c}" isn't accepted by the code`);
     const docEvents = union('events').map(e => e.name);
     for (const e of facts.events) if (!docEvents.includes(e)) problems.push(`${where}: dispatches "${e}" but has no @event ${e}`);
 

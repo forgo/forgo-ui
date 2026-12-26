@@ -33,6 +33,8 @@
  *   this._dismiss.destroy();
  */
 
+import { commandTarget } from './commands.js';
+
 const _belongs = new WeakMap();
 export function belongsTo(element, host) { _belongs.set(element, host); }
 
@@ -60,7 +62,10 @@ export class DismissController {
       if (!inside(target)) this.opts.onDismiss();
     };
     const inside = target => {
-      for (let n = target; n; n = n.parentNode) if (_belongs.has(n) && this.opts.isInside(_belongs.get(n))) return true;
+      for (let n = target; n; n = n.parentNode) {
+        const host = _belongs.get(n) ?? commandTarget(n);         // a button for this popup is part of it
+        if (host && this.opts.isInside(host)) return true;
+      }
       return this.opts.isInside(target);
     };
     this._onClick = e => { this._arrived = e; judge(e.timeStamp, e.target); };

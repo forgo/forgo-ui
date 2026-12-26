@@ -18,6 +18,8 @@
  * @attr {'submit'|'reset'|'button'} [type=submit] - Native: Form behaviour, like native.
  * @attr {'left'|'right'} justify - Align the content (default centred).
  * @attr {boolean} full-width - Fill the container's inline size.
+ * @attr {string} commandfor - Native: The id of what it acts on: a drawer, a modal, a menu, any popup.
+ * @attr {string} command - Native: What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element).
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @slot - The label.
@@ -35,6 +37,7 @@
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { ring, intentStyles, variantStyles, syncLook } from '../../shared/look.js';
+import { invoker, commandProperties } from '../../shared/commands.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
@@ -121,7 +124,7 @@ const look = css`${intentStyles()}${variantStyles('outline')}`;
 const LOOK = { variant: 'outline' };
 
 export class ForgoButton extends FormControl {
-  static observedAttributes = ['disabled', 'aria-label', 'variant', 'intent', 'color'];
+  static observedAttributes = ['disabled', 'aria-label', 'variant', 'intent', 'color', 'commandfor', 'command'];
 
   constructor() {
     super();
@@ -136,16 +139,21 @@ export class ForgoButton extends FormControl {
     this._btn = root.querySelector('button');
     trackSlots(this, this._internals);
     this.addEventListener('click', () => this._activate());
+    this._invoker = invoker(this, this._btn);
   }
 
   connectedCallback() {
     syncLook(this, this._internals, LOOK);
     this._syncDisabled();
     syncLabel(this, this._internals, this._btn);
+    this._invoker.sync();
   }
 
+  disconnectedCallback() { this._invoker.stop(); }
+
   attributeChangedCallback(name) {
-    if (name === 'disabled') this._syncDisabled();
+    if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); }
+    else if (name === 'disabled') this._syncDisabled();
     else if (name !== 'aria-label') syncLook(this, this._internals, LOOK);
     else syncLabel(this, this._internals, this._btn);
   }
@@ -168,7 +176,8 @@ export class ForgoButton extends FormControl {
 
   get type() {
     const t = (this.getAttribute('type') || '').toLowerCase();
-    return t === 'reset' || t === 'button' ? t : 'submit';
+    /* like native: a button with a command doesn't submit unless it says so */
+    return t === 'reset' || t === 'button' || t === 'submit' ? t : this.hasAttribute('commandfor') ? 'button' : 'submit';
   }
   set type(v) { this.setAttribute('type', v); }
 
@@ -177,4 +186,5 @@ export class ForgoButton extends FormControl {
   focus(opts) { this._btn.focus(opts); }
 }
 
+commandProperties(ForgoButton);
 customElements.define('forgo-button', ForgoButton);

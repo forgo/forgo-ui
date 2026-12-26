@@ -2,8 +2,10 @@
  * Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt
  * helpers that return promises.
  *
+ *   <forgo-button commandfor="del" command="--show">Delete</forgo-button>
  *   <forgo-modal id="del" heading="Delete?" intent="danger">Are you sure?</forgo-modal>
- *   const ok  = await document.getElementById('del').show();
+ *   del.addEventListener('close', e => e.detail.returnValue && remove());
+ *   const ok  = await document.getElementById('del').show();                    // or from code
  *   const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });
  *   const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });
  *
@@ -16,8 +18,15 @@
  * @tag forgo-modal
  * @attr {string} [heading=Confirm] - The dialog's heading (names it).
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'} [intent=accent] - What confirming means: colors the confirm button.
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
  * @method show() - Show it; resolves true (confirm) or false (cancel).
+ * @method hide(returnValue?) - Close it: cancelled, or confirmed with true.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Answered (doesn't bubble; detail { returnValue }: true for confirm, false for cancel).
  */
+import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { ForgoBase, css, panelHost } from '../base.js';
 import { wrapTab, deepActive } from '../../shared/tabbables.js';
 import { INTENTS, rest, on, hover, active, borderHover, overlay, shadow, ring } from '../../shared/look.js';
@@ -79,7 +88,7 @@ function mkButton(label, cls) {
  *     { initialFocus, cancelValue } — cancelValue is what Escape/backdrop resolve with.
  * Returns Promise<any>.
  */
-function openDialog(title, build) {
+function openDialog(title, build, control = {}) {
   const opener = deepActive();
   const host = panelHost(styles);
   host.setAttribute('data-forgo-floating', '');
@@ -108,6 +117,7 @@ function openDialog(title, build) {
       if (opener?.isConnected && opener.focus) opener.focus();
       resolve(value);
     };
+    control.settle = settle;
     const { initialFocus, cancelValue } = build({ dialog, body, actions, settle });
     /* Escape → cancel; backdrop click (lands on <dialog> outside its box) → cancel */
     dialog.addEventListener('cancel', e => { e.preventDefault(); settle(cancelValue); });
@@ -128,26 +138,52 @@ function openDialog(title, build) {
 const holderStyles = css`:host { display: none; }`;
 
 export class ForgoModal extends ForgoBase {
+  static observedAttributes = ['open'];
+
   constructor() {
     super();
     this.createShadow(holderStyles);
   }
 
+  connectedCallback() { openOnConnect(this); }
+  disconnectedCallback() { this.hide(); }
+  attributeChangedCallback(name) { openAttribute(this, name); }
+
   /** @returns {Promise<boolean>} true = confirm, false = cancel */
   show() {
+    if (this._answer) return this._answer;                    // already asking
+    this._control = {};
+    this._answer = this._ask(this._control);
+    this.setAttribute('open', '');
+    this.dispatchEvent(new Event('open'));
+    this._answer.then(returnValue => {
+      this._answer = null;
+      this.removeAttribute('open');
+      this.dispatchEvent(new CustomEvent('close', { detail: { returnValue } }));
+    });
+    return this._answer;
+  }
+
+  /** Close it, as an answer: true confirms. */
+  hide(returnValue = false) { this._control?.settle(returnValue === true); }
+
+  _ask(control) {
     return openDialog(this.getAttribute('heading') || 'Confirm', ({ body, actions, settle }) => {
       /* author content, cloned so the template stays intact for the next open */
       for (const n of this.childNodes) body.appendChild(n.cloneNode(true));
+      /* a native button looks for its target in its own tree, which is now ours: keep the one it had */
+      for (const b of body.querySelectorAll('button[commandfor]')) b.commandForElement ??= this.getRootNode().getElementById?.(b.getAttribute('commandfor')) ?? null;
       const cancel = mkButton('Cancel', 'btn');
       const confirm = mkButton('Confirm', confirmClass(this.getAttribute('intent')));
       cancel.addEventListener('click', () => settle(false));
       confirm.addEventListener('click', () => settle(true));
       actions.append(cancel, confirm);
       return { initialFocus: cancel, cancelValue: false };
-    });
+    }, control);
   }
 }
 
+popupApi(ForgoModal, el => !!el._answer);
 customElements.define('forgo-modal', ForgoModal);
 
 /* ── ForgoConfirm -- quick confirmation helper ───────────────────────── */

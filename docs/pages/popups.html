@@ -48,6 +48,7 @@
     <h2>What they share</h2>
     <table>
       <thead><tr><th scope="col">To</th><th scope="col">Use</th></tr></thead>
+      <tr><td>Open and close from a button<td><code>commandfor</code> and <code>command</code>, <a href="#commands">below</a>
       <tr><td>Open and close from code<td><code>open</code>, <code>show()</code>, <code>hide()</code>, <code>toggle()</code>
       <tr><td>Know when it happens<td>The <code>open</code> and <code>close</code> events. They don’t bubble
       <tr><td>Choose a side<td><code>placement="bottom-start"</code>. It turns around when there’s no room
@@ -55,6 +56,21 @@
       <tr><td>Change every shadow<td><code>--forgo-popup-shadow</code>
       <tr><td>Keep joined corners round<td><code>--forgo-popup-joined-radius</code>
       <tr><td>Stay joined across a small gap<td><code>--forgo-popup-joined-distance</code>
+    </table>
+  </section>
+
+  <section id="commands">
+    <h2>Buttons that need no script</h2>
+    <p>
+      This is the web’s own way for a button to act on something else, the Invoker Commands API, so a plain <code>&lt;button&gt;</code> can do it as
+      well as a <code>&lt;forgo-button&gt;</code>, an icon button or a menu item. It works on drawers and modals too.
+    </p>
+    <table>
+      <thead><tr><th scope="col">Command</th><th scope="col">Works on</th></tr></thead>
+      <tr><td><code>--show</code> <code>--hide</code> <code>--toggle</code><td>Everything that opens: popups, drawers, modals, accordion items
+      <tr><td><code>--toggle-left</code> <code>--toggle-right</code><td>A <a href="?name=layout">layout</a>’s sides
+      <tr><td><code>--dismiss</code><td>An <a href="?name=alert">alert</a>
+      <tr><td><code>show-modal</code>, <code>close</code>, <code>toggle-popover</code>…<td>The browser’s own, for native dialogs and popovers
     </table>
   </section>
 
@@ -69,15 +85,12 @@
 
   <section id="examples">
     <div class="recipe">
-      <h3>Opened by something else</h3>
-      <p>Any button of yours can open one.</p>
+      <h3>Opened by any button</h3>
+      <p>Say which one with <code>commandfor</code> and what to do with <code>command</code>. No script.</p>
       <template>
-<forgo-button id="pick">Choose a date</forgo-button>
+<forgo-button commandfor="when" command="--toggle">Choose a date</forgo-button>
 <forgo-date-picker id="when" aria-label="When"></forgo-date-picker>
-<script type="module">
-  const when = document.getElementById('when');
-  document.getElementById('pick').addEventListener('click', () => when.show());
-</script>
+<button commandfor="when" command="--toggle">A plain button works too</button>
       </template>
     </div>
   </section>

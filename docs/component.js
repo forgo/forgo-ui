@@ -189,7 +189,6 @@ function fit() {
   copy.removeAttribute('slot');
   drawer.append(copy);
   main.append(drawer);
-  document.getElementById('nav-toggle').addEventListener('click', () => drawer.toggle());
   for (const [query, side] of [['(max-width: 1180px)', 'right'], ['(max-width: 720px)', 'left']]) {
     const mq = matchMedia(query);
     const sync = () => { shell.toggle(side, mq.matches); if (side === 'left' && !mq.matches) drawer.hide(); };

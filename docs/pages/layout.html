@@ -45,20 +45,19 @@
     </div>
     <div class="recipe">
       <h3>Open and close a side</h3>
-      <p><code>toggle('left')</code> does it from code. <code>input</code>, <code>change</code> and <code>toggle</code> tell you when people do.</p>
+      <p>A button does it with <code>command="--toggle-left"</code>, your code with <code>toggle('left')</code>. The events tell you when it happens.</p>
       <template>
 <div style="width: 100%; height: 180px">
   <forgo-layout id="panes" fill="container" resizable="left" left-size="140">
     <nav slot="left" aria-label="Folders" style="padding: 12px">Folders</nav>
     <main style="padding: 12px; display: grid; gap: 10px; justify-items: start">
-      <forgo-button size="sm" id="flip">Folders</forgo-button>
+      <forgo-button size="sm" id="flip" commandfor="panes" command="--toggle-left">Folders</forgo-button>
       <output id="panes-said">Resize the folders</output>
     </main>
   </forgo-layout>
 </div>
 <script type="module">
   const panes = document.getElementById('panes'), said = document.getElementById('panes-said');
-  document.getElementById('flip').addEventListener('click', () => panes.toggle('left'));
   for (const type of ['input', 'change', 'toggle']) {
     panes.addEventListener(type, event => {
       if (event.target === panes) said.textContent = `${type} ${JSON.stringify(event.detail)}`;
@@ -75,7 +74,7 @@
   <forgo-layout fill="container" left-size="130">
     <nav slot="left" aria-label="Views" style="padding: 12px">Views</nav>
     <main style="padding: 12px">
-      <forgo-button size="sm" id="filters-open">Filters</forgo-button>
+      <forgo-button size="sm" id="filters-open" commandfor="filters" command="--show">Filters</forgo-button>
       <forgo-drawer id="filters" within side="left" size="200">
         <span slot="header">Filters</span>
         <forgo-checkbox checked>Unread</forgo-checkbox>
@@ -83,10 +82,6 @@
     </main>
   </forgo-layout>
 </div>
-<script type="module">
-  const filters = document.getElementById('filters');
-  document.getElementById('filters-open').addEventListener('click', () => filters.show());
-</script>
       </template>
     </div>
   </section>

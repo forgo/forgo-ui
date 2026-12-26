@@ -52,6 +52,8 @@
  * @attr {boolean} right-collapsed - The right column is collapsed.
  * @method toggle(side, force) - Collapse or restore a side ('left' | 'right'); force true collapses.
  * @method scrollerOf(region) - The scrolling element of 'main', 'left' or 'right'.
+ * @command --toggle-left - Collapse or restore the left side.
+ * @command --toggle-right - Collapse or restore the right side.
  * @event input - A side is being resized (detail { side, size }).
  * @event change - A resize was committed (detail { side, size }).
  * @event toggle - A side collapsed or reopened (detail { side, collapsed }).
@@ -85,6 +87,7 @@
  * @cssstate left-collapsed - The left column is collapsed.
  * @cssstate right-collapsed - The right column is collapsed.
  */
+import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { trackSlots, slotHasContent } from '../../shared/slots.js';
 import { setState } from '../../shared/states.js';
@@ -169,6 +172,7 @@ export class ForgoLayout extends ForgoBase {
 
   constructor() {
     super();
+    acceptCommands(this, { '--toggle-left': () => this.toggle('left'), '--toggle-right': () => this.toggle('right') });
     this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     /* the published contract lives in its own :host sheet — never in the host's style attribute */

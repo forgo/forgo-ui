@@ -97,7 +97,21 @@
             }
           ],
           "cssProperties": [],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         },
         {
           "kind": "class",
@@ -408,6 +422,12 @@
               "name": "slot-actions",
               "description": "Actions are slotted."
             }
+          ],
+          "commands": [
+            {
+              "name": "--dismiss",
+              "description": "Hide it, as its own button does."
+            }
           ]
         }
       ],
@@ -660,6 +680,20 @@
                 "text": "boolean"
               },
               "description": "Fill the container's inline size."
+            },
+            {
+              "name": "commandfor",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: The id of what it acts on: a drawer, a modal, a menu, any popup."
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element)."
             },
             {
               "name": "disabled",
@@ -1921,7 +1955,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -2301,7 +2349,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -2712,7 +2774,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -3132,7 +3208,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -3568,7 +3658,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -3973,7 +4077,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -3997,7 +4115,7 @@
           "tagName": "forgo-drawer",
           "customElement": true,
           "summary": "A side sheet built on the native <dialog>.",
-          "description": "<forgo-drawer id=\"settings\" side=\"right\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  document.getElementById('settings').show();\n\nModal by default (showModal): top layer, the rest of the page inert and its\nscroll locked, named by the header (or `label`). Focus moves to the content's\n[autofocus] or first focusable (else the close button), Tab stays inside, and\non close focus returns to the opener. `modal=\"false\"` (read when it opens)\nmakes it a non-modal dialog: the page stays usable, Tab may leave, focus is\nreturned only if it was still inside, and it stacks by --forgo-drawer-z\nwithin its stacking context (a modal one is always on top: that is what\nkeeps the rest of the page inert).\n\nThe region it covers, docks in and slides within — it never needs to know\nwhat owns that region:\n  (default)       the viewport\n  within          the box it is rendered inside: its nearest clipping or\n                  scrolling ancestor, through slots and shadow roots (e.g.\n                  the app-shell column whose content it is part of)\n  within=\"<id>\"   that element's visible box\n  --forgo-drawer-inset-top|right|bottom|left   any region you compute in CSS\n                  (e.g. from forgo-layout's published geometry)\nA measured region follows its element (resize, scroll) while open; if it is\nscrolled out of view the region is empty. Modal: outside the sheet the\nregion is dimmed and the rest of the page is not — but all of it is inert,\nand a click anywhere outside the sheet closes it (unless persistent).\n\nIt slides in from `side` (or `slide-from`; `none` fades), clipped to its\nregion — next to other content it appears from under that content's edge.\nReduced motion: no slide.",
+          "description": "<forgo-drawer id=\"settings\" side=\"right\">\n    <span slot=\"header\">Settings</span>\n    …content…\n    <div slot=\"footer\"><forgo-button>Save</forgo-button></div>\n  </forgo-drawer>\n  <forgo-button commandfor=\"settings\" command=\"--show\">Settings</forgo-button>\n  document.getElementById('settings').show();        // or from code\n\nModal by default (showModal): top layer, the rest of the page inert and its\nscroll locked, named by the header (or `label`). Focus moves to the content's\n[autofocus] or first focusable (else the close button), Tab stays inside, and\non close focus returns to the opener. `modal=\"false\"` (read when it opens)\nmakes it a non-modal dialog: the page stays usable, Tab may leave, focus is\nreturned only if it was still inside, and it stacks by --forgo-drawer-z\nwithin its stacking context (a modal one is always on top: that is what\nkeeps the rest of the page inert).\n\nThe region it covers, docks in and slides within — it never needs to know\nwhat owns that region:\n  (default)       the viewport\n  within          the box it is rendered inside: its nearest clipping or\n                  scrolling ancestor, through slots and shadow roots (e.g.\n                  the app-shell column whose content it is part of)\n  within=\"<id>\"   that element's visible box\n  --forgo-drawer-inset-top|right|bottom|left   any region you compute in CSS\n                  (e.g. from forgo-layout's published geometry)\nA measured region follows its element (resize, scroll) while open; if it is\nscrolled out of view the region is empty. Modal: outside the sheet the\nregion is dimmed and the rest of the page is not — but all of it is inert,\nand a click anywhere outside the sheet closes it (unless persistent).\n\nIt slides in from `side` (or `slide-from`; `none` fades), clipped to its\nregion — next to other content it appears from under that content's edge.\nReduced motion: no slide.",
           "attributes": [
             {
               "name": "open",
@@ -4249,7 +4367,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -4593,6 +4725,20 @@
                 "text": "boolean"
               },
               "description": "On (exposes aria-pressed)."
+            },
+            {
+              "name": "commandfor",
+              "type": {
+                "text": "string"
+              },
+              "description": "The id of what it acts on: a drawer, a modal, a menu, any popup."
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element)."
             },
             {
               "name": "disabled",
@@ -5362,6 +5508,16 @@
               "name": "right-collapsed",
               "description": "The right column is collapsed."
             }
+          ],
+          "commands": [
+            {
+              "name": "--toggle-left",
+              "description": "Collapse or restore the left side."
+            },
+            {
+              "name": "--toggle-right",
+              "description": "Collapse or restore the right side."
+            }
           ]
         }
       ],
@@ -5513,7 +5669,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -5566,6 +5736,20 @@
                 "text": "boolean"
               },
               "description": "Shown but not selectable."
+            },
+            {
+              "name": "commandfor",
+              "type": {
+                "text": "string"
+              },
+              "description": "The id of what choosing it acts on (as a button's)."
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to ask of it: --show, --hide, --toggle."
             }
           ],
           "members": [],
@@ -5753,7 +5937,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -5777,7 +5975,7 @@
           "tagName": "forgo-modal",
           "customElement": true,
           "summary": "Modal dialogs: a declarative <forgo-modal>, plus ForgoConfirm / ForgoPrompt helpers that return promises.",
-          "description": "<forgo-modal id=\"del\" heading=\"Delete?\" intent=\"danger\">Are you sure?</forgo-modal>\n  const ok  = await document.getElementById('del').show();\n  const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });\n  const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });\n\nBuilt on the native <dialog> (showModal): top layer, the rest of the page inert,\nEscape cancels. Focus goes to the initial control, Tab stays inside, and focus\nreturns to the element that opened it. Named by the heading, described by the\nbody; caller strings are always rendered as text. A <forgo-modal>'s content\nisn't rendered in place: it is cloned into the dialog body each time it opens.",
+          "description": "<forgo-button commandfor=\"del\" command=\"--show\">Delete</forgo-button>\n  <forgo-modal id=\"del\" heading=\"Delete?\" intent=\"danger\">Are you sure?</forgo-modal>\n  del.addEventListener('close', e => e.detail.returnValue && remove());\n  const ok  = await document.getElementById('del').show();                    // or from code\n  const ok  = await ForgoConfirm.show('Delete this?', { intent: 'danger' });\n  const val = await ForgoPrompt.show('Enter name', { title: 'Rename' });\n\nBuilt on the native <dialog> (showModal): top layer, the rest of the page inert,\nEscape cancels. Focus goes to the initial control, Tab stays inside, and focus\nreturns to the element that opened it. Named by the heading, described by the\nbody; caller strings are always rendered as text. A <forgo-modal>'s content\nisn't rendered in place: it is cloned into the dialog body each time it opens.",
           "attributes": [
             {
               "name": "heading",
@@ -5794,17 +5992,53 @@
               },
               "default": "accent",
               "description": "What confirming means: colors the confirm button."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (set it, or use show() / hide())."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open."
+            },
             {
               "kind": "method",
               "name": "show",
               "signature": "show()",
               "description": "Show it; resolves true (confirm) or false (cancel)."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide(returnValue?)",
+              "description": "Close it: cancelled, or confirmed with true."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "open",
+              "description": "Opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "Answered (doesn't bubble; detail { returnValue }: true for confirm, false for cancel)."
+            }
+          ],
           "slots": [],
           "cssParts": [],
           "cssProperties": [
@@ -5834,7 +6068,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -6135,7 +6383,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -6505,7 +6767,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -7700,7 +7976,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -9722,7 +10012,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
@@ -10234,7 +10538,21 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
         }
       ],
       "exports": [
