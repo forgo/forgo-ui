@@ -121,7 +121,7 @@ src/shared/                behaviour shared across components — each with a sp
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, commands, file-type, text, escape
 theme/                     tokens.css (the theme), default-theme.css, tokens.json (generated)
-docs/                      landing, components_showcase, forms-test, standalone; component.html?name=<x> shows
+docs/                      landing, studio (themes), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
@@ -221,13 +221,7 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
       (islands) and, if inline, `sizes.spec.js`. Passes under both drivers.
       Known bugs are `test.fixme` (never delete a failing test to go green).
 - [ ] `npm run check` passes
-- [ ] JSDoc header complete (`npm run manifest`); showcase section
-      (`docs/components_showcase.html`) with `data-api="forgo-<name>"` and a
-      `<div class="playground" data-tag="forgo-<name>">` — controls, slots,
-      methods, events, import line and API tables all come from the manifest
-      (`data-controls` only to override); examples as `.example > template.src`
-      (shown formatted + highlighted via `formatHTML` / `<forgo-code highlight>`);
-      `docs/standalone.html` updated
+- [ ] JSDoc header complete (`npm run manifest`); `docs/standalone.html` updated
 - [ ] Its page, `docs/pages/<name>.html` (listed in `docs/nav.js`; format in `docs/component.js`):
       what it's for in one or two plain sentences, a real opening demo, playground, examples whose
       code runs, theming, keys. Parts that only work together share a page; anything else has its own

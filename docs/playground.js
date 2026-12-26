@@ -1,5 +1,5 @@
 /**
- * playground.js — live props panels and variant grids for the showcase
+ * playground.js — live props panels and variant grids for the component pages
  * (docs only; nothing here ships in src/).
  *
  * Playground — generated from the component's API (custom-elements.json, built
