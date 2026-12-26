@@ -24,7 +24,7 @@ export const dateStyles = css`
     font-size: var(--forgo-date-picker-font-size, var(--_size-text, 0.875rem)); font-variant-numeric: tabular-nums;
   }
   .box::after, .field { grid-area: 1 / 1; box-sizing: border-box; padding: 0 2px 0 ${fieldPad('var(--forgo-date-picker-h, var(--_size-h, 32px))', 'var(--forgo-date-picker-radius, var(--forgo-radius-control, 4px))')}; font: inherit; font-variant-numeric: inherit; }
-  .box::before { grid-area: 1 / 1; ${fieldLine('0')} }
+  .box::before { grid-area: 1 / 1; ${fieldLine('calc(var(--forgo-date-picker-h, var(--_size-h, 32px)) - 2 * var(--forgo-border-width, 1px))')} height: auto; }
   .box::after { content: attr(data-reserve); white-space: pre; height: 0; overflow: hidden; visibility: hidden; padding-inline-end: ${space(4)}; }
   .field { width: 100%; min-width: 0; height: 100%; ${onLine} border: 0; outline: none; background: transparent; color: inherit; }
   .field::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
