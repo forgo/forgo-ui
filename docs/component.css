@@ -4,13 +4,12 @@
 /* component.css — a component's own page (component.html). Everything reads
    the theme's variables, so a theme restyles the docs too. */
 .doc { max-width: 1040px; margin: 0 auto; padding: 40px 40px 96px; container-type: inline-size; }
-.doc h1:where(:not(.example-preview *, .pg-stage *, .look *)) { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; }
-.doc-lede { max-width: 62ch; margin: 10px 0 20px; font-size: 1.05rem; line-height: 1.6; color: var(--forgo-fg-2); text-wrap: pretty; }
+.doc-lede { margin: 10px 0 20px; font-size: var(--forgo-type-lede-size, 1.08rem); }
 .doc forgo-code.section-import { max-width: none; margin: 0 0 28px; }
 .doc section { margin-top: 64px; scroll-margin-top: 24px; }
-.doc section > h2 { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; color: var(--forgo-fg); }
-.doc section > h2 + p { max-width: 68ch; margin: 6px 0 20px; font-size: var(--forgo-font-size-base); text-wrap: pretty; }
-.doc h3:where(:not(.example-preview *, .pg-stage *, .look *)) { font-size: var(--forgo-font-size-base); font-weight: 600; color: var(--forgo-fg); }
+.doc .api { margin: 0; }
+.doc section > h2 { margin-bottom: 12px; }
+.doc section > h2 + p { margin: 6px 0 20px; }
 .doc-anchor { color: var(--forgo-fg-muted); font-weight: 400; opacity: 0; }
 h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 
@@ -19,18 +18,19 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 #shell { --forgo-layout-side-bg: var(--forgo-bg); }
 
 /* the opening demo */
-.doc-hero .example-preview {
-  align-items: center; justify-content: center; min-height: 240px; padding: 40px 24px; gap: 28px;
-  border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel);
+.doc-hero .example-preview { align-items: center; justify-content: center; min-height: 160px; gap: 28px; }
+.doc-hero > forgo-card {
+  --forgo-card-pad: 40px 24px;
   /* dots at the edges only: some looks have see-through fields */
-  background: radial-gradient(closest-side, var(--forgo-surface-sunken) 72%, transparent), radial-gradient(color-mix(in srgb, var(--forgo-fg) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px, var(--forgo-surface-sunken);
+  --forgo-card-bg: radial-gradient(closest-side, var(--forgo-surface-sunken) 72%, transparent), radial-gradient(color-mix(in srgb, var(--forgo-fg) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px, var(--forgo-surface-sunken);
 }
 .example-fold { --forgo-accordion-border: transparent; --forgo-accordion-font-size: var(--forgo-font-size-sm); --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-content-pad: 8px 0 0; margin-top: 6px; }
 
 /* examples: what it's for on the left, live, code under it */
 .recipe { scroll-margin-top: 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
-.recipe > div:first-child p { margin-top: 4px; font-size: var(--forgo-font-size-sm); line-height: 1.6; }
-.recipe .example-preview { padding: 20px; border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); background: var(--forgo-surface-sunken); }
+.recipe forgo-prose p { margin-top: 4px; }
+.recipe .example > forgo-card { --forgo-card-pad: 20px; }
+.example-preview { color: var(--forgo-fg); }
 .recipe .example-preview > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 280px; }
 .recipe .example-preview > :is(forgo-textarea, forgo-file-drop) { width: min(100%, 420px); }
 .recipe .example-preview > :is(forgo-slider, forgo-progress, forgo-meter):not([vertical], [width]) { width: min(100%, 420px); }
@@ -42,7 +42,7 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .recipe output { font: var(--forgo-font-size-xs) var(--forgo-font-mono); color: var(--forgo-fg-2); }
 @container (max-width: 720px) {
   .recipe { grid-template-columns: minmax(0, 1fr); }
-  .playground { grid-template-columns: minmax(0, 1fr); }
+  .pg-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* looks */
@@ -59,38 +59,27 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .look[data-current] { outline-color: var(--forgo-accent); }
 .looks > forgo-segmented { margin: 16px 0 10px; }
 
-/* tables written by hand */
-.doc-table { width: 100%; border-collapse: collapse; font-size: var(--forgo-font-size-sm); }
-.doc-table :is(th, td) { padding: 8px 12px 8px 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--forgo-border); color: var(--forgo-fg-2); }
-.doc-table th { font-weight: 600; color: var(--forgo-fg-muted); font-size: var(--forgo-font-size-xs); }
-.doc-table td:first-child { white-space: nowrap; }
-.doc .doc-table code { padding: 0; background: none; color: var(--forgo-fg); font-size: var(--forgo-font-size-xs); }
+/* tables: forgo-prose's, over the whole width */
+.doc :is(.doc-scroll, .api-panel) > table { width: 100%; }
+.doc :is(.doc-scroll, .api-panel) td:first-child { white-space: nowrap; }
 .doc-scroll { overflow-x: auto; }
 .looks + .doc-scroll { margin-top: 32px; }
 
-.doc-related { margin: -8px 0 20px; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-muted); }
+.doc-related { margin: -8px 0 20px; }
 .doc-tag { margin: 28px 0 10px; }
 section > h2 + p + .doc-tag { margin-top: 0; }
-
-.doc .api { margin: 0; padding: 0; border: 0; }
-.doc .api-title, .doc [data-api]:not(.several) .api-tag { display: none; }
-.doc [data-api] .api-element + .api-element { margin-top: 40px; }
-.doc .api-tag code { padding: 0; background: none; }
+.doc [data-api]:not(.several) .api-tag { display: none; }
 
 /* swatches in tables */
 .sw { display: inline-block; width: 40px; height: 20px; vertical-align: middle; border: 1px solid var(--forgo-border); border-radius: 4px; }
 
 @media (max-width: 720px) { .doc { padding: 24px 16px 64px; } }
-.doc .api-table { font-size: var(--forgo-font-size-sm); }
-.doc .api-table code { padding: 0; background: none; font-size: var(--forgo-font-size-xs); }
 .doc .pg-title { display: none; }
 .doc .pg-toolbar { justify-content: flex-end; }
-.doc .playground { border-color: var(--forgo-border); margin: 0; }
 .doc .pg-stage > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 260px; }
 .doc .pg-stage > forgo-textarea { width: min(100%, 360px); }
-.doc p code:where(:not(.example-preview *, .pg-stage *, .look *)) { padding: 1px 5px; font-size: 0.85em; white-space: nowrap; }
 /* one that needs the room: its settings go under it, in columns */
-.playground[data-wide] { grid-template-columns: minmax(0, 1fr); }
+.playground[data-wide] .pg-grid { grid-template-columns: minmax(0, 1fr); }
 .playground[data-wide] .pg-main { display: contents; }
 .playground[data-wide] :is(.pg-side, .pg-code) { order: 1; }
 .playground[data-wide] .pg-stage { padding: 0; overflow: hidden; }

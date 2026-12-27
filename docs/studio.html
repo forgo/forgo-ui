@@ -20,15 +20,16 @@
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
       </a>
       <div class="showcase-topbar-actions">
-        <a class="showcase-toplink" href="./component.html?name=theme">How themes work</a>
-        <a class="showcase-toplink" href="./component.html?name=button">Components</a>
+        <forgo-nav class="top-links" aria-label="Main" orientation="horizontal" variant="ghost">
+          <a href="./component.html?name=theme">How themes work</a> <a href="./component.html?name=button">Components</a>
+        </forgo-nav>
         <forgo-segmented id="theme-mode" size="sm" aria-label="Light or dark" value="system">
           <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
         </forgo-segmented>
       </div>
     </header>
 
-    <aside slot="left" class="su-side" aria-label="Theme">
+    <aside slot="left" class="su-side" aria-label="Theme"><forgo-prose size="sm">
       <div class="su-name">
         <h1 id="name"></h1>
         <div class="su-row">
@@ -44,7 +45,7 @@
           <option value="all">All</option><option value="quiet">Quiet</option><option value="tinted">Tinted</option><option value="vivid">Vivid</option>
         </forgo-segmented>
         <div class="su-palettes" id="palettes" role="radiogroup" aria-labelledby="g-palette"></div>
-        <a class="su-more" href="./palettes.html">See them all at work</a>
+        <p><small><a href="./palettes.html">See them all at work</a></small></p>
       </section>
       <section aria-labelledby="g-type">
         <header><h2 id="g-type">Type</h2><forgo-switch size="sm" class="keep" data-keep="type" label-position="left">Keep</forgo-switch></header>
@@ -65,27 +66,27 @@
       <section aria-labelledby="g-character">
         <header><h2 id="g-character">Character</h2><forgo-switch size="sm" class="keep" data-keep="character" label-position="left">Keep</forgo-switch></header>
         <forgo-segmented id="character" aria-label="Character"></forgo-segmented>
-        <p class="su-note" id="character-say"></p>
+        <p><small id="character-say"></small></p>
       </section>
       <forgo-accordion>
         <forgo-accordion-item heading="Fine-tune numbers">
-          <p class="su-note">The brighter part of a track is where most themes look right. You can leave it.</p>
+          <p><small>The brighter part of a track is where most themes look right. You can leave it.</small></p>
           <div id="numbers"></div>
         </forgo-accordion-item>
         <forgo-accordion-item heading="Fine-tune colors">
           <div class="su-colors" id="colors"><span></span><span>Light</span><span>Dark</span></div>
         </forgo-accordion-item>
       </forgo-accordion>
-      <p class="su-note">“Keep” holds a choice still while you try others.</p>
-    </aside>
+      <p><small>“Keep” holds a choice still while you try others.</small></p>
+    </forgo-prose></aside>
 
     <main class="su-main">
       <div id="stage"></div>
       <div class="su-out">
-        <div><h2>Your theme</h2>
+        <forgo-prose size="sm"><h2>Your theme</h2>
           <p>Put this after the library’s stylesheet, or on its own. The address of this page is the theme too: share it or keep it.</p>
-          <label class="su-field">Ready-made <forgo-select id="start" aria-label="Ready-made" placeholder="Pick one…" search="false"></forgo-select></label>
-          <p class="su-note">These also come as files, in <code>theme/looks</code>.</p></div>
+          <forgo-form-field label="Ready-made"><forgo-select id="start" placeholder="Pick one…" search="false"></forgo-select></forgo-form-field>
+          <p><small>These also come as files, in <code>theme/looks</code>.</small></p></forgo-prose>
         <forgo-code id="css" language="css" highlight label="The theme’s CSS"></forgo-code>
       </div>
     </main>

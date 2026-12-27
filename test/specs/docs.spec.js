@@ -251,7 +251,7 @@ suite('docs', ({ test, each }) => {
     const pick = palette.querySelector('forgo-segmented');
     pick.value = '/';
     pick.dispatchEvent(new win.Event('change'));
-    await expect(() => [palette.getAttribute('shortcut'), doc.querySelector('#search-button kbd').textContent]).toEqual(['/', '/']);
+    await expect(() => [palette.getAttribute('shortcut'), doc.querySelector('#search-button forgo-kbd').keys]).toEqual(['/', '/']);
     palette.hide();
     doc.body.dispatchEvent(new win.KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
     await expect(() => palette.open).toBe(true);
@@ -302,7 +302,7 @@ suite('docs', ({ test, each }) => {
     const { reel } = win.forgoFilm;
     if (!win.forgoFilm.playing) $('pause').click();                  // it doesn't start by itself for people who want less motion
     await expect(() => win.forgoFilm.playing).toBe(true);
-    const link = doc.querySelector('.showcase-toplink');
+    const link = doc.querySelector('.top-links a');
     link.focus();
     reel.speed = 40;
     reel.light = true;
@@ -323,6 +323,32 @@ suite('docs', ({ test, each }) => {
     await new Promise(r => setTimeout(r, 1900));
     await expect(() => doc.documentElement.style.getPropertyValue('--forgo-bg')).toBe('light-dark(#ffffff, #09090b)');
   }, { timeout: 40000 });
+
+  each(['index.html', 'studio.html', 'palettes.html', 'fonts.html', 'component.html?name=select'].map(page => ({ page })), r => `${r.page}: while it loads only its color shows, then all of it at once`, async ({ mount, expect }, { page }) => {
+    const frame = await mount('<iframe title="page" style="width:1280px;height:900px;border:0"></iframe>'), early = [];
+    frame.src = `../docs/${page}`;
+    const end = Date.now() + 8000;
+    for (let doc = null; Date.now() < end;) {
+      await new Promise(r => requestAnimationFrame(r));
+      doc = frame.contentDocument;
+      if (!doc?.body || !doc.URL.includes('/docs/') || !doc.querySelector('forgo-layout')) continue;
+      if (doc.documentElement.hasAttribute('data-ready')) break;
+      if (frame.contentWindow.getComputedStyle(doc.body).opacity !== '0') early.push(doc.readyState);
+    }
+    const doc = frame.contentDocument;
+    await expect([early, doc.documentElement.hasAttribute('data-ready'), undefinedForgo(doc), !!doc.querySelector('h1').textContent]).toEqual([[], true, [], true]);
+  });
+
+  /* what the docs still draw by hand, by file: type, corners and borders are the components' job. Only ever lower these */
+  test('hand-drawn rules in the docs only get fewer', async ({ expect }) => {
+    const MOST = { 'style.css': 5, 'docs.css': 27, 'component.css': 10, 'landing.css': 5, 'studio.css': 16, 'theme-stage.css': 4 };
+    const over = await Promise.all(Object.entries(MOST).map(async ([file, most]) => {
+      const css = (await (await fetch(`../docs/${file}`)).text()).replace(/\/\*[\s\S]*?\*\//g, '');
+      const n = (css.match(/[{;]\s*(font(-size|-weight|-family)?|letter-spacing|text-transform|line-height|border(-[a-z-]+)?|box-shadow)\s*:/g) ?? []).length;
+      return n === most ? '' : `${file}: ${n}, ${n > most ? 'more than' : 'so lower'} ${most}`;
+    }));
+    await expect(over.filter(Boolean)).toEqual([]);
+  });
 
   test('playgrounds: what a component writes on its content is not in the code to copy', async ({ mount, expect }) => {
     for (const name of ['form-field', 'nav']) {
@@ -348,7 +374,7 @@ suite('docs', ({ test, each }) => {
     const problems = [];
     if (doc.querySelectorAll('h1').length !== 1) problems.push('not one h1');
     if (doc.querySelector('.showcase-nav [aria-current="page"]')?.getAttribute('href') !== `./component.html?name=${name}`) problems.push('not marked in the nav');
-    const same = [[...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1)), [...doc.querySelectorAll('.doc > article > section[id]')].map(s => s.id)];
+    const same = [[...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1)), [...doc.querySelectorAll('.doc article > section[id]')].map(s => s.id)];
     if (String(same[0]) !== String(same[1])) problems.push(`contents ${same[0]} for sections ${same[1]}`);
     const ids = [...doc.querySelectorAll('.doc [id]')].map(n => n.id);
     problems.push(...ids.filter((id, i) => ids.indexOf(id) !== i).map(id => `id ${id} twice`));
@@ -599,7 +625,7 @@ suite('docs', ({ test, each }) => {
     await until(() => height() > 36 && size() > was);
   }, { timeout: 12000 });
 
-  test('component pages change without loading again; Back returns; the page is dressed before it is shown', async ({ mount, expect }) => {
+  test('component pages change without loading again; Back returns', async ({ mount, expect }) => {
     const { doc, win } = await load(mount, 'component.html?name=badge');
     await until(() => doc.querySelector('.doc-toc a'));
     win.stayed = true;
@@ -615,7 +641,5 @@ suite('docs', ({ test, each }) => {
     await expect(() => doc.querySelector('.doc h1').textContent).toBe('Menu');
     await new Promise(r => setTimeout(r, 300));
     await expect(() => [doc.querySelector('.doc h1').textContent, doc.querySelectorAll('.doc article').length]).toEqual(['Menu', 1]);
-    const css = await (await fetch('../docs/style.css')).text();
-    await expect(css.includes('forgo-layout:not(:defined) { visibility: hidden; }')).toBe(true);
   }, { timeout: 15000 });
 });

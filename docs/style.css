@@ -1,9 +1,6 @@
 /* style.css — minimal base for the forgo/ui demo pages.
    Components are Shadow-DOM and self-styled; this only provides a page reset,
-   base typography, and a few utilities the showcase markup uses. (The old
-   app-chrome — badges, cards, tables, sidebar, account pages — and the dead
-   light-DOM component duplicates lived here when the showcase was bundled with
-   forgo-auth; they were removed once every component became Shadow DOM.) */
+   and the wordmark. Text is set by forgo-prose, everything else is a component. */
 
 *,
 *::before,
@@ -13,11 +10,12 @@
   padding: 0;
 }
 
-/* until the components are there, the page is only its own color: nothing unstyled to flash */
+/* Until all of it is there, a page is only its own color, so nothing half-dressed flashes: its script says
+   data-ready (theme.js, forgoTheme.ready()). If that never comes, it shows anyway. */
 html { background: var(--forgo-bg); }
-forgo-layout:not(:defined) { visibility: hidden; }
-/* where the browser can, one page fades into the next */
-@view-transition { navigation: auto; }
+html:not([data-ready]) body { opacity: 0; animation: shown 0s 3s forwards; }
+html[data-ready] body { transition: opacity 140ms ease; }
+@keyframes shown { to { opacity: 1; } }
 
 body {
   font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
@@ -26,72 +24,6 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-
-/* ── Base typography ─────────────────────────────────────────────── */
-h1 {
-  font-size: var(--forgo-font-size-xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--forgo-fg);
-}
-
-h2 {
-  font-size: var(--forgo-font-size-sm);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--forgo-fg-muted);
-  margin: 0;
-}
-
-p {
-  color: var(--forgo-fg-2);
-  line-height: 1.7;
-}
-
-a {
-  color: var(--forgo-accent);
-  text-decoration: none;
-}
-a:hover { text-decoration: underline; }
-
-code {
-  background: var(--forgo-surface);
-  padding: 2px var(--forgo-space-2, 8px);
-  border-radius: var(--forgo-radius-control);
-  color: var(--forgo-accent);
-  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-  font-size: var(--forgo-font-size-sm);
-}
-
-kbd {
-  display: inline-block;
-  padding: 1px 5px;
-  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-  font-size: var(--forgo-font-size-2xs);
-  font-weight: 600;
-  color: var(--forgo-fg-2);
-  background: var(--forgo-surface-raised);
-  border: 1px solid var(--forgo-border);
-  border-radius: 3px;
-}
-
-/* The "components" chip beside the wordmark. */
-.brand {
-  font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-  font-size: var(--forgo-font-size-xs);
-  color: var(--forgo-fg-muted);
-  background: var(--forgo-surface);
-  padding: var(--forgo-space-1, 4px) var(--forgo-space-3, 12px);
-  border-radius: var(--forgo-radius-control);
-  border: 1px solid var(--forgo-border);
-}
-
-/* ── Small utilities used by the showcase markup ─────────────────── */
-.text-muted { color: var(--forgo-fg-muted); }
-.text-sm { font-size: var(--forgo-font-size-sm); }
-.text-xs { font-size: var(--forgo-font-size-xs); }
-.text-center { text-align: center; }
-.mt-3 { margin-top: var(--forgo-space-3, 12px); }
 
 /* ── Page chrome shared by the docs pages (brand, top links, theme button) ── */
 .showcase-brand {
@@ -107,32 +39,5 @@ kbd {
   letter-spacing: -0.01em;
 }
 .showcase-brand-ui { color: var(--forgo-accent); }
-.showcase-toplink {
-  white-space: nowrap;
-  font-size: var(--forgo-font-size-sm);
-  color: var(--forgo-fg-2);
-  text-decoration: none;
-}
-.showcase-toplink:hover { color: var(--forgo-fg); }
-
-.theme-toggle-btn {
-  font: inherit;
-  font-size: var(--forgo-font-size-xs);
-  font-weight: 600;
-  color: var(--forgo-fg-2);
-  background: var(--forgo-surface);
-  border: 1px solid var(--forgo-border);
-  border-radius: var(--forgo-radius-control);
-  padding: var(--forgo-space-1, 4px) var(--forgo-space-3, 12px);
-  min-height: var(--forgo-control-h-sm, 28px);
-  cursor: pointer;
-  transition: all var(--forgo-transition, 150ms ease);
-}
-.theme-toggle-btn:hover {
-  color: var(--forgo-fg);
-  border-color: var(--forgo-fg-muted);
-}
-
-/* the search button's key */
-#search-button kbd { padding: 0 5px; font-size: 0.75rem; line-height: 1.5; background: none; color: var(--forgo-fg-muted); }
-#search-button kbd[hidden] { display: none; }
+.top-links { flex: none; }
+@media (max-width: 720px) { .top-links { display: none; } }

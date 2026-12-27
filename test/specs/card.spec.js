@@ -72,6 +72,18 @@ suite('forgo-card', api => {
     await expect(n).toBe(0);
   });
 
+  test('wide actions go under a heading rather than break its words', async ({ mount, expect }) => {
+    const h = await mount('<forgo-card heading="€12,480" style="width:380px"><div slot="actions" style="width:180px">x</div></forgo-card>'), box = s => $(h, s).getBoundingClientRect();
+    await expect(() => [box('.heading').height < 30, box('.actions').left > box('.heading').left + 60]).toEqual([true, true]);
+    h.style.width = '230px';
+    await expect(() => [box('.heading').height < 30, box('.actions').top >= box('.heading').bottom]).toEqual([true, true]);
+  });
+
+  test('media at the bottom', async ({ mount, expect }) => {
+    const h = await mount('<forgo-card media-position="bottom" style="width:300px"><div slot="media" style="min-height:40px"></div>Words</forgo-card>');
+    await expect(() => $(h, '.media').getBoundingClientRect().top >= $(h, '.main').getBoundingClientRect().bottom - 1).toBe(true);
+  });
+
   each([{ dir: 'ltr' }, { dir: 'rtl' }], r => `media at a side, and on top where it's narrow (${r.dir})`, async ({ mount, expect }, { dir }) => {
     const h = await mount(`<forgo-card dir="${dir}" media-position="start" style="width:600px"><div slot="media" style="background:red;min-height:40px"></div><p>Words and words</p></forgo-card>`);
     const box = s => $(h, s).getBoundingClientRect();

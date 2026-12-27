@@ -91,5 +91,8 @@
     } catch (e) { /* Safari <14 */ }
   }
 
-  window.forgoTheme = { look: look, wear: wear, toggle: toggle, set: set, mode: mode, apply: apply };
+  /* the page is complete: show it */
+  function ready() { document.documentElement.setAttribute("data-ready", ""); }
+
+  window.forgoTheme = { ready: ready, look: look, wear: wear, toggle: toggle, set: set, mode: mode, apply: apply };
 })();

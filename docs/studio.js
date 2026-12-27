@@ -205,3 +205,5 @@ customElements.whenDefined('forgo-layout').then(() => {
   narrow.addEventListener('change', fit);
   if (narrow.matches) fit();
 });
+
+window.forgoTheme.ready();

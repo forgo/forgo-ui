@@ -75,14 +75,14 @@ export function addSearch(bar) {
   button.setAttribute('size', 'sm');
   button.setAttribute('commandfor', 'site-search');
   button.setAttribute('command', '--show');
-  const icon = document.createElement('forgo-icon'), hint = document.createElement('kbd');
+  const icon = document.createElement('forgo-icon'), hint = document.createElement('forgo-kbd');
   icon.slot = 'left';
   icon.setAttribute('name', 'search');
   hint.slot = 'right';
   button.append(icon, 'Search', hint);
   bar.prepend(button);
 
-  const use = key => { palette.setAttribute('shortcut', key); hint.textContent = palette.shortcutLabel; hint.hidden = key === 'none'; };
+  const use = key => { palette.setAttribute('shortcut', key); hint.keys = key; hint.hidden = key === 'none'; };
   pick.addEventListener('change', () => { try { localStorage.setItem(KEY, pick.value); } catch { /* private window */ } use(pick.value); });
   use(stored() ?? 'mod+k');
   return palette;
