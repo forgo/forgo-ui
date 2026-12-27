@@ -58,7 +58,7 @@ import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
 import { fromHost } from '../../shared/describe.js';
 import { onFocusLeave } from '../../shared/trigger.js';
-import { borderHover, popupShadow, ring } from '../../shared/look.js';
+import { borderHover, focusRing, popupShadow } from '../../shared/look.js';
 import { panelPad, space, trim, within } from '../../shared/shape.js';
 import { popupApi, openAttribute, popupStyles } from '../../shared/popup.js';
 import { button, edge, popup } from '../../shared/kinds.js';
@@ -73,7 +73,7 @@ const styles = css`
   }
   :host([show-value]) .trigger { padding-inline-end: ${space(10)}; }
   .trigger:hover { border-color: ${borderHover}; }
-  .trigger:focus-visible { outline: none; box-shadow: ${ring}; }
+  .trigger:focus-visible { ${focusRing()} }
   .chip {
     display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2px)); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2px));
     border-radius: max(min(2px, var(--forgo-radius-control, 4px)), ${within(space(3), 'var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px))')});

@@ -97,7 +97,7 @@ import { insetsOf, insetProps } from '../../shared/insets.js';
 import { frameThrottle } from '../../shared/frame.js';
 import { clamp } from '../../shared/numeric.js';
 import { scrollParents } from '../../shared/positioning.js';
-import { rest, ring } from '../../shared/look.js';
+import { focusLine, rest } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -169,7 +169,7 @@ const styles = css`
   .handle[role="separator"]:hover, .handle[data-dragging], .handle[role="separator"]:focus-visible {
     background: var(--forgo-layout-handle-color-active, ${rest('accent')});
   }
-  .handle:focus-visible { box-shadow: var(--forgo-layout-focus-ring, ${ring}); }
+  .handle:focus-visible { ${focusLine} }
   :host(:state(resizing)) { user-select: none; cursor: col-resize; }
   @media (prefers-reduced-motion: reduce) { .handle { transition: none; } }
 `;

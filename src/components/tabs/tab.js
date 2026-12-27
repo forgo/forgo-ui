@@ -22,7 +22,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { uid } from '../../shared/ids.js';
-import { ring } from '../../shared/look.js';
+import { focusColor, focusInside } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -74,10 +74,10 @@ const styles = css`
     outline: none;
   }
   :host(:focus-visible) .tab {
-    box-shadow: var(--forgo-tab-focus-ring,
-      ${ring});
+    ${focusInside()}
     border-radius: var(--forgo-tab-radius, var(--forgo-radius-control, 4px));
   }
+  :host([selected]:focus-visible) .tab { outline-color: var(--forgo-tab-focus-selected, ${focusColor}); }
   ::slotted([slot="left"]),
   ::slotted([slot="right"]) {
     display: inline-flex;

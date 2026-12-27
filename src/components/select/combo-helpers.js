@@ -9,7 +9,7 @@
  * _comboParseState -- read back the state _comboFormSync stored (restore)
  */
 import { css } from '../base.js';
-import { popupShadow, rest, soft, text } from '../../shared/look.js';
+import { focusColor, popupShadow, rest, soft, text } from '../../shared/look.js';
 import { fieldLine, fieldPad, lineCorner, panelPad, space, trim, within } from '../../shared/shape.js';
 import { edge, field, fieldStyles, kbdStyles, popup, rowStyles } from '../../shared/kinds.js';
 
@@ -119,8 +119,12 @@ export const comboDropdownStyles = css`
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .forgo-combo-dropdown.open { display: flex; }
-  .forgo-combo-search { padding: var(--forgo-space-1, 4px); flex-shrink: 0; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
-  ${fieldStyles('.forgo-combo-search-field')}
+  /* the search is the popup's first row, not a box in a box: its line lights up, and that's all */
+  .forgo-combo-search { padding: 0; flex-shrink: 0; border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
+  ${fieldStyles('.forgo-combo-search-field', { plain: true })}
+  .forgo-combo-search:has(:focus-visible) { border-color: ${focusColor}; box-shadow: 0 1px 0 ${focusColor}; }
+  /* with nothing under it, the popup's own edge is line enough */
+  .forgo-combo-search:last-child { border-bottom: 0; box-shadow: none; }
   .forgo-combo-header, .forgo-combo-footer {
     padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px);
     font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); flex-shrink: 0;

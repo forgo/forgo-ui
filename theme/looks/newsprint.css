@@ -27,7 +27,10 @@
   --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
 
   /* details: print */
-  --forgo-ring: 0 0 0 2px var(--forgo-bg), 0 0 0 4px var(--forgo-fg);
+  --forgo-focus-color: var(--forgo-fg);
+  --forgo-focus-width: 1px;
+  --forgo-focus-offset: 3px;
+  --forgo-row-focus-selected: var(--forgo-bg);
   --forgo-button-weight: 600;
   --forgo-button-plain-bg: transparent;
   --forgo-button-plain-bg-hover: color-mix(in srgb, var(--forgo-fg) 9%, transparent);
@@ -82,6 +85,7 @@
   --forgo-tab-track-bg: color-mix(in srgb, var(--forgo-fg) 5%, transparent);
   --forgo-tab-track-bg-selected: var(--forgo-fg);
   --forgo-tab-track-fg-selected: var(--forgo-bg);
+  --forgo-tab-track-focus-selected: var(--forgo-bg);
   --forgo-tab-shadow-selected: none;
   --forgo-badge-radius: 0px;
   --forgo-badge-soft-border: transparent;

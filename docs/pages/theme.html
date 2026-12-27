@@ -115,6 +115,19 @@
     </div>
   </section>
 
+  <section id="focus">
+    <h2>Focus</h2>
+    <p>
+      Everything you reach with the keyboard shows one line. <code>--forgo-focus-color</code> (the accent unless you say otherwise),
+      <code>--forgo-focus-width</code> and <code>--forgo-focus-offset</code> set it for the whole page, or for one element and what’s in it.
+      Fields light up their border instead. With <code>default-theme.css</code>, your own links and buttons follow along.
+    </p>
+    <forgo-code language="css" highlight><template>
+:root { --forgo-focus-color: light-dark(#111111, #ffffff); }
+.toolbar { --forgo-focus-width: 1px; --forgo-focus-offset: 0px; }
+    </template></forgo-code>
+  </section>
+
   <section id="levels">
     <h2>Three levels</h2>
     <p>

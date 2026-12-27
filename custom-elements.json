@@ -182,17 +182,12 @@
             },
             {
               "name": "--forgo-accordion-content-pad",
-              "default": "2px 8px 12px",
+              "default": "2px 12px 12px",
               "description": ""
             },
             {
               "name": "--forgo-accordion-fg",
               "default": "--forgo-fg",
-              "description": ""
-            },
-            {
-              "name": "--forgo-accordion-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {
@@ -202,7 +197,7 @@
             },
             {
               "name": "--forgo-accordion-heading-pad",
-              "default": "9px 8px",
+              "default": "9px 12px",
               "description": ""
             },
             {
@@ -827,11 +822,6 @@
               "name": "--forgo-button-finish-active",
               "default": "--forgo-button-finish",
               "description": ""
-            },
-            {
-              "name": "--forgo-button-focus-ring",
-              "default": "--forgo-ring",
-              "description": "Focus ring."
             },
             {
               "name": "--forgo-button-font-size",
@@ -1955,11 +1945,6 @@
             {
               "name": "--forgo-color-picker-area-h",
               "default": "150px",
-              "description": ""
-            },
-            {
-              "name": "--forgo-color-picker-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {
@@ -5207,11 +5192,6 @@
               "description": ""
             },
             {
-              "name": "--forgo-file-drop-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
-            {
               "name": "--forgo-file-drop-hint-fg",
               "default": "--forgo-fg-muted",
               "description": ""
@@ -5677,11 +5657,6 @@
             {
               "name": "--forgo-icon-button-fg-pressed",
               "default": "--forgo-accent-text",
-              "description": ""
-            },
-            {
-              "name": "--forgo-icon-button-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {
@@ -6362,11 +6337,6 @@
             {
               "name": "--forgo-layout-fg",
               "default": "--forgo-fg",
-              "description": ""
-            },
-            {
-              "name": "--forgo-layout-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {
@@ -7411,11 +7381,6 @@
           ],
           "cssProperties": [
             {
-              "name": "--forgo-nav-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
-            {
               "name": "--forgo-nav-font-size",
               "description": ""
             },
@@ -7581,11 +7546,6 @@
             }
           ],
           "cssProperties": [
-            {
-              "name": "--forgo-nav-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
             {
               "name": "--forgo-nav-font-size",
               "description": ""
@@ -8905,11 +8865,6 @@
               "description": ""
             },
             {
-              "name": "--forgo-radio-group-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
-            {
               "name": "--forgo-radio-group-font-size",
               "default": "size",
               "description": ""
@@ -9087,11 +9042,6 @@
             {
               "name": "--forgo-scroll-area-fade",
               "default": "24px",
-              "description": ""
-            },
-            {
-              "name": "--forgo-scroll-area-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {
@@ -9984,11 +9934,6 @@
               "description": ""
             },
             {
-              "name": "--forgo-slider-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
-            {
               "name": "--forgo-slider-length",
               "default": "200px",
               "description": ""
@@ -10221,11 +10166,6 @@
               "description": ""
             },
             {
-              "name": "--forgo-splitter-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
-            {
               "name": "--forgo-splitter-hit",
               "default": "9px",
               "description": ""
@@ -10404,11 +10344,6 @@
             {
               "name": "--forgo-switch-fg",
               "default": "--forgo-fg",
-              "description": ""
-            },
-            {
-              "name": "--forgo-switch-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {
@@ -10602,8 +10537,7 @@
               "description": ""
             },
             {
-              "name": "--forgo-tab-focus-ring",
-              "default": "--forgo-ring",
+              "name": "--forgo-tab-focus-selected",
               "description": ""
             },
             {
@@ -10894,6 +10828,10 @@
             {
               "name": "--forgo-tab-track-fg-selected",
               "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tab-track-focus-selected",
               "description": ""
             },
             {
@@ -12188,11 +12126,6 @@
               "description": ""
             },
             {
-              "name": "--forgo-tooltip-focus-ring",
-              "default": "--forgo-ring",
-              "description": ""
-            },
-            {
               "name": "--forgo-tooltip-font-size",
               "default": "--forgo-font-size-xs",
               "description": ""
@@ -12503,11 +12436,6 @@
             {
               "name": "--forgo-tree-fg-selected",
               "default": "--forgo-row-fg-selected",
-              "description": ""
-            },
-            {
-              "name": "--forgo-tree-focus-ring",
-              "default": "--forgo-ring",
               "description": ""
             },
             {

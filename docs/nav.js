@@ -3,7 +3,7 @@
  *
  *   GROUPS → [[group, { name: label }], …]   name: docs/pages/<name>.html
  *   PAGES → every name     labelOf(name) → its label
- *   navLinks(current) → a <nav>'s groups of links, `current` marked
+ *   navLinks() → a <forgo-nav>'s groups of links
  */
 export const GROUPS = [
   ['Foundations', { theme: 'Theme', sizes: 'Sizes', popups: 'Popups' }],
@@ -28,21 +28,12 @@ const LABELS = Object.assign({}, ...GROUPS.map(([, pages]) => pages));
 export const PAGES = Object.keys(LABELS);
 export const labelOf = name => LABELS[name] || name;
 
-export function navLinks(current) {
+const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text });
+export function navLinks() {
   return GROUPS.map(([title, pages]) => {
-    const group = document.createElement('div');
-    group.className = 'showcase-nav-group';
-    const heading = document.createElement('div');
-    heading.className = 'showcase-nav-heading';
-    heading.textContent = title;
-    group.append(heading, ...Object.entries(pages).map(([name, label]) => {
-      const a = document.createElement('a');
-      a.className = 'showcase-nav-link';
-      a.textContent = label;
-      a.href = `./component.html?name=${name}`;
-      if (name === current) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
-      return a;
-    }));
+    const group = document.createElement('forgo-nav-group');
+    group.setAttribute('heading', title);
+    group.append(...Object.entries(pages).map(([name, label]) => link(`./component.html?name=${name}`, label)));
     return group;
   });
 }

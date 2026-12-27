@@ -29,7 +29,7 @@ import { startDrag } from '../../shared/pointer-drag.js';
 import { rangeKey, sliderKeys } from '../../shared/range-keys.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
-import { ring, text } from '../../shared/look.js';
+import { focusRing, text } from '../../shared/look.js';
 import { buttonStyles, fieldStyles, iconButtonStyles } from '../../shared/kinds.js';
 import { radiusBox, space } from '../../shared/shape.js';
 
@@ -39,14 +39,13 @@ export const colorPanelStyles = css`
     width: var(--forgo-color-picker-width, 240px);
     font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     --_checker: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 10px 10px;   /* lint-ok: transparency checker */
-    --_focus: var(--forgo-color-picker-focus-ring, ${ring});
   }
   .area {
     position: relative; height: var(--forgo-color-picker-area-h, 150px); outline: none; touch-action: none; cursor: crosshair;
     /* every corner is a color: no theme rounds it */
     background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(var(--_h) 100% 50%);   /* lint-ok: the HSV plane itself */
   }
-  .area:focus-visible { box-shadow: var(--_focus); }
+  .area:focus-visible { ${focusRing()} }
   .thumb {
     position: absolute; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; pointer-events: none;
     border: 2px solid #fff; box-shadow: 0 0 0 1px #0006, inset 0 0 0 1px #0006; translate: -50% -50%;   /* lint-ok: a thumb visible on any color */
@@ -65,7 +64,7 @@ export const colorPanelStyles = css`
   }
   .channels { flex: 1; display: flex; flex-direction: column; gap: ${space(8)}; min-width: 0; }
   .channel { position: relative; height: 10px; border-radius: 999px; outline: none; touch-action: none; cursor: pointer; }
-  .channel:focus-visible { box-shadow: var(--_focus); }
+  .channel:focus-visible { ${focusRing()} }
   .channel .thumb { top: 50%; background: var(--_c); }
   .hue { background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }   /* lint-ok: the hue spectrum */
   .hue .thumb { background: hsl(var(--_h) 100% 50%); }   /* lint-ok: the hue itself */
@@ -88,7 +87,7 @@ export const colorPanelStyles = css`
     background: linear-gradient(var(--_s), var(--_s)), var(--_checker); box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)), 0 0 0 4px var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .swatch:focus-visible { outline: none; box-shadow: var(--_focus); }
+  .swatch:focus-visible { ${focusRing()} box-shadow: inset 0 0 0 1px #8885; }   /* lint-ok: hairline on any color */
   .cp.disabled { opacity: var(--forgo-disabled-opacity, 0.5); pointer-events: none; }
 `;
 

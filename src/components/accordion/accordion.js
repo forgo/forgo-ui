@@ -27,7 +27,7 @@ import { renderIcon } from '../icon/registry.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { uid } from '../../shared/ids.js';
 import { nextIndex } from '../../shared/list-keys.js';
-import { ring } from '../../shared/look.js';
+import { focusInside } from '../../shared/look.js';
 import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
 import { edge, panel, row } from '../../shared/kinds.js';
 
@@ -38,14 +38,14 @@ const itemStyles = css`
   .heading { margin: 0; }
   .trigger {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); width: 100%;
-    padding: var(--forgo-accordion-heading-pad, ${space(9)} var(--forgo-space-2, 8px));
+    padding: var(--forgo-accordion-heading-pad, ${space(9)} ${space(12)});
     border: 0; background: transparent; text-align: start; cursor: pointer;
     color: var(--forgo-accordion-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font: inherit; font-size: var(--forgo-accordion-font-size, var(--forgo-font-size-sm, 0.875rem)); font-weight: var(--forgo-accordion-weight, var(--forgo-weight-medium, 500)); line-height: 1.4;
     border-radius: ${radiusBox};
   }
   .trigger:hover { background: var(--forgo-accordion-bg-hover, ${row.bgHighlighted}); }
-  .trigger:focus-visible { outline: none; box-shadow: var(--forgo-accordion-focus-ring, ${ring}); }
+  .trigger:focus-visible { ${focusInside()} }
   .label { ${trim()} flex: 1; font-family: ${headingFont}; }
   .icon { display: inline-flex; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); transition: transform var(--forgo-accordion-transition, var(--forgo-transition-slow, 250ms ease)); }
   .icon svg { width: 16px; height: 16px; }
@@ -62,7 +62,7 @@ const itemStyles = css`
   }
   .content { overflow: hidden; }
   .inner {
-    padding: var(--forgo-accordion-content-pad, 2px var(--forgo-space-2, 8px) var(--forgo-space-3, 12px));
+    padding: var(--forgo-accordion-content-pad, 2px ${space(12)} ${space(12)});
     color: var(--forgo-accordion-content-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-size: var(--forgo-font-size-sm, 0.875rem); line-height: 1.55;
   }
   @media (prefers-reduced-motion: reduce) { .panel, :host([open]) .panel, .icon { transition: none; } }

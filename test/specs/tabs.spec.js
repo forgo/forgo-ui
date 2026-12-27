@@ -74,6 +74,21 @@ suite('forgo-tabs', api => {
     await expect(tab('b')).toBeFocused();
   });
 
+  test('a panel with something to tab to is no stop of its own, also when that comes and goes; a tabindex of yours stays', async ({ mount, user, expect }) => {
+    await mount('<forgo-tabs-line value="a"><forgo-tab id=t value="a" panel="px">A</forgo-tab><forgo-tab value="b" panel="py">B</forgo-tab></forgo-tabs-line><div id=px>Words <button id=in>In</button></div><div id=py tabindex="-1">Words</div><button id=after>after</button>');
+    const at = id => () => document.activeElement.id === id;
+    await user.click('#t');
+    await user.press('Tab');
+    await expect(at('in')).toBe(true);
+    document.getElementById('in').remove();
+    await user.click('#t');
+    await user.press('Tab');
+    await expect(at('px')).toBe(true);
+    await user.press('Tab');
+    await expect(at('after')).toBe(true);
+    await expect(document.getElementById('py').getAttribute('tabindex')).toBe('-1');
+  });
+
   test('one Tab stop, then Tab reaches the selected panel', async ({ mount, user, expect }) => {
     await mount(`<button id=before>before</button>${tabsMarkup('forgo-tabs-line')}`);
     await user.click('#before');

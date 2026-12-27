@@ -148,11 +148,11 @@ function complete(article, tags, metas) {
 const main = document.getElementById('doc');
 
 const pageName = () => new URLSearchParams(location.search).get('name') || PAGES[0];
-let turn = 0, leaving = null;
+let turn = 0;
 
 async function build() {
   const name = pageName(), mine = ++turn;
-  if (!document.querySelector('.showcase-nav').children.length) document.querySelector('.showcase-nav').append(...navLinks(name));
+  if (!document.querySelector('.showcase-nav').children.length) document.querySelector('.showcase-nav').append(...navLinks());
   if (!PAGES.includes(name)) {
     main.append(el('h1', { text: 'No such page' }), el('p', { class: 'doc-lede', text: 'Pick a component on the left.' }));
     return;
@@ -166,11 +166,7 @@ async function build() {
   /* everything above happened out of sight: the last page stays until this one is ready */
   main.querySelectorAll(':scope > article').forEach(old => old.remove());
   main.prepend(article);               // the examples' scripts run now
-  for (const a of document.querySelectorAll('.showcase-nav-link')) {
-    const on = a.search === `?name=${name}`;
-    a.classList.toggle('active', on);
-    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  }
+  for (const nav of document.querySelectorAll('.showcase-nav')) for (const a of nav.links) if (a.search === `?name=${name}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   await Promise.all([
     initPlaygrounds(article),
     ...[...article.querySelectorAll('[data-api]')].map(async box => box.append(await apiPanel(list(box.dataset.api)))),
@@ -178,10 +174,8 @@ async function build() {
   contents(article);
 }
 
-/* On this page: the section being read is marked */
+/* On this page: the nav marks the section being read */
 function contents(article) {
-  leaving?.abort();
-  leaving = new AbortController();
   const toc = document.querySelector('.doc-toc');
   const sections = [...article.querySelectorAll(':scope > section[id]')];
   const links = sections.map(s => {
@@ -189,24 +183,15 @@ function contents(article) {
     h.append(' ', el('a', { class: 'doc-anchor', href: `#${s.id}`, 'aria-label': `Link to ${title}`, text: '#' }));
     return el('a', { href: `#${s.id}`, text: title });
   });
-  toc.replaceChildren(el('div', { class: 'showcase-nav-heading', text: 'On this page' }), ...links);
-  const scroller = document.getElementById('shell').scrollerOf('main');
-  const mark = () => {
-    const line = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.3;
-    const end = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-    const at = end ? sections.length - 1 : Math.max(0, sections.findLastIndex(s => s.getBoundingClientRect().top <= line));
-    links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
-  };
-  scroller.addEventListener('scroll', mark, { passive: true, signal: leaving.signal });
+  const group = el('forgo-nav-group', { heading: 'On this page' }, ...links);
+  toc.replaceChildren(group);
   const at = document.getElementById(location.hash.slice(1));
-  if (at) at.scrollIntoView(); else scroller.scrollTop = 0;
-  mark();
+  if (at) at.scrollIntoView(); else document.getElementById('shell').scrollerOf('main').scrollTop = 0;
 }
 
 /* narrow windows: the contents go first, then the nav moves into a drawer */
 function fit() {
   const shell = document.getElementById('shell'), nav = document.querySelector('.showcase-nav');
-  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
   const drawer = el('forgo-drawer', { id: 'nav-drawer', side: 'left', within: '' }, el('span', { slot: 'header', text: 'Components' }));
   const copy = nav.cloneNode(true);
   copy.removeAttribute('slot');

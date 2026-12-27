@@ -23,7 +23,7 @@
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
-import { intentStyles, ring, soft, syncLook, text, variantStyles } from '../../shared/look.js';
+import { focusRing, intentStyles, soft, syncLook, text, variantStyles } from '../../shared/look.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
 import { button } from '../../shared/kinds.js';
 
@@ -83,8 +83,7 @@ const styles = css`
     color: var(--forgo-icon-button-fg-pressed, ${text('accent')});
   }
   button:focus-visible {
-    box-shadow: var(--forgo-icon-button-focus-ring, ${ring});
-    outline: none;
+    ${focusRing()}
   }
 `;
 

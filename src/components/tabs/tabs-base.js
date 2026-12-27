@@ -11,7 +11,7 @@
  *   - WAI-ARIA tablist semantics (role=tablist on the strip, role=tab on
  *     children, aria-selected, aria-orientation) and tab panels: a tab's
  *     `panel="id"` element becomes role=tabpanel, labelled by the tab,
- *     focusable, and `hidden` unless its tab is selected.
+ *     `hidden` unless its tab is selected, and a Tab stop if nothing in it is.
  *   - Roving tabindex + arrow/Home/End keyboard navigation (automatic
  *     activation), respecting `orientation` and skipping disabled tabs.
  *   - Selection state + a bubbling `change` event (detail.value).
@@ -29,13 +29,14 @@
 import { css, baseSheets, sizeInheritStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
+import { tabbables } from '../../shared/tabbables.js';
 import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
 import { OverflowItems } from '../../shared/overflow-items.js';
 import { wheelAcross } from '../../shared/scroll.js';
 import { setState } from '../../shared/states.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
-import { ring, intentStyles, syncLook } from '../../shared/look.js';
+import { focusInside, intentStyles, syncLook } from '../../shared/look.js';
 import { popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -115,10 +116,21 @@ const baseStyles = css`
   }
   .overflow.visible { display: inline-flex; }
   .overflow:focus-visible {
-    outline: none;
-    box-shadow: ${ring};
+    ${focusInside()}
   }
 `;
+
+/* A panel with only text in it is a stop for Tab, or the keyboard would pass it by; one with something to
+   press or fill in isn't: Tab goes there. A tabindex of the page's own stays. */
+const stops = new WeakSet();
+function reachable(panel) {
+  if (panel.hasAttribute('tabindex') && !stops.has(panel)) return;
+  panel.removeAttribute('tabindex');
+  stops.delete(panel);
+  if (tabbables(panel).length) return;
+  panel.tabIndex = 0;
+  stops.add(panel);
+}
 
 /* an intent or a color tints the selected tab; without one it's plain text */
 const intentSheet = css`${intentStyles()} :host(:is([intent], [color])) { --_tab-on: var(--_i-text); }`;
@@ -256,8 +268,8 @@ export class ForgoTabsBase extends HTMLElement {
       if (panel) {
         panel.setAttribute('role', 'tabpanel');
         panel.setAttribute('aria-labelledby', t.id);
-        if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0;
         panel.hidden = !isSel;
+        if (isSel) reachable(panel);
       }
     });
 
@@ -298,6 +310,11 @@ export class ForgoTabsBase extends HTMLElement {
   };
 
   _onKeydown = (e) => {
+    if (e.key === 'Tab') {                                    // what's in the panel may have changed since
+      const id = this.tabs.find(t => t.hasAttribute('selected'))?.getAttribute('panel'), panel = id && this.getRootNode().getElementById?.(id);
+      if (panel) reachable(panel);
+      return;
+    }
     const horizontal = this.getAttribute('orientation') !== 'vertical';
     const enabled = this._enabledTabs();
     if (!enabled.length) return;

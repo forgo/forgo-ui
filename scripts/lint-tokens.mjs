@@ -35,7 +35,7 @@ const TOKENS_CSS = path.join(ROOT, 'theme', 'tokens.css');
 /* first segment after --forgo- of theme names */
 export const RESERVED = new Set([
   'space', 'font', 'weight', 'control', 'glyph', 'radius', 'density', 'shadow', 'soft', 'transition',
-  'z', 'bg', 'surface', 'border', 'fg', 'neutral', 'accent', 'danger', 'success', 'warn', 'intent', 'ring', 'disabled',
+  'z', 'bg', 'surface', 'border', 'fg', 'neutral', 'accent', 'danger', 'success', 'warn', 'intent', 'focus', 'disabled',
   'hover', 'active', 'overlay', 'tracking', 'field', 'panel', 'row', 'mark', 'track', 'type', 'syntax', 'tip', 'match', 'popup',
   /* retired in v0.4: reserved so an old name is reported, not taken for a component's */
   'color', 'text', 'confidential', 'focus',
@@ -46,7 +46,7 @@ export const RESERVED = new Set([
    look.js may spell them out, so there is one formula for each */
 export const DERIVED = [
   /^--forgo-(neutral|accent|success|warn|danger|intent)-(hover|active|soft|border|fg|text)$/,
-  /^--forgo-(intent|ring|ring-danger|hover-bg|border-hover|overlay-bg)$/,
+  /^--forgo-(intent|focus-(color|width|offset)|hover-bg|border-hover|overlay-bg)$/,
   /^--forgo-shadow-(sm|md|lg)$/,
   /^--forgo-tip-(bg|fg)$/,
   /^--forgo-popup-(gap|width|shadow|joined-(radius|distance))$/,

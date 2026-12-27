@@ -85,6 +85,13 @@ Close to the old look, still readable:
 - **Fonts**: eight free families in `theme/fonts`, each with its license, in eight pairs. A look brings the one or two it uses, and nothing
   moves when they arrive. Keep `theme/fonts` next to `theme/looks`; the plain theme still uses the reader's own font.
 
+### Focus
+- One line, drawn as an outline, instead of two shadows and a border. Its gap shows what's behind it, nothing that scrolls cuts it off, and
+  high-contrast modes keep it. `--forgo-focus-color`, `-width` and `-offset` set it, for everything or on any element; they replace
+  `--forgo-ring`, `--forgo-ring-danger` and every `--forgo-<tag>-focus-ring` but the fields'.
+- Dividers get a thicker line. The search in a list is its first row, not a box in a box. A radio's ring is on its circle, as a checkbox's is.
+- `default-theme.css` gives your own links and buttons the same focus.
+
 ### Fixed
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
 - Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.

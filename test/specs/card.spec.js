@@ -59,7 +59,7 @@ suite('forgo-card', api => {
     await user.click('#before');
     await user.press('Tab');
     await expect(h.link).toBeFocused();
-    await expect(() => [h.matches(':state(link-focused)'), getComputedStyle($(h, '.card')).boxShadow !== 'none']).toEqual([true, true]);
+    await expect(() => [h.matches(':state(link-focused)'), getComputedStyle($(h, '.card')).outlineStyle]).toEqual([true, 'solid']);
     await user.press('Tab');
     await expect(() => h.matches(':state(link-focused)')).toBe(false);
   });

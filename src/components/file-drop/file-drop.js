@@ -56,7 +56,7 @@ import { setState } from '../../shared/states.js';
 import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { splitList } from '../../shared/options.js';
-import { borderHover, rest, ring, soft, text } from '../../shared/look.js';
+import { borderHover, focusRing, rest, soft, text } from '../../shared/look.js';
 import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 import { iconButtonStyles } from '../../shared/kinds.js';
@@ -74,7 +74,7 @@ const styles = css`
     transition: background var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
   }
   .zone:hover { background: var(--forgo-file-drop-bg-hover, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f))); }
-  .zone:focus-visible { outline: none; box-shadow: var(--forgo-file-drop-focus-ring, ${ring}); }
+  .zone:focus-visible { ${focusRing()} }
   :host(:state(dragover)) .zone {
     background: var(--forgo-file-drop-bg-over, ${soft('accent')});
     border-color: var(--forgo-file-drop-border-over, ${rest('accent')});

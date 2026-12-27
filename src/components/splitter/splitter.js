@@ -36,7 +36,7 @@ import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { clamp } from '../../shared/numeric.js';
 import { resizeHandle } from '../../shared/resize-handle.js';
 import { setState } from '../../shared/states.js';
-import { rest, ring } from '../../shared/look.js';
+import { focusLine, rest } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -74,8 +74,7 @@ const styles = css`
     background: var(--forgo-splitter-color-active, ${rest('accent')});
   }
   .divider:focus-visible {
-    background: var(--forgo-splitter-color-active, ${rest('accent')});
-    box-shadow: var(--forgo-splitter-focus-ring, ${ring});
+    ${focusLine}
   }
   :host(:state(dragging)) { user-select: none; }
   :host([disabled]) .divider { cursor: var(--forgo-disabled-cursor, not-allowed); }

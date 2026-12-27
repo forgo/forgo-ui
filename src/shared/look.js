@@ -10,7 +10,11 @@
  *     text(name)  the color as text: light enough on dark, dark enough on light
  *   each can be set exactly: --forgo-<name>-hover | -active | -soft | -border | -fg | -text
  *
- *   tint(name, '30%')   ring  ringDanger  hoverBg  borderHover  overlay  shadow.sm|md|lg
+ *   tint(name, '30%')   hoverBg  borderHover  overlay  shadow.sm|md|lg
+ *   focusRing()    declarations for :focus-visible: a line around it, a little way off
+ *   focusInside()  the same just inside its edge, for rows and whatever a scrolling box would cut
+ *   focusLine      for a thing that is a line (a divider): a thicker one
+ *   focusColor     the color of all three. A theme, or any element, sets --forgo-focus-color | -width | -offset
  *   popupShadow   tip.bg  tip.fg   syntax(role)
  *
  *   for a host with intent / color / variant attributes
@@ -70,8 +74,14 @@ export const text = name => `var(--forgo-${name}-text, ${name === 'neutral' ? kn
 export const tint = (name, by) => see(known(name), by);
 
 /* ── shared effects ──────────────────────────────────────────────────── */
-export const ring = `var(--forgo-ring, 0 0 0 1px ${BG}, 0 0 0 3px ${REST.accent})`;
-export const ringDanger = `var(--forgo-ring-danger, 0 0 0 1px ${BG}, 0 0 0 3px ${REST.danger})`;
+/* Focus: one line, never two, drawn by the browser as an outline: it follows the corners, shows what's
+   behind it in its gap, leaves the thing's own shadow alone, and stays in high-contrast modes. */
+export const focusColor = `var(--forgo-focus-color, ${REST.accent})`;
+const FOCUS_WIDTH = 'var(--forgo-focus-width, 2px)';
+const outline = (color, offset, end) => `outline: ${FOCUS_WIDTH} solid ${color}${end}; outline-offset: ${offset}${end};`;
+export const focusRing = ({ important = false } = {}) => outline(focusColor, 'var(--forgo-focus-offset, 2px)', important ? ' !important' : '');
+export const focusInside = ({ color = focusColor, important = false } = {}) => outline(color, `calc(-1 * ${FOCUS_WIDTH})`, important ? ' !important' : '');
+export const focusLine = `background: ${focusColor}; box-shadow: 0 0 0 1px ${focusColor}; outline: 1px solid transparent;`;
 export const hoverBg = `var(--forgo-hover-bg, ${RAISED})`;
 export const borderHover = `var(--forgo-border-hover, color-mix(in oklab, ${BORDER} 80%, ${FG}))`;
 export const overlay = 'var(--forgo-overlay-bg, light-dark(rgb(24 24 27 / 0.35), rgb(0 0 0 / 0.6)))';

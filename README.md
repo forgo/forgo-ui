@@ -152,7 +152,7 @@ worked out from them, on whatever element you set them:
   (`theme/tokens.css` is the default one — copy it). Hover, press, tints, focus
   rings and the text on a color follow, and that text always contrasts at 4.5:1.
 - **Set any of those exactly** when you want to: `--forgo-accent-hover`, `-active`,
-  `-soft`, `-border`, `-fg`, `-text`; `--forgo-ring`; `--forgo-shadow-lg`.
+  `-soft`, `-border`, `-fg`, `-text`; `--forgo-focus-color`, `-width`, `-offset`; `--forgo-shadow-lg`.
   For one variant only: `:state(ghost):state(accent) { --forgo-accent-hover: … }`.
 - **One component at a time**: `--forgo-button-bg`, `--forgo-tree-bg-selected`,
   `--forgo-select-h`… (`theme/tokens.json` lists every one).

@@ -33,7 +33,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
-import { rest, ring } from '../../shared/look.js';
+import { focusRing, rest } from '../../shared/look.js';
 import { radiusBox, trim } from '../../shared/shape.js';
 import { mark } from '../../shared/kinds.js';
 
@@ -78,9 +78,7 @@ const styles = css`
     border-radius: 50%;
     background: var(--forgo-radio-group-checked, ${mark.bgChecked});
   }
-  .option:focus-visible {
-    box-shadow: var(--forgo-radio-group-focus-ring, ${ring});
-  }
+  .option:focus-visible .dot { ${focusRing()} }
   .text { display: flex; flex-direction: column; gap: 2px; }
   .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.875rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; ${trim('0.25em')} }
   .desc { font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); line-height: 1.4; }
@@ -130,6 +128,7 @@ export class ForgoRadioGroup extends FormControl {
       const dot = document.createElement('span');
       dot.className = 'dot';
       dot.setAttribute('part', 'dot');
+      dot.setAttribute('data-focus-ring', '');
       const text = document.createElement('span');
       text.className = 'text';
       const label = document.createElement('span');

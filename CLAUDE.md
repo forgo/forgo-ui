@@ -43,6 +43,9 @@ custom properties.
    fallbacks equal the token's value; derived names only in look.js and never in
    tokens.css; no stray color literals (mark deliberate ones — gradients, masks —
    with `lint-ok:`). Run `npm run tokens` after touching any `var()`.
+   **Focus** (`look.js`): one line, never two, never the browser's own. `focusRing()` around a thing, `focusInside()` in rows and
+   whatever a scrolling box would cut, `focusLine` for a divider; fields light their border (`field.ring`). No component
+   variables for it: `--forgo-focus-color | -width | -offset` work on any element. `focus.spec.js` tabs through everything: add yours.
    **Look:** `variant` is how strong (`solid soft outline ghost`), `intent` what it
    means (`neutral accent success warn danger`, or an app's own word with
    `--forgo-intent`), `color` any CSS color; nothing written means neutral (a
@@ -92,7 +95,7 @@ custom properties.
 - Correct role + states per the WAI-ARIA APG pattern; keyboard fully operable.
 - Every interactive part has an accessible name.
 - Never rebuild `innerHTML` on state changes — update in place so focus survives.
-- Focus rings via `:focus-visible` (not `:focus`/`:focus-within`).
+- Focus via `:focus-visible` (not `:focus`/`:focus-within`), with the helpers under Focus.
 - Floating panels: trigger exposes `aria-expanded`/`aria-haspopup` on its *real
   control* (`controlOf()` in `shared/trigger.js`); Esc closes and returns focus.
 - **Focus is never lost.** Panels live at the end of `<body>`, so:

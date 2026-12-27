@@ -41,7 +41,7 @@ import { OverflowItems } from '../../shared/overflow-items.js';
 import { tabbables } from '../../shared/tabbables.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
-import { borderHover, hoverBg, ring } from '../../shared/look.js';
+import { borderHover, focusInside, hoverBg } from '../../shared/look.js';
 import { space } from '../../shared/shape.js';
 
 const styles = css`
@@ -55,7 +55,7 @@ const styles = css`
     --_f: var(--forgo-scroll-area-fade, 24px);
     --_ys: 0px; --_ye: 0px; --_xs: 0px; --_xe: 0px;
   }
-  .viewport:focus-visible { box-shadow: var(--forgo-scroll-area-focus-ring, ${ring}); }
+  .viewport:focus-visible { ${focusInside()} }
   /* buttons do a scrollbar's job: without one unless it's asked for */
   :host([scrollbar="hidden"]) .viewport, :host([buttons]:not([scrollbar])) .viewport { scrollbar-width: none; }
   :host([scrollbar="auto"]) .viewport { scrollbar-width: auto; scrollbar-color: auto; }

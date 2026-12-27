@@ -33,12 +33,12 @@ export const CHARACTERS = {
       '--forgo-field-shadow-invalid': 'inset 0 -2px 0 var(--forgo-danger)', '--forgo-field-ring-invalid': 'inset 0 -3px 0 var(--forgo-danger)',
       '--forgo-code-editor-bg': step(7),
       '--forgo-row-radius': '6px', '--forgo-row-inset': '4px', '--forgo-row-bg-highlighted': see('fg', 9),
-      '--forgo-row-bg-selected': 'var(--forgo-accent)', '--forgo-row-fg-selected': on, '--forgo-row-bg-selected-highlighted': 'color-mix(in oklab, black 14%, var(--forgo-accent))',
+      '--forgo-row-bg-selected': 'var(--forgo-accent)', '--forgo-row-fg-selected': on, '--forgo-row-focus-selected': on, '--forgo-row-bg-selected-highlighted': 'color-mix(in oklab, black 14%, var(--forgo-accent))',
       '--forgo-match-bg': 'transparent', '--forgo-match-weight': '700', '--forgo-match-decoration': 'underline',
       '--forgo-track-bg': see('fg', 14),
       '--forgo-switch-bg': see('fg', 24), '--forgo-switch-border': 'transparent', '--forgo-switch-thumb': both('white', 'var(--forgo-fg)'),
       '--forgo-segmented-bg': see('fg', 8), '--forgo-segmented-bg-selected': 'var(--forgo-accent)', '--forgo-segmented-fg-selected': on, '--forgo-segmented-shadow-selected': 'none',
-      '--forgo-tab-track-bg': see('fg', 8), '--forgo-tab-track-bg-selected': 'var(--forgo-accent)', '--forgo-tab-track-fg-selected': on, '--forgo-tab-shadow-selected': 'none',
+      '--forgo-tab-track-bg': see('fg', 8), '--forgo-tab-track-bg-selected': 'var(--forgo-accent)', '--forgo-tab-track-fg-selected': on, '--forgo-tab-track-focus-selected': on, '--forgo-tab-shadow-selected': 'none',
       '--forgo-tab-indicator-size': '3px',
       '--forgo-badge-soft-border': 'transparent', '--forgo-alert-soft-border': 'transparent', '--forgo-alert-edge-width': '0px',
       '--forgo-toast-bg': both('color-mix(in oklab, white 80%, var(--forgo-bg))', step(14)),
@@ -62,7 +62,7 @@ export const CHARACTERS = {
         /* what you type in is pressed into the page */
         '--forgo-field-bg': both('color-mix(in oklab, white 65%, var(--forgo-bg))', 'color-mix(in oklab, black 34%, var(--forgo-bg))'),
         '--forgo-field-border': both(step(22), step(16)), '--forgo-field-shadow': well,
-        '--forgo-field-ring': `0 0 0 2px var(--forgo-accent), ${well}`,
+        '--forgo-field-ring': `0 0 0 1px var(--forgo-accent), ${well}`, '--forgo-field-border-focus': 'var(--forgo-accent)',
         '--forgo-panel-finish': `linear-gradient(${both(white(0.7), white(0.05))}, transparent 90px)`,
         '--forgo-panel-shadow': `${lip}, 0 1px 3px ${both(black(0.1), black(0.5))}, 0 6px 18px ${both(black(0.05), black(0.25))}`,
         '--forgo-popup-bg': both('white', step(11)), '--forgo-popup-border': both(step(20), step(22)),
@@ -91,7 +91,7 @@ export const CHARACTERS = {
       /* three things only: paper, a wash of ink, and one thin rule. What's on is solid ink */
       const wash = see('fg', 5), ink = 'var(--forgo-fg)', paper = 'var(--forgo-bg)';
       return {
-        '--forgo-ring': `0 0 0 2px ${paper}, 0 0 0 4px ${ink}`,
+        '--forgo-focus-color': ink, '--forgo-focus-width': '1px', '--forgo-focus-offset': '3px', '--forgo-row-focus-selected': paper,
         '--forgo-button-weight': '600', '--forgo-button-plain-bg': 'transparent', '--forgo-button-plain-bg-hover': see('fg', 9), '--forgo-button-plain-border': ink, '--forgo-button-plain-border-hover': ink,
         '--forgo-field-bg': wash, '--forgo-field-border': see('fg', 60), '--forgo-field-border-focus': ink, '--forgo-field-border-width': '0 0 1px', '--forgo-field-radius': '0px',
         '--forgo-field-ring': `0 1px 0 ${ink}`, '--forgo-field-shadow-invalid': '0 1px 0 var(--forgo-danger)', '--forgo-field-ring-invalid': '0 2px 0 var(--forgo-danger)',
@@ -107,7 +107,7 @@ export const CHARACTERS = {
         '--forgo-slider-thumb-bg': paper, '--forgo-slider-thumb-shadow': 'none',
         '--forgo-segmented-bg': wash, '--forgo-segmented-bg-selected': ink, '--forgo-segmented-fg-selected': paper, '--forgo-segmented-shadow-selected': 'none', '--forgo-segmented-tracking': '0',
         '--forgo-tab-indicator-size': '2px', '--forgo-tabs-line-indicator': ink,
-        '--forgo-tab-track-bg': wash, '--forgo-tab-track-bg-selected': ink, '--forgo-tab-track-fg-selected': paper, '--forgo-tab-shadow-selected': 'none',
+        '--forgo-tab-track-bg': wash, '--forgo-tab-track-bg-selected': ink, '--forgo-tab-track-fg-selected': paper, '--forgo-tab-track-focus-selected': paper, '--forgo-tab-shadow-selected': 'none',
         '--forgo-badge-radius': '0px', '--forgo-badge-soft-border': 'transparent',
         '--forgo-file-drop-bg': wash, '--forgo-file-drop-border': see('fg', 45), '--forgo-file-drop-border-width': '1px',
         '--forgo-date-picker-shadow-today': `inset 0 -2px 0 ${ink}`,

@@ -32,7 +32,8 @@
   --forgo-field-bg: light-dark(color-mix(in oklab, white 65%, var(--forgo-bg)), color-mix(in oklab, black 34%, var(--forgo-bg)));
   --forgo-field-border: light-dark(color-mix(in oklab, var(--forgo-fg) 22%, var(--forgo-bg)), color-mix(in oklab, var(--forgo-fg) 16%, var(--forgo-bg)));
   --forgo-field-shadow: inset 0 1px 3px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6)), 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.07));
-  --forgo-field-ring: 0 0 0 2px var(--forgo-accent), inset 0 1px 3px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6)), 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.07));
+  --forgo-field-ring: 0 0 0 1px var(--forgo-accent), inset 0 1px 3px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6)), 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.07));
+  --forgo-field-border-focus: var(--forgo-accent);
   --forgo-panel-finish: linear-gradient(light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.05)), transparent 90px);
   --forgo-panel-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.2)), 0 1px 3px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)), 0 6px 18px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.25));
   --forgo-popup-bg: light-dark(white, color-mix(in oklab, var(--forgo-fg) 11%, var(--forgo-bg)));

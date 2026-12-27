@@ -1,6 +1,6 @@
 /** links.js — how a link of yours looks in forgo-nav and forgo-nav-group (nav family only). */
 import { css } from '../base.js';
-import { ring } from '../../shared/look.js';
+import { focusInside } from '../../shared/look.js';
 import { centerText, space } from '../../shared/shape.js';
 import { row } from '../../shared/kinds.js';
 
@@ -22,5 +22,6 @@ export const linkStyles = css`
     background: var(--forgo-nav-link-bg-selected, var(--_nav-chosen, ${row.bgChosen})); box-shadow: var(--_nav-chosen-shadow, ${row.shadowSelected});
     color: var(--forgo-nav-link-fg-selected, var(--_nav-chosen-fg, ${row.fgSelected})) !important; font-weight: var(--forgo-nav-link-weight-selected, var(--forgo-weight-medium, 500));
   }
-  ::slotted(a:focus-visible) { outline: none !important; box-shadow: var(--forgo-nav-focus-ring, ${ring}); }
+  ::slotted(a:focus-visible) { ${focusInside({ important: true })} }
+  ::slotted(a[aria-current]:focus-visible) { ${focusInside({ color: row.focusSelectedColor, important: true })} }
 `;

@@ -28,7 +28,7 @@
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { slotHasText } from '../../shared/slots.js';
-import { knob, ring } from '../../shared/look.js';
+import { focusRing, knob } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
 import { mark } from '../../shared/kinds.js';
 
@@ -82,8 +82,7 @@ const styles = css`
     background: var(--forgo-switch-thumb-finish, none), var(--forgo-switch-thumb-checked, ${knob('accent')});
   }
   .track:focus-visible {
-    outline: none;
-    box-shadow: var(--forgo-switch-focus-ring, ${ring});
+    ${focusRing()}
   }
   :host { max-width: 100%; }
   .label {

@@ -27,7 +27,7 @@
  */
 import { css } from '../base.js';
 import { ForgoTabsBase } from './tabs-base.js';
-import { shadow } from '../../shared/look.js';
+import { focusColor, shadow } from '../../shared/look.js';
 import { around, radiusBox, space } from '../../shared/shape.js';
 
 const styleSheet = css`
@@ -36,6 +36,7 @@ const styleSheet = css`
     --forgo-tab-fg: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     --forgo-tab-fg-hover: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     --forgo-tab-fg-selected: var(--_tab-on, var(--forgo-tab-track-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa))));
+    --forgo-tab-focus-selected: var(--forgo-tab-track-focus-selected, ${focusColor});
     --forgo-tab-bg-selected: var(--forgo-tab-track-bg-selected, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
     --forgo-tabs-gap: 2px;
   }
