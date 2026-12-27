@@ -330,7 +330,7 @@
     <div class="recipe">
       <h3>A field and a type of your own</h3>
       <p>Put any field inside a column and its cells are changed with it. If you have the same kind of value in many tables, make it a
-        <code>type</code>: start from one of ours and say what’s different. Double-click the stars.</p>
+        <code>type</code>: start from one of ours and say what’s different. This one draws its value with icons. Double-click the stars.</p>
       <template>
 <forgo-table id="rated" edit="cell" sortable filterable style="width: 100%">
   <forgo-column key="bread" readonly></forgo-column>
@@ -338,9 +338,17 @@
 </forgo-table>
 <script type="module">
   import { ForgoTable } from 'forgo-ui';
+  const star = '<forgo-icon name="star" size="sm" filled></forgo-icon>';
+  const none = star.replace(' filled', '');
   ForgoTable.defineType('stars', {
     extends: 'number', align: 'start', rules: { min: 1, max: 5, step: 1 },
-    say: stars => '★'.repeat(stars) + '☆'.repeat(5 - stars),
+    say: stars => `${stars} of 5`, word: String, // for screen readers; for searching and copying
+    show: stars => {
+      const row = document.createElement('span');
+      row.style.color = 'var(--forgo-warn)';
+      row.innerHTML = star.repeat(stars) + none.repeat(5 - stars);
+      return row;
+    },
   });
   document.getElementById('rated').rows = [
     { id: 1, bread: 'Sourdough', taste: 5 }, { id: 2, bread: 'Toast', taste: 3 },

@@ -166,11 +166,11 @@ const styles = css`
   .panel .field { flex: 1; }
   input[type="search"]::-webkit-search-cancel-button { display: none; }
   .frame { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; isolation: isolate; }
-  :host([sticky]) { --_bg: var(--forgo-bg, light-dark(#ffffff, #09090b)); }
   :host([variant="outline"]) { --_bg: ${panel.page}; }
   :host([variant="soft"]) { --_bg: ${panel.surface}; }
   :host([variant="outline"]) .frame { border: 0 solid var(--forgo-table-border, ${panel.border}); ${edge(panel)} }
-  :host(:is([variant="outline"], [variant="soft"])) .frame { border-radius: ${RADIUS}; overflow: clip; background: var(--forgo-table-bg, var(--_bg)); }
+  :host(:is([variant="outline"], [variant="soft"])) .frame { border-radius: ${RADIUS}; overflow: clip; }
+  .frame { background: var(--forgo-table-bg, var(--_bg, transparent)); }
   .scroller { min-height: 0; overflow: auto; overscroll-behavior-inline: contain; }
   /* all of it fits: nothing here scrolls, so headings that stay can stay at the top of the page */
   .scroller.fits { overflow: clip; overflow-clip-margin: 4px; }
@@ -735,10 +735,10 @@ export class ForgoTable extends ForgoBase {
       const td = cells[j], v = r[c.key], was = this._cells.get(td);
       /* a function's node is made again only for another row or another value */
       if (was && was.row === r && was.value === v && !(v instanceof Object && !(v instanceof Date))) return;
-      const what = c.cell ? c.cell(r) : c.say(v, r);
+      const what = c.cell ? c.cell(r) : c.show(v, r);
       this._cells.set(td, { row: r, value: v });
       if (what instanceof Node) td.replaceChildren(what); else if (td.textContent !== String(what ?? '') || td.firstElementChild) td.textContent = what ?? '';      // text is never markup
-      if (c.is.cells === 'number' && !c.cell && (c.most || td.style.length)) this._pad(td, String(what ?? ''), c);
+      if (c.is.cells === 'number' && !c.cell && !(what instanceof Node) && (c.most || td.style.length)) this._pad(td, String(what ?? ''), c);
     });
   }
 
@@ -1133,7 +1133,8 @@ export class ForgoTable extends ForgoBase {
     /* a number keeps what's around it, and its decimals: €3.00 becomes €5.00 */
     const was = td.textContent, core = typeof value === 'number' && /^\D*([\d.,'’\u00a0\u202f]*\d)\D*$/.exec(was)?.[1], n = core ? decimalsIn(core, col.decimal ?? this._mark()) ?? 0 : 0;
     const said = core && !/[^\d.,\s-]/.test(text ?? '') ? was.replace(core, Math.abs(col.is.fromCell ? Number(col.is.toField(value)) : value).toLocaleString(this._locale, { minimumFractionDigits: n, maximumFractionDigits: Math.max(n, 6), useGrouping: /\d[,.'’\u00a0\u202f]\d{3}/.test(core) || Math.abs(value) >= 1000 && /[^\d.,]/.test(was) })).replace(/^(\D*?)[-−]?/, `$1${value < 0 ? '-' : ''}`) : text ?? String(value ?? '');
-    (data ?? time ?? td).textContent = said;
+    const drawn = col.show(value, null);
+    if (drawn instanceof Node) (data ?? time ?? td).replaceChildren(drawn); else (data ?? time ?? td).textContent = said;
   }
 
   toCSV({ separator = ',', selected = false, raw = false } = {}) {
@@ -1161,6 +1162,9 @@ export class ForgoTable extends ForgoBase {
       if (k.is.nowrap) out.push(`--_w${n}: nowrap`);
       if (this._hidden.includes(i)) out.push(`--_d${n}: none`); else if (sized) { const w = widths.get(i) ?? 120; sum += w; out.push(`--_s${n}: ${w}px`); }
     });
+    /* which cells are at the sides: the first and the last to be seen, wherever they stand */
+    const seen = [...(this._lead ? [1] : []), ...(this._order ?? []).filter(i => !this._hidden.includes(i)).map(i => this._at(i))];
+    if (seen.length) out.push(`--_cs${seen[0]}: 1`, `--_ce${seen.at(-1)}: 1`);
     if (sized) out.push(`--_sum: ${sum}px`);
     setState(this._internals, 'sized', sized);
     const text = `:host { ${out.join('; ')} }`;

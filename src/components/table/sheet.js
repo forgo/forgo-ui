@@ -12,14 +12,15 @@
 import { matchColors } from '../../shared/match.js';
 import { pageSheet } from '../../shared/page-sheet.js';
 import { focusInside, focusLine, focusRing, hoverBg, on, rest, tint } from '../../shared/look.js';
-import { mark, row } from '../../shared/kinds.js';
+import { mark, panel, row } from '../../shared/kinds.js';
 import { panelPad, radiusBox, space } from '../../shared/shape.js';
 
 export const COLUMNS = 40;          // more than that and the rest are plain
 const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))', MUTED = 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))';
 const LINE = 'var(--forgo-table-line, var(--forgo-border, light-dark(#e0e0e4, #27272a)))', WIDTH = 'var(--forgo-border-width, 1px)';
-/* see-through, unless rows pass under what stays in place: then it has to cover them */
-const BG = 'var(--forgo-table-bg, var(--_bg, transparent))', HEAD = `var(--forgo-table-head-bg, ${BG})`;
+/* The table's color is painted once, by the frame behind the cells: a look may have see-through panels, and twice would be
+   another color. Only cells that others pass under paint it again, over the page's own, so nothing shows through. */
+const BG = 'var(--forgo-table-bg, var(--_bg, transparent))', BASE = 'var(--_base, transparent)', SOLID = `linear-gradient(${BG} 0 0), var(--forgo-bg, light-dark(#ffffff, #09090b))`;
 const RADIUS = 'var(--forgo-table-radius, var(--forgo-radius-panel, 4px))';
 export const SHADE = 'light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.6))';   // lint-ok: a shadow
 const T = 'forgo-table > table', ROW = `${T} > :is(thead, tbody, tfoot) > tr`, CELL = `${ROW} > :is(th, td)`, BODY = `${T} > tbody > tr`;
@@ -44,9 +45,9 @@ const each = f => Array.from({ length: COLUMNS }, (_, i) => f(i + 1)).join('\n')
 export const dressTable = pageSheet(`
   ${T} { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; color: var(--forgo-table-fg, ${FG}); font-size: var(--forgo-table-font-size, var(--_text, 0.875rem)); line-height: 1.45; }
   ${T} > caption { caption-side: top; padding: 0 0 ${space(10)}; text-align: start; font-weight: var(--forgo-weight-strong, 600); color: ${FG}; }
-  ${CELL} { --_start: var(--forgo-table-pad-x, var(--_x)); --_end: var(--forgo-table-pad-x, var(--_x)); box-sizing: border-box; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--_start) calc(var(--_end) + var(--_lack, 0px)); text-align: start; vertical-align: baseline; border: 0 solid ${LINE}; background: ${BG}; }
+  ${CELL} { --_base: transparent; --_start: var(--forgo-table-pad-x, var(--_x)); --_end: var(--forgo-table-pad-x, var(--_x)); box-sizing: border-box; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--_start) calc(var(--_end) + var(--_lack, 0px)); text-align: start; vertical-align: baseline; border: 0 solid ${LINE}; background: ${BASE}; }
   ${BODY} > td { min-width: 6ch; }
-  ${T} > thead > tr > th { vertical-align: bottom; background: ${HEAD}; color: var(--forgo-table-head-fg, ${MUTED}); font-size: var(--forgo-table-head-font-size, max(12px, 0.94em)); font-weight: var(--forgo-table-head-weight, var(--forgo-weight-strong, 600));
+  ${T} > thead > tr > th { vertical-align: bottom; background: linear-gradient(var(--forgo-table-head-bg, transparent) 0 0), ${BASE}; color: var(--forgo-table-head-fg, ${MUTED}); font-size: var(--forgo-table-head-font-size, max(12px, 0.94em)); font-weight: var(--forgo-table-head-weight, var(--forgo-weight-strong, 600));
     text-transform: var(--forgo-table-head-case, none); letter-spacing: var(--forgo-table-head-tracking, normal); white-space: nowrap; border-block-end-width: ${WIDTH}; }
   ${BODY} > th { font-weight: var(--forgo-weight-medium, 500); }
   ${BODY} > :is(th, td) { border-block-end-width: ${WIDTH}; }
@@ -63,13 +64,20 @@ export const dressTable = pageSheet(`
   ${when('[lines="grid"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td) + :is(th, td) { border-inline-start-width: ${WIDTH}; }
 
   /* a color over the cell's own, so a column that stays in place keeps covering what goes under it */
-  ${when('[striped]')} > tbody > tr:nth-child(even of :not([hidden], .forgo-detail, .forgo-group)) > :is(th, td) { background: linear-gradient(var(--_tint) 0 0), ${BG}; --_tint: var(--forgo-table-stripe-bg, ${tint('neutral', '7%')}); }
-  ${when('[hover]')} > tbody > tr:hover > :is(th, td) { background: linear-gradient(${row.bgHighlighted} 0 0), ${BG}; }
+  ${when('[striped]')} > tbody > tr:nth-child(even of :not([hidden], .forgo-detail, .forgo-group)) > :is(th, td) { background: linear-gradient(var(--_tint) 0 0), ${BASE}; --_tint: var(--forgo-table-stripe-bg, ${tint('neutral', '7%')}); }
+  ${when('[hover]')} > tbody > tr:hover > :is(th, td) { background: linear-gradient(${row.bgHighlighted} 0 0), ${BASE}; }
 
   /* in a frame everything stands off from it, by more where its corners are round */
   ${when('[variant="outline"], [variant="soft"]')} > caption { padding: ${panelPad('var(--_y)', RADIUS)} ${panelPad('var(--_x)', RADIUS)}; }
   ${when('[variant="outline"], [variant="soft"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { --_start: ${panelPad('var(--_x)', RADIUS)}; }
   ${when('[variant="outline"], [variant="soft"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:last-child) { --_end: ${panelPad('var(--_x)', RADIUS)}; }
+
+  /* the cells in the frame's corners are as round as it is, so a color or a focus line on them isn't cut off */
+  ${when('[variant="outline"]')} { --_r: max(0px, ${RADIUS} - ${panel.borderWidth}); }
+  ${when('[variant="soft"]')} { --_r: ${RADIUS}; }
+  ${each(n => `${ROW} > :is(th, td):where(:nth-child(${n})) { --_first: var(--_cs${n}, 0); --_last: var(--_ce${n}, 0); }`)}
+  ${when('[variant="outline"], [variant="soft"]')}:where(:not(:has(> caption))) > thead > tr:where(:first-child) > :is(th, td) { border-start-start-radius: calc(var(--_r) * var(--_first)); border-start-end-radius: calc(var(--_r) * var(--_last)); }
+  ${when('[variant="outline"], [variant="soft"]')} > :is(tbody, tfoot):where(:nth-last-child(1 of :is(tbody, tfoot))) > tr:where(:nth-last-child(1 of :not([hidden]))) > :is(th, td) { border-end-start-radius: calc(var(--_r) * var(--_first)); border-end-end-radius: calc(var(--_r) * var(--_last)); }
 
   /* flush with the text around it, where nothing shows an edge */
   ${when(':not([variant="outline"], [variant="soft"], [striped], [hover], [lines="grid"])')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { --_start: 0px; }
@@ -77,6 +85,8 @@ export const dressTable = pageSheet(`
 
   ${when('[sticky]:not([sticky="column"])')} > thead { position: sticky; inset-block-start: var(--forgo-table-sticky-top, 0px); z-index: 3; }
   ${when('[sticky]:not([sticky="column"])')} > tfoot { position: sticky; inset-block-end: 0; z-index: 3; }
+  ${when('[sticky]:not([sticky="column"])')} > :is(thead, tfoot) > tr > :is(th, td) { --_base: ${SOLID}; }
+  ${when('[sticky="column"], [sticky="both"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child, .forgo-lead + *) { --_base: ${SOLID}; }
   ${when('[sticky="column"], [sticky="both"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { position: sticky; inset-inline-start: 0; z-index: 2; }
   ${when(':is([sticky="column"], [sticky="both"]):state(scrolled)')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { box-shadow: 1px 0 0 ${LINE}, 6px 0 8px -6px ${SHADE}; clip-path: inset(0 -10px 0 0); }
   ${when(':is([sticky="column"], [sticky="both"]):state(scrolled):dir(rtl)')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { box-shadow: -1px 0 0 ${LINE}, -6px 0 8px -6px ${SHADE}; clip-path: inset(0 0 0 -10px); }
@@ -84,7 +94,7 @@ export const dressTable = pageSheet(`
   /* a heading that sorts is a button that fills its cell */
   ${T} > thead > tr > th:has(> .forgo-sort) { padding: 0; }
   ${T} > thead > tr > th > .forgo-sort {
-    display: flex; align-items: flex-end; gap: ${space(4)}; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--_start) var(--_end); border: 0; border-radius: 0; background: none; color: inherit;
+    display: flex; align-items: flex-end; gap: ${space(4)}; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--_start) var(--_end); border: 0; border-radius: inherit; background: none; color: inherit;
     font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; white-space: inherit; cursor: pointer; justify-content: var(--_j, flex-start);
   }
   ${each(n => `${T} > thead > tr > th:nth-child(${n}) > .forgo-sort { --_j: var(--_j${n}); flex-direction: var(--_f${n}, row); }`)}
@@ -126,7 +136,7 @@ export const dressTable = pageSheet(`
   ${BODY}.forgo-space > td { height: 0; padding: 0; border: 0; background: none; }
 
   /* a heading for the rows under it */
-  ${BODY}.forgo-group > :is(th, td) { font-weight: var(--forgo-weight-strong, 600); color: ${FG}; background: linear-gradient(${tint('neutral', '9%')} 0 0), ${BG}; }
+  ${BODY}.forgo-group > :is(th, td) { font-weight: var(--forgo-weight-strong, 600); color: ${FG}; background: linear-gradient(${tint('neutral', '9%')} 0 0), ${BASE}; }
   ${BODY}.forgo-group > :is(th, td) > .forgo-fold { display: inline-flex; align-items: baseline; gap: ${space(6)}; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
   ${BODY}.forgo-group > :is(th, td) > .forgo-fold::before { content: ""; flex: none; align-self: center; width: 14px; height: 14px; background: currentColor; mask: ${CHEVRON} center / contain no-repeat; transition: rotate var(--forgo-transition, 150ms ease); }
   ${BODY}.forgo-group > :is(th, td) > .forgo-fold:dir(rtl)::before { rotate: 180deg; }
@@ -147,7 +157,7 @@ export const dressTable = pageSheet(`
   ${ROW} > .forgo-lead > .forgo-open[aria-expanded="true"]::after { rotate: 90deg; }
   ${ROW} > .forgo-lead > :is(.forgo-open, .forgo-pencil):hover { background: ${hoverBg}; color: ${FG}; }
   ${ROW} > .forgo-lead > :is(.forgo-open, .forgo-pencil):focus-visible { ${focusRing()} outline-offset: 0; }
-  ${BODY}:has(> .forgo-lead > input:checked) > :is(th, td) { background: linear-gradient(${row.bgChosen} 0 0), ${BG}; }
+  ${BODY}:has(> .forgo-lead > input:checked) > :is(th, td) { background: linear-gradient(${row.bgChosen} 0 0), ${BASE}; }
   ${BODY}.forgo-detail > td { padding-block-start: ${space(4)}; padding-block-end: ${space(16)}; white-space: normal; text-align: start; display: table-cell; }
   ${BODY}:has(+ .forgo-detail:not([hidden])) > :is(th, td) { border-block-end-width: 0; }
   ${when('[sticky="column"], [sticky="both"]')} > :is(thead, tbody, tfoot) > tr > .forgo-lead + :is(th, td) { position: sticky; inset-inline-start: var(--_lead, 40px); z-index: 2; }

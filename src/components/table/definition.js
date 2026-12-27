@@ -34,6 +34,16 @@ export class Column {
 
   /* ── to people ── */
   say(v, row) { return typeof this.format === 'function' ? String(this.format(v, row) ?? '') : nothing(v) ? '' : this.is.say(v, this); }
+  /* … and drawn, if its type is: a node. What says nothing in words gets its words for screen readers */
+  show(v, row) {
+    if (!this.is.show || typeof this.format === 'function' || nothing(v)) return this.say(v, row);
+    const node = this.is.show(v, this);
+    if (!(node instanceof Node)) return String(node ?? '');
+    if (node.textContent.trim() || node.nodeType !== Node.ELEMENT_NODE) return node;
+    node.setAttribute('role', 'img');
+    if (!node.hasAttribute('aria-label')) node.setAttribute('aria-label', this.say(v, row));
+    return node;
+  }
   word(v, row) { return this.is.word && typeof this.format !== 'function' ? this.is.word(v, this) : this.say(v, row); }
   all(v, row) { return this.is.all ? this.is.all(v, this) : [tidyText(this.word(v, row))]; }
 

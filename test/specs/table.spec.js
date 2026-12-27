@@ -2,6 +2,9 @@ import '../../src/index.js';
 import { FIELDS } from '../../src/fields.js';
 import { ForgoTable } from '../../src/components/table/table.js';
 import { useFields } from '../../src/shared/fields.js';
+import { READY } from '../../docs/palettes.js';
+import { mix, themeVars } from '../../docs/theme-make.js';
+import { putOn } from '../../docs/theme-drift.js';
 import { suite } from '../harness/core.js';
 import { a11yContract, focusFlowContract, lifecycleContract } from '../harness/conformance.js';
 
@@ -808,5 +811,47 @@ suite('forgo-table', api => {
     const h = await grid(mount, 'cells');
     h.removeAttribute('cells');
     await expect(() => [h._grid, h.table.hasAttribute('role'), h.querySelector('.forgo-at'), h.table.querySelector('td[tabindex]')]).toEqual([null, false, null, null]);
+  });
+
+  /* a look may have see-through panels: what stays in place still hides what passes under it, and has the color of the rest */
+  each(Object.keys(READY).flatMap(look => ['light', 'dark'].map(mode => ({ look, mode }))), r => `${r.look}, ${r.mode}: nothing shows through what stays in place`, async ({ mount, expect }, { look, mode }) => {
+    const box = await mount(`<div data-theme="${mode}" style="background:var(--forgo-bg);width:300px">${['outline', 'soft', 'ghost'].map(v => T(`variant="${v}" sticky="both" striped hover selectable style="height:120px"`, { foot: '<tfoot><tr><td>T</td><td></td><td>3</td></tr></tfoot>' })).join('')}</div>`), wrong = [];
+    putOn(box, themeVars(mix(READY[look])));
+    await settle();
+    const bottom = el => css(el, 'background-color'), whole = c => !/[,/] ?(0|0?\.\d+)\)$/.test(c) && c !== 'transparent';
+    for (const h of box.children) {
+      const rows = [h.table.tHead.rows[0], ...h.table.tBodies[0].rows, h.table.tFoot.rows[0]];
+      rows.forEach((tr, i) => [...tr.cells].forEach((c, k) => { const stays = i === 0 || i === rows.length - 1 || k < 2; if (whole(bottom(c)) !== stays) wrong.push(`${h.getAttribute('variant')} ${i},${k}: ${bottom(c)}`); }));
+    }
+    await expect(wrong).toEqual([]);
+  });
+
+  each(['ltr', 'rtl'].map(dir => ({ dir })), r => `the cells in a rounded frame's corners are round too, whichever are there now (${r.dir})`, async ({ mount, expect }, { dir }) => {
+    const h = await mount(`<div dir="${dir}" style="width:600px;--forgo-table-radius:20px;--forgo-panel-border-width:2px">${T('variant="outline" cells column-menu', { caption: '' })}</div>`).then(w => w.firstElementChild);
+    const round = () => [...h.table.rows].map(r => [...r.cells].filter(c => c.checkVisibility()).map(c => ['start-start', 'start-end', 'end-start', 'end-end'].filter(k => css(c, `border-${k}-radius`) === '18px').join('+')).join('|'));
+    await expect(round).toEqual(['start-start||start-end', '||', '||', 'end-start||end-end']);
+    h._off.add(2);
+    h._fit(true);
+    await expect(round).toEqual(['start-start|start-end', '|', '|', 'end-start|end-end']);
+    h.setAttribute('selectable', '');
+    h.table.tBodies[0].rows[2].hidden = true;
+    h._sync();
+    await expect(() => round().slice(0, 3)).toEqual(['start-start||start-end', '||', 'end-start||end-end']);
+    await expect(() => ['focus' in h, css(td(h, 1, 0), 'border-end-start-radius')]).toEqual([true, '0px']);
+  });
+
+  test('a type that draws its value: a picture with its words for screen readers, text everywhere else; made anew when it changes', async ({ mount, user, expect }) => {
+    if (!ForgoTable.types.some(t => t.name === 'drawn')) ForgoTable.defineType('drawn', { extends: 'number', say: v => `${v} of 3`, word: String, rules: { min: 0, max: 3 }, show: v => { const s = document.createElement('span'); s.innerHTML = '<forgo-icon name="star" filled></forgo-icon>'.repeat(v); return s; } });
+    const h = await grid(mount, 'edit="cell" sortable', { columns: [{ key: 'n' }, { key: 's', type: 'drawn' }], rows: [{ id: 1, n: 'a', s: 1 }, { id: 2, n: 'b', s: 3 }] }), icons = r => td(h, r, 1).querySelectorAll('forgo-icon').length;
+    await expect(() => [icons(0), icons(1), td(h, 0, 1).firstElementChild.getAttribute('aria-label'), h.toCSV()]).toEqual([1, 3, '1 of 3', 'N,S\r\na,1\r\nb,3']);
+    await expect(h).toHaveNoA11yViolations();
+    await user.click(td(h, 0, 1));
+    await expect(() => document.activeElement === td(h, 0, 1)).toBe(true);        // one icon in it is no control
+    await expect(clip('copy')).toBe('1');
+    await user.type('2');
+    await user.press('Enter');
+    await expect(() => [icons(0), h.rows[0].s]).toEqual([2, 2]);
+    h.query = '3';
+    await expect(() => names(h)).toEqual(['b']);
   });
 });

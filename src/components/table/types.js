@@ -4,11 +4,12 @@
  * it; nothing else in the table asks. Add your own as ours are made:
  *
  *   ForgoTable.defineType('rating', { extends: 'number', about: 'One to five stars.',
- *     say: v => '★'.repeat(v), rules: { min: 1, max: 5, step: 1 } });
+ *     say: v => `${v} of 5`, word: String, show: v => icons(v), rules: { min: 1, max: 5, step: 1 } });
  *
  *   extends        a type to start from: what you leave out is as it is there
  *   about          a line for people who read the docs
  *   say(value, col)        how it reads in a cell
+ *   show(value, col)       … drawn instead: a node, made anew for each cell. say() stays its name for screen readers
  *   word(value, col)       … in a search, a filter's list, a spreadsheet, when that should differ (✓ is "Yes")
  *   parse(text, col)       what was typed or pasted → a value, or undefined if it can't be one
  *   cells          for a <table> of yours: 'number', 'date' or 'text', how to read a column of cells

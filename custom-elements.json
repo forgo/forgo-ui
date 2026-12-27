@@ -6730,6 +6730,13 @@
               "description": "Size to the parent's font (1em square)."
             },
             {
+              "name": "filled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its shapes filled with its color, for one that's on: a star, a folder."
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string"
@@ -12723,6 +12730,7 @@
             },
             {
               "name": "--forgo-table-head-bg",
+              "default": "transparent",
               "description": ""
             },
             {

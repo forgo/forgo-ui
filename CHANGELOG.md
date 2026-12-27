@@ -127,6 +127,7 @@ Close to the old look, still readable:
   with spreadsheets, and to edit, cell by cell or by the row, with checks, `save` and undo. CSV (`shared/delimited.js`). `shared/cell-values.js` reads the cells,
   `shared/page-sheet.js` styles HTML that stays in the page.
 - Number field: `no-buttons`, for where there's little room.
+- Icon: `filled`, and a `star`.
 - **`forgo-toast`**: toasts are an element now, so where they appear and how long they stay can be set in the page, and they theme like the rest.
   `ForgoToast.ok()`, `err()`, `show()` and `clear()` work as before, but give the message back at once, not a promise of a node. New: a
   heading, an action such as Undo, a close button, `loading` and `update()`, F8 and Escape. They show in front of an open modal.

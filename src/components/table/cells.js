@@ -34,12 +34,12 @@ const dress = pageSheet(`
   ${T}[role="grid"] > tbody > tr:not(.forgo-detail) > :is(th, td) { cursor: cell; user-select: none; -webkit-user-select: none; }
   ${CELL}:focus-visible, ${CELL}.forgo-at:focus { ${focusInside()} }
   ${CELL}:has(> .forgo-sort:focus-visible, > a:focus-visible) { outline: none; }
-  ${BODY}.forgo-in { background: linear-gradient(${tint('accent', '16%')} 0 0), var(--forgo-table-bg, var(--_bg, transparent)); }
+  ${BODY}.forgo-in { background: linear-gradient(${tint('accent', '16%')} 0 0), var(--_base, transparent); }
   ${BODY}.forgo-saving { opacity: 0.6; }
   ${BODY}.forgo-editing { position: relative; }
   forgo-table:is([sticky="column"], [sticky="both"]) > table > tbody > tr > .forgo-editing:is(:first-child, .forgo-lead + *) { position: sticky; }
   /* over its cell and exactly as big, so nothing moves */
-  ${BODY} > .forgo-edit { ${bareField} position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; min-width: 100%; box-sizing: border-box; padding-inline: max(0px, ${X} - 8px); background: ${BG}; ${focusInside()} }
+  ${BODY} > .forgo-edit { ${bareField} position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; min-width: 100%; box-sizing: border-box; padding-inline: max(0px, ${X} - 8px); border-radius: inherit; background: ${BG}; ${focusInside()} }
   ${BODY} > .forgo-edit.forgo-bad { ${focusInside({ color: rest('danger') })} }
   ${BODY} > .forgo-edit > * { flex: 1; min-width: 0; margin: 0; }
   ${BODY} > .forgo-edit > :is([type="checkbox"], forgo-checkbox) { flex: none; margin-inline: auto; }
@@ -132,7 +132,7 @@ export class Cells {
     if (!td) return null;
     const place = this._place(td);
     if (place && this._can(place.r, place.c)) return td;
-    const all = [...td.querySelectorAll('*')].filter(n => (n.matches(CONTROL) || n.localName.includes('-')) && !n.matches('.forgo-size, .forgo-filter') && !n.closest('.forgo-edit'));
+    const all = [...td.querySelectorAll('*')].filter(n => (n.matches(CONTROL) || (n.localName.includes('-') && n.focus !== HTMLElement.prototype.focus)) && !n.matches('.forgo-size, .forgo-filter') && !n.closest('.forgo-edit'));
     return all.length === 1 && !all[0].matches(TYPING) ? all[0] : td;
   }
 
