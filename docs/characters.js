@@ -114,4 +114,58 @@ export const CHARACTERS = {
       };
     },
   },
+
+  Poster: {
+    say: 'Thick outlines and hard shadows that close when you press', shapes: ['square', 'soft', 'round', 'pill'], contrasts: ['balanced', 'bold'], moods: ['tinted', 'vivid'], types: ['Headline', 'Geometric', 'Slab', 'Mono', 'Friendly'],
+    vars: ({ on }) => {
+      /* one ink for every outline; its shadow is ink too on a light page, the accent's color on a dark one */
+      const ink = 'var(--forgo-fg)', cast = both(ink, 'color-mix(in oklab, var(--forgo-accent) 60%, var(--forgo-bg))'), hard = by => `${by}px ${by}px 0 ${cast}`, line = '2px';
+      return {
+        '--forgo-focus-color': ink, '--forgo-focus-offset': '3px',
+        '--forgo-button-border-width': line, '--forgo-button-plain-bg': 'var(--forgo-surface-sunken)', '--forgo-button-plain-bg-hover': see('fg', 8), '--forgo-button-plain-border': ink, '--forgo-button-plain-border-hover': ink,
+        '--forgo-button-weight': '700', '--forgo-button-shadow': hard(3), '--forgo-button-shadow-hover': hard(4), '--forgo-button-shadow-active': `0 0 0 ${cast}`, '--forgo-button-press': 'translate(3px, 3px)',
+        '--forgo-icon-button-bg-hover': see('fg', 12),
+        '--forgo-field-bg': 'var(--forgo-surface-sunken)', '--forgo-field-border': ink, '--forgo-field-border-focus': ink, '--forgo-field-border-width': line,
+        '--forgo-field-ring': '3px 3px 0 var(--forgo-accent)', '--forgo-field-shadow-invalid': '3px 3px 0 var(--forgo-danger)', '--forgo-field-ring-invalid': '3px 3px 0 var(--forgo-danger)',
+        '--forgo-panel-bg': 'var(--forgo-surface-sunken)', '--forgo-panel-border': ink, '--forgo-panel-border-width': line, '--forgo-panel-shadow': hard(4),
+        '--forgo-popup-bg': 'var(--forgo-surface-sunken)', '--forgo-popup-border': ink, '--forgo-popup-border-width': line, '--forgo-popup-shadow': hard(4),
+        '--forgo-row-bg-highlighted': see('fg', 10), '--forgo-row-bg-selected': 'var(--forgo-accent)', '--forgo-row-fg-selected': on, '--forgo-row-focus-selected': on, '--forgo-row-bg-selected-highlighted': 'color-mix(in oklab, black 14%, var(--forgo-accent))',
+        '--forgo-mark-bg': 'var(--forgo-surface-sunken)', '--forgo-mark-border': ink, '--forgo-mark-border-width': line,
+        '--forgo-switch-bg': 'var(--forgo-surface-sunken)', '--forgo-switch-border': ink, '--forgo-switch-thumb': ink,
+        '--forgo-track-bg': see('fg', 20), '--forgo-slider-track-h': '6px', '--forgo-slider-thumb-border': ink, '--forgo-slider-thumb-shadow': 'none',
+        '--forgo-segmented-bg': see('fg', 10), '--forgo-segmented-bg-selected': ink, '--forgo-segmented-fg-selected': 'var(--forgo-bg)', '--forgo-segmented-shadow-selected': 'none',
+        '--forgo-tab-track-bg': see('fg', 10), '--forgo-tab-track-bg-selected': ink, '--forgo-tab-track-fg-selected': 'var(--forgo-bg)', '--forgo-tab-track-focus-selected': 'var(--forgo-bg)', '--forgo-tab-shadow-selected': 'none',
+        '--forgo-tab-indicator-size': '4px', '--forgo-tabs-line-width': '2px',
+        '--forgo-badge-soft-border': ink, '--forgo-badge-weight': '700', '--forgo-alert-soft-border': ink, '--forgo-alert-edge-width': '6px', '--forgo-alert-shadow': hard(3),
+        '--forgo-step-mark-border': ink, '--forgo-step-mark-border-width': line, '--forgo-step-line-width': line, '--forgo-match-bg': 'transparent', '--forgo-match-weight': '800', '--forgo-match-decoration': 'underline',
+        '--forgo-date-picker-shadow-today': `inset 0 0 0 2px ${ink}`,
+      };
+    },
+  },
+
+  Glass: {
+    say: 'See-through layers with a bright edge and a soft glow', shapes: ['soft', 'round', 'pill'], contrasts: ['soft', 'balanced'], moods: ['tinted', 'vivid', 'quiet'], types: ['System', 'Geometric', 'Humanist', 'Friendly'],
+    vars: ({ on }) => {
+      /* the light comes from above: a bright line along the top edge, and what's lit glows a little */
+      const rim = `inset 0 1px 0 ${both(white(0.9), white(0.16))}`, edge = both(see('fg', 14), white(0.14)), pane = both(white(0.55), white(0.055));
+      const lift = `0 8px 28px ${both('color-mix(in srgb, var(--forgo-accent) 14%, rgb(0 0 0 / 0.1))', black(0.4))}`, glow = by => `0 4px 18px color-mix(in srgb, var(--forgo-accent) ${by}%, transparent)`;
+      return {
+        '--forgo-panel-bg': pane, '--forgo-panel-border': edge, '--forgo-panel-shadow': `${rim}, ${lift}`, '--forgo-panel-finish': `linear-gradient(${both(white(0.5), white(0.05))}, transparent 120px)`,
+        /* over anything at all, so less see-through than a panel: its words must read */
+        '--forgo-popup-bg': both('color-mix(in srgb, color-mix(in oklab, white 70%, var(--forgo-bg)) 88%, transparent)', 'color-mix(in srgb, color-mix(in oklab, var(--forgo-fg) 12%, var(--forgo-bg)) 88%, transparent)'),
+        '--forgo-popup-backdrop': 'blur(18px) saturate(1.6)', '--forgo-popup-border': both(see('fg', 18), white(0.2)), '--forgo-popup-shadow': `${rim}, 0 18px 48px ${both(black(0.2), black(0.6))}`,
+        '--forgo-button-weight': '600', '--forgo-button-finish': `linear-gradient(${both(white(0.28), white(0.14))}, transparent 60%)`, '--forgo-button-finish-active': 'none',
+        '--forgo-button-plain-bg': both(white(0.6), white(0.08)), '--forgo-button-plain-bg-hover': both(white(0.9), white(0.14)), '--forgo-button-plain-border': edge, '--forgo-button-plain-border-hover': both(see('fg', 26), white(0.26)),
+        '--forgo-button-shadow': rim, '--forgo-button-shadow-hover': `${rim}, ${glow(26)}`, '--forgo-button-shadow-active': 'none', '--forgo-icon-button-bg-hover': see('fg', 10),
+        '--forgo-field-bg': both(white(0.6), black(0.22)), '--forgo-field-border': edge, '--forgo-field-border-focus': 'var(--forgo-accent)', '--forgo-field-ring': `0 0 0 1px var(--forgo-accent), ${glow(30)}`,
+        '--forgo-row-radius': '8px', '--forgo-row-inset': '4px', '--forgo-row-bg-highlighted': see('fg', 9), '--forgo-row-bg-selected': see('accent', 24), '--forgo-row-shadow-selected': rim,
+        '--forgo-mark-bg': both(white(0.6), black(0.22)), '--forgo-track-bg': see('fg', 14), '--forgo-switch-bg': see('fg', 18), '--forgo-switch-border': 'transparent', '--forgo-switch-thumb': both('white', 'var(--forgo-fg)'), '--forgo-switch-thumb-shadow': `0 1px 4px ${black(0.35)}`,
+        '--forgo-slider-thumb-border': 'transparent', '--forgo-slider-thumb-shadow': `0 1px 6px ${black(0.4)}`,
+        '--forgo-segmented-bg': see('fg', 8), '--forgo-segmented-bg-selected': both('white', white(0.16)), '--forgo-segmented-shadow-selected': `${rim}, 0 1px 4px ${both(black(0.12), black(0.4))}`,
+        '--forgo-tab-track-bg': see('fg', 8), '--forgo-tab-track-bg-selected': both('white', white(0.16)), '--forgo-tab-shadow-selected': `${rim}, 0 1px 4px ${both(black(0.12), black(0.4))}`,
+        '--forgo-badge-soft-border': 'transparent', '--forgo-alert-soft-border': edge, '--forgo-alert-edge-width': '0px', '--forgo-alert-shadow': rim,
+        '--forgo-file-drop-bg': pane, '--forgo-code-editor-bg': step(4),
+      };
+    },
+  },
 };

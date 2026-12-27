@@ -37,6 +37,39 @@
   --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+
+  /* and these, one by one */
+  --forgo-button-case: uppercase;
+  --forgo-button-tracking: 0.06em;
+  --forgo-button-text-scale: 0.92;
+  --forgo-button-weight: 600;
+  --forgo-button-plain-bg: transparent;
+  --forgo-button-plain-border: color-mix(in srgb, var(--forgo-accent) 60%, transparent);
+  --forgo-button-plain-border-hover: var(--forgo-accent);
+  --forgo-button-plain-bg-hover: color-mix(in srgb, var(--forgo-accent) 16%, transparent);
+  --forgo-field-bg: transparent;
+  --forgo-field-border: color-mix(in srgb, var(--forgo-accent) 45%, transparent);
+  --forgo-row-bg-selected: var(--forgo-accent);
+  --forgo-row-fg-selected: var(--forgo-bg);
+  --forgo-row-focus-selected: var(--forgo-bg);
+  --forgo-row-bg-selected-highlighted: color-mix(in oklab, var(--forgo-fg) 20%, var(--forgo-accent));
+  --forgo-row-bg-highlighted: color-mix(in srgb, var(--forgo-accent) 16%, transparent);
+  --forgo-panel-border: color-mix(in srgb, var(--forgo-accent) 35%, transparent);
+  --forgo-popup-border: color-mix(in srgb, var(--forgo-accent) 70%, transparent);
+  --forgo-mark-border: var(--forgo-accent);
+  --forgo-badge-radius: 0px;
+  --forgo-badge-case: uppercase;
+  --forgo-badge-tracking: 0.05em;
+  --forgo-switch-radius: 0px;
+  --forgo-switch-thumb-radius: 0px;
+  --forgo-track-radius: 0px;
+  --forgo-slider-thumb-radius: 0px;
+  --forgo-avatar-radius: 0px;
+  --forgo-segmented-bg-selected: var(--forgo-accent);
+  --forgo-segmented-fg-selected: var(--forgo-bg);
+  --forgo-match-bg: transparent;
+  --forgo-match-decoration: underline;
+  --forgo-match-weight: 700;
 }
 
 /* its fonts: copy theme/fonts too, and point these at it */

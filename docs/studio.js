@@ -2,7 +2,8 @@
  * studio.js — mix a theme from parts that suit each other, see it on real components, copy the CSS.
  *
  * The address holds the theme: #look=fern-editorial-pill-regular-balanced-flat names its parts, and
- * anything changed by hand follows: &accent=ff0066-ff88aa&radius=12. So a link is a theme.
+ * anything changed by hand follows: &accent=ff0066-ff88aa&radius=12&--forgo-input-radius=9px. So a link is a theme.
+ * Tuning one component or one kind is studio-tune.js.
  */
 import '../src/index.js';
 import { buildStage } from './theme-stage.js';
@@ -10,6 +11,8 @@ import { themeDrift } from './theme-drift.js';
 import { mix, surprise, themeCSS, advice, lookName, lookOf, PLAIN } from './theme-make.js';
 import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS, READY } from './palettes.js';
 import { CHARACTERS } from './characters.js';
+import { makeTuner } from './studio-tune.js';
+import { allowed } from './tune.js';
 import { FONTS, fontStack } from './fonts.js';
 import { addSearch } from './search.js';
 
@@ -41,8 +44,11 @@ const make = (tag, attrs, text) => { const e = document.createElement(tag); for 
 
 /* another palette, type… and everything it doesn't decide stays, changes by hand too */
 function choose(part, value) {
-  const look = { ...(theme.look ?? mix({}).look), [part]: value }, made = mix(look), next = { ...theme, look, name: made.name };
+  const look = { ...(theme.look ?? mix({}).look), [part]: value }, made = madeOf(look), next = { ...theme, look, name: made.name };
   for (const key of PARTS[part]) next[key] = made[key];
+  /* a ready-made look's own details go with it; yours stay */
+  const was = baseOf(theme).own, yours = Object.entries(theme.own ?? {}).filter(([k, v]) => was[k] !== v);
+  next.own = { ...made.own, ...Object.fromEntries(yours) };
   stop();
   wear(next);
 }
@@ -86,6 +92,10 @@ for (const [key, [label, min, max, step, unit, from, to]] of Object.entries(NUMB
   $('numbers').append(make('span', {}, label), slider);
 }
 
+/* ── tuning one component ───────────────────────────────────────────── */
+const tuner = makeTuner({ stage: $('stage'), panel: $('tune'), shell: $('shell'), onChange: own => edit({ own }) });
+$('tuning').addEventListener('change', () => { if ($('tuning').checked) tuner.start(); else tuner.stop(); });
+
 /* ── wearing one ────────────────────────────────────────────────────── */
 const drift = themeDrift($('stage'), { every: 5000, onChange: show });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -94,9 +104,10 @@ function show(next) {
   theme = next;
   $('name').textContent = next.name;
   $('css').setAttribute('code', themeCSS(next));
-  showAdvice(advice(next));
+  tuner.show(next, baseOf(next).own);
+  advise(next);
 
-  const made = next.look && mix(next.look);
+  const made = next.look && madeOf(next.look);
   /* a part is marked only while all it decides is still as it made it */
   const intact = part => (made && PARTS[part].every(key => same(made[key], next[key])) ? next.look[part] : '');
   for (const c of chips) {
@@ -116,6 +127,14 @@ function show(next) {
     if (Number(slider.value) !== value) slider.value = value;
   }
   history.replaceState(null, '', toHash(next));
+}
+
+/* what the colors say at once, what the components say once they've been drawn and measured */
+let asked = 0;
+function advise(next) {
+  const known = advice(next), mine = ++asked;
+  showAdvice(known);
+  setTimeout(async () => { if (mine !== asked) return; const more = await tuner.advice(next, baseOf(next).own); if (mine === asked && more.length) showAdvice([...known, ...more]); }, 250);
 }
 
 function showAdvice(list) {
@@ -167,7 +186,7 @@ $('drift').addEventListener('click', () => {
 });
 
 $('start').append(make('option', { value: 'plain' }, 'Plain'), ...Object.keys(READY).map(name => make('option', { value: name }, capital(name))));
-$('start').addEventListener('change', () => { stop(); wear($('start').value === 'plain' ? PLAIN : mix(READY[$('start').value])); });
+$('start').addEventListener('change', () => { stop(); wear($('start').value === 'plain' ? PLAIN : madeOf(mix(READY[$('start').value]).look)); });
 
 /* ── the address ────────────────────────────────────────────────────── */
 /* a word nobody made a look for (the studio's older addresses) still gives one, always the same */
@@ -176,18 +195,22 @@ function named(word) {
   for (const ch of word) h = (h * 31 + ch.codePointAt(0)) >>> 0;
   return surprise(PLAIN, () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296));
 }
-const baseOf = t => (t.look ? mix(t.look) : PLAIN);
+/* parts that make up a ready-made look bring its own details along */
+function madeOf(look) { const name = lookName(look), ready = Object.values(READY).find(r => lookName(r) === name); return mix(ready ?? look); }
+function baseOf(t) { return t.look ? madeOf(t.look) : PLAIN; }
 
 function toHash(t) {
   const from = baseOf(t), out = new URLSearchParams({ look: t.look ? lookName(t.look) : 'plain' });
   for (const role of Object.keys(COLORS)) if (!same(t.colors[role], from.colors[role])) out.set(role, t.colors[role].map(c => c.slice(1)).join('-'));
   for (const key of [...Object.keys(NUMBERS), 'font', 'character']) if (t[key] !== from[key]) out.set(key, t[key]);
+  for (const name of new Set([...Object.keys(t.own ?? {}), ...Object.keys(from.own)])) if (t.own?.[name] !== from.own[name]) out.set(name, t.own?.[name] ?? '');
   return `#${out}`;
 }
 function fromHash() {
   const said = new URLSearchParams(location.hash.slice(1)), word = (said.get('look') ?? said.get('name') ?? 'plain').slice(0, 80).toLowerCase();
-  const look = word === 'plain' ? null : lookOf(word), from = word === 'plain' ? PLAIN : look ? mix(look) : named(word);
-  const t = { ...from, colors: { ...from.colors } };
+  const look = word === 'plain' ? null : lookOf(word), from = word === 'plain' ? PLAIN : look ? madeOf(look) : named(word);
+  const t = { ...from, colors: { ...from.colors }, own: { ...from.own } };
+  for (const [name, value] of said) if (name.startsWith('--')) { if (!value) delete t.own[name]; else if (allowed(name, value)) t.own[name] = value; }
   for (const role of Object.keys(COLORS)) { const m = /^([0-9a-f]{6})-([0-9a-f]{6})$/i.exec(said.get(role) ?? ''); if (m) t.colors[role] = [`#${m[1]}`, `#${m[2]}`]; }
   for (const [key, [, min, max]] of Object.entries(NUMBERS)) { const v = parseFloat(said.get(key)); if (Number.isFinite(v)) t[key] = Math.min(Math.max(v, min), key === 'radius' ? 99 : max); }
   if (CHARACTERS[said.get('character')]) t.character = said.get('character');

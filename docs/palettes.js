@@ -99,18 +99,57 @@ export const CONTRASTS = {
 };
 
 /* the best of them, ready to use: theme/looks/<name>.css (scripts/build-looks.mjs) */
-const ready = (palette, type, shape, density = 'regular', contrast = 'balanced', character = 'Plain') => ({ palette, type, shape, density, contrast, character });
+const ready = (palette, type, shape, density = 'regular', contrast = 'balanced', character = 'Plain', own = {}) => ({ palette, type, shape, density, contrast, character, own: Object.fromEntries(Object.entries(own).map(([k, v]) => [`--forgo-${k}`, v])) });
+const INK = 'var(--forgo-fg)', PAPER = 'var(--forgo-bg)', wash = (color, by) => `color-mix(in srgb, var(--forgo-${color}) ${by}%, transparent)`;
+/* The last argument is each look's own handwriting: a few details of one component or one kind */
 export const READY = {
-  ink: ready('Ink', 'System', 'square', 'regular', 'bold'),
+  /* black on white and nothing else: what's on is solid, and nothing is round */
+  ink: ready('Ink', 'System', 'square', 'regular', 'bold', 'Plain', {
+    'button-weight': '600', 'button-tracking': '0.01em', 'row-bg-selected': INK, 'row-fg-selected': PAPER, 'row-focus-selected': PAPER, 'row-bg-selected-highlighted': wash('fg', 84),
+    'mark-border': INK, 'switch-radius': '0px', 'switch-thumb-radius': '0px', 'track-radius': '0px', 'slider-thumb-radius': '0px', 'badge-radius': '0px', 'avatar-radius': '0px', 'step-mark-radius': '0px',
+    'segmented-bg-selected': INK, 'segmented-fg-selected': PAPER, 'tab-track-bg-selected': INK, 'tab-track-fg-selected': PAPER, 'tab-track-focus-selected': PAPER, 'tab-indicator-size': '3px',
+  }),
   porcelain: ready('Porcelain', 'Humanist', 'soft', 'regular', 'balanced', 'Flat'),
-  linen: ready('Linen', 'Editorial', 'soft'),
+  /* a good hotel's writing paper: light headings, cream fields, thin lines, a little air */
+  linen: ready('Linen', 'Editorial', 'soft', 'regular', 'balanced', 'Plain', {
+    'type-title-weight': '500', 'type-heading-weight': '500', 'type-subheading-weight': '600', 'button-weight': '600',
+    'field-bg': 'light-dark(#fffdf9, color-mix(in oklab, black 22%, var(--forgo-bg)))', 'panel-bg': 'light-dark(#fffdf9, var(--forgo-surface-sunken))', 'panel-shadow': '0 1px 2px light-dark(rgb(80 50 20 / 0.08), rgb(0 0 0 / 0.3))',
+    'badge-radius': '4px', 'badge-soft-border': 'transparent', 'row-radius': '4px', 'row-inset': '4px', 'alert-soft-border': 'transparent',
+  }),
   newsprint: ready('Newsprint', 'Book', 'square', 'regular', 'balanced', 'Print'),
-  dusk: ready('Dusk', 'Geometric', 'round'),
+  /* the last light through a window */
+  dusk: ready('Dusk', 'Geometric', 'round', 'regular', 'balanced', 'Glass'),
   midnight: ready('Midnight', 'System', 'soft', 'regular', 'balanced', 'Tactile'),
-  fern: ready('Fern', 'Friendly', 'pill'),
-  blush: ready('Blush', 'Friendly', 'round', 'roomy', 'soft'),
-  terracotta: ready('Terracotta', 'Slab', 'soft'),
-  terminal: ready('Terminal', 'Mono', 'square', 'compact'),
-  cobalt: ready('Cobalt', 'Geometric', 'round'),
-  lemonade: ready('Lemonade', 'Headline', 'pill', 'regular', 'bold'),
+  /* leaves: everything rounded and soft, chosen rows are pills, no hard line anywhere */
+  fern: ready('Fern', 'Friendly', 'pill', 'regular', 'balanced', 'Plain', {
+    'button-weight': '700', 'button-plain-border': 'transparent', 'button-plain-border-hover': 'transparent', 'button-plain-bg': wash('accent', 13), 'button-plain-bg-hover': wash('accent', 22),
+    'row-radius': '999px', 'row-inset': '6px', 'row-bg-selected': wash('accent', 20), 'row-bg-highlighted': wash('accent', 10), 'field-bg': 'light-dark(#ffffff, color-mix(in oklab, black 25%, var(--forgo-bg)))',
+    'panel-bg': 'light-dark(#ffffff, var(--forgo-surface-sunken))', 'panel-border': wash('accent', 18), 'badge-soft-border': 'transparent', 'alert-edge-width': '0px', 'alert-soft-border': 'transparent', 'tab-indicator-size': '3px', 'track-bg': wash('accent', 20),
+  }),
+  /* powder and silk: no outlines, soft shadows, plenty of room */
+  blush: ready('Blush', 'Friendly', 'round', 'roomy', 'soft', 'Plain', {
+    'button-weight': '700', 'button-plain-border': 'transparent', 'button-plain-border-hover': 'transparent', 'button-plain-bg': wash('accent', 12), 'button-plain-bg-hover': wash('accent', 20),
+    'panel-bg': 'light-dark(#ffffff, var(--forgo-surface-sunken))', 'panel-border': 'transparent', 'panel-shadow': '0 6px 24px light-dark(rgb(150 40 80 / 0.1), rgb(0 0 0 / 0.35))',
+    'field-bg': wash('accent', 7), 'field-border': wash('accent', 26), 'row-radius': '12px', 'row-inset': '6px', 'row-bg-selected': wash('accent', 18), 'row-bg-highlighted': wash('accent', 9),
+    'badge-soft-border': 'transparent', 'alert-edge-width': '0px', 'alert-soft-border': 'transparent', 'mark-border': wash('accent', 85), 'track-bg': wash('accent', 18),
+  }),
+  /* fired clay: a darker edge along the bottom of whatever you press */
+  terracotta: ready('Terracotta', 'Slab', 'soft', 'regular', 'balanced', 'Plain', {
+    'button-weight': '600', 'button-shadow': 'inset 0 -3px 0 rgb(0 0 0 / 0.18)', 'button-shadow-hover': 'inset 0 -3px 0 rgb(0 0 0 / 0.24)', 'button-shadow-active': 'inset 0 0 0 rgb(0 0 0 / 0.18)', 'button-press': 'translateY(1px)',
+    'field-bg': 'light-dark(#fffaf6, color-mix(in oklab, black 25%, var(--forgo-bg)))', 'field-shadow': 'inset 0 2px 0 light-dark(rgb(110 50 20 / 0.08), rgb(0 0 0 / 0.3))', 'panel-bg': 'light-dark(#fffaf6, var(--forgo-surface-sunken))', 'panel-shadow': '0 2px 0 light-dark(rgb(110 50 20 / 0.16), rgb(0 0 0 / 0.4))',
+    'badge-radius': '6px', 'tab-indicator-size': '3px', 'alert-edge-width': '5px', 'row-radius': '4px', 'row-inset': '4px', 'track-shadow': 'inset 0 1px 1px rgb(0 0 0 / 0.2)',
+  }),
+  /* a screen in the dark: capitals, brackets of light, the chosen line reversed */
+  terminal: ready('Terminal', 'Mono', 'square', 'compact', 'balanced', 'Plain', {
+    'button-case': 'uppercase', 'button-tracking': '0.06em', 'button-text-scale': '0.92', 'button-weight': '600', 'button-plain-bg': 'transparent', 'button-plain-border': wash('accent', 60), 'button-plain-border-hover': 'var(--forgo-accent)', 'button-plain-bg-hover': wash('accent', 16),
+    'field-bg': 'transparent', 'field-border': wash('accent', 45), 'row-bg-selected': 'var(--forgo-accent)', 'row-fg-selected': PAPER, 'row-focus-selected': PAPER, 'row-bg-selected-highlighted': 'color-mix(in oklab, var(--forgo-fg) 20%, var(--forgo-accent))', 'row-bg-highlighted': wash('accent', 16),
+    'panel-border': wash('accent', 35), 'popup-border': wash('accent', 70), 'mark-border': 'var(--forgo-accent)', 'badge-radius': '0px', 'badge-case': 'uppercase', 'badge-tracking': '0.05em', 'switch-radius': '0px', 'switch-thumb-radius': '0px', 'track-radius': '0px', 'slider-thumb-radius': '0px', 'avatar-radius': '0px',
+    'segmented-bg-selected': 'var(--forgo-accent)', 'segmented-fg-selected': PAPER, 'match-bg': 'transparent', 'match-decoration': 'underline', 'match-weight': '700',
+  }),
+  /* a swimming pool at noon: flat, saturated, sure of itself */
+  cobalt: ready('Cobalt', 'Geometric', 'round', 'regular', 'balanced', 'Flat', {
+    'popup-bg': 'light-dark(color-mix(in oklab, white 80%, var(--forgo-bg)), color-mix(in oklab, black 34%, var(--forgo-bg)))', 'button-weight': '700', 'tab-indicator-size': '4px',
+  }),
+  /* a street poster for lemonade */
+  lemonade: ready('Lemonade', 'Headline', 'round', 'regular', 'bold', 'Poster'),
 };

@@ -2,7 +2,8 @@
  * theme-make.js — themes mixed from hand-made parts (palettes.js). Pure: no DOM (docs only).
  *
  *   mix({ palette, type, shape, density, contrast, character })   → a theme:
- *     { name, look, colors: { bg: [light, dark], … }, radius, panel, border, density, text, shadow, gap, soft, font, character, scheme? }
+ *     { name, look, colors: { bg: [light, dark], … }, radius, panel, border, density, text, shadow, gap, soft, font, character, own, scheme? }
+ *     own: { '--forgo-…': value }, changes to one component or one kind (tune.js), over everything else
  *     look: what it was mixed from; scheme: 'light' | 'dark' for one that only comes in one
  *   lookName(look) / lookOf(name)   'fern-editorial-pill-regular-balanced-flat', there and back
  *   surprise(from?, random?)   a mix whose parts suit each other, and unlike the one you have
@@ -14,7 +15,7 @@
  *   advice(theme)              what would look or read badly, in words: [{ say, fix: theme → theme, reading }]
  */
 import { parse, toHex, contrast } from '../src/shared/color.js';
-import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS } from './palettes.js';
+import { PALETTES, TYPES, SHAPES, DENSITIES, CONTRASTS, READY } from './palettes.js';
 import { CHARACTERS } from './characters.js';
 import { FONTS, fontFaces, fontStack } from './fonts.js';
 
@@ -110,13 +111,13 @@ export function lookOf(name) {
 }
 
 export function mix(choice) {
-  const look = { ...DEFAULTS, ...choice }, { light, dark } = PALETTES[look.palette], c = CONTRASTS[look.contrast];
+  const { own = {}, ...parts } = choice, look = { ...DEFAULTS, ...parts }, { light, dark } = PALETTES[look.palette], c = CONTRASTS[look.contrast];
   const [l, d] = [shades(light, false, c), shades(dark, true, c)];
   const { density, text } = DENSITIES[look.density];
   return {
     name: `${look.palette}, ${look.type.toLowerCase()}, ${look.shape}${look.character === 'Plain' ? '' : `, ${look.character.toLowerCase()}`}`, look,
     colors: Object.fromEntries(Object.keys(l).map(role => [role, [l[role], d[role]]])),
-    ...SHAPES[look.shape], density, text, soft: c.soft, font: look.type, character: look.character,
+    ...SHAPES[look.shape], density, text, soft: c.soft, font: look.type, character: look.character, own: { ...own },
   };
 }
 
@@ -154,7 +155,7 @@ export const PLAIN = {
     fg: ['#18181b', '#fafafa'], 'fg-2': ['#52525b', '#a1a1aa'], 'fg-muted': ['#66666f', '#8a8a94'],
     accent: ['#2563eb', '#6d9cff'], success: ['#16a34a', '#22c55e'], warn: ['#d97706', '#f59e0b'], danger: ['#dc2626', '#ef4444'],
   },
-  radius: 4, panel: 4, border: 1, density: 1, text: 1, shadow: 1, gap: 0, soft: 10, font: 'System', character: 'Plain',
+  radius: 4, panel: 4, border: 1, density: 1, text: 1, shadow: 1, gap: 0, soft: 10, font: 'System', character: 'Plain', own: {},
 };
 
 /* ── out ────────────────────────────────────────────────────────────── */
@@ -170,11 +171,11 @@ export function detailVars(theme) {
   return CHARACTERS[theme.character ?? 'Plain'].vars({ ...theme, on: light === dark ? light : `light-dark(${light}, ${dark})` });
 }
 
-/** Everything any character sets, taken off: for a theme worn inside a page that wears another. */
-export const cleanVars = () => Object.fromEntries(Object.values(CHARACTERS).flatMap(c => Object.keys(c.vars({ on: '' }))).map(name => [name, 'initial']));
+/** Everything any character or ready-made look sets, taken off: for a theme worn inside a page that wears another. */
+export const cleanVars = () => Object.fromEntries([...Object.values(CHARACTERS).flatMap(c => Object.keys(c.vars({ on: '' }))), ...Object.values(READY).flatMap(r => Object.keys(r.own ?? {}))].map(name => [name, 'initial']));
 
 export function themeVars(theme) {
-  return { ...baseVars(theme), ...detailVars(theme) };
+  return { ...baseVars(theme), ...detailVars(theme), ...theme.own };
 }
 const MONO = '"SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace';      // theme/tokens.css
 function baseVars(theme) {
@@ -200,13 +201,13 @@ function sizeVars(theme) {
 }
 const line = ([name, value]) => `  ${name}: ${value};`;
 export function themeCSS(theme, fonts = '../fonts') {
-  const vars = baseVars(theme), details = Object.entries(detailVars(theme));
-  const used = JSON.stringify(details);                  // what a detail refers to must be there, standing alone
+  const vars = baseVars(theme), own = theme.own ?? {}, mine = Object.entries(own), details = Object.entries(detailVars(theme)).filter(([name]) => !(name in own));
+  const used = JSON.stringify([details, mine]);                  // what a detail refers to must be there, standing alone
   if (vars['--forgo-font-heading'] === vars['--forgo-font-sans']) delete vars['--forgo-font-heading'];
   for (const [name, value] of Object.entries(vars)) if (USUAL[name] === value && !name.endsWith('font-sans') && !used.includes(`${name})`)) delete vars[name];
   Object.assign(vars, sizeVars(theme));
   const faces = fontFaces(fontsOf(theme), fonts);
-  return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(line).join('\n')}${details.length ? `\n\n  /* details: ${theme.character.toLowerCase()} */\n${details.map(line).join('\n')}` : ''}\n}${faces ? `\n\n/* its fonts: copy theme/fonts too, and point these at it */\n${faces}` : ''}`;
+  return `/* ${theme.name} */\n:root {\n${theme.scheme ? `  color-scheme: ${theme.scheme};\n` : ''}${Object.entries(vars).map(line).join('\n')}${details.length ? `\n\n  /* details: ${theme.character.toLowerCase()} */\n${details.map(line).join('\n')}` : ''}${mine.length ? `\n\n  /* and these, one by one */\n${mine.map(line).join('\n')}` : ''}\n}${faces ? `\n\n/* its fonts: copy theme/fonts too, and point these at it */\n${faces}` : ''}`;
 }
 
 export function blend(a, b, t) {
@@ -215,7 +216,7 @@ export function blend(a, b, t) {
   const round = (x, y) => (t >= 1 ? y : go(Math.min(x, 18), Math.min(y, 18)));
   const near = t < 0.5 ? a : b;
   return {
-    name: near.name, look: near.look, scheme: near.scheme, font: near.font, character: near.character,
+    name: near.name, look: near.look, scheme: near.scheme, font: near.font, character: near.character, own: near.own,
     colors: Object.fromEntries(Object.keys(b.colors).map(role => [role, [0, 1].map(m => between(a.colors[role][m], b.colors[role][m], t))])),
     radius: round(a.radius, b.radius), ...Object.fromEntries(['panel', 'border', 'density', 'text', 'shadow', 'gap', 'soft'].map(key => [key, go(a[key], b[key])])),
   };

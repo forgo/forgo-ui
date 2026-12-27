@@ -9,68 +9,12 @@ import { suite } from '../harness/core.js';
 import { READY } from '../../docs/palettes.js';
 import { mix, themeVars } from '../../docs/theme-make.js';
 import { putOn } from '../../docs/theme-drift.js';
+import { nameOf as name, paint, ratio, readsAt, texts } from '../../docs/measure.js';
 
 const OPT = '<option value="a">Alpha</option><option value="b">Bravo</option><option value="c">Carbon</option>';
 const inner = sel => h => h.shadowRoot.querySelector(sel);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-/* ── colors as painted ──────────────────────────────────────────────── */
-const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-const paint = layers => { pen.clearRect(0, 0, 1, 1); for (const c of layers) { pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); } return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3); };
-const lum = rgb => { const [r, g, b] = rgb.map(v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
-const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host || null;
-const COLOR = /(?:rgba?|color|oklch|oklab|lab)\([^()]*(?:\([^()]*\)[^()]*)*\)/g;
-/* a top-to-bottom gradient's color at a height (0..1): the browser paints it, one pixel wide */
-function gradientAt(image, f, height) {
-  const g = pen.canvas.ownerDocument.createElement('canvas').getContext('2d'), stops = splitTop(image.slice(image.indexOf('(') + 1, image.lastIndexOf(')')));
-  g.canvas.width = 1; g.canvas.height = 100;
-  const line = g.createLinearGradient(0, 0, 0, 100), at = stops.map(s => { const [, v, unit] = /\s([\d.]+)(%|px)$/.exec(s) ?? []; return Math.min(1, v / (unit === 'px' ? height : 100)); });
-  if (Number.isNaN(at[0])) at[0] = 0;
-  if (Number.isNaN(at.at(-1))) at[at.length - 1] = 1;
-  if (at.some(Number.isNaN)) return null;
-  stops.forEach((s, i) => line.addColorStop(at[i], s.replace(/\s[\d.]+(%|px)$/, '')));
-  g.fillStyle = line;
-  g.fillRect(0, 0, 1, 100);
-  const [r, gr, b, a] = g.getImageData(0, Math.min(99, Math.max(0, Math.round(f * 100))), 1, 1).data;
-  return `rgb(${r} ${gr} ${b} / ${a / 255})`;
-}
-function splitTop(s) { const out = ['']; let depth = 0; for (const ch of s) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && !depth) out.push(''); else out[out.length - 1] += ch; } return out.map(x => x.trim()); }
-/* everything painted behind an element's letters, itself included */
-function behind(el) {
-  const box = el.getBoundingClientRect(), tall = parseFloat(getComputedStyle(el).fontSize) * 0.4, middle = (box.top + box.bottom) / 2;
-  let stacks = [[]];
-  const chain = [];
-  for (let n = el; n; n = up(n)) chain.push(n);
-  for (const n of chain.reverse()) {
-    const s = getComputedStyle(n);
-    if (s.display === 'contents') continue;
-    stacks = stacks.map(st => [...st, s.backgroundColor]);
-    if (s.backgroundImage.includes('linear-gradient(') && !s.backgroundImage.includes('repeating') && !s.backgroundImage.includes('conic')) {
-      const r = n.getBoundingClientRect();
-      for (const layer of splitTop(s.backgroundImage).filter(l => l.startsWith('linear-gradient(')).reverse()) {
-        const seen = [-tall, 0, tall].map(d => gradientAt(layer, (middle + d - r.top) / (r.height || 1), r.height)).filter(Boolean);
-        if (seen.length) stacks = stacks.flatMap(st => [...new Set(seen)].map(c => [...st, c])).slice(0, 27);
-      }
-    }
-  }
-  return stacks;
-}
-const readsAt = el => Math.min(...behind(el).map(st => ratio(paint(st), paint([...st, getComputedStyle(el).color]))));
-
-function* texts(root) {
-  const todo = [root];
-  while (todo.length) {
-    const el = todo.pop();
-    if (/^(STYLE|SCRIPT|OPTION|OPTGROUP|svg)$/.test(el.tagName)) continue;
-    if (!(el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true)) continue;
-    const s = getComputedStyle(el);
-    if (el.classList?.contains('sr') || el.matches('[disabled], :disabled, [aria-disabled="true"]')) continue;
-    if ([...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && s.display !== 'none') yield el;
-    todo.push(...(el.shadowRoot?.children ?? []), ...el.children);
-  }
-}
-const name = el => `"${el.textContent.trim().slice(0, 18)}" in ${el.getRootNode().host?.localName ?? ''} ${el.localName}.${String(el.className).split(' ')[0]}`;
 
 const PAGE = `
   <forgo-button>Copy</forgo-button><forgo-button variant="solid" intent="accent">Go</forgo-button><forgo-button variant="solid" intent="danger">Delete</forgo-button><forgo-button variant="solid" intent="success">Pay</forgo-button><forgo-button variant="solid">Dark</forgo-button>
@@ -181,11 +125,11 @@ suite('looks', ({ test, each }) => {
     await expect(c.filter((line, i) => line !== b[i])).toEqual([]);
   }, { timeout: 15000 });
 
-  test('every variable a character sets is one a component reads', async ({ expect }) => {
+  test('every variable a character or a look sets is one a component reads', async ({ expect }) => {
     const known = new Set(JSON.stringify(await (await fetch('/theme/tokens.json')).json()).match(/--forgo-[a-z0-9-]+/g));
-    const kinds = await (await fetch('/src/shared/kinds.js')).text() + await (await fetch('/src/shared/look.js')).text() + await (await fetch('/src/shared/match.js')).text();
+    const kinds = await (await fetch('/src/shared/kinds.js')).text() + await (await fetch('/src/shared/look.js')).text() + await (await fetch('/src/shared/match.js')).text() + await (await fetch('/src/shared/type.js')).text();
     const { CHARACTERS } = await import('../../docs/characters.js');
-    const strange = Object.values(CHARACTERS).flatMap(c => Object.keys(c.vars({ on: '#fff' }))).filter(v => !known.has(v) && !kinds.includes(v));
+    const strange = [...Object.values(CHARACTERS).flatMap(c => Object.keys(c.vars({ on: '#fff' }))), ...Object.values(READY).flatMap(r => Object.keys(r.own))].filter(v => !known.has(v) && !kinds.includes(v) && !/^--forgo-type-(title|heading|subheading|label|lede|body|small|display)-(size|weight|leading|tracking|case)$/.test(v));
     await expect(strange).toEqual([]);
   });
 });

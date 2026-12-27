@@ -26,6 +26,25 @@
   --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+
+  /* and these, one by one */
+  --forgo-button-weight: 700;
+  --forgo-button-plain-border: transparent;
+  --forgo-button-plain-border-hover: transparent;
+  --forgo-button-plain-bg: color-mix(in srgb, var(--forgo-accent) 13%, transparent);
+  --forgo-button-plain-bg-hover: color-mix(in srgb, var(--forgo-accent) 22%, transparent);
+  --forgo-row-radius: 999px;
+  --forgo-row-inset: 6px;
+  --forgo-row-bg-selected: color-mix(in srgb, var(--forgo-accent) 20%, transparent);
+  --forgo-row-bg-highlighted: color-mix(in srgb, var(--forgo-accent) 10%, transparent);
+  --forgo-field-bg: light-dark(#ffffff, color-mix(in oklab, black 25%, var(--forgo-bg)));
+  --forgo-panel-bg: light-dark(#ffffff, var(--forgo-surface-sunken));
+  --forgo-panel-border: color-mix(in srgb, var(--forgo-accent) 18%, transparent);
+  --forgo-badge-soft-border: transparent;
+  --forgo-alert-edge-width: 0px;
+  --forgo-alert-soft-border: transparent;
+  --forgo-tab-indicator-size: 3px;
+  --forgo-track-bg: color-mix(in srgb, var(--forgo-accent) 20%, transparent);
 }
 
 /* its fonts: copy theme/fonts too, and point these at it */

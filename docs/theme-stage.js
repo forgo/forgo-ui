@@ -40,6 +40,17 @@ const HTML = `
     <span>Linus</span><small>Hasn’t answered</small><span><forgo-badge size="sm" intent="warn">Invited</forgo-badge></span>
     <span>Radia Perlman</span><small>Joined 12 April</small><span><forgo-badge size="sm">Reader</forgo-badge></span>
   </div>
+</div></forgo-card>
+<forgo-card heading="Order 1042"><forgo-badge slot="actions" intent="success">Paid</forgo-badge><div class="st-col">
+  <forgo-breadcrumbs><a href="#stage">Shop</a><a href="#stage">Orders</a><span>1042</span></forgo-breadcrumbs>
+  <forgo-steps current="2" orientation="vertical" aria-label="Order 1042"><forgo-step heading="Ordered">Tuesday, 9:12</forgo-step><forgo-step heading="In the oven">Ready around noon</forgo-step><forgo-step heading="On its way"></forgo-step></forgo-steps>
+  <div class="st-row"><forgo-avatar-group size="sm" max="3" aria-label="Bakers"><forgo-avatar name="Ada Lovelace"></forgo-avatar><forgo-avatar name="Grace Hopper"></forgo-avatar><forgo-avatar name="Radia Perlman"></forgo-avatar><forgo-avatar name="Alan Turing"></forgo-avatar></forgo-avatar-group><forgo-button size="sm" loading>Sending</forgo-button></div>
+</div></forgo-card>
+<forgo-card heading="Pick up"><div class="st-col"><forgo-calendar variant="ghost" value="2026-10-08" locale="en-US" aria-label="Pick up on" style="margin-inline: auto"></forgo-calendar></div></forgo-card>
+<forgo-card heading="Shop"><div class="st-col">
+  <forgo-nav aria-label="Shop"><a href="#stage" aria-current="page">Orders</a><a href="#stage">Products</a><a href="#stage">People</a></forgo-nav>
+  <forgo-tree aria-label="Files"><forgo-tree-item expanded>Recipes<forgo-tree-item selected>Sourdough</forgo-tree-item><forgo-tree-item>Focaccia</forgo-tree-item></forgo-tree-item></forgo-tree>
+  <forgo-pagination pages="9" page="3" size="sm"></forgo-pagination>
 </div></forgo-card>`;
 
 export function buildStage(element) {

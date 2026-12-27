@@ -28,6 +28,21 @@
 .su-out .su-field { margin: 16px 0 8px; }
 @media (max-width: 1000px) { .su-out { grid-template-columns: minmax(0, 1fr); } }
 
+/* tuning: the stage is aimed at, and the settings are beside it */
+.su-bar { padding: 12px 28px; border-bottom: 1px solid var(--forgo-border); }
+#stage { position: relative; }
+#stage.tuning, #stage.tuning * { cursor: crosshair; }
+.su-aim { position: absolute; z-index: 5; pointer-events: none; border: 2px solid var(--forgo-fg); }
+.su-aim[hidden] { display: none; }
+.su-aim::after { content: attr(data-name); position: absolute; inset-block-end: 100%; inset-inline-start: -2px; padding: 2px 7px; background: var(--forgo-fg); color: var(--forgo-bg); font: 600 12px/1.4 var(--forgo-font-sans); white-space: nowrap; }
+.tn { display: grid; align-content: start; gap: 14px; padding: 20px 16px 40px; }
+.tn[hidden] { display: none; }
+.tn-rows { display: grid; gap: 18px; }
+.tn-group { display: grid; gap: 8px; }
+.tn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 28px; align-items: center; gap: 6px; min-height: 28px; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.tn-row > :is(forgo-slider, forgo-select) { grid-column: 2 / 4; width: 132px; }
+.tn-row .unset { opacity: 0.45; }
+
 /* palettes.html: every palette in its two modes */
 .pal { max-width: 1320px; margin: 0 auto; padding: 48px 24px 80px; }
 .pal > :is(forgo-segmented, forgo-prose + forgo-prose) { margin-top: 24px; }

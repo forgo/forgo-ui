@@ -2930,7 +2930,7 @@
             },
             {
               "name": "--forgo-color-swatch-size",
-              "default": "calc(var(--_size-h, 32px) - 2 * 3px - 2px)",
+              "default": "--forgo-button-border-width",
               "description": ""
             }
           ],

@@ -75,7 +75,7 @@ const styles = css`
   .trigger:hover { border-color: ${borderHover}; }
   .trigger:focus-visible { ${focusRing()} }
   .chip {
-    display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2px)); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2px));
+    display: block; width: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2 * ${button.borderWidth})); height: var(--forgo-color-swatch-size, calc(var(--_size-h, 32px) - 2 * ${space(3)} - 2 * ${button.borderWidth}));
     border-radius: max(min(2px, var(--forgo-radius-control, 4px)), ${within(space(3), 'var(--forgo-color-swatch-radius, var(--forgo-radius-control, 4px))')});
     background: linear-gradient(var(--_c), var(--_c)), repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 8px 8px;   /* lint-ok: transparency checker */
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
