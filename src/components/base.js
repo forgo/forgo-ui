@@ -29,7 +29,7 @@ export function html(strings, ...values) {
 
 export { esc } from '../shared/escape.js';
 import { cssLength } from '../shared/css-length.js';
-import { setState } from '../shared/states.js';
+import { fromHost, showInvalid } from '../shared/describe.js';
 
 /* ── Design tokens as adoptable stylesheet ───────────────────────── */
 
@@ -172,6 +172,7 @@ export function syncLabel(host, internals, target, opts) {
   const text = labelText(host, internals, opts);
   if (text) target.setAttribute('aria-label', text);
   else target.removeAttribute('aria-label');
+  fromHost(host, internals, target);              // aria-description and aria-invalid too
 }
 
 /* ── width attribute ─────────────────────────────────────────────────
@@ -293,9 +294,13 @@ export class FormControl extends ForgoBase {
   _applyValidity(flags, message, anchor) {
     this._internals.setValidity(message ? flags : {}, message || '', anchor);
     const invalid = !!message && !flags.valueMissing;
-    if (invalid) anchor.setAttribute('aria-invalid', 'true'); else anchor.removeAttribute('aria-invalid');
-    setState(this._internals, 'invalid', invalid);
+    showInvalid(this, this._internals, anchor, invalid);
     return invalid;
+  }
+
+  /** setError() / clearError(): what's wrong, said by you. A <forgo-form-field> around it listens, and shows it instead. */
+  _said(message) {
+    this.dispatchEvent(new CustomEvent('error-change', { bubbles: true, detail: { message } }));
   }
 
   /** Fire `change` when the committed value moved (blur, Enter, pick…). */

@@ -51,6 +51,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { checkFile, parseSize } from '../../shared/file-type.js';
 import { units } from '../../shared/format.js';
+import { showInvalid } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
@@ -316,7 +317,7 @@ export class ForgoFileDrop extends FormControl {
     const missing = required && !this._files.length && !disabled;
     if (missing) this._internals.setValidity({ valueMissing: true }, this.multiple ? 'Please choose at least one file.' : 'Please choose a file.', this._zone);
     else this._internals.setValidity({});
-    setState(this._internals, 'invalid', !!(missing && this._touched));
+    showInvalid(this, this._internals, this._zone, missing && this._touched);
     this._touched ||= this._files.length > 0;
   }
 }

@@ -73,6 +73,8 @@ const FAMILY = {
   'components/tabs/tabs-box.js': ['tabs', 'tab'],
   'components/tabs/tabs-folder.js': ['tabs', 'tab'],
   'components/tabs/tab.js': ['tab'],
+  'components/nav/links.js': ['nav'],
+  'components/nav/nav-group.js': ['nav', 'nav-group'],
   'components/menu/menu.js': ['menu'],
   'components/menu/context-menu.js': ['menu'],
   'shared/menu-panel.js': ['menu'],

@@ -340,7 +340,7 @@ suite('docs', ({ test, each }) => {
     const problems = [];
     if (doc.querySelectorAll('h1').length !== 1) problems.push('not one h1');
     if (doc.querySelector('.showcase-nav [aria-current="page"]')?.getAttribute('href') !== `./component.html?name=${name}`) problems.push('not marked in the nav');
-    const same = [[...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1)), [...doc.querySelectorAll('.doc section[id]')].map(s => s.id)];
+    const same = [[...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1)), [...doc.querySelectorAll('.doc > article > section[id]')].map(s => s.id)];
     if (String(same[0]) !== String(same[1])) problems.push(`contents ${same[0]} for sections ${same[1]}`);
     const ids = [...doc.querySelectorAll('.doc [id]')].map(n => n.id);
     problems.push(...ids.filter((id, i) => ids.indexOf(id) !== i).map(id => `id ${id} twice`));

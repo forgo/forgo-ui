@@ -38,6 +38,7 @@
  * @event input - The value changed.
  * @event change - Committed: filled in completely, or left.
  * @event complete - The last box was filled (detail { value }). preventDefault() stops auto-submit.
+ * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
  * @csspart boxes - The row.
  * @csspart box - One box.
  * @csspart error - The error message.
@@ -45,6 +46,7 @@
  * @cssstate invalid - It has an error.
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { describedBy, showInvalid } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { rest, text } from '../../shared/look.js';
 import { centerText, lineCorner, space } from '../../shared/shape.js';
@@ -85,7 +87,7 @@ const styles = css`
     direction: ltr; outline: none; background: none;
   }
   .error { display: none; margin-top: ${space(6)}; color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
-  .error:not(:empty) { display: block; }
+  .error:not(:empty) { display: var(--_own-error, block); }
 `;
 
 export class ForgoPinInput extends FormControl {
@@ -179,16 +181,19 @@ export class ForgoPinInput extends FormControl {
   setError(message) {
     this._error = String(message || '');
     this._errorEl.textContent = this._error;
-    this._input.setAttribute('aria-describedby', 'error');
+    describedBy(this._input, 'error', !!this._error);
     this._validate();
     if (this.shadowRoot.activeElement === this._input) this._input.select();
     this._render();
+    this._said(this._error);
   }
   clearError() {
+    const had = !!this._error;
     this._error = '';
     this._errorEl.textContent = '';
-    this._input.removeAttribute('aria-describedby');
+    describedBy(this._input, 'error', false);
     this._validate();
+    if (had) this._said('');
   }
 
   /* ── what's in it ── */
@@ -282,8 +287,7 @@ export class ForgoPinInput extends FormControl {
     this._internals.setValidity(message ? flags : {}, message, this._input);
     /* half a code isn't wrong while you're typing it: only once you leave */
     const shows = !!this._error || (short && this._left && this.shadowRoot.activeElement !== this._input);
-    setState(this._internals, 'invalid', !!shows);
-    if (shows) this._input.setAttribute('aria-invalid', 'true'); else this._input.removeAttribute('aria-invalid');
+    showInvalid(this, this._internals, this._input, !!shows);
   }
 }
 

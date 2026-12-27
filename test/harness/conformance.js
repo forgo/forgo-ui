@@ -345,6 +345,7 @@ function trackGlobalListeners() {
       const k = key(target, type, fn, opts);
       const set = live.get(k) || new Set();
       set.add(fn); live.set(k, set);
+      opts?.signal?.addEventListener('abort', () => set.delete(fn));
       return add.call(this, type, fn, opts);
     };
     target.removeEventListener = function (type, fn, opts) {

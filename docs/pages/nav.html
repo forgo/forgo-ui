@@ -1,0 +1,96 @@
+<article data-tags="forgo-nav, forgo-nav-group" data-related="tabs tree layout">
+  <h1>Nav</h1>
+  <p class="doc-lede">
+    Links to pages, or to the parts of this one, with the current one marked. The links are your own, so they work before any script.
+  </p>
+
+  <template class="hero">
+<forgo-nav aria-label="Shop" current="#orders" style="width: 220px; margin: auto">
+  <a href="#home">Home</a>
+  <a href="#orders">Orders <forgo-badge>12</forgo-badge></a>
+  <forgo-nav-group heading="Products" collapsible open>
+    <a href="#bread">Bread</a>
+    <a href="#pastry">Pastry</a>
+  </forgo-nav-group>
+  <forgo-nav-group heading="Settings" collapsible>
+    <a href="#team">Team</a>
+    <a href="#billing">Billing</a>
+  </forgo-nav-group>
+</forgo-nav>
+  </template>
+
+  <div class="playground" data-tag="forgo-nav" data-attrs='{"aria-label":"Shop","current":"#orders"}'
+       data-content='<a href="#home">Home</a><a href="#orders">Orders</a><a href="#people">People</a>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Which one is current</h3>
+      <p>
+        Put <code>aria-current="page"</code> on the link yourself, give <code>current</code> an address, or write
+        <code>current="auto"</code> to follow the address bar, also in an app that changes it without loading a page.
+      </p>
+      <template>
+<forgo-nav aria-label="By hand" style="width: 200px">
+  <a href="#home">Home</a>
+  <a href="#orders" aria-current="page">Orders</a>
+</forgo-nav>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>On this page</h3>
+      <p><code>spy</code> marks the part you’re reading. Scroll the box.</p>
+      <template>
+<style>
+  .reading { display: grid; grid-template-columns: 130px 1fr; gap: 16px; }
+  .reading > div { height: 160px; overflow: auto; }
+  .reading section { min-height: 130px; }
+</style>
+<div class="reading">
+  <forgo-nav aria-label="Recipe" spy variant="ghost">
+    <a href="#mix">Mix</a> <a href="#rest">Rest</a> <a href="#bake">Bake</a>
+  </forgo-nav>
+  <div tabindex="0" role="region" aria-label="Recipe">
+    <section id="mix">Mix the flour, water and salt until nothing is dry.</section>
+    <section id="rest">Cover it and leave it alone for 18 hours.</section>
+    <section id="bake">Bake it in a hot pot, half an hour with the lid on.</section>
+  </div>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In a row</h3>
+      <p>For the top of a page.</p>
+      <template>
+<forgo-nav aria-label="Main" orientation="horizontal" current="#docs">
+  <a href="#docs">Docs</a> <a href="#studio">Studio</a> <a href="#about">About</a>
+</forgo-nav>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Headings that stay open</h3>
+      <p>Without <code>collapsible</code>, a group’s heading is only a heading.</p>
+      <template>
+<forgo-nav aria-label="Library" style="width: 200px">
+  <forgo-nav-group heading="Form"><a href="#button">Button</a><a href="#input">Input</a></forgo-nav-group>
+  <forgo-nav-group heading="Display"><a href="#badge">Badge</a><a href="#code">Code</a></forgo-nav-group>
+</forgo-nav>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <p>Its links are rows: <code>--forgo-row-*</code> sets them along with menus and lists, <code>--forgo-nav-*</code> these alone.</p>
+    <template>
+<forgo-nav aria-label="Pages" current="#orders"><a href="#home">Home</a><a href="#orders">Orders</a><a href="#people">People</a></forgo-nav>
+    </template>
+    <style data-look="Poster">--forgo-nav-link-weight-selected: 800;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>The next link, or a group’s heading if it folds
+      <tr><td><kbd>Enter</kbd><td>Follows the link; opens or closes the group
+      <tr><td><kbd>Space</kbd><td>Opens or closes the group
+    </table>
+  </section>
+</article>

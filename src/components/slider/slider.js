@@ -73,6 +73,7 @@ import { linearScale, logScale, validateRange } from '../../shared/scale.js';
 import { seriesStops, logTicks, parseStops } from '../../shared/series.js';
 import { valueText } from '../../shared/format.js';
 import { startDrag } from '../../shared/pointer-drag.js';
+import { fromHost } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
@@ -452,7 +453,7 @@ export class ForgoSlider extends FormControl {
         t.setAttribute('aria-label', c.labels[i] || (hostLabel ? `${hostLabel} ${own.toLowerCase()}` : own));
       }
     });
-    if (vals.length === 1) syncLabel(this, this._internals, this._thumbs[0]);
+    if (vals.length === 1) syncLabel(this, this._internals, this._thumbs[0]); else fromHost(this, this._internals, ...this._thumbs);
     this._outText.textContent = vals.map(v => this._text(v)).join(' – ');
     syncReadout(this._out, this, { at: vals.length === 2 ? (pos[0] + pos[1]) / 2 : pos[0], inset: 'var(--_thumb)', reserve: this.hasAttribute('show-value') ? this._widest() : null });
     for (const el of this._ticksEl.children) {

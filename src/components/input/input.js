@@ -36,9 +36,10 @@
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Committed (like a native input's change).
+ * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
  */
 import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
-import { setState } from '../../shared/states.js';
+import { describedBy, showInvalid } from '../../shared/describe.js';
 import { rest, text } from '../../shared/look.js';
 import { fieldLine, fieldPad, onLine, space, trim } from '../../shared/shape.js';
 import { edge, field } from '../../shared/kinds.js';
@@ -103,7 +104,7 @@ const styles = css`
     position: absolute; top: 100%; left: 0; margin-top: ${space(4)};
     color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); display: none;
   }
-  :host(:state(invalid)) .error { display: block; }
+  :host(:state(invalid)) .error:not(:empty) { display: var(--_own-error, block); }
 `;
 
 export class ForgoInput extends FormControl {
@@ -219,20 +220,21 @@ export class ForgoInput extends FormControl {
     if (!this._error) return;
     this._customError = msg;
     this._error.textContent = msg;
-    setState(this._internals, 'invalid', true);
-    this._input.setAttribute('aria-invalid', 'true');
-    this._input.setAttribute('aria-describedby', 'error');
+    showInvalid(this, this._internals, this._input, true);
+    describedBy(this._input, 'error', true);
     this._sync();
+    this._said(msg);
   }
 
   clearError() {
     if (!this._error) return;
+    const had = !!this._customError;
     this._customError = '';
     this._error.textContent = '';
-    setState(this._internals, 'invalid', false);
-    this._input.removeAttribute('aria-invalid');
-    this._input.removeAttribute('aria-describedby');
+    showInvalid(this, this._internals, this._input, false);
+    describedBy(this._input, 'error', false);
     this._sync();
+    if (had) this._said('');
   }
 }
 

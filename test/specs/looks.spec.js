@@ -88,6 +88,10 @@ const PAGE = `
   <forgo-file-drop aria-label="f"></forgo-file-drop><forgo-code language="js" code="let page = 1;" line-numbers></forgo-code>
   <forgo-color-picker aria-label="c" value="#0ea5e9"></forgo-color-picker><forgo-slider aria-label="v" value="60" show-value tooltip="always"></forgo-slider>
   <forgo-prose><h2>Bread</h2><p>Flour, <a href="#x">water</a>, <code>salt</code> and <kbd>Esc</kbd>.</p><blockquote>Wait.</blockquote><pre><code>knead()</code></pre></forgo-prose><forgo-kbd keys="mod+k"></forgo-kbd>
+  <forgo-card heading="Bread">Flour and water.<forgo-button slot="footer">Bake</forgo-button></forgo-card><forgo-card variant="soft" heading="Soft">Words</forgo-card><forgo-card variant="outline" linked><h3 slot="header"><a href="#x">Linked</a></h3>Words</forgo-card>
+  <forgo-nav aria-label="Pages"><a href="#1" aria-current="page">Here</a><a href="#2">There</a><forgo-nav-group heading="More"><a href="#3">Three</a></forgo-nav-group><forgo-nav-group heading="Folds" collapsible open><a href="#4">Four</a></forgo-nav-group></forgo-nav>
+  <forgo-nav aria-label="Parts" variant="ghost"><a href="#1" aria-current="location">Here</a><a href="#2">There</a></forgo-nav>
+  <forgo-form-field label="Email" hint="Only for receipts" error="Something’s missing" optional="optional" count><forgo-input value="ada" maxlength="20"></forgo-input></forgo-form-field>
   <forgo-checkbox checked>Yes</forgo-checkbox><forgo-switch checked>On</forgo-switch>`;
 const POPUPS = {
   select: [`<forgo-select aria-label="s" value="b">${OPT}</forgo-select>`, inner('.forgo-combo-dropdown'), h => h.shadowRoot.querySelectorAll('[role=option]')],

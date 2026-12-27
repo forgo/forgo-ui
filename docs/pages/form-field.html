@@ -1,0 +1,101 @@
+<article data-tags="forgo-form-field" data-related="input textarea select checkbox">
+  <h1>Form field</h1>
+  <p class="doc-lede">
+    A label, a hint and what’s wrong, around any control: ours or the browser’s. Mistakes show when you leave a field, never while you type.
+  </p>
+
+  <template class="hero">
+<style>
+  .join { display: grid; gap: 20px; max-width: 380px; margin: auto; }
+</style>
+<form class="join">
+  <forgo-form-field label="Email" hint="For receipts, and nothing else." message="Write it like ada@example.com.">
+    <forgo-input type="email" name="email" required></forgo-input>
+  </forgo-form-field>
+  <forgo-form-field label="Plan">
+    <forgo-select name="plan" required placeholder="Pick one">
+      <option value="solo">Solo</option><option value="team">Team</option>
+    </forgo-select>
+  </forgo-form-field>
+  <forgo-form-field label="About you" optional="optional" count>
+    <forgo-textarea name="about" rows="2" maxlength="80"></forgo-textarea>
+  </forgo-form-field>
+  <forgo-button type="submit" variant="solid" intent="accent">Join</forgo-button>
+</form>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.querySelector('.join').addEventListener('submit', event => {
+    event.preventDefault();
+    ForgoToast.show('Welcome aboard.', { intent: 'success' });
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-form-field" data-attrs='{"label":"Email","hint":"For receipts, and nothing else."}'
+       data-content='<forgo-input value="ada@example.com" maxlength="40"></forgo-input>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>An error only your server knows</h3>
+      <p><code>error</code> shows until you take it away. It doesn’t stop the form from being sent again.</p>
+      <template>
+<forgo-form-field id="handle" label="Username" error="Ada is taken. Try ada-l.">
+  <forgo-input value="ada"></forgo-input>
+</forgo-form-field>
+<script type="module">
+  const field = document.getElementById('handle');
+  field.addEventListener('input', () => field.removeAttribute('error'));
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Words that fit the mistake</h3>
+      <p>Give <code>message</code> a function. Return nothing to keep the control’s own words.</p>
+      <template>
+<forgo-form-field id="seats" label="Seats" hint="Type 500 and leave the field.">
+  <forgo-number-field min="1" max="50" value="3"></forgo-number-field>
+</forgo-form-field>
+<script type="module">
+  document.getElementById('seats').message = validity =>
+    validity.rangeOverflow && 'For more than 50 seats, write to us.';
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Several controls</h3>
+      <p>They become a group, and the label names all of them.</p>
+      <template>
+<forgo-form-field label="Tell me by">
+  <forgo-checkbox checked>Email</forgo-checkbox>
+  <forgo-checkbox>Text message</forgo-checkbox>
+</forgo-form-field>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Beside the control</h3>
+      <p>For settings. Where it’s narrow, the label moves above.</p>
+      <template>
+<div style="display: grid; gap: 14px">
+  <forgo-form-field label="Name" label-position="start"><forgo-input value="Ada"></forgo-input></forgo-form-field>
+  <forgo-form-field label="Birthday" label-position="start"><forgo-date-picker></forgo-date-picker></forgo-form-field>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>The browser’s own controls</h3>
+      <p>They get the same name, hint and messages.</p>
+      <template>
+<forgo-form-field label="Volume" hint="Quiet after ten.">
+  <input type="range" value="30">
+</forgo-form-field>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-form-field label="Email" hint="For receipts."><forgo-input value="ada@example.com"></forgo-input></forgo-form-field>
+    </template>
+    <style data-look="Poster">--forgo-form-field-label-weight: 800;</style>
+  </section>
+</article>

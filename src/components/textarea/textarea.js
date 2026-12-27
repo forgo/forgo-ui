@@ -31,13 +31,14 @@
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Committed (like a native textarea's change).
+ * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
  * @csspart field - The <textarea>.
  * @csspart count - The counter.
  * @csspart error - The error message.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
-import { setState } from '../../shared/states.js';
+import { describedBy, showInvalid } from '../../shared/describe.js';
 import { rest, text } from '../../shared/look.js';
 import { space } from '../../shared/shape.js';
 import { edge, field } from '../../shared/kinds.js';
@@ -77,7 +78,7 @@ const styles = css`
   :host(:state(invalid)) .field:not(:focus-visible) { box-shadow: ${field.shadowInvalid}; }
   .meta { display: flex; justify-content: space-between; gap: ${space(8)}; margin-top: ${space(4)}; min-height: 0; }
   .meta:empty { display: none; }
-  .error { color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
+  .error { display: var(--_own-error, inline); color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
   .error:empty { display: none; }
   .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
   .count.near { color: ${text('warn')}; }
@@ -171,8 +172,7 @@ export class ForgoTextarea extends FormControl {
     if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._field);
     else this._internals.setValidity(this._field.validity, this._field.validationMessage, this._field);
     const max = parseInt(this.getAttribute('maxlength'), 10);
-    const describedBy = [];
-    if (this._customError) describedBy.push('error');
+    describedBy(this._field, 'error', !!this._customError);
     const counts = this.hasAttribute('show-count');
     if (counts !== !!this._count.parentNode) { if (counts) this._meta.append(this._count); else this._count.remove(); }
     if (counts) {
@@ -181,29 +181,28 @@ export class ForgoTextarea extends FormControl {
       const left = max - n;
       this._count.classList.toggle('near', max > 0 && left <= Math.max(10, max * 0.1) && left >= 0);
       this._count.classList.toggle('over', max > 0 && left < 0);
-      describedBy.push('count');
       /* announce only near the limit, not every keystroke */
       const msg = max > 0 && left <= Math.max(10, max * 0.1) ? `${Math.max(left, 0)} characters left` : '';
       if (msg !== this._lastAnnounce) { this._lastAnnounce = msg; announce(this._live, msg); }
     }
-    if (describedBy.length) this._field.setAttribute('aria-describedby', describedBy.join(' '));
-    else this._field.removeAttribute('aria-describedby');
+    describedBy(this._field, 'count', counts);
   }
 
   setError(msg) {
     this._customError = msg;
     this._error.textContent = msg;
-    setState(this._internals, 'invalid', true);
-    this._field.setAttribute('aria-invalid', 'true');
+    showInvalid(this, this._internals, this._field, true);
     this._sync();
+    this._said(msg);
   }
 
   clearError() {
+    const had = !!this._customError;
     this._customError = '';
     this._error.textContent = '';
-    setState(this._internals, 'invalid', false);
-    this._field.removeAttribute('aria-invalid');
+    showInvalid(this, this._internals, this._field, false);
     this._sync();
+    if (had) this._said('');
   }
 
   get value() { return this._field.value; }
