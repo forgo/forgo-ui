@@ -12430,6 +12430,20 @@
               "description": "Columns can be made wider and narrower: drag, or Shift with ← and → on a heading."
             },
             {
+              "name": "one-line",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Text in cells stays on one line. Where a column is made narrower than its text it ends in “…”, with all of it in a tooltip."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
+            },
+            {
               "name": "reorderable",
               "type": {
                 "text": "boolean"

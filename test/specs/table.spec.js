@@ -1,12 +1,14 @@
 import '../../src/index.js';
 import { FIELDS } from '../../src/fields.js';
 import { ForgoTable } from '../../src/components/table/table.js';
-import { useFields } from '../../src/shared/fields.js';
+import { isCut } from '../../src/shared/cut-text.js';
+import { loadFields, useFields } from '../../src/shared/fields.js';
+import { deepActive } from '../../src/shared/tabbables.js';
 import { READY } from '../../docs/palettes.js';
 import { mix, themeVars } from '../../docs/theme-make.js';
 import { putOn } from '../../docs/theme-drift.js';
 import { suite } from '../harness/core.js';
-import { a11yContract, focusFlowContract, lifecycleContract } from '../harness/conformance.js';
+import { a11yContract, lifecycleContract } from '../harness/conformance.js';
 
 const ROWS = [['1042', 'Ada', '€21.00'], ['1043', 'Grace', '€1,204.50'], ['999', 'Alan', '€3']];
 const T = (a = '', { cols = '', rows = ROWS, head = ['Order', 'Customer', 'Total'], foot = '', caption = '<caption>Orders</caption>' } = {}) =>
@@ -212,7 +214,7 @@ suite('forgo-table', api => {
   each(['', 'variant="outline"', 'striped', 'selectable'].flatMap(a => ['ltr', 'rtl'].map(dir => ({ a, dir }))), r => `with a filter or without, a heading starts where its column does (${r.a || 'plain'}, ${r.dir})`, async ({ mount, expect }, { a, dir }) => {
     const start = n => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return dir === 'rtl' ? b.right : b.left; };
     for (const more of ['', 'sortable', 'sortable filterable', 'filterable']) {
-      const h = await mount(`<div dir="${dir}" style="width:600px">${T(`${a} ${more}`)}</div>`).then(w => w.firstElementChild), word = i => [...(th(h, i).querySelector('.forgo-sort') ?? th(h, i)).childNodes].find(n => n.nodeType === 3 && n.data.trim());
+      const h = await mount(`<div dir="${dir}" style="width:600px">${T(`${a} ${more}`)}</div>`).then(w => w.firstElementChild), word = i => [...(th(h, i).querySelector('.forgo-name') ?? th(h, i)).childNodes].find(n => n.nodeType === 3 && n.data.trim());
       const cells = [...h.table.tBodies[0].rows[0].cells].filter(c => !c.classList.contains('forgo-lead'));
       await expect(() => [more, Math.abs(start(word(1)) - start(cells[1])) < 1]).toEqual([more, true]);
       h.columns = [{ type: 'text' }];
@@ -251,7 +253,73 @@ suite('forgo-table', api => {
     await expect(() => names(h)).toEqual(PEOPLE.filter(p => p.age === 20).map(p => p.who));
   });
 
-  focusFlowContract(api, { markup: '<forgo-table filterable><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>x</td></tr></tbody></table></forgo-table>', open: async ({ user, expect }, h) => { await user.click(th(h, 0).querySelector('.forgo-filter')); await expect(() => $(h, '.panel').classList.contains('open')).toBe(true); }, isOpen: () => $(document.querySelector('forgo-table'), '.panel').classList.contains('open') });
+  each([{ type: 'number', kind: 'range' }, { type: 'date', kind: 'range' }, { type: 'text', kind: 'contains' }, { type: 'choice', kind: 'values' }], r => `a filter by keyboard: Tab goes round in it, Enter is done with it (${r.type})`, async ({ mount, user, expect }, { type }) => {
+    const h = await mount('<forgo-table filterable sortable></forgo-table>'), panel = $(h, '.panel'), open = () => panel.classList.contains('open'), filter = () => th(h, 0).querySelector('.forgo-filter');
+    const v = { number: [1, 2], date: ['2026-01-01', '2026-01-02'], text: ['a', 'b'], choice: ['a', 'b'] }[type];
+    h.columns = [{ key: 'v', type }];
+    h.rows = v.map((x, id) => ({ id, v: x }));
+    h.filters = { v: type === 'text' ? { contains: 'a' } : type === 'choice' ? { values: ['a'] } : { from: v[0] } };
+    await expect(() => !!filter() && filter().classList.contains('forgo-on')).toBe(true);
+    await loadFields(['number', 'date', 'choice', 'boolean', 'text']);
+    button(h, 0).focus();
+    await user.press(type === 'number' ? 'Shift+Tab' : 'Tab');          // it stands before the words of a number's heading
+    await expect(() => inner() === filter()).toBe(true);
+    await user.press('Enter');
+    await expect(open).toBe(true);
+    const first = deepActive(), been = new Set([first]);
+    for (let n = 0; n < 12; n++) { await user.press('Tab'); if (deepActive() === first) break; been.add(deepActive()); }
+    await expect([open(), deepActive() === first, been.size >= (type === 'text' ? 2 : 3), [...been].some(n => n.textContent.trim() === 'Clear')]).toEqual([true, true, true, true]);
+    await user.press('Shift+Tab');
+    await expect(() => [open(), deepActive().textContent.trim()]).toEqual([true, 'Clear']);
+    await user.press('Tab');
+    await user.press('Enter');
+    await expect(() => [open(), inner() === filter(), filter().getAttribute('aria-expanded'), h.filters.v != null]).toEqual([false, true, 'false', true]);
+    button(h, 0).focus();
+    await user.press('Alt+ArrowDown');
+    await expect(open).toBe(true);
+    await user.press('Escape');
+    await expect(() => [open(), inner() === filter()]).toEqual([false, true]);
+  });
+
+  test('cells to move through: a heading and its filter come before them, and arrows go from button to button', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'cells sortable filterable', { columns: [{ key: 'a' }, { key: 'n', type: 'number' }], rows: [{ id: 1, a: 'x', n: 1 }, { id: 2, a: 'y', n: 2 }] });
+    const at = () => { const n = document.activeElement; return `${n.className.replace(/forgo-(on|at)/g, '').trim() || n.textContent} ${n.closest('th, td')?.cellIndex}`; };
+    await user.click(td(h, 1, 1));
+    await expect(at).toBe('2 1');
+    await user.press('Shift+Tab');
+    await user.press('Shift+Tab');
+    await expect(() => at().startsWith('forgo-') && at().endsWith(' 1')).toBe(true);
+    await user.press('Tab');
+    await user.press('Tab');
+    await expect(at).toBe('2 1');
+    td(h, 0, 0).focus();
+    await user.press('ArrowUp');
+    await expect(at).toBe('forgo-sort 0');
+    await user.press('ArrowRight');
+    await expect(at).toBe('forgo-filter 0');
+    await user.press('ArrowRight');
+    await expect(at).toBe('forgo-filter 1');        // numbers: the filter stands first
+    await user.press('ArrowRight');
+    await expect(at).toBe('forgo-sort 1');
+    await user.press('ArrowLeft');
+    await user.press('ArrowLeft');
+    await expect(at).toBe('forgo-filter 0');
+    await user.press('ArrowDown');
+    await expect(at).toBe('x 0');
+    await expect(() => h.table.querySelectorAll('[tabindex="0"]').length).toBe(3);
+    await expect(h).toHaveNoA11yViolations();
+  });
+
+  test('a cell scrolled into view keeps clear of the round corners', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'cells variant="outline" style="height:200px;width:300px;--forgo-table-radius:18px"', { columns: ['a', 'b', 'c', 'd', 'e', 'f'].map(key => ({ key, width: '120px' })), rows: Array.from({ length: 40 }, (_, id) => ({ id, a: `long words ${id}`, b: 'long words', c: 'long words', d: 'long words', e: 'long words', f: 'long words' })) });
+    td(h, 0, 0).focus();
+    for (let n = 0; n < 12; n++) await user.press('ArrowDown');
+    const room = () => { const c = document.activeElement.getBoundingClientRect(), f = $(h, '.frame').getBoundingClientRect(); return [f.bottom - c.bottom, c.top - f.top].map(n => n >= 15); };
+    await expect(room).toEqual([true, true]);
+    for (let n = 0; n < 9; n++) await user.press('ArrowUp');
+    await expect(room).toEqual([true, true]);
+  });
+
 
   test('pages: sorted across all of them, back to the first after a search; only the page is in the page', async ({ mount, user, expect }) => {
     const h = await code(mount, 'sortable searchable page-size="25"'), [back, at, next] = $(h, '.pages').children;
@@ -382,15 +450,48 @@ suite('forgo-table', api => {
   });
 
   test('widths: dragged, or Shift and an arrow on the heading; Enter on the line goes back to its own', async ({ mount, user, expect }) => {
-    const h = await mount(`<div style="width:600px">${T('resizable sortable')}</div>`).then(w => w.firstElementChild), size = i => th(h, i).querySelector('.forgo-size'), wide = i => th(h, i).offsetWidth, was = wide(0);
+    const h = await mount(`<div style="width:600px">${T('resizable sortable')}</div>`).then(w => w.firstElementChild), size = i => th(h, i).querySelector('.forgo-size'), wide = i => th(h, i).offsetWidth, was = wide(0), beside = wide(1);
     await user.drag(size(0), { x: 60, y: 0 });
-    await expect(() => [Math.abs(wide(0) - was - 60) <= 2, h.matches(':state(sized)'), h.matches(':state(scrolls)')]).toEqual([true, true, true]);
+    await expect(() => [Math.abs(wide(0) - was - 60) <= 2, Math.abs(wide(1) - beside) <= 1, h.matches(':state(sized)'), h.matches(':state(scrolls)'), h.table.offsetWidth]).toEqual([true, true, true, false, 600]);
+    await user.drag(size(0), { x: -90, y: 0 });         // narrower too: the edge stays under the pointer, the others where they are
+    await expect(() => [Math.abs(wide(0) - was + 30) <= 3, Math.abs(wide(1) - beside) <= 1, h.table.offsetWidth]).toEqual([true, true, 600]);
+    await user.drag(size(0), { x: 400, y: 0 });
+    await expect(() => h.matches(':state(scrolls)')).toBe(true);
     button(h, 1).focus();
     const now = wide(1);
     await user.press('Shift+ArrowRight');
     await expect(() => wide(1) - now).toBe(16);
     await expect(() => [size(1).getAttribute('role'), size(1).getAttribute('aria-label'), size(1).tabIndex]).toEqual(['separator', 'Width of Customer', -1]);
     await expect(h).toHaveNoA11yViolations();
+  });
+
+  each(['ltr', 'rtl'].map(dir => ({ dir })), r => `very narrow columns: text ends in "…" and has a tooltip, nothing leaves its cell (${r.dir})`, async ({ mount, user, expect }, { dir }) => {
+    const h = await mount(`<div dir="${dir}" style="width:600px"><forgo-table resizable sortable filterable one-line lines="grid" variant="outline"></forgo-table></div>`).then(w => w.firstElementChild);
+    h.columns = [{ key: 'name', label: 'A long heading' }, { key: 'much', label: 'Another long one', type: 'number' }, { key: 'day', label: 'And a day', type: 'date' }, { key: 'z' }];
+    h.rows = [{ id: 1, name: 'Words that need some room', much: 123456789, day: '2026-01-01', z: 'z' }];
+    await expect(() => !!th(h, 3)?.querySelector('.forgo-size')).toBe(true);
+    for (const i of [0, 1, 2]) h._resize(i, h._narrowest(i));
+    await settle();
+    const out = [];
+    for (const i of [0, 1, 2]) {
+      const box = th(h, i).getBoundingClientRect();
+      for (const n of th(h, i).querySelectorAll('.forgo-sort, .forgo-name, .forgo-filter')) { const r = n.getBoundingClientRect(); if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.width < 8) out.push(`${i} ${n.className} ${r.left - box.left} ${box.right - r.right}`); }
+      if (!isCut(th(h, i).querySelector('.forgo-name')) || !isCut(seen(h)[0].cells[i])) out.push(`${i} isn't cut`);
+    }
+    await expect(out).toEqual([]);
+    await expect(seen(h)[0].offsetHeight < 50).toBe(true);
+    await user.hover(seen(h)[0].cells[0]);
+    await expect(() => [...document.body.children].some(n => n.shadowRoot?.querySelector('.tip')?.textContent === 'Words that need some room')).toBe(true);
+  });
+
+  test('headings keep your own words and elements, wrapped or not', async ({ mount, expect }) => {
+    const h = await mount(T('')), words = () => th(h, 0).innerHTML, was = words();
+    for (const a of ['sortable', 'resizable', 'filterable']) h.setAttribute(a, '');
+    await expect(() => !!th(h, 0).querySelector('.forgo-sort > .forgo-name')).toBe(true);
+    h.removeAttribute('sortable');
+    await expect(() => !!th(h, 0).querySelector(':scope > .forgo-name')).toBe(true);
+    for (const a of ['resizable', 'filterable']) h.removeAttribute(a);
+    await expect(words).toBe(was);
   });
 
   test('everything at once still adds up', async ({ mount, expect }) => {
@@ -478,12 +579,14 @@ suite('forgo-table', api => {
   const td = (h, r, c) => [...seen(h)[r].cells].filter(x => !x.classList.contains('forgo-lead'))[c], here = () => document.activeElement.closest('td, th')?.textContent;
   const clip = (type, text = '') => { const data = new DataTransfer(); if (text) data.setData('text/plain', text); const e = new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true, composed: true }); if (text && e.clipboardData?.getData('text/plain') !== text) Object.defineProperty(e, 'clipboardData', { value: data }); document.activeElement.dispatchEvent(e); return (e.clipboardData ?? data).getData('text/plain'); };
 
-  each(['ltr', 'rtl'].map(dir => ({ dir })), r => `cells: one stop for Tab, arrows from cell to cell (${r.dir})`, async ({ mount, user, expect }, { dir }) => {
+  each(['ltr', 'rtl'].map(dir => ({ dir })), r => `cells: the heading and the cell are the stops for Tab, arrows from cell to cell (${r.dir})`, async ({ mount, user, expect }, { dir }) => {
     const h = await grid(mount, 'cells sortable selectable'), on = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     h.parentElement.dir = dir;
     await expect(() => h.table.getAttribute('role')).toBe('grid');
     await expect(h).toHaveNoA11yViolations();
     await user.click('#first');
+    await user.press('Tab');
+    await expect(() => document.activeElement === button(h, 0)).toBe(true);      // its column's heading first
     await user.press('Tab');
     await expect(here).toBe('Ada');
     await user.press(on);
@@ -501,7 +604,11 @@ suite('forgo-table', api => {
     await user.press('ArrowUp');
     await expect(() => document.activeElement === button(h, 0)).toBe(true);
     await user.press('Tab');
+    await expect(here).toBe('Ada');
+    await user.press('Tab');
     await expect(() => document.activeElement.id).toBe('last');
+    await user.press('Shift+Tab');
+    await expect(here).toBe('Ada');
     await user.press('Shift+Tab');
     await expect(() => document.activeElement === button(h, 0)).toBe(true);
   });

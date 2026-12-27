@@ -63,6 +63,8 @@
  * @attr {number} [page=1] - The page shown.
  * @attr {'pages'|'scroll'} [paging=pages] - Buttons to go from page to page, or more as you scroll.
  * @attr {boolean} resizable - Columns can be made wider and narrower: drag, or Shift with ← and → on a heading.
+ * @attr {boolean} one-line - Text in cells stays on one line. Where a column is made narrower than its text it ends in “…”, with all of it in a tooltip.
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @attr {boolean} reorderable - Columns can be moved: drag a heading, or use the menu of columns.
  * @attr {boolean} column-menu - A menu above it, to hide columns and bring them back.
  * @attr {string} remember - A name to keep widths, order, hidden columns and sorting under, in the browser.
@@ -127,6 +129,7 @@ import { announce, liveRegion } from '../../shared/announce.js';
 import { acceptCommands } from '../../shared/commands.js';
 import { compareValues, decimalsIn, foldText, hasWords, lacks, readColumn, tidyText } from '../../shared/cell-values.js';
 import { cssLength } from '../../shared/css-length.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 import { isRtl } from '../../shared/dir.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { loadFields } from '../../shared/fields.js';
@@ -141,7 +144,7 @@ import { resizeHandle } from '../../shared/resize-handle.js';
 import { panelPad, space } from '../../shared/shape.js';
 import { trackSlots } from '../../shared/slots.js';
 import { setState } from '../../shared/states.js';
-import { tabbables } from '../../shared/tabbables.js';
+import { tabbables, wrapTab } from '../../shared/tabbables.js';
 import { focusIsWithin, onFocusLeave } from '../../shared/trigger.js';
 import { uid } from '../../shared/ids.js';
 import './column.js';
@@ -220,7 +223,8 @@ const FOUND = window.Highlight ? new Highlight() : null;
 const PLAIN = 1000;           // up to so many rows are all in the page: find in page, printing and copying work as anywhere
 /* a heading for the rows under it */
 class Group { constructor(value, rows, open) { Object.assign(this, { value, rows, open }); } }
-const OURS = '.forgo-sort, .forgo-filter, .forgo-size';
+const OURS = '.forgo-sort, .forgo-name, .forgo-filter, .forgo-size';
+const WIDEST = 2000;
 const INTERACTIVE = 'a[href], button, input, select, textarea, label, [tabindex], [role="button"], [role="checkbox"]';
 const own = (cell, sel) => (cell.children.length === 1 && cell.firstElementChild.matches(sel) ? cell.firstElementChild : cell.querySelector(`:scope > ${sel}`));
 const words = cell => { const data = own(cell, 'data[value]'), time = own(cell, 'time[datetime]'); return data ? data.value : time ? time.dateTime : cell.textContent; };
@@ -251,6 +255,7 @@ export class ForgoTable extends ForgoBase {
       '<div class="panel" part="panel" role="dialog" tabindex="-1"></div>';
     this._internals = this.attachInternals();
     trackSlots(this, this._internals);
+    cutTextTooltips(this);
     const $ = s => root.querySelector(s);
     this._els = { tools: $('.tools'), search: $('.tools .field'), find: $('.tools input'), menu: $('.columns'), drop: $('.drop'), nothing: $('.nothing'), foot: $('.foot'), count: $('.foot .count'), more: $('.more'), pages: $('.pages'), chosen: $('.chosen'), panel: $('.panel') };
     this._scroller = $('.scroller');
@@ -292,7 +297,7 @@ export class ForgoTable extends ForgoBase {
       if (!b || b.closest('forgo-table') !== this) return;
       if (b.matches('.forgo-sort')) this._press(b.parentElement); else if (b.matches('.forgo-filter')) this._ask(b); else if (b.matches('.forgo-fold')) this._fold(this._from.get(b.closest('tr'))); else this._toggle(this._recordOf(b.closest('tr')), undefined, true);
     });
-    this.addEventListener('keydown', e => this._widthKey(e));
+    this.addEventListener('keydown', e => this._headKey(e));
     this.addEventListener('pointerdown', e => this._drag(e));
     find.addEventListener('input', () => { this._typed = true; this.query = find.value; this._told_('filter-change'); });
     find.addEventListener('change', stop);
@@ -306,11 +311,13 @@ export class ForgoTable extends ForgoBase {
     this._floating = new FloatingController(menu, panel, { topLayer: true, placement: 'bottom-start', join: false, gap: 'var(--forgo-popup-gap, 4px)', onHide: () => this._closePanel() });
     this._dismiss = new DismissController({ isInside: t => panel.contains(t) || t === this._asking || this._asking?.contains(t) || (t === this && this.shadowRoot.activeElement && panel.contains(this.shadowRoot.activeElement)), onDismiss: () => this._closePanel() });
     onFocusLeave(panel, () => setTimeout(() => { if (!focusIsWithin(panel)) this._closePanel(); }));      // its content may only have been redrawn
-    /* past its last control the focus goes on from the button that opened it */
+    /* a dialog: Tab goes round in it, Escape and Enter are done with it (what it does shows at once). A button's Enter is its own */
     panel.addEventListener('keydown', e => {
-      if (e.key !== 'Tab') return;
-      const all = tabbables(panel), at = all.indexOf(this.shadowRoot.activeElement);
-      if (at < 0 || at === (e.shiftKey ? 0 : all.length - 1)) this._closePanel();
+      if (wrapTab(e, panel) || e.key !== 'Enter' || e.isComposing) return;
+      const at = e.composedPath()[0];
+      if (!at.matches('[role="checkbox"]') && (e.defaultPrevented || at.closest('button, a[href], textarea'))) return;
+      e.preventDefault();
+      this._closePanel();
     });
     panel.addEventListener('change', stop);
   }
@@ -753,7 +760,7 @@ export class ForgoTable extends ForgoBase {
     while (this._plain(line).length < cols.length) line.append(document.createElement('th'));
     this._row(line).forEach((th, i) => {
       const c = cols[i], { label } = c;
-      if (labelOf(th) !== label) { const into = th.querySelector(':scope > .forgo-sort') ?? th; for (const n of [...into.childNodes]) if (!n.matches?.(OURS)) n.remove(); into.prepend(document.createTextNode(label)); }
+      if (labelOf(th) !== label) { const into = th.querySelector(':scope > .forgo-name, :scope > .forgo-sort > .forgo-name') ?? th; for (const n of [...into.childNodes]) if (!n.matches?.(OURS)) n.remove(); into.prepend(document.createTextNode(label)); }
       th.style.width = this._sized.size ? '' : cssLength(c.width) || '';
     });
   }
@@ -788,10 +795,16 @@ export class ForgoTable extends ForgoBase {
       if (!th.hasAttribute('scope')) th.setAttribute('scope', 'col');
       const theirs = [...th.querySelectorAll('*')].some(n => !n.matches(OURS) && (n.matches(INTERACTIVE) || n.localName.includes('-'))), label = labelOf(th), end = this._cols[i]?.align === 'end';
       let sort = th.querySelector(':scope > .forgo-sort'), filter = th.querySelector(':scope > .forgo-filter'), size = th.querySelector(':scope > .forgo-size');
-      const loose = () => [...th.childNodes].filter(n => !n.matches?.(OURS));
-      if (this._sorts(th, i) && !theirs) {
-        if (!sort) { sort = make('button', 'forgo-sort', { type: 'button' }); sort.setAttribute('aria-description', 'Sorts the table'); sort.append(...loose()); th.prepend(sort); } else if (loose().some(n => n.textContent.trim())) sort.replaceChildren(...loose());      // its text was set anew
-      } else if (sort) { sort.replaceWith(...sort.childNodes); sort = null; }
+      /* its words stand in one box, which can end in "…" beside the buttons */
+      let name = th.querySelector(':scope > .forgo-name, :scope > .forgo-sort > .forgo-name');
+      const loose = [...th.childNodes].filter(n => !n.matches?.(OURS)), sorts = this._sorts(th, i) && !theirs;
+      if (!theirs && (sorts || this._filterKind(i) || this.hasAttribute('resizable'))) {
+        if (!name) (name = make('span', 'forgo-name')).append(...loose); else if (loose.some(n => n.textContent.trim())) name.replaceChildren(...loose);      // its text was set anew
+        if (sorts) {
+          if (!sort) { sort = make('button', 'forgo-sort', { type: 'button' }); sort.setAttribute('aria-description', 'Sorts the table'); th.prepend(sort); }
+          if (name.parentNode !== sort) sort.append(name);
+        } else { if (name.parentNode !== th) th.prepend(name); sort?.remove(); sort = null; }
+      } else if (name) { (sort ?? name).replaceWith(...name.childNodes, ...loose.filter(n => !n.isConnected)); sort = null; }
       const kind = theirs ? null : this._filterKind(i), on = this._filters.has(i);
       if (kind) {
         filter ??= make('button', 'forgo-filter', { type: 'button' });
@@ -803,7 +816,7 @@ export class ForgoTable extends ForgoBase {
       } else filter?.remove();
       if (this.hasAttribute('resizable')) {
         size ??= th.appendChild(make('span', 'forgo-size'));
-        this._handles.push(resizeHandle(size, { get: () => this._sized.get(i) ?? th.offsetWidth, set: v => this._resize(i, v), min: () => 40, max: () => 2000, step: () => 8, label: `Width of ${label}`, toggle: () => this._natural(i), dragging: on => { size.classList.toggle('forgo-on', on); if (!on) this._keep(); } }));
+        this._handles.push(resizeHandle(size, { get: () => Math.round(th.getBoundingClientRect().width), set: v => this._resize(i, v), min: () => this._narrowest(i), max: () => WIDEST, step: () => 8, label: `Width of ${label}`, toggle: () => this._natural(i), dragging: on => { size.classList.toggle('forgo-on', on); if (!on) this._keep(); } }));
         this._handles.at(-1).sync();
         if (sort || filter) size.tabIndex = -1;                 // from its button, with Shift and the arrows: one stop, not two
       } else size?.remove();
@@ -1041,7 +1054,7 @@ export class ForgoTable extends ForgoBase {
         const seen = this._order.filter(c => !this._hidden.includes(c)), before = seen.findIndex(c => { const r = heads[c].getBoundingClientRect(), mid = (r.left + r.right) / 2; return rtl ? x > mid : x < mid; });
         const edgeOf = before < 0 ? heads[seen.at(-1)] : heads[seen[before]], r = edgeOf.getBoundingClientRect(), f = drop.parentElement.getBoundingClientRect(), line = (before < 0) === rtl ? r.left : r.right;
         to = before < 0 ? this._order.length : this._order.indexOf(seen[before]);
-        drop.hidden = false;
+        drop.hidden = to === this._order.indexOf(i) || to === this._order.indexOf(i) + 1;      // where it is already
         drop.style.left = `${line - f.left}px`;
       },
       onEnd: ({ cancelled }) => {
@@ -1054,8 +1067,17 @@ export class ForgoTable extends ForgoBase {
       },
     });
   }
+  /* room for its buttons and a letter or two */
+  _narrowest(i) { return this._filterKind(i) ? 92 : 72; }
+  /* A column someone changes is as wide as they make it, and the others stay as they are. Only the last takes what's left over,
+     down to what its content needs; after that the table scrolls. */
   _resize(i, width) {
-    if (!this._sized.size) { this._heads().forEach((th, c) => { if (!this._hidden.includes(c)) this._sized.set(c, th.offsetWidth); }); this._leadWidth = this.table.querySelector('.forgo-lead')?.offsetWidth; for (const th of this._heads()) th.style.width = ''; }
+    if (!this._sized.size) {
+      const heads = this._heads(), last = this._order.filter(c => !this._hidden.includes(c)).at(-1), now = heads.map(th => th.getBoundingClientRect().width), least = Math.min(Math.floor(now[last]), this._content(last));
+      heads.forEach((th, c) => { if (!this._hidden.includes(c)) this._sized.set(c, c === last ? least : now[c]); });
+      this._leadWidth = this.table.querySelector('.forgo-lead')?.offsetWidth;
+      for (const th of heads) th.style.width = '';
+    }
     this._sized.set(i, Math.round(width));
     this._draw();
     this._fit(true);
@@ -1064,21 +1086,35 @@ export class ForgoTable extends ForgoBase {
   /* back to the width its content asks for */
   _natural(i) {
     if (!this._sized.size) return;
-    const all = new Map(this._sized);
-    this._sized.clear();
-    this._draw();
-    const w = this._heads()[i].offsetWidth;
-    this._sized = all;
-    this._resize(i, w);
+    this._resize(i, this._content(i));
     this._keep();
   }
-  _widthKey(e) {
+  /* as wide as all of its content on one line, within reason */
+  _content(i) {
+    if (this._auto.has(i)) return this._auto.get(i);
+    const { table } = this, was = table.style.width, all = this._sized;
+    this._sized = new Map();
+    this._draw();
+    table.style.width = 'max-content';
+    const w = Math.ceil(this._heads()[i].getBoundingClientRect().width);
+    table.style.width = was;
+    this._sized = all;
+    this._draw();
+    return Math.max(this._narrowest(i), Math.min(480, w));
+  }
+  _headKey(e) {
     const th = e.target.closest?.('th');
+    if (e.altKey && e.key === 'ArrowDown' && th && !e.defaultPrevented) {
+      const filter = th.querySelector(':scope > .forgo-filter');
+      if (filter && th.closest('forgo-table') === this) { e.preventDefault(); this._ask(filter); }
+      return;
+    }
     if (!e.shiftKey || !/^Arrow(Left|Right)$/.test(e.key) || !this.hasAttribute('resizable') || !th || !e.target.matches('.forgo-sort, .forgo-filter')) return;
     const i = this._heads().indexOf(th);
     if (i < 0) return;
     e.preventDefault();
-    this._resize(i, Math.min(2000, Math.max(40, (this._sized.get(i) ?? th.offsetWidth) + ((e.key === 'ArrowRight') !== isRtl(this) ? 16 : -16))));
+    this._resize(i, Math.min(WIDEST, Math.max(this._narrowest(i), Math.round(th.getBoundingClientRect().width) + ((e.key === 'ArrowRight') !== isRtl(this) ? 16 : -16))));
+    announce(this._live, `${Math.round(th.getBoundingClientRect().width)} pixels wide`, { clearAfter: 1500 });
     this._keep();
   }
   /* what someone arranged, by the columns' names, so it survives columns you add later */
@@ -1165,7 +1201,8 @@ export class ForgoTable extends ForgoBase {
     /* which cells are at the sides: the first and the last to be seen, wherever they stand */
     const seen = [...(this._lead ? [1] : []), ...(this._order ?? []).filter(i => !this._hidden.includes(i)).map(i => this._at(i))];
     if (seen.length) out.push(`--_cs${seen[0]}: 1`, `--_ce${seen.at(-1)}: 1`);
-    if (sized) out.push(`--_sum: ${sum}px`);
+    this._sum = sized ? sum : 0;
+    if (sized) out.push(`--_sum: ${sum}px`, `--_s${seen.at(-1)}: auto`);      // the last takes what's left
     setState(this._internals, 'sized', sized);
     const text = `:host { ${out.join('; ')} }`;
     if (text !== this._drawn) this._look.replaceSync(this._drawn = text);
@@ -1246,7 +1283,7 @@ export class ForgoTable extends ForgoBase {
     this._edges();
   }
   /* the least width its columns can do with */
-  _least(table) { const was = table.style.width; table.style.width = '0'; const w = table.offsetWidth; table.style.width = was; return w; }
+  _least(table) { if (this._sum) return this._sum; const was = table.style.width; table.style.width = '0'; const w = table.offsetWidth; table.style.width = was; return w; }
 
   /* how many columns there are to see */
   _across() { return Math.max(1, this._order.length - this._hidden.length + (this._lead ? 1 : 0)); }

@@ -126,6 +126,8 @@ Close to the old look, still readable:
   Past a thousand rows only the ones in view are drawn (`shared/offsets.js`). Groups with subtotals. Cells to go through with the arrow keys, to copy and paste
   with spreadsheets, and to edit, cell by cell or by the row, with checks, `save` and undo. CSV (`shared/delimited.js`). `shared/cell-values.js` reads the cells,
   `shared/page-sheet.js` styles HTML that stays in the page.
+  A filter works by keyboard: Tab reaches it and goes round in it, Enter is done with it, Alt and ↓ on a heading opens it. Making a column wider or narrower
+  changes only that one, and the last takes the room that's left; text without room ends in "…" with a tooltip (`one-line` keeps it on one line).
 - Number field: `no-buttons`, for where there's little room.
 - Icon: `filled`, and a `star`.
 - **`forgo-toast`**: toasts are an element now, so where they appear and how long they stay can be set in the page, and they theme like the rest.

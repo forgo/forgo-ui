@@ -132,9 +132,13 @@ export class Cells {
     if (!td) return null;
     const place = this._place(td);
     if (place && this._can(place.r, place.c)) return td;
+    if (place?.r === -1 && place.c !== 'lead') { const own = this._handles(td); if (own.length) return own.find(n => n.matches('.forgo-sort')) ?? own[0]; }
     const all = [...td.querySelectorAll('*')].filter(n => (n.matches(CONTROL) || (n.localName.includes('-') && n.focus !== HTMLElement.prototype.focus)) && !n.matches('.forgo-size, .forgo-filter') && !n.closest('.forgo-edit'));
     return all.length === 1 && !all[0].matches(TYPING) ? all[0] : td;
   }
+
+  /* a heading's own buttons, as they stand */
+  _handles(th) { return th ? [...th.querySelectorAll(':scope > :is(.forgo-sort, .forgo-filter)')] : []; }
 
   /* ── after the table has drawn itself ── */
   sync() {
@@ -143,7 +147,8 @@ export class Cells {
     if (this.grid !== !!this._was_grid) this._grid(this.grid);
     this._row_();
     if (!this.grid) return;
-    /* one stop for Tab: whatever is in a cell is reached from the cell */
+    this._pads();
+    /* few stops for Tab: whatever is in a cell is reached from the cell */
     for (const n of table.querySelectorAll(`:scope > :is(thead, tbody) > tr > :is(th, td) :is(${CONTROL})`)) if (n.tabIndex !== -1 && !n.closest('.forgo-edit, .forgo-field, .forgo-doing, .forgo-detail')) n.tabIndex = -1;
     if (this.at) {
       const r = this.at.r < 0 ? -1 : this._index(this._row);
@@ -163,8 +168,13 @@ export class Cells {
   }
   _stop() {
     const { r, c } = this.at ?? { r: this.items.length ? 0 : -1, c: this.cols.find(x => x !== 'lead') }, next = this._target(this._cell(r, c));
-    if (this._tab && this._tab !== next && !this._tab.closest?.('.forgo-edit')) this._tab.tabIndex = -1;
-    if (next && this._tab !== next || next?.tabIndex !== 0) if (next) next.tabIndex = 0;
+    if (r >= 0) this._below = r;
+    /* the buttons of this column's heading come before its cells: Shift and Tab from a cell sorts or filters what it's in */
+    const head = this._cell(-1, c), w = this.host._window, back = Math.min(this._below ?? 0, this.items.length - 1);
+    const stops = new Set([next, ...(c === 'lead' ? [head?.querySelector('input, button')] : this._handles(head)), r < 0 && back >= 0 ? this._target(this._cell(w && (back < w.from || back >= w.to) ? w.from : back, c)) : null].filter(Boolean));
+    for (const n of this._stops ?? []) if (!stops.has(n) && !n.closest?.('.forgo-edit')) n.tabIndex = -1;
+    for (const n of stops) if (n.tabIndex !== 0 || !n.hasAttribute('tabindex')) n.tabIndex = 0;
+    this._stops = stops;
     this._tab = next;
   }
 
@@ -183,12 +193,13 @@ export class Cells {
     this._reveal(td);
     this._mark();
   }
-  _reveal(td) {
-    const { host } = this, { _scroller: box, table } = host, sticky = host.getAttribute('sticky'), head = sticky !== null && sticky !== 'column' ? table.tHead?.offsetHeight ?? 0 : 0, foot = head ? table.tFoot?.offsetHeight ?? 0 : 0;
+  _reveal(td) { this._pads(td); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  /* what a cell keeps clear of when it's scrolled into view: headings that stay, and the frame's round corners, which would cut into it */
+  _pads(td) {
+    const { host } = this, { _scroller: box, table } = host, r = Math.max(0, parseFloat(getComputedStyle(box.parentElement).borderEndStartRadius) || 0), sticky = host.getAttribute('sticky'), head = sticky !== null && sticky !== 'column' ? table.tHead?.offsetHeight ?? 0 : 0, foot = head ? table.tFoot?.offsetHeight ?? 0 : 0;
     const side = sticky === 'column' || sticky === 'both' ? (this._cell(-1, 'lead')?.offsetWidth ?? 0) + (this._cell(-1, this.cols.find(c => c !== 'lead'))?.offsetWidth ?? 0) : 0;
-    box.style.scrollPaddingBlock = `${head}px ${foot}px`;
-    box.style.scrollPaddingInline = `${td.offsetWidth && side ? side : 0}px 0px`;
-    td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    box.style.scrollPaddingBlock = `${head || r}px ${foot || r}px`;
+    box.style.scrollPaddingInline = `${side || r}px ${r}px`;
   }
   _span() {
     const cols = this.cols, a = this.from ?? this.at, b = this.at;
@@ -247,6 +258,18 @@ export class Cells {
       ArrowDown: () => [mod ? last : r + 1, x], ArrowUp: () => [mod ? 0 : r - 1, x], ArrowRight: () => [r, mod ? (side > 0 ? cols.length - 1 : 0) : x + side], ArrowLeft: () => [r, mod ? (side > 0 ? 0 : cols.length - 1) : x - side],
       Home: () => [mod ? 0 : r, 0], End: () => [mod ? last : r, cols.length - 1], PageDown: () => [r + this._sight(), x], PageUp: () => [Math.max(0, r - this._sight()), x],
     }[e.key];
+    /* along the headings, from button to button */
+    if (r === -1 && to && /^Arrow(Left|Right)$/.test(e.key) && !e.altKey && !mod && !extend) {
+      const step = (e.key === 'ArrowRight' ? 1 : -1) * side, own = this._handles(td), at = own.indexOf(e.target), beside = at < 0 ? null : own[at + step];
+      e.preventDefault();
+      if (beside) { beside.focus({ preventScroll: true }); return; }
+      const nx = x + step;
+      if (nx < 0 || nx >= cols.length) return;
+      this.go(-1, cols[nx]);
+      const there = this._handles(this._cell(-1, cols[nx]));
+      there.at(step > 0 ? 0 : -1)?.focus({ preventScroll: true });
+      return;
+    }
     if (to && !e.altKey) { e.preventDefault(); const [nr, nx] = to(); this.go(nr, cols[Math.max(0, Math.min(cols.length - 1, nx))], { extend }); return; }
     if (held) return;
     if (mod && !e.altKey) {

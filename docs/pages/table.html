@@ -207,11 +207,12 @@
     </div>
     <div class="recipe">
       <h3>Arranging the columns</h3>
-      <p>Drag the line between two headings, or a heading to another place. The menu does the same by keyboard, and hides columns.
-        <code>remember</code> keeps it all in this browser: load the page again and see.</p>
+      <p>Drag the line between two headings, or a heading to another place. Double-click a line to fit what’s in the column. Only the column
+        you drag changes, and the last one takes the room that’s left. With <code>one-line</code>, text without room ends in “…” and shows in
+        full in a tooltip. The menu moves columns by keyboard, and hides them. <code>remember</code> keeps it all in this browser: load the page again and see.</p>
       <template>
-<forgo-table resizable reorderable sortable column-menu remember="docs-table" lines="grid" variant="outline"
-  style="width: 100%">
+<forgo-table resizable reorderable sortable column-menu one-line remember="docs-table" lines="grid"
+  variant="outline" style="width: 100%">
   <table>
     <thead><tr><th>Baker</th><th>Bread</th><th>Shelf</th><th>Baked</th></tr></thead>
     <tbody>
@@ -305,6 +306,32 @@
     await new Promise(done => setTimeout(done, 400)); // your fetch() goes here
     if (changes.price === 13) throw new Error('the baker is superstitious');
   };
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A sheet to work in</h3>
+      <p>The same with more of it: headings and names that stay, filters, sorting and widths. From a cell, <kbd>Shift</kbd>
+        <kbd>Tab</kbd> goes to its column’s heading and filter.</p>
+      <template>
+<forgo-table id="batches" edit="cell" sortable filterable resizable one-line sticky="both" lines="grid"
+  variant="outline" size="sm" style="width: 100%; height: 320px"></forgo-table>
+<script type="module">
+  const batches = document.getElementById('batches');
+  const breads = ['Sourdough', 'Focaccia', 'Rye', 'Brioche', 'Baguette'];
+  const notes = ['Leave it overnight in the cold', 'Plenty of oil', 'Best on the second day'];
+  batches.columns = [
+    { key: 'id', label: 'Batch', readonly: true },
+    { key: 'bread' },
+    { key: 'grams', type: 'number', min: 0 },
+    { key: 'price', type: 'currency', currency: 'EUR' },
+    { key: 'baked', type: 'date' },
+    { key: 'note' },
+  ];
+  batches.rows = Array.from({ length: 60 }, (_, i) => ({
+    id: i + 1, bread: breads[i % 5], grams: 400 + (i * 73) % 600, price: 3 + (i * 7) % 5,
+    baked: new Date(2026, 0, 1 + i), note: notes[i % 3],
+  }));
 </script>
       </template>
     </div>
@@ -410,9 +437,11 @@
 
   <section id="keyboard">
     <table class="keys">
-      <tr><td><kbd>Tab</kbd><td>The next heading that sorts, or whatever is in a cell. A table that scrolls is a stop too
+      <tr><td><kbd>Tab</kbd><td>The next heading, its filter, or whatever is in a cell. A table that scrolls is a stop too. With <code>cells</code> or <code>edit="cell"</code>: the heading of the column you’re in, its filter, then the cell
       <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>On a heading: sorts
       <tr><td><kbd>Space</kbd><td>On a box: chooses the row
+      <tr><td><kbd>Alt</kbd> <kbd>↓</kbd><td>On a heading: opens its filter
+      <tr><td><kbd>Tab</kbd> <kbd>Enter</kbd><td>In a filter: goes round in it; done with it
       <tr><td><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd><td>On a heading: makes its column narrower or wider
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd><td>With <code>cells</code> or <code>edit="cell"</code>: from cell to cell; with <kbd>Shift</kbd>, chooses several; with <kbd>Ctrl</kbd> or <kbd>⌘</kbd>, to the end
       <tr><td><kbd>Home</kbd> <kbd>End</kbd> <kbd>Page Up</kbd> <kbd>Page Down</kbd><td>There: along the row, and by what’s in sight
