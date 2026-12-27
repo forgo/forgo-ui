@@ -398,7 +398,7 @@ suite('docs', ({ test, each }) => {
       }
       if (!d || INVISIBLE.has(el.localName) || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
       if (el.parentElement.closest('forgo-tree-item:not([expanded])')) continue;
-      if (el.parentElement.matches('forgo-avatar-group[max]') && !el.assignedSlot) continue;      // behind "+2"
+      if (el.parentElement.matches('forgo-avatar-group[max]') && !el.checkVisibility()) continue;      // behind "+2"
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) problems.push(`<${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
     }

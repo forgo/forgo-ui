@@ -5,6 +5,8 @@
  *   cutTextTooltips(el) → stop()   everything inside `el`, now and later (a table: each of its
  *                                  cells); components that cut their own text call it on themselves
  *   isCut(el)                      is its text cut off right now? (text-overflow or line-clamp)
+ *   nameTooltip(el, () => text)    a tooltip that says what a picture is, on something without words
+ *                                  of its own (an avatar): always, not only when text is cut off
  *   fullText(el)                   the text a reader sees in it, slotted content included
  *
  * Opens after a short rest of the pointer, or when the keyboard gets there (focus, or a
@@ -36,6 +38,9 @@ export function cutTextTooltips(el) {
   enrolled.add(el);
   return () => enrolled.delete(el);
 }
+
+const names = new WeakMap();
+export function nameTooltip(el, text) { names.set(el, text); }
 
 let ruler;
 function textWidth(text, cs) {
@@ -79,10 +84,11 @@ const cutsIn = item => (item.shadowRoot ? [...item.shadowRoot.querySelectorAll('
 
 /* from the element pointed at or focused, outwards → { anchor, text, row } | null */
 function find(start, item) {
-  let cuts = item ? cutsIn(item) : [], from = cuts.length ? item : null, on = false, row = false;
+  let cuts = item ? cutsIn(item) : [], from = cuts.length ? item : null, on = false, row = false, named = null;
   for (let n = start; n; n = flatParent(n)) {
     if (!(n instanceof Element)) continue;
     if (n.hasAttribute('no-tooltip')) return null;
+    if (!named && names.get(n)?.()) named = n;
     if (!cuts.length && !item && !on) {
       if (isCut(n)) cuts = [from = n];
       else if (n.matches(ITEM)) { cuts = cutsIn(n); from = n; }
@@ -91,6 +97,7 @@ function find(start, item) {
     on ||= enrolled.has(n);
     row ||= n.matches(ROW);
   }
+  if (named && !cuts.length) return { anchor: named, text: names.get(named)(), row: false, always: true };
   if (!on || !cuts.length) return null;
   const text = cuts.map(fullText).filter(Boolean).join(', ');
   return text ? { anchor: cuts.length === 1 ? cuts[0] : from, text, row } : null;
@@ -133,7 +140,7 @@ function show(what) {
   tip.panel.textContent = what.text;
   document.body.append(tip.holder);
   const inside = what.anchor;
-  shown = { ...what, stillCut: () => isCut(inside) || cutsIn(inside).length > 0 };
+  shown = { ...what, stillCut: () => what.always || isCut(inside) || cutsIn(inside).length > 0 };
   tip.floating.anchor = what.anchor;
   tip.floating.opts.placement = what.row ? 'top-start' : 'bottom-start';
   tip.floating.open();

@@ -461,7 +461,7 @@
           "name": "ForgoAvatarGroup",
           "tagName": "forgo-avatar-group",
           "customElement": true,
-          "summary": "Several avatars, overlapping, that end in \"+3\" when there are more than fit.",
+          "summary": "Several avatars, overlapping, that end in \"+3\" when there are more than fit. Pressing that shows the others, with their names.",
           "description": "<forgo-avatar-group max=\"3\" aria-label=\"On this project\">\n    <forgo-avatar name=\"Ada Lovelace\"></forgo-avatar>\n    <forgo-avatar name=\"Grace Hopper\"></forgo-avatar> …\n  </forgo-avatar-group>",
           "attributes": [
             {
@@ -492,6 +492,10 @@
             {
               "name": "more",
               "description": "The number at the end."
+            },
+            {
+              "name": "panel",
+              "description": "The list of the others."
             }
           ],
           "cssProperties": [
@@ -545,7 +549,7 @@
           "tagName": "forgo-avatar",
           "customElement": true,
           "summary": "A person, or a thing with a name: their picture, else their initials on a color of their own.",
-          "description": "<forgo-avatar name=\"Ada Lovelace\" src=\"ada.jpg\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" status=\"success\" status-label=\"Online\"></forgo-avatar>\n\nThe initials show until the picture is there, and stay if it never comes. The color is worked\nout from the name, so it's the same everywhere, and light or dark enough to read on.\n\nBeside the name in words, a screen reader would hear it twice: add aria-hidden=\"true\".",
+          "description": "<forgo-avatar name=\"Ada Lovelace\" src=\"ada.jpg\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" status=\"success\" status-label=\"Online\"></forgo-avatar>\n\nThe initials show until the picture is there, and stay if it never comes. The color is worked\nout from the name, so it's the same everywhere, and light or dark enough to read on.\n\nWith something to do it's a button or a link, and answers the pointer in the theme's way:\n  <forgo-avatar name=\"Ada Lovelace\" href=\"/people/ada\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" commandfor=\"profile\" command=\"--show\"></forgo-avatar>\n  <forgo-menu><forgo-avatar name=\"You\" pressable></forgo-avatar> …</forgo-menu>\n\nResting the pointer on it shows the name. Beside the name in words, a screen reader would hear it twice:\nadd aria-hidden=\"true\", which takes the tooltip away too.",
           "attributes": [
             {
               "name": "name",
@@ -611,12 +615,74 @@
                 "text": "string"
               },
               "description": "What the dot means, for screen readers: \"Online\"."
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "description": "Makes it a link."
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where the link opens: _blank for a new tab."
+            },
+            {
+              "name": "pressable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Makes it a button, for a click handler of yours, a menu or a popover."
+            },
+            {
+              "name": "commandfor",
+              "type": {
+                "text": "string"
+              },
+              "description": "Makes it a button: the id of what it acts on."
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to ask of it: --show, --hide, --toggle."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its link or button can't be used."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip with the name."
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "button",
+              "type": {
+                "text": "HTMLElement|null"
+              },
+              "description": "The button or link inside, if it is one. Read-only."
+            }
+          ],
           "events": [],
           "slots": [],
           "cssParts": [
+            {
+              "name": "button",
+              "description": "The button or link, if it is one."
+            },
             {
               "name": "avatar",
               "description": "The circle or square."

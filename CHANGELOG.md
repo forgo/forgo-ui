@@ -123,7 +123,9 @@ Close to the old look, still readable:
   heading, an action such as Undo, a close button, `loading` and `update()`, F8 and Escape. They show in front of an open modal.
 - **`forgo-spinner`**, and `loading` on buttons and icon buttons: same width, same focus, and no second press.
 - **`forgo-skeleton`**: lines, a circle or a box; around the real thing it's exactly as big, so nothing jumps. `animation`: `pulse`, `sweep` or `none`.
-- **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3".
+- **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3", which
+  opens the list of the others. With `href`, `commandfor` or `pressable` it's a link or a button and answers the pointer in its own color; the name shows as a
+  tooltip.
 - **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room.
 - **`forgo-pagination`**: links or buttons, with "next" always in the same place.
 - **`forgo-steps`**, **`forgo-step`**: what's done, what's now, what's to come, in a row or a column.

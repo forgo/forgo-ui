@@ -36,6 +36,32 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Something to do</h3>
+      <p>Give it an <code>href</code> and it’s a link; a <code>commandfor</code>, or <code>pressable</code> for a menu or a click handler of
+        yours, and it’s a button. It answers the pointer in its own color. Without any of these it stays a picture.</p>
+      <template>
+<forgo-avatar name="Ada Lovelace" href="?name=card"></forgo-avatar>
+<forgo-avatar name="Grace Hopper" commandfor="grace" command="--show"></forgo-avatar>
+<forgo-menu placement="bottom-start">
+  <forgo-avatar name="Sunny Day" src="./portrait.svg" pressable></forgo-avatar>
+  <forgo-menu-item>Your profile</forgo-menu-item>
+  <forgo-menu-item>Sign out</forgo-menu-item>
+</forgo-menu>
+<forgo-drawer id="grace" size="280" label="Grace Hopper"><p>Found the first bug.</p></forgo-drawer>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>More than fit</h3>
+      <p><code>max</code> says how many show. Pressing the number shows the others with their names, and those with something to do keep it.</p>
+      <template>
+<forgo-avatar-group max="2" aria-label="Invited">
+  <forgo-avatar name="Ada Lovelace"></forgo-avatar><forgo-avatar name="Grace Hopper"></forgo-avatar>
+  <forgo-avatar name="Radia Perlman" status="success" status-label="Online"></forgo-avatar>
+  <forgo-avatar name="Alan Turing" href="?name=card"></forgo-avatar>
+</forgo-avatar-group>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Beside the name</h3>
       <p>A screen reader would hear the name twice, so hide the avatar from it.</p>
       <template>
@@ -60,5 +86,13 @@
 <div style="display: flex; gap: 6px"><forgo-avatar name="Ada Lovelace"></forgo-avatar><forgo-avatar name="Grace Hopper"></forgo-avatar></div>
     </template>
     <style data-look="Poster">--forgo-avatar-radius: 0px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>The next one that has something to do, or the number at the end
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Presses it; on the number, shows the others
+      <tr><td><kbd>Esc</kbd><td>Closes that list
+    </table>
   </section>
 </article>

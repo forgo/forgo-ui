@@ -92,6 +92,7 @@ const NOT_POPUPS = new Set(['forgo-accordion-item', 'forgo-drawer', 'forgo-modal
 const NEEDS = {
   ...Object.fromEntries(['time-picker', 'datetime-picker', 'date-picker', 'number-field', 'creatable'].map(t => [`forgo-${t} placeholder`, 'empty'])),
   'forgo-badge max': 'count',
+  'forgo-avatar target': 'href',
   'forgo-card media-position': 'slot:media',
   'forgo-card heading': '!slot:header',
   'forgo-form-field label': '!slot:label',
