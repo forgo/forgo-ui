@@ -294,6 +294,30 @@ suite('forgo-drawer', api => {
     await expect(() => document.activeElement?.id).toBe('opener');
   });
 
+  test('modal changed while open: it blocks the page, or lets it go, at once; nobody hears it close', async ({ mount, user, expect }) => {
+    await mount('<button id=out>out</button><forgo-drawer modal="false" label="D"><button id=a>a</button><button id=b>b</button></forgo-drawer><button id=after>after</button>');
+    const d = document.querySelector('forgo-drawer'), dialog = d.shadowRoot.querySelector('dialog'), said = [], at = () => document.activeElement.id;
+    for (const type of ['open', 'close']) d.addEventListener(type, () => said.push(type));
+    d.show();
+    document.getElementById('b').focus();
+    d.setAttribute('modal', 'true');
+    await expect(() => [dialog.matches(':modal'), d.open, at()]).toEqual([true, true, 'b']);
+    await user.press('Tab');
+    await expect(() => d.contains(document.activeElement)).toBe(true);
+    d.setAttribute('modal', 'false');
+    await expect(() => [dialog.matches(':modal'), d.open]).toEqual([false, true]);
+    document.getElementById('b').focus();
+    await user.press('Tab');
+    await expect(() => at()).toBe('after');
+    await new Promise(r => setTimeout(r, 100));
+    await expect(said).toEqual(['open']);
+    document.getElementById('out').focus();
+    d.setAttribute('modal', 'true');
+    await expect(() => d.contains(document.activeElement) || document.activeElement === d).toBe(true);
+    d.hide();
+    await expect(() => said).toEqual(['open', 'close']);
+  });
+
   test('modal="false": focus that already left is not pulled back on close', async ({ mount, user, expect }) => {
     await mount(markup('modal="false"'));
     drawer().show();
