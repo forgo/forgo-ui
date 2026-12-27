@@ -9,12 +9,14 @@
  *       "1.204" is read the way its column is written; where that doesn't tell, the locale's way.
  *   readColumn(texts, { type })          when it's known already: what can't be read is null
  *   compareValues(type, { locale, descending })   for sort(); empty ones come last either way
+ *   passes(value, text, filter), hasWords(foldText(text), query)      filtering and searching, see below
  *   missingDecimals(['1.5', '20', '3.25']) → ['0', '.00', '']      what each lacks to line up with the
  *       longest, or null when they already do or something follows the number
  */
 const EMPTY = /^[\s–—-]*$/;
 const NUMBER = /^([^\d(+\-−.,]*)([(+\-−]?)([^\d(.,]{0,3}?)([\d.,'’\s\u00a0\u202f]*\d[\d.,'’]*)\)?(.*)$/u;
 const ISO = /^[+-]?\d{4,6}-\d\d(-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?)?$/;
+const DAY = /^\d{4}-\d\d-\d\d$/;
 const tidy = s => s.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
 function split(text) {
@@ -53,7 +55,7 @@ export function readColumn(texts, { type, locale } = {}) {
   const as = { type: 'text', values: said.map((t, i) => (full[i] ? tidy(t) : null)), decimal: null };
   if (type === 'text' || (!type && !full.includes(true))) return as;
   if (type !== 'number' && said.every((t, i) => !full[i] || ISO.test(t.trim()))) type = 'date';
-  if (type === 'date') return { type, values: said.map((t, i) => { const at = full[i] ? Date.parse(t.trim().replace(' ', 'T')) : NaN; return Number.isNaN(at) ? null : at; }), decimal: null };
+  if (type === 'date') return { type, values: said.map((t, i) => { const when = full[i] ? Date.parse(DAY.test(t.trim()) ? `${t.trim()}T00:00` : t.trim().replace(' ', 'T')) : NaN; return Number.isNaN(when) ? null : when; }), decimal: null };
   const parts = said.map((t, i) => (full[i] ? split(t) : null));
   if (!type) {
     const real = parts.filter((p, i) => full[i]);
@@ -80,3 +82,24 @@ export function missingDecimals(texts, decimal = '.') {
   if (!most || counts.every(n => n === most)) return null;
   return tails.map(n => (n === null || n === most ? '' : (n ? '' : decimal) + '0'.repeat(most - n)));
 }
+
+/**
+ * Does a cell pass a filter? `value` is what readColumn gave (or a row's own), `text` what it shows.
+ *   { values: ['Ada', 'Grace'] }   it shows one of these
+ *   { from: 10, to: 20 }           within, ends included; either may be left out. Dates: ISO text, a day is all of it
+ *   { contains: 'lace' }           its text has that in it, whatever the case or accents
+ */
+const at = (end, late) => { if (end == null || end === '') return null; if (typeof end === 'string' && DAY.test(end)) { const [y, m, d] = end.split('-').map(Number); return late ? new Date(y, m - 1, d + 1).getTime() - 1 : new Date(y, m - 1, d).getTime(); } return Number(end); };
+const plain = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+export function passes(value, text, filter) {
+  if (!filter) return true;
+  if (filter.values) return filter.values.includes(tidy(String(text ?? '')));
+  if (filter.contains) return plain(text).includes(plain(filter.contains).trim());
+  const from = at(filter.from, false), to = at(filter.to, true);
+  if (from === null && to === null) return true;
+  const v = value instanceof Date ? value.getTime() : value;
+  return typeof v === 'number' && !Number.isNaN(v) && (from === null || v >= from) && (to === null || v <= to);
+}
+/** Every word of the search somewhere in the text? */
+export function hasWords(folded, query) { return plain(query).split(/\s+/).filter(Boolean).every(w => folded.includes(w)); }
+export { plain as foldText, tidy as tidyText };

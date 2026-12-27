@@ -1,13 +1,13 @@
 import '../../src/index.js';
 import { suite } from '../harness/core.js';
-import { a11yContract, lifecycleContract } from '../harness/conformance.js';
+import { a11yContract, focusFlowContract, lifecycleContract } from '../harness/conformance.js';
 
 const ROWS = [['1042', 'Ada', '€21.00'], ['1043', 'Grace', '€1,204.50'], ['999', 'Alan', '€3']];
 const T = (a = '', { rows = ROWS, head = ['Order', 'Customer', 'Total'], foot = '', caption = '<caption>Orders</caption>' } = {}) =>
   `<forgo-table ${a}><table>${caption}<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>${foot}</table></forgo-table>`;
 const col = (h, i) => [...h.table.tBodies[0].rows].map(r => r.cells[i].textContent);
 const css = (el, p) => getComputedStyle(el).getPropertyValue(p);
-const th = (h, i) => h.table.tHead.rows[0].cells[i], button = (h, i) => th(h, i).querySelector('.forgo-sort');
+const th = (h, i) => [...h.table.tHead.rows[0].cells].filter(c => !c.classList.contains('forgo-lead'))[i], button = (h, i) => th(h, i).querySelector('.forgo-sort');
 const note = h => h.shadowRoot.querySelector('.note'), scroller = h => h.shadowRoot.querySelector('.scroller');
 const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -55,6 +55,17 @@ suite('forgo-table', api => {
     await expect(() => col(h, 1)).toEqual(['Tuesday', 'New Year']);
     h.table.tBodies[0].insertAdjacentHTML('beforeend', '<tr><td><data value="2">two</data></td><td><time datetime="2026-02-01">February</time></td></tr>');
     await expect(() => col(h, 1)).toEqual(['Tuesday', 'February', 'New Year']);
+  });
+
+  test('a row you put first stays first, until it is sorted; then unsorted, all are as they came', async ({ mount, expect }) => {
+    const h = await mount(T('sortable'));
+    h.table.tBodies[0].insertAdjacentHTML('afterbegin', '<tr><td>5</td><td>Zoe</td><td>€2</td></tr>');
+    await settle();
+    await expect(col(h, 1)).toEqual(['Zoe', 'Ada', 'Grace', 'Alan']);
+    h.sort = { column: 1, direction: 'ascending' };
+    await expect(() => col(h, 1)).toEqual(['Ada', 'Alan', 'Grace', 'Zoe']);
+    h.sort = null;
+    await expect(() => col(h, 1)).toEqual(['Zoe', 'Ada', 'Grace', 'Alan']);
   });
 
   test('sorting elsewhere: prevented, the rows stay and the heading shows it', async ({ mount, user, expect }) => {
@@ -137,7 +148,7 @@ suite('forgo-table', api => {
 
   test('nothing in it, and waiting for it', async ({ mount, expect }) => {
     const h = await mount(T('empty-text="No orders"', { rows: [] })), none = () => h.shadowRoot.querySelector('.empty').checkVisibility();
-    await expect(() => [none(), h.matches(':state(empty)'), h.shadowRoot.querySelector('.empty').textContent]).toEqual([true, true, 'No orders']);
+    await expect(() => [none(), h.matches(':state(empty)'), h.shadowRoot.querySelector('slot[name=empty]').textContent]).toEqual([true, true, 'No orders']);
     h.loading = true;
     await expect(() => [none(), h.table.getAttribute('aria-busy'), h.table.querySelectorAll('.forgo-wait td').length]).toEqual([false, 'true', 15]);
     h.table.tBodies[0].insertAdjacentHTML('beforeend', '<tr><td>1</td><td>2</td><td>3</td></tr>');
@@ -165,5 +176,211 @@ suite('forgo-table', api => {
     document.getElementById('b2').focus();
     h.sort = { column: 0, direction: 'ascending' };
     await expect(() => [col(h, 0), document.activeElement.id]).toEqual([['1', '2'], 'b2']);
+  });
+
+  /* ── working with rows ── */
+  const PEOPLE = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, who: ['Ada', 'Grace', 'Alan', 'Radia'][i % 4] + ' ' + (i + 1), city: ['Oslo', 'Lima', 'Kraków'][i % 3], age: 20 + (i * 7) % 50, born: new Date(2000, 0, i + 1) }));
+  const COLS = [{ key: 'who', label: 'Name' }, { key: 'city', label: 'City' }, { key: 'age', label: 'Age' }, { key: 'born', label: 'Born' }];
+  const code = async (mount, attrs, more = {}) => { const h = await mount(`<forgo-table ${attrs}></forgo-table>`); Object.assign(h, { columns: COLS, rows: PEOPLE, ...more }); await settle(); return h; };
+  const seen = h => [...h.table.tBodies[0].rows].filter(r => !r.hidden && !r.classList.contains('forgo-detail')), names = h => seen(h).map(r => [...r.cells].find(c => !c.classList.contains('forgo-lead')).textContent);
+  const $ = (h, s) => h.shadowRoot.querySelector(s), box = (h, i) => seen(h)[i].querySelector('.forgo-lead > input'), foot = h => $(h, '.count').textContent;
+  const inner = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
+
+  lifecycleContract(api, { markup: T('sortable filterable resizable selectable'), open: async ({ user }, h) => user.click(th(h, 2).querySelector('.forgo-filter')), isOpen: h => $(h, '.panel').classList.contains('open') });
+
+  test('search: words in any order, whatever the accents; it says how many; nothing found offers a way back', async ({ mount, user, expect }) => {
+    const h = await code(mount, 'searchable');
+    await user.click($(h, '.tools input'));
+    await user.type('krakow ada');
+    await expect(() => [names(h), foot(h)]).toEqual([['Ada 9', 'Ada 21', 'Ada 33', 'Ada 45', 'Ada 57'], '5 rows (60 in all)']);
+    await user.type('zz');
+    await expect(() => [names(h).length, $(h, '.nothing p').textContent, h.matches(':state(empty)')]).toEqual([0, 'Nothing found.', true]);
+    await user.click($(h, '.nothing button'));
+    await expect(() => [names(h).length, h.query, inner() === $(h, '.tools input')]).toEqual([60, '', true]);
+    const own = await mount(T('searchable query="gra"'));
+    await expect(() => names(own)).toEqual(['1043']);
+    own.query = '';
+    await expect(() => names(own)).toEqual(['1042', '1043', '999']);
+  });
+
+  each(['', 'variant="outline"', 'striped', 'selectable'].flatMap(a => ['ltr', 'rtl'].map(dir => ({ a, dir }))), r => `with a filter or without, a heading starts where its column does (${r.a || 'plain'}, ${r.dir})`, async ({ mount, expect }, { a, dir }) => {
+    const start = n => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return dir === 'rtl' ? b.right : b.left; };
+    for (const more of ['', 'sortable', 'sortable filterable', 'filterable']) {
+      const h = await mount(`<div dir="${dir}" style="width:600px">${T(`${a} ${more}`)}</div>`).then(w => w.firstElementChild), word = i => [...(th(h, i).querySelector('.forgo-sort') ?? th(h, i)).childNodes].find(n => n.nodeType === 3 && n.data.trim());
+      const cells = [...h.table.tBodies[0].rows[0].cells].filter(c => !c.classList.contains('forgo-lead'));
+      await expect(() => [more, Math.abs(start(word(1)) - start(cells[1])) < 1]).toEqual([more, true]);
+      h.setAttribute('column-types', 'text');
+      await expect(() => [more, Math.abs(start(word(0)) - start(cells[0])) < 1]).toEqual([more, true]);
+    }
+  });
+
+  test('a filter on a heading: values, from and to, dates; and from code', async ({ mount, user, expect }) => {
+    const h = await code(mount, 'filterable sortable'), filter = i => th(h, i).querySelector('.forgo-filter'), panel = $(h, '.panel');
+    await user.click(filter(1));
+    await expect(() => [panel.classList.contains('open'), panel.getAttribute('aria-label'), [...panel.querySelectorAll('.choice')].map(c => c.textContent)]).toEqual([true, 'Filter City', ['Kraków20', 'Lima20', 'Oslo20']]);
+    await expect(h).toHaveNoA11yViolations();
+    await user.click(panel.querySelector('.choice'));
+    await expect(() => [names(h).length, filter(1).getAttribute('aria-label'), h.filters]).toEqual([20, 'Filter City, on', { city: { values: ['Kraków'] } }]);
+    await user.press('Escape');
+    await expect(() => [panel.classList.contains('open'), inner() === filter(1), filter(1).getAttribute('aria-expanded')]).toEqual([false, true, 'false']);
+    await user.click(filter(2));
+    await user.type('60');
+    await expect(() => seen(h).every(r => Number(r.cells[2].textContent) >= 60) && names(h).length > 0 && names(h).length < 20).toBe(true);
+    h.filters = { born: { from: '2000-01-02', to: '2000-01-03' } };
+    await expect(() => names(h)).toEqual(['Grace 2', 'Alan 3']);
+    h.filters = null;
+    h.filter = r => r.age === 20;
+    await expect(() => names(h)).toEqual(PEOPLE.filter(p => p.age === 20).map(p => p.who));
+  });
+
+  focusFlowContract(api, { markup: '<forgo-table filterable><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>x</td></tr></tbody></table></forgo-table>', open: async ({ user, expect }, h) => { await user.click(th(h, 0).querySelector('.forgo-filter')); await expect(() => $(h, '.panel').classList.contains('open')).toBe(true); }, isOpen: () => $(document.querySelector('forgo-table'), '.panel').classList.contains('open') });
+
+  test('pages: sorted across all of them, back to the first after a search; only the page is in the page', async ({ mount, user, expect }) => {
+    const h = await code(mount, 'sortable searchable page-size="25"'), [back, at, next] = $(h, '.pages').children;
+    await expect(() => [names(h).length, foot(h), at.textContent, back.getAttribute('aria-disabled')]).toEqual([25, '1–25 of 60 rows', 'Page 1 of 3', 'true']);
+    let told = 0;
+    h.addEventListener('page-change', e => { told = e.detail.page; });
+    await user.click(next);
+    await user.click(next);
+    await expect(() => [names(h).length, foot(h), next.getAttribute('aria-disabled'), told, h.page]).toEqual([10, '51–60 of 60 rows', 'true', 3, 3]);
+    await user.click(button(h, 2));
+    await expect(() => [h.page, col(h, 2)[0], foot(h)]).toEqual([1, '20', '1–25 of 60 rows']);
+    const own = await mount(T('page-size="2"'));
+    await expect(() => names(own)).toEqual(['1042', '1043']);
+    own.page = 2;
+    await expect(() => names(own)).toEqual(['999']);
+  });
+
+  test('more as you scroll, and a button for it', async ({ mount, expect }) => {
+    const h = await code(mount, 'page-size="10" paging="scroll" style="height:200px"');
+    await expect(() => [names(h).length, foot(h), $(h, '.more').hidden]).toEqual([10, '10 of 60 rows', false]);
+    $(h, '.more').click();
+    await expect(() => names(h).length >= 20).toBe(true);
+  });
+
+  test('a source is asked for what shows; late answers are dropped; a failure can be tried again', async ({ mount, user, expect }) => {
+    const asked = [];
+    let fail = false;
+    const source = async ({ page, pageSize, sort, query, signal }) => { asked.push([page, sort?.key ?? null, query]); await new Promise(r => setTimeout(r, query === 'a' ? 150 : 20)); if (fail) throw new Error('no'); const all = PEOPLE.filter(p => p.who.toLowerCase().includes(query)); return { rows: all.slice((page - 1) * pageSize, page * pageSize), total: all.length, signal }; };
+    const h = await mount('<forgo-table sortable searchable page-size="5"></forgo-table>');
+    h.columns = COLS;
+    h.source = source;
+    await expect(() => h.matches(':state(busy)') && h.table.querySelectorAll('.forgo-wait tr').length).toBe(5);
+    await expect(() => [names(h).length, foot(h), h.matches(':state(busy)')]).toEqual([5, '1–5 of 60 rows', false]);
+    await user.click($(h, '.pages').lastElementChild);
+    await expect(() => names(h)[0]).toBe('Grace 6');
+    await user.click(button(h, 2));
+    await expect(() => asked.at(-1)).toEqual([1, 'age', '']);
+    await user.click($(h, '.tools input'));
+    await user.type('ada');
+    await expect(() => [foot(h), asked.at(-1)]).toEqual(['1–5 of 15 rows', [1, 'age', 'ada']]);
+    fail = true;
+    h.refresh();
+    h.query = 'grace';
+    await expect(() => $(h, '.nothing p').textContent).toBe('The rows didn’t arrive.');
+    fail = false;
+    await user.click($(h, '.nothing button'));
+    await expect(() => names(h)[0]?.startsWith('Grace')).toBe(true);
+  });
+
+  test('choosing: one, a stretch with Shift, all of them; kept through sorting and pages; a bar with what to do', async ({ mount, user, expect }) => {
+    const h = await code(mount, 'selectable sortable page-size="10"'), all = () => h.table.tHead.querySelector('.forgo-lead > input'), bar = $(h, '.chosen');
+    h.insertAdjacentHTML('beforeend', '<button slot="selection" id="gone">Delete</button>');
+    const told = [];
+    h.addEventListener('selection-change', e => told.push(e.detail.selected.length));
+    await expect(() => [box(h, 0).getAttribute('aria-label'), bar.hidden]).toEqual(['Choose Ada 1', true]);
+    await user.click(box(h, 1));
+    box(h, 4).dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true }));
+    await expect(() => [h.selected.map(r => r.id), bar.hidden, bar.firstElementChild.textContent, all().indeterminate]).toEqual([[2, 3, 4, 5], false, '4 chosen', true]);
+    await expect(h).toHaveNoA11yViolations();
+    await user.click(button(h, 0));
+    await expect(() => h.selected.length).toBe(4);
+    await user.click(all());
+    await expect(() => [h.selected.length, told.at(-1)]).toEqual([60, 60]);
+    await user.click(bar.lastElementChild);
+    await expect(() => [h.selected.length, bar.hidden, inner() === all()]).toEqual([0, true, true]);
+    h.selected = [3, 7];
+    await expect(() => h.selected.map(r => r.who)).toEqual(['Alan 3', 'Alan 7']);
+    h.rows = PEOPLE.slice(0, 5);
+    await expect(() => h.selected.map(r => r.id)).toEqual([3]);
+  });
+
+  test('choosing one of your own rows; without the attribute the boxes go', async ({ mount, user, expect }) => {
+    const h = await mount(T('selectable="one" sortable'));
+    await user.click(box(h, 0));
+    await user.click(box(h, 2));
+    await expect(() => [h.selected.length, h.selected[0] === seen(h)[2], box(h, 0).checked, h.table.tHead.querySelector('.forgo-lead > input')]).toEqual([1, true, false, null]);
+    await user.click(button(h, 2));
+    await expect(() => col(h, 3)).toEqual(['€3', '€21.00', '€1,204.50']);
+    h.removeAttribute('selectable');
+    await expect(() => h.querySelector('.forgo-lead')).toBe(null);
+  });
+
+  test('a row opens: yours, followed by its details; from code, made when it opens; it moves with its row', async ({ mount, user, expect }) => {
+    const h = await mount('<forgo-table sortable><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>2</td><td>x</td></tr><tr class="forgo-detail"><td colspan="2">More about two</td></tr><tr><td>1</td><td>y</td></tr></tbody></table></forgo-table>');
+    const detail = h.querySelector('.forgo-detail'), open = h.querySelector('.forgo-open');
+    await expect(() => [detail.hidden, h.querySelectorAll('.forgo-open').length, open.getAttribute('aria-label'), open.getAttribute('aria-expanded')]).toEqual([true, 1, 'More about 2', 'false']);
+    let told = null;
+    h.addEventListener('row-toggle', e => { told = e.detail.open; });
+    await user.click(open);
+    await expect(() => [detail.hidden, open.getAttribute('aria-expanded'), told, detail.cells[0].colSpan]).toEqual([false, 'true', true, 3]);
+    await user.click(button(h, 0));
+    await expect(() => [...h.table.tBodies[0].rows].map(r => r.textContent)).toEqual(['1y', '2x', 'More about two']);
+    let made = 0;
+    const c = await code(mount, '', { detail: r => { made++; return r.id === 2 ? null : `About ${r.who}`; } });
+    await expect(() => seen(c).slice(0, 3).map(r => !!r.querySelector('.forgo-open'))).toEqual([true, false, true]);
+    c.toggleRow(PEOPLE[0]);
+    await expect(() => c.table.querySelector('.forgo-detail').textContent).toBe('About Ada 1');
+  });
+
+  test('columns: hidden and moved from a menu, by keyboard too; kept under a name', async ({ mount, user, expect }) => {
+    localStorage.removeItem('forgo-table:spec');
+    try {
+      const h = await code(mount, 'reorderable sortable remember="spec"'), panel = $(h, '.panel'), heads = () => [...h.table.tHead.rows[0].cells].filter(c => c.checkVisibility()).map(c => c.textContent);
+      await user.click($(h, '.columns'));
+      await user.click(panel.querySelectorAll('.grow')[1]);
+      await expect(() => heads()).toEqual(['Name', 'Age', 'Born']);
+      panel.querySelector('[data-column="0"] .down').focus();
+      await user.press('Enter');
+      await expect(() => [h._order.join(), inner().getAttribute('aria-label')]).toEqual(['1,0,2,3', 'Move Name later']);
+      await user.press('Enter');
+      await expect(() => [heads(), names(h)[0], inner().getAttribute('aria-label')]).toEqual([['Age', 'Name', 'Born'], 'Oslo', 'Move Name later']);
+      await user.press('Escape');
+      await user.click([...h.table.tHead.rows[0].cells].find(c => c.textContent === 'Age').querySelector('.forgo-sort'));
+      await expect(() => [h.sort.key, seen(h)[0].cells[1].textContent]).toEqual(['age', '20']);
+      const again = await code(mount, 'reorderable sortable remember="spec"');
+      await expect(() => [[...again.table.tHead.rows[0].cells].filter(c => c.checkVisibility()).map(c => c.textContent), again.sort?.key]).toEqual([['Age', 'Name', 'Born'], 'age']);
+    } finally { localStorage.removeItem('forgo-table:spec'); }
+  });
+
+  test('a heading dragged past another changes places; your own rows follow, new ones too; it is no press on it', async ({ mount, user, expect }) => {
+    const h = await mount(`<div style="width:600px">${T('reorderable sortable')}</div>`).then(w => w.firstElementChild);
+    await user.drag(button(h, 0), { x: 330, y: 0 });
+    await expect(() => [[...h.table.tHead.rows[0].cells].map(c => c.textContent), [...h.table.tBodies[0].rows[0].cells].map(c => c.textContent), h.sort]).toEqual([['Customer', 'Order', 'Total'], ['Ada', '1042', '€21.00'], null]);
+    h.table.tBodies[0].insertAdjacentHTML('beforeend', '<tr><td>7</td><td>Radia</td><td>€1</td></tr>');
+    await expect(() => [...h.table.tBodies[0].rows[3].cells].map(c => c.textContent)).toEqual(['Radia', '7', '€1']);
+    h.sort = { column: 0, direction: 'ascending' };
+    await expect(() => h.table.tBodies[0].rows[0].cells[1].textContent).toBe('7');
+  });
+
+  test('widths: dragged, or Shift and an arrow on the heading; Enter on the line goes back to its own', async ({ mount, user, expect }) => {
+    const h = await mount(`<div style="width:600px">${T('resizable sortable')}</div>`).then(w => w.firstElementChild), size = i => th(h, i).querySelector('.forgo-size'), wide = i => th(h, i).offsetWidth, was = wide(0);
+    await user.drag(size(0), { x: 60, y: 0 });
+    await expect(() => [Math.abs(wide(0) - was - 60) <= 2, h.matches(':state(sized)'), h.matches(':state(scrolls)')]).toEqual([true, true, true]);
+    button(h, 1).focus();
+    const now = wide(1);
+    await user.press('Shift+ArrowRight');
+    await expect(() => wide(1) - now).toBe(16);
+    await expect(() => [size(1).getAttribute('role'), size(1).getAttribute('aria-label'), size(1).tabIndex]).toEqual(['separator', 'Width of Customer', -1]);
+    await expect(h).toHaveNoA11yViolations();
+  });
+
+  test('everything at once still adds up', async ({ mount, expect }) => {
+    const h = await code(mount, 'selectable sortable filterable resizable reorderable searchable page-size="10" sticky="both" striped narrow="hide"', { detail: r => r.who });
+    await expect(h).toHaveNoA11yViolations();
+    await expect(() => [names(h).length, h.table.tHead.rows[0].cells.length, seen(h)[0].cells.length]).toEqual([10, 5, 5]);
+    h.toggleRow(PEOPLE[1], true);
+    h.selected = [2];
+    await expect(() => [h.table.querySelectorAll('.forgo-detail').length, box(h, 1).checked]).toEqual([1, true]);
   });
 });

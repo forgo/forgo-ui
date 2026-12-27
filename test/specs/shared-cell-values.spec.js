@@ -1,5 +1,5 @@
 import { suite } from '../harness/core.js';
-import { compareValues, missingDecimals, readColumn } from '../../src/shared/cell-values.js';
+import { compareValues, foldText, hasWords, missingDecimals, passes, readColumn } from '../../src/shared/cell-values.js';
 
 const read = (texts, o = { locale: 'en-US' }) => { const { type, values } = readColumn(texts, o); return [type, values]; };
 suite('shared/cell-values', ({ test, each }) => {
@@ -42,5 +42,16 @@ suite('shared/cell-values', ({ test, each }) => {
     await expect(missingDecimals(['1.5', '20', '3.25', ''])).toEqual(['0', '.00', '', '']);
     await expect(missingDecimals(['1,5', '20'], ',')).toEqual(['', ',0']);
     await expect([missingDecimals(['1.50', '2.25']), missingDecimals(['1', '2']), missingDecimals(['1.5%', '2%'])]).toEqual([null, null, null]);
+  });
+
+  test('filters: chosen values, from and to with whole days, text whatever its accents; words in any order', async ({ expect }) => {
+    await expect(['Ada', ' Ada ', 'Grace'].map(t => passes(null, t, { values: ['Ada'] }))).toEqual([true, true, false]);
+    await expect([9, 10, 20, 21, null].map(v => passes(v, '', { from: 10, to: 20 }))).toEqual([false, true, true, false, false]);
+    await expect([passes(5, '', { from: '' }), passes(5, '', { to: '4' })]).toEqual([true, false]);
+    const { values } = readColumn(['2026-03-10', '2026-03-10T23:30', '2026-03-11']);
+    await expect(values.map(v => passes(v, '', { from: '2026-03-10', to: '2026-03-10' }))).toEqual([true, true, false]);
+    await expect(passes(new Date(2026, 2, 10, 9), '', { from: '2026-03-10', to: '2026-03-10' })).toBe(true);
+    await expect([passes(null, 'Éclair', { contains: 'ecl' }), passes(null, 'Rye', { contains: 'ecl' })]).toEqual([true, false]);
+    await expect(['slips print', 'print x', ''].map(q => hasWords(foldText('Print the Slips'), q))).toEqual([true, false, true]);
   });
 });
