@@ -12077,7 +12077,7 @@
           "tagName": "forgo-table",
           "customElement": true,
           "summary": "Your own <table>, made better: sorted by its headings, with headings that stay, numbers that line up, and an answer for narrow screens.",
-          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it columns and rows from code, and it makes the same table:\n  table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',\n                     format: { style: 'currency', currency: 'EUR' } }];\n  table.rows = orders;\nA column has key, label, and if you like: type, format (Intl.NumberFormat or DateTimeFormat\noptions, or a function of value and row), cell (a function of the row that gives text or a node),\nwidth, align (\"start\", \"center\", \"end\") and total (\"sum\", \"average\", \"count\", text, or a function\nof the rows). Rows keep their place in the page as long as their id does (row-key).",
+          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it columns and rows from code, and it makes the same table:\n  table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',\n                     format: { style: 'currency', currency: 'EUR' } }];\n  table.rows = orders;\nA column has key, label, and if you like: type, format (Intl.NumberFormat or DateTimeFormat\noptions, or a function of value and row), cell (a function of the row that gives text or a node),\nwidth, align (\"start\", \"center\", \"end\"), filter (\"values\", \"contains\", \"range\" or false) and total (\"sum\", \"average\", \"count\", text, or a function\nof the rows). Rows keep their place in the page as long as their id does (row-key).\n\nWorking with rows: `selectable` puts a box before each, and what you put in slot=\"selection\" shows\nwhile some are chosen. `searchable` and `filterable` give a search field and a filter on each\nheading; or set `query`, `filters` or `filter` (a function of the row) from controls of your own.\n`page-size` shows a page at a time, `resizable`, `reorderable` and `column-menu` let people\narrange the columns, and `remember` keeps that in their browser. A row can open: give `detail`, a\nfunction of the row, or follow a <tr> of yours with one of class=\"forgo-detail\".\n\nFor more rows than you'd send at once, a source gets what's asked for, one page at a time:\n  table.source = async ({ page, pageSize, sort, query, filters, signal }) => ({ rows, total });",
           "attributes": [
             {
               "name": "sortable",
@@ -12175,6 +12175,85 @@
               },
               "default": "id",
               "description": "The field that tells rows from code apart."
+            },
+            {
+              "name": "selectable",
+              "type": {
+                "text": "'many'|'one'"
+              },
+              "description": "Rows can be chosen: any number, or one. Alone it means many."
+            },
+            {
+              "name": "searchable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A search field above it."
+            },
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's searched for: rows with every word of it somewhere."
+            },
+            {
+              "name": "filterable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A filter on each heading: a list of values, from and to, or a word in it."
+            },
+            {
+              "name": "page-size",
+              "type": {
+                "text": "number"
+              },
+              "description": "Rows shown at a time."
+            },
+            {
+              "name": "page",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The page shown."
+            },
+            {
+              "name": "paging",
+              "type": {
+                "text": "'pages'|'scroll'"
+              },
+              "default": "pages",
+              "description": "Buttons to go from page to page, or more as you scroll."
+            },
+            {
+              "name": "resizable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Columns can be made wider and narrower: drag, or Shift with ← and → on a heading."
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Columns can be moved: drag a heading, or use the menu of columns."
+            },
+            {
+              "name": "column-menu",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A menu above it, to hide columns and bring them back."
+            },
+            {
+              "name": "remember",
+              "type": {
+                "text": "string"
+              },
+              "description": "A name to keep widths, order, hidden columns and sorting under, in the browser."
             }
           ],
           "members": [
@@ -12212,6 +12291,62 @@
             },
             {
               "kind": "field",
+              "name": "source",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "({ page, pageSize, sort, query, filters, signal }) → { rows, total } or rows, or a promise of them. It then searches, filters and sorts."
+            },
+            {
+              "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's searched for."
+            },
+            {
+              "kind": "field",
+              "name": "page",
+              "type": {
+                "text": "number"
+              },
+              "description": "The page shown, from 1."
+            },
+            {
+              "kind": "field",
+              "name": "filters",
+              "type": {
+                "text": "object"
+              },
+              "description": "The headings' filters, by key, or by number from 0: { total: { from: 10 }, who: { values: ['Ada'] }, note: { contains: 'x' } }."
+            },
+            {
+              "kind": "field",
+              "name": "filter",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "A filter of your own: gets a row (or a <tr>), says whether it shows."
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "Array"
+              },
+              "description": "The chosen rows (your <tr>s, or rows from code). Settable, with rows or their keys."
+            },
+            {
+              "kind": "field",
+              "name": "detail",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "What a row from code shows when it opens: gets the row, gives text or a node, or null for nothing to open."
+            },
+            {
+              "kind": "field",
               "name": "table",
               "type": {
                 "text": "HTMLTableElement|null"
@@ -12222,10 +12357,32 @@
               "kind": "method",
               "name": "refresh",
               "signature": "refresh()",
-              "description": "Look again, after changing a row from code in place."
+              "description": "Look again, after changing a row from code in place; ask the source again."
+            },
+            {
+              "kind": "method",
+              "name": "toggleRow",
+              "signature": "toggleRow(row,",
+              "description": "force?) - Open or close a row that has more to show."
             }
           ],
           "events": [
+            {
+              "name": "selection-change",
+              "description": "Rows were chosen or let go (detail { selected })."
+            },
+            {
+              "name": "filter-change",
+              "description": "Someone searched or filtered (detail { query, filters })."
+            },
+            {
+              "name": "page-change",
+              "description": "Another page (detail { page })."
+            },
+            {
+              "name": "row-toggle",
+              "description": "A row opened or closed (detail { row, open })."
+            },
             {
               "name": "sort",
               "description": "A heading was pressed (cancelable; detail { column, key, label, direction }). Prevent it to sort elsewhere: the heading still shows it."
@@ -12235,6 +12392,14 @@
             {
               "name": "",
               "description": "Your <table>."
+            },
+            {
+              "name": "toolbar",
+              "description": "Controls above it, beside the search."
+            },
+            {
+              "name": "selection",
+              "description": "What to do with the chosen rows: shows while there are any."
             },
             {
               "name": "empty",
@@ -12249,6 +12414,26 @@
             {
               "name": "scroller",
               "description": "What scrolls."
+            },
+            {
+              "name": "toolbar",
+              "description": "Above the table."
+            },
+            {
+              "name": "search",
+              "description": "The search field."
+            },
+            {
+              "name": "panel",
+              "description": "A heading's filter, or the menu of columns."
+            },
+            {
+              "name": "selection",
+              "description": "The bar for the chosen rows."
+            },
+            {
+              "name": "footer",
+              "description": "Below the table: how many, and the pages."
             },
             {
               "name": "note",
@@ -12346,6 +12531,18 @@
             {
               "name": "scrolled",
               "description": "It's scrolled away from its start."
+            },
+            {
+              "name": "busy",
+              "description": "Rows are on their way."
+            },
+            {
+              "name": "sized",
+              "description": "Someone changed a column's width."
+            },
+            {
+              "name": "slot-toolbar",
+              "description": "There's something in the toolbar."
             },
             {
               "name": "cards",

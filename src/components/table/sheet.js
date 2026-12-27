@@ -10,9 +10,9 @@
  * attribute, and rows you add later are right at once.
  */
 import { pageSheet } from '../../shared/page-sheet.js';
-import { focusInside, tint } from '../../shared/look.js';
-import { row } from '../../shared/kinds.js';
-import { panelPad, space } from '../../shared/shape.js';
+import { focusInside, focusLine, focusRing, hoverBg, on, rest, tint } from '../../shared/look.js';
+import { mark, row } from '../../shared/kinds.js';
+import { panelPad, radiusBox, space } from '../../shared/shape.js';
 
 export const COLUMNS = 40;          // more than that and the rest are plain
 const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))', MUTED = 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))';
@@ -25,12 +25,25 @@ const T = 'forgo-table > table', ROW = `${T} > :is(thead, tbody, tfoot) > tr`, C
 const when = s => `forgo-table:where(${s}) > table`;
 /* CSS says the direction of an arrow with a picture; this one takes the text's color */
 const ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E")`;
+const mask = d => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='STROKE' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='${d}'/%3E%3C/svg%3E")`.replace('STROKE', '2.5');
+const CHECK = mask('M20 6 9 17l-5-5'), DASH = mask('M5 12h14'), CHEVRON = mask('m9 18 6-6-6-6'), FUNNEL = mask('M3 5h18l-7 8.5V20l-4-2v-4.5Z');
+/** A checkbox or radio of the browser's own, in the theme's marks. */
+export const checkStyles = sel => `
+  ${sel} { appearance: none; flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 16px; height: 16px; margin: 0; border: ${mark.borderWidth} solid ${mark.border}; border-radius: min(${mark.radius}, 5px); background: ${mark.bg}; box-shadow: ${mark.shadow}; cursor: pointer; }
+  ${sel}[type="radio"] { border-radius: 50%; }
+  ${sel}:is(:checked, :indeterminate) { background: ${mark.bgChecked}; border-color: ${mark.bgChecked}; box-shadow: ${mark.shadowChecked}; }
+  ${sel}::after { content: ""; width: 12px; height: 12px; background: ${on('accent')}; mask: ${CHECK} center / contain no-repeat; opacity: 0; }
+  ${sel}[type="radio"]::after { width: 6px; height: 6px; border-radius: 50%; mask: none; }
+  ${sel}:is(:checked, :indeterminate)::after { opacity: 1; }
+  ${sel}:indeterminate:not([type="radio"])::after { mask-image: ${DASH}; }
+  ${sel}:focus-visible { ${focusRing()} }
+  ${sel}:disabled { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }`;
 const each = f => Array.from({ length: COLUMNS }, (_, i) => f(i + 1)).join('\n');
 
 export const dressTable = pageSheet(`
   ${T} { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; color: var(--forgo-table-fg, ${FG}); font-size: var(--forgo-table-font-size, var(--_text, 0.875rem)); line-height: 1.45; }
   ${T} > caption { caption-side: top; padding: 0 0 ${space(10)}; text-align: start; font-weight: var(--forgo-weight-strong, 600); color: ${FG}; }
-  ${CELL} { --_end: var(--forgo-table-pad-x, var(--_x)); box-sizing: border-box; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--forgo-table-pad-x, var(--_x)) calc(var(--_end) + var(--_lack, 0px)); text-align: start; vertical-align: baseline; border: 0 solid ${LINE}; background: ${BG}; }
+  ${CELL} { --_start: var(--forgo-table-pad-x, var(--_x)); --_end: var(--forgo-table-pad-x, var(--_x)); box-sizing: border-box; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--_start) calc(var(--_end) + var(--_lack, 0px)); text-align: start; vertical-align: baseline; border: 0 solid ${LINE}; background: ${BG}; }
   ${BODY} > td { min-width: 6ch; }
   ${T} > thead > tr > th { vertical-align: bottom; background: ${HEAD}; color: var(--forgo-table-head-fg, ${MUTED}); font-size: var(--forgo-table-head-font-size, max(12px, 0.94em)); font-weight: var(--forgo-table-head-weight, var(--forgo-weight-strong, 600));
     text-transform: var(--forgo-table-head-case, none); letter-spacing: var(--forgo-table-head-tracking, normal); white-space: nowrap; border-block-end-width: ${WIDTH}; }
@@ -49,16 +62,16 @@ export const dressTable = pageSheet(`
   ${when('[lines="grid"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td) + :is(th, td) { border-inline-start-width: ${WIDTH}; }
 
   /* a color over the cell's own, so a column that stays in place keeps covering what goes under it */
-  ${when('[striped]')} > tbody > tr:nth-child(even of :not([hidden])) > :is(th, td) { background: linear-gradient(var(--_tint) 0 0), ${BG}; --_tint: var(--forgo-table-stripe-bg, ${tint('neutral', '7%')}); }
+  ${when('[striped]')} > tbody > tr:nth-child(even of :not([hidden], .forgo-detail)) > :is(th, td) { background: linear-gradient(var(--_tint) 0 0), ${BG}; --_tint: var(--forgo-table-stripe-bg, ${tint('neutral', '7%')}); }
   ${when('[hover]')} > tbody > tr:hover > :is(th, td) { background: linear-gradient(${row.bgHighlighted} 0 0), ${BG}; }
 
   /* in a frame everything stands off from it, by more where its corners are round */
   ${when('[variant="outline"], [variant="soft"]')} > caption { padding: ${panelPad('var(--_y)', RADIUS)} ${panelPad('var(--_x)', RADIUS)}; }
-  ${when('[variant="outline"], [variant="soft"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child), ${when('[variant="outline"], [variant="soft"]')} > thead > tr > th:first-child > .forgo-sort { padding-inline-start: ${panelPad('var(--_x)', RADIUS)}; }
+  ${when('[variant="outline"], [variant="soft"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { --_start: ${panelPad('var(--_x)', RADIUS)}; }
   ${when('[variant="outline"], [variant="soft"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:last-child) { --_end: ${panelPad('var(--_x)', RADIUS)}; }
 
   /* flush with the text around it, where nothing shows an edge */
-  ${when(':not([variant="outline"], [variant="soft"], [striped], [hover], [lines="grid"])')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { padding-inline-start: 0; }
+  ${when(':not([variant="outline"], [variant="soft"], [striped], [hover], [lines="grid"])')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:first-child) { --_start: 0px; }
   ${when(':not([variant="outline"], [variant="soft"], [striped], [hover], [lines="grid"])')} > :is(thead, tbody, tfoot) > tr > :is(th, td):where(:last-child) { --_end: 0px; }
 
   ${when('[sticky]:not([sticky="column"])')} > thead { position: sticky; inset-block-start: var(--forgo-table-sticky-top, 0px); z-index: 3; }
@@ -70,10 +83,9 @@ export const dressTable = pageSheet(`
   /* a heading that sorts is a button that fills its cell */
   ${T} > thead > tr > th:has(> .forgo-sort) { padding: 0; }
   ${T} > thead > tr > th > .forgo-sort {
-    display: flex; align-items: flex-end; gap: ${space(4)}; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: var(--forgo-table-pad-y, var(--_y)) var(--forgo-table-pad-x, var(--_x)); border: 0; border-radius: 0; background: none; color: inherit;
+    display: flex; align-items: flex-end; gap: ${space(4)}; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding-block: var(--forgo-table-pad-y, var(--_y)); padding-inline: var(--_start) var(--_end); border: 0; border-radius: 0; background: none; color: inherit;
     font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; white-space: inherit; cursor: pointer; justify-content: var(--_j, flex-start);
   }
-  ${T} > thead > tr > th:last-child > .forgo-sort { padding-inline-end: var(--_end); }
   ${each(n => `${T} > thead > tr > th:nth-child(${n}) > .forgo-sort { --_j: var(--_j${n}); flex-direction: var(--_f${n}, row); }`)}
   ${T} > thead > tr > th > .forgo-sort::after { content: ""; flex: none; width: 1em; height: 1em; margin-block-end: 0.2em; background: currentColor; mask: ${ARROW} center / contain no-repeat; opacity: 0; transition: opacity var(--forgo-transition, 150ms ease), rotate var(--forgo-transition, 150ms ease); }
   ${T} > thead > tr > th > .forgo-sort:hover { color: ${FG}; }
@@ -82,12 +94,54 @@ export const dressTable = pageSheet(`
   ${T} > thead > tr > th:is([aria-sort="ascending"], [aria-sort="descending"]) { color: var(--forgo-table-head-fg-sorted, ${FG}); }
   ${T} > thead > tr > th:is([aria-sort="ascending"], [aria-sort="descending"]) > .forgo-sort::after { opacity: 1; }
   ${T} > thead > tr > th[aria-sort="ascending"] > .forgo-sort::after { rotate: 180deg; }
-  ${when(':not([variant="outline"], [variant="soft"], [striped], [hover], [lines="grid"])')} > thead > tr > th:first-child > .forgo-sort { padding-inline-start: 0; }
+
+  ${CELL}[hidden] { display: none; }
+  ${ROW}[hidden] { display: none; }
+
+  /* filters, widths and moving columns */
+  ${T} > thead > tr > th:has(> .forgo-filter) > .forgo-sort { display: inline-flex; width: auto; padding-inline: 0; margin-inline-start: var(--_start); vertical-align: bottom; }
+  ${T} > thead > tr > th > .forgo-filter + .forgo-sort { margin-inline: 0 var(--_end); }
+  ${T} > thead > tr > th > .forgo-filter { display: inline-grid; place-items: center; box-sizing: border-box; width: 22px; height: 22px; margin: 0 2px calc(var(--forgo-table-pad-y, var(--_y)) - 2px); padding: 0; border: 0; border-radius: ${radiusBox}; background: none; color: inherit; vertical-align: bottom; cursor: pointer; }
+  ${T} > thead > tr > th:not(:has(> .forgo-sort)) > .forgo-filter { margin-block: -3px; vertical-align: middle; }
+  ${T} > thead > tr > th > .forgo-filter::after { content: ""; width: 13px; height: 13px; background: currentColor; mask: ${FUNNEL} center / contain no-repeat; opacity: 0.55; }
+  ${T} > thead > tr > th > .forgo-filter:is(:hover, [aria-expanded="true"]) { background: ${hoverBg}; color: ${FG}; }
+  ${T} > thead > tr > th > .forgo-filter.forgo-on { color: ${rest('accent')}; }
+  ${T} > thead > tr > th > .forgo-filter.forgo-on::after { opacity: 1; background: linear-gradient(currentColor 0 0); mask-image: ${FUNNEL}; }
+  ${T} > thead > tr > th > .forgo-filter:focus-visible { ${focusRing()} outline-offset: 0; }
+  ${T} > thead > tr > th:has(> .forgo-size) { position: relative; }
+  ${T} > thead > tr > th > .forgo-size { position: absolute; inset-block: 0; inset-inline-end: -4px; z-index: 1; width: 9px; cursor: col-resize; touch-action: none; }
+  ${T} > thead > tr > th:last-child > .forgo-size { inset-inline-end: 0; }
+  ${T} > thead > tr > th > .forgo-size::after { content: ""; position: absolute; inset-block: 25%; inset-inline-start: 4px; width: 1px; background: ${LINE}; }
+  ${T} > thead > tr > th > .forgo-size:is(:hover, .forgo-on)::after { inset-block: 0; width: 2px; background: ${rest('accent')}; }
+  ${T} > thead > tr > th > .forgo-size:focus-visible { outline: none; }
+  ${T} > thead > tr > th > .forgo-size:focus-visible::after { inset-block: 0; width: 1px; ${focusLine} }
+  ${T} > thead > tr > th.forgo-moving { opacity: 0.5; }
+  ${when(':state(sized)')} { table-layout: fixed; width: max(100%, var(--_sum, 0px)); }
+  ${when(':state(sized)')} > :is(thead, tbody, tfoot) > tr > :is(th, td) { overflow-wrap: anywhere; min-width: 0; }
+  ${when(':state(sized)')} > thead > tr > th { overflow: clip; text-overflow: ellipsis; overflow-clip-margin: 5px; }
+  ${each(n => `${when(':state(sized)')} > thead > tr > :is(th, td):nth-child(${n}) { width: var(--_s${n}, auto); }`)}
+
+  /* the cell in front: a box to choose the row, an arrow to open it */
+  ${ROW} > .forgo-lead { width: 1px; white-space: nowrap; min-width: 0; padding-inline-end: ${space(4)}; vertical-align: middle; }
+  ${when(':state(sized)')} > thead > tr > .forgo-lead { width: var(--_lead, 40px); }
+  ${ROW} > .forgo-lead > :is(input, button) { vertical-align: middle; }
+  ${ROW} > .forgo-lead > button + input, ${ROW} > .forgo-lead > input + button { margin-inline-start: ${space(4)}; }
+  ${checkStyles(`${ROW} > .forgo-lead > input`)}
+  ${ROW} > .forgo-lead > .forgo-open { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: ${radiusBox}; background: none; color: ${MUTED}; cursor: pointer; }
+  ${ROW} > .forgo-lead > .forgo-open::after { content: ""; width: 14px; height: 14px; background: currentColor; mask: ${CHEVRON} center / contain no-repeat; transition: rotate var(--forgo-transition, 150ms ease); }
+  ${ROW} > .forgo-lead > .forgo-open:dir(rtl)::after { rotate: 180deg; }
+  ${ROW} > .forgo-lead > .forgo-open[aria-expanded="true"]::after { rotate: 90deg; }
+  ${ROW} > .forgo-lead > .forgo-open:hover { background: ${hoverBg}; color: ${FG}; }
+  ${ROW} > .forgo-lead > .forgo-open:focus-visible { ${focusRing()} outline-offset: 0; }
+  ${BODY}:has(> .forgo-lead > input:checked) > :is(th, td) { background: linear-gradient(${row.bgChosen} 0 0), ${BG}; }
+  ${BODY}.forgo-detail > td { padding-block-start: ${space(4)}; padding-block-end: ${space(16)}; white-space: normal; text-align: start; display: table-cell; }
+  ${BODY}:has(+ .forgo-detail:not([hidden])) > :is(th, td) { border-block-end-width: 0; }
+  ${when('[sticky="column"], [sticky="both"]')} > :is(thead, tbody, tfoot) > tr > .forgo-lead + :is(th, td) { position: sticky; inset-inline-start: var(--_lead, 40px); z-index: 2; }
 
   /* rows that stand for the ones still to come */
   ${T} > tbody.forgo-wait > tr > td > i { display: block; width: var(--_long, 70%); height: 0.72em; margin-block: 0.36em; border-radius: 0.36em; background: ${tint('neutral', '22%')}; animation: forgo-wait 1.6s ease-in-out infinite; }
   @keyframes forgo-wait { 50% { opacity: 0.5; } }
-  ${when('[loading]')} > tbody:not(.forgo-wait) { opacity: 0.55; transition: opacity var(--forgo-transition, 150ms ease); }
+  ${when(':state(busy)')} > tbody:not(.forgo-wait) { opacity: 0.55; transition: opacity var(--forgo-transition, 150ms ease); }
 
   /* no room: each row a card, its cells under each other with their column's name before them */
   ${when(':state(cards)')}, ${when(':state(cards)')} > :is(tbody, tfoot), ${when(':state(cards)')} > caption { display: block; }
@@ -96,7 +150,12 @@ export const dressTable = pageSheet(`
   ${when(':state(cards)')} > :is(tbody, tfoot) > tr > :is(th, td) { position: static; display: grid; grid-template-columns: minmax(6em, 38%) minmax(0, 1fr); column-gap: ${space(12)}; padding: ${space(4)} 0; border-width: 0; background: none; text-align: start; white-space: normal; box-shadow: none; }
   ${when(':state(cards)')} > :is(tbody, tfoot) > tr > :is(th, td)::before { color: ${MUTED}; font-weight: 400; }
   ${when(':state(cards)')} > :is(tbody, tfoot) > tr > :is(th, td):where(:first-child) { display: block; font-weight: var(--forgo-weight-strong, 600); color: ${FG}; }
-  ${each(n => `${when(':state(cards)')} > tbody > tr > :is(th, td):where(:nth-child(${n + 1}))::before { content: var(--_h${n + 1}, ""); }`)}
+  ${when(':state(cards)')} > tbody > tr { position: relative; }
+  ${when(':state(cards)')} > :is(tbody, tfoot) > tr > .forgo-lead { position: absolute; inset-block-start: ${space(6)}; inset-inline-end: ${space(8)}; width: auto; z-index: 1; }
+  ${when(':state(cards)')} > :is(tbody, tfoot) > tr > .forgo-lead + :is(th, td) { display: block; font-weight: var(--forgo-weight-strong, 600); color: ${FG}; padding-inline-end: 60px; }
+  ${when(':state(cards)')} > tbody > tr > .forgo-lead + :is(th, td)::before { content: none; }
+  ${when(':state(cards)')} > tbody > tr[hidden] { display: none; }
+  ${each(n => `${when(':state(cards)')} > tbody > tr:not(.forgo-detail) > :is(th, td):where(:nth-child(${n + 1})):not(.forgo-lead + *)::before { content: var(--_h${n + 1}, ""); }`)}
 
   @media print {
     ${T} > thead { display: table-header-group; }

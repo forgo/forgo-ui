@@ -87,3 +87,10 @@ Its look would come from a sheet limited to its own table with `@scope`, as `for
 - The table is styled by plain selectors that go from `forgo-table` down by single steps, not by `@scope`: nothing in a cell can match.
 - What a column needs (its side, its name on a card, whether it shows) is a variable with its number, set on `forgo-table`. Rows added later are right at once.
 - With 1,000 rows of 8 columns, first draw is 80 ms against 21 ms for the bare table, in Firefox. Sorting them takes under 170 ms. To improve in the speed audit.
+
+**B. Working.**
+- The box to choose a row and the arrow to open it share one cell in front, so a table that has both loses little room.
+- Rows from code are made only for the page that shows. Yours are hidden and shown, and never moved unless they're sorted.
+- A heading's filter follows from what the column holds: a list for up to 50 different values, a word for more, from and to for numbers and dates.
+- Widths by keyboard are Shift and an arrow on a heading, so the lines between headings aren't stops for Tab.
+- With a `source` the table only asks: it never sorts, filters or cuts what it's given.

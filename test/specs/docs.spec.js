@@ -396,7 +396,7 @@ suite('docs', ({ test, each }) => {
         if (!known) problems.push(`<${el.localName} ${a}>: not an attribute it has`);
         else if (words && value && !words.includes(value)) problems.push(`<${el.localName} ${a}="${value}">: not one of ${words}`);
       }
-      if (!d || INVISIBLE.has(el.localName) || el.matches('forgo-table > [slot=empty]') || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
+      if (!d || INVISIBLE.has(el.localName) || el.matches('forgo-table > :is([slot=empty], [slot=selection])') || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
       if (el.parentElement.closest('forgo-tree-item:not([expanded])')) continue;
       if (el.parentElement.matches('forgo-avatar-group[max]') && !el.checkVisibility()) continue;      // behind "+2"
       const r = el.getBoundingClientRect();

@@ -20,7 +20,7 @@
 </forgo-table>
   </template>
 
-  <div class="playground" data-tag="forgo-table" data-attrs='{"sortable":true,"column-types":"text"}' data-slots='{"empty":"<forgo-empty size=\"sm\" heading=\"No orders yet\"></forgo-empty>"}' data-style="width: 100%" data-stage="align-items: stretch"
+  <div class="playground" data-tag="forgo-table" data-attrs='{"sortable":true,"column-types":"text"}' data-slots='{"toolbar":"<forgo-button slot=\"toolbar\">New order</forgo-button>","selection":"<forgo-button slot=\"selection\" size=\"sm\">Ship</forgo-button>","empty":"<forgo-empty size=\"sm\" heading=\"No orders yet\"></forgo-empty>"}' data-style="width: 100%" data-stage="align-items: stretch"
        data-content='<table><caption>Orders</caption><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Total</th></tr></thead><tbody><tr><td>1042</td><td>Ada Lovelace</td><td>2026-03-10</td><td>€21.00</td></tr><tr><td>1043</td><td>Grace Hopper</td><td>2026-03-09</td><td>€1,204.50</td></tr><tr><td>1044</td><td>Alan Turing</td><td>2026-03-11</td><td>€3.00</td></tr></tbody></table>'></div>
 
   <section id="examples">
@@ -126,6 +126,110 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Finding rows</h3>
+      <p><code>searchable</code> puts a search above it, <code>filterable</code> a filter on each heading: values to pick, or from and to for
+        numbers and dates. Controls of your own work too: give <code>filter</code> a function.</p>
+      <template>
+<forgo-table id="bakers" searchable filterable sortable page-size="6" style="width: 100%">
+  <forgo-switch slot="toolbar" id="early">Up before six</forgo-switch>
+</forgo-table>
+<script type="module">
+  const bakers = document.getElementById('bakers');
+  const names = ['Ada', 'Grace', 'Alan', 'Radia', 'Linus', 'Barbara'];
+  const towns = ['Oslo', 'Lima', 'Kraków'];
+  bakers.columns = [{ key: 'name', label: 'Baker' }, { key: 'town', label: 'Town' },
+    { key: 'loaves', label: 'Loaves' }, { key: 'since', label: 'Since' }];
+  bakers.rows = Array.from({ length: 40 }, (_, i) => ({
+    id: i, name: `${names[i % 6]} ${i + 1}`, town: towns[i % 3], loaves: (i * 37) % 90 + 10,
+    since: new Date(2015 + (i % 10), i % 12, i % 27 + 1), early: i % 4 === 0,
+  }));
+  document.getElementById('early').addEventListener('change', event => {
+    bakers.filter = event.target.checked ? baker => baker.early : null;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Choosing rows</h3>
+      <p>What you put in <code>slot="selection"</code> shows while rows are chosen. Hold <kbd>Shift</kbd> for a stretch of them. They stay
+        chosen while you sort, search and turn pages.</p>
+      <template>
+<forgo-table id="inbox" selectable sortable hover style="width: 100%">
+  <table>
+    <thead><tr><th>From</th><th>About</th></tr></thead>
+    <tbody>
+      <tr><td>Ada</td><td>The oven</td></tr><tr><td>Grace</td><td>A moth in it</td></tr>
+      <tr><td>Alan</td><td>Is it thinking?</td></tr>
+    </tbody>
+  </table>
+  <forgo-button slot="selection" id="bin" size="sm" intent="danger">Delete</forgo-button>
+</forgo-table>
+<script type="module">
+  const inbox = document.getElementById('inbox');
+  document.getElementById('bin').addEventListener('click', () => {
+    for (const row of inbox.selected) row.remove();
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Rows that open</h3>
+      <p>Follow a row with one of <code>class="forgo-detail"</code>. From code, <code>detail</code> is a function that gives what to show, and
+        it’s only asked when someone opens a row.</p>
+      <template>
+<forgo-table sortable style="width: 100%">
+  <table>
+    <thead><tr><th>Bread</th><th>Hours</th></tr></thead>
+    <tbody>
+      <tr><td>Sourdough</td><td>20</td></tr>
+      <tr class="forgo-detail"><td colspan="2">Eighteen of those it does by itself.</td></tr>
+      <tr><td>Focaccia</td><td>4</td></tr>
+      <tr class="forgo-detail"><td colspan="2">Press your fingers in. More oil than that.</td></tr>
+    </tbody>
+  </table>
+</forgo-table>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Arranging the columns</h3>
+      <p>Drag the line between two headings, or a heading to another place. The menu does the same by keyboard, and hides columns.
+        <code>remember</code> keeps it all in this browser: load the page again and see.</p>
+      <template>
+<forgo-table resizable reorderable sortable column-menu remember="docs-table" lines="grid" variant="outline"
+  style="width: 100%">
+  <table>
+    <thead><tr><th>Baker</th><th>Bread</th><th>Shelf</th><th>Baked</th></tr></thead>
+    <tbody>
+      <tr><td>Ada</td><td>Sourdough</td><td>North wall</td><td>204</td></tr>
+      <tr><td>Grace</td><td>Focaccia</td><td>Window</td><td>96</td></tr>
+    </tbody>
+  </table>
+</forgo-table>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>More rows than you’d send</h3>
+      <p>A <code>source</code> is asked for one page at a time, and does the searching, filtering and sorting. An old answer never replaces a
+        newer one. <code>paging="scroll"</code> asks for more as you near the end.</p>
+      <template>
+<forgo-table id="far" sortable searchable page-size="8" paging="scroll" sticky variant="outline"
+  style="width: 100%; height: 360px"></forgo-table>
+<script type="module">
+  const far = document.getElementById('far');
+  const loaf = (_, i) => ({ id: i, name: `Loaf ${i + 1}`, grams: (i * 73) % 900 + 100 });
+  const all = Array.from({ length: 5000 }, loaf);
+  far.columns = [{ key: 'name', label: 'Loaf' }, { key: 'grams', label: 'Grams' }];
+  far.source = async ({ page, pageSize, sort, query }) => {
+    await new Promise(done => setTimeout(done, 400)); // your fetch() goes here
+    const found = all.filter(loaf => loaf.name.toLowerCase().includes(query.toLowerCase()));
+    const way = sort?.direction === 'descending' ? -1 : 1;
+    if (sort) found.sort((a, b) => (a[sort.key] > b[sort.key] ? way : -way));
+    return { rows: found.slice((page - 1) * pageSize, page * pageSize), total: found.length };
+  };
+</script>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Sort somewhere else</h3>
       <p>Prevent <code>sort</code> when a server does it. The heading shows the order, and the rows are up to you.</p>
       <template>
@@ -163,6 +267,9 @@
     <table class="keys">
       <tr><td><kbd>Tab</kbd><td>The next heading that sorts, or whatever is in a cell. A table that scrolls is a stop too
       <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>On a heading: sorts
+      <tr><td><kbd>Space</kbd><td>On a box: chooses the row
+      <tr><td><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd><td>On a heading: makes its column narrower or wider
+      <tr><td><kbd>Esc</kbd><td>Closes a filter or the menu of columns, and goes back to its button
       <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Scroll a table that’s too wide
     </table>
   </section>
