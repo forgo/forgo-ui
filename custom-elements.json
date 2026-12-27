@@ -939,7 +939,7 @@
           "tagName": "forgo-breadcrumbs",
           "customElement": true,
           "summary": "The way back up: where this page sits.",
-          "description": "<forgo-breadcrumbs>\n    <a href=\"/\">Home</a>\n    <a href=\"/recipes\">Recipes</a>\n    <span>Sourdough</span>\n  </forgo-breadcrumbs>\n\nThe links are yours, in the page: they work before any script. The last one is the page you're\non (it gets aria-current=\"page\" unless you mark one). Where there isn't room for all of them,\nthe middle ones move into a menu behind \"…\"; the first and the last stay.",
+          "description": "<forgo-breadcrumbs>\n    <a href=\"/\">Home</a>\n    <a href=\"/recipes\">Recipes</a>\n    <span>Sourdough</span>\n  </forgo-breadcrumbs>\n\nThe links are yours, in the page: they work before any script. The last one is the page you're\non (it gets aria-current=\"page\" unless you mark one). Where there isn't room for all of them,\nthe middle ones move into a menu behind \"…\"; the first and the last stay. Where even that doesn't\nfit, there's one link: back to the page above.",
           "attributes": [
             {
               "name": "separator",
@@ -1086,7 +1086,12 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [
+            {
+              "name": "back",
+              "description": "No room: only the link to the page above."
+            }
+          ]
         }
       ],
       "exports": [
@@ -5773,7 +5778,7 @@
           "tagName": "forgo-empty",
           "customElement": true,
           "summary": "What to show where there's nothing yet: say why, and what to do about it.",
-          "description": "<forgo-empty icon=\"folder\" heading=\"No recipes yet\">\n    The ones you save show up here.\n    <forgo-button slot=\"actions\" variant=\"solid\" intent=\"accent\">Add a recipe</forgo-button>\n  </forgo-empty>",
+          "description": "<forgo-empty icon=\"folder\" heading=\"No recipes yet\">\n    The ones you save show up here.\n    <forgo-button slot=\"actions\" variant=\"solid\" intent=\"accent\">Add a recipe</forgo-button>\n  </forgo-empty>\n\nFor a search that finds nothing, add `announce`: a screen reader hears it when it appears.\n  <forgo-empty announce size=\"sm\" heading=\"Nothing found\">Try fewer letters.</forgo-empty>",
           "attributes": [
             {
               "name": "heading",
@@ -5804,6 +5809,36 @@
               },
               "default": "md",
               "description": "sm for a panel or a list, lg for a whole page."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'ghost'|'outline'|'soft'"
+              },
+              "default": "ghost",
+              "description": "ghost: nothing around it. outline: a dashed line, as where something can be put. soft: a quiet color."
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "'center'|'start'"
+              },
+              "default": "center",
+              "description": "start: beside other text that starts at the side."
+            },
+            {
+              "name": "announce",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Screen readers hear it when it appears or changes: for \"Nothing found\"."
+            },
+            {
+              "name": "hidden",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: not shown. With `announce` it's read out when it comes back."
             }
           ],
           "members": [],
@@ -5842,8 +5877,18 @@
           ],
           "cssProperties": [
             {
+              "name": "--forgo-empty-bg",
+              "default": "--forgo-panel-surface",
+              "description": ""
+            },
+            {
               "name": "--forgo-empty-body-fg",
               "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-border",
+              "default": "--forgo-panel-border",
               "description": ""
             },
             {
@@ -5867,6 +5912,11 @@
             },
             {
               "name": "--forgo-empty-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             }
           ],
@@ -9798,7 +9848,7 @@
           "tagName": "forgo-prose",
           "customElement": true,
           "summary": "Ordinary HTML, set in the theme's type: headings, paragraphs, lists, quotes, code, keys, pictures and simple tables. For articles, help, and whatever a CMS or Markdown gives you.",
-          "description": "<forgo-prose>\n    <h1>Bread</h1>\n    <p>Flour, water, salt, and <a href=\"/time\">time</a>.</p>\n  </forgo-prose>\n\nYour HTML stays where it is, in the page: search engines and screen readers read it as\nalways, and it's there before any script. The component adds one stylesheet to the page\n(or to the shadow root it's in) that reaches only its own content, and stops at any other\nforgo element inside it and at anything with class=\"not-prose\".",
+          "description": "<forgo-prose>\n    <h1>Bread</h1>\n    <p>Flour, water, salt, and <a href=\"/time\">time</a>.</p>\n  </forgo-prose>\n\nYour HTML stays where it is, in the page: search engines and screen readers read it as\nalways, and it's there before any script. The component adds one stylesheet to the page\n(or to the shadow root it's in) that reaches only its own content, and stops at any other\nforgo element inside it and at anything with class=\"not-prose\".\n\nIt also knows what Markdown and CMSs give: text wrapped in an <article>, <section> or <div>, task\nlists, footnotes, GitHub's alerts, <details>, embedded video. A table wider than its column\nscrolls sideways by itself.",
           "attributes": [
             {
               "name": "size",

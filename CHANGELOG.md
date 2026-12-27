@@ -126,10 +126,10 @@ Close to the old look, still readable:
 - **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3", which
   opens the list of the others. With `href`, `commandfor` or `pressable` it's a link or a button and answers the pointer in its own color; the name shows as a
   tooltip.
-- **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room.
+- **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room, and with less still there's one link back.
 - **`forgo-pagination`**: links or buttons, with "next" always in the same place.
 - **`forgo-steps`**, **`forgo-step`**: what's done, what's now, what's to come, in a row or a column.
-- **`forgo-empty`**: what to show where there's nothing yet.
+- **`forgo-empty`**: what to show where there's nothing yet; `variant` for a frame, `align="start"`, and `announce` for "Nothing found".
 - **`forgo-calendar`**: always there: a day, several or a range, with marked days. The date pickers use the same engine (`shared/calendar-panel.js`).
 - **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
 - **`forgo-card`**: header, picture (top, bottom or a side), words, footer; `linked` makes all of it its first link.
@@ -137,7 +137,8 @@ Close to the old look, still readable:
   `follow="section"` the part you're reading.
 - `aria-description` and `aria-invalid` on any control reach the element inside that has the focus. Every control can look invalid now.
   `setError()` and `clearError()` fire `error-change`.
-- **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. **`forgo-kbd`** names keys as
+- **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. It knows what
+  Markdown and CMSs give: wrappers, task lists, footnotes, alerts, `<details>`, embedded video; wide tables scroll. **`forgo-kbd`** names keys as
   the reader's keyboard does. Eight type steps (`shared/type.js`): `--forgo-type-title-size`, `-weight`, `-leading`, `-tracking`, `-case`.
 - **`forgo-pin-input`**: a one-time code or a PIN, one box per character. Paste the code, or the whole message it came in, with any box
   active; autofill, security keys, `mask`, `group`, `auto-submit`. `shared/one-time-code.js` finds the code.

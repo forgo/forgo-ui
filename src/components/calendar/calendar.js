@@ -89,7 +89,7 @@ export class ForgoCalendar extends FormControl {
       view: first => this._viewed(first),
     });
     this._box.addEventListener('keydown', e => { if (e.key === 'Escape' && this._cal.from) { e.preventDefault(); e.stopPropagation(); this._cal.from = null; this._cal.paint(); } });
-    this._size = new ResizeObserver(() => { const fits = this._fits(); if (fits !== this._cal.months && this._cal.view === 'days') this._draw(); });
+    this._size = new ResizeObserver(() => { this._soon ||= requestAnimationFrame(() => { this._soon = 0; if (this.isConnected && this._fits() !== this._cal.months && this._cal.view === 'days') this._draw(); }); });      // later: another month changes the size being watched
   }
 
   connectedCallback() {

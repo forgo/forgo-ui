@@ -79,10 +79,10 @@ const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autoc
   'strict', 'open-on', 'limit', 'sort', 'async', 'debounce', 'emit', 'keyboard-mode', 'key-step-multiplier', 'output-step', 'snap', 'min-gap',
   'thumb-labels', 'heading-level', 'live', 'panel', 'persistent', 'track-items', 'native-wheel', 'copied-label', 'delimiter', 'search',
   'close-label', 'slide-from', 'step', 'collapsible', 'indent-tabs', 'tab-size', 'no-sticky', 'left-label', 'right-label', 'left-min', 'left-max',
-  'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on', 'no-tooltip', 'auto-submit', 'uppercase', 'characters']);
+  'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on', 'no-tooltip', 'auto-submit', 'uppercase', 'characters', 'announce', 'recent', 'recent-label', 'source-mode', 'shortcut']);
 /* the same, for one component */
 const BEHAVIOR_OF = new Set(['forgo-button justify', 'forgo-tab justify', 'forgo-code wrap', 'forgo-textarea wrap', 'forgo-icon label', 'forgo-badge label',
-  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal']);
+  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal', 'forgo-toast max', 'forgo-toast duration']);
 /* only visible in the open popup (accordion items and drawers also have `open`, but no popup) */
 const POPUP = new Set(['open', 'placement', 'offset', 'popup-width', 'trigger', 'hover-close-delay', 'presets', 'interval', 'first-day', 'palette', 'alpha',
   'eyedropper', 'search', 'limit', 'sort']);
