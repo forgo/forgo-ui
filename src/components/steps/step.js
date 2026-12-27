@@ -5,6 +5,7 @@
  * @attr {string} heading - Its name (or use the heading slot).
  * @attr {boolean} error - Something here needs another look.
  * @attr {string} icon - An icon instead of its number.
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @slot - A few words more.
  * @slot heading - A link or a button of yours as the heading, to go back to it.
  * @csspart mark - The circle with the number.
@@ -18,6 +19,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 import { setState } from '../../shared/states.js';
 import { trackSlots } from '../../shared/slots.js';
 import { focusRing, on, rest, text } from '../../shared/look.js';
@@ -44,7 +46,7 @@ const styles = css`
   .body { grid-area: 2 / 2 / auto / -1; min-width: 0; font-size: var(--forgo-font-size-xs, 0.8125rem); line-height: 1.5; color: ${MUTED}; padding-block-start: ${space(2)}; }
   :host(:not(:state(slot-default))) .body { display: none; }
   .line { grid-area: 1 / 3; align-self: center; height: ${LINE}; background: var(--forgo-step-line, ${BORDER}); }
-  :host(:last-child) .step { grid-template-columns: auto minmax(0, auto); }
+  :host(:last-child) .step:not(.column) { grid-template-columns: auto minmax(0, auto); }
   :host(:last-child) .line { display: none; }
 
   :host(:state(done)) .mark { background: var(--forgo-step-mark-bg-done, ${rest('accent')}); border-color: var(--forgo-step-mark-bg-done, ${rest('accent')}); color: var(--forgo-step-mark-fg-done, ${on('accent')}); }
@@ -61,8 +63,13 @@ const styles = css`
 
   /* no room for all of them: the marks, and the name of the one you're at */
   :host(:state(narrow)) .body { display: none; }
-  :host(:state(narrow):not(:state(current))) { flex: 0 1 auto; }
-  :host(:state(narrow):not(:state(current))) .step { grid-template-columns: auto 0 minmax(${space(8)}, 1fr); column-gap: ${space(3)}; }
+  :host(:state(narrow):not(:state(current))) { flex: none; }
+  /* its name may take two lines; a word that still doesn't fit ends in "…" rather than one letter on each line */
+  :host(:state(narrow)) .heading { overflow-wrap: normal; }
+  :host(:state(narrow)) .name { overflow: clip; text-overflow: ellipsis; }
+  /* how wide the name is on one line, whatever room it has now */
+  .measure .heading { position: absolute; width: max-content; white-space: nowrap; }
+  :host(:state(narrow):not(:state(current))) .step { grid-template-columns: auto 0 ${space(8)}; column-gap: ${space(3)}; }
   :host(:state(narrow):not(:state(current)):last-child) .step { grid-template-columns: auto; }
 
   ::slotted([slot="heading"]) { font: inherit !important; color: inherit !important; background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; text-align: start; cursor: pointer; }
@@ -84,6 +91,7 @@ export class ForgoStep extends ForgoBase {
     const $ = s => this.shadowRoot.querySelector(s);
     this._els = { step: $('.step'), mark: $('.mark'), said: $('.sr'), slot: $('slot[name=heading]'), heading: $('.heading') };
     trackSlots(this, this._internals);
+    cutTextTooltips(this);
     this._at = { number: 1, state: 'upcoming', row: true };
   }
 
@@ -94,10 +102,12 @@ export class ForgoStep extends ForgoBase {
   place(at) { this._at = at; this._sync(); }
   narrow(on) { this._tight = on; setState(this._internals, 'narrow', on); this._name(); }
   _name() { this._els.heading.classList.toggle('sr', !!this._tight && this._at.state !== 'current'); }
-  /** The room it takes with its name beside the number: that, and a short line on to the next. */
+  /** <forgo-steps> measures them all at once: measure(true) on each, needs() of each, measure(false). */
+  measure(on) { this._els.step.classList.toggle('measure', on); }
+  /** The room it takes with its name on one line beside the number, and a short line on to the next. */
   needs() {
     const { step, mark, heading } = this._els, gap = parseFloat(getComputedStyle(step).columnGap) || 0;
-    return mark.offsetWidth + gap + heading.scrollWidth + (this.matches(':last-child') ? 0 : gap + 16);
+    return mark.offsetWidth + gap + heading.getBoundingClientRect().width + (this.matches(':last-child') ? 0 : gap + 16);
   }
 
   _sync() {

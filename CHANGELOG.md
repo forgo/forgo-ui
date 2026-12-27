@@ -108,6 +108,8 @@ Close to the old look, still readable:
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
 - Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.
 - Creatable: its field looks like every other, and the entry being typed sits level with the rest.
+- Steps: without room for every name only the current one shows; it used to break the names letter by letter. In a column the last step lines up.
+- Breadcrumbs: `sm`, `md` and `lg` can be told apart: the text, the arrows and the room between them.
 - Tree: with `selection="none"`, what was selected before no longer looks selected.
 
 ### Color picker
@@ -117,7 +119,7 @@ Close to the old look, still readable:
 
 ### New
 - **`forgo-spinner`**, and `loading` on buttons and icon buttons: same width, same focus, and no second press.
-- **`forgo-skeleton`**: lines, a circle or a box; around the real thing it's exactly as big, so nothing jumps.
+- **`forgo-skeleton`**: lines, a circle or a box; around the real thing it's exactly as big, so nothing jumps. `animation`: `pulse`, `sweep` or `none`.
 - **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3".
 - **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room.
 - **`forgo-pagination`**: links or buttons, with "next" always in the same place.

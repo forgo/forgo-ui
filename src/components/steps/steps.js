@@ -34,7 +34,7 @@ const styles = css`
 `;
 
 export class ForgoSteps extends ForgoBase {
-  static observedAttributes = ['current', 'orientation', 'aria-label'];
+  static observedAttributes = ['current', 'orientation', 'size', 'aria-label'];
 
   constructor() {
     super();
@@ -45,7 +45,12 @@ export class ForgoSteps extends ForgoBase {
     this._size = new ResizeObserver(() => this._fit());
   }
 
-  connectedCallback() { this._watch.observe(this, { childList: true }); this._size.observe(this); this._sync(); }
+  connectedCallback() { 
+    this._watch.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['heading'] });
+    this._size.observe(this);
+    this._sync();
+    document.fonts?.ready.then(() => { this._need = 0; if (this.isConnected) this._fit(); });      // another font, other widths
+  }
   disconnectedCallback() { this._watch.disconnect(); this._size.disconnect(); }
   attributeChangedCallback() { if (this.isConnected) this._sync(); }
 
@@ -60,13 +65,19 @@ export class ForgoSteps extends ForgoBase {
     customElements.whenDefined('forgo-step').then(() => { if (this.isConnected) this._fit(); });
   }
 
-  /* what every heading needs is measured with all of them shown */
+  /* narrow when the names don't all fit on one line, which is measured apart from the room they have now */
   _fit() {
     const row = this.getAttribute('orientation') !== 'vertical', width = this.clientWidth;
     if (!width) return;
     const was = !!this._narrow, set = on => { this._narrow = on; setState(this._internals, 'narrow', on); for (const s of this.steps) s.narrow?.(on); };
     if (!row) { if (was) set(false); return; }
-    if (!this._need) { set(false); this._need = this.steps.reduce((sum, s) => sum + (s.needs?.() ?? 0), 0) + (this.steps.length - 1) * (parseFloat(getComputedStyle(this).columnGap) || 0); }
+    if (!this._need) {
+      const all = this.steps.filter(s => s.needs);
+      set(false);
+      for (const s of all) s.measure(true);
+      this._need = all.reduce((sum, s) => sum + s.needs(), 0) + (all.length - 1) * (parseFloat(getComputedStyle(this).columnGap) || 0);
+      for (const s of all) s.measure(false);
+    }
     set(width < this._need - 1);
   }
 }

@@ -32,4 +32,13 @@ suite('forgo-skeleton', api => {
     await user.press('Shift+Tab');
     await expect(() => document.activeElement.id).toBe('in');
   });
+
+  test('pulse, sweep, or no motion at all', async ({ mount, expect }) => {
+    const h = await mount('<forgo-skeleton lines="2"></forgo-skeleton>'), moves = () => h.shadowRoot.getAnimations().map(a => a.animationName);
+    await expect(() => new Set(moves())).toEqual(new Set(['pulse']));
+    h.setAttribute('animation', 'sweep');
+    await expect(() => new Set(moves())).toEqual(new Set(['sweep']));
+    h.setAttribute('animation', 'none');
+    await expect(() => moves().length).toBe(0);
+  });
 });
