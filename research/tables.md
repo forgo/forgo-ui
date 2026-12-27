@@ -83,7 +83,7 @@ Its look would come from a sheet limited to its own table with `@scope`, as `for
 ## Built so far
 
 **A. Reading** (`src/components/table/`). Decided along the way:
-- What a column holds is worked out from its cells; `column-types` corrects it. No attribute on your headings or cells is needed.
+- What a column holds is worked out from its cells; a `<forgo-column>` corrects it. No attribute on your headings or cells is needed.
 - The table is styled by plain selectors that go from `forgo-table` down by single steps, not by `@scope`: nothing in a cell can match.
 - What a column needs (its side, its name on a card, whether it shows) is a variable with its number, set on `forgo-table`. Rows added later are right at once.
 - With 1,000 rows of 8 columns, first draw is 80 ms against 21 ms for the bare table, in Firefox. Sorting them takes under 170 ms. To improve in the speed audit.
@@ -111,5 +111,9 @@ Measured in Firefox, 8 to 10 columns:
 | Sort 100,000 rows | 120 ms | 48 ms |
 | Search 100,000 rows, once they're all read | 318 ms the first time | 12 to 22 ms |
 | Work for each frame while scrolling fast through 100,000 | – | 2 ms |
+
+**Columns.** One definition (`definition.js`), written as `<forgo-column>`, in code, or worked out from the cells. Everything that differs
+between kinds of values is in one file (`types.js`). What a column refuses is decided by the field it would be changed with, kept out of sight, so typing and
+pasting can't disagree.
 
 **Left for later:** more than one column that stays, a handle to drag values down, columns under a shared heading.

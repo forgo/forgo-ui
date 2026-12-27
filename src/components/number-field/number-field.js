@@ -19,6 +19,7 @@
  * @attr {boolean} readonly - Native: Read-only.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {boolean} no-buttons - Without − and +, for where there's little room: ↑ and ↓ still step. The number stands where text around it does.
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -37,7 +38,7 @@ import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } fr
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 import { rest } from '../../shared/look.js';
-import { fieldLine, onLine } from '../../shared/shape.js';
+import { fieldLine, fieldPad, onLine } from '../../shared/shape.js';
 import { edge, field } from '../../shared/kinds.js';
 
 const styles = css`
@@ -72,6 +73,8 @@ const styles = css`
   button:hover:not(:disabled) { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   button:disabled { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
   button svg { width: 14px; height: 14px; }
+  :host([no-buttons]) button { display: none; }
+  :host([no-buttons]) .field { text-align: inherit; padding-inline: ${fieldPad('var(--forgo-number-field-h, var(--_size-h, 32px))', `var(--forgo-number-field-radius, ${field.radius})`)}; }
 `;
 
 const MINUS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';

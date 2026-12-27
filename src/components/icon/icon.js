@@ -13,6 +13,7 @@
  * @attr {string} name - Registered icon name.
  * @attr {'xs'|'sm'|'md'|'lg'} [size=md] - Glyph size.
  * @attr {'cover'|'contain'|'fill'} fit - Size to the parent's font (1em square).
+ * @attr {boolean} filled - Its shapes filled with its color, for one that's on: a star, a folder.
  * @attr {string} label - Makes it meaningful: role="img" with this name.
  */
 import { ForgoBase, css } from '../base.js';
@@ -36,6 +37,7 @@ const styles = css`
     width: var(--forgo-icon-size, var(--_size-glyph, 16px));
     height: var(--forgo-icon-size, var(--_size-glyph, 16px));
   }
+  :host([filled]) svg { fill: currentColor; }
   /* Responsive fit — host follows parent's text scale, svg fills host.
      1em fallback gives a sensible standalone default while still letting
      external CSS (e.g. forgo-button's slotted rules) override the host

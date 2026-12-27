@@ -82,23 +82,34 @@ export function syntheticDriver(win = window) {
     return el && ((el.localName === 'input' && TEXT_INPUT.test(el.type)) || el.localName === 'textarea');
   }
 
+  /* a number has no caret a script can use: the first letter after it got the focus replaces it, the next go to the end */
+  let typing = null;
+  function splice(el, text, s, e) {
+    if (el.selectionStart !== null) { el.setRangeText(text, s, e, 'end'); return; }
+    const kept = typing === el ? el.dataset.typed ?? el.value : '';
+    el.dataset.typed = text === '' ? kept.slice(0, -1) : kept + text;           // "7." isn't a number yet, but is on its way to be
+    el.value = el.dataset.typed;
+    typing = el;
+  }
+
   function editText(el, inputType, data) {
+    if (!dirty.has(el)) dirty.set(el, el.value);                 // a script gave it the focus
     if (!fire(el, InputEvent, 'beforeinput', { bubbles: true, cancelable: true, composed: true, inputType, data })) return;
-    const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+    const s = el.selectionStart ?? (typing === el ? el.value.length : 0), e = el.selectionEnd ?? el.value.length;
     if (inputType === 'insertText' || inputType === 'insertLineBreak') {
       /* like the browser: user input can't exceed maxlength */
       const max = el.maxLength > -1 ? el.maxLength : Infinity;
       const room = max - (el.value.length - (e - s));
       if (room <= 0) return;
-      el.setRangeText(data.slice(0, room), s, e, 'end');
+      splice(el, data.slice(0, room), s, e);
     }
     else if (inputType === 'deleteContentBackward') {
-      if (s !== e) el.setRangeText('', s, e, 'end');
-      else if (s > 0) el.setRangeText('', s - 1, s, 'end');
+      if (s !== e) splice(el, '', s, e);
+      else if (s > 0) splice(el, '', s - 1, s);
       else return;
     } else if (inputType === 'deleteContentForward') {
-      if (s !== e) el.setRangeText('', s, e, 'end');
-      else if (s < el.value.length) el.setRangeText('', s, s + 1, 'end');
+      if (s !== e) splice(el, '', s, e);
+      else if (s < el.value.length) splice(el, '', s, s + 1);
       else return;
     }
     fire(el, InputEvent, 'input', { bubbles: true, composed: true, inputType, data });
@@ -106,6 +117,9 @@ export function syntheticDriver(win = window) {
 
   function defaultKeyAction(k, t) {
     const key = k.key;
+    /* a letter goes to whatever has the focus once the keydown handlers have run */
+    if (k.text && key !== 'Enter' && key !== ' ') t = deepActiveElement(doc) || t;
+    if (t.localName === 'input' && t.type === 'range' && /^Arrow/.test(key)) { if (/Right|Up/.test(key)) t.stepUp(); else t.stepDown(); fire(t, InputEvent, 'input', { bubbles: true, composed: true }); return; }
     if (key === 'Escape') {
       /* browser close request: the topmost modal <dialog> gets a cancelable `cancel` */
       const modal = ancestors(t).find(n => n.localName === 'dialog' && n.matches(':modal'));

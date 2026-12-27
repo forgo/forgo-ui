@@ -36,7 +36,7 @@ const MONO = 'var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui
 
 /* where it stops: our own elements that hold your HTML (CSS can't say "any custom element"), and .not-prose.
    Not at forgo-table: words, code and links in its cells are prose, and it dresses the cells themselves */
-export const STOPS = ['accordion', 'accordion-item', 'alert', 'avatar-group', 'badge', 'breadcrumbs', 'button', 'card', 'checkbox', 'command', 'context-menu', 'copy-button', 'drawer', 'empty', 'file-drop', 'form-field', 'kbd', 'layout', 'menu', 'menu-item', 'modal', 'popover',
+export const STOPS = ['accordion', 'accordion-item', 'alert', 'avatar-group', 'badge', 'breadcrumbs', 'button', 'card', 'checkbox', 'column', 'command', 'context-menu', 'copy-button', 'drawer', 'empty', 'file-drop', 'form-field', 'kbd', 'layout', 'menu', 'menu-item', 'modal', 'popover',
   'nav', 'nav-group', 'scroll-area', 'skeleton', 'slider', 'splitter', 'step', 'steps', 'switch', 'tab', 'tabs-box', 'tabs-folder', 'tabs-line', 'toolbar', 'tooltip', 'tree', 'tree-item'].map(t => `forgo-${t}`);
 
 /* what holds blocks of text, besides forgo-prose itself. A <div> only when there's text in it: it may as well be a layout of yours */

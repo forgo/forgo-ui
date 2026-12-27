@@ -77,9 +77,14 @@ import './components/date-picker/date-picker.js';
 import './components/date-picker/time-picker.js';
 import './components/date-picker/datetime-picker.js';
 
+/* ── the fields a table's cells and filters use ───────────────────── */
+import './fields.js';
+
 /* ── non-element APIs ─────────────────────────────────────────────── */
 export { ForgoModal, ForgoConfirm, ForgoPrompt } from './components/modal/modal.js';
 export { ForgoToast } from './components/toast/toast.js';
+export { ForgoTable } from './components/table/table.js';
+export { useFields } from './shared/fields.js';
 export { renderIcon } from './components/icon/registry.js';
 export { cutTextTooltips } from './shared/cut-text.js';
 export { esc } from './shared/escape.js';

@@ -80,7 +80,7 @@ export class ForgoTooltip extends ForgoBase {
 
     this._internals = this.attachInternals();
     this._floating = new FloatingController(this._trigger, this._panel, {
-      host: this, topLayer: true, placement: 'top', join: false, gap: 'var(--forgo-tooltip-popup-gap, var(--forgo-popup-gap, 6px))',
+      host: this, topLayer: true, placement: 'top', join: false, over: true, gap: 'var(--forgo-tooltip-popup-gap, var(--forgo-popup-gap, 6px))',
       onHide: () => this.hide(),
     });
     this._dismiss = new DismissController({ isInside: () => true, onDismiss: () => this.hide() });   // Escape only

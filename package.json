@@ -14,6 +14,7 @@
   ],
   "exports": {
     ".": "./src/index.js",
+    "./fields.js": "./src/fields.js",
     "./theme.css": "./theme/default-theme.css",
     "./default-theme.css": "./theme/default-theme.css",
     "./tokens.css": "./theme/tokens.css",

@@ -53,6 +53,7 @@ import './shared-dir.spec.js';
 import './shared-dismiss-controller.spec.js';
 import './shared-enter-pick.spec.js';
 import './shared-escape.spec.js';
+import './shared-fields.spec.js';
 import './shared-file-type.spec.js';
 import './shared-flat-tree.spec.js';
 import './shared-floating-controller.spec.js';

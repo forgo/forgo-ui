@@ -6,6 +6,9 @@
  *   bare-import      browser code (src/, test/, docs/ *.js) imports only relative paths
  *   shadow           every customElements.define'd class attaches a shadow root
  *                    (createShadow / attachShadow) or renders via panelHost
+ *   standalone       a component never imports, now or later with import(), a file outside its own folder
+ *                    that defines an element; and nothing in components/ or shared/ imports a starting
+ *                    point (src/index.js, src/fields.js…). Components meet through contracts in shared/
  *   form-contract    form controls (extends FormControl / formAssociated) implement
  *                    formDisabledCallback + formResetCallback
  *   html-sink        innerHTML/insertAdjacentHTML/outerHTML with a ${…} not wrapped in esc(…)
@@ -126,6 +129,21 @@ for (const file of srcFiles) {
 }
 
 /* The expression text from `start` to the first top-level `;` / `)` / newline-terminated statement. */
+/* ── standalone ────────────────────────────────────────────────────── */
+{
+  const src = path.join(ROOT, 'src'), parts = f => path.relative(src, f).split(path.sep);
+  const defines = f => fs.existsSync(f) && /customElements\.define\(/.test(blankComments(fs.readFileSync(f, 'utf8')));
+  for (const file of [...walk(path.join(src, 'components'), '.js'), ...walk(path.join(src, 'shared'), '.js')]) {
+    const text = blankComments(fs.readFileSync(file, 'utf8')), own = parts(file);
+    for (const [, now, later] of text.matchAll(/(?:^\s*(?:import|export)\s+(?:[^'"]*?\sfrom\s+)?['"](\.[^'"]+)['"])|(?:\bimport\(\s*['"`](\.[^'"`]+)['"`])/gm)) {
+      const to = path.resolve(path.dirname(file), now ?? later), at = parts(to);
+      if (at.length === 1) report('standalone', rel(file), `${rel(to)} is a starting point: it imports components, never the other way round`);
+      else if (at[0] === 'components' && !(own[0] === 'components' && own[1] === at[1]) && defines(to)) report('standalone', rel(file), `${rel(to)} defines an element of another component: meet it through a contract in src/shared`);
+    }
+  }
+}
+function blankComments(text) { return text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' ')); }
+
 function statementAfter(text, start) {
   /* stack of contexts: 'code' | "'" | '"' | '`'; '${' pushes code inside a template */
   const stack = ['code'];

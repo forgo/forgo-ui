@@ -423,3 +423,36 @@ export function lifecycleContract(api, cfg) {
     await works(ctx, host);
   });
 }
+
+/* ── field ───────────────────────────────────────────────────────────── */
+
+/**
+ * fieldContract(api, { kind, make, good, bad, rules, options })     what shared/fields.js asks of a form field
+ *   make()    → a Field (fieldFor), ours or the browser's
+ *   good      [values it keeps, as Field gives them]     bad   [[value, rules it breaks]]
+ */
+export function fieldContract(api, cfg) {
+  const { name, kind, make, good, bad = [] } = cfg;
+  const shown = async (ctx, field, hidden) => { const box = await ctx.mount('<div></div>'); box.hidden = !!hidden; box.append(field.el, Object.assign(document.createElement('button'), { textContent: 'after' })); await tick(); return box; };
+  api.test(`field ${name}: keeps what it's given, shown or not, and empties`, async ctx => {
+    for (const hidden of [false, true]) {
+      const field = make({});
+      await shown(ctx, field, hidden);
+      for (const v of good) { field.value = v; await ctx.expect([field.value, field.error]).toEqual([v, '']); }
+      field.value = kind === 'boolean' ? false : null;
+      await ctx.expect(field.value).toEqual(kind === 'boolean' ? false : kind === 'choice' ? null : kind === 'choices' ? [] : '');
+    }
+  });
+  if (bad.length) api.test(`field ${name}: says in words what's wrong, at once, also out of sight`, async ctx => {
+    for (const [v, rules] of bad) { const field = make(rules); await shown(ctx, field, true); field.value = v; await ctx.expect([v, field.error.length > 3]).toEqual([v, true]); }
+  });
+  api.test(`field ${name}: takes the focus and a name; tells of a change`, async ctx => {
+    const field = make({});
+    await shown(ctx, field);
+    field.focus(true);
+    await ctx.expect(() => document.activeElement === field.el).toBe(true);
+    await ctx.expect(field.el.getAttribute('aria-label')).toBe('Name');
+    await ctx.expect([typeof field.open, 'validity' in field.el, 'validationMessage' in field.el]).toEqual(['boolean', true, true]);
+    if (cfg.change) { let n = 0; field.el.addEventListener('change', () => n++); await cfg.change(ctx, field); await ctx.expect(() => n > 0).toBe(true); }
+  });
+}

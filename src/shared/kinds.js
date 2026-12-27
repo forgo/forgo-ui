@@ -187,6 +187,9 @@ export const kbdStyles = sel => `
 /* ── edges and rows ──────────────────────────────────────────────────── */
 export const edge = kind => `border-width: ${kind.borderWidth}; border-style: ${kind.borderStyle ?? 'solid'};`;
 
+/** On a box around any field: the field gives up its frame, because what it stands in is the frame (a table's cell). */
+export const bareField = `--forgo-field-border-width: 0px; --forgo-field-bg: transparent; --forgo-field-radius: 0px; --forgo-field-shadow: none; --forgo-field-ring: 0 0 0 0 transparent; --forgo-field-ring-invalid: 0 0 0 0 transparent; --forgo-field-shadow-invalid: none;`;
+
 /** What a row looks like, highlighted and chosen; layout and rest colors stay the component's. */
 export const rowStyles = (sel, { highlighted, selected, hover = true }) => `
   ${sel} { border-radius: ${row.radius}; margin-inline: ${row.inset}; box-shadow: ${row.shadow}; }

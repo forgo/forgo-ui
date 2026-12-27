@@ -1,45 +1,50 @@
 /**
  * panels.js — what forgo-table's two popups hold (table family only): a column's filter, and the list
- * of columns. Each builds its content into `box` and tells what was chosen through a callback.
+ * of columns. Each builds its content into `box` and tells what was chosen through a callback. Their fields
+ * are the ones a cell gets too (shared/fields.js).
  *
- *   filterContent(box, { kind, options, filter, onChange(filter | null) })
+ *   filterContent(box, { col, kind, options, filter, onChange(filter | null) })
  *       kind 'values': a box for each value, with a search when there are many
- *            'number' | 'date': from and to          'contains': a word in it
+ *            'range': from and to          'contains': a word in it
  *   columnContent(box, { columns: [{ i, label, shown }], movable, onShow(i, on), onMove(i, by), onReset() })
  */
 import { renderIcon } from '../icon/registry.js';
+import { fieldFor } from '../../shared/fields.js';
 import { foldText } from '../../shared/cell-values.js';
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const text = s => Object.assign(document.createElement('span'), { textContent: s });
-const field = (label, props) => { const input = el('input', props); input.setAttribute('aria-label', label); return [el('div', { className: 'field' }, input), input]; };
 const button = (label, run) => { const b = el('button', { type: 'button', className: 'btn' }, text(label)); b.addEventListener('click', run); return b; };
 
-export function filterContent(box, { kind, options = [], filter, onChange }) {
-  const clear = button('Clear', () => { draw(null); onChange(null); box.querySelector('input')?.focus(); });
+export function filterContent(box, { col, kind, options = [], filter, onChange }) {
+  const clear = button('Clear', () => { draw(null); onChange(null); first?.focus(); });
+  let first = null;
+  const word = (label, value, on, own) => { const f = fieldFor('text', { label, own }); f.el.setAttribute('placeholder', `${label}…`); f.value = value ?? ''; f.el.addEventListener('input', () => on(f.value)); return f; };
   function draw(now) {
-    const body = el('div', { className: 'choices' });
+    const body = el('div', { className: 'choices' }), own = col.filterField?.cloneNode(true);
+    own?.removeAttribute('slot');
     if (kind === 'values') {
       const chosen = new Set(now?.values ?? []), rows = options.map(({ value, count }) => {
-        const input = el('input', { type: 'checkbox', checked: chosen.has(value) });
-        input.addEventListener('change', () => { if (input.checked) chosen.add(value); else chosen.delete(value); clear.hidden = !chosen.size; onChange(chosen.size ? { values: [...chosen] } : null); });
-        return [foldText(value), el('label', { className: 'choice' }, input, text(value || '(empty)'), ...(count == null ? [] : [el('span', { className: 'count', textContent: String(count) })]))];
+        const f = fieldFor('boolean', { label: value || '(empty)' });
+        f.value = chosen.has(value);
+        f.el.addEventListener('change', () => { if (f.value) chosen.add(value); else chosen.delete(value); clear.hidden = !chosen.size; onChange(chosen.size ? { values: [...chosen] } : null); });
+        const row = el('div', { className: 'choice' }, f.el, text(value || '(empty)'), ...(count == null ? [] : [el('span', { className: 'count', textContent: String(count) })]));
+        row.addEventListener('click', e => { if (!f.el.contains(e.target)) f.el.click(); });
+        return { row, name: foldText(value), f };
       });
-      if (rows.length > 8) {
-        const [wrap, find] = field('Find a value', { type: 'search', placeholder: 'Find…' });
-        find.addEventListener('input', () => { const q = foldText(find.value).trim(); for (const [name, row] of rows) row.hidden = !name.includes(q); });
-        box.replaceChildren(wrap, body, clear);
-      } else box.replaceChildren(body, clear);
-      body.append(...rows.map(([, row]) => row));
+      first = rows[0]?.f;
+      if (rows.length > 8) { const find = first = word('Find', '', q => { const t = foldText(q).trim(); for (const r of rows) r.row.hidden = !r.name.includes(t); }); box.replaceChildren(find.el, body, clear); } else box.replaceChildren(body, clear);
+      body.append(...rows.map(r => r.row));
     } else if (kind === 'contains') {
-      const [wrap, input] = field('Contains', { type: 'search', placeholder: 'Contains…', value: now?.contains ?? '' });
-      input.addEventListener('input', () => { clear.hidden = !input.value; onChange(input.value.trim() ? { contains: input.value } : null); });
-      box.replaceChildren(wrap, clear);
+      first = word('Contains', now?.contains, v => { clear.hidden = !v; onChange(v.trim() ? { contains: v } : null); }, own);
+      box.replaceChildren(first.el, clear);
     } else {
-      const type = kind === 'date' ? 'date' : 'number', ends = ['from', 'to'].map(end => field(end === 'from' ? 'From' : 'To', { type, value: now?.[end] ?? '', ...(type === 'number' ? { step: 'any' } : {}) }));
-      const told = () => { const [from, to] = ends.map(([, i]) => i.value); clear.hidden = !from && !to; onChange(from || to ? { ...(from && { from: type === 'number' ? Number(from) : from }), ...(to && { to: type === 'number' ? Number(to) : to }) } : null); };
-      for (const [, input] of ends) input.addEventListener('input', told);
-      box.replaceChildren(...ends.map(([wrap], i) => el('div', { className: 'end' }, el('span', { textContent: i ? 'To' : 'From', ariaHidden: 'true' }), wrap)), clear);
+      /* a filter may ask for what no cell could hold: only the kind of field is the column's, not its rules */
+      const { is } = col, ends = ['from', 'to'].map((end, i) => { const f = fieldFor(is.field, { label: i ? 'To' : 'From', own: i && own ? own.cloneNode(true) : own }); f.value = now?.[end] == null ? '' : is.field === 'number' ? is.toField(now[end]) : now[end]; return f; });
+      const told = () => { const [from, to] = ends.map(f => (f.error ? '' : f.value)), v = t => (is.field === 'number' ? is.fromField(t) : t); clear.hidden = !from && !to; onChange(from || to ? { ...(from && { from: v(from) }), ...(to && { to: v(to) }) } : null); };
+      for (const f of ends) for (const type of ['input', 'change']) f.el.addEventListener(type, told);
+      [first] = ends;
+      box.replaceChildren(...ends.map((f, i) => el('div', { className: 'end' }, el('span', { textContent: i ? 'To' : 'From', ariaHidden: 'true' }), f.el)), clear);
     }
     clear.hidden = !now;
   }

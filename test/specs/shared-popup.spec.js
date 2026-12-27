@@ -105,6 +105,9 @@ suite('shared/popup', ({ test, each }) => {
     const host = wrap.querySelector('forgo-select');
     host.show();
     await expect(() => getComputedStyle(host.shadowRoot.querySelector('.forgo-combo-dropdown')).clipPath).toBe('inset(-5px -64px -64px)');
+    const tip = await mount('<forgo-tooltip text="Said" style="--forgo-popup-shadow:0 10px 32px black"><button>x</button></forgo-tooltip>');
+    tip.show();
+    await expect(() => [tip.open, getComputedStyle(tip._panel).clipPath]).toEqual([true, 'none']);       // it floats over things: no straight edge in its shadow
   });
 
   test('a list held to the room below scrolls inside instead of covering its field', async ({ mount, expect }) => {

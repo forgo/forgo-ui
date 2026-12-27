@@ -10,22 +10,23 @@
  * Changing: typing replaces, Enter, F2 or a double click edits what's there. Enter goes on down, Tab to
  * the side, Escape leaves it as it was. Pasting fills cells, Delete empties them, Ctrl or ⌘ with D copies
  * the first row down, with Z takes back. With edit="row" a whole row opens, with Save and Cancel.
- * Every way to change a value goes through the same check, event, and `save`.
+ * Every way to change a value goes through the same check, event, and `save`. The check is the column's own field,
+ * kept out of sight: what it would refuse from someone typing, it refuses from a paste.
  */
 import { css } from '../base.js';
 import { announce } from '../../shared/announce.js';
-import { readColumn, tidyText } from '../../shared/cell-values.js';
+import { tidyText } from '../../shared/cell-values.js';
 import { readDelimited, writeDelimited } from '../../shared/delimited.js';
 import { isRtl } from '../../shared/dir.js';
+import { fieldFor } from '../../shared/fields.js';
 import { FloatingController } from '../../shared/floating-controller.js';
-import { buttonStyles, edge, field, popup } from '../../shared/kinds.js';
+import { bareField, buttonStyles, edge, popup } from '../../shared/kinds.js';
 import { focusInside, on, popupShadow, rest, tint } from '../../shared/look.js';
 import { pageSheet } from '../../shared/page-sheet.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 import { space } from '../../shared/shape.js';
 import { setState } from '../../shared/states.js';
 import { focusIsWithin } from '../../shared/trigger.js';
-import { checkStyles } from './sheet.js';
 
 const T = 'forgo-table > table', CELL = `${T} > :is(thead, tbody, tfoot) > tr > :is(th, td)`, BODY = `${T} > tbody > tr > :is(th, td)`;
 const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))', BG = 'var(--forgo-bg, light-dark(#ffffff, #09090b))', X = 'var(--forgo-table-pad-x, var(--_x))', Y = 'var(--forgo-table-pad-y, var(--_y))';
@@ -33,23 +34,25 @@ const dress = pageSheet(`
   ${T}[role="grid"] > tbody > tr:not(.forgo-detail) > :is(th, td) { cursor: cell; user-select: none; -webkit-user-select: none; }
   ${CELL}:focus-visible, ${CELL}.forgo-at:focus { ${focusInside()} }
   ${CELL}:has(> .forgo-sort:focus-visible, > a:focus-visible) { outline: none; }
-  ${BODY}.forgo-in { background: linear-gradient(${tint('accent', '16%')} 0 0), var(--forgo-table-bg, var(--_bg, transparent)); }
+  ${BODY}.forgo-in { background: linear-gradient(${tint('accent', '16%')} 0 0), var(--_base, transparent); }
   ${BODY}.forgo-saving { opacity: 0.6; }
   ${BODY}.forgo-editing { position: relative; }
   forgo-table:is([sticky="column"], [sticky="both"]) > table > tbody > tr > .forgo-editing:is(:first-child, .forgo-lead + *) { position: sticky; }
   /* over its cell and exactly as big, so nothing moves */
-  ${BODY} > .forgo-edit { position: absolute; inset: 0; z-index: 1; display: flex; }
-  ${BODY} > .forgo-edit > :is(input:not([type="checkbox"]), select, textarea) { box-sizing: border-box; width: 100%; height: 100%; min-width: 0; margin: 0; padding: ${Y} ${X}; border: 0; border-radius: 0; background: ${BG}; color: ${FG}; font: inherit; letter-spacing: inherit; text-align: inherit; font-variant-numeric: inherit; ${focusInside()} }
-  ${BODY} > .forgo-edit > select { padding-inline: calc(${X} - 4px); }
-  ${BODY} > .forgo-edit > textarea { height: auto; min-height: 100%; field-sizing: content; resize: none; }
-  ${BODY} > .forgo-edit > [aria-invalid="true"] { ${focusInside({ color: rest('danger') })} }
-  /* a whole row: fields, in the flow */
-  ${BODY} > .forgo-field { display: flex; min-width: 7em; }
-  ${BODY} > .forgo-field > :is(input:not([type="checkbox"]), select, textarea) { box-sizing: border-box; flex: 1; width: 100%; min-width: 0; min-height: var(--forgo-control-h-sm, 28px); margin: -3px 0; padding: ${space(3)} ${space(7)}; border: max(1px, var(--forgo-border-width, 1px)) solid ${field.border}; border-radius: ${field.boxRadius}; background: ${field.bg}; color: ${FG}; font: inherit; letter-spacing: inherit; text-align: inherit; }
-  ${BODY} > .forgo-field > :focus-visible { ${focusInside()} }
-  ${BODY} > .forgo-field > [aria-invalid="true"] { border-color: ${rest('danger')}; }
-  ${checkStyles(`${BODY} > :is(.forgo-field, .forgo-edit) > input[type="checkbox"]`)}
-  ${BODY} > .forgo-edit > input[type="checkbox"] { margin: auto; }
+  ${BODY} > .forgo-edit { ${bareField} position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; min-width: 100%; box-sizing: border-box; padding-inline: max(0px, ${X} - 8px); border-radius: inherit; background: ${BG}; ${focusInside()} }
+  ${BODY} > .forgo-edit.forgo-bad { ${focusInside({ color: rest('danger') })} }
+  ${BODY} > .forgo-edit > * { flex: 1; min-width: 0; margin: 0; }
+  ${BODY} > .forgo-edit > :is([type="checkbox"], forgo-checkbox) { flex: none; margin-inline: auto; }
+  /* long text needs more room than a line */
+  ${BODY} > .forgo-edit:has(> :is(textarea, forgo-textarea)) { inset-block-end: auto; min-height: 100%; min-width: max(100%, 16em); }
+  ${BODY} > .forgo-field { display: flex; min-width: 7em; margin-block: -4px; }
+  ${BODY} > .forgo-field > * { flex: 1; min-width: 0; }
+  ${BODY} > .forgo-field > :is([type="checkbox"], forgo-checkbox) { flex: none; }
+  /* the browser's own, where no others were introduced */
+  ${BODY} > :is(.forgo-edit, .forgo-field) > :is(input:not([type="checkbox"]), select, textarea) { box-sizing: border-box; width: 100%; min-height: 28px; padding: ${space(3)} 8px; border: max(1px, var(--forgo-border-width, 1px)) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); border-radius: 4px; background: none; color: ${FG}; font: inherit; letter-spacing: inherit; text-align: inherit; color-scheme: inherit; }
+  ${BODY} > .forgo-edit > :is(input, select, textarea) { border: 0; outline: none; }
+  ${BODY} > .forgo-field > :is(input, select, textarea):focus-visible { ${focusInside()} }
+  ${BODY} > .forgo-field > :is(input, select, textarea)[aria-invalid="true"] { border-color: ${rest('danger')}; }
   ${BODY} > .forgo-doing { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; }
   ${BODY} > .forgo-doing > span { color: ${rest('danger')}; }
   ${buttonStyles(`${BODY} > .forgo-doing > button`)}
@@ -64,8 +67,8 @@ const inside = css`
 `;
 const CONTROL = 'a[href], button, input, select, textarea, [tabindex], [contenteditable]';
 const TYPING = 'input:not([type="checkbox"], [type="radio"], [type="button"]), textarea, select, [contenteditable]';
+const PICKED = new Set(['choice', 'choices', 'boolean']);        // chosen, not typed
 const make = (tag, className, props) => Object.assign(document.createElement(tag), { className }, props);
-const day = d => `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const same = (a, b) => Object.is(a, b) || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime()) || ((a ?? '') === '' && (b ?? '') === '');
 const isGroup = r => !(r instanceof Node) && Array.isArray(r?.rows) && 'open' in r && 'value' in r;
 
@@ -84,6 +87,10 @@ export class Cells {
     this._sums = make('div', 'sums');
     host._els.foot.before(this._sums);
     root.append(this._oops);
+    /* the columns' fields, in the page but out of sight: they judge what comes in without being typed */
+    this._judges = new Map();
+    this._bench = make('div', 'bench', { hidden: true });
+    root.append(this._bench);
     this._bubble = new FloatingController(this._oops, this._oops, { topLayer: true, placement: 'bottom-start', join: false, gap: '4px', restoreFocus: false });
     this._on = { keydown: e => this._key(e), focusin: e => this._in(e), focusout: e => this._out(e), pointerdown: e => this._down(e), dblclick: e => this._twice(e), copy: e => this._copy(e), cut: e => this._copy(e, true), paste: e => this._paste(e), click: e => this._click(e) };
     for (const [type, fn] of Object.entries(this._on)) host.addEventListener(type, fn);
@@ -95,6 +102,7 @@ export class Cells {
     this._bubble.close();
     this._oops.remove();
     this._sums.remove();
+    this._bench.remove();
     this._undress();
     const { host } = this, { table } = host;
     host.shadowRoot.adoptedStyleSheets = host.shadowRoot.adoptedStyleSheets.filter(s => s !== inside);
@@ -114,7 +122,7 @@ export class Cells {
   _place(td) {
     const tr = td?.parentElement, { table } = this.host;
     if (!tr || tr.closest('table') !== table || tr.classList.contains('forgo-detail') || tr.parentElement.localName === 'tfoot') return null;
-    const c = td.classList.contains('forgo-lead') ? 'lead' : this.host._row(tr).indexOf(td), head = tr.parentElement.localName === 'thead', r = head ? -1 : this._index(this.host._rows && this.host._columns ? this.host._from.get(tr) : tr);
+    const c = td.classList.contains('forgo-lead') ? 'lead' : this.host._row(tr).indexOf(td), head = tr.parentElement.localName === 'thead', r = head ? -1 : this._index(this.host._code ? this.host._from.get(tr) : tr);
     return c === -1 || (!head && r < 0) ? null : { r, c };
   }
   _index(row) { if (this._of !== this.items) { this._of = this.items; this._by = new Map(this.items.map((x, i) => [x, i])); } return this._by.get(row) ?? -1; }
@@ -124,9 +132,13 @@ export class Cells {
     if (!td) return null;
     const place = this._place(td);
     if (place && this._can(place.r, place.c)) return td;
-    const all = [...td.querySelectorAll('*')].filter(n => (n.matches(CONTROL) || n.localName.includes('-')) && !n.matches('.forgo-size, .forgo-filter') && !n.closest('.forgo-edit'));
+    if (place?.r === -1 && place.c !== 'lead') { const own = this._handles(td); if (own.length) return own.find(n => n.matches('.forgo-sort')) ?? own[0]; }
+    const all = [...td.querySelectorAll('*')].filter(n => (n.matches(CONTROL) || (n.localName.includes('-') && n.focus !== HTMLElement.prototype.focus)) && !n.matches('.forgo-size, .forgo-filter') && !n.closest('.forgo-edit'));
     return all.length === 1 && !all[0].matches(TYPING) ? all[0] : td;
   }
+
+  /* a heading's own buttons, as they stand */
+  _handles(th) { return th ? [...th.querySelectorAll(':scope > :is(.forgo-sort, .forgo-filter)')] : []; }
 
   /* ── after the table has drawn itself ── */
   sync() {
@@ -135,7 +147,8 @@ export class Cells {
     if (this.grid !== !!this._was_grid) this._grid(this.grid);
     this._row_();
     if (!this.grid) return;
-    /* one stop for Tab: whatever is in a cell is reached from the cell */
+    this._pads();
+    /* few stops for Tab: whatever is in a cell is reached from the cell */
     for (const n of table.querySelectorAll(`:scope > :is(thead, tbody) > tr > :is(th, td) :is(${CONTROL})`)) if (n.tabIndex !== -1 && !n.closest('.forgo-edit, .forgo-field, .forgo-doing, .forgo-detail')) n.tabIndex = -1;
     if (this.at) {
       const r = this.at.r < 0 ? -1 : this._index(this._row);
@@ -155,8 +168,13 @@ export class Cells {
   }
   _stop() {
     const { r, c } = this.at ?? { r: this.items.length ? 0 : -1, c: this.cols.find(x => x !== 'lead') }, next = this._target(this._cell(r, c));
-    if (this._tab && this._tab !== next && !this._tab.closest?.('.forgo-edit')) this._tab.tabIndex = -1;
-    if (next && this._tab !== next || next?.tabIndex !== 0) if (next) next.tabIndex = 0;
+    if (r >= 0) this._below = r;
+    /* the buttons of this column's heading come before its cells: Shift and Tab from a cell sorts or filters what it's in */
+    const head = this._cell(-1, c), w = this.host._window, back = Math.min(this._below ?? 0, this.items.length - 1);
+    const stops = new Set([next, ...(c === 'lead' ? [head?.querySelector('input, button')] : this._handles(head)), r < 0 && back >= 0 ? this._target(this._cell(w && (back < w.from || back >= w.to) ? w.from : back, c)) : null].filter(Boolean));
+    for (const n of this._stops ?? []) if (!stops.has(n) && !n.closest?.('.forgo-edit')) n.tabIndex = -1;
+    for (const n of stops) if (n.tabIndex !== 0 || !n.hasAttribute('tabindex')) n.tabIndex = 0;
+    this._stops = stops;
     this._tab = next;
   }
 
@@ -175,12 +193,13 @@ export class Cells {
     this._reveal(td);
     this._mark();
   }
-  _reveal(td) {
-    const { host } = this, { _scroller: box, table } = host, sticky = host.getAttribute('sticky'), head = sticky !== null && sticky !== 'column' ? table.tHead?.offsetHeight ?? 0 : 0, foot = head ? table.tFoot?.offsetHeight ?? 0 : 0;
+  _reveal(td) { this._pads(td); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  /* what a cell keeps clear of when it's scrolled into view: headings that stay, and the frame's round corners, which would cut into it */
+  _pads(td) {
+    const { host } = this, { _scroller: box, table } = host, r = Math.max(0, parseFloat(getComputedStyle(box.parentElement).borderEndStartRadius) || 0), sticky = host.getAttribute('sticky'), head = sticky !== null && sticky !== 'column' ? table.tHead?.offsetHeight ?? 0 : 0, foot = head ? table.tFoot?.offsetHeight ?? 0 : 0;
     const side = sticky === 'column' || sticky === 'both' ? (this._cell(-1, 'lead')?.offsetWidth ?? 0) + (this._cell(-1, this.cols.find(c => c !== 'lead'))?.offsetWidth ?? 0) : 0;
-    box.style.scrollPaddingBlock = `${head}px ${foot}px`;
-    box.style.scrollPaddingInline = `${td.offsetWidth && side ? side : 0}px 0px`;
-    td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    box.style.scrollPaddingBlock = `${head || r}px ${foot || r}px`;
+    box.style.scrollPaddingInline = `${side || r}px ${r}px`;
   }
   _span() {
     const cols = this.cols, a = this.from ?? this.at, b = this.at;
@@ -206,8 +225,8 @@ export class Cells {
   _sum() {
     const s = this._span(), { host } = this;
     let n = 0, sum = 0, cells = 0, one = null;
-    if (s?.many) for (const c of s.cols) { if (c === 'lead') continue; for (let r = s.t; r <= s.e; r++) { const x = this.items[r]; if (!x || isGroup(x)) continue; cells++; if (host._kinds[c]?.type !== 'number') continue; const v = host._value(x, c); if (typeof v === 'number' && !Number.isNaN(v)) { n++; sum += v; one ??= c; } } }
-    const f = v => { const c = host._columns?.[one]; return c && s.cols.filter(x => host._kinds[x]?.type === 'number').length === 1 ? host._format(c, v, null) : (+v.toPrecision(12)).toLocaleString(host._locale, { maximumFractionDigits: 6 }); };
+    if (s?.many) for (const c of s.cols) { if (c === 'lead') continue; for (let r = s.t; r <= s.e; r++) { const x = this.items[r]; if (!x || isGroup(x)) continue; cells++; if (!host._numeric(c)) continue; const v = host._value(x, c); if (typeof v === 'number' && !Number.isNaN(v)) { n++; sum += v; one ??= c; } } }
+    const f = v => { const c = host._cols[one]; return c && host._code && s.cols.filter(x => host._numeric(x)).length === 1 ? c.say(v, null) : (+v.toPrecision(12)).toLocaleString(host._locale, { maximumFractionDigits: 6 }); };
     this._sums.textContent = n > 1 ? `Sum ${f(sum)} · Average ${f(sum / n)} · ${n.toLocaleString()} numbers` : cells > 1 ? `${cells.toLocaleString()} cells` : '';
   }
 
@@ -226,8 +245,9 @@ export class Cells {
   hold() { this._moving = true; this.host._scroller.tabIndex = 0; this.host._scroller.focus({ preventScroll: true }); this._moving = false; }
 
   _key(e) {
-    if (e.defaultPrevented || e.isComposing) return;
+    if (e.isComposing) return;
     if (this.edit) { this._editKey(e); return; }
+    if (e.defaultPrevented) return;
     const td = this._tdOf(e), held = !td && this.host.shadowRoot.activeElement === this.host._scroller && this.at;
     if (this.row && td?.closest('tr') && (td.closest('tr') === this.row.tr || td.closest('tr') === this.row.under)) { this._rowKey(e); return; }
     if (!this.grid || (!td && !held)) { return; }
@@ -238,6 +258,18 @@ export class Cells {
       ArrowDown: () => [mod ? last : r + 1, x], ArrowUp: () => [mod ? 0 : r - 1, x], ArrowRight: () => [r, mod ? (side > 0 ? cols.length - 1 : 0) : x + side], ArrowLeft: () => [r, mod ? (side > 0 ? 0 : cols.length - 1) : x - side],
       Home: () => [mod ? 0 : r, 0], End: () => [mod ? last : r, cols.length - 1], PageDown: () => [r + this._sight(), x], PageUp: () => [Math.max(0, r - this._sight()), x],
     }[e.key];
+    /* along the headings, from button to button */
+    if (r === -1 && to && /^Arrow(Left|Right)$/.test(e.key) && !e.altKey && !mod && !extend) {
+      const step = (e.key === 'ArrowRight' ? 1 : -1) * side, own = this._handles(td), at = own.indexOf(e.target), beside = at < 0 ? null : own[at + step];
+      e.preventDefault();
+      if (beside) { beside.focus({ preventScroll: true }); return; }
+      const nx = x + step;
+      if (nx < 0 || nx >= cols.length) return;
+      this.go(-1, cols[nx]);
+      const there = this._handles(this._cell(-1, cols[nx]));
+      there.at(step > 0 ? 0 : -1)?.focus({ preventScroll: true });
+      return;
+    }
     if (to && !e.altKey) { e.preventDefault(); const [nr, nx] = to(); this.go(nr, cols[Math.max(0, Math.min(cols.length - 1, nx))], { extend }); return; }
     if (held) return;
     if (mod && !e.altKey) {
@@ -254,7 +286,7 @@ export class Cells {
       e.preventDefault();
       if (this._can(r, c)) { if (this.edits === 'row') this.openRow(this.items[r], c); else if (!this._flip(r, c)) this.begin(r, c); } else td.querySelector(CONTROL)?.focus();
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && this.edits === 'cell') { e.preventDefault(); this._clear(); }
-    else if (e.key.length === 1 && this.edits === 'cell' && this._can(r, c)) { e.preventDefault(); if (!(e.key === ' ' && this._flip(r, c))) this.begin(r, c, e.key); }
+    else if (e.key.length === 1 && this.edits === 'cell' && this._can(r, c)) { if (e.key === ' ' && this._flip(r, c)) { e.preventDefault(); return; } this.begin(r, c, e.key); }
     else if (e.key === 'Escape' && this._span()?.many) { this.go(r, c); }
   }
   _sight() { const h = this._tr(this.at.r)?.offsetHeight || 36, room = Math.min(innerHeight, this.host._scroller.clientHeight || innerHeight); return Math.max(1, Math.floor(room / h) - 2); }
@@ -291,69 +323,52 @@ export class Cells {
   _reading(e) { return e.target.closest?.('.forgo-detail'); }
 
   /* ── what a column takes ── */
-  _col(i) { return this.host._columns?.[i] ?? {}; }
-  _type(i) { return this._col(i).options ? 'options' : this.host._kinds[i]?.type ?? 'text'; }
+  _col(i) { return this.host._cols[i]; }
   _can(r, c) {
-    const row = this.items[r], col = this._col(c);
+    const row = this.items[r];
     if (!this.edits || c === 'lead' || r < 0 || !row || isGroup(row)) return false;
-    return this._may(row, c, col);
+    return this._may(row, c);
   }
   _may(row, c, col = this._col(c)) {
-    if (row instanceof Node) return this.host._kinds[c]?.type !== 'none' && !this.host._row(row)[c]?.querySelector(CONTROL);
-    return col.key != null && (typeof col.editable === 'function' ? !!col.editable(row) : col.editable !== false);
+    if (typeof col.readonly === 'function' ? col.readonly(row) : col.readonly) return false;
+    return row instanceof Node ? !this.host._row(row)[c]?.querySelector(CONTROL) : col.key != null;
   }
-  _options(i) { return this._col(i).options.map(o => (typeof o === 'object' ? { value: o.value, label: o.label ?? String(o.value) } : { value: o, label: String(o) })); }
 
   /** Text as someone typed or pasted it → { value } or { error }. */
-  read(text, i, row) {
-    const type = this._type(i), t = tidyText(String(text ?? ''));
-    let value;
-    if (t === '') value = type === 'boolean' ? false : type === 'text' ? '' : null;
-    else if (type === 'options') { const o = this._options(i).find(x => x.label === t || String(x.value) === t); if (!o) return { error: `Choose one of: ${this._options(i).slice(0, 6).map(x => x.label).join(', ')}.` }; value = o.value; }
-    else if (type === 'number') { value = readColumn([t], { type: 'number', locale: this.host._locale }).values[0]; if (value === null) return { error: 'That isn’t a number.' }; }
-    else if (type === 'date') { const ms = readColumn([t], { type: 'date' }).values[0] ?? Date.parse(t); if (!Number.isFinite(ms)) return { error: 'That isn’t a date.' }; value = row instanceof Node ? ms : new Date(ms); }
-    else if (type === 'boolean') value = /^(true|yes|y|1|x|✓|on)$/i.test(t);
-    else value = String(text);
-    return { value, error: this.wrong(value, i, row) };
-  }
+  read(text, i, row) { const got = this._col(i).parse(text); return got.error ? got : { value: got.value, error: this.wrong(got.value, i, row) }; }
+  /** What's wrong with a value here, or ''. */
   wrong(value, i, row) {
-    const c = this._col(i), empty = value === null || value === undefined || value === '', n = value instanceof Date ? day(value) : value;
-    if (empty) return c.required ? 'This can’t be empty.' : c.validate?.(value, row) || '';
-    if (c.min != null && n < (c.min instanceof Date ? day(c.min) : c.min)) return `At least ${this.host._format(c, c.min, null) || c.min}.`;
-    if (c.max != null && n > (c.max instanceof Date ? day(c.max) : c.max)) return `At most ${this.host._format(c, c.max, null) || c.max}.`;
-    if (c.maxlength && String(value).length > c.maxlength) return `At most ${c.maxlength} characters.`;
-    if (c.pattern && !new RegExp(`^(?:${c.pattern})$`, 'v').test(String(value))) return c.hint ?? 'That isn’t written the right way.';
-    return c.validate?.(value, row) || '';
-  }
-
-  /* a field for one value: { box, read() → { value, text, error }, focus(all) } */
-  _field(row, i, className, typed) {
-    const { host } = this, c = this._col(i), type = this._type(i), value = row instanceof Node ? (type === 'text' ? host._says(row, i) : host._value(row, i)) : row[c.key], box = make('div', className), label = tidyText(host._heads()[i].getAttribute('aria-label') || host._heads()[i].textContent);
-    let el, read;
-    if (c.editor) { el = c.editor(row); read = () => { const v = typeof el.value === 'string' && type === 'number' ? this.read(el.value, i, row) : { value: el.value, error: this.wrong(el.value, i, row) }; return { ...v, text: String(el.value ?? '') }; }; }
-    else if (type === 'options') {
-      const all = this._options(i);
-      el = make('select');
-      if (!all.some(o => same(o.value, value)) || !c.required) el.append(make('option', '', { value: '', textContent: '' }));
-      el.append(...all.map((o, k) => make('option', '', { value: `o${k}`, textContent: o.label, selected: same(o.value, value) })));
-      if (typed) { const k = all.findIndex(o => o.label.toLowerCase().startsWith(typed.toLowerCase())); if (k >= 0) el.value = `o${k}`; }
-      read = () => { const v = el.value ? all[Number(el.value.slice(1))].value : null; return { value: v, text: el.value ? all[Number(el.value.slice(1))].label : '', error: this.wrong(v, i, row) }; };
-    } else if (type === 'boolean') { el = make('input', '', { type: 'checkbox', checked: !!value }); read = () => ({ value: el.checked, text: el.checked ? '✓' : '', error: this.wrong(el.checked, i, row) }); }
-    else if (type === 'date') { const d = value instanceof Date ? value : value != null && value !== '' && Number.isFinite(Number(value)) ? new Date(Number(value)) : null; el = make('input', '', { type: 'date', value: d ? day(d) : '' }); read = () => (el.validity.badInput ? { value: null, text: '', error: 'That isn’t a date.' } : { ...this.read(el.value, i, row), text: el.value }); }
-    else {
-      const number = type === 'number', point = host._mark();
-      el = c.multiline ? make('textarea', '', { rows: 1 }) : make('input', '', { type: 'text' });
-      if (number) el.inputMode = 'decimal';
-      if (c.maxlength) el.maxLength = c.maxlength;
-      el.value = typed ?? (number && typeof value === 'number' ? String(value).replace('.', point) : String(value ?? ''));
-      read = () => ({ ...this.read(el.value, i, row), text: el.value });
+    const col = this._col(i);
+    let judge = this._judges.get(i);
+    if (judge?.col !== col) {
+      judge?.field.el.remove();
+      const own = this._own(col, row);
+      this._judges.set(i, judge = { col, field: fieldFor(col.fieldKind, { rules: col.rules, options: col.options, own }) });
+      this._bench.append(judge.field.el);
     }
-    if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', label);
-    if (c.required) el.setAttribute('aria-required', 'true');
-    box.append(el);
-    const say = error => { if (error) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
-    el.addEventListener('input', () => { say(''); this._bubble.close(); });
-    return { box, el, i, read, say, focus: all => { el.focus(); if (typed != null) el.setSelectionRange?.(el.value.length, el.value.length); else if (all) el.select?.(); } };
+    /* our own options are checked by the column: not every select minds a value it doesn't have */
+    const asked = col.is.toField(value);
+    judge.field.value = asked;
+    /* some fields don't complain but put something else in its place (a slider keeps to its ends): that's a no as well */
+    const other = !PICKED.has(col.fieldKind) && !/text$/.test(col.fieldKind) && asked !== '' && judge.field.value !== asked;
+    const said = judge.field.error || (other ? 'That isn’t a value it takes.' : '');
+    return said ? col.invalidMessage ?? said : col.wrong(value, row);
+  }
+  /* a field of yours: an element to copy, or a function of the row that makes one */
+  _own(col, row) { const own = typeof col.field === 'function' ? col.field(row) : col.field?.cloneNode(true); own?.removeAttribute('id'); return own; }
+
+  /* a field for one value: { box, field, read() → { value, text, error } } */
+  _field(row, i, className) {
+    const { host } = this, col = this._col(i), box = make('div', className), field = fieldFor(col.fieldKind, { label: tidyText(host._heads()[i].getAttribute('aria-label') || host._heads()[i].textContent), rules: col.rules, options: col.options, own: this._own(col, row) });
+    box.append(field.el);
+    const start = col.is.toField(row instanceof Node && col.is.name === 'text' ? host._says(row, i) : host._value(row, i));
+    const say = error => { field.invalid = !!error; box.classList.toggle('forgo-bad', !!error); };
+    for (const type of ['input', 'change']) field.el.addEventListener(type, () => { say(''); this._bubble.close(); });
+    const read = () => {
+      const said = field.error, value = col.is.fromField(field.value);
+      return { value, text: value == null ? '' : String(field.value), error: said ? col.invalidMessage ?? said : col.wrong(value, row) };
+    };
+    return { box, field, el: field.el, i, col, read, say, fill: () => { field.value = start; } };
   }
 
   /* ── one cell ── */
@@ -361,20 +376,26 @@ export class Cells {
     if (this.edit && !this._end(true)) return;
     if (!this._can(r, c)) return;
     this.go(r, c, { focus: false });
-    const td = this._cell(r, c), row = this.items[r], one = this._field(row, c, 'forgo-edit', typed);
-    this.edit = { ...one, td, row, c, quick: typed != null };
+    const td = this._cell(r, c), row = this.items[r], one = this._field(row, c, 'forgo-edit'), { field, col } = one, picks = PICKED.has(col.fieldKind);
+    this.edit = { ...one, td, row, c, quick: typed != null && !picks };
     td.classList.add('forgo-editing');
     td.append(one.box);
-    one.focus(true);
-    if (typed != null || one.el.localName === 'select') return;
-    try { one.el.setSelectionRange?.(one.el.value.length, one.el.value.length); } catch { /* a date has no caret */ }
+    /* typed: all of it is selected, and the browser puts the letter in its place itself, whatever field it is */
+    one.fill();
+    field.focus(true);
+    if (typed == null && !picks) this._caret();
+    if (!picks || col.field) return;
+    field.show();                          // and here it goes into its search
+    /* choosing is the whole answer; of several, there may be more to come */
+    if (col.fieldKind === 'choice') field.el.addEventListener('change', () => setTimeout(() => { if (this.edit?.field === field) this._end(true); }));
   }
+  _caret() { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; try { a.setSelectionRange?.(a.value.length, a.value.length); } catch { /* a date has no caret */ } }
   /* save: keep what's written. leave: the focus is already somewhere else */
   _end(save, { leave = false } = {}) {
     const { edit } = this;
     if (!edit) return true;
     const got = save ? edit.read() : null;
-    if (got?.error && !leave) { edit.say(got.error); this._complain(edit.td, got.error); edit.el.focus(); return false; }
+    if (got?.error && !leave) { edit.say(got.error); this._complain(edit.td, got.error); edit.field.focus(); return false; }
     this.edit = null;
     this._bubble.close();
     this._moving = true;
@@ -386,13 +407,14 @@ export class Cells {
     return true;
   }
   _editKey(e) {
-    const { edit } = this, several = edit.el.localName === 'textarea', own = edit.el.localName.includes('-');
-    if (!edit.box.contains(e.target)) return;
+    const { edit } = this;
+    if (!edit.box.contains(e.target) || (e.defaultPrevented && e.key !== 'Tab')) return;            // the field needed that key itself
+    const several = edit.col.fieldKind === 'longtext';
     const on = (dr, dc) => { e.preventDefault(); e.stopPropagation(); if (!this._end(true)) return; if (dc) this._side(dc); else this.go(Math.max(0, this.at.r + dr), this.at.c); };
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this._end(false); }
-    else if (e.key === 'Enter' && !(several && e.shiftKey) && !own) on(e.shiftKey ? -1 : 1, 0);
+    if (e.key === 'Escape') { if (edit.field.open) return; e.preventDefault(); e.stopPropagation(); this._end(false); }
+    else if (e.key === 'Enter' && !(several && e.shiftKey) && !edit.field.open) on(e.shiftKey ? -1 : 1, 0);
     else if (e.key === 'Tab') on(0, e.shiftKey ? -1 : 1);
-    else if (edit.quick && /^Arrow(Up|Down)$/.test(e.key) && edit.el.localName === 'input') on(e.key === 'ArrowUp' ? -1 : 1, 0);
+    else if (edit.quick && /^Arrow(Up|Down)$/.test(e.key) && edit.col.fieldKind === 'text') on(e.key === 'ArrowUp' ? -1 : 1, 0);
   }
   /* to the next cell that can be written in, on the next row after the last */
   _side(by) {
@@ -401,9 +423,10 @@ export class Cells {
     for (let k = 0; k < n * 3; k++) { x += by; if (x >= n) { x = 0; r++; } if (x < 0) { x = n - 1; r--; } if (r < 0 || r >= this.items.length) break; if (this._can(r, cols[x])) { this.go(r, cols[x]); return; } }
   }
   _flip(r, c) {
-    if (this._type(c) !== 'boolean') return false;
+    const col = this._col(c);
+    if (col.fieldKind !== 'boolean' || col.field) return false;
     const row = this.items[r];
-    this.apply([{ row, i: c, value: !this.host._value(row, c), text: this.host._value(row, c) ? '' : '✓' }]);
+    this.apply([{ row, i: c, value: !col.is.toField(this.host._value(row, c)) }]);
     return true;
   }
   _complain(td, text) { this._oops.textContent = text; this._bubble.close(); this._bubble.anchor = td; this._bubble.open(); clearTimeout(this._quiet); this._quiet = setTimeout(() => this._bubble.close(), 6000); }
@@ -413,8 +436,8 @@ export class Cells {
     const { host } = this, made = [];
     host._watch.disconnect();
     for (const x of list) {
-      const old = host._value(x.row, x.i), before = x.row instanceof Node ? host._says(x.row, x.i) : undefined, key = this._col(x.i).key ?? null;
-      if (same(old, x.value) && (before === undefined || before === x.text || this._type(x.i) !== 'text')) continue;
+      const old = host._value(x.row, x.i), before = x.row instanceof Node ? host._says(x.row, x.i) : undefined, { key = null, is } = this._col(x.i);
+      if (same(old, x.value) && (before === undefined || before === x.text || is.name !== 'text')) continue;
       if (!host._tell('cell-change', { row: x.row, column: x.i, key, value: x.value, old })) continue;
       host._write(x.row, x.i, x.value, x.text);
       made.push({ ...x, old, before });
@@ -487,7 +510,7 @@ export class Cells {
     const s = this._span(), cols = s?.cols.filter(c => c !== 'lead') ?? [];
     if (!cols.length || this.at.r < 0) return;
     const rows = [];
-    for (let r = s.t; r <= s.e; r++) { const x = this.items[r]; if (isGroup(x)) continue; rows.push(cols.map(c => this.host._says(x, c))); }
+    for (let r = s.t; r <= s.e; r++) { const x = this.items[r]; if (isGroup(x)) continue; rows.push(cols.map(c => this.host._word(x, c))); }
     e.preventDefault();
     e.clipboardData.setData('text/plain', writeDelimited(rows, { separator: '\t', newline: '\n' }));
     const t = document.createElement('table');
@@ -519,7 +542,7 @@ export class Cells {
     const { host } = this;
     if (this.row && !this._closeRow(false)) return;
     let row;
-    if (host._rows && host._columns) { row = { ...values }; host._draft = row; host._work(true); } else {
+    if (host._code) { row = { ...values }; host._draft = row; host._work(true); } else {
       row = document.createElement('tr');
       row.className = 'forgo-draft';
       row.append(...host._order.map((_, i) => make('td', '', { textContent: values[i] ?? '' })));
@@ -540,7 +563,7 @@ export class Cells {
     host._work(true);
     const { fields } = this.row, first = fields.find(f => f.i === c) ?? fields[0];
     if (!first) { this._closeRow(false); return; }
-    first.focus(true);
+    first.field.focus(true);
     this.row.tr.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   _under() {
@@ -564,15 +587,17 @@ export class Cells {
     if (!tr || at.tr === tr) return;
     at.tr = tr;
     at.fields ??= host._order.filter(i => !host._hidden.includes(i) && this._may(at.row, i)).map(i => this._field(at.row, i, 'forgo-field'));
+    const fresh = !at.kept;
     at.kept = new Map();
     const cells = host._row(tr);
-    for (const f of at.fields) { const td = cells[f.i], rest = document.createDocumentFragment(); rest.append(...td.childNodes); at.kept.set(td, rest); td.append(f.box); }
+    for (const f of at.fields) { const td = cells[f.i], rest = document.createDocumentFragment(); rest.append(...td.childNodes); at.kept.set(td, rest); td.append(f.box); if (fresh) f.fill(); }
     if (at.row instanceof Node) tr.after(at.under);
     host._spread();
   }
   _rowKey(e) {
-    const t = e.target;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this._closeRow(false); } else if (e.key === 'Enter' && t.matches('input, select') && !e.shiftKey) { e.preventDefault(); this._closeRow(true); }
+    const f = this.row.fields?.find(x => x.box.contains(e.target));
+    if (e.defaultPrevented || f?.field.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this._closeRow(false); } else if (e.key === 'Enter' && f && f.col.fieldKind !== 'longtext' && !e.shiftKey) { e.preventDefault(); this._closeRow(true); }
   }
   _closeRow(save) {
     const at = this.row, { host } = this;
@@ -581,7 +606,7 @@ export class Cells {
     if (save) {
       let first = null, why = '';
       for (const f of at.fields) { const got = f.read(); f.say(got.error); if (got.error) { first ??= f; why ||= got.error; } list.push({ row: at.row, i: f.i, value: got.value, text: got.text }); }
-      if (first) { at.under.querySelector('[role=alert]').textContent = why; first.el.focus(); return false; }
+      if (first) { at.under.querySelector('[role=alert]').textContent = why; first.field.focus(); return false; }
       const key = x => this._col(x.i).key ?? x.i, changed = list.filter(x => at.fresh || !same(host._value(at.row, x.i), x.value));
       if (at.fresh) { for (const x of list) if (!(at.row instanceof Node)) at.row[key(x)] = x.value; if (!host._tell('row-add', { row: at.row })) at.dropped = true; }
       else if (changed.length && !host._tell('row-change', { row: at.row, changes: Object.fromEntries(changed.map(x => [key(x), x.value])), old: Object.fromEntries(changed.map(x => [key(x), host._value(at.row, x.i)])) })) list.length = 0;

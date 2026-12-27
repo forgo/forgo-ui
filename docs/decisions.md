@@ -31,3 +31,21 @@ the page's elements.
 (`--forgo-popup-gap`); built in, 0 for fields and 4px for menus. Corners that face each other use
 `--forgo-popup-joined-radius` (0) while the gap is at most `--forgo-popup-joined-distance` (0). The shadow
 never falls on the field. Radius variables accept one value or four.
+
+# Components never load each other (v0.4)
+
+**The question.** A table edits dates. It should use our date picker. May it import it?
+
+**No, not even at the moment someone edits.** Today no component loads another's element. Import one and you get that one; copy its folder
+with the shared files and it works; any part can be swapped for your own. An import inside the table would break all three: a copied table
+would fail the first time someone edits a date, long after anyone was looking, and the next component would ask for the same exception.
+
+**Instead they meet through a contract** (`src/shared/fields.js`): what any form field can do, ours or the browser's. The table asks for "a
+field for a date". A *starting point*, `src/fields.js`, says which that is. `forgo-form-field` had already worked this way with any control.
+
+**What it costs:** one more line for people who import single components, or the browser's fields without it.
+
+**What we passed over:** fields that announce themselves when they load (a table's fields would then depend on what else a page happens to load), and
+only fields written out in every column (right for the odd one, tiresome for all).
+
+`npm run lint` checks it, and a test edits and filters in a page with nothing but the table and sees that no other component is asked for.

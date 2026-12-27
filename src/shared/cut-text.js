@@ -116,7 +116,7 @@ function build() {
   panel.className = 'tip';
   panel.setAttribute('part', 'tip');
   const floating = new FloatingController(null, panel, {
-    topLayer: true, join: false, gap: GAP, restoreFocus: false, onHide: close,
+    topLayer: true, join: false, over: true, gap: GAP, restoreFocus: false, onHide: close,
     onReposition: () => { if (shown && !(shown.anchor.isConnected && shown.stillCut())) queueMicrotask(close); },
   });
   /* what the look reads, taken from where the text is: a dark island's tip is a dark island's */
