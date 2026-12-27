@@ -9,15 +9,15 @@ export const GROUPS = [
   ['Foundations', { theme: 'Theme', sizes: 'Sizes', popups: 'Popups' }],
   ['Form', {
     button: 'Button', checkbox: 'Checkbox', 'color-picker': 'Color picker', 'color-swatch': 'Color swatch', combobox: 'Combobox',
-    creatable: 'Creatable', 'date-picker': 'Date picker', 'datetime-picker': 'Datetime picker', 'file-drop': 'File drop', input: 'Input',
+    creatable: 'Creatable', 'date-picker': 'Date picker', 'datetime-picker': 'Datetime picker', 'file-drop': 'File drop', 'form-field': 'Form field', input: 'Input',
     multiselect: 'Multiselect', 'number-field': 'Number field', 'pin-input': 'PIN input', 'radio-group': 'Radio group', segmented: 'Segmented', select: 'Select',
     slider: 'Slider', switch: 'Switch', tags: 'Tags', textarea: 'Textarea', 'time-picker': 'Time picker',
   }],
   ['Display', {
-    alert: 'Alert', badge: 'Badge', code: 'Code', 'code-editor': 'Code editor', 'copy-button': 'Copy button', icon: 'Icon',
+    alert: 'Alert', badge: 'Badge', card: 'Card', code: 'Code', 'code-editor': 'Code editor', 'copy-button': 'Copy button', icon: 'Icon',
     'icon-button': 'Icon button', kbd: 'Keys', meter: 'Meter', progress: 'Progress', prose: 'Prose',
   }],
-  ['Navigation', { accordion: 'Accordion', command: 'Command palette', tabs: 'Tabs', toolbar: 'Toolbar', tree: 'Tree' }],
+  ['Navigation', { accordion: 'Accordion', command: 'Command palette', nav: 'Nav', tabs: 'Tabs', toolbar: 'Toolbar', tree: 'Tree' }],
   ['Layout', { layout: 'Layout', 'scroll-area': 'Scroll area', splitter: 'Splitter' }],
   ['Overlays', {
     'context-menu': 'Context menu', drawer: 'Drawer', menu: 'Menu', modal: 'Modal', popover: 'Popover', toast: 'Toast', tooltip: 'Tooltip',

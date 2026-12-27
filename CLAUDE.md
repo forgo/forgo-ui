@@ -16,7 +16,7 @@ custom properties.
 3. **Standalone components.** A component may import `src/components/base.js`
    and `src/shared/*`, never another component's element module. (Tolerated
    today: the icon `registry.js`, and the select family sharing `listbox.js` /
-   `combo-helpers.js`, the menu family sharing `menu-item.js`, and the color family sharing
+   `combo-helpers.js`, the menu family sharing `menu-item.js`, the nav family sharing `links.js`, and the color family sharing
    `color-panel.js` / `color-host.js`.) Importing one component file must not pull the barrel.
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
@@ -81,7 +81,8 @@ custom properties.
   constraint errors, anchored to the inner focusable (`_applyValidity`).
 - `formResetCallback`, `formStateRestoreCallback`, `formDisabledCallback`.
 - `<label for="id">` and `aria-label` on the host yield the accessible name of
-  the inner control (`syncLabel` / `labelText`).
+  the inner control (`syncLabel` / `labelText`); so do `aria-description` and `aria-invalid` (`shared/describe.js`,
+  which `syncLabel` calls: a control that doesn't use it calls `fromHost`). Show your own mistakes with `showInvalid()`.
 - Properties set before upgrade or before the first connect win over
   attributes: ForgoBase replays pre-upgrade properties; setters park early
   values with `_early()` and the first build calls `_replayEarly()`.
@@ -130,7 +131,8 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape
+                           overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
+                           describe (aria-description / aria-invalid from the host), reading (the section being read)
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
                            fonts/ (open-license files with their licenses; list and @font-face rules: docs/fonts.js, download: scripts/get-fonts.mjs)
 docs/                      (the top bar's look switch dresses every page in theme/looks/*: check new pages in a few)

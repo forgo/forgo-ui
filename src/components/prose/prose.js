@@ -30,8 +30,8 @@ const BORDER = 'var(--forgo-border, light-dark(#e0e0e4, #27272a))', SURFACE = 'v
 const MONO = 'var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace)';
 
 /* where it stops: our own elements that hold your HTML (CSS can't say "any custom element"), and .not-prose */
-export const STOPS = ['accordion', 'accordion-item', 'alert', 'badge', 'button', 'checkbox', 'command', 'context-menu', 'copy-button', 'drawer', 'file-drop', 'kbd', 'layout', 'menu', 'menu-item', 'modal', 'popover',
-  'scroll-area', 'slider', 'splitter', 'switch', 'tab', 'tabs-box', 'tabs-folder', 'tabs-line', 'toolbar', 'tooltip', 'tree', 'tree-item'].map(t => `forgo-${t}`);
+export const STOPS = ['accordion', 'accordion-item', 'alert', 'badge', 'button', 'card', 'checkbox', 'command', 'context-menu', 'copy-button', 'drawer', 'file-drop', 'form-field', 'kbd', 'layout', 'menu', 'menu-item', 'modal', 'popover',
+  'nav', 'nav-group', 'scroll-area', 'slider', 'splitter', 'switch', 'tab', 'tabs-box', 'tabs-folder', 'tabs-line', 'toolbar', 'tooltip', 'tree', 'tree-item'].map(t => `forgo-${t}`);
 
 const GAP = 'var(--_gap, 1.15em)';
 /* Selectors no stronger than an element's name, so any class of yours wins. The space between blocks is set from

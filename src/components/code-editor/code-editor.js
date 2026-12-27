@@ -218,8 +218,9 @@ export class ForgoCodeEditor extends FormControl {
     input.setAttribute('part', 'input');
     input.setAttribute('autocomplete', 'off');
     input.setAttribute('autocapitalize', 'off');
-    input.setAttribute('aria-description', 'Press Escape, then Tab, to leave the editor.');
+    input.setAttribute('aria-describedby', 'leaving');
     input.spellcheck = false;
+    root.append(Object.assign(document.createElement('span'), { id: 'leaving', hidden: true, textContent: 'Press Escape, then Tab, to leave the editor.' }));
     this._content.appendChild(input);
 
     this._bound = keymap();

@@ -56,6 +56,7 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
+import { fromHost } from '../../shared/describe.js';
 import { onFocusLeave } from '../../shared/trigger.js';
 import { borderHover, popupShadow, ring } from '../../shared/look.js';
 import { panelPad, space, trim, within } from '../../shared/shape.js';
@@ -149,6 +150,7 @@ export class ForgoColorSwatch extends ColorHost(FormControl) {
     this._btn.querySelector('.value').textContent = hex;
     this._btn.setAttribute('aria-label', `${label}: ${hex}`);
     this._panelEl.setAttribute('aria-label', label);
+    fromHost(this, this._internals, this._btn);
     this._internals.setFormValue(hex, hex);
   }
 }

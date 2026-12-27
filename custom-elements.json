@@ -934,6 +934,215 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/card/card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoCard",
+          "tagName": "forgo-card",
+          "customElement": true,
+          "summary": "A panel for things that belong together: a picture, a heading, words, and what you can do.",
+          "description": "<forgo-card heading=\"Sourdough\">\n    <img slot=\"media\" src=\"bread.jpg\" alt=\"\">\n    Flour, water, salt and time.\n    <forgo-button slot=\"footer\">Bake it</forgo-button>\n  </forgo-card>\n\n  <forgo-card linked>\n    <a slot=\"header\" href=\"/sourdough\">Sourdough</a>\n    Flour, water, salt and time.\n  </forgo-card>\n\nParts you leave out take no room. `linked` makes the whole card press its first link: the\nlink is yours and in the page, so it's found by search engines, works before any script,\nand is one stop for Tab. Other buttons and links in the card keep working, and its text can\nbe selected. ⌘, Ctrl, Shift and the middle button open it where they would for any link.",
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its heading (or use the header slot)."
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "The heading's level, 1 to 6."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'soft'|'outline'|'ghost'"
+              },
+              "description": "soft: a color and no border. outline: a border and no color. ghost: neither. With none, both, as panels are."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "How much room there is inside."
+            },
+            {
+              "name": "media-position",
+              "type": {
+                "text": "'top'|'start'|'end'"
+              },
+              "default": "top",
+              "description": "Where the picture goes; at a side it moves to the top where it's narrow."
+            },
+            {
+              "name": "linked",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The whole card is its first link."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "What it's about."
+            },
+            {
+              "name": "media",
+              "description": "A picture, a video or a color, out to the edges."
+            },
+            {
+              "name": "header",
+              "description": "A link, which becomes the heading, or a heading of your own with whatever goes with it."
+            },
+            {
+              "name": "actions",
+              "description": "Buttons at the end of the header."
+            },
+            {
+              "name": "footer",
+              "description": "Buttons, or small print, at the bottom."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "card",
+              "description": "The panel."
+            },
+            {
+              "name": "media",
+              "description": "Around the picture."
+            },
+            {
+              "name": "header",
+              "description": "The heading and the actions."
+            },
+            {
+              "name": "body",
+              "description": "Around what it's about."
+            },
+            {
+              "name": "footer",
+              "description": "The bottom row."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-card-bg",
+              "default": "--forgo-panel-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-body-fg",
+              "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-border",
+              "default": "--forgo-panel-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-border-hover",
+              "default": "--forgo-border-hover",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-font-size",
+              "default": "--forgo-font-size-sm",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-gap",
+              "default": "10px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-media-h",
+              "default": "auto",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-media-width",
+              "default": "11rem",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-radius",
+              "default": "--forgo-radius-panel",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-shadow",
+              "default": "--forgo-panel-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-card-shadow-hover",
+              "default": "--forgo-panel-shadow",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "slot-media",
+              "description": "There's a picture."
+            },
+            {
+              "name": "slot-header",
+              "description": "A header is slotted."
+            },
+            {
+              "name": "slot-actions",
+              "description": "There are actions."
+            },
+            {
+              "name": "slot-default",
+              "description": "There's something in it."
+            },
+            {
+              "name": "slot-footer",
+              "description": "There's a footer."
+            },
+            {
+              "name": "link-focused",
+              "description": "Its link has the keyboard's focus (`linked`)."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-card",
+          "declaration": {
+            "name": "ForgoCard",
+            "module": "src/components/card/card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/checkbox/checkbox.js",
       "declarations": [
         {
@@ -5044,6 +5253,217 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/form-field/form-field.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoFormField",
+          "tagName": "forgo-form-field",
+          "customElement": true,
+          "summary": "A label, a hint, and what's wrong, around one control: ours or the browser's.",
+          "description": "<forgo-form-field label=\"Email\" hint=\"Only for receipts.\">\n    <forgo-input type=\"email\" name=\"email\" required></forgo-input>\n  </forgo-form-field>\n\nThe label names the control, and clicking it goes there. Screen readers hear the hint and\nthe mistake with the control, wherever they are on screen.\n\nMistakes show once you leave a field you've changed, or try to submit: never while you type.\nAfter that they go as soon as it's right. Submitting goes to the first mistake, and shows\nthe message here instead of in the browser's bubble. The words are the control's own; write\nbetter ones with `message`. An `error` of yours (from your server, say) shows until you\ntake it away, and doesn't stop the form from being sent.\n\nWith several controls inside, it's a group: the label names all of them.",
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to fill in (or use the label slot)."
+            },
+            {
+              "name": "hint",
+              "type": {
+                "text": "string"
+              },
+              "description": "Help that's always there (or use the hint slot)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "Something wrong that only you can know. It shows until you remove it."
+            },
+            {
+              "name": "message",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to say when the value isn't right, instead of the control's own words."
+            },
+            {
+              "name": "optional",
+              "type": {
+                "text": "string"
+              },
+              "description": "A note after the label, for fields that may stay empty: \"optional\"."
+            },
+            {
+              "name": "count",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows how many characters there are, out of the control's maxlength if it has one."
+            },
+            {
+              "name": "label-position",
+              "type": {
+                "text": "'top'|'start'|'hidden'"
+              },
+              "default": "top",
+              "description": "Above, beside (above again where it's narrow), or only for screen readers."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The size of the label, and of a control that says no size itself."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "message",
+              "type": {
+                "text": "string|function"
+              },
+              "description": "The same, or a function (validity, control) → text; return nothing for the control's own words."
+            },
+            {
+              "kind": "field",
+              "name": "control",
+              "type": {
+                "text": "HTMLElement|null"
+              },
+              "description": "The control inside (the first, in a group)."
+            },
+            {
+              "kind": "field",
+              "name": "shown",
+              "type": {
+                "text": "string"
+              },
+              "description": "The mistake on show, or \"\"."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The control."
+            },
+            {
+              "name": "label",
+              "description": "A rich label; a <label for> of your own is fine, and there before any script."
+            },
+            {
+              "name": "hint",
+              "description": "A rich hint, with a link in it say."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "label",
+              "description": "The label."
+            },
+            {
+              "name": "required",
+              "description": "The mark on a required one."
+            },
+            {
+              "name": "optional",
+              "description": "The note on an optional one."
+            },
+            {
+              "name": "hint",
+              "description": "The hint."
+            },
+            {
+              "name": "error",
+              "description": "The mistake."
+            },
+            {
+              "name": "count",
+              "description": "The number of characters."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-form-field-column-gap",
+              "default": "20px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-error-fg",
+              "default": "--forgo-danger-text",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-gap",
+              "default": "6px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-hint-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-label-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-label-font-size",
+              "default": "inherit",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-label-weight",
+              "default": "--forgo-weight-medium",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-label-width",
+              "default": "10rem",
+              "description": ""
+            },
+            {
+              "name": "--forgo-form-field-note-font-size",
+              "default": "--forgo-font-size-xs",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "invalid",
+              "description": "A mistake is on show."
+            },
+            {
+              "name": "slot-label",
+              "description": "A label is slotted."
+            },
+            {
+              "name": "slot-hint",
+              "description": "A hint is slotted."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-form-field",
+          "declaration": {
+            "name": "ForgoFormField",
+            "module": "src/components/form-field/form-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/icon-button/icon-button.js",
       "declarations": [
         {
@@ -5555,6 +5975,10 @@
             {
               "name": "change",
               "description": "Committed (like a native input's change)."
+            },
+            {
+              "name": "error-change",
+              "description": "setError() or clearError() was called (bubbles; detail { message })."
             }
           ],
           "slots": [],
@@ -6923,6 +7347,304 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/nav/nav-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoNavGroup",
+          "tagName": "forgo-nav-group",
+          "customElement": true,
+          "summary": "Links of a <forgo-nav> that belong together, under a heading. With `collapsible` the heading opens and closes them; the group with the current page opens by itself. Groups may hold groups.",
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its heading."
+            },
+            {
+              "name": "collapsible",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The heading opens and closes it."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open (with collapsible)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open, close, or flip; fires toggle."
+            }
+          ],
+          "events": [
+            {
+              "name": "toggle",
+              "description": "The reader opened or closed it (bubbles; detail { open })."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Links and groups."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "heading",
+              "description": "The heading, or the button it is with collapsible."
+            },
+            {
+              "name": "items",
+              "description": "Around the links."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-nav-focus-ring",
+              "default": "--forgo-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-font-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-gap",
+              "default": "1px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-group-gap",
+              "default": "16px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-heading-fg",
+              "default": "--forgo-fg-muted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-bg-hover",
+              "default": "--forgo-row-bg-highlighted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-bg-selected",
+              "default": "--forgo-row-bg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-fg-hover",
+              "default": "--forgo-row-fg-highlighted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-fg-selected",
+              "default": "--forgo-row-fg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-pad",
+              "default": "10px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-radius",
+              "default": "--forgo-row-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-weight-selected",
+              "default": "--forgo-weight-medium",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-nav-group",
+          "declaration": {
+            "name": "ForgoNavGroup",
+            "module": "src/components/nav/nav-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/nav/nav.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoNav",
+          "tagName": "forgo-nav",
+          "customElement": true,
+          "summary": "Links to pages, or to the parts of this one.",
+          "description": "<forgo-nav aria-label=\"Docs\" current=\"auto\">\n    <a href=\"/start\">Getting started</a>\n    <forgo-nav-group heading=\"Form\">\n      <a href=\"/button\">Button</a>\n      <a href=\"/input\">Input</a>\n    </forgo-nav-group>\n  </forgo-nav>\n\n  <forgo-nav aria-label=\"On this page\" spy variant=\"ghost\">\n    <a href=\"#install\">Install</a> <a href=\"#use\">Use it</a>\n  </forgo-nav>\n\nThe links are yours, in the page: they work before any script, your router and the\nbrowser's own menu see ordinary links, and search engines follow them. The current one is\nthe one with aria-current; mark it yourself, or let `current` or `spy` do it. When the nav\nfills a list that scrolls, the current link is brought into view.",
+          "attributes": [
+            {
+              "name": "current",
+              "type": {
+                "text": "string"
+              },
+              "description": "Marks the current page: \"auto\" compares each link with the address, also when an app changes it without loading a page; or the address to mark."
+            },
+            {
+              "name": "spy",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "For links to parts of this page: marks the one being read."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'soft'|'ghost'"
+              },
+              "default": "soft",
+              "description": "How the current one shows: a filled row, or only its text."
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'vertical'|'horizontal'"
+              },
+              "default": "vertical",
+              "description": "A column, or a row (in a header)."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The height and text of its rows."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "currentLink",
+              "type": {
+                "text": "HTMLAnchorElement|null"
+              },
+              "description": "The current one."
+            }
+          ],
+          "events": [
+            {
+              "name": "current-change",
+              "description": "The current link changed (detail { link })."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Your links and <forgo-nav-group>s."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "nav",
+              "description": "The navigation landmark."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-nav-focus-ring",
+              "default": "--forgo-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-font-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-gap",
+              "default": "1px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-bg-hover",
+              "default": "--forgo-row-bg-highlighted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-bg-selected",
+              "default": "--forgo-row-bg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-fg-hover",
+              "default": "--forgo-row-fg-highlighted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-fg-selected",
+              "default": "--forgo-row-fg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-pad",
+              "default": "10px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-radius",
+              "default": "--forgo-row-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-link-weight-selected",
+              "default": "--forgo-weight-medium",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-nav",
+          "declaration": {
+            "name": "ForgoNav",
+            "module": "src/components/nav/nav.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/number-field/number-field.js",
       "declarations": [
         {
@@ -7304,6 +8026,10 @@
             {
               "name": "complete",
               "description": "The last box was filled (detail { value }). preventDefault() stops auto-submit."
+            },
+            {
+              "name": "error-change",
+              "description": "setError() or clearError() was called (bubbles; detail { message })."
             }
           ],
           "slots": [],
@@ -11158,6 +11884,10 @@
             {
               "name": "change",
               "description": "Committed (like a native textarea's change)."
+            },
+            {
+              "name": "error-change",
+              "description": "setError() or clearError() was called (bubbles; detail { message })."
             }
           ],
           "slots": [],

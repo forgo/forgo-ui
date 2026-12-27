@@ -183,7 +183,7 @@ function contents(article) {
   leaving?.abort();
   leaving = new AbortController();
   const toc = document.querySelector('.doc-toc');
-  const sections = [...article.querySelectorAll('section[id]')];
+  const sections = [...article.querySelectorAll(':scope > section[id]')];
   const links = sections.map(s => {
     const h = s.querySelector('h2'), title = h.textContent.trim();
     h.append(' ', el('a', { class: 'doc-anchor', href: `#${s.id}`, 'aria-label': `Link to ${title}`, text: '#' }));

@@ -33,7 +33,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
-import { ring } from '../../shared/look.js';
+import { rest, ring } from '../../shared/look.js';
 import { radiusBox, trim } from '../../shared/shape.js';
 import { mark } from '../../shared/kinds.js';
 
@@ -69,6 +69,7 @@ const styles = css`
     transition: border-color var(--forgo-transition, 150ms ease);
   }
   .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
+  :host(:state(invalid)) .dot { border-color: ${rest('danger')}; }
   .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, ${mark.bgChecked}); }
   .option[aria-checked="true"] .dot::after {
     content: '';

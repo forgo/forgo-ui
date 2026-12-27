@@ -30,6 +30,7 @@
  * @csspart control - The box.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { describedBy } from '../../shared/describe.js';
 import { slotHasText } from '../../shared/slots.js';
 import { hover, on, rest, ring } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
@@ -82,6 +83,7 @@ const styles = css`
   .control:hover {
     border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
   }
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
 
   .check, .dash {
     width: calc(var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.75);
@@ -233,8 +235,7 @@ export class ForgoCheckbox extends FormControl {
     syncLabel(this, this._internals, this._btn);
     if (this._btn.hasAttribute('aria-label') || !hasLabel) this._btn.removeAttribute('aria-labelledby');
     else this._btn.setAttribute('aria-labelledby', 'label');
-    if (hasDesc) this._btn.setAttribute('aria-describedby', 'desc');
-    else this._btn.removeAttribute('aria-describedby');
+    describedBy(this._btn, 'desc', hasDesc);
   }
 
   /* Reflect state into the inner control, the form value, and validity. */

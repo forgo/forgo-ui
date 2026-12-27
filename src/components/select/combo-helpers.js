@@ -37,6 +37,8 @@ export const comboTriggerStyles = css`
     border-color: var(--_combo-border-focus, ${field.borderFocus});
     box-shadow: var(--_combo-focus-ring, ${field.ring});
   }
+  :host(:state(invalid)) .forgo-combo { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .forgo-combo:not(:has(:focus-visible)) { box-shadow: ${field.shadowInvalid}; }
   :host([open]) .forgo-combo {
     border-color: var(--_combo-border-focus, ${field.borderFocus});
   }

@@ -97,6 +97,11 @@ Close to the old look, still readable:
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
+- **`forgo-card`**: header, picture, words, footer; `linked` makes all of it its first link.
+- **`forgo-nav`**, **`forgo-nav-group`**: your own links, the current page or the part being read marked, groups that fold.
+- `aria-description` and `aria-invalid` on any control reach the element inside that has the focus. Every control can look invalid now.
+  `setError()` and `clearError()` fire `error-change`.
 - **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. **`forgo-kbd`** names keys as
   the reader's keyboard does. Eight type steps (`shared/type.js`): `--forgo-type-title-size`, `-weight`, `-leading`, `-tracking`, `-case`.
 - **`forgo-pin-input`**: a one-time code or a PIN, one box per character. Paste the code, or the whole message it came in, with any box
