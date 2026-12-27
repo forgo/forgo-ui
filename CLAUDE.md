@@ -20,8 +20,9 @@ custom properties.
    `color-panel.js` / `color-host.js`.) Importing one component file must not pull the barrel.
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
-   component stylesheet. One exception: `forgo-prose` styles your own HTML, which shadow DOM can't reach, with a
-   sheet it adopts into the page (or shadow root) it's in, held to its content by `@scope`.
+   component stylesheet. Two exceptions: `forgo-prose` and `forgo-table` style your own HTML, which shadow DOM can't
+   reach, with a sheet they adopt into the page or shadow root they're in (`shared/page-sheet.js`), held to their own content: prose by
+   `@scope`, the table by selectors that go from it by single steps to its own cells.
 5. **Theme through custom properties.** Every visual value is
    `var(--forgo-<tag>-<role>, var(--forgo-<tier2>, <literal>))`. It must
    render correctly with **no stylesheet loaded** (`docs/standalone.html`).
@@ -135,7 +136,7 @@ src/shared/                behaviour shared across components — each with a sp
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
-                           describe (aria-description / aria-invalid from the host), reading (the section being read),
+                           describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), reading (the section being read),
                            calendar-panel (the calendar of forgo-calendar and the date pickers), spinner (+ `loading` on a button), page-window, initials
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
                            fonts/ (open-license files with their licenses; list and @font-face rules: docs/fonts.js, download: scripts/get-fonts.mjs)

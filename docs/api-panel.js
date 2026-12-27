@@ -27,9 +27,9 @@ const otherwise = d => (!d ? '' : /^--[\w-]+$/.test(d) ? code(d)
   : /^(size|intent|variant and intent)$/.test(d) ? `the ${d}` : /^a tint of /.test(d) ? el('span', {}, 'a tint of ', code(d.slice(10))) : code(d));
 
 function table(head, rows) {
-  return el('table', { class: 'api-table' },
+  return el('forgo-table', { class: 'doc-table' }, el('table', {},
     el('thead', {}, el('tr', {}, ...head.map(h => el('th', { scope: 'col', text: h })))),
-    el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, ...(c instanceof Node ? [c] : [String(c ?? '')])))))));
+    el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, ...(c instanceof Node ? [c] : [String(c ?? '')]))))))));
 }
 
 function categories(m) {

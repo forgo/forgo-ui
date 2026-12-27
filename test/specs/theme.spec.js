@@ -37,6 +37,7 @@ suite('theme', ({ test, each }) => {
   const THEMED = {
     'forgo-button': '<forgo-button>Save</forgo-button>',
     'forgo-toast': '<forgo-toast></forgo-toast>',
+    'forgo-table': '<forgo-table sortable striped variant="outline"><table><caption>Orders</caption><thead><tr><th>Typography</th><th>Total</th></tr></thead><tbody><tr><td>Gypsy</td><td>21</td></tr><tr><td>Jargon</td><td>9</td></tr></tbody></table></forgo-table>',
     'forgo-command': '<forgo-command shortcut="none"><option>A</option></forgo-command>',
     'forgo-icon-button': '<forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>',
     'forgo-input': '<forgo-input aria-label="I" placeholder="x"></forgo-input>',

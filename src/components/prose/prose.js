@@ -24,6 +24,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { cssLength } from '../../shared/css-length.js';
+import { pageSheet } from '../../shared/page-sheet.js';
 import { type } from '../../shared/type.js';
 import { kbdStyles, panel } from '../../shared/kinds.js';
 import { focusRing, line, rest, text, tint } from '../../shared/look.js';
@@ -33,7 +34,8 @@ const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))', FG2 = 'var(--forgo-f
 const BORDER = 'var(--forgo-border, light-dark(#e0e0e4, #27272a))', SURFACE = 'var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f))';
 const MONO = 'var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace)';
 
-/* where it stops: our own elements that hold your HTML (CSS can't say "any custom element"), and .not-prose */
+/* where it stops: our own elements that hold your HTML (CSS can't say "any custom element"), and .not-prose.
+   Not at forgo-table: words, code and links in its cells are prose, and it dresses the cells themselves */
 export const STOPS = ['accordion', 'accordion-item', 'alert', 'avatar-group', 'badge', 'breadcrumbs', 'button', 'card', 'checkbox', 'command', 'context-menu', 'copy-button', 'drawer', 'empty', 'file-drop', 'form-field', 'kbd', 'layout', 'menu', 'menu-item', 'modal', 'popover',
   'nav', 'nav-group', 'scroll-area', 'skeleton', 'slider', 'splitter', 'step', 'steps', 'switch', 'tab', 'tabs-box', 'tabs-folder', 'tabs-line', 'toolbar', 'tooltip', 'tree', 'tree-item'].map(t => `forgo-${t}`);
 
@@ -120,17 +122,7 @@ const styles = css`
   :host([hidden]) { display: none; }
 `;
 
-/* one sheet for each page or shadow root, for as long as there's prose in it */
-const roots = new WeakMap(), sheets = new WeakMap();
-function dress(root, by) {
-  const n = (roots.get(root) ?? 0) + by;
-  roots.set(root, n);
-  const doc = root.ownerDocument ?? root;
-  if (!sheets.has(doc)) { const s = new doc.defaultView.CSSStyleSheet(); s.replaceSync(SHEET); sheets.set(doc, s); }
-  const sheet = sheets.get(doc), on = root.adoptedStyleSheets.includes(sheet);
-  if (n > 0 && !on) root.adoptedStyleSheets = [sheet, ...root.adoptedStyleSheets];
-  else if (n <= 0 && on) root.adoptedStyleSheets = root.adoptedStyleSheets.filter(s => s !== sheet);
-}
+const dress = pageSheet(SHEET);
 
 export class ForgoProse extends ForgoBase {
   static observedAttributes = ['measure'];
@@ -146,8 +138,8 @@ export class ForgoProse extends ForgoBase {
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, this._line];
   }
 
-  connectedCallback() { this._root = this.getRootNode(); if (this._root.adoptedStyleSheets) dress(this._root, 1); this._measure(); this._watch.observe(this, { childList: true, subtree: true }); this._size.observe(this); }
-  disconnectedCallback() { if (this._root?.adoptedStyleSheets) dress(this._root, -1); this._root = null; this._watch.disconnect(); this._size.disconnect(); }
+  connectedCallback() { this._undress = dress(this); this._measure(); this._watch.observe(this, { childList: true, subtree: true }); this._size.observe(this); }
+  disconnectedCallback() { this._undress(); this._watch.disconnect(); this._size.disconnect(); }
   attributeChangedCallback() { this._measure(); }
 
   _measure() {

@@ -85,6 +85,7 @@ const FAMILY = {
   'components/modal/modal.js': ['modal', 'confirm', 'prompt'],
   'components/progress/progress.js': ['progress', 'meter'],
   'shared/tip.js': ['tooltip'],
+  'components/table/sheet.js': ['table'],
   'shared/calendar-panel.js': ['date-picker'],
   'shared/cut-text.js': ['tooltip'],
   'components/base.js': [],

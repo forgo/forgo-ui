@@ -79,3 +79,11 @@ Its look would come from a sheet limited to its own table with `@scope`, as `for
 **Not planned:** formulas, pivoting, charts in cells beyond what a slot allows. That's a spreadsheet.
 
 **Where it's narrow** there are three honest answers, and no single one suits every table: scroll sideways with the first column staying, hide the columns that matter least, or turn each row into a card. All three, chosen by the page; scrolling is what happens unless you say otherwise, because it never hides anything.
+
+## Built so far
+
+**A. Reading** (`src/components/table/`). Decided along the way:
+- What a column holds is worked out from its cells; `column-types` corrects it. No attribute on your headings or cells is needed.
+- The table is styled by plain selectors that go from `forgo-table` down by single steps, not by `@scope`: nothing in a cell can match.
+- What a column needs (its side, its name on a card, whether it shows) is a variable with its number, set on `forgo-table`. Rows added later are right at once.
+- With 1,000 rows of 8 columns, first draw is 80 ms against 21 ms for the bare table, in Firefox. Sorting them takes under 170 ms. To improve in the speed audit.

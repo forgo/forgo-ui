@@ -82,7 +82,7 @@ const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autoc
   'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on', 'no-tooltip', 'auto-submit', 'uppercase', 'characters', 'announce', 'recent', 'recent-label', 'source-mode', 'shortcut']);
 /* the same, for one component */
 const BEHAVIOR_OF = new Set(['forgo-button justify', 'forgo-tab justify', 'forgo-code wrap', 'forgo-textarea wrap', 'forgo-icon label', 'forgo-badge label',
-  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal', 'forgo-toast max', 'forgo-toast duration']);
+  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal', 'forgo-toast max', 'forgo-toast duration', 'forgo-table sticky', 'forgo-table narrow', 'forgo-table hide-first', 'forgo-table column-types', 'forgo-table row-key', 'forgo-table empty-text']);
 /* only visible in the open popup (accordion items and drawers also have `open`, but no popup) */
 const POPUP = new Set(['open', 'placement', 'offset', 'popup-width', 'trigger', 'hover-close-delay', 'presets', 'interval', 'first-day', 'palette', 'alpha',
   'eyedropper', 'search', 'limit', 'sort']);
@@ -449,7 +449,7 @@ function buildVariantGrid(root) {
   const extra = json(root.dataset.attrs, {});
 
   root.classList.add('not-prose');
-  const table = el('table', { class: 'vg' });
+  const table = el('table');
   const head = el('tr', {}, el('th', { scope: 'col', text: `${rowAttr || ''} \\ ${colAttr || ''}` }));
   for (const c of cols) for (const s of states) head.append(el('th', { scope: 'col', text: [c || 'default', s].filter(Boolean).join(' · ') }));
   table.append(el('thead', {}, head));
@@ -468,7 +468,7 @@ function buildVariantGrid(root) {
     body.append(tr);
   }
   table.append(body);
-  root.append(el('div', { class: 'vg-scroll' }, table));
+  root.append(el('forgo-table', { variant: 'outline' }, table));
 }
 
 /** → a promise that settles once every playground in scope has rendered */
