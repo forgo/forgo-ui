@@ -13,11 +13,12 @@ custom properties.
 2. **Buildless.** Files in `src/` are what ships. Imports are relative paths with
    a `.js` extension — never bare specifiers. No transpile, no generated code in
    `src/`.
-3. **Standalone components.** A component may import `src/components/base.js`
-   and `src/shared/*`, never another component's element module. (Tolerated
-   today: the icon `registry.js`, and the select family sharing `listbox.js` /
-   `combo-helpers.js`, the menu family sharing `menu-item.js`, the nav family sharing `links.js`, and the color family sharing
-   `color-panel.js` / `color-host.js`.) Importing one component file must not pull the barrel.
+3. **Standalone components.** A component may import `src/components/base.js`, its own folder and `src/shared/*`, never a file of another
+   component that defines an element, not even later with `import()`: import one and you get only that one, copy its folder with the
+   shared files and it works, and any part can be swapped for your own. Components that need each other meet through a **contract** in
+   `src/shared` (a form field: `fields.js`; a button's command: `commands.js`). Only **starting points** (`src/index.js`, `src/fields.js`)
+   name several components, and nothing in `components/` or `shared/` imports one. (Helpers that define no element may be shared: the icon
+   `registry.js`, `listbox.js` / `combo-helpers.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet. Two exceptions: `forgo-prose` and `forgo-table` style your own HTML, which shadow DOM can't
@@ -137,6 +138,7 @@ src/shared/                behaviour shared across components — each with a sp
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
                            describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), offsets (where rows of a very long list start), delimited (CSV and what spreadsheets copy), reading (the section being read),
+                           fields (the contract between what needs a value and the form fields that give one),
                            calendar-panel (the calendar of forgo-calendar and the date pickers), spinner (+ `loading` on a button), page-window, initials
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
                            fonts/ (open-license files with their licenses; list and @font-face rules: docs/fonts.js, download: scripts/get-fonts.mjs)
@@ -240,7 +242,7 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
 - [ ] `test/specs/<name>.spec.js` (imported in `test/specs/index.js`) covers states,
       permutations (`each(matrix(…))`), and the contracts above via
       `test/harness/conformance.js` — `a11yContract`, `disabledContract` (with
-      `open` for popups), `formControlContract` (with `restore`),
+      `open` for popups), `formControlContract` (with `restore`), `fieldContract` for a field others may use (`shared-fields.spec.js`),
       `upgradeContract`, `lifecycleContract`, `focusFlowContract` for popups —
       plus RTL, mutation (children added/removed after connect) and content
       (long / empty) cases where they apply; add it to `legibility.spec.js` and `theme.spec.js`

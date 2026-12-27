@@ -15,7 +15,7 @@ forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field
 forgo-pin-input  forgo-form-field  forgo-prose  forgo-kbd
 forgo-card  forgo-nav (+ forgo-nav-group)  forgo-breadcrumbs  forgo-pagination
 forgo-steps (+ forgo-step)  forgo-calendar  forgo-avatar (+ forgo-avatar-group)
-forgo-spinner  forgo-skeleton  forgo-empty  forgo-table
+forgo-spinner  forgo-skeleton  forgo-empty  forgo-table (+ forgo-column)
 forgo-badge  forgo-alert  forgo-progress  forgo-meter  forgo-code  forgo-code-editor
 forgo-copy-button
 forgo-toolbar  forgo-tree (+ forgo-tree-item)  forgo-context-menu
@@ -115,6 +115,9 @@ positioning engine):
   import "./src/components/button/button.js";
 </script>
 ```
+
+With a table that edits or filters, `src/fields.js` introduces this library's own fields to it; without
+that line it uses the browser's. `src/index.js` includes it. No component ever loads another.
 
 **Via CDN, zero npm** (jsDelivr serves any tagged GitHub path):
 

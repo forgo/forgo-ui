@@ -1,4 +1,4 @@
-<article data-tags="forgo-table" data-related="pagination empty prose">
+<article data-tags="forgo-table, forgo-column" data-related="pagination empty prose">
   <h1>Table</h1>
   <p class="doc-lede">
     Your own <code>&lt;table&gt;</code>, made better: it sorts, its headings stay, its numbers line up, and it copes with a phone. Or give it
@@ -20,8 +20,22 @@
 </forgo-table>
   </template>
 
-  <div class="playground" data-tag="forgo-table" data-attrs='{"sortable":true,"column-types":"text"}' data-slots='{"toolbar":"<forgo-button slot=\"toolbar\">New order</forgo-button>","selection":"<forgo-button slot=\"selection\" size=\"sm\">Ship</forgo-button>","empty":"<forgo-empty size=\"sm\" heading=\"No orders yet\"></forgo-empty>"}' data-style="width: 100%" data-stage="align-items: stretch"
+  <div class="playground" data-tag="forgo-table" data-attrs='{"sortable":true}' data-slots='{"toolbar":"<forgo-button slot=\"toolbar\">New order</forgo-button>","selection":"<forgo-button slot=\"selection\" size=\"sm\">Ship</forgo-button>","empty":"<forgo-empty size=\"sm\" heading=\"No orders yet\"></forgo-empty>"}' data-style="width: 100%" data-stage="align-items: stretch"
        data-content='<table><caption>Orders</caption><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Total</th></tr></thead><tbody><tr><td>1042</td><td>Ada Lovelace</td><td>2026-03-10</td><td>€21.00</td></tr><tr><td>1043</td><td>Grace Hopper</td><td>2026-03-09</td><td>€1,204.50</td></tr><tr><td>1044</td><td>Alan Turing</td><td>2026-03-11</td><td>€3.00</td></tr></tbody></table>'></div>
+
+  <section id="columns">
+    <h2>Columns</h2>
+    <p>
+      A <code>&lt;forgo-column&gt;</code> says what a column holds and accepts, and its <code>type</code> decides the rest: how a value reads,
+      where it stands, how it sorts, which filter it gets and which field changes it. Without one, all of that is worked out from the values.
+      From code, <code>table.columns</code> takes the same names.
+    </p>
+    <div id="column-types"></div>
+    <p>Try it: change the price in the table, or filter it.</p>
+    <div class="playground" style="margin-block-start: 16px" data-tag="forgo-column" data-attrs='{"key":"price","label":"Price","type":"currency","currency":"EUR","min":"0"}' data-stage="align-items: stretch"
+         data-slots='{"filter":"<forgo-number-field slot=\"filter\" placeholder=\"any\"></forgo-number-field>"}'
+         data-controls='[{"attr":"key","hide":true}]'></div>
+  </section>
 
   <section id="examples">
     <div class="recipe">
@@ -29,7 +43,8 @@
       <p>Press a heading: up, down, and back to how it was. It reads the cells, so 9 comes before 10 and €21 before €1,204. Where a value is
         written in words, say it with HTML’s own <code>&lt;data&gt;</code> and <code>&lt;time&gt;</code>.</p>
       <template>
-<forgo-table sortable column-types="auto auto auto none" style="width: 100%">
+<forgo-table sortable style="width: 100%">
+  <forgo-column label="Notes" no-sort></forgo-column>
   <table>
     <thead><tr><th>Task</th><th>Takes</th><th aria-sort="ascending">Due</th><th>Notes</th></tr></thead>
     <tbody>
@@ -46,22 +61,19 @@
     </div>
     <div class="recipe">
       <h3>From code</h3>
-      <p>Give it <code>columns</code> and <code>rows</code> and it makes the same table, in the page. It formats numbers and dates the
-        reader’s way. Text is only ever text.</p>
+      <p>Give it <code>rows</code> and it makes the same table, in the page. It formats numbers and dates the reader’s way. Text is only ever
+        text.</p>
       <template>
-<forgo-table id="orders" sortable striped style="width: 100%"></forgo-table>
+<forgo-table id="orders" sortable striped style="width: 100%">
+  <forgo-column key="who" label="Customer" total="Together"></forgo-column>
+  <forgo-column key="when" label="Placed" type="date"></forgo-column>
+  <forgo-column key="amount" type="currency" currency="EUR" total="sum"></forgo-column>
+</forgo-table>
 <script type="module">
-  const table = document.getElementById('orders');
-  const money = { style: 'currency', currency: 'EUR' };
-  table.columns = [
-    { key: 'who', label: 'Customer', total: 'Together' },
-    { key: 'when', label: 'Placed' },
-    { key: 'amount', label: 'Amount', format: money, total: 'sum' },
-  ];
-  table.rows = [
-    { id: 1, who: 'Ada Lovelace', when: new Date(2026, 2, 10), amount: 21 },
-    { id: 2, who: 'Grace Hopper', when: new Date(2026, 1, 28), amount: 1204.5 },
-    { id: 3, who: 'Alan Turing', when: new Date(2026, 2, 2), amount: 3 },
+  document.getElementById('orders').rows = [
+    { id: 1, who: 'Ada Lovelace', when: '2026-03-10', amount: 21 },
+    { id: 2, who: 'Grace Hopper', when: '2026-02-28', amount: 1204.5 },
+    { id: 3, who: 'Alan Turing', when: '2026-03-02', amount: 3 },
   ];
 </script>
       </template>
@@ -85,12 +97,13 @@
     <div class="recipe">
       <h3>Without room</h3>
       <p><code>narrow</code> says what to do: <code>scroll</code> sideways, <code>hide</code> columns and say so, or make <code>cards</code>.
-        <code>hide-first</code> names the columns to give up first. Drag the line.</p>
+        <code>hide-first</code> on a column makes it one of the first to go. Drag the line.</p>
       <template>
 <forgo-segmented id="how" value="hide" values="scroll,hide,cards" aria-label="When it’s narrow"></forgo-segmented>
 <forgo-splitter value="62" label="Width of the table" style="width: 100%; height: 330px">
   <div slot="start" style="padding-inline-end: 14px; overflow: auto">
-    <forgo-table id="narrow" narrow="hide" hide-first="3 4">
+    <forgo-table id="narrow" narrow="hide">
+      <forgo-column label="Shelf" hide-first></forgo-column>
       <table>
         <thead><tr><th>Baker</th><th>Bread</th><th>Shelf</th><th>Baked</th><th>Sold</th></tr></thead>
         <tbody>
@@ -128,7 +141,8 @@
     <div class="recipe">
       <h3>Finding rows</h3>
       <p><code>searchable</code> puts a search above it, <code>filterable</code> a filter on each heading: values to pick, or from and to for
-        numbers and dates. Controls of your own work too: give <code>filter</code> a function.</p>
+        numbers and dates, or a word to look for. A column’s <code>filter</code> says otherwise. Controls of your own work too: give the table’s
+        <code>filter</code> a function.</p>
       <template>
 <forgo-table id="bakers" searchable filterable sortable page-size="6" style="width: 100%">
   <forgo-switch slot="toolbar" id="early">Up before six</forgo-switch>
@@ -137,7 +151,8 @@
   const bakers = document.getElementById('bakers');
   const names = ['Ada', 'Grace', 'Alan', 'Radia', 'Linus', 'Barbara'];
   const towns = ['Oslo', 'Lima', 'Kraków'];
-  bakers.columns = [{ key: 'name', label: 'Baker' }, { key: 'town', label: 'Town' },
+  bakers.columns = [{ key: 'name', label: 'Baker' },
+    { key: 'town', label: 'Town', filter: 'values' },
     { key: 'loaves', label: 'Loaves' }, { key: 'since', label: 'Since' }];
   bakers.rows = Array.from({ length: 40 }, (_, i) => ({
     id: i, name: `${names[i % 6]} ${i + 1}`, town: towns[i % 3], loaves: (i * 37) % 90 + 10,
@@ -268,26 +283,23 @@
     </div>
     <div class="recipe">
       <h3>Editing cell by cell</h3>
-      <p>As in a spreadsheet: type, paste a block, take it back. A column says what it accepts. Every change fires <code>cell-change</code>;
-        give <code>save</code> a function, and if that fails the old value comes back. Try a price of 13.</p>
+      <p>As in a spreadsheet: type, paste a block, take it back. Each column’s field is this library’s own for its type, and what a column
+        doesn’t accept is refused however it comes in. Every change fires <code>cell-change</code>; give <code>save</code> a function, and if
+        that fails the old value comes back. Try a price of 13.</p>
       <template>
-<forgo-table id="prices" edit="cell" lines="grid" variant="outline" style="width: 100%"></forgo-table>
+<forgo-table id="prices" edit="cell" lines="grid" variant="outline" style="width: 100%">
+  <forgo-column key="bread" required></forgo-column>
+  <forgo-column key="shelf" type="choice" values="North wall, Window, Counter"></forgo-column>
+  <forgo-column key="price" type="currency" currency="EUR" min="0" max="50"></forgo-column>
+  <forgo-column key="since" type="date"></forgo-column>
+  <forgo-column key="vegan" type="boolean"></forgo-column>
+</forgo-table>
 <script type="module">
   const prices = document.getElementById('prices');
-  const euro = { style: 'currency', currency: 'EUR' };
-  prices.columns = [
-    { key: 'bread', label: 'Bread', required: true },
-    { key: 'shelf', label: 'Shelf', options: ['North wall', 'Window', 'Counter'] },
-    { key: 'price', label: 'Price', min: 0, max: 50, format: euro },
-    { key: 'since', label: 'Since' }, { key: 'vegan', label: 'Vegan', type: 'boolean' },
-  ];
   prices.rows = [
-    { id: 1, bread: 'Sourdough', shelf: 'Window', price: 6.5, vegan: true,
-      since: new Date(2024, 2, 1) },
-    { id: 2, bread: 'Brioche', shelf: 'Counter', price: 4, vegan: false,
-      since: new Date(2025, 8, 9) },
-    { id: 3, bread: 'Rye', shelf: 'North wall', price: 5.75, vegan: true,
-      since: new Date(2023, 5, 20) },
+    { id: 1, bread: 'Sourdough', shelf: 'Window', price: 6.5, since: '2024-03-01', vegan: true },
+    { id: 2, bread: 'Brioche', shelf: 'Counter', price: 4, since: '2025-09-09', vegan: false },
+    { id: 3, bread: 'Rye', shelf: 'North wall', price: 5.75, since: '2023-06-20', vegan: true },
   ];
   prices.save = async ({ changes }) => {
     await new Promise(done => setTimeout(done, 400)); // your fetch() goes here
@@ -302,16 +314,36 @@
         New rows are always filled in this way.</p>
       <template>
 <forgo-table id="people" edit="row" style="width: 100%">
+  <forgo-column key="name" required></forgo-column>
+  <forgo-column key="role" type="choice" required values="Can look, Can edit, Owner"></forgo-column>
+  <forgo-column key="since" type="date"></forgo-column>
   <forgo-button slot="toolbar" commandfor="people" command="--add">New person</forgo-button>
 </forgo-table>
 <script type="module">
-  const people = document.getElementById('people');
-  people.columns = [{ key: 'name', label: 'Name', required: true },
-    { key: 'role', label: 'Role', options: ['Can look', 'Can edit', 'Owner'], required: true },
-    { key: 'since', label: 'Since' }];
-  people.rows = [
-    { id: 1, name: 'Ada Lovelace', role: 'Owner', since: new Date(2024, 0, 8) },
-    { id: 2, name: 'Grace Hopper', role: 'Can edit', since: new Date(2025, 4, 2) },
+  document.getElementById('people').rows = [
+    { id: 1, name: 'Ada Lovelace', role: 'Owner', since: '2024-01-08' },
+    { id: 2, name: 'Grace Hopper', role: 'Can edit', since: '2025-05-02' },
+  ];
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A field and a type of your own</h3>
+      <p>Put any field inside a column and its cells are changed with it. If you have the same kind of value in many tables, make it a
+        <code>type</code>: start from one of ours and say what’s different. Double-click the stars.</p>
+      <template>
+<forgo-table id="rated" edit="cell" sortable filterable style="width: 100%">
+  <forgo-column key="bread" readonly></forgo-column>
+  <forgo-column key="taste" type="stars"><forgo-slider></forgo-slider></forgo-column>
+</forgo-table>
+<script type="module">
+  import { ForgoTable } from 'forgo-ui';
+  ForgoTable.defineType('stars', {
+    extends: 'number', align: 'start', rules: { min: 1, max: 5, step: 1 },
+    say: stars => '★'.repeat(stars) + '☆'.repeat(5 - stars),
+  });
+  document.getElementById('rated').rows = [
+    { id: 1, bread: 'Sourdough', taste: 5 }, { id: 2, bread: 'Toast', taste: 3 },
   ];
 </script>
       </template>

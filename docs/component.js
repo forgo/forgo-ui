@@ -21,6 +21,7 @@
  *
  * All text is set by forgo-prose; examples, playgrounds and looks opt out of it (not-prose).
  */
+import { ForgoTable } from '../src/components/table/table.js';
 import '../src/index.js';
 import { formatSnippet, codeBlock } from './snippets.js';
 import { meta, importLine } from './api.js';
@@ -134,6 +135,14 @@ function complete(article, tags, metas) {
   }
   /* the type scale, set in itself */
   article.querySelector('#type-steps')?.append(...STEPS.map(step => { const row = el('p', { class: 'type-step', style: type(step), text: `${step[0].toUpperCase()}${step.slice(1)}` }); return row; }));
+  /* what a column can hold, as the types themselves say */
+  const types = article.querySelector('#column-types');
+  if (types) {
+    const code = t => el('code', { text: t });
+    const FIELD = { text: 'input, or textarea', number: 'number-field', date: 'date-picker', datetime: 'datetime-picker', time: 'time-picker', choice: 'select', choices: 'multiselect', boolean: 'checkbox' }, WORDS = { contains: 'a word in it', range: 'from and to', values: 'a list' };
+    types.append(el('table', {}, el('thead', {}, el('tr', {}, ...['Type', 'Holds', 'Filter', 'Changed with'].map(text => el('th', { scope: 'col', text })))),
+      el('tbody', {}, ...ForgoTable.types.filter(t => t.about).map(t => el('tr', {}, el('td', {}, code(t.name)), el('td', { text: t.about }), el('td', { text: WORDS[t.filter] ?? '' }), el('td', { text: FIELD[t.field] }))))));
+  }
   article.querySelectorAll('.recipe').forEach(recipe);
   article.querySelectorAll('#theming').forEach(looks);
   for (const table of article.querySelectorAll('table')) {

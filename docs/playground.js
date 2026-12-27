@@ -82,7 +82,8 @@ const BEHAVIOR = new Set(['required', 'pattern', 'minlength', 'readonly', 'autoc
   'right-min', 'right-max', 'resizable', 'scale-base', 'log-base', 'no-sniff', 'tooltip-placement', 'max-rows', 'first-day', 'locale', 'placement', 'alpha', 'format', 'eyedropper', 'enter-picks', 'close-on', 'no-tooltip', 'auto-submit', 'uppercase', 'characters', 'announce', 'recent', 'recent-label', 'source-mode', 'shortcut']);
 /* the same, for one component */
 const BEHAVIOR_OF = new Set(['forgo-button justify', 'forgo-tab justify', 'forgo-code wrap', 'forgo-textarea wrap', 'forgo-icon label', 'forgo-badge label',
-  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal', 'forgo-toast max', 'forgo-toast duration', 'forgo-table sticky', 'forgo-table narrow', 'forgo-table hide-first', 'forgo-table column-types', 'forgo-table row-key', 'forgo-table empty-text', 'forgo-table query', 'forgo-table page', 'forgo-table page-size', 'forgo-table paging', 'forgo-table remember', 'forgo-table cells', 'forgo-table group-by']);
+  'forgo-tree selection', 'forgo-icon-button toggle', 'forgo-splitter min', 'forgo-splitter max', 'forgo-drawer modal', 'forgo-toast max', 'forgo-toast duration', 'forgo-table sticky', 'forgo-table narrow', 'forgo-table row-key', 'forgo-table empty-text', 'forgo-table query', 'forgo-table page', 'forgo-table page-size', 'forgo-table paging', 'forgo-table remember', 'forgo-table cells', 'forgo-table group-by',
+  'forgo-column key', 'forgo-column pattern', 'forgo-column maxlength', 'forgo-column multiline', 'forgo-column readonly', 'forgo-column invalid-message', 'forgo-column step', 'forgo-column hide-first', 'forgo-column no-sort', 'forgo-column filter', 'forgo-column min', 'forgo-column max']);
 /* only visible in the open popup (accordion items and drawers also have `open`, but no popup) */
 const POPUP = new Set(['open', 'placement', 'offset', 'popup-width', 'trigger', 'hover-close-delay', 'presets', 'interval', 'first-day', 'palette', 'alpha',
   'eyedropper', 'search', 'limit', 'sort']);
@@ -92,6 +93,10 @@ const NOT_POPUPS = new Set(['forgo-accordion-item', 'forgo-drawer', 'forgo-modal
 const NEEDS = {
   ...Object.fromEntries(['time-picker', 'datetime-picker', 'date-picker', 'number-field', 'creatable'].map(t => [`forgo-${t} placeholder`, 'empty'])),
   'forgo-badge max': 'count',
+  'forgo-column currency': 'type=currency',
+  'forgo-column decimals': 'type=number|type=currency|type=percent',
+  'forgo-column format': 'type=date|type=datetime|type=time',
+  'forgo-column values': 'type=choice|type=choices',
   'forgo-avatar target': 'href',
   'forgo-card media-position': 'slot:media',
   'forgo-card heading': '!slot:header',
@@ -296,6 +301,12 @@ async function buildPlayground(root) {
     const open = el('forgo-button', { text: 'Open' });
     open.addEventListener('click', () => target.show());
     stage.prepend(open);
+  }
+  if (tag === 'forgo-column') {
+    /* it describes a column: shown in a table around it */
+    const around = el('forgo-table', { edit: 'cell', sortable: true, filterable: true, 'aria-label': 'Prices', style: 'width: 100%' }, el('forgo-column', { key: 'bread' }), target);
+    around.rows = [{ id: 1, bread: 'Sourdough', price: 6.5 }, { id: 2, bread: 'Brioche', price: 12 }, { id: 3, bread: 'Rye', price: 1204.75 }];
+    stage.replaceChildren(around);
   }
   if (tag === 'forgo-toast') {
     const show = el('forgo-button', { text: 'Show one' });

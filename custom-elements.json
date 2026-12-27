@@ -8685,6 +8685,13 @@
               "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
             },
             {
+              "name": "no-buttons",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Without − and +, for where there's little room: ↑ and ↓ still step. The number stands where text around it does."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -12069,6 +12076,201 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/table/column.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoColumn",
+          "tagName": "forgo-column",
+          "customElement": true,
+          "summary": "What one column of a <forgo-table> holds and accepts. It draws nothing: it's a description, for the table around it.",
+          "description": "<forgo-table edit=\"cell\" filterable>\n    <forgo-column key=\"bread\" label=\"Bread\" required></forgo-column>\n    <forgo-column key=\"shelf\" type=\"choice\"><option>Window</option><option>Counter</option></forgo-column>\n    <forgo-column key=\"price\" type=\"currency\" currency=\"EUR\" min=\"0\" total=\"sum\"></forgo-column>\n  </forgo-table>\n\nThe type decides the rest: how a value reads, where it stands, how it sorts, which filter it gets and\nwhich field changes it. What you say here holds however a value comes in: typed, pasted or\nfilled down. From code, `table.columns` takes the same names ({ key, type, min, invalidMessage… }).\n\nAround your own <table>, a column belongs to the heading its `label` names, else to the one in its\nplace. Headings nobody describes are read from their cells.\n\nA field of your own for changing a value goes inside, and is used as it is:\n  <forgo-column key=\"stars\" type=\"number\"><my-stars></my-stars></forgo-column>",
+          "attributes": [
+            {
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "The field of a row from code that it shows. Also its name in events, filters and what's remembered."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its heading. Around a table of yours: the heading it describes."
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "'text'|'number'|'currency'|'percent'|'date'|'datetime'|'time'|'choice'|'choices'|'boolean'|string"
+              },
+              "description": "What it holds; without one it's worked out from the values. Any other word is a type of your own (ForgoTable.defineType)."
+            },
+            {
+              "name": "currency",
+              "type": {
+                "text": "string"
+              },
+              "description": "Which money, for type=\"currency\": \"EUR\"."
+            },
+            {
+              "name": "decimals",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many decimals to show."
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "'short'|'medium'|'long'|'full'"
+              },
+              "description": "How long a date or time is written. (From code also Intl options, or a function of value and row.)"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "It can't be left empty."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "The least it can be: a number, or a date as 2026-03-10."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "The most it can be."
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "string"
+              },
+              "description": "Only multiples of this."
+            },
+            {
+              "name": "pattern",
+              "type": {
+                "text": "string"
+              },
+              "description": "A regular expression text has to match."
+            },
+            {
+              "name": "maxlength",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most characters."
+            },
+            {
+              "name": "multiline",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Text of several lines."
+            },
+            {
+              "name": "values",
+              "type": {
+                "text": "string"
+              },
+              "description": "The options of a choice, as a comma list (when there are no <option> children)."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Can't be changed, in a table where others can."
+            },
+            {
+              "name": "invalid-message",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to say when a value isn't accepted, instead of the field's own words."
+            },
+            {
+              "name": "filter",
+              "type": {
+                "text": "'contains'|'values'|'range'|'none'"
+              },
+              "description": "The filter its heading gets: a word in it, a list of its values, from and to, or none. Otherwise the type decides."
+            },
+            {
+              "name": "no-sort",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its heading doesn't sort."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Any CSS length, or a number of pixels."
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "'start'|'center'|'end'"
+              },
+              "description": "Where its values stand. Otherwise the type decides."
+            },
+            {
+              "name": "hide-first",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The first to go where there's no room (narrow=\"hide\")."
+            },
+            {
+              "name": "total",
+              "type": {
+                "text": "string"
+              },
+              "description": "Under it: \"sum\", \"average\", \"count\", or text of yours."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The <option>s of a choice, or a field of your own."
+            },
+            {
+              "name": "filter",
+              "description": "A field of your own for its filter."
+            }
+          ],
+          "cssParts": [],
+          "cssProperties": [],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-column",
+          "declaration": {
+            "name": "ForgoColumn",
+            "module": "src/components/table/column.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/table/table.js",
       "declarations": [
         {
@@ -12077,21 +12279,14 @@
           "tagName": "forgo-table",
           "customElement": true,
           "summary": "Your own <table>, made better: sorted by its headings, with headings that stay, numbers that line up, and an answer for narrow screens.",
-          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it columns and rows from code, and it makes the same table:\n  table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',\n                     format: { style: 'currency', currency: 'EUR' } }];\n  table.rows = orders;\nA column has key, label, and if you like: type (\"text\", \"number\", \"date\", \"boolean\"), format (Intl.NumberFormat or DateTimeFormat\noptions, or a function of value and row), cell (a function of the row that gives text or a node),\nwidth, align (\"start\", \"center\", \"end\"), filter (\"values\", \"contains\", \"range\" or false) and total (\"sum\", \"average\", \"count\", text, or a function\nof the rows). Rows keep their place in the page as long as their id does (row-key).\n\nWorking with rows: `selectable` puts a box before each, and what you put in slot=\"selection\" shows\nwhile some are chosen. `searchable` and `filterable` give a search field and a filter on each\nheading; or set `query`, `filters` or `filter` (a function of the row) from controls of your own.\n`page-size` shows a page at a time, `resizable`, `reorderable` and `column-menu` let people\narrange the columns, and `remember` keeps that in their browser. A row can open: give `detail`, a\nfunction of the row, or follow a <tr> of yours with one of class=\"forgo-detail\".\n\nFor more rows than you'd send at once, a source gets what's asked for, one page at a time:\n  table.source = async ({ page, pageSize, sort, query, filters, signal }) => ({ rows, total });\n\nThousands of rows from code are no trouble: past a thousand, only the ones in view are in the page.\n`group-by` puts rows under a heading for each value of a column, with the columns' totals for each.\n\nWith `cells`, arrow keys go from cell to cell; what's chosen copies to a spreadsheet and back.\n`edit=\"cell\"` edits in place, each cell saved as you leave it. `edit=\"row\"` opens a whole row, saved\nor cancelled together. A column's own settings for it: options, required, min, max, step,\npattern, maxlength, multiline, editable: false, validate (value, row → what's wrong), and editor\n(row → an element of yours with a value). Rows from code are changed in place; give `save` a function\nand a failure puts the old value back.",
+          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it rows from code, and it makes the same table. <forgo-column> says what each column holds\nand accepts; `table.columns` is the same from code. With neither, the first row's fields are the columns.\n  <forgo-table id=\"orders\">\n    <forgo-column key=\"id\" label=\"Order\"></forgo-column>\n    <forgo-column key=\"total\" type=\"currency\" currency=\"EUR\" total=\"sum\"></forgo-column>\n  </forgo-table>\n  orders.rows = [{ id: 1042, total: 21 }];\nFrom code a column can also have `cell` (a function of the row that gives text or a node), `validate` (value and row → what's\nwrong, or nothing), `format` and `total` as functions, and `field`. Rows keep their place in the page as long as their id\ndoes (row-key). Thousands of them are no trouble: past a thousand, only the ones in view are in the page.\n\nWorking with rows: `selectable` puts a box before each, and what you put in slot=\"selection\" shows\nwhile some are chosen. `searchable` and `filterable` give a search field and a filter on each\nheading; or set `query`, `filters` or `filter` (a function of the row) from controls of your own.\n`page-size` shows a page at a time, `resizable`, `reorderable` and `column-menu` let people\narrange the columns, and `remember` keeps that in their browser. A row can open: give `detail`, a\nfunction of the row, or follow a <tr> of yours with one of class=\"forgo-detail\". `group-by` puts rows under a\nheading for each value of a column, with the columns' totals for each.\n\nFor more rows than you'd send at once, a source gets what's asked for, one page at a time:\n  table.source = async ({ page, pageSize, sort, query, filters, signal }) => ({ rows, total });\n\nWith `cells`, arrow keys go from cell to cell; what's chosen copies to a spreadsheet and back.\n`edit=\"cell\"` edits in place, each cell saved as you leave it. `edit=\"row\"` opens a whole row, saved\nor cancelled together. Rows from code are changed in place; give `save` a function and a failure\nputs the old value back. The fields are whichever were introduced for each kind of value (shared/fields.js): this\nlibrary's with `import 'forgo-ui'` or 'forgo-ui/fields.js', else the browser's own.",
           "attributes": [
             {
               "name": "sortable",
               "type": {
                 "text": "boolean"
               },
-              "description": "Its headings sort. A column that shouldn't: \"none\" in column-types. Start sorted with aria-sort=\"ascending\" on a heading."
-            },
-            {
-              "name": "column-types",
-              "type": {
-                "text": "string"
-              },
-              "description": "What the columns hold, where the cells don't make it clear: \"text number date none\", in order; \"auto\" leaves one to it."
+              "description": "Its headings sort. A column that shouldn't has no-sort. Start sorted with aria-sort=\"ascending\" on a heading."
             },
             {
               "name": "sticky",
@@ -12106,14 +12301,7 @@
                 "text": "'scroll'|'hide'|'cards'"
               },
               "default": "scroll",
-              "description": "Without room for every column: scroll sideways, hide some and say so, or make each row a card."
-            },
-            {
-              "name": "hide-first",
-              "type": {
-                "text": "string"
-              },
-              "description": "The columns to hide first, by number: \"4 3\". Otherwise from the last to the second."
+              "description": "Without room for every column: scroll sideways, hide some and say so (those with hide-first, then from the last), or make each row a card."
             },
             {
               "name": "variant",
@@ -12202,7 +12390,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "A filter on each heading: a list of values, from and to, or a word in it."
+              "description": "A filter on each heading, as the column's type or its `filter` says: a list of values, from and to, or a word in it."
             },
             {
               "name": "page-size",
@@ -12284,7 +12472,7 @@
               "type": {
                 "text": "object[]|null"
               },
-              "description": "The columns, when the table comes from code."
+              "description": "The columns, from code: the same names as <forgo-column> has ({ key, type, min, invalidMessage… })."
             },
             {
               "kind": "field",
@@ -12462,7 +12650,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Your <table>."
+              "description": "Your <table>, and its <forgo-column>s."
             },
             {
               "name": "toolbar",

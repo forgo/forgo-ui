@@ -132,4 +132,12 @@ suite('forgo-number-field', api => {
     await expect(inc(host)).toBeDisabled();
     await expect(fixture.form).toHaveFormValue('n', '7');
   });
+
+  test('no-buttons: only the number, where the text around it stands; the arrows still step', async ({ mount, user, expect }) => {
+    const h = await mount('<div style="text-align:end;width:200px"><forgo-number-field no-buttons aria-label="N" value="4" width="80"></forgo-number-field></div>').then(w => w.firstElementChild), $ = s => h.shadowRoot.querySelector(s);
+    await expect(() => [$('.dec').checkVisibility(), $('.inc').checkVisibility(), getComputedStyle($('.field')).textAlign]).toEqual([false, false, 'end']);
+    h.focus();
+    await user.press('ArrowUp');
+    await expect(() => h.value).toBe('5');
+  });
 });

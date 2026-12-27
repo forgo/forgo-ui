@@ -36,7 +36,7 @@ async function load(mount, page, hash = '') {
 const undefinedForgo = doc => [...doc.querySelectorAll(':not(:defined)')].filter(n => n.localName.startsWith('forgo-')).map(n => n.localName);
 
 /* Elements that are legitimately zero-size (data holders, closed overlays). */
-const INVISIBLE = new Set(['forgo-command', 'forgo-toast', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
+const INVISIBLE = new Set(['forgo-command', 'forgo-toast', 'forgo-column', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
 const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
@@ -396,7 +396,7 @@ suite('docs', ({ test, each }) => {
         if (!known) problems.push(`<${el.localName} ${a}>: not an attribute it has`);
         else if (words && value && !words.includes(value)) problems.push(`<${el.localName} ${a}="${value}">: not one of ${words}`);
       }
-      if (!d || INVISIBLE.has(el.localName) || el.matches('forgo-table > :is([slot=empty], [slot=selection])') || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
+      if (!d || INVISIBLE.has(el.localName) || el.closest('forgo-column') || el.matches('forgo-table > :is([slot=empty], [slot=selection])') || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
       if (el.parentElement.closest('forgo-tree-item:not([expanded])')) continue;
       if (el.parentElement.matches('forgo-avatar-group[max]') && !el.checkVisibility()) continue;      // behind "+2"
       const r = el.getBoundingClientRect();
