@@ -99,6 +99,7 @@ Close to the old look, still readable:
 - Enter on a day goes on to the times, and on a range's start to its end. In the times: type one to jump to it, Page Up / Down, ← / → across.
 
 ### Fixed
+- Drawer: changing `modal` while it's open takes effect at once.
 - Command palette: Tab stays inside it instead of dropping out of the page.
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
 - Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.

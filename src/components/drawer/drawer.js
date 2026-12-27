@@ -12,7 +12,7 @@
  * Modal by default (showModal): top layer, the rest of the page inert and its
  * scroll locked, named by the header (or `label`). Focus moves to the content's
  * [autofocus] or first focusable (else the close button), Tab stays inside, and
- * on close focus returns to the opener. `modal="false"` (read when it opens)
+ * on close focus returns to the opener. `modal="false"`
  * makes it a non-modal dialog: the page stays usable, Tab may leave, focus is
  * returned only if it was still inside, and it stacks by --forgo-drawer-z
  * within its stacking context (a modal one is always on top: that is what
@@ -42,7 +42,7 @@
  * @attr {string} size - Width (left / right) or height (top / bottom): a number (px) or any CSS length (e.g. "40%"); overrides --forgo-drawer-size. Never beyond the region.
  * @attr {'right'|'left'|'top'|'bottom'|'none'} slide-from - Direction it slides in from (default: its side; none = fade).
  * @attr {string} within - Confine it to a region: empty = the box it's rendered in, or an element id.
- * @attr {'true'|'false'} [modal=true] - "false": a non-modal dialog (read when it opens).
+ * @attr {'true'|'false'} [modal=true] - true: the page behind can't be used, and Tab stays inside. false: the page stays usable, and Tab moves on into it.
  * @attr {string} label - Accessible name when there's no header.
  * @attr {string} [close-label=Close] - The close button's accessible name.
  * @attr {boolean} persistent - Backdrop clicks and Escape don't close it.
@@ -73,6 +73,7 @@ import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { tabbables, wrapTab, deepActive } from '../../shared/tabbables.js';
+import { composedContains } from '../../shared/trigger.js';
 import { slotHasText } from '../../shared/slots.js';
 import { insetsOf, regionOf, visibleRect } from '../../shared/insets.js';
 import { scrollParents } from '../../shared/positioning.js';
@@ -175,7 +176,7 @@ const KEEPS_LEAVING = CSS.supports('overlay', 'auto');
 const INSETS = ['--_t', '--_r', '--_b', '--_l'];
 
 export class ForgoDrawer extends ForgoBase {
-  static observedAttributes = ['open', 'label', 'within', 'close-label', 'size'];
+  static observedAttributes = ['open', 'label', 'within', 'close-label', 'size', 'modal'];
 
   constructor() {
     super();
@@ -220,7 +221,7 @@ export class ForgoDrawer extends ForgoBase {
       /* non-modal: no native cancel on Escape; Tab may leave */
       if (e.key === 'Escape' && !this.hasAttribute('persistent')) { e.preventDefault(); this._requestClose(); }
     });
-    this._dialog.addEventListener('close', () => this._afterClose());
+    this._dialog.addEventListener('close', () => { if (this._reopened) this._reopened--; else this._afterClose(); });
   }
 
   connectedCallback() {
@@ -240,6 +241,7 @@ export class ForgoDrawer extends ForgoBase {
     if (name === 'label') { this._syncName(); return; }
     if (name === 'close-label') { this._syncCloseLabel(); return; }
     if (name === 'size') { this._syncSize(); return; }
+    if (name === 'modal') { this._changeMode(); return; }
     if (name === 'within') { if (this._dialog.open) this._watchRegion(true); return; }
     if (!this.isConnected) return;
     const want = this.hasAttribute('open');
@@ -256,8 +258,19 @@ export class ForgoDrawer extends ForgoBase {
     if (!this.isConnected) { this.setAttribute('open', ''); return; }
     this._opener = deepActive();
     this.returnValue = '';
-    this._modal = this.getAttribute('modal') !== 'false';
     this._watchRegion(true);
+    this._enter();
+    if (!this.hasAttribute('open')) this.setAttribute('open', '');
+    /* focus: [autofocus] in the content, else its first focusable, else the close button */
+    const auto = this.querySelector('[autofocus]');
+    const first = auto || tabbables(this._dialog).find(el => el !== this._closeBtn) || this._closeBtn;
+    first.focus();
+    this.dispatchEvent(new Event('open'));
+  }
+
+  /* blocking the page, or not */
+  _enter() {
+    this._modal = this.getAttribute('modal') !== 'false';
     if (this._modal) {
       this._dialog.showModal();
       this._release ??= lockScroll();   // a lock still held (close → reopen before the close event) is reused
@@ -266,12 +279,19 @@ export class ForgoDrawer extends ForgoBase {
       this._release?.();
       this._release = null;
     }
-    if (!this.hasAttribute('open')) this.setAttribute('open', '');
-    /* focus: [autofocus] in the content, else its first focusable, else the close button */
-    const auto = this.querySelector('[autofocus]');
-    const first = auto || tabbables(this._dialog).find(el => el !== this._closeBtn) || this._closeBtn;
-    first.focus();
-    this.dispatchEvent(new Event('open'));
+  }
+
+  /* `modal` changed while it's open: the browser has to open it anew, but to everyone else it stays open
+     (each time, one close event comes later: it isn't one) */
+  _changeMode() {
+    if (!this._dialog.open || this._modal === (this.getAttribute('modal') !== 'false')) return;
+    const at = deepActive(), inside = composedContains(this, at);
+    this._reopened = (this._reopened || 0) + 1;
+    this._dialog.close();
+    this._enter();
+    if (inside) at.focus();
+    else if (this._modal) (tabbables(this._dialog)[0] || this._closeBtn).focus();
+    else at?.focus?.();
   }
 
   hide(returnValue) {
