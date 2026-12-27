@@ -402,7 +402,7 @@ export class ForgoTable extends ForgoBase {
       this._told = true;
       this._headings(this._heads());
       this._totals(table);
-      for (const key of [...this._chosen.keys()]) if (!this._source && !this._keys().has(key)) this._chosen.delete(key);
+      if (this._chosen.size && !this._source) { const keys = this._keys(); for (const key of [...this._chosen.keys()]) if (!keys.has(key)) this._chosen.delete(key); }
     }
     const { tools, search, find, menu } = this._els, has = a => this.hasAttribute(a);
     search.hidden = !has('searchable');
@@ -882,7 +882,8 @@ export class ForgoTable extends ForgoBase {
     };
     const top = table.tHead?.rows[table.tHead.rows.length - 1]?.querySelector(':scope > .forgo-lead');
     if (top) {
-      if (many) { const n = this._list.filter(r => this._chosen.has(this._key(r))).length, all = box(top, 'Choose all rows', n > 0 && n === this._list.length, () => { const on = all.checked; for (const r of this._list) if (on) this._chosen.set(this._key(r), r); else this._chosen.delete(this._key(r)); this._chose(); }); if (all) all.indeterminate = n > 0 && n < this._list.length; } else top.querySelector('input')?.remove();
+      if (many) { if (this._counted?.[0] !== this._list || this._counted[1] !== this._changes) this._counted = [this._list, this._changes, this._chosen.size ? this._list.reduce((k, r) => k + (this._chosen.has(this._key(r)) ? 1 : 0), 0) : 0];
+      const n = this._counted[2], all = box(top, 'Choose all rows', n > 0 && n === this._list.length, () => { const on = all.checked; for (const r of this._list) if (on) this._chosen.set(this._key(r), r); else this._chosen.delete(this._key(r)); this._chose(); }); if (all) all.indeterminate = n > 0 && n < this._list.length; } else top.querySelector('input')?.remove();
     }
     for (const r of this._shown) {
       const tr = this._trOf(r), lead = tr?.querySelector(':scope > .forgo-lead'), key = this._key(r);
@@ -911,6 +912,7 @@ export class ForgoTable extends ForgoBase {
     this._chose();
   }
   _chose(tell = true) {
+    this._changes = (this._changes ?? 0) + 1;
     if (this.table && this._kinds) { this._watch.disconnect(); this._boxes(); this._look_out(); }
     if (!tell) return;
     announce(this._live, `${this._chosen.size} chosen`, { clearAfter: 1500 });

@@ -9,6 +9,7 @@
  * the component sets on itself, by number: --_a3 is the third column's side. So no cell needs an
  * attribute, and rows you add later are right at once.
  */
+import { matchColors } from '../../shared/match.js';
 import { pageSheet } from '../../shared/page-sheet.js';
 import { focusInside, focusLine, focusRing, hoverBg, on, rest, tint } from '../../shared/look.js';
 import { mark, row } from '../../shared/kinds.js';
@@ -170,7 +171,7 @@ export const dressTable = pageSheet(`
   ${when(':state(cards)')} > tbody > tr[hidden] { display: none; }
   ${each(n => `${when(':state(cards)')} > tbody > tr:not(.forgo-detail) > :is(th, td):where(:nth-child(${n + 1})):not(.forgo-lead + *)::before { content: var(--_h${n + 1}, ""); }`)}
 
-  ${T} ::highlight(forgo-found) { background-color: var(--forgo-match-bg, ${tint('accent', '30%')}); color: var(--forgo-match-fg, ${FG}); }
+  ${T} ::highlight(forgo-found) { ${matchColors} }
 
   @media print {
     ${T} > thead { display: table-header-group; }

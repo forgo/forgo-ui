@@ -16,12 +16,13 @@ import { trim } from './shape.js';
 
 const sheet = text => { const s = new CSSStyleSheet(); s.replaceSync(text); return s; };
 
+/** The colors of found text, for a ::highlight() too. */
+export const matchColors = `background-color: var(--forgo-match-bg, ${tint('accent', '30%')}); color: var(--forgo-match-fg, inherit);`;
 export const matchStyles = sheet(`
   /* one inline box: loose text in a flex row would become separate items, and lose its spaces */
   .match-text { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: pre; }
   mark {
-    background: var(--forgo-match-bg, ${tint('accent', '30%')});
-    color: var(--forgo-match-fg, inherit);
+    ${matchColors}
     border-radius: var(--forgo-match-radius, 2px);
     box-shadow: var(--forgo-match-shadow, none);
     text-decoration: var(--forgo-match-decoration, none);
