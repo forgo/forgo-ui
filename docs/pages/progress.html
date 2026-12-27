@@ -1,0 +1,75 @@
+<article data-tags="forgo-progress" data-related="meter">
+  <h1>Progress</h1>
+  <p class="doc-lede">
+    How far along something is, or just that it’s still going. For an amount that isn’t moving toward done, use
+    <a href="?name=meter">Meter</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .upload { display: grid; gap: 14px; width: min(100%, 400px); }
+  .upload forgo-button { justify-self: start; }
+</style>
+<div class="upload">
+  <forgo-progress id="bar" aria-label="Uploading photos" max="24" value="9" show-value value-position="top"
+    value-align="start" value-text="{value} of {max} photos" levels="percent >= 100: success"></forgo-progress>
+  <forgo-button id="again" size="sm">Start again</forgo-button>
+</div>
+<script type="module">
+  const bar = document.getElementById('bar');
+  let timer;
+  document.getElementById('again').addEventListener('click', () => {
+    clearInterval(timer);
+    bar.value = 0;
+    timer = setInterval(() => {
+      bar.value = Number(bar.value) + 1;
+      if (Number(bar.value) >= 24) clearInterval(timer);
+    }, 140);
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-progress" data-attrs='{"aria-label":"Upload","value":"40","show-value":true}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>In your own words</h3>
+      <p><code>value-text</code> is what’s shown and what’s read aloud. The track keeps its length as the numbers grow.</p>
+      <template>
+<forgo-progress aria-label="Copying" value="3" max="12" show-value
+  value-text="{value} of {max} files"></forgo-progress>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>No idea how long</h3>
+      <p>Leave out the value. People who ask for less motion get a still version.</p>
+      <template>
+<forgo-progress aria-label="Loading"></forgo-progress>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Green when it’s done</h3>
+      <p>The same rules a meter has: <code>levels</code> for steps, <code>color-scale</code> for a blend.</p>
+      <template>
+<forgo-progress aria-label="Tasks" value="70" levels="percent >= 100: success"></forgo-progress>
+<forgo-progress aria-label="Tasks, done" value="100" levels="percent >= 100: success"></forgo-progress>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-progress aria-label="Upload" value="60" show-value></forgo-progress>
+    </template>
+    <style data-look="Round">--forgo-progress-h: 12px;</style>
+    <style data-look="Terminal">
+      --forgo-progress-h: 12px;
+      --forgo-progress-radius: 0px;
+    </style>
+    <style data-look="Poster">
+      --forgo-progress-h: 14px;
+      --forgo-progress-radius: 0px;
+      --forgo-progress-track-bg: #ffffff;
+    </style>
+  </section>
+</article>

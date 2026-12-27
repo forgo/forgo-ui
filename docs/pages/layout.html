@@ -1,0 +1,164 @@
+<article data-tags="forgo-layout" data-related="splitter scroll-area drawer">
+  <h1>Layout</h1>
+  <p class="doc-lede">
+    The frame of an app: a header, a footer, columns, and a middle that scrolls by itself. Say which parts you want by filling them; the rest
+    take no room. It fills the window, so the page as a whole never scrolls. These docs are inside one.
+  </p>
+
+  <template class="hero">
+<style>
+  .frame { width: 100%; height: 380px; border: 1px solid var(--forgo-border); border-radius: 8px; overflow: hidden; }
+  .frame { --forgo-layout-shadow-scrolled: 0 6px 16px rgb(0 0 0 / 0.18); }
+  .frame [slot$="header"] { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+  .frame :is(nav, main, aside) { padding: 10px 12px; }
+  .frame main p { margin: 0 0 14px; }
+</style>
+<div class="frame">
+  <forgo-layout id="mail" fill="container" resizable left-size="170" right-size="150">
+    <strong slot="left-header">Mail</strong>
+    <nav slot="left" aria-label="Folders">
+      <forgo-tree aria-label="Folders">
+        <forgo-tree-item selected><forgo-icon slot="icon" name="mail" fit></forgo-icon>Inbox
+          <forgo-badge slot="end" size="xs" intent="accent">3</forgo-badge></forgo-tree-item>
+        <forgo-tree-item><forgo-icon slot="icon" name="file" fit></forgo-icon>Drafts</forgo-tree-item>
+        <forgo-tree-item><forgo-icon slot="icon" name="trash" fit></forgo-icon>Bin</forgo-tree-item>
+      </forgo-tree>
+    </nav>
+    <div slot="main-header">
+      <forgo-icon-button size="sm" icon="menu" label="Folders" commandfor="mail" command="--toggle-left"></forgo-icon-button>
+      <strong>The parcels</strong>
+      <forgo-button size="sm" style="margin-inline-start: auto" commandfor="mail" command="--toggle-right">Details</forgo-button>
+    </div>
+    <main>
+      <p>Hello! The order left on Tuesday: two parcels, and one needs a signature.</p>
+      <p>Customs has the papers. Grace is on it, and she’ll write as soon as they let it through.</p>
+      <p>If the blue one arrives first, please don’t open it. It’s a surprise for Linus.</p>
+      <p>Scroll here: only this column moves, and its header lifts to show there’s more above.</p>
+      <p>Drag either edge to resize a side. Press Enter on it to close that side, and again to bring it back.</p>
+      <p>Best, Ada</p>
+    </main>
+    <aside slot="right" aria-label="Details">From Ada<br>2 attachments</aside>
+  </forgo-layout>
+</div>
+  </template>
+
+  <div class="playground" data-wide data-tag="forgo-layout" data-attrs='{"fill":"container"}' data-style="height: 380px; width: 100%; --forgo-layout-main-min: 150px"
+       data-controls='[{"attr":"fill","hide":true}]'
+       data-presets='{"App":{"attrs":{"fill":"container","resizable":"left","left-size":150},"content":"<div slot=\"header\" class=\"lo-bar\"><b>Forgo shop</b><forgo-input size=\"sm\" aria-label=\"Search\" placeholder=\"Search\" width=\"140\" style=\"margin-inline-start:auto\"></forgo-input></div><nav slot=\"left\" class=\"lo-pad\" aria-label=\"Sections\"><forgo-tree aria-label=\"Sections\"><forgo-tree-item selected><forgo-icon slot=\"icon\" name=\"folder\" fit></forgo-icon>Orders</forgo-tree-item><forgo-tree-item><forgo-icon slot=\"icon\" name=\"user\" fit></forgo-icon>Customers</forgo-tree-item><forgo-tree-item><forgo-icon slot=\"icon\" name=\"calendar\" fit></forgo-icon>Deliveries</forgo-tree-item></forgo-tree></nav><main class=\"lo-pad\"><forgo-alert heading=\"Three orders are waiting\" intent=\"warn\">The oldest is from Monday.</forgo-alert><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p><p>No reply yet from Oslo.</p><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p></main>"},"Mail":{"attrs":{"fill":"container","resizable":"both","left-size":130,"right-size":130},"content":"<strong slot=\"left-header\" class=\"lo-bar\">Folders</strong><nav slot=\"left\" class=\"lo-pad\" aria-label=\"Folders\"><forgo-tree aria-label=\"Sections\"><forgo-tree-item selected><forgo-icon slot=\"icon\" name=\"mail\" fit></forgo-icon>Inbox</forgo-tree-item><forgo-tree-item><forgo-icon slot=\"icon\" name=\"upload\" fit></forgo-icon>Sent</forgo-tree-item><forgo-tree-item><forgo-icon slot=\"icon\" name=\"trash\" fit></forgo-icon>Bin</forgo-tree-item></forgo-tree></nav><div slot=\"main-header\" class=\"lo-bar\"><forgo-icon-button size=\"sm\" icon=\"undo\" label=\"Reply\"></forgo-icon-button><forgo-icon-button size=\"sm\" icon=\"trash\" label=\"Delete\"></forgo-icon-button></div><main class=\"lo-pad\"><b>About the parcels</b><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p><p>No reply yet from Oslo.</p><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p><p>No reply yet from Oslo.</p><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p></main><strong slot=\"right-header\" class=\"lo-bar\">Ada</strong><aside slot=\"right\" class=\"lo-pad\" aria-label=\"Contact\">Lisbon<br>14 messages</aside>"},"Editor":{"attrs":{"fill":"container","resizable":"both","left-size":120,"right-size":120},"content":"<div slot=\"header\" class=\"lo-bar\"><forgo-button size=\"sm\" variant=\"ghost\">File</forgo-button><forgo-button size=\"sm\" variant=\"ghost\">Edit</forgo-button></div><nav slot=\"left\" class=\"lo-pad\" aria-label=\"Files\"><forgo-tree aria-label=\"Sections\"><forgo-tree-item selected><forgo-icon slot=\"icon\" name=\"file\" fit></forgo-icon>index.js</forgo-tree-item><forgo-tree-item><forgo-icon slot=\"icon\" name=\"file\" fit></forgo-icon>style.css</forgo-tree-item></forgo-tree></nav><main class=\"lo-pad\"><code>const gap = 4;</code></main><aside slot=\"right\" class=\"lo-pad\" aria-label=\"Properties\">Width 640</aside><footer slot=\"footer\" class=\"lo-bar\">Line 1, column 15</footer>"},"Reader":{"attrs":{"fill":"container"},"content":"<div slot=\"main-header\" class=\"lo-bar\"><b>Chapter one</b></div><main class=\"lo-pad\"><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p><p>No reply yet from Oslo.</p><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p><p>No reply yet from Oslo.</p><p>The order left on Tuesday.</p><p>Two parcels, one signature.</p><p>Customs has the papers.</p><p>Grace is on it.</p></main><div slot=\"main-footer\" class=\"lo-bar\"><forgo-progress aria-label=\"Read\" value=\"12\" style=\"width:100%\"></forgo-progress></div>"}}'
+       data-groups='{"Whole window":["slot:header","slot:footer"],"Left side":["slot:left","slot:left-header","slot:left-footer","left-size","left-collapsed"],"Middle":["slot:main-header","slot:main-footer"],"Right side":["slot:right","slot:right-header","slot:right-footer","right-size","right-collapsed"],"Resizing":["resizable"]}'
+       data-slots='{"header":"<div slot=\"header\" class=\"lo-bar\">Header</div>","footer":"<div slot=\"footer\" class=\"lo-bar\">Footer</div>","left":"<nav slot=\"left\" class=\"lo-pad\" aria-label=\"Demo nav\">Left</nav>","right":"<aside slot=\"right\" class=\"lo-pad\" aria-label=\"Demo details\">Right</aside>","left-header":"<div slot=\"left-header\" class=\"lo-bar\">Left header</div>","left-footer":"<div slot=\"left-footer\" class=\"lo-bar\">Left footer</div>","main-header":"<div slot=\"main-header\" class=\"lo-bar\">Main header</div>","main-footer":"<div slot=\"main-footer\" class=\"lo-bar\">Main footer</div>","right-header":"<div slot=\"right-header\" class=\"lo-bar\">Right header</div>","right-footer":"<div slot=\"right-footer\" class=\"lo-bar\">Right footer</div>"}'></div>
+       data-controls='[{"attr":"fill","hide":true}]'
+       data-slots='{"header":"<div slot=\"header\" class=\"lo-bar\">Header</div>","footer":"<div slot=\"footer\" class=\"lo-bar\">Footer</div>","left":"<nav slot=\"left\" class=\"lo-pad\" aria-label=\"Demo nav\">Left column</nav>","right":"<aside slot=\"right\" class=\"lo-pad\" aria-label=\"Demo details\">Right column</aside>","left-header":"<div slot=\"left-header\" class=\"lo-bar\">Left header</div>","left-footer":"<div slot=\"left-footer\" class=\"lo-bar\">Left footer</div>","main-header":"<div slot=\"main-header\" class=\"lo-bar\">Main header</div>","main-footer":"<div slot=\"main-footer\" class=\"lo-bar\">Main footer</div>","right-header":"<div slot=\"right-header\" class=\"lo-bar\">Right header</div>","right-footer":"<div slot=\"right-footer\" class=\"lo-bar\">Right footer</div>"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>A whole app</h3>
+      <p>Without <code>fill="container"</code>, it fills the window. The parts you leave out take no room. Your own
+        <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> and <code>&lt;main&gt;</code> are the landmarks.</p>
+      <template>
+<div style="width: 100%; height: 200px">
+  <forgo-layout fill="container" left-size="140">
+    <nav slot="left" aria-label="Sections" style="padding: 12px">Orders<br>Customers</nav>
+    <strong slot="left-header" style="padding: 10px 12px; display: block">Forgo shop</strong>
+    <main style="padding: 12px">Orders</main>
+  </forgo-layout>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A header that lifts</h3>
+      <p>Set <code>--forgo-layout-shadow-scrolled</code> and a header casts a shadow only while something is under it. Each column has its own.
+        <code>:state(main-scrolled)</code> is there for anything else you’d like to do.</p>
+      <template>
+<div style="width: 100%; height: 200px">
+  <forgo-layout id="lifts" fill="container">
+    <strong slot="main-header">Scroll the list</strong>
+    <main>Oslo<br>Lisbon<br>Kyoto<br>Lima<br>Nairobi<br>Seoul<br>Tallinn<br>Quito<br>Zürich<br>Accra</main>
+  </forgo-layout>
+</div>
+<style>
+  #lifts { --forgo-layout-border: transparent; }
+  #lifts { --forgo-layout-shadow-scrolled: 0 8px 20px rgb(0 0 0 / 0.25); }
+  #lifts > * { display: block; padding: 10px 14px; }
+</style>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Open and close a side</h3>
+      <p>A button does it with <code>command="--toggle-left"</code>, your code with <code>toggle('left')</code>. The events tell you when it happens.</p>
+      <template>
+<div style="width: 100%; height: 180px">
+  <forgo-layout id="panes" fill="container" resizable="left" left-size="140">
+    <nav slot="left" aria-label="Folders" style="padding: 12px">Folders</nav>
+    <main style="padding: 12px; display: grid; gap: 10px; justify-items: start">
+      <forgo-button size="sm" id="flip" commandfor="panes" command="--toggle-left">Folders</forgo-button>
+      <output id="panes-said">Resize the folders</output>
+    </main>
+  </forgo-layout>
+</div>
+<script type="module">
+  const panes = document.getElementById('panes'), said = document.getElementById('panes-said');
+  for (const type of ['input', 'change', 'toggle']) {
+    panes.addEventListener(type, event => {
+      if (event.target === panes) said.textContent = `${type} ${JSON.stringify(event.detail)}`;
+    });
+  }
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A drawer inside a column</h3>
+      <p>Put a <a href="?name=drawer">drawer</a> in a column with <code>within</code> and it stays in that column.</p>
+      <template>
+<div style="width: 100%; height: 220px">
+  <forgo-layout fill="container" left-size="130">
+    <nav slot="left" aria-label="Views" style="padding: 12px">Views</nav>
+    <main style="padding: 12px">
+      <forgo-button size="sm" id="filters-open" commandfor="filters" command="--show">Filters</forgo-button>
+      <forgo-drawer id="filters" within side="left" size="200">
+        <span slot="header">Filters</span>
+        <forgo-checkbox checked>Unread</forgo-checkbox>
+      </forgo-drawer>
+    </main>
+  </forgo-layout>
+</div>
+      </template>
+    </div>
+  </section>
+
+  <section id="geometry">
+    <h2>Its measurements</h2>
+    <p>Everything inside a layout can read where its parts are, in pixels, from these variables. They’re kept up to date as sides move.</p>
+    <table>
+      <thead><tr><th scope="col">Variable</th><th scope="col">What it is</th></tr></thead>
+      <tr><td><code>--forgo-layout-header-size</code> <code>-footer-size</code><td>How tall the header and footer are
+      <tr><td><code>--forgo-layout-left-current</code> <code>-right-current</code><td>How wide the sides are now
+      <tr><td><code>--forgo-layout-left-size</code> <code>-right-size</code><td>How wide they are when open
+      <tr><td><code>--forgo-layout-body-top</code> <code>-right</code> <code>-bottom</code> <code>-left</code><td>The area between header and footer, as distances from the window’s edges
+      <tr><td><code>--forgo-layout-main-top</code> <code>-right</code> <code>-bottom</code> <code>-left</code><td>The same for the middle column
+    </table>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="height: 150px">
+  <forgo-layout fill="container" resizable="left" left-size="70" left-min="50" style="--forgo-layout-main-min: 60px">
+    <header slot="header" style="padding: 6px 10px">Mail</header>
+    <nav slot="left" aria-label="Folders" style="padding: 10px">Inbox</nav>
+    <main style="padding: 10px">Hello</main>
+  </forgo-layout>
+</div>
+    </template>
+    <style data-look="Poster">--forgo-layout-header-bg: #ffd60a;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>These work on the handle between two columns.</p>
+    <table class="keys">
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Resize; with <kbd>Shift</kbd>, ten times as far
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>As small or as large as it goes
+      <tr><td><kbd>Enter</kbd><td>Closes the side, or opens it again
+      <tr><td><kbd>Esc</kbd><td>While dragging, puts it back
+    </table>
+  </section>
+</article>

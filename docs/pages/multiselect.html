@@ -1,0 +1,116 @@
+<article data-tags="forgo-multiselect" data-related="select tags combobox checkbox">
+  <h1>Multiselect</h1>
+  <p class="doc-lede">
+    Pick several from a list. Each choice becomes a pill you can take back. To let people add words of their own, use
+    <a href="?name=tags">Tags</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .invite { display: grid; gap: 10px; width: min(100%, 420px); }
+  .invite p { margin: 0; min-height: 1.6em; }
+</style>
+<div class="invite">
+  <forgo-multiselect id="guests" size="lg" aria-label="Invite" placeholder="Who’s coming?" value="ada,radia">
+    <optgroup label="Design"><option value="ada">Ada</option><option value="ines">Inès</option></optgroup>
+    <optgroup label="Engineering">
+      <option value="grace">Grace</option><option value="linus">Linus</option><option value="radia">Radia</option>
+    </optgroup>
+  </forgo-multiselect>
+  <p id="table" aria-live="polite"></p>
+</div>
+<script type="module">
+  const guests = document.getElementById('guests');
+  const show = () => {
+    const n = guests.selectedValues.length + 1;
+    document.getElementById('table').textContent = n > 1 ? `A table for ${n}, you included.` : 'Just you, then.';
+  };
+  guests.addEventListener('change', show);
+  show();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-multiselect" data-attrs='{"aria-label":"Toppings","placeholder":"Toppings"}'
+       data-content='<option value="cheese">Cheese</option><option value="olives">Olives</option><option value="basil">Basil</option><option value="peppers">Peppers</option>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Type, Enter, type, Enter</h3>
+      <p>Type “rea”. <b>↵+</b> means Enter adds it and the list stays open for the next one. It closes by itself once nothing is left to choose.</p>
+      <template>
+<forgo-multiselect aria-label="Skills" placeholder="Skills">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-multiselect>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>How eager, and when it closes</h3>
+      <p><code>enter-picks="best"</code> takes the strongest match before it’s the only one. <code>close-on="pick"</code> closes after each choice.</p>
+      <template>
+<forgo-multiselect aria-label="Skills" enter-picks="best" placeholder="The best match">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-multiselect>
+<forgo-multiselect aria-label="Skills" close-on="pick" placeholder="One at a time">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-multiselect>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In a form</h3>
+      <p>Every choice is submitted under the same name, as a native multiple select does.</p>
+      <template>
+<form id="access">
+  <forgo-multiselect name="scope" aria-label="Scopes" required width="240" value="read">
+    <option value="read">Read</option><option value="write">Write</option><option value="admin">Admin</option>
+  </forgo-multiselect>
+  <forgo-button>Grant</forgo-button>
+  <output></output>
+</form>
+<script type="module">
+  const form = document.getElementById('access');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.querySelector('output').textContent = new URLSearchParams(new FormData(form)).toString();
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A count instead of pills</h3>
+      <p><code>renderValue</code> draws what’s chosen. Good where the field can’t grow.</p>
+      <template>
+<forgo-multiselect id="columns" aria-label="Columns" value="name,size" width="180">
+  <option value="name">Name</option><option value="size">Size</option>
+  <option value="kind">Kind</option><option value="date">Date</option>
+</forgo-multiselect>
+<script type="module">
+  document.getElementById('columns').renderValue = chosen =>
+    (chosen.length ? `${chosen.length} columns` : 'No columns');
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-multiselect aria-label="Toppings" value="basil,olives">
+  <option value="basil">Basil</option><option value="olives">Olives</option><option value="chili">Chili</option>
+</forgo-multiselect>
+    </template>
+    <style data-look="Round">--forgo-multiselect-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-multiselect-bg: #ffffff;
+      --forgo-multiselect-pill-bg: #ffd60a;
+      --forgo-multiselect-pill-fg: #111111;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Open the list, then move through it
+      <tr><td><kbd>Enter</kbd><td>Adds the highlighted option
+      <tr><td><kbd>Backspace</kbd><td>In the field or an empty search box, removes the last pill
+      <tr><td><kbd>Esc</kbd><td>Clears the search, then closes
+    </table>
+  </section>
+</article>

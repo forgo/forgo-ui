@@ -33,36 +33,43 @@
  * @csspart decrement - The − button.
  * @csspart increment - The + button.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
+import { rest } from '../../shared/look.js';
+import { fieldLine, onLine } from '../../shared/shape.js';
+import { edge, field } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   .control {
-    display: inline-flex; align-items: stretch; box-sizing: border-box;
-    height: var(--forgo-number-field-h, var(--_size-h, 28px));
-    border: 1px solid var(--forgo-number-field-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-number-field-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-number-field-bg, var(--forgo-bg, #09090b));
+    display: inline-flex; align-items: stretch; box-sizing: border-box; flex: 1;
+    height: var(--forgo-number-field-h, var(--_size-h, 32px));
+    border: 0 solid var(--forgo-number-field-border, ${field.border}); ${edge(field)}
+    border-radius: var(--forgo-number-field-radius, ${field.radius});
+    background: var(--forgo-number-field-bg, ${field.bg});
+    box-shadow: ${field.shadow};
     overflow: hidden;
   }
   .control:has(.field:focus-visible) {
-    border-color: var(--forgo-accent, #6d9cff);
-    box-shadow: var(--forgo-number-field-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: ${field.borderFocus};
+    box-shadow: var(--forgo-number-field-focus-ring, ${field.ring});
   }
-  :host(:state(invalid)) .control { border-color: var(--forgo-danger, #ef4444); }
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .control:not(:has(:focus-visible)) { box-shadow: ${field.shadowInvalid}; }
+  .control::before { ${fieldLine('0')} font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); }
   .field {
-    width: 8ch; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
-    color: var(--forgo-number-field-fg, var(--forgo-text, #fafafa));
-    font: inherit; font-size: var(--forgo-number-field-text, var(--_size-text, 0.8125rem)); font-variant-numeric: tabular-nums;
+    ${onLine} height: 100%; box-sizing: border-box;
+    width: 8ch; flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; text-align: center;
+    color: var(--forgo-number-field-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    font: inherit; font-weight: normal; font-size: var(--forgo-number-field-font-size, var(--_size-text, 0.875rem)); font-variant-numeric: tabular-nums;
   }
   button {
-    display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 28px)) - 2px); padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; width: calc(var(--forgo-number-field-h, var(--_size-h, 32px)) - 2px); padding: 0;
     border: 0; background: transparent; cursor: pointer;
-    color: var(--forgo-number-field-button-fg, var(--forgo-text-2, #a1a1aa));
+    color: var(--forgo-number-field-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
   }
-  button:hover:not(:disabled) { background: var(--forgo-surface-2, #232329); color: var(--forgo-text, #fafafa); }
+  button:hover:not(:disabled) { background: var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   button:disabled { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
   button svg { width: 14px; height: 14px; }
 `;
@@ -70,7 +77,7 @@ const styles = css`
 const MINUS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 
 export class ForgoNumberField extends FormControl {
-  static observedAttributes = ['value', 'min', 'max', 'step', 'placeholder', 'disabled', 'readonly', 'required', 'aria-label'];
+  static observedAttributes = ['value', 'min', 'max', 'step', 'placeholder', 'disabled', 'readonly', 'required', 'aria-label', 'width'];
 
   constructor() {
     super();
@@ -109,6 +116,7 @@ export class ForgoNumberField extends FormControl {
   }
 
   attributeChangedCallback(name, _old, val) {
+    if (name === 'width') { syncWidth(this); return; }
     if (name === 'value' && this._default !== undefined) { this._field.value = val || ''; this._committed = this._field.value; }
     this._sync();
   }

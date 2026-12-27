@@ -1,0 +1,52 @@
+<article data-related="alert modal">
+  <h1>Toast</h1>
+  <p class="doc-lede">
+    A short message in the corner that goes away by itself. For something people must see or act on, use an <a href="?name=alert">alert</a>.
+  </p>
+  <forgo-code class="section-import" language="js" highlight code="import { ForgoToast } from &quot;forgo-ui&quot;;"></forgo-code>
+
+  <template class="hero">
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">
+  <forgo-button size="lg" id="ok">It worked</forgo-button>
+  <forgo-button size="lg" id="bad">It didn’t</forgo-button>
+  <forgo-button size="lg" id="plain">Just saying</forgo-button>
+</div>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  const on = (id, run) => document.getElementById(id).addEventListener('click', run);
+  on('ok', () => ForgoToast.ok('Saved'));
+  on('bad', () => ForgoToast.err('That didn’t save. Try again?'));
+  on('plain', () => ForgoToast.show('Grace is looking at this too'));
+</script>
+  </template>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>How long it stays</h3>
+      <p>Three seconds, or as long as you say. <code>0</code> keeps it until it’s clicked. Resting the pointer on one stops its clock.</p>
+      <template>
+<forgo-button id="stay">Until I click it</forgo-button>
+<forgo-button id="clear" variant="ghost">Clear them all</forgo-button>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.getElementById('stay').addEventListener('click', () =>
+    ForgoToast.show('You’re offline. Changes are kept here.', { intent: 'warn', duration: 0 }));
+  document.getElementById('clear').addEventListener('click', () => ForgoToast.clear());
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="calls">
+    <h2>API</h2>
+    <p>Errors and warnings interrupt a screen reader; the rest wait their turn.</p>
+    <table>
+      <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
+      <tr><td><code>ForgoToast.ok(text, options)</code><td>Something went well
+      <tr><td><code>ForgoToast.err(text, options)</code><td>Something went wrong
+      <tr><td><code>ForgoToast.show(text, options)</code><td>Anything else. Options are <code>intent</code> and <code>duration</code>, in milliseconds
+      <tr><td><code>ForgoToast.clear()</code><td>Takes them all away
+      <tr><td><code>--forgo-toast-bg</code> <code>-fg</code><td>Its colors, set on <code>:root</code>. Otherwise <code>--forgo-surface-sunken</code> and the intent’s color
+    </table>
+  </section>
+</article>

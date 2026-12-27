@@ -30,14 +30,18 @@
  * @csspart control - The box.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { describedBy } from '../../shared/describe.js';
 import { slotHasText } from '../../shared/slots.js';
+import { focusRing, hover, on, rest } from '../../shared/look.js';
+import { trim } from '../../shared/shape.js';
+import { mark } from '../../shared/kinds.js';
 
 const styles = css`
   :host {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: var(--forgo-checkbox-align, center);   /* start: level with the first line */
     gap: var(--forgo-space-2, 8px);
-    min-height: var(--_size-h, 28px);
+    min-height: var(--_size-h, 32px);
     cursor: pointer;
     user-select: none;
   }
@@ -52,13 +56,13 @@ const styles = css`
     box-sizing: border-box;
     width: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
     height: var(--forgo-checkbox-size, var(--_size-glyph, 16px));
-    /* centred on the first control-height band, like the label's first line */
-    margin-top: calc((var(--_size-h, 28px) - var(--forgo-checkbox-size, var(--_size-glyph, 16px))) / 2);
     padding: 0;
-    border: 1.5px solid var(--forgo-checkbox-border, var(--forgo-text-muted, #71717a));
-    border-radius: var(--forgo-checkbox-radius, var(--forgo-radius-control, 4px));
-    background: transparent;
-    color: var(--forgo-checkbox-check, var(--forgo-accent-fg, #ffffff));
+    border: ${mark.borderWidth} solid var(--forgo-checkbox-border, ${mark.border});
+    /* never round enough to be taken for a radio */
+    border-radius: var(--forgo-checkbox-radius, min(${mark.radius}, var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.35));
+    background: ${mark.bg};
+    box-shadow: ${mark.shadow};
+    color: var(--forgo-checkbox-check, ${on('accent')});
     cursor: pointer;
     flex-shrink: 0;
     transition: border-color var(--forgo-transition, 150ms ease),
@@ -72,13 +76,12 @@ const styles = css`
     text-overflow: clip;
   }
   .control:focus-visible {
-    box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
-    border-color: var(--forgo-accent, #6d9cff);
-    outline: none;
+    ${focusRing()}
   }
   .control:hover {
-    border-color: var(--forgo-text-2, #a1a1aa);
+    border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
   }
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; }
 
   .check, .dash {
     width: calc(var(--forgo-checkbox-size, var(--_size-glyph, 16px)) * 0.75);
@@ -87,22 +90,24 @@ const styles = css`
   }
 
   :host([checked]) .control {
-    background: var(--forgo-accent, #6d9cff);
-    border-color: var(--forgo-accent, #6d9cff);
+    background: ${mark.bgChecked};
+    border-color: ${mark.bgChecked};
+    box-shadow: ${mark.shadowChecked};
   }
   :host([checked]) .control:hover {
-    background: var(--forgo-accent-hover, #5586f0);
-    border-color: var(--forgo-accent-hover, #5586f0);
+    background: ${mark.bgCheckedHover};
+    border-color: ${mark.bgCheckedHover};
   }
   :host([checked]) .check { display: block; }
 
   :host([indeterminate]) .control {
-    background: var(--forgo-accent, #6d9cff);
-    border-color: var(--forgo-accent, #6d9cff);
+    background: ${mark.bgChecked};
+    border-color: ${mark.bgChecked};
+    box-shadow: ${mark.shadowChecked};
   }
   :host([indeterminate]) .control:hover {
-    background: var(--forgo-accent-hover, #5586f0);
-    border-color: var(--forgo-accent-hover, #5586f0);
+    background: ${mark.bgCheckedHover};
+    border-color: ${mark.bgCheckedHover};
   }
   :host([indeterminate]) .dash { display: block; }
   :host([indeterminate]) .check { display: none; }
@@ -114,17 +119,17 @@ const styles = css`
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.2) / 2);
   }
   .label {
-    font-size: var(--forgo-checkbox-text, var(--_size-text, 0.8125rem));
-    color: var(--forgo-text, #fafafa);
+    font-size: var(--forgo-checkbox-font-size, var(--_size-text, 0.875rem));
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     line-height: 1.2;
+    ${trim('0.25em')}
   }
   .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
-    font-size: var(--forgo-text-xs, 0.6875rem);
-    color: var(--forgo-text-muted, #71717a);
+    font-size: var(--forgo-font-size-xs, 0.8125rem);
+    color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     line-height: 1.4;
   }
 `;
@@ -228,8 +233,7 @@ export class ForgoCheckbox extends FormControl {
     syncLabel(this, this._internals, this._btn);
     if (this._btn.hasAttribute('aria-label') || !hasLabel) this._btn.removeAttribute('aria-labelledby');
     else this._btn.setAttribute('aria-labelledby', 'label');
-    if (hasDesc) this._btn.setAttribute('aria-describedby', 'desc');
-    else this._btn.removeAttribute('aria-describedby');
+    describedBy(this._btn, 'desc', hasDesc);
   }
 
   /* Reflect state into the inner control, the form value, and validity. */

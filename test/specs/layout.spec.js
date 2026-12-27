@@ -248,4 +248,20 @@ suite('forgo-layout', api => {
     await expect(() => [...host().shadowRoot.querySelectorAll('[role]:not([part$="handle"])')].length).toBe(0);
     await expect(() => [...host().shadowRoot.querySelectorAll('header, footer, main, nav, aside')].length).toBe(0);
   });
+
+  test('its columns don\'t trap scrolling: a pinch-zoomed page can still pan to its edges', async ({ mount, expect }) => {
+    const host = await mount('<forgo-layout fill="container" style="height:200px"><p>x</p></forgo-layout>');
+    await expect(() => [...host.shadowRoot.querySelectorAll('.scroller')].map(s => getComputedStyle(s).overscrollBehaviorY).filter(v => v !== 'auto')).toEqual([]);
+  });
+
+  test('a scrolled column says so, and its header can lift', async ({ mount, expect }) => {
+    const box = await mount('<div style="height:200px;--forgo-layout-shadow-scrolled:0 4px 8px rgb(1, 2, 3)"><forgo-layout fill="container"><b slot="main-header">H</b><main style="height:900px">M</main></forgo-layout></div>'), l = box.firstElementChild;
+    const shadow = () => getComputedStyle(l.shadowRoot.querySelector('.main > .col-header')).boxShadow;
+    await expect(() => [l.matches(':state(main-scrolled)'), shadow()]).toEqual([false, 'none']);
+    l.scrollerOf('main').scrollTop = 50;
+    await expect(() => l.matches(':state(main-scrolled)')).toBe(true);
+    await expect(() => shadow().includes('rgb(1, 2, 3)')).toBe(true);
+    l.scrollerOf('main').scrollTop = 0;
+    await expect(() => l.matches(':state(main-scrolled)')).toBe(false);
+  });
 });

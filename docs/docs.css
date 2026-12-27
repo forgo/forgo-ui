@@ -1,0 +1,112 @@
+/* ── Shell: <forgo-layout id="shell"> fills the window; the nav (left
+   column) and the content (main) scroll on their own ─────────────── */
+#shell { --forgo-layout-main-min: 320px; }
+
+.showcase-nav { padding: var(--forgo-space-3, 12px); }
+
+/* Narrow windows: the left column collapses (page JS) and the header's
+   menu button opens the same nav in a drawer under the header. */
+.showcase-nav-toggle { display: none; }
+@media (max-width: 720px) {
+  .showcase-nav-toggle { display: inline-flex; }
+}
+
+/* ── Top bar ───────────────────────────────────────────────────────── */
+.showcase-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--forgo-space-3, 12px);
+  padding: var(--forgo-space-2, 8px) var(--forgo-space-4, 16px);
+}
+.showcase-topbar-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--forgo-space-3, 12px); }
+/* ── Live examples with copyable code ──────────────────────────────── */
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-3, 12px);
+}
+.example-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--forgo-space-2, 8px);
+  align-items: flex-start;
+}
+/* every snippet is a <forgo-code highlight> (formatted by formatHTML) */
+forgo-code.example-code { display: block; }
+/* Popover demo body — author content kept in the light tree via the slot. */
+.popover-body {
+  padding: var(--forgo-space-2, 8px);
+  max-width: 220px;
+}
+.popover-body p {
+  margin: 0;
+  font-size: var(--forgo-font-size-sm);
+  color: var(--forgo-fg-2);
+}
+
+/* ── section import line ─────────────────────────────────────────── */
+forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); max-width: 640px; }
+
+/* ── playground ──────────────────────────────────────────────────── */
+.pg-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+@media (max-width: 900px) { .pg-grid { grid-template-columns: minmax(0, 1fr); } }
+.pg-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pg-title { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--forgo-accent); }
+.pg-stage {
+  display: flex; align-items: center; justify-content: center; min-height: 140px; padding: 24px;
+  border-radius: var(--forgo-radius-panel); background: var(--forgo-bg); color: var(--forgo-fg);
+  border: 1px dashed var(--forgo-border);
+}
+.pg-stage > * { max-width: 100%; }
+.pg-stage > forgo-slider:not([vertical]), .pg-stage > forgo-input { width: 100%; }
+.pg-stage > forgo-card { width: min(100%, 400px); }
+.pg-stage > forgo-tree { width: min(100%, 320px); }
+.pg-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pg-controls { display: flex; flex-direction: column; gap: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.pg-group { display: flex; flex-direction: column; gap: 6px; }
+.pg-group-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--forgo-fg-muted); }
+.pg-behavior { --forgo-accordion-border: transparent; --forgo-accordion-font-size: 12px; --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-content-pad: 6px 0 0; }
+.pg-behavior .pg-group { margin: 0; }
+.pg-stage { flex-wrap: wrap; gap: 12px; }
+.pg-note { margin: 0; font-size: 12px; color: var(--forgo-fg-muted); }
+.pg-methods { display: flex; flex-wrap: wrap; gap: 6px; }
+.pg-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
+.pg-row label { font: 12px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-fg-2); overflow-wrap: anywhere; }
+.pg-need { grid-column: 2; font-size: 12px; color: var(--forgo-fg-muted); }
+.pg-need[hidden] { display: none; }
+.pg-row forgo-number-field { justify-self: start; }
+.pg-log-wrap { border-top: 1px solid var(--forgo-border); padding-top: 8px; }
+.pg-log-wrap .pg-group-title { margin-bottom: 4px; }
+.pg-log { list-style: none; margin: 0; padding: 0; font: 12px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-fg-2); min-height: 2.5em; }
+.pg-log li { overflow-wrap: anywhere; }
+.pg-log li:first-child { color: var(--forgo-fg); }
+
+/* ── variant grid ────────────────────────────────────────────────── */
+.variant-grid { margin: 0 0 20px; }
+.vg-scroll { overflow-x: auto; border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); }
+.vg { border-collapse: collapse; width: 100%; }
+.vg th { font: 12px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-fg-muted); font-weight: 400; padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--forgo-border); }
+.vg td { padding: 10px; border-bottom: 1px solid var(--forgo-border); }
+.vg tr:last-child td { border-bottom: 0; }
+.pg-row forgo-segmented { max-width: 100%; overflow-x: auto; }
+
+.split-pane {
+  display: grid; place-items: center; height: 100%; box-sizing: border-box; padding: 12px;
+  color: var(--forgo-fg-2); font-size: var(--forgo-font-size-sm);
+}
+/* ── API reference (generated from custom-elements.json) ─────────── */
+.api-title { display: none; }
+.api-element + .api-element { margin-top: 40px; }
+.api-tag { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.api-panel { overflow-x: auto; }
+.api-panel[hidden] { display: none; }
+.api-type { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+
+/* the narrow-window nav drawer is as wide as the nav column (the app wires
+   the layout's published size into the drawer — neither knows the other) */
+#nav-drawer { --forgo-drawer-size: var(--forgo-layout-left-size, 240px); }
+
+.lo-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-2); }
+.lo-pad { display: block; padding: 12px; font-size: var(--forgo-font-size-sm); }
+.pg-stage > forgo-layout { width: 100%; }

@@ -4,13 +4,25 @@
  *
  * @tag forgo-menu-item
  * @attr {string} icon - Registered icon name.
- * @attr {'danger'} variant - Destructive styling.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What choosing it means; colors the entry.
+ * @attr {string} color - Any CSS color instead of an intent's.
  * @attr {boolean} disabled - Shown but not selectable.
+ * @attr {string} commandfor - The id of what choosing it acts on (as a button's).
+ * @attr {string} command - What to ask of it: --show, --hide, --toggle.
  * @event click - The entry was chosen (re-dispatched by the menu).
  */
+import { commandProperties, sendCommand } from '../../shared/commands.js';
+
+/** Chosen: tell the page, then do what it's for. */
+export function chooseItem(item) {
+  if (item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))) sendCommand(item);
+}
+
 export function ensureMenuItem() {
   if (customElements.get('forgo-menu-item')) return;
-  customElements.define('forgo-menu-item', class ForgoMenuItem extends HTMLElement {
+  class ForgoMenuItem extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); }
-  });
+  }
+  commandProperties(ForgoMenuItem);
+  customElements.define('forgo-menu-item', ForgoMenuItem);
 }

@@ -96,4 +96,24 @@ suite('forgo-button', api => {
     const host = wrap.firstElementChild;
     await expect(() => Math.round(inner(host).getBoundingClientRect().width)).toBe(300);
   });
+
+  test('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
+    await mount('<forgo-button>Apply gypsy</forgo-button>');
+    const label = () => document.querySelector('forgo-button').shadowRoot.querySelector('[part~="label"]');
+    await expect(() => label().scrollHeight - label().clientHeight).toBe(0);
+  });
+
+  test('an icon inside takes the label\'s color, whatever the button\'s look', async ({ mount, expect }) => {
+    const host = await mount('<forgo-button variant="solid" intent="accent"><forgo-icon slot="left" name="check"></forgo-icon>Publish</forgo-button>');
+    await expect(() => getComputedStyle(host.querySelector('forgo-icon')).color).toBe(getComputedStyle(inner(host)).color);
+  });
+
+  test('disabled: hovering and pressing change nothing', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-button disabled variant="solid" intent="accent" style="--forgo-transition: 0s">Save</forgo-button>');
+    const fill = () => getComputedStyle(inner(host)).backgroundColor;
+    const rest = fill();
+    await user.hover(host);
+    /* (synthetic input can't make :hover match; the trusted driver does) */
+    await expect(fill).toBe(rest);
+  });
 });

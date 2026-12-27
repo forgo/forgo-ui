@@ -1,0 +1,112 @@
+<article data-tags="forgo-code-editor" data-related="code textarea">
+  <h1>Code editor</h1>
+  <p class="doc-lede">
+    An editor with VS Code’s keys and mouse: many cursors, folding, and the start of the block you’re in pinned to the top. Only the lines
+    on screen are in the page, so a file can be as long as you like.
+  </p>
+
+  <template class="hero">
+<forgo-code-editor aria-label="Server settings" tab-size="2" style="width: min(100%, 560px); height: 230px"><template>
+server:
+  host: localhost
+  port: 8000
+  tls:
+    enabled: true
+    cert: /etc/certs/site.pem
+    key: /etc/certs/site.key
+    renew: weekly
+  limits:
+    requests: 1000
+    window: 60s
+    burst: 50
+logging:
+  level: info
+  format: json
+  keep: 14 days
+</template></forgo-code-editor>
+  </template>
+
+  <div class="playground" data-tag="forgo-code-editor" data-style="width: 100%; height: 190px"
+       data-controls='[{"attr":"theme","hide":true},{"attr":"value","hide":true}]'
+       data-attrs='{"aria-label":"Source","tab-size":"2","value":"server:\n  host: localhost\n  port: 8000\n  tls:\n    enabled: true\n    cert: /etc/certs/site.pem\n    key: /etc/certs/site.key\n    renew: weekly\n  limits:\n    requests: 1000\n    window: 60s\n    burst: 50\nlogging:\n  level: info\n  format: json"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>In a form</h3>
+      <p>It submits, resets and validates like a textarea.</p>
+      <template>
+<form id="hook">
+  <forgo-code-editor name="payload" aria-label="Payload" required tab-size="2"
+    style="width: 100%; height: 110px"><template>
+{
+  "event": "order.paid"
+}
+</template></forgo-code-editor>
+  <forgo-button>Send</forgo-button>
+  <output></output>
+</form>
+<script type="module">
+  const form = document.getElementById('hook');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = new FormData(form).get('payload');
+    form.querySelector('output').textContent = `${text.length} characters`;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Driven from code</h3>
+      <p>Commands have VS Code’s names. Places are <code>{ line, column }</code>, counted from 0.</p>
+      <template>
+<forgo-code-editor id="list" aria-label="List" style="width: 100%; height: 110px"
+  value="milk
+bread
+olives"></forgo-code-editor>
+<forgo-button id="cursors" size="sm">A cursor on every line</forgo-button>
+<script type="module">
+  const list = document.getElementById('list');
+  document.getElementById('cursors').addEventListener('click', () => {
+    const start = line => ({ line, column: 0 });
+    list.selections = [0, 1, 2].map(line => ({ anchor: start(line), head: start(line) }));
+    list.focus();
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="engines">
+    <h2>Highlighting and languages</h2>
+    <p>
+      The editor only draws. An <code>engine</code> holds the text and answers for it: highlighting, folding rules, what a command does. The
+      one built in handles plain text with many cursors and undo. For VS Code’s languages and themes, hand it an engine from forgo-rust, which is
+      WebAssembly and never loaded unless you do.
+    </p>
+    <forgo-code language="js" highlight code="import { load, loadLanguage, Engine } from './forgo-code/index.js';
+await load();
+await loadLanguage('typescript');
+editor.engine = new Engine(source, 'typescript');"></forgo-code>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-code-editor aria-label="Note" value="tea: green
+time: 4 min" style="height: 90px"></forgo-code-editor>
+    </template>
+    <style data-look="Round">--forgo-code-editor-radius: 14px;</style>
+    <style data-look="Poster">--forgo-code-editor-bg: #ffffff;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>VS Code’s keys, on macOS, Windows and Linux. On a Mac, read <kbd>Ctrl</kbd> as <kbd>⌘</kbd> unless it says otherwise.</p>
+    <table class="keys">
+      <tr><td><kbd>Alt</kbd> and a click<td>Adds a cursor
+      <tr><td><forgo-kbd keys="ctrl+z"></forgo-kbd><td>Undo
+      <tr><td><kbd>Esc</kbd>, then <kbd>Tab</kbd><td>Leaves the editor (Tab by itself indents)
+      <tr><td><forgo-kbd keys="ctrl+m"></forgo-kbd><td>Turns indenting with Tab off and on. On a Mac: <forgo-kbd keys="ctrl+shift+m"></forgo-kbd>
+      <tr><td><forgo-kbd keys="ctrl+d"></forgo-kbd><td>With an engine that has it, selects the next place the same word appears
+      <tr><td><forgo-kbd keys="alt+arrowup"></forgo-kbd> <kbd>↓</kbd><td>With an engine that has it, moves the line
+    </table>
+  </section>
+</article>

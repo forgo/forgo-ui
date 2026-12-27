@@ -93,7 +93,8 @@ export function formatHTML(input, { width = 80, indent = 2, omit = () => false }
     const kids = childrenOf(n);
     if (isRaw(n)) {
       const text = RAW_TEXT.has(tag) ? rawText(n) : escText(rawText(n));
-      return text.includes('\n') ? [...open, text, `</${tag}>`] : [...open.slice(0, -1), open.at(-1) + text + `</${tag}>`];
+      const block = text.includes('\n') || (RAW_TEXT.has(tag) && n.textContent.includes('\n'));     // written on its own lines: kept there
+      return block ? [...open, text, `</${tag}>`] : [...open.slice(0, -1), open.at(-1) + text + `</${tag}>`];
     }
     /* empty, or inline content that fits: keep it on the tag's line */
     const content = kids.filter(k => !isBlank(k));

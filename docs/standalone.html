@@ -7,9 +7,10 @@
   var(--forgo-x, <fallback>) declarations. If anything here is illegible or
   unstyled, a component is leaning on the theme and is not truly standalone.
 
-  The <body> carries minimal inline styling so the page itself isn't bare.
+  The <body> carries minimal inline styling so the page itself isn't bare; its
+  color-scheme is what makes the components dark.
 
-  For the themed gallery with live controls, see components_showcase.html.
+  For the themed gallery with live controls, see component.html.
 -->
 <head>
   <meta charset="utf-8">
@@ -17,7 +18,7 @@
   <title>forgo-ui · standalone proof</title>
   <script type="module" src="../src/index.js"></script>
 </head>
-<body style="background:#09090b;color:#fafafa;font-family:system-ui,sans-serif;padding:32px 16px;max-width:960px;margin:0 auto;">
+<body style="color-scheme:dark;background:#09090b;color:#fafafa;font-family:system-ui,sans-serif;padding:32px 16px;max-width:960px;margin:0 auto;">
   <h1 style="margin:0 0 8px">forgo-ui standalone proof</h1>
   <p style="color:#a1a1aa;font-size:0.85rem;max-width:60ch;margin:0 0 32px">
     No theme CSS. No docs CSS. Just <code>src/index.js</code>. Everything below
@@ -111,6 +112,8 @@
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-date-picker</h2>
   <forgo-date-picker aria-label="Date" value="2026-10-01"></forgo-date-picker>
+  <forgo-time-picker aria-label="Time" value="14:30"></forgo-time-picker>
+  <forgo-datetime-picker aria-label="Moment" value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-drawer</h2>
   <button onclick="document.getElementById('sa-drawer').show()">Open drawer</button>
@@ -122,6 +125,17 @@
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-number-field</h2>
   <forgo-number-field aria-label="Quantity" value="2" min="1" max="9"></forgo-number-field>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-card, forgo-nav, forgo-form-field</h2>
+  <forgo-card heading="Bread">Flour, water, salt.<forgo-button slot="footer">Bake it</forgo-button></forgo-card>
+  <forgo-nav aria-label="Pages"><a href="#home">Home</a><a href="#orders" aria-current="page">Orders</a><forgo-nav-group heading="More"><a href="#team">Team</a></forgo-nav-group></forgo-nav>
+  <forgo-form-field label="Email" hint="For receipts."><forgo-input name="receipts"></forgo-input></forgo-form-field>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-prose, forgo-kbd</h2>
+  <forgo-prose><h2>Bread</h2><p>Flour, water, salt and <a href="#time">time</a>. Press <kbd>Enter</kbd>, or <forgo-kbd keys="mod+k"></forgo-kbd>.</p></forgo-prose>
+
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-pin-input</h2>
+  <forgo-pin-input aria-label="Code" value="123" group="3"></forgo-pin-input>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-accordion</h2>
   <forgo-accordion>
     <forgo-accordion-item heading="First" open>Open by default.</forgo-accordion-item>
@@ -129,8 +143,8 @@
   </forgo-accordion>
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-badge / alert / progress</h2>
-  <p><forgo-badge>Draft</forgo-badge> <forgo-badge color="success" variant="solid">Live</forgo-badge></p>
-  <forgo-alert kind="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
+  <p><forgo-badge>Draft</forgo-badge> <forgo-badge intent="success" variant="solid">Live</forgo-badge></p>
+  <forgo-alert intent="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
   <forgo-progress aria-label="Progress" value="60" show-value></forgo-progress>
   <forgo-meter aria-label="Meter" value="0.9" levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
 
@@ -142,7 +156,7 @@
   <forgo-code-editor aria-label="Source" style="height:96px" value="many cursors: Alt+click&#10;undo, folding, VS Code's keys"></forgo-code-editor>
 
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-toolbar</h2>
-  <forgo-toolbar aria-label="Formatting" variant="surface">
+  <forgo-toolbar aria-label="Formatting" variant="soft">
     <forgo-icon-button toggle pressed icon="bold" label="Bold"></forgo-icon-button>
     <forgo-icon-button toggle icon="italic" label="Italic"></forgo-icon-button>
     <hr>
@@ -189,7 +203,7 @@
     <forgo-context-menu>
       <forgo-menu-item icon="copy">Copy</forgo-menu-item>
       <hr>
-      <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+      <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
     </forgo-context-menu>
   </div>
 
@@ -217,6 +231,10 @@
     </forgo-select>
   </div>
 
+  <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-command</h2>
+  <forgo-button commandfor="palette" command="--show">Open the palette</forgo-button>
+  <forgo-command id="palette"><option>Orders</option><option>Customers</option></forgo-command>
+
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-tooltip</h2>
   <p style="margin:0;display:flex;gap:6px;align-items:center">
     Hover or focus the icon
@@ -226,7 +244,7 @@
   <p style="margin-top:48px;padding-top:16px;border-top:1px solid #27272a;color:#71717a;font-size:0.75rem">
     Every <code>&lt;forgo-*&gt;</code> above renders against built-in fallbacks
     alone. Compare with the themed look in
-    <a href="./components_showcase.html" style="color:#6d9cff">components_showcase.html</a>.
+    <a href="./component.html?name=theme" style="color:#6d9cff">the component pages</a>.
   </p>
 </body>
 </html>

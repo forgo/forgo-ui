@@ -1,0 +1,90 @@
+/* words after a table stand off from it */
+.doc-scroll + p { margin-top: 20px; }
+
+/* component.css — a component's own page (component.html). Everything reads
+   the theme's variables, so a theme restyles the docs too. */
+.doc { max-width: 1040px; margin: 0 auto; padding: 40px 40px 96px; container-type: inline-size; }
+.doc-lede { margin: 10px 0 20px; font-size: var(--forgo-type-lede-size, 1.08rem); }
+.doc forgo-code.section-import { max-width: none; margin: 0 0 28px; }
+.doc section { margin-top: 64px; scroll-margin-top: 24px; }
+.doc .api { margin: 0; }
+.doc section > h2 { margin-bottom: 12px; }
+.doc section > h2 + p { margin: 6px 0 20px; }
+.doc-anchor { color: var(--forgo-fg-muted); font-weight: 400; opacity: 0; }
+h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
+
+/* on this page */
+.doc-toc { padding: 44px 12px 24px; }
+#shell { --forgo-layout-side-bg: var(--forgo-bg); }
+
+/* the opening demo */
+.doc-hero .example-preview { align-items: center; justify-content: center; min-height: 160px; gap: 28px; }
+.doc-hero > forgo-card {
+  --forgo-card-pad: 40px 24px;
+  /* dots at the edges only: some looks have see-through fields */
+  --forgo-card-bg: radial-gradient(closest-side, var(--forgo-surface-sunken) 72%, transparent), radial-gradient(color-mix(in srgb, var(--forgo-fg) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px, var(--forgo-surface-sunken);
+}
+.example-fold { --forgo-accordion-border: transparent; --forgo-accordion-font-size: var(--forgo-font-size-sm); --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-content-pad: 8px 0 0; margin-top: 6px; }
+
+/* examples: what it's for on the left, live, code under it */
+.recipe { scroll-margin-top: 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
+.recipe forgo-prose p { margin-top: 4px; }
+.recipe .example > forgo-card { --forgo-card-pad: 20px; }
+.example-preview { color: var(--forgo-fg); }
+.recipe .example-preview > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 280px; }
+.recipe .example-preview > :is(forgo-textarea, forgo-file-drop) { width: min(100%, 420px); }
+.recipe .example-preview > :is(forgo-slider, forgo-progress, forgo-meter):not([vertical], [width]) { width: min(100%, 420px); }
+.recipe .example-preview { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+.recipe .example-preview > :is(p, forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder, forgo-accordion, forgo-accordion-item, forgo-code):not([style*="width"]) { width: 100%; }
+.recipe .example-preview > p { margin: 0; }
+.recipe .example-preview > forgo-alert { flex: 0 1 100%; }
+.recipe form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.recipe output { font: var(--forgo-font-size-xs) var(--forgo-font-mono); color: var(--forgo-fg-2); }
+@container (max-width: 720px) {
+  .recipe { grid-template-columns: minmax(0, 1fr); }
+  .pg-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* looks */
+.look-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 860px) { .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 440px) { .look-grid { grid-template-columns: minmax(0, 1fr); } }
+.look {
+  display: flex; flex-direction: column; gap: 6px; padding: 28px 20px 36px;
+  border: 1px solid var(--forgo-border); border-radius: 8px; background: var(--forgo-bg); color: var(--forgo-fg);
+  font: var(--forgo-font-size-sm) var(--forgo-font-sans); outline: 2px solid transparent; outline-offset: 2px;
+}
+.look { min-width: 0; }
+.look > * { max-width: 100%; }
+.look[data-current] { outline-color: var(--forgo-accent); }
+.looks > forgo-segmented { margin: 16px 0 10px; }
+
+/* tables: forgo-prose's, over the whole width */
+.doc :is(.doc-scroll, .api-panel) > table { width: 100%; }
+.doc :is(.doc-scroll, .api-panel) td:first-child { white-space: nowrap; }
+.doc-scroll { overflow-x: auto; }
+.looks + .doc-scroll { margin-top: 32px; }
+
+.doc-related { margin: -8px 0 20px; }
+.doc-tag { margin: 28px 0 10px; }
+section > h2 + p + .doc-tag { margin-top: 0; }
+.doc [data-api]:not(.several) .api-tag { display: none; }
+
+/* swatches in tables */
+.sw { display: inline-block; width: 40px; height: 20px; vertical-align: middle; border: 1px solid var(--forgo-border); border-radius: 4px; }
+
+@media (max-width: 720px) { .doc { padding: 24px 16px 64px; } }
+.doc .pg-title { display: none; }
+.doc .pg-toolbar { justify-content: flex-end; }
+.doc .pg-stage > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 260px; }
+.doc .pg-stage > forgo-textarea { width: min(100%, 360px); }
+/* one that needs the room: its settings go under it, in columns */
+.playground[data-wide] .pg-grid { grid-template-columns: minmax(0, 1fr); }
+.playground[data-wide] .pg-main { display: contents; }
+.playground[data-wide] :is(.pg-side, .pg-code) { order: 1; }
+.playground[data-wide] .pg-stage { padding: 0; overflow: hidden; }
+.playground[data-wide] .pg-toolbar { justify-content: space-between; }
+.playground[data-wide] .pg-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px 28px; align-items: start; max-height: none; }
+.playground .pg-presets + .pg-theme { margin-inline-start: auto; }
+
+.type-step { margin: 0; padding: 10px 0; color: var(--forgo-fg); border-block-end: 1px solid var(--forgo-border); }

@@ -1,0 +1,95 @@
+<article data-tags="forgo-card" data-related="alert prose nav">
+  <h1>Card</h1>
+  <p class="doc-lede">
+    A panel for things that belong together: a picture, a heading, words, and what you can do. The whole card can be a link.
+  </p>
+
+  <template class="hero">
+<style>
+  .loaves { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .loaves [slot="media"] { height: 110px; }
+</style>
+<div class="loaves">
+  <forgo-card linked>
+    <div slot="media" style="background: linear-gradient(135deg, #e9b872, #a4582b)"></div>
+    <a slot="header" href="#sourdough">Sourdough</a>
+    Flour, water, salt, and a day of patience.
+    <span slot="footer">26 hours</span>
+  </forgo-card>
+  <forgo-card linked>
+    <div slot="media" style="background: linear-gradient(135deg, #f4dfa8, #c98f3d)"></div>
+    <a slot="header" href="#focaccia">Focaccia</a>
+    Olive oil, and more olive oil.
+    <span slot="footer">4 hours</span>
+  </forgo-card>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-card" data-attrs='{"heading":"Sourdough"}'
+       data-slots='{"media":"<div style=\"min-height: 120px; background: linear-gradient(135deg, #e9b872, #a4582b)\"></div>","header":"<a href=\"#sourdough\">A link as the heading</a>","actions":"<forgo-icon-button icon=\"copy\" label=\"Copy the link\" variant=\"ghost\" size=\"sm\"></forgo-icon-button>","footer":"<forgo-button size=\"sm\">Bake it</forgo-button>"}'
+       data-groups='{"Picture":["slot:media","media-position"]}'
+       data-content='<div slot="media" style="min-height: 120px; background: linear-gradient(135deg, #e9b872, #a4582b)"></div>Flour, water, salt, and a day of patience.<forgo-button slot="footer" size="sm">Bake it</forgo-button>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>The whole card is a link</h3>
+      <p>
+        <code>linked</code> presses the first link in it. That link is yours, so it works before any script and is one stop for Tab. Other
+        buttons keep working.
+      </p>
+      <template>
+<forgo-card linked>
+  <a slot="header" href="#release">Version 4 is out</a>
+  <forgo-icon-button slot="actions" icon="copy" label="Copy the link" variant="ghost" size="sm"></forgo-icon-button>
+  Looks reach every detail now.
+</forgo-card>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Buttons at the top and bottom</h3>
+      <p>
+        Parts you leave out take no room. Put <code>slot="footer"</code> on each button: the footer lines them up, spaces them, and wraps them
+        where it’s narrow. A <code>&lt;div&gt;</code> around them works too, but then their spacing is up to you.
+      </p>
+      <template>
+<forgo-card heading="Autumn sale">
+  <forgo-badge slot="actions" intent="success">Live</forgo-badge>
+  Ends on Sunday at midnight.
+  <forgo-button slot="footer" variant="solid" intent="accent">Extend it</forgo-button>
+  <forgo-button slot="footer">End now</forgo-button>
+</forgo-card>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Picture at the side</h3>
+      <p>Where it’s narrow, the picture moves to the top.</p>
+      <template>
+<forgo-card heading="Focaccia" media-position="start">
+  <div slot="media" style="background: linear-gradient(135deg, #f4dfa8, #c98f3d); min-height: 120px"></div>
+  Olive oil, and more olive oil. Dimple it with your fingers.
+</forgo-card>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Quieter ones</h3>
+      <p>A color without a border, a border without a color, or neither.</p>
+      <template>
+<div style="display: grid; gap: 12px">
+  <forgo-card variant="soft" heading="Soft">A color.</forgo-card>
+  <forgo-card variant="outline" heading="Outline">A border.</forgo-card>
+  <forgo-card variant="ghost" heading="Ghost">Only the layout.</forgo-card>
+</div>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <p>Cards are panels: <code>--forgo-panel-*</code> sets them along with dialogs and toolbars, <code>--forgo-card-*</code> cards alone.</p>
+    <template>
+<forgo-card heading="Sourdough">Flour, water, salt and time.<forgo-button slot="footer" size="sm">Bake it</forgo-button></forgo-card>
+    </template>
+    <style data-look="Poster">
+      --forgo-card-shadow: 4px 4px 0 #111111;
+    </style>
+  </section>
+</article>

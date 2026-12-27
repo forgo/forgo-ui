@@ -1,0 +1,51 @@
+/* studio.css — the theme studio. The side keeps the page's own look; only the stage wears the theme. */
+.su-side { padding: 20px 18px 40px; }
+.su-side > forgo-prose { display: flex; flex-direction: column; gap: 20px; --forgo-type-title-size: 1.2rem; --forgo-type-heading-size: var(--forgo-font-size-sm); }
+.su-side forgo-prose > * { margin: 0; }
+.su-side section > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.su-name { display: flex; flex-direction: column; gap: 12px; }
+#advice { display: grid; gap: 6px; font-size: var(--forgo-font-size-xs); line-height: 1.45; }
+#advice p { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: light-dark(#a04a00, #f5b04a); }
+#advice .su-fine { color: var(--forgo-fg-muted); }
+.su-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; margin: 10px -4px 4px; max-height: 262px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.su-chip { position: relative; display: grid; gap: 4px; padding: 5px; border-radius: 6px; font-size: var(--forgo-font-size-2xs); color: var(--forgo-fg-2); text-align: center; cursor: pointer; }
+.su-chip[hidden] { display: none; }
+.su-chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.su-chip:hover { background: var(--forgo-surface); color: var(--forgo-fg); }
+.su-chip:has(:checked) { background: var(--forgo-surface-raised); color: var(--forgo-fg); box-shadow: inset 0 0 0 1px var(--forgo-accent); }
+.su-chip:has(:focus-visible) { outline: var(--forgo-focus-width, 2px) solid var(--forgo-focus-color, var(--forgo-accent)); outline-offset: -2px; }
+.su-art { display: grid; grid-template-columns: 1fr 1fr; height: 28px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--forgo-border); }
+.su-side forgo-accordion { margin-inline: -8px; }
+.su-side { --su-usual: color-mix(in srgb, var(--forgo-accent) 32%, transparent); }
+.su-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.su-field { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.su-colors { display: grid; grid-template-columns: 1fr 44px 44px; gap: 5px 8px; align-items: center; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.su-colors > span:nth-child(-n+3) { font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); }
+#numbers { display: grid; margin-top: 12px; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: center; font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-2); }
+.su-main { min-height: 100%; }
+#stage { padding: 28px; background: var(--forgo-bg); color: var(--forgo-fg); }
+.su-out { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; padding: 28px; border-top: 1px solid var(--forgo-border); }
+.su-out .su-field { margin: 16px 0 8px; }
+@media (max-width: 1000px) { .su-out { grid-template-columns: minmax(0, 1fr); } }
+
+/* palettes.html: every palette in its two modes */
+.pal { max-width: 1320px; margin: 0 auto; padding: 48px 24px 80px; }
+.pal > :is(forgo-segmented, forgo-prose + forgo-prose) { margin-top: 24px; }
+.pal > forgo-prose + forgo-prose { margin-top: 48px; }
+.pal ul { list-style: none; margin: 28px 0 48px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 20px; }
+.pal li { display: flex; }
+.pal li > forgo-card { flex: 1; }
+.pal li[hidden] { display: none; }
+.pal small { color: var(--forgo-fg-muted); }
+.pal .pal-art { display: grid; grid-template-columns: 1fr 1fr; }
+.pal-half {
+  display: flex; flex-direction: column; gap: var(--forgo-space-2); min-width: 0; padding: var(--forgo-space-4);
+  background: var(--forgo-bg); color: var(--forgo-fg); font: var(--forgo-font-size-sm) / 1.4 var(--forgo-font-sans); letter-spacing: var(--forgo-tracking);
+}
+.pal-half > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pal-title { font: 650 var(--forgo-font-size-lg) / 1.2 var(--forgo-font-heading); }
+.pal-quiet { font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); margin-top: calc(-1 * var(--forgo-space-1)); }
+
+/* fonts.html */
+.font-col { display: grid; gap: 14px; }
+.font-col > div { display: flex; align-items: center; gap: 8px; }

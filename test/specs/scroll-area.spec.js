@@ -19,6 +19,12 @@ suite('forgo-scroll-area', api => {
     part: h => h.viewport, role: 'region', name: 'Notes', focusVisible: false,
   });
 
+  test('positioned content (hidden labels) stays inside: it never widens the page', async ({ mount, expect }) => {
+    const box = await mount(`<div style="width:200px;overflow:auto"><forgo-scroll-area orientation="horizontal">
+      ${'<span style="flex:none;width:120px">x<i style="position:absolute;width:1px;height:1px">hidden</i></span>'.repeat(6)}</forgo-scroll-area></div>`);
+    await expect(() => box.scrollWidth).toBe(200);
+  });
+
   test('fades mark the edges with hidden content, following scroll', async ({ mount, expect }) => {
     await mount(V());
     await expect(has('overflowing')).toBe(true);
@@ -34,7 +40,7 @@ suite('forgo-scroll-area', api => {
     await mount(V('', 2));
     await expect(has('overflowing')).toBe(false);
     await expect(() => getComputedStyle(area().viewport).maskImage).toBe('none');
-    await expect(() => area().viewport.hasAttribute('tabindex')).toBe(false);
+    await expect(() => area().viewport.tabIndex).toBe(-1);
   });
 
   test('keyboard: an overflowing region without focusable content is a Tab stop and scrolls', async ({ mount, user, expect }) => {
@@ -79,14 +85,19 @@ suite('forgo-scroll-area', api => {
     await expect(() => handled).toEqual([true, false, false]);
   });
 
-  test('buttons appear at overflowing edges and page the view', async ({ mount, user, expect }) => {
+  test('buttons: beside the row, dimmed at the ends, paging item by item', async ({ mount, user, expect }) => {
     await mount(H('buttons'));
     const btn = s => () => area().shadowRoot.querySelector(`.btn.${s}`);
-    await expect(btn('start')).not.toBeVisible();
-    await expect(btn('end')).toBeVisible();
+    const usable = s => () => getComputedStyle(btn(s)()).pointerEvents !== 'none';
+    await expect(btn('start')).toBeVisible();                       // there from the start, dimmed: nothing shifts later
+    await expect(() => [usable('start')(), usable('end')()]).toEqual([false, true]);
+    const width = area().viewport.clientWidth;
     await user.click(btn('end'));
-    await expect(() => area().viewport.scrollLeft >= 200).toBe(true);
-    await expect(btn('start')).toBeVisible();
+    await expect(() => area().viewport.scrollLeft >= 150).toBe(true);
+    await expect(usable('start')).toBe(true);
+    await expect(() => area().viewport.clientWidth).toBe(width);
+    /* it stopped at the start of a chip, clear of the fade */
+    await expect(() => { const v = area().viewport.getBoundingClientRect().left + 24; return [...area().children].some(c => Math.abs(c.getBoundingClientRect().left - v) <= 1); }).toBe(true);
   });
 
   test('scrollToItem reveals a child clear of the fade, without scrolling the page', async ({ mount, expect }) => {
@@ -115,5 +126,13 @@ suite('forgo-scroll-area', api => {
     await mount(V('no-fade scrollbar="hidden"'));
     await expect(() => getComputedStyle(area().viewport).maskImage).toBe('none');
     await expect(() => getComputedStyle(area().viewport).scrollbarWidth).toBe('none');
+  });
+
+  test('scroll buttons are centred on the row', async ({ mount, expect }) => {
+    await mount(H('buttons'));
+    const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    const end = () => area().shadowRoot.querySelector('.btn.end');
+    await expect(() => getComputedStyle(end()).display === 'none').toBe(false);
+    await expect(() => Math.abs(mid(end()) - mid(document.getElementById('c0'))) <= 1).toBe(true);
   });
 });

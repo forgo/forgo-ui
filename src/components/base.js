@@ -29,7 +29,7 @@ export function html(strings, ...values) {
 
 export { esc } from '../shared/escape.js';
 import { cssLength } from '../shared/css-length.js';
-import { setState } from '../shared/states.js';
+import { fromHost, showInvalid } from '../shared/describe.js';
 
 /* ── Design tokens as adoptable stylesheet ───────────────────────── */
 
@@ -37,9 +37,10 @@ export const tokens = css`
   :host {
     /* Colors inherit from document-level CSS variables.
        Fallbacks match the dark theme defaults. */
-    color: var(--forgo-text, #fafafa);
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-text-sm, 0.8125rem);
+    font-size: var(--forgo-font-size-sm, 0.875rem);
+    letter-spacing: var(--forgo-tracking, normal);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -68,12 +69,14 @@ export const disabledStyles = css`
 `;
 
 /* ── Utilities available in every component shadow ──────────────────
-   .sr — visually hidden, still read by assistive tech. */
+   .sr — visually hidden, still read by assistive tech.
+   Native controls take the page's letter spacing. */
 export const utilityStyles = css`
   .sr {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
+  button, input, textarea { letter-spacing: inherit; }
 `;
 
 /* ── Size vocabulary ─────────────────────────────────────────────────
@@ -81,32 +84,32 @@ export const utilityStyles = css`
    inside controls (icons, badges). One scale for the library, so a row of
    analogous controls at one size lines up; components read the private
    --_size-* variables *behind* their own tier-3 names, e.g.
-     min-height: var(--forgo-input-h, var(--_size-h, 28px));
+     min-height: var(--forgo-input-h, var(--_size-h, 32px));
    so --forgo-input-h still wins. Containers (toolbar, button) pass their
    size to unsized children by letting them inherit --_size-*. */
 export const sizeStyles = css`
   :host {
-    --_size-h: var(--forgo-control-h, 28px);
+    --_size-h: var(--forgo-control-h, 32px);
     --_size-pad: var(--forgo-space-3, 12px);
-    --_size-text: var(--forgo-text-sm, 0.8125rem);
+    --_size-text: var(--forgo-font-size-sm, 0.875rem);
     --_size-glyph: var(--forgo-glyph-md, 16px);
   }
   :host([size="xs"]) {
-    --_size-h: var(--forgo-control-h-xs, 20px);
+    --_size-h: var(--forgo-control-h-xs, 22px);
     --_size-pad: var(--forgo-space-1, 4px);
-    --_size-text: var(--forgo-text-2xs, 0.65rem);
+    --_size-text: var(--forgo-font-size-2xs, 0.75rem);
     --_size-glyph: var(--forgo-glyph-xs, 12px);
   }
   :host([size="sm"]) {
-    --_size-h: var(--forgo-control-h-sm, 24px);
+    --_size-h: var(--forgo-control-h-sm, 28px);
     --_size-pad: var(--forgo-space-2, 8px);
-    --_size-text: var(--forgo-text-xs, 0.6875rem);
+    --_size-text: var(--forgo-font-size-xs, 0.8125rem);
     --_size-glyph: var(--forgo-glyph-sm, 14px);
   }
   :host([size="lg"]) {
-    --_size-h: var(--forgo-control-h-lg, 36px);
+    --_size-h: var(--forgo-control-h-lg, 40px);
     --_size-pad: var(--forgo-space-4, 16px);
-    --_size-text: var(--forgo-text-base, 0.875rem);
+    --_size-text: var(--forgo-font-size-base, 1rem);
     --_size-glyph: var(--forgo-glyph-lg, 20px);
   }
 `;
@@ -169,6 +172,7 @@ export function syncLabel(host, internals, target, opts) {
   const text = labelText(host, internals, opts);
   if (text) target.setAttribute('aria-label', text);
   else target.removeAttribute('aria-label');
+  fromHost(host, internals, target);              // aria-description and aria-invalid too
 }
 
 /* ── width attribute ─────────────────────────────────────────────────
@@ -214,12 +218,15 @@ export class ForgoBase extends HTMLElement {
 
   /* The library-wide presentation switches, as reflecting properties so
      frameworks and scripts can set them like any other property:
-     size (the control scale — or, on forgo-drawer, its length), variant and
-     color (theme/vocabulary.css). null / '' removes the attribute. */
+     size (the control scale — or, on forgo-drawer, its length), variant (how
+     strong), intent (what it means) and color (a CSS color); see
+     shared/look.js. null / '' removes the attribute. */
   get size() { return this.getAttribute('size'); }
   set size(v) { reflect(this, 'size', v); }
   get variant() { return this.getAttribute('variant'); }
   set variant(v) { reflect(this, 'variant', v); }
+  get intent() { return this.getAttribute('intent'); }
+  set intent(v) { reflect(this, 'intent', v); }
   get color() { return this.getAttribute('color'); }
   set color(v) { reflect(this, 'color', v); }
 }
@@ -287,9 +294,13 @@ export class FormControl extends ForgoBase {
   _applyValidity(flags, message, anchor) {
     this._internals.setValidity(message ? flags : {}, message || '', anchor);
     const invalid = !!message && !flags.valueMissing;
-    if (invalid) anchor.setAttribute('aria-invalid', 'true'); else anchor.removeAttribute('aria-invalid');
-    setState(this._internals, 'invalid', invalid);
+    showInvalid(this, this._internals, anchor, invalid);
     return invalid;
+  }
+
+  /** setError() / clearError(): what's wrong, said by you. A <forgo-form-field> around it listens, and shows it instead. */
+  _said(message) {
+    this.dispatchEvent(new CustomEvent('error-change', { bubbles: true, detail: { message } }));
   }
 
   /** Fire `change` when the committed value moved (blur, Enter, pick…). */

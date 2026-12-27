@@ -227,12 +227,12 @@ function focusRingVisible() {
   /* the ring may be drawn by the focused element, any ancestor within its
      shadow root (e.g. a wrapper using :has(:focus-visible)), the host, or —
      for a focused host whose box also holds other content (a tree item and
-     its children) — the element in its own shadow marked [data-focus-ring] */
+     its children) — the element inside it marked [data-focus-ring] */
   const chain = [];
   const root = a.getRootNode();
   for (let n = a; n && n !== root; n = n.parentNode) if (n instanceof Element) chain.push(n);
   if (root instanceof ShadowRoot) chain.push(root.host);
-  const own = a.shadowRoot?.querySelector('[data-focus-ring]');
+  const own = (a.shadowRoot ?? a).querySelector('[data-focus-ring]');
   if (own) chain.push(own);
   return chain.some(n => {
     const cs = getComputedStyle(n);
@@ -345,6 +345,7 @@ function trackGlobalListeners() {
       const k = key(target, type, fn, opts);
       const set = live.get(k) || new Set();
       set.add(fn); live.set(k, set);
+      opts?.signal?.addEventListener('abort', () => set.delete(fn));
       return add.call(this, type, fn, opts);
     };
     target.removeEventListener = function (type, fn, opts) {

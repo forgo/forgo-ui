@@ -1,0 +1,91 @@
+<article data-tags="forgo-datetime-picker" data-related="date-picker time-picker">
+  <h1>Datetime picker</h1>
+  <p class="doc-lede">
+    A moment: a day, a time and the zone it’s in. The value is the same instant whoever reads it, written in UTC. The zone is always shown.
+  </p>
+
+  <template class="hero">
+<style>
+  .call { display: grid; grid-template-columns: auto auto; align-items: center; gap: 12px 20px; font-size: 1.05rem; }
+</style>
+<div class="call">
+  <span>San Francisco</span>
+  <forgo-datetime-picker class="zone" aria-label="San Francisco" time-zone="America/Los_Angeles"></forgo-datetime-picker>
+  <span>Amsterdam</span>
+  <forgo-datetime-picker class="zone" aria-label="Amsterdam" time-zone="Europe/Amsterdam"></forgo-datetime-picker>
+  <span>Tokyo</span>
+  <forgo-datetime-picker class="zone" aria-label="Tokyo" time-zone="Asia/Tokyo"></forgo-datetime-picker>
+</div>
+<script type="module">
+  const zones = [...document.querySelectorAll('.zone')];
+  const setAll = value => zones.forEach(picker => { picker.value = value; });
+  zones.forEach(picker => {
+    picker.setAttribute('format', 'EEE d MMM, HH:mm');
+    picker.addEventListener('change', () => setAll(picker.value));
+  });
+  setAll('2026-10-01T15:00:00Z');
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-datetime-picker" data-attrs='{"aria-label":"Starts","value":"2026-10-01T14:30:00Z"}'
+       data-controls='[{"attr":"time-zone","type":"suggest","options":"time-zones"}]'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Which time zone</h3>
+      <p>UTC unless you say otherwise. A place follows its own clock changes, an offset doesn’t, and <code>local</code> is wherever the reader is.</p>
+      <template>
+<forgo-datetime-picker aria-label="In UTC" value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
+<forgo-datetime-picker aria-label="In Paris" time-zone="Europe/Paris"
+  value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
+<forgo-datetime-picker aria-label="Where you are" time-zone="local" format="medium"
+  value="2026-10-01T14:30:00Z"></forgo-datetime-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A window of time</h3>
+      <p>For logs and charts, with the usual shortcuts such as the last hour.</p>
+      <template>
+<forgo-datetime-picker range presets aria-label="Log window"
+  value="2026-10-01T09:00:00Z/2026-10-01T14:30:00Z"></forgo-datetime-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Pasting a timestamp</h3>
+      <p>Paste seconds, milliseconds or nanoseconds since 1970 and it’s read for what it is. Nothing is rounded.</p>
+      <template>
+<forgo-datetime-picker granularity="nanosecond" aria-label="Span start"
+  value="2026-10-01T14:30:15.123456789Z"></forgo-datetime-picker>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <p>It shares its variables with the <a href="?name=date-picker">date picker</a>, so the two always match.</p>
+    <template>
+<forgo-datetime-picker aria-label="Starts" value="2026-10-01T14:30:00Z" format="d MMM, HH:mm"></forgo-datetime-picker>
+    </template>
+    <style data-look="Round">
+      --forgo-date-picker-day-radius: 99px;
+      --forgo-date-picker-h: 36px;
+    </style>
+    <style data-look="Poster">
+      --forgo-date-picker-bg: #ffffff;
+      --forgo-date-picker-h: 36px;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the field, change the part you’re at; the day when you’ve just tabbed in. With <kbd>Shift</kbd>, by ten
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In the field, the part before or after, once one is selected. With a plain caret, one character
+      <tr><td><forgo-kbd keys="alt+arrowdown"></forgo-kbd><td>Opens the calendar and the times
+      <tr><td>The arrows<td>In the calendar, move by day and week
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd><td>The month before or after, or a page of times
+      <tr><td><kbd>Enter</kbd><td>Accepts what’s typed; on a day, picks it and goes on to the times; on a time, picks it and closes
+      <tr><td>A number<td>In the times, jumps to that one: 9, 14 or 2:3
+      <tr><td><kbd>←</kbd><td>In the times, back to the calendar
+      <tr><td><kbd>Esc</kbd> or <forgo-kbd keys="alt+arrowup"></forgo-kbd><td>Closes it, and goes back to where you opened it from
+    </table>
+  </section>
+</article>

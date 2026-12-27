@@ -1,25 +1,20 @@
 /**
- * Colors for data — the library's color names as theme tokens, and
+ * Colors for data — the library's intents as theme tokens, and
  * continuous scales mixed by the browser (CSS color-mix), so no color math
  * ships in JS.
  *
- *   themeColor('danger') → 'var(--forgo-danger, #ef4444)'   (a library color name)
+ *   themeColor('danger') → 'var(--forgo-danger, …)'   (an intent)
  *   themeColor('#0af')   → '#0af'                           (any valid CSS color)
  *   themeColor('nope')   → null
  *
  *   const scale = colorScale('success, warn 60%, danger');   // or an array of the same
- *   scale(0.3) → 'color-mix(in oklch, var(--forgo-success, #22c55e) 50%, var(--forgo-warn, #f59e0b))'
+ *   scale(0.3) → 'color-mix(in oklch, var(--forgo-success, …) 50%, var(--forgo-warn, …))'
  *     stops: color [position%]; positions default to evenly spaced; t is 0..1 (clamped)
  *     space: 'oklch' (perceptually even) — colorScale(stops, { space: 'srgb' }) for another
  */
-export const THEME_COLORS = {
-  accent: 'var(--forgo-accent, #6d9cff)',
-  success: 'var(--forgo-success, #22c55e)',
-  warn: 'var(--forgo-warn, #f59e0b)',
-  danger: 'var(--forgo-danger, #ef4444)',
-  confidential: 'var(--forgo-confidential, #a78bfa)',
-  neutral: 'var(--forgo-text-2, #a1a1aa)',
-};
+import { INTENTS, rest } from './look.js';
+import { space } from './shape.js';
+export const THEME_COLORS = Object.fromEntries(INTENTS.map(n => [n, rest(n)]));
 
 export function themeColor(name) {
   const n = String(name ?? '').trim();

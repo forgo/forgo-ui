@@ -17,8 +17,8 @@
     "./theme.css": "./theme/default-theme.css",
     "./default-theme.css": "./theme/default-theme.css",
     "./tokens.css": "./theme/tokens.css",
-    "./vocabulary.css": "./theme/vocabulary.css",
-    "./forgo-theme.css": "./theme/forgo-theme.css",
+    "./looks/*": "./theme/looks/*",
+    "./fonts/*": "./theme/fonts/*",
     "./components/*": "./src/components/*",
     "./shared/*": "./src/shared/*"
   },
@@ -32,11 +32,13 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "tokens": "node scripts/lint-tokens.mjs",
-    "lint": "node scripts/lint-tokens.mjs --check && node scripts/build-manifest.mjs --check && node scripts/check-tenets.mjs",
+    "lint": "node scripts/lint-tokens.mjs --check && node scripts/build-manifest.mjs --check && node scripts/build-looks.mjs --check && node scripts/check-tenets.mjs",
     "test": "node test/cli.mjs",
+    "test:all": "node test/cli.mjs --browser=all",
     "test:headed": "node test/cli.mjs --headed",
     "check": "npm run lint && npm test",
-    "manifest": "node scripts/build-manifest.mjs"
+    "manifest": "node scripts/build-manifest.mjs",
+    "looks": "node scripts/build-looks.mjs"
   },
   "customElements": "custom-elements.json"
 }

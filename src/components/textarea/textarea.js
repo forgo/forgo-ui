@@ -31,13 +31,17 @@
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Committed (like a native textarea's change).
+ * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
  * @csspart field - The <textarea>.
  * @csspart count - The counter.
  * @csspart error - The error message.
  */
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { liveRegion, announce } from '../../shared/announce.js';
-import { setState } from '../../shared/states.js';
+import { describedBy, showInvalid } from '../../shared/describe.js';
+import { rest, text } from '../../shared/look.js';
+import { space } from '../../shared/shape.js';
+import { edge, field } from '../../shared/kinds.js';
 
 const FWD = ['placeholder', 'rows', 'maxlength', 'minlength', 'required', 'readonly',
   'autocomplete', 'spellcheck', 'wrap'];
@@ -49,40 +53,42 @@ const styles = css`
     width: 100%;
     box-sizing: border-box;
     resize: vertical;
-    padding: var(--forgo-textarea-pad, 6px 8px);
-    border: 1px solid var(--forgo-textarea-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-textarea-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-textarea-bg, var(--forgo-bg, #09090b));
-    color: var(--forgo-textarea-fg, var(--forgo-text, #fafafa));
+    padding: var(--forgo-textarea-pad, ${space(6)} ${space(8)});
+    border: 0 solid var(--forgo-textarea-border, ${field.border}); ${edge(field)}
+    border-radius: var(--forgo-textarea-radius, ${field.boxRadius});
+    background: var(--forgo-textarea-bg, ${field.bg});
+    box-shadow: ${field.shadow};
+    color: var(--forgo-textarea-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-textarea-text, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-textarea-font-size, var(--_size-text, 0.875rem));
     line-height: 1.5;
     outline: none;
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
-  .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-text-muted, #71717a)); }
+  .field::placeholder { color: var(--forgo-textarea-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .field:focus-visible {
-    border-color: var(--forgo-textarea-border-focus, var(--forgo-accent, #6d9cff));
-    box-shadow: var(--forgo-textarea-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    border-color: var(--forgo-textarea-border-focus, ${field.borderFocus});
+    box-shadow: var(--forgo-textarea-focus-ring, ${field.ring});
   }
   :host([autogrow]) .field { resize: none; overflow-y: auto; }
   @supports (field-sizing: content) {
     :host([autogrow]) .field { field-sizing: content; }
   }
-  :host(:state(invalid)) .field { border-color: var(--forgo-danger, #ef4444); }
-  .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 0; }
+  :host(:state(invalid)) .field { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .field:not(:focus-visible) { box-shadow: ${field.shadowInvalid}; }
+  .meta { display: flex; justify-content: space-between; gap: ${space(8)}; margin-top: ${space(4)}; min-height: 0; }
   .meta:empty { display: none; }
-  .error { color: var(--forgo-danger, #ef4444); font-size: 0.85em; }
+  .error { display: var(--_own-error, inline); color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
   .error:empty { display: none; }
-  .count { margin-left: auto; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); font-variant-numeric: tabular-nums; }
-  .count.near { color: var(--forgo-warn, #f59e0b); }
-  .count.over { color: var(--forgo-danger, #ef4444); }
+  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
+  .count.near { color: ${text('warn')}; }
+  .count.over { color: ${text('danger')}; }
 `;
 
 const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
 
 export class ForgoTextarea extends FormControl {
-  static observedAttributes = ['value', 'disabled', 'aria-label', 'max-rows', ...FWD];
+  static observedAttributes = ['value', 'disabled', 'aria-label', 'max-rows', 'autogrow', 'show-count', ...FWD];
 
   constructor() {
     super();
@@ -116,7 +122,6 @@ export class ForgoTextarea extends FormControl {
       for (const a of FWD) this._fwd(a);
       this._field.value = this.getAttribute('value') || '';
       this._replayEarly();
-      if (this.hasAttribute('show-count')) this._meta.appendChild(this._count);
     }
     this._syncDisabled();
     syncLabel(this, this._internals, this._field);
@@ -129,7 +134,8 @@ export class ForgoTextarea extends FormControl {
     if (name === 'value') { if (this._field.value !== (val || '')) { this._field.value = val || ''; this._grow(); this._sync(); } }
     else if (name === 'disabled') this._syncDisabled();
     else if (name === 'aria-label') syncLabel(this, this._internals, this._field);
-    else if (name === 'max-rows') this._grow();
+    else if (name === 'max-rows' || name === 'autogrow') this._grow();
+    else if (name === 'show-count') this._sync();
     else { this._fwd(name); this._grow(); this._sync(); }
   }
 
@@ -147,7 +153,7 @@ export class ForgoTextarea extends FormControl {
 
   /* Autogrow: CSS field-sizing where available (capped by max-height), else measure. */
   _grow() {
-    if (!this.hasAttribute('autogrow')) { this._field.style.maxHeight = ''; return; }
+    if (!this.hasAttribute('autogrow')) { for (const p of ['maxHeight', 'minHeight', 'height']) this._field.style[p] = ''; return; }
     const cs = getComputedStyle(this._field);
     const line = parseFloat(cs.lineHeight) || 20;
     const chrome = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
@@ -166,37 +172,37 @@ export class ForgoTextarea extends FormControl {
     if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._field);
     else this._internals.setValidity(this._field.validity, this._field.validationMessage, this._field);
     const max = parseInt(this.getAttribute('maxlength'), 10);
-    const describedBy = [];
-    if (this._customError) describedBy.push('error');
-    if (this.hasAttribute('show-count')) {
+    describedBy(this._field, 'error', !!this._customError);
+    const counts = this.hasAttribute('show-count');
+    if (counts !== !!this._count.parentNode) { if (counts) this._meta.append(this._count); else this._count.remove(); }
+    if (counts) {
       const n = this._field.value.length;
       this._count.textContent = max > 0 ? `${n} / ${max}` : String(n);
       const left = max - n;
       this._count.classList.toggle('near', max > 0 && left <= Math.max(10, max * 0.1) && left >= 0);
       this._count.classList.toggle('over', max > 0 && left < 0);
-      describedBy.push('count');
       /* announce only near the limit, not every keystroke */
       const msg = max > 0 && left <= Math.max(10, max * 0.1) ? `${Math.max(left, 0)} characters left` : '';
       if (msg !== this._lastAnnounce) { this._lastAnnounce = msg; announce(this._live, msg); }
     }
-    if (describedBy.length) this._field.setAttribute('aria-describedby', describedBy.join(' '));
-    else this._field.removeAttribute('aria-describedby');
+    describedBy(this._field, 'count', counts);
   }
 
   setError(msg) {
     this._customError = msg;
     this._error.textContent = msg;
-    setState(this._internals, 'invalid', true);
-    this._field.setAttribute('aria-invalid', 'true');
+    showInvalid(this, this._internals, this._field, true);
     this._sync();
+    this._said(msg);
   }
 
   clearError() {
+    const had = !!this._customError;
     this._customError = '';
     this._error.textContent = '';
-    setState(this._internals, 'invalid', false);
-    this._field.removeAttribute('aria-invalid');
+    showInvalid(this, this._internals, this._field, false);
     this._sync();
+    if (had) this._said('');
   }
 
   get value() { return this._field.value; }

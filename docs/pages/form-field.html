@@ -1,0 +1,129 @@
+<article data-tags="forgo-form-field" data-related="input textarea select checkbox">
+  <h1>Form field</h1>
+  <p class="doc-lede">
+    A label, a hint and what’s wrong, around any control: ours or the browser’s. Mistakes show when you leave a field, never while you type.
+  </p>
+
+  <template class="hero">
+<style>
+  .join { width: 100%; display: grid; gap: 20px; max-width: 380px; margin: auto; }
+</style>
+<form class="join">
+  <forgo-form-field label="Email" hint="For receipts, and nothing else." invalid-message="Write it like ada@example.com.">
+    <forgo-input type="email" name="email" required></forgo-input>
+  </forgo-form-field>
+  <forgo-form-field label="Plan">
+    <forgo-select name="plan" required placeholder="Pick one">
+      <option value="solo">Solo</option><option value="team">Team</option>
+    </forgo-select>
+  </forgo-form-field>
+  <forgo-form-field label="About you" optional="optional" count>
+    <forgo-textarea name="about" rows="2" maxlength="80"></forgo-textarea>
+  </forgo-form-field>
+  <forgo-button type="submit" variant="solid" intent="accent">Join</forgo-button>
+</form>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.querySelector('.join').addEventListener('submit', event => {
+    event.preventDefault();
+    ForgoToast.show('Welcome aboard.', { intent: 'success' });
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-form-field" data-attrs='{"label":"Email","hint":"For receipts, and nothing else.","invalid-message":"Write it like ada@example.com."}'
+       data-groups='{"Always there":["label","label-position","hint","optional","count","size"],"When it’s wrong":["error","invalid-message"]}'
+       data-slots='{"label":"<span>Your <b>email</b></span>","hint":"<span>We <a href=\"#privacy\">never share it</a>.</span>"}'
+       data-content='<forgo-input type="email" value="ada@example.com" maxlength="40"></forgo-input>'></div>
+
+  <section id="words">
+    <h2>Which words go where</h2>
+    <p>Only the label matters to every field. The rest are for when you need them, and they work together.</p>
+    <table>
+      <thead><tr><th scope="col">Attribute<th scope="col">What it’s for<th scope="col">When it shows</thead>
+      <tr><td><code>label</code><td>What to fill in<td>Always
+      <tr><td><code>optional</code><td>Says it may stay empty. Required fields get a <b>*</b> by themselves<td>Next to the label, unless the control is <code>required</code>
+      <tr><td><code>hint</code><td>Help before they start<td>Always, also under a mistake
+      <tr><td><code>invalid-message</code><td>Better words than the browser’s “Please match the requested format”<td>When the control finds its value wrong, after they leave it or submit
+      <tr><td><code>error</code><td>What only you can know: “That name is taken”<td>At once, until you remove it
+    </table>
+    <p>
+      One mistake shows at a time: your <code>error</code> first, then the control’s own. The <code>label</code> and <code>hint</code> slots
+      replace the attributes of the same name, for when plain text isn’t enough: a link in the hint, say.
+    </p>
+  </section>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>An error only your server knows</h3>
+      <p><code>error</code> shows until you take it away. It doesn’t stop the form from being sent again.</p>
+      <template>
+<forgo-form-field id="handle" label="Username" error="Ada is taken. Try ada-l.">
+  <forgo-input value="ada"></forgo-input>
+</forgo-form-field>
+<script type="module">
+  const field = document.getElementById('handle');
+  field.addEventListener('input', () => field.removeAttribute('error'));
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Words that fit the mistake</h3>
+      <p>
+        <code>invalid-message</code> is one text for every mistake. For one each, give <code>invalidMessage</code> a function. Return nothing
+        to keep the control’s own words.
+      </p>
+      <template>
+<forgo-form-field id="seats" label="Seats" hint="Type 500 and leave the field.">
+  <forgo-number-field min="1" max="50" value="3"></forgo-number-field>
+</forgo-form-field>
+<script type="module">
+  document.getElementById('seats').invalidMessage = validity =>
+    validity.rangeOverflow && 'For more than 50 seats, write to us.';
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Several controls</h3>
+      <p>
+        They become a group, as in a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>: a screen reader says “Tell me by, group”,
+        then each control by its own name.
+      </p>
+      <template>
+<forgo-form-field label="Tell me by">
+  <forgo-checkbox checked>Email</forgo-checkbox>
+  <forgo-checkbox>Text message</forgo-checkbox>
+</forgo-form-field>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Beside the control</h3>
+      <p>
+        For settings pages, where people look down the names on the left. Every label is as wide as the next, so the controls line up. Where
+        there’s no room for both, the label goes above.
+      </p>
+      <template>
+<div style="display: grid; gap: 14px">
+  <forgo-form-field label="Name" label-position="start"><forgo-input value="Ada"></forgo-input></forgo-form-field>
+  <forgo-form-field label="Birthday" label-position="start"><forgo-date-picker></forgo-date-picker></forgo-form-field>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>The browser’s own controls</h3>
+      <p>They get the same name, hint and messages.</p>
+      <template>
+<forgo-form-field label="Volume" hint="Quiet after ten.">
+  <input type="range" value="30">
+</forgo-form-field>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-form-field label="Email" hint="For receipts."><forgo-input value="ada@example.com"></forgo-input></forgo-form-field>
+    </template>
+    <style data-look="Poster">--forgo-form-field-label-weight: 800;</style>
+  </section>
+</article>

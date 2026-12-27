@@ -180,6 +180,26 @@ suite('forgo-select', api => {
     await expect(() => host.value).toBe('b');
   });
 
+  test('select-only: Space opens the list, then picks (and is a space in the middle of a word)', async ({ mount, user, expect }) => {
+    const host = await mount(`<forgo-select aria-label="City" search="false">
+      <option value="ny">New York</option><option value="no">New Orleans</option><option value="p">Paris</option></forgo-select>`);
+    const active = () => host.shadowRoot.querySelector('.active')?.textContent.trim();
+    host.focus();
+    await user.press(' ');
+    await expect(() => host.open).toBe(true);
+    await user.press('End');
+    await user.press(' ');
+    await expect(() => [host.value, host.open]).toEqual(['p', false]);
+    for (const key of 'new o') await user.press(key);
+    await expect(() => [active(), host.open, host.value]).toEqual(['New Orleans', true, 'p']);
+  });
+
+  test('group headings are the color of the list they stick to', async ({ mount, expect }) => {
+    const host = await mount(`<forgo-select aria-label="F" style="--forgo-listbox-bg: rgb(1, 2, 3)"><optgroup label="G"><option>a</option></optgroup></forgo-select>`);
+    host.show();
+    await expect(() => getComputedStyle(host.shadowRoot.querySelector('.forgo-combo-group')).backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+
   test('select-only (search="false"): typing jumps to an option; Home/End', async ({ mount, user, expect }) => {
     const host = await mount(`<forgo-select aria-label="Fruit" search="false">
       <option value="a">Apple</option><option value="b">Banana</option><option value="c">Cherry</option><option value="d">Blueberry</option>
@@ -231,5 +251,48 @@ suite('forgo-select', api => {
     await expect(() => [host.value, trigger.textContent.includes('Role: Viewer')]).toEqual(['v', true]);
     await user.click(trigger);
     await expect(() => ctxs.filter(c => c[0] === 'v').at(-1)[1]).toBe(true);    // ctx.selected
+  });
+
+  test('the list closes when its field scrolls out of view', async ({ mount, user, expect }) => {
+    const box = await mount(`<div style="height:120px;overflow:auto"><forgo-select id=s aria-label="S"><option value=a>A</option><option value=b>B</option></forgo-select><div style="height:900px"></div></div>`);
+    const list = () => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-dropdown');
+    await user.click('#s');
+    await expect(() => list().matches(':popover-open')).toBe(true);
+    box.scrollTop = 500;
+    await expect(() => list().matches(':popover-open')).toBe(false);
+  });
+
+  test('group headings stay when a long list is virtualized', async ({ mount, user, expect }) => {
+    const opts = g => Array.from({ length: 150 }, (_, i) => `<option value="${g}${i}">${g} ${i}</option>`).join('');
+    await mount(`<forgo-select id=s aria-label="S"><optgroup label="Fruit">${opts('f')}</optgroup><optgroup label="Tools">${opts('t')}</optgroup></forgo-select>`);
+    await user.click('#s');
+    await expect(() => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-group')?.textContent).toBe('Fruit');
+  });
+
+  test('searching highlights the matching text', async ({ mount, user, expect }) => {
+    await mount('<forgo-select id=s search aria-label="S"><option value=a>Apple</option><option value=b>Banana</option></forgo-select>');
+    await user.click('#s');
+    await expect(() => document.getElementById('s').shadowRoot.activeElement?.localName).toBe('input');
+    await user.type('nan');
+    await expect(() => document.getElementById('s').shadowRoot.querySelector('.forgo-combo-option mark')?.textContent).toBe('nan');
+  });
+
+  test('placeholder is live', async ({ mount, expect }) => {
+    const host = await mount('<forgo-select aria-label="S" placeholder="One"><option value=a>A</option></forgo-select>');
+    host.setAttribute('placeholder', 'Two');
+    await expect(() => host.shadowRoot.querySelector('.forgo-combo-placeholder').textContent).toBe('Two');
+  });
+
+  test('search and popup-width are live, open or not', async ({ mount, expect }) => {
+    const el = await mount('<forgo-select aria-label="S" width="150"><option>One</option><option>Two</option></forgo-select>');
+    const box = () => !!el.shadowRoot.querySelector('.forgo-combo-search input');
+    el.setAttribute('search', 'false');
+    await expect(box).toBe(false);
+    el.show();
+    el.setAttribute('search', 'true');
+    await expect(box).toBe(true);
+    el.setAttribute('popup-width', '300');
+    await expect(() => Math.round(el.shadowRoot.querySelector('.forgo-combo-dropdown').getBoundingClientRect().width)).toBe(300);
+    el.hide();
   });
 });

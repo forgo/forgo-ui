@@ -7,7 +7,7 @@
  *   </forgo-multiselect>
  *
  * Each selected value submits as its own FormData entry under `name`.
- * Backspace on the trigger removes the last pill. <option> children stay live.
+ * Backspace on the trigger, or in the empty search box, removes the last pill. <option> children stay live.
  *
  * @tag forgo-multiselect
  * @wraps select
@@ -15,6 +15,9 @@
  * @attr {string} placeholder - Placeholder text.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default.
+ * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
+ * @attr {'only'|'best'|'none'} [enter-picks=only] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key.
+ * @attr {'done'|'pick'|'never'} [close-on=done] - When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a selection to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -25,16 +28,30 @@
  * @prop {Function|null} renderValue - (options[], ctx) → Node | string | null: replaces the pills (e.g. "3 selected"); ctx { placeholder, remove(value) }. null = the default pills.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @event change - Picked or removed by the user.
  * @event search - Async mode: filter for detail.query.
  */
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { enterMode, closeMode } from '../../shared/enter-pick.js';
+import { Typeahead } from '../../shared/typeahead.js';
 import { setContent } from '../../shared/content.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
+import { popupWidth } from '../../shared/floating-controller.js';
+import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
+import { focusIsWithin } from '../../shared/trigger.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 /* this component's theming surface → the shared combo trigger styles */
 const vars = css`
@@ -45,7 +62,7 @@ const vars = css`
     --_combo-bg: var(--forgo-multiselect-bg);
     --_combo-border-focus: var(--forgo-multiselect-border-focus);
     --_combo-focus-ring: var(--forgo-multiselect-focus-ring);
-    --_combo-text: var(--forgo-multiselect-text);
+    --_combo-text: var(--forgo-multiselect-font-size);
     --_combo-fg: var(--forgo-multiselect-fg);
     --_combo-placeholder: var(--forgo-multiselect-placeholder);
     --_combo-pill-bg: var(--forgo-multiselect-pill-bg);
@@ -54,10 +71,11 @@ const vars = css`
 `;
 
 export class ForgoMultiselect extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open'];
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this.createShadow(comboTriggerStyles);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
@@ -66,6 +84,7 @@ export class ForgoMultiselect extends FormControl {
     /* <option> children stay live (options set from code are left alone) */
     this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
+    openOnConnect(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._selected = [];
@@ -96,10 +115,15 @@ export class ForgoMultiselect extends FormControl {
     this._ph = ph;
 
     this._listbox = new ForgoListbox(this, v => this._add(v, true), {
-      combobox: this._trigger,
+      combobox: this._trigger, box: wrap,
+      gap: 'var(--forgo-multiselect-popup-gap, var(--forgo-popup-gap, 0px))',
+      width: () => popupWidth(this, 'var(--forgo-multiselect-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
       onClose: () => this._close(false),
       onEscape: () => this._close(true),
       isSelected: v => this._selected.includes(v),
+      enterMode: () => enterMode(this, 'only'),
+      closes: o => this._closesWith([...this._selected, o.value]),
+      onBackspace: () => this._removeLast(),
     });
     this._listbox.renderOption = this._renderOptionFn || null;
     if (opts.length) this._listbox.setOptions(opts);
@@ -112,18 +136,21 @@ export class ForgoMultiselect extends FormControl {
 
     this._trigger.onclick = e => {
       if (e.target.closest('.forgo-combo-pill-x')) return;
-      if (this._listbox.isOpen) { this._close(); return; }
-      this._open();
+      this.toggle();
     };
     this._trigger.onkeydown = e => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (!this._listbox.isOpen) this._open();
+        this.show();
       } else if (e.key === 'Escape') {
+        if (this.open) e.preventDefault();      // ours: an outer popup stays open
         this._close();
       } else if (e.key === 'Backspace') {
-        const last = this._selected[this._selected.length - 1];
-        if (last !== undefined) this._remove(last, true);
+        this._removeLast();
+      } else if (Typeahead.isChar(e)) {
+        e.preventDefault();
+        this.show();
+        if (this.open) this._listbox.typeInto(e.key);
       }
     };
   }
@@ -133,7 +160,9 @@ export class ForgoMultiselect extends FormControl {
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
-    if (this._built) this._syncState();
+    if (!this._built || openAttribute(this, name)) return;
+    if (name === 'placeholder') { this._ph = this._phEl.textContent = this.getAttribute('placeholder') || 'Select…'; return; }
+    this._syncState();
   }
 
   /* ── form-associated lifecycle ── */
@@ -152,11 +181,13 @@ export class ForgoMultiselect extends FormControl {
   enableAsync(ms) { this._listbox.enableAsync(ms); }
   clear() { this._setValues([]); }
 
-  _open() {
-    if (isDisabled(this)) return;
+  show() {
+    if (!this._built || this.open || isDisabled(this)) return;
     this._trigger.setAttribute('aria-expanded', 'true');
     this._listbox.open(new Set(this._selected));
   }
+
+  hide() { if (this.open) this._close(focusIsWithin(this._listbox.dropdown)); }
 
   _close(returnFocus) {
     const wasOpen = this._listbox.isOpen;
@@ -179,11 +210,19 @@ export class ForgoMultiselect extends FormControl {
     this._renderPills();
     this._syncState();
     if (this._listbox.isOpen) {
-      this._listbox.filter(this._listbox.searchInput ? this._listbox.searchInput.value : '', new Set(this._selected));
-      if (this._listbox.searchInput) this._listbox.searchInput.focus();
+      if (user && this._closesWith(this._selected)) this._close(true);
+      else { this._listbox.reset(new Set(this._selected)); this._listbox.searchInput.focus(); }
     }
     if (user) this.dispatchEvent(new Event('change', { bubbles: true }));
   }
+
+  /* would the list close with these chosen? */
+  _closesWith(values) {
+    const mode = closeMode(this, 'done');
+    return mode === 'pick' || (mode === 'done' && this._listbox.nothingLeft(new Set(values)));
+  }
+
+  _removeLast() { const last = this._selected.at(-1); if (last !== undefined) this._remove(last, true); }
 
   _remove(val, user) {
     if (isDisabled(this)) return;
@@ -232,4 +271,5 @@ export class ForgoMultiselect extends FormControl {
   }
 }
 
+popupApi(ForgoMultiselect, el => el._listbox?.isOpen);
 customElements.define('forgo-multiselect', ForgoMultiselect);

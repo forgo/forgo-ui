@@ -7,6 +7,7 @@
  *   mode=ci                    run everything immediately and report to the CLI
  *   grep=<pattern>             only tests whose "suite › name" matches (regex, or substring if invalid)
  *   theme=none                 run without the default theme stylesheet
+ *   bridge=queue               the CLI can't be called (Firefox, Safari): queue what we want until it asks
  *
  * Exposes window.__harness = { runner, suites, Runner, driverName } for the runner UI.
  */
@@ -15,6 +16,23 @@ import { installInternalsProbe } from './harness/a11y.js';
 installInternalsProbe();   // before any component constructs
 
 const params = new URLSearchParams(location.search);
+if (params.get('bridge') === 'queue') {
+  const queue = [];
+  let asked = null;
+  const push = kind => json => { queue.push({ kind, ...JSON.parse(json) }); asked?.(); };
+  window.__forgoCdp = push('input');
+  window.__forgoReport = push('report');
+  window.__forgoBridge = {
+    noTree: true,                 // and it can't read the accessibility tree
+    noCommand: params.has('nocommand'),   // never press Command for real
+    /** everything queued, as soon as there is something */
+    async next() {
+      if (!queue.length) await new Promise(r => { asked = r; setTimeout(r, 5000); });
+      asked = null;
+      return queue.splice(0);
+    },
+  };
+}
 if (params.get('theme') === 'none') document.getElementById('forgo-theme')?.remove();
 
 const { Runner, suites } = await import('./harness/core.js');
@@ -24,7 +42,8 @@ await import('./specs/index.js');
 
 const wantTrusted = params.get('driver') === 'trusted';
 const driver = wantTrusted && cdpAvailable() ? cdpDriver() : syntheticDriver();
-const runner = new Runner({ driver, interactive: params.get('mode') !== 'ci' });
+/* input over WebDriver takes longer to arrive */
+const runner = new Runner({ driver, interactive: params.get('mode') !== 'ci', ...(params.get('bridge') && { timeout: 20_000 }) });
 
 window.__harness = { runner, suites, Runner, driverName: driver.name, trustedAvailable: cdpAvailable() };
 window.dispatchEvent(new CustomEvent('forgo-harness-ready'));

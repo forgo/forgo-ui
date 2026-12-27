@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Palettes · forgo/ui</title>
+  <link rel="stylesheet" href="../theme/default-theme.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./docs.css">
+  <link rel="stylesheet" href="./studio.css">
+  <script src="./theme.js"></script>
+</head>
+
+<body>
+  <forgo-layout>
+    <header slot="header" class="showcase-topbar">
+      <a class="showcase-brand" href="./index.html">
+        <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
+      </a>
+      <div class="showcase-topbar-actions">
+        <forgo-nav class="top-links" aria-label="Main" orientation="horizontal" variant="ghost">
+          <a href="./studio.html">Theme studio</a> <a href="./component.html?name=button">Components</a>
+        </forgo-nav>
+        <forgo-segmented id="theme-mode" size="sm" aria-label="Light or dark" value="system">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </forgo-segmented>
+      </div>
+    </header>
+    <main class="pal">
+      <forgo-prose lede><h1>Palettes</h1>
+      <p>Each is drawn twice, for light and for dark, and shown here with type, corners and character that suit it. Pick one to change it in the studio.</p></forgo-prose>
+      <forgo-segmented id="mood" aria-label="Mood" value="all">
+        <option value="all">All</option><option value="quiet">Quiet</option><option value="tinted">Tinted</option><option value="vivid">Vivid</option>
+      </forgo-segmented>
+      <ul id="all"></ul>
+    </main>
+  </forgo-layout>
+  <script type="module" src="./palettes-page.js"></script>
+</body>
+
+</html>

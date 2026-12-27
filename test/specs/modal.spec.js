@@ -94,14 +94,14 @@ suite('forgo-modal', ({ test }) => {
 
   test('<forgo-modal> clones its content and can reopen', async ({ mount, note, user, expect }) => {
     const modal = await mount('<forgo-modal heading="Heads up"><p>Body <b>text</b></p></forgo-modal>');
-    await note('modal.open()');
-    let r = modal.open();
+    await note('modal.show()');
+    let r = modal.show();
     await expect(() => dialog().querySelector('.body b')?.textContent).toBe('text');
     await user.click(button('Confirm'));
     await expect(() => r).toBeTruthy();
     await expect(() => modal.querySelector('b')?.textContent).toBe('text');
-    await note('modal.open() again');
-    r = modal.open();
+    await note('modal.show() again');
+    r = modal.show();
     await expect(() => dialog().querySelector('.body b')?.textContent).toBe('text');
     await user.press('Escape', { allowFocusLoss: true });   // opened from code: no opener to return to
   });

@@ -1,0 +1,93 @@
+<article data-related="theme">
+  <h1>Sizes</h1>
+  <p class="doc-lede">
+    Every control comes in three sizes, and every control of one size is exactly as tall as the others. Put them in a row and they line up.
+  </p>
+
+  <template class="hero">
+<style>
+  .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+</style>
+<forgo-segmented id="which" aria-label="Size" value="md">
+  <option value="sm">Small</option><option value="md">Medium</option><option value="lg">Large</option>
+</forgo-segmented>
+<div class="line">
+  <forgo-button variant="solid" intent="accent">Save</forgo-button>
+  <forgo-icon-button variant="outline" icon="pencil" label="Edit"></forgo-icon-button>
+  <forgo-input aria-label="Name" value="Ada" width="110"></forgo-input>
+  <forgo-select aria-label="Plan" width="110" value="pro">
+    <option value="free">Free</option><option value="pro">Pro</option>
+  </forgo-select>
+  <forgo-number-field aria-label="Seats" value="3" width="100"></forgo-number-field>
+  <forgo-color-swatch label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-switch checked>Live</forgo-switch>
+</div>
+<script type="module">
+  const which = document.getElementById('which');
+  which.addEventListener('change', () => {
+    document.querySelectorAll('.line > *').forEach(control => control.setAttribute('size', which.value));
+  });
+</script>
+  </template>
+
+  <section id="scale">
+    <h2>The scale</h2>
+    <p>Change one of these and every control of that size changes. A component’s own variable, such as <code>--forgo-button-h</code>, still wins.</p>
+    <table>
+      <thead><tr><th scope="col">Written</th><th scope="col">Height</th><th scope="col">Variable</th></tr></thead>
+      <tr><td><code>size="sm"</code><td>28px, text 13px<td><code>--forgo-control-h-sm</code>
+      <tr><td>nothing<td>32px, text 14px<td><code>--forgo-control-h</code>
+      <tr><td><code>size="lg"</code><td>40px, text 16px<td><code>--forgo-control-h-lg</code>
+      <tr><td><code>size="xs"</code><td>22px, text 12px<td><code>--forgo-control-h-xs</code>, only for what goes inside a control: icons and badges
+    </table>
+  </section>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Density and text</h3>
+      <p>
+        One number scales heights and spacing, another all text, so a dense screen can stay readable: no text goes below 12px.
+        Set them on <code>:root</code>, or on an element with <code>data-theme</code>.
+      </p>
+      <template>
+<div style="width: 240px">
+  Density <forgo-slider aria-label="Density" min="0.8" max="1.4" step="0.1" value="1" show-value></forgo-slider>
+  Text <forgo-slider aria-label="Text scale" min="0.8" max="1.4" step="0.1" value="1" show-value></forgo-slider>
+</div>
+<div id="dense" data-theme style="display: grid; gap: var(--forgo-space-2); width: 240px">
+  <forgo-input aria-label="Email" placeholder="Email"></forgo-input>
+  <forgo-input aria-label="Password" type="password" placeholder="Password"></forgo-input>
+  <forgo-button full-width variant="solid" intent="accent">Sign in</forgo-button>
+</div>
+<script type="module">
+  const dense = document.getElementById('dense');
+  document.querySelectorAll('forgo-slider').forEach((slider, i) => {
+    const dial = ['--forgo-density', '--forgo-text-scale'][i];
+    slider.addEventListener('input', () => dense.style.setProperty(dial, slider.value));
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Passed down</h3>
+      <p>A toolbar or a row of tabs gives its size to what’s inside, icons included.</p>
+      <template>
+<forgo-toolbar size="lg" variant="soft" aria-label="Edit">
+  <forgo-icon-button icon="undo" label="Undo"></forgo-icon-button>
+  <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>Insert</forgo-button>
+</forgo-toolbar>
+      </template>
+    </div>
+  </section>
+
+  <section id="space">
+    <h2>Space and type</h2>
+    <p>The page can use the same steps the components do. Spaces grow with density, text with the text scale.</p>
+    <table>
+      <thead><tr><th scope="col">Variables</th><th scope="col">Values</th></tr></thead>
+      <tr><td><code>--forgo-space-1</code> to <code>-6</code>, and <code>-8</code><td>4, 8, 12, 16, 20, 24 and 32px
+      <tr><td><code>--forgo-font-size-2xs</code> <code>-xs</code> <code>-sm</code> <code>-base</code> <code>-lg</code> <code>-xl</code><td>12, 13, 14, 16, 20 and 28px
+      <tr><td><code>--forgo-glyph-xs</code> <code>-sm</code> <code>-md</code> <code>-lg</code><td>12, 14, 16 and 20px, for icons
+    </table>
+  </section>
+</article>

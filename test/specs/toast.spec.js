@@ -6,6 +6,13 @@ const toasts = () => [...(host()?.shadowRoot.querySelectorAll('.toast') || [])];
 const region = role => () => host()?.shadowRoot.querySelector(`[role=${role}]`);
 
 suite('forgo-toast', ({ test }) => {
+  test('toasts stack in the order they came, whatever they mean', async ({ expect }) => {
+    for (const [text, intent] of [['one', 'danger'], ['two', 'success'], ['three', 'warn']]) await ForgoToast.show(text, { intent, duration: 0 });
+    const shown = [...document.getElementById('forgo-toasts').shadowRoot.querySelectorAll('.toast')];
+    await expect(() => shown.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(t => t.textContent)).toEqual(['one', 'two', 'three']);
+    ForgoToast.clear();
+  });
+
   test('ok/info go to the polite status region', async ({ note, expect }) => {
     await note('ForgoToast.ok("Saved")');
     await ForgoToast.ok('Saved');

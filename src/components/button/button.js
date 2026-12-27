@@ -1,7 +1,7 @@
 /**
  * A button: wraps a native <button> and submits/resets its form.
  *
- *   <forgo-button variant="primary">Save</forgo-button>
+ *   <forgo-button variant="solid" intent="accent">Save</forgo-button>
  *   <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New</forgo-button>
  *   <forgo-button aria-label="Add"><forgo-icon slot="left" name="plus"></forgo-icon></forgo-button>
  *
@@ -11,12 +11,17 @@
  *
  * @tag forgo-button
  * @wraps button
- * @attr {'primary'|'success'|'warn'|'danger'|'ghost'} variant - Style (theme/vocabulary.css).
+ * @attr {'solid'|'soft'|'outline'|'ghost'} [variant=outline] - How strong it looks.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What it means; the theme picks the color. Any other word is an app's own intent.
+ * @attr {string} color - Any CSS color instead of an intent's; its states and text color are worked out from it.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {'submit'|'reset'|'button'} [type=submit] - Native: Form behaviour, like native.
  * @attr {'left'|'right'} justify - Align the content (default centred).
  * @attr {boolean} full-width - Fill the container's inline size.
+ * @attr {string} commandfor - Native: The id of what it acts on: a drawer, a modal, a menu, any popup.
+ * @attr {string} command - Native: What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element).
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @slot - The label.
  * @slot left - Leading adornment (icon, svg, emoji).
  * @slot right - Trailing adornment.
@@ -26,13 +31,27 @@
  * @cssprop --forgo-button-bg-hover - Background on hover.
  * @cssprop --forgo-button-fg - Text color.
  * @cssprop --forgo-button-border - Border color.
- * @cssprop --forgo-button-focus-ring - Focus ring.
  * @cssstate slot-default - Has a label.
  */
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
+import { focusRing, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
+import { invoker, commandProperties } from '../../shared/commands.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
+import { button, buttonText, scaled } from '../../shared/kinds.js';
 
 const styles = css`
+  /* a plain button sits on the theme's own surfaces rather than a tint of gray */
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color])) {
+    --_v-bg: ${button.plainBg}; --_v-edge: ${button.plainBorder};
+  }
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):hover) {
+    --_v-bg: ${button.plainBgHover}, var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
+  }
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):active) {
+    --_v-bg: var(--_i-active, color-mix(in oklab, var(--forgo-fg, light-dark(#18181b, #fafafa)) max(0%, var(--forgo-active-shift, 24%) - var(--forgo-hover-shift, 12%)), var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
+  }
   :host {
     display: inline-flex;
     vertical-align: middle;
@@ -49,17 +68,19 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--forgo-button-gap, 8px);
+    gap: var(--forgo-button-gap, ${space(8)});
     width: auto;
-    min-height: var(--forgo-button-h, var(--_size-h, 28px));
+    min-height: var(--forgo-button-h, var(--_size-h, 32px));
     padding: 0 var(--forgo-button-pad-x, var(--_size-pad, 12px));
-    border: 1px solid var(--forgo-button-border, var(--forgo-border, #27272a));
+    border: 0 solid var(--forgo-button-border, var(--_v-bd));
+    border-width: ${button.borderWidth};
     border-radius: var(--forgo-button-radius, var(--forgo-radius-control, 4px));
-    background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f));
-    color: var(--forgo-button-fg, var(--forgo-text, #fafafa));
-    box-shadow: var(--forgo-button-shadow, none);
+    background: var(--_fin, none), var(--forgo-button-bg, var(--_v-bg));
+    color: var(--forgo-button-fg, var(--_v-fg));
+    box-shadow: var(--_sh, none);
     font-family: inherit;
-    font-size: var(--forgo-button-text, var(--_size-text, 0.8125rem));
+    font-size: var(--forgo-button-font-size, ${scaled('var(--_size-text, 0.875rem)')});
+    ${buttonText}
     font-weight: var(--forgo-button-weight, var(--forgo-weight-medium, 500));
     line-height: 1;
     white-space: nowrap;
@@ -69,19 +90,32 @@ const styles = css`
                 color var(--forgo-button-transition, var(--forgo-transition, 150ms ease)),
                 box-shadow var(--forgo-button-transition, var(--forgo-transition, 150ms ease));
   }
+  /* a body to light: solid, outlined and plain ones have it; a tint and a bare label don't */
+  :host(:not([variant="ghost"], [variant="soft"])) button {
+    --_fin: ${button.finish}; --_sh: ${button.shadow};
+    &:hover { --_sh: ${button.shadowHover}; }
+    &:active { --_fin: ${button.finishActive}; --_sh: ${button.shadowActive}; }
+  }
   button:hover {
-    background: var(--forgo-button-bg-hover, var(--forgo-surface-2, #232329));
+    background: var(--_fin, none), var(--forgo-button-bg-hover, var(--_v-bg));
+    color: var(--forgo-button-fg-hover, var(--forgo-button-fg, var(--_v-fg)));
+    border-color: var(--forgo-button-border-hover, var(--forgo-button-border, var(--_v-bd)));
+  }
+  button:active {
+    transform: ${button.press};
+    background: var(--_fin, none), var(--forgo-button-bg-active, var(--_v-bg));
+    color: var(--forgo-button-fg-active, var(--forgo-button-fg, var(--_v-fg)));
+    border-color: var(--forgo-button-border-active, var(--forgo-button-border, var(--_v-bd)));
   }
   button:focus-visible {
-    outline: none;
-    box-shadow: var(--forgo-button-focus-ring,
-      var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    ${focusRing()}
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }
   button { max-width: 100%; min-width: 0; }
   /* a long label ellipsizes instead of overflowing the layout */
-  .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* taller than the letters, or overflow would cut the tails of g, p, y */
+  .label { ${trim()} line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   /* icon-only: the empty label must not add a gap */
   :host(:not(:state(slot-default))) .label { display: none; }
   /* Keep slotted adornments from stealing clicks / inheriting odd line-box. */
@@ -93,12 +127,17 @@ const styles = css`
   }
 `;
 
+/* one sheet, shared by every instance */
+const look = css`${intentStyles()}${variantStyles('outline')}`;
+const LOOK = { variant: 'outline' };
+
 export class ForgoButton extends FormControl {
-  static observedAttributes = ['disabled', 'aria-label'];
+  static observedAttributes = ['disabled', 'aria-label', 'variant', 'intent', 'color', 'commandfor', 'command'];
 
   constructor() {
     super();
-    const root = this.createShadow([styles, sizeInheritStyles]);
+    cutTextTooltips(this);
+    const root = this.createShadow([look, styles, sizeInheritStyles]);
     root.innerHTML =
       '<button type="button">' +
       '<slot name="left"></slot>' +
@@ -108,15 +147,22 @@ export class ForgoButton extends FormControl {
     this._btn = root.querySelector('button');
     trackSlots(this, this._internals);
     this.addEventListener('click', () => this._activate());
+    this._invoker = invoker(this, this._btn);
   }
 
   connectedCallback() {
+    syncLook(this, this._internals, LOOK);
     this._syncDisabled();
     syncLabel(this, this._internals, this._btn);
+    this._invoker.sync();
   }
 
+  disconnectedCallback() { this._invoker.stop(); }
+
   attributeChangedCallback(name) {
-    if (name === 'disabled') this._syncDisabled();
+    if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); }
+    else if (name === 'disabled') this._syncDisabled();
+    else if (name !== 'aria-label') syncLook(this, this._internals, LOOK);
     else syncLabel(this, this._internals, this._btn);
   }
 
@@ -138,7 +184,8 @@ export class ForgoButton extends FormControl {
 
   get type() {
     const t = (this.getAttribute('type') || '').toLowerCase();
-    return t === 'reset' || t === 'button' ? t : 'submit';
+    /* like native: a button with a command doesn't submit unless it says so */
+    return t === 'reset' || t === 'button' || t === 'submit' ? t : this.hasAttribute('commandfor') ? 'button' : 'submit';
   }
   set type(v) { this.setAttribute('type', v); }
 
@@ -147,4 +194,5 @@ export class ForgoButton extends FormControl {
   focus(opts) { this._btn.focus(opts); }
 }
 
+commandProperties(ForgoButton);
 customElements.define('forgo-button', ForgoButton);

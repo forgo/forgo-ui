@@ -10,60 +10,57 @@
  * @tag forgo-tooltip
  * @attr {string} text - The tip text.
  * @attr {string} [label=More info] - The trigger's accessible name.
- * @attr {'top'|'bottom'|'left'|'right'} [placement=top] - Where the tip opens (read on open).
- * @attr {number} [offset=6] - Gap in px (read on open).
- * @prop {boolean} isOpen - Open.
- * @method show() - Open (also hide()).
+ * @attr {'top'|'bottom'|'left'|'right'} [placement=top] - Where the tip opens.
+ * @attr {number} offset - Gap in px, for this one (default: the theme's, 6).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @csspart trigger - The info button.
  * @csspart tip - The tooltip.
  */
+import { pressing } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
+import { focusRing } from '../../shared/look.js';
+import { DismissController } from '../../shared/dismiss-controller.js';
+import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
+import { tipStyles } from '../../shared/tip.js';
+import { hoverIntent } from '../../shared/hover-intent.js';
 
 const triggerStyles = css`
   :host { display: inline-flex; align-items: center; vertical-align: middle; }
   .trigger {
     display: inline-flex; align-items: center;
-    color: var(--forgo-tooltip-trigger-fg, var(--forgo-text-muted, #71717a));
+    color: var(--forgo-tooltip-trigger-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     cursor: help; line-height: 0; outline: none;
   }
   .trigger:hover, .trigger:focus-visible {
-    color: var(--forgo-tooltip-trigger-fg-hover, var(--forgo-text-2, #a1a1aa));
+    color: var(--forgo-tooltip-trigger-fg-hover, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
   }
   .trigger svg { width: 14px; height: 14px; }
   .trigger:focus-visible {
     border-radius: 50%;
-    box-shadow: var(--forgo-tooltip-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
+    ${focusRing()}
   }
 `;
 
-const panelStyles = css`
-  /* the tip lives in this shadow root, next to the trigger, in the top layer */
-  .tip {
-    position: fixed; inset: auto; margin: 0; box-sizing: border-box; display: none;
-    z-index: var(--forgo-z-dropdown, 10000);
-    max-width: var(--forgo-tooltip-max-width, 280px);
-    padding: var(--forgo-tooltip-pad-y, 8px) var(--forgo-tooltip-pad-x, 12px);
-    background: var(--forgo-tooltip-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-tooltip-border, var(--forgo-border, #27272a));
-    border-radius: var(--forgo-tooltip-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-tooltip-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
-    font-size: var(--forgo-tooltip-text, var(--forgo-text-xs, 0.6875rem));
-    color: var(--forgo-tooltip-fg, var(--forgo-text-2, #a1a1aa));
-    line-height: 1.5;
-  }
-  .tip.open { display: block; }
+const textStyles = css`
+  .tip-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-tooltip-max-lines, 8); overflow: hidden; overflow-wrap: anywhere; }
 `;
 
 export class ForgoTooltip extends ForgoBase {
-  static observedAttributes = ['text', 'label'];
+  static observedAttributes = ['text', 'label', 'open'];
 
   constructor() {
     super();
     /* Built once (moving the element must not re-attach its shadow root). */
     const root = this.createShadow(triggerStyles);
-    root.adoptedStyleSheets = [...root.adoptedStyleSheets, panelStyles];
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, popupStyles, tipStyles, textStyles];
     this._trigger = document.createElement('span');
     this._trigger.className = 'trigger';
     this._trigger.setAttribute('part', 'trigger');
@@ -77,58 +74,54 @@ export class ForgoTooltip extends ForgoBase {
     this._panel.id = 'tip';
     this._panel.setAttribute('part', 'tip');
     this._panel.setAttribute('role', 'tooltip');
+    this._text = this._panel.appendChild(document.createElement('span'));
+    this._text.className = 'tip-text';
     root.append(this._trigger, this._panel);
 
+    this._internals = this.attachInternals();
     this._floating = new FloatingController(this._trigger, this._panel, {
-      placement: this.getAttribute('placement') || 'top', offset: 6, topLayer: true,
+      host: this, topLayer: true, placement: 'top', join: false, gap: 'var(--forgo-tooltip-popup-gap, var(--forgo-popup-gap, 6px))',
       onHide: () => this.hide(),
     });
-
-    this._timer = 0;
-    this._onDocKey = e => { if (e.key === 'Escape' && this.isOpen) { e.preventDefault(); this.hide(); } };
-    /* The tip is inside this element, so hovering onto it (WCAG 1.4.13) never
-       counts as leaving; the short delay only smooths the gap between them. */
-    this.addEventListener('mouseenter', () => this.show());
-    this.addEventListener('mouseleave', () => { clearTimeout(this._timer); this._timer = setTimeout(() => this.hide(), 100); });
+    this._dismiss = new DismissController({ isInside: () => true, onDismiss: () => this.hide() });   // Escape only
+    /* the tip can be hovered too (WCAG 1.4.13), and reaching it across the gap keeps it open */
+    this._hover = hoverIntent(this, {
+      anchor: this._trigger, panel: this._panel, isOpen: () => this.open,
+      show: () => this.show(), hide: () => this.hide(), closeDelay: 100,
+    });
     this._trigger.addEventListener('focus', () => this.show());
-    this._trigger.addEventListener('blur', () => this.hide());
+    this._trigger.addEventListener('blur', () => { if (!pressing(this)) this.hide(); });
     /* toggletip: click / Enter / Space toggle */
-    this._trigger.addEventListener('click', () => { this.isOpen ? this.hide() : this.show(); });
+    this._trigger.addEventListener('click', () => { this.open ? this.hide() : this.show(); });
     this._trigger.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.isOpen ? this.hide() : this.show(); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.open ? this.hide() : this.show(); }
     });
   }
 
-  connectedCallback() {
-    this._floating.opts.placement = this.getAttribute('placement') || 'top';
-    this._floating.opts.offset = parseInt(this.getAttribute('offset')) || 6;
-    this._sync();
-  }
+  connectedCallback() { this._sync(); openOnConnect(this); }
 
   disconnectedCallback() { this.hide(); }
 
-  attributeChangedCallback() { this._sync(); }
+  attributeChangedCallback(name) { if (!openAttribute(this, name)) this._sync(); }
 
   _sync() {
-    this._panel.textContent = this.getAttribute('text') || '';
+    this._text.textContent = this.getAttribute('text') || '';
     this._trigger.setAttribute('aria-label', this.getAttribute('label') || 'More info');
   }
 
   show() {
-    clearTimeout(this._timer);
     if (this._floating.isOpen || !this.isConnected) return;
     this._floating.open();
-    document.addEventListener('keydown', this._onDocKey);
+    this._dismiss.enable();
   }
 
   hide() {
-    clearTimeout(this._timer);
+    this._hover.stop();
     if (!this._floating.isOpen) return;
     this._floating.close();
-    document.removeEventListener('keydown', this._onDocKey);
+    this._dismiss.disable();
   }
-
-  get isOpen() { return this._floating.isOpen; }
 }
 
+popupApi(ForgoTooltip, el => el._floating.isOpen);
 customElements.define('forgo-tooltip', ForgoTooltip);

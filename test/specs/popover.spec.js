@@ -18,6 +18,26 @@ suite('forgo-popover', api => {
     isOpen: host => host.shadowRoot.querySelector('.panel').classList.contains('open'),
     works: async ({ user, expect }) => { await user.click('#trigger'); await expect(open).toBe(true); await user.press('Escape'); },
   });
+  test('a click elsewhere closes it even if that click is stopped; your own toggle button still toggles', async ({ mount, user, expect }) => {
+    const box = await mount(`<div style="display:flex;gap:140px">
+      <forgo-popover id="a"><button>a</button><p>A</p></forgo-popover>
+      <forgo-popover id="b"><button>b</button><p>B</p></forgo-popover>
+      <button id="stops">stops</button><button id="toggles">toggles</button></div>`);
+    const $ = s => box.querySelector(s), open = () => [$('#a').open, $('#b').open];
+    $('#stops').addEventListener('click', e => e.stopPropagation());
+    $('#toggles').addEventListener('click', () => $('#a').toggle());
+    await user.click($('#a button'));
+    await expect(open).toEqual([true, false]);
+    await user.click($('#b button'));                          // another popup's trigger: one at a time
+    await expect(open).toEqual([false, true]);
+    await user.click($('#stops'));
+    await expect(open).toEqual([false, false]);
+    await user.click($('#toggles'));
+    await expect(open).toEqual([true, false]);
+    await user.click($('#toggles'));
+    await expect(open).toEqual([false, false]);
+  });
+
   test('click toggles; trigger exposes aria-expanded; panel is a named dialog', async ({ mount, user, expect }) => {
     await mount(markup);
     const t = () => document.getElementById('trigger');
@@ -98,5 +118,48 @@ suite('forgo-popover', api => {
     await expect(open).toBe(true);
     await user.press('Escape');
     await expect(() => document.activeElement?.id).toBe('trigger');
+  });
+
+  test('offset="0" means no gap', async ({ mount, user, expect }) => {
+    await mount(markup.replace('<forgo-popover', '<forgo-popover offset="0"'));
+    await user.click('#trigger');
+    await expect(() => Math.round(panel().getBoundingClientRect().top - document.getElementById('trigger').getBoundingClientRect().bottom)).toBe(-1);         // their borders share a line
+  });
+
+  test('nested: Escape closes only the inner popover', async ({ mount, user, expect }) => {
+    await mount(`<forgo-popover id=outer><button id=t1>Outer</button>
+      <div><forgo-popover id=inner><button id=t2>Inner</button><div><button id=deep>Deep</button></div></forgo-popover></div></forgo-popover>`);
+    const isOpen = id => document.getElementById(id).open;
+    await user.click('#t1');
+    await user.click('#t2');
+    await expect(() => [isOpen('outer'), isOpen('inner')]).toEqual([true, true]);
+    await user.press('Escape');
+    await expect(() => [isOpen('outer'), isOpen('inner')]).toEqual([true, false]);
+  });
+
+  test("an app's own button can open it from a click", async ({ mount, user, expect }) => {
+    await mount(`${markup}<button id=mine>Show</button>`);
+    document.getElementById('mine').addEventListener('click', () => document.querySelector('forgo-popover').show());
+    await user.click('#mine');
+    await expect(open).toBe(true);
+  });
+
+  test('trigger, label, placement and offset are live, open or not', async ({ mount, user, expect }) => {
+    await mount(`<div style="padding:150px">${markup}</div>`);
+    const pop = document.querySelector('forgo-popover'), t = document.getElementById('trigger');
+    pop.setAttribute('trigger', 'hover');
+    await user.click(t);
+    pop.hide();
+    t.click();
+    await expect(open).toBe(false);                            // clicks no longer open it
+    pop.setAttribute('trigger', 'click');
+    t.click();
+    await expect(open).toBe(true);
+    pop.setAttribute('placement', 'right');
+    pop.setAttribute('offset', '30');
+    await expect(() => Math.round(panel().getBoundingClientRect().left - t.getBoundingClientRect().right)).toBe(30);
+    pop.setAttribute('label', 'Renamed');
+    await expect(panel).toHaveAccessibleName('Renamed');
+    pop.hide();
   });
 });

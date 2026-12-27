@@ -105,4 +105,14 @@ suite('forgo-checkbox', api => {
     await expect(control(host)).toHaveAccessibleName('Two');
     await expect(() => control(host) === before).toBe(true);
   });
+
+  test('the box is centred on its text, with or without a description; label-position swaps sides', async ({ mount, expect }) => {
+    const host = await mount('<forgo-checkbox label="Email" description="Get notified when something changes."></forgo-checkbox>');
+    const r = s => host.shadowRoot.querySelector(s).getBoundingClientRect();
+    const mid = b => b.top + b.height / 2;
+    await expect(() => Math.abs(mid(r('.control')) - mid(r('.text'))) <= 1).toBe(true);
+    await expect(() => r('.control').left < r('.text').left).toBe(true);
+    host.setAttribute('label-position', 'left');
+    await expect(() => r('.control').left > r('.text').left).toBe(true);
+  });
 });

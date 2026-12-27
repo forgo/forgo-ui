@@ -1,7 +1,12 @@
-/* ============================================================================
- * default-theme.css — the batteries-included theme: tokens + vocabulary.
- *   <link rel="stylesheet" href="theme/default-theme.css">
- * Take tokens.css alone if you want to supply your own vocabulary.
- * ========================================================================== */
+/* The forgo-ui theme. Components work without it; load it (or your own copy)
+   to change the look of everything at once, and for [data-theme] light / dark. */
 @import "./tokens.css";
-@import "./vocabulary.css";
+
+/* Your own links, buttons and fields show the keyboard's focus as the components do, instead of each
+   browser's own way. No stronger than nothing, so any rule of yours wins. */
+:where(a, area, button, input, select, textarea, summary, video, audio, iframe, div, section, article, main, ul, ol, li, p, pre, table, h1, h2, h3):focus-visible {
+  outline: var(--forgo-focus-width, 2px) solid var(--forgo-focus-color, var(--forgo-accent, light-dark(#2563eb, #6d9cff)));
+  outline-offset: var(--forgo-focus-offset, 2px);
+}
+/* a whole region (a tab's panel, a box that scrolls): just inside its edge, where nothing cuts it off */
+:where([role="tabpanel"], [role="region"], pre, div, section, article, main):focus-visible { outline-offset: calc(-1 * var(--forgo-focus-width, 2px)); }

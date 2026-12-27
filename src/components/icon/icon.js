@@ -29,6 +29,7 @@ const styles = css`
     /* the shared tokens sheet sets a font-size on every host; an icon must
        inherit its surroundings' so fit mode (1em) tracks the parent text */
     font-size: inherit;
+    color: inherit;            /* and its color: dark text on a button means a dark icon */
   }
   svg {
     display: block;

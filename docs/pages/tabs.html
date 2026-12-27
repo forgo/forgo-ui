@@ -1,0 +1,137 @@
+<article data-tags="forgo-tabs-line, forgo-tabs-box, forgo-tabs-folder, forgo-tab" data-related="segmented accordion">
+  <h1>Tabs</h1>
+  <p class="doc-lede">
+    Several views in one place. There are three styles, and all of them hold the same <code>&lt;forgo-tab&gt;</code> elements, so changing
+    style is changing one word.
+  </p>
+
+  <template class="hero">
+<style>
+  .project { width: min(100%, 480px); }
+  .project div { padding: 20px 4px 0; min-height: 90px; }
+</style>
+<div class="project">
+  <forgo-tabs-line value="overview" justify="left" intent="accent" aria-label="Project">
+    <forgo-tab value="overview" panel="overview">Overview</forgo-tab>
+    <forgo-tab value="activity" panel="activity">
+      Activity<forgo-badge slot="right" size="xs" intent="accent">3</forgo-badge>
+    </forgo-tab>
+    <forgo-tab value="files" panel="files">Files</forgo-tab>
+  </forgo-tabs-line>
+  <div id="overview">Due in two weeks. Four people are working on it.</div>
+  <div id="activity">Grace moved “Checkout” to Done. Two more since yesterday.</div>
+  <div id="files">brief.pdf, sketches.zip, budget.csv</div>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-tabs-line" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a"}'
+       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab><forgo-tab value="d">Members</forgo-tab><forgo-tab value="e">Integrations</forgo-tab><forgo-tab value="f">Billing</forgo-tab>'></div>
+  <div class="playground" data-tag="forgo-tabs-box" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a"}'
+       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab><forgo-tab value="d">Members</forgo-tab><forgo-tab value="e">Integrations</forgo-tab><forgo-tab value="f">Billing</forgo-tab>'></div>
+  <div class="playground" data-tag="forgo-tabs-folder" data-style="width: 100%" data-attrs='{"aria-label":"Sections","value":"a","separator":true}'
+       data-content='<forgo-tab value="a">Overview</forgo-tab><forgo-tab value="b">Activity</forgo-tab><forgo-tab value="c">Settings</forgo-tab><forgo-tab value="d">Members</forgo-tab><forgo-tab value="e">Integrations</forgo-tab><forgo-tab value="f">Billing</forgo-tab>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Three styles</h3>
+      <p>An underline, a pill in a track, and a folder joined to what’s below it.</p>
+      <template>
+<forgo-tabs-line value="a" aria-label="Line">
+  <forgo-tab value="a">Inbox</forgo-tab><forgo-tab value="b">Sent</forgo-tab><forgo-tab value="c">Drafts</forgo-tab>
+</forgo-tabs-line>
+<forgo-tabs-box value="a" aria-label="Box">
+  <forgo-tab value="a">Inbox</forgo-tab><forgo-tab value="b">Sent</forgo-tab><forgo-tab value="c">Drafts</forgo-tab>
+</forgo-tabs-box>
+<forgo-tabs-folder value="a" separator aria-label="Folder">
+  <forgo-tab value="a">Inbox</forgo-tab><forgo-tab value="b">Sent</forgo-tab><forgo-tab value="c">Drafts</forgo-tab>
+</forgo-tabs-folder>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Panels</h3>
+      <p>Give a tab a <code>panel</code>, the id of an element. It’s shown and hidden for you, and tied to its tab for screen readers.</p>
+      <template>
+<forgo-tabs-box value="card" justify="left" aria-label="Payment">
+  <forgo-tab value="card" panel="card">Card</forgo-tab>
+  <forgo-tab value="bank" panel="bank">Bank</forgo-tab>
+</forgo-tabs-box>
+<p id="card">We never store the number.</p>
+<p id="bank">It takes a day longer to arrive.</p>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>More tabs than room</h3>
+      <p>Drag the corner. They can move into a “⋯” menu, scroll, or scroll with a menu of whatever is out of sight right now.</p>
+      <template>
+<style>
+  .tight { width: 340px; max-width: 100%; display: grid; gap: 16px; padding-bottom: 14px; }
+  .tight { overflow: hidden; resize: horizontal; }
+</style>
+<div class="tight">
+  <forgo-tabs-line overflow="menu" value="1" aria-label="With a menu">
+    <forgo-tab value="1">Overview</forgo-tab><forgo-tab value="2">Members</forgo-tab>
+    <forgo-tab value="3">Billing</forgo-tab><forgo-tab value="4">Integrations</forgo-tab>
+    <forgo-tab value="5">Audit log</forgo-tab><forgo-tab value="6">Security</forgo-tab>
+  </forgo-tabs-line>
+  <forgo-tabs-line overflow="scroll-menu" value="1" aria-label="Scrolling, with a menu">
+    <forgo-tab value="1">Overview</forgo-tab><forgo-tab value="2">Members</forgo-tab>
+    <forgo-tab value="3">Billing</forgo-tab><forgo-tab value="4">Integrations</forgo-tab>
+    <forgo-tab value="5">Audit log</forgo-tab><forgo-tab value="6">Security</forgo-tab>
+  </forgo-tabs-line>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>How wide, and where</h3>
+      <p><code>span="fill"</code> shares the whole row. <code>justify</code> places the tabs in the row, or the words in tabs that fill it.</p>
+      <template>
+<forgo-tabs-box value="a" justify="left" aria-label="At the start">
+  <forgo-tab value="a">Day</forgo-tab><forgo-tab value="b">Week</forgo-tab><forgo-tab value="c">Month</forgo-tab>
+</forgo-tabs-box>
+<forgo-tabs-box value="a" span="fill" aria-label="Sharing the row">
+  <forgo-tab value="a">Day</forgo-tab><forgo-tab value="b">Week</forgo-tab><forgo-tab value="c">Month</forgo-tab>
+</forgo-tabs-box>
+<forgo-tabs-line value="a" span="fill" justify="left" aria-label="Sharing the row, words at the start">
+  <forgo-tab value="a">Day</forgo-tab><forgo-tab value="b">Week</forgo-tab><forgo-tab value="c">Month</forgo-tab>
+</forgo-tabs-line>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Down the side</h3>
+      <p>With icons, and one that can’t be chosen. <code>span="fit-content"</code> makes the column as wide as its longest tab.</p>
+      <template>
+<forgo-tabs-line orientation="vertical" value="profile" aria-label="Settings" style="width: 180px">
+  <forgo-tab value="profile"><forgo-icon slot="left" name="user"></forgo-icon>Profile</forgo-tab>
+  <forgo-tab value="keys"><forgo-icon slot="left" name="key"></forgo-icon>Keys</forgo-tab>
+  <forgo-tab value="admin" disabled><forgo-icon slot="left" name="shield"></forgo-icon>Admin</forgo-tab>
+</forgo-tabs-line>
+<forgo-tabs-box orientation="vertical" span="fit-content" value="profile" aria-label="Settings, narrow">
+  <forgo-tab value="profile">Profile</forgo-tab><forgo-tab value="keys">Security keys</forgo-tab>
+</forgo-tabs-box>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-tabs-line value="a" aria-label="Line" intent="accent">
+  <forgo-tab value="a">Now</forgo-tab><forgo-tab value="b">Next</forgo-tab><forgo-tab value="c">Later</forgo-tab>
+</forgo-tabs-line>
+<forgo-tabs-box value="b" aria-label="Box">
+  <forgo-tab value="a">Now</forgo-tab><forgo-tab value="b">Next</forgo-tab><forgo-tab value="c">Later</forgo-tab>
+</forgo-tabs-box>
+    </template>
+    <style data-look="Poster">
+      --forgo-tabs-line-width: 3px;
+      --forgo-tab-weight: 700;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <p>The row is one stop for Tab. The next Tab goes into the panel.</p>
+    <table class="keys">
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>The tab before or after (<kbd>↑</kbd> <kbd>↓</kbd> when they’re down the side)
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>First or last tab
+    </table>
+  </section>
+</article>

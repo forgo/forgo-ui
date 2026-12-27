@@ -46,5 +46,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const port = Number(process.argv[2] || process.env.PORT || 8000);
   const server = await startServer(port, 'localhost');
   const { port: p } = server.address();
-  console.log(`forgo-ui dev server (no-store)\n  docs      http://localhost:${p}/docs/\n  showcase  http://localhost:${p}/docs/components_showcase.html\n  tests     http://localhost:${p}/test/`);
+  console.log(`forgo-ui dev server (no-store)\n  docs      http://localhost:${p}/docs/\n  pages     http://localhost:${p}/docs/component.html?name=theme\n  tests     http://localhost:${p}/test/`);
 }

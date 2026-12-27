@@ -1,0 +1,76 @@
+<article data-tags="forgo-tags" data-related="multiselect creatable combobox">
+  <h1>Tags</h1>
+  <p class="doc-lede">
+    Any words you like, with suggestions as you type. If only words from the list will do, use
+    <a href="?name=multiselect">Multiselect</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .photo { display: grid; gap: 12px; width: min(100%, 380px); }
+  .photo div {
+    height: 130px; border-radius: var(--forgo-radius-panel);
+    background: linear-gradient(#0000 72%, #2b2140 72%),
+      radial-gradient(circle at 60% 72%, #ffe3a3 16px, #ffb46a 17px, #f0705a 70px, #5a3a78 190px);
+  }
+</style>
+<div class="photo">
+  <div role="img" aria-label="A sunset over dark hills"></div>
+  <forgo-tags aria-label="Tags" size="lg" value="sunset,hills" placeholder="Add a tag…">
+    <option>orange</option><option>evening</option><option>landscape</option><option>portugal</option>
+  </forgo-tags>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-tags" data-attrs='{"aria-label":"Labels","placeholder":"Add labels"}'
+       data-content='<option value="bug">bug</option><option value="docs">docs</option><option value="feature">feature</option>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Enter adds what you typed</h3>
+      <p>Your words win: suggestions are only taken when you move to one.</p>
+      <template>
+<forgo-tags aria-label="Topics" placeholder="Type anything">
+  <option>design</option><option>research</option><option>writing</option>
+</forgo-tags>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Enter takes the match</h3>
+      <p>Type “rea”. By default Enter adds what you typed. With <code>enter-picks="only"</code> it takes the last suggestion left, and with
+        <code>"best"</code> the strongest one. If you meant “rea”, <kbd>Backspace</kbd> gives it back.</p>
+      <template>
+<forgo-tags aria-label="Skills" placeholder="Adds “rea”">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-tags>
+<forgo-tags aria-label="Skills" enter-picks="only" placeholder="The only one left">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-tags>
+<forgo-tags aria-label="Skills" enter-picks="best" placeholder="The best match">
+  <option>React</option><option>Redux</option><option>Java</option><option>JavaScript</option>
+</forgo-tags>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-tags aria-label="Tags" value="calm,green"><option>quiet</option></forgo-tags>
+    </template>
+    <style data-look="Round">--forgo-tags-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-tags-bg: #ffffff;
+      --forgo-tags-pill-bg: #ffd60a;
+      --forgo-tags-pill-fg: #111111;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd><td>Adds what’s typed, or the highlighted suggestion
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Move through the suggestions
+      <tr><td><kbd>Backspace</kbd><td>In an empty field, removes the last tag
+      <tr><td><kbd>Esc</kbd><td>Closes the suggestions
+    </table>
+  </section>
+</article>

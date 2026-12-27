@@ -23,6 +23,10 @@ import { renderIcon } from '../icon/registry.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
+import {  } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
+import { row } from '../../shared/kinds.js';
 
 const ITEM = 'forgo-tree-item';
 
@@ -31,44 +35,52 @@ const itemStyles = css`
   :host([hidden]) { display: none; }
   .row {
     display: flex; align-items: center; box-sizing: border-box;
-    gap: var(--forgo-tree-gap, var(--forgo-space-1, 4px));
-    min-height: var(--forgo-tree-row-h, 28px);
-    padding: 0 var(--forgo-tree-pad-x, 6px);
-    border-radius: var(--forgo-tree-radius, var(--forgo-radius-control, 4px));
-    color: var(--forgo-tree-fg, var(--forgo-text-2, #a1a1aa));
-    font-size: var(--forgo-tree-text, var(--forgo-text-sm, 0.8125rem));
+    gap: var(--forgo-tree-gap, ${space(6)});
+    min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 28px));
+    padding: 0 var(--forgo-tree-pad-x, ${space(4)});
+    border-radius: var(--forgo-tree-radius, ${row.boxRadius});
+    color: var(--forgo-tree-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    font-size: var(--forgo-tree-font-size, var(--forgo-font-size-sm, 0.875rem));
     cursor: pointer; user-select: none;
   }
   .row:hover {
-    background: var(--forgo-tree-bg-hover, var(--forgo-surface-2, #232329));
-    color: var(--forgo-tree-fg-hover, var(--forgo-text, #fafafa));
+    background: var(--forgo-tree-bg-hover, ${row.bgHighlighted});
+    color: var(--forgo-tree-fg-hover, ${row.fgHighlighted});
   }
   :host(:state(selected)) .row {
-    background: var(--forgo-tree-bg-selected, var(--forgo-accent-soft, #6d9cff26));
-    color: var(--forgo-tree-fg-selected, var(--forgo-text, #fafafa));
+    background: var(--forgo-tree-bg-selected, ${row.bgChosen}); box-shadow: ${row.shadowSelected};
+    color: var(--forgo-tree-fg-selected, ${row.fgSelected});
   }
-  :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  :host(:focus-visible) .row { ${row.focus} }
+  :host([selected]:focus-visible) .row { ${row.focusSelected} }
   .toggle {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 16px; height: 16px; border-radius: 3px;
-    color: var(--forgo-tree-toggle-fg, var(--forgo-text-muted, #71717a));
+    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     transition: transform var(--forgo-tree-transition, 120ms ease);
   }
   .toggle svg { width: 14px; height: 14px; }
-  .toggle:hover { color: var(--forgo-tree-fg-hover, var(--forgo-text, #fafafa)); }
+  .toggle:hover { color: var(--forgo-tree-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   :host(:state(leaf)) .toggle { visibility: hidden; }
   :host(:state(expanded)) .toggle { transform: rotate(90deg); }
   :host(:dir(rtl)) .toggle { transform: scaleX(-1); }
   :host(:dir(rtl):state(expanded)) .toggle { transform: rotate(90deg); }
-  .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="icon"]), ::slotted([slot="end"]) { display: inline-flex; flex-shrink: 0; }
-  .group { padding-inline-start: var(--forgo-tree-indent, 16px); }
+  ::slotted([slot="icon"]) { color: var(--forgo-tree-icon-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  /* a guide line under each open branch, below the middle of its arrow */
+  .group { position: relative; padding-inline-start: var(--forgo-tree-indent, ${space(16)}); }
+  .group::before {
+    content: ''; position: absolute; top: 0; bottom: 0; pointer-events: none;
+    inset-inline-start: calc(var(--forgo-tree-pad-x, 4px) + 8px);
+    border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-tree-guide, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
+  }
   .group[hidden] { display: none; }
   .loading {
-    display: none; min-height: var(--forgo-tree-row-h, 28px); align-items: center;
-    padding-inline-start: calc(var(--forgo-tree-pad-x, 6px) + 20px);
-    color: var(--forgo-tree-toggle-fg, var(--forgo-text-muted, #71717a));
-    font-size: var(--forgo-text-xs, 0.6875rem);
+    display: none; min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 28px)); align-items: center;
+    padding-inline-start: calc(var(--forgo-tree-pad-x, ${space(4)}) + ${space(22)});
+    color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
+    font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
   :host(:state(loading)) .loading { display: flex; }
   @media (prefers-reduced-motion: reduce) { .toggle { transition: none; } }
@@ -89,6 +101,7 @@ const treeStyles = css`
  * @attr {boolean} selected - Selected.
  * @attr {boolean} disabled - Disabled, with its subtree.
  * @attr {boolean} lazy - Shows an expander before children exist; loading until they're appended (load them on toggle).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {string} label - The label text.
  * @prop {boolean} isBranch - Has (or may lazily have) children.
  * @method toggle(force?) - Expand or collapse; fires toggle.
@@ -113,6 +126,7 @@ export class ForgoTreeItem extends ForgoBase {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this._internals = this.attachInternals();
     this._internals.role = 'treeitem';
     /* manual slotting: child items go to the group, everything else is the row */
@@ -157,12 +171,13 @@ export class ForgoTreeItem extends ForgoBase {
     setState(this._internals, 'leaf', !branch);
     setState(this._internals, 'expanded', open);
     setState(this._internals, 'loading', loading);
-    setState(this._internals, 'selected', this.selected);
     this._group.hidden = !open;
     this._internals.ariaExpanded = branch ? String(open) : null;
     this._internals.ariaBusy = loading ? 'true' : null;
     this._internals.ariaDisabled = this.hasAttribute('disabled') ? 'true' : null;
     const selection = this.closest('forgo-tree')?.getAttribute('selection') || 'single';
+    /* the attribute stays, so switching back finds what was selected; a tree that selects nothing shows nothing selected */
+    setState(this._internals, 'selected', this.selected && selection !== 'none');
     this._internals.ariaSelected = selection === 'none' ? null : String(this.selected);
   }
 
@@ -196,6 +211,7 @@ export class ForgoTreeItem extends ForgoBase {
  *
  * @tag forgo-tree
  * @attr {'single'|'multiple'|'none'} [selection=single] - Selection mode (none: a navigation tree).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {string|string[]} value - Selected value(s).
  * @prop {HTMLElement[]} selectedItems - Selected items (also items, visibleItems).
  * @method expandAll() - Expand every branch (also collapseAll()).
@@ -208,6 +224,7 @@ export class ForgoTree extends ForgoBase {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this._internals = this.attachInternals();
     this._internals.role = 'tree';
     this.createShadow(treeStyles).innerHTML = '<slot></slot>';
@@ -249,7 +266,7 @@ export class ForgoTree extends ForgoBase {
   get multiple() { return this.selection === 'multiple'; }
   get items() { return [...this.querySelectorAll(ITEM)]; }
   get visibleItems() { return this.items.filter(it => this._shown(it)); }
-  get selectedItems() { return this.items.filter(it => it.selected); }
+  get selectedItems() { return this.selection === 'none' ? [] : this.items.filter(it => it.selected); }
 
   get value() {
     const sel = this.selectedItems.map(it => it.value);

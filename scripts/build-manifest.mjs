@@ -17,6 +17,7 @@
  *    * @prop {string} value - The current value.
  *    * @method show() - Open it.
  *    * @event change - The value was committed.
+ *    * @command --dismiss - Hide it.                  (from a button's commandfor; popups get theirs from popupApi)
  *    * @slot - Default: the label text.                (default slot)
  *    * @slot left - Leading icon.
  *    * @csspart badge - The pill.
@@ -32,6 +33,7 @@
  *     slots that aren't author-facing)
  *   - every observedAttributes entry is an @attr (aria-* excepted)
  *   - every event the file dispatches is an @event (forgo-* internal events excepted)
+ *   - every command an element accepts is a @command, and the other way round
  *   - every @cssprop exists in the code
  *   - attribute names (a component owns its names, so it must not borrow HTML's):
  *       · no HTML global attribute name (title, hidden, popover…) unless it is
@@ -43,7 +45,8 @@
  *         "… (not the native <name>)" (ours, deliberately different)
  *       · "Native:" only on a global or an attribute of the wrapped control
  * CSS custom properties themselves are derived from the code (the file and the
- * family modules it imports), so that list can never go stale.
+ * family modules it imports), so that list can never go stale. Their `default` is what
+ * each falls back to: another variable, a value, or the attribute that decides it.
  *
  * `node scripts/build-manifest.mjs [--check]` — zero dependencies.
  */
@@ -58,7 +61,11 @@ const { attributeProblems } = await import(pathToFileURL(path.join(ROOT, 'script
 
 const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
 
-const read = p => fs.readFileSync(p, 'utf8');
+const kinds = await import(pathToFileURL(path.join(ROOT, 'src', 'shared', 'kinds.js')).href);
+/* the two buttons own the names every other framed button borrows (shared/kinds.js) */
+const read = p => (/components[\\/](icon-)?button[\\/]/.test(p)
+  ? fs.readFileSync(p, 'utf8').replace(/\$\{(button|iconButton)\.(\w+)\}/g, (all, kind, prop) => kinds[kind][prop] ?? all).replace('${buttonText}', kinds.buttonText).replace(/\$\{scaled\('([^']*)'\)\}/, (all, size) => kinds.scaled(size))
+  : fs.readFileSync(p, 'utf8'));
 function walk(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -95,7 +102,7 @@ function familyModules(file, text, seen = new Set([file])) {
   const out = [];
   for (const p of relativeImports(file, text)) {
     if (seen.has(p) || !fs.existsSync(p) || /[\\/](base|registry)\.js$/.test(p)) continue;
-    if (!/src[\\/](components|shared[\\/]menu-panel)/.test(p)) continue;
+    if (!/src[\\/](components|shared[\\/](menu-panel|tip)\.js)/.test(p)) continue;
     seen.add(p);
     const t = read(p);
     if (tagsOf(blank(t)).length) continue;
@@ -141,11 +148,59 @@ function cssVarsFor(file, seen = new Set()) {
   const text = read(file);
   const own = parseVars(blank(text)).map(v => v.name);
   const fam = relativeImports(file, text)
-    .filter(p => /src[\\/](components|shared[\\/]menu-panel)/.test(p) && !/[\\/](base|registry)\.js$/.test(p))
+    .filter(p => /src[\\/](components|shared[\\/](menu-panel|tip)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p))
     .filter(p => !tagsOf(blank(read(p))).length)            // family modules, not other elements
     .flatMap(p => cssVarsFor(p, seen));
   return uniq([...own, ...fam]);
 }
+
+/* what a variable falls back to, in a reader's words: another variable, a value, or what decides it */
+const KIND = { boxRadius: 'radius', bgChosen: 'bg-selected' };
+const LOOK = { hover: '-hover', active: '-active', soft: '-soft', line: '-border', on: '-fg', text: '-text', rest: '' };
+const SHARED = {
+  ring: '--forgo-ring', ringDanger: '--forgo-ring-danger', popupShadow: '--forgo-popup-shadow', hoverBg: '--forgo-hover-bg',
+  borderHover: '--forgo-border-hover', radiusBox: '--forgo-radius-box', overlay: '--forgo-overlay-bg', 'tip.bg': '--forgo-tip-bg', 'tip.fg': '--forgo-tip-fg',
+};
+/* shared/shape.js, as the sizes they are at the default density */
+const sizes = css => css.replace(/\$\{(?:panelPad\()?space\((\d+)\)(?:, '[^']*')?\)?\}/g, '$1px').replace(/var\(--forgo-space-\d, (\d+px)\)/g, (all, px) => (css === all ? all : px));
+function inWords(raw) {
+  const css = sizes(raw);
+  const [, expr] = /^\$\{([^}]*)\}$/.exec(css) || [];
+  const [, tinted] = /^\$\{tint\('(\w+)'/.exec(css) || [];
+  if (/^\$\{knob\(/.test(css)) return 'white, or black on a very light accent';
+  /* field.borderWidth → --forgo-field-border-width: a kind, which has fallbacks of its own (shared/kinds.js) */
+  const [, kind, prop] = /\$\{(field|panel|popup|row|mark|track|button)\.(\w+)\}/.exec(css) || [];
+  if (kind) return prop === 'radius' && kind === 'popup' ? '--forgo-radius-panel' : `--forgo-${kind}-${KIND[prop] ?? prop.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`;
+  if (tinted) return `a tint of --forgo-${tinted}`;
+  if (expr) {
+    const [, fn, name] = /^(\w+)\('(\w+)'\)$/.exec(expr) || [];
+    if (fn in LOOK) return `--forgo-${name}${LOOK[fn]}`;
+    const shadow = /^shadow\.(\w+)$/.exec(expr);
+    return shadow ? `--forgo-shadow-${shadow[1]}` : SHARED[expr] || (/^own\./.test(expr) ? 'intent' : '');
+  }
+  const [, name] = /^var\(\s*(--[\w-]+)/.exec(css) || [];
+  if (!name) return css.length <= 70 && !css.includes('$') ? css : '';
+  if (name.startsWith('--forgo-')) return name;
+  return /^--_(size|badge|seg)-/.test(name) ? 'size' : /^--_v-/.test(name) ? 'variant and intent' : /^--_(i|accent)\b/.test(name) ? 'intent' : '';
+}
+
+/** name → what it falls back to, following a private alias (--_x: var(--forgo-tag-x)) to where it is used */
+function fallbacksFor(files) {
+  const code = files.map(f => blank(read(f))).join('\n');
+  const uses = [...parseVars(code), ...parseVars(code.replaceAll('--forgo-', '--other-').replaceAll('--_', '--forgo-private-')
+    .replace(/--forgo-private-[\w-]+/g, n => n.toLowerCase())).map(v => ({ ...v, name: v.name.replace('--forgo-private-', '--_'), fallback: v.fallback?.replaceAll('--forgo-private-', '--_').replaceAll('--other-', '--forgo-') }))];
+  const alias = new Map([...code.matchAll(/(--_[\w-]+)\s*:\s*var\((--forgo-[\w-]+)\)/g)].map(m => [m[2], m[1]]));
+  const of = name => uses.find(u => u.name === name && u.fallback)?.fallback;
+  return name => { const css = of(name) || of(alias.get(name)); return css ? inWords(css) : ''; };
+}
+const familyFiles = (file, seen = new Set()) => {
+  if (seen.has(file) || !fs.existsSync(file)) return seen;
+  seen.add(file);
+  for (const p of relativeImports(file, read(file))) {
+    if (/src[\\/](components|shared[\\/](menu-panel|tip)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p) && !tagsOf(blank(read(p))).length) familyFiles(p, seen);
+  }
+  return seen;
+};
 
 /* ── docs from JSDoc headers ─────────────────────────────────────────── */
 
@@ -159,7 +214,7 @@ function parseBlock(raw) {
     else if (doc.tags.length) doc.tags[doc.tags.length - 1] += line.trim() ? ' ' + line.trim() : '';
     else doc.free.push(line);
   }
-  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], internalSlots: [] };
+  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], commands: [], internalSlots: [] };
   const free = doc.free.join('\n').trim();
   const [first, ...rest] = free.split(/\n\s*\n/);
   out.summary = (first || '').replace(/\s+/g, ' ').trim();
@@ -192,6 +247,7 @@ function parseBlock(raw) {
         out.slots.push(isDefault ? { name: '', description: splitDesc(after) } : { name: id, description }); break;
       }
       case 'internal-slot': out.internalSlots.push(id); break;
+      case 'command': out.commands.push({ name: id, description }); break;
       case 'csspart': out.cssParts.push({ name: id, description }); break;
       case 'cssprop': case 'cssproperty': out.cssProperties.push({ name: id, ...(dflt !== undefined && { default: dflt }), description }); break;
       case 'cssstate': out.cssStates.push({ name: id, description }); break;
@@ -219,6 +275,7 @@ export function buildManifest() {
     const vars = cssVarsFor(file)
       .filter(v => !PUBLISHED.some(re => re.test(v)))
       .filter(v => !RESERVED.has(v.slice(8).split('-')[0]) || facts.tags.some(t => v.startsWith(`--${t.tag}-`)));
+    const fallback = fallbacksFor([...familyFiles(file)]);
     const declarations = [];
     for (const { tag, cls } of facts.tags) {
       const d = docs.find(x => x.tag === tag);
@@ -231,13 +288,20 @@ export function buildManifest() {
       });
       for (const p of d.cssProperties) if (!mine.includes(p.name)) problems.push(`${where}: <${tag}> @cssprop ${p.name} is not used by the code`);
       for (const msg of attributeProblems(d)) problems.push(`${where}: <${tag}> ${msg}`);
+      /* what a button's commandfor can ask: popups share three (shared/popup.js), others say their own */
+      const commands = new RegExp(`popupApi\\(${cls}\\b`).test(facts.text)
+        ? [['--show', 'Open.'], ['--hide', 'Close.'], ['--toggle', 'Open or close.']].map(([name, description]) => ({ name, description })) : d.commands;
       const described = Object.fromEntries(d.cssProperties.map(p => [p.name, p]));
       declarations.push({
         kind: 'class', name: cls, tagName: tag, customElement: true,
         summary: d.summary, ...(d.description && { description: d.description }),
         attributes: d.attributes, members: d.members, events: d.events, slots: d.slots, cssParts: d.cssParts,
-        cssProperties: mine.sort().map(name => described[name] || { name, description: '' }),
+        cssProperties: mine.sort().map(name => {
+          const dflt = fallback(name);
+          return { name, ...(dflt && { default: dflt }), description: '', ...described[name] };
+        }),
         cssStates: d.cssStates,
+        ...(commands.length && { commands }),
         _internal: d.internalSlots, _short: short,
       });
     }
@@ -251,6 +315,10 @@ export function buildManifest() {
     for (const p of docParts) if (!facts.parts.includes(p)) problems.push(`${where}: @csspart "${p}" doesn't exist in the code`);
     const docAttrs = union('attributes').map(a => a.name);
     for (const a of facts.observed) if (!a.startsWith('aria-') && !docAttrs.includes(a)) problems.push(`${where}: observed attribute "${a}" is not documented (@attr)`);
+    const docCommands = docs.flatMap(d => d.commands).map(c => c.name);
+    const codeCommands = [...facts.code.matchAll(/acceptCommands\(this, \{([^\n]*)\}\)/g)].flatMap(m => [...m[1].matchAll(/'(--[\w-]+)'/g)].map(x => x[1]));
+    for (const c of codeCommands) if (!docCommands.includes(c)) problems.push(`${where}: accepts "${c}" but has no @command ${c}`);
+    for (const c of docCommands) if (!codeCommands.includes(c)) problems.push(`${where}: @command "${c}" isn't accepted by the code`);
     const docEvents = union('events').map(e => e.name);
     for (const e of facts.events) if (!docEvents.includes(e)) problems.push(`${where}: dispatches "${e}" but has no @event ${e}`);
 

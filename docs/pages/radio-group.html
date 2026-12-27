@@ -1,0 +1,77 @@
+<article data-tags="forgo-radio-group" data-related="segmented select checkbox">
+  <h1>Radio group</h1>
+  <p class="doc-lede">
+    One choice from a few, all of them in view, with room to explain each. For very short labels in a row, see
+    <a href="?name=segmented">Segmented</a>; for a long list, <a href="?name=select">Select</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .shipping { width: min(100%, 320px); }
+  .shipping h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .shipping p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--forgo-border); }
+</style>
+<div class="shipping">
+  <h3>How should we send it?</h3>
+  <forgo-radio-group id="shipping" aria-label="How should we send it?" value="4" size="lg">
+    <option value="0" description="5 to 7 days">Slow boat, free</option>
+    <option value="4" description="Tomorrow or the day after">Standard, €4</option>
+    <option value="12" description="Before noon tomorrow">Express, €12</option>
+  </forgo-radio-group>
+  <p id="total"></p>
+</div>
+<script type="module">
+  const shipping = document.getElementById('shipping'), total = document.getElementById('total');
+  const show = () => { total.textContent = `Total: €${36 + Number(shipping.value)}`; };
+  shipping.addEventListener('change', show);
+  show();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-radio-group" data-attrs='{"aria-label":"Plan","value":"pro"}'
+       data-content='<option value="free">Free</option><option value="pro" description="Unlimited projects">Pro</option><option value="ent" description="Talk to sales">Enterprise</option>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Options from HTML</h3>
+      <p>Ordinary <code>&lt;option&gt;</code> elements, with a <code>description</code> if you like. Change them later and it follows.</p>
+      <template>
+<forgo-radio-group name="plan" aria-label="Plan" value="pro">
+  <option value="free">Free</option>
+  <option value="pro" description="Unlimited projects and members">Pro</option>
+  <option value="company" disabled description="Ask your admin">Company</option>
+</forgo-radio-group>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In a row</h3>
+      <p>When every label is a word or two.</p>
+      <template>
+<forgo-radio-group aria-label="Size" orientation="horizontal" value="m">
+  <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option>
+</forgo-radio-group>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-radio-group aria-label="Roast" value="medium">
+  <option value="light">Light</option>
+  <option value="medium" description="Our favorite">Medium</option>
+  <option value="dark">Dark</option>
+</forgo-radio-group>
+    </template>
+    <style data-look="Round">--forgo-radio-group-size: 18px;</style>
+    <style data-look="Poster">--forgo-radio-group-checked: #d00000;</style>
+  </section>
+
+  <section id="keyboard">
+    <p>The group is one stop for Tab.</p>
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd><td>Move and select, skipping disabled options
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>First or last option
+      <tr><td><kbd>Space</kbd><td>Selects the focused option
+    </table>
+  </section>
+</article>

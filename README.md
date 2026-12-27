@@ -9,13 +9,16 @@ forgo-button  forgo-icon  forgo-icon-button  forgo-checkbox  forgo-segmented
 forgo-tabs-line / -box / -folder (+ forgo-tab)  forgo-tooltip  forgo-popover
 forgo-menu  forgo-modal/confirm/prompt  forgo-toast  forgo-input  forgo-select
 forgo-multiselect  forgo-tags  forgo-creatable  forgo-combobox  forgo-switch
-forgo-radio-group  forgo-textarea  forgo-date-picker  forgo-drawer
+forgo-radio-group  forgo-textarea  forgo-drawer
+forgo-date-picker  forgo-time-picker  forgo-datetime-picker
 forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field
+forgo-pin-input  forgo-form-field  forgo-prose  forgo-kbd
+forgo-card  forgo-nav (+ forgo-nav-group)
 forgo-badge  forgo-alert  forgo-progress  forgo-meter  forgo-code  forgo-code-editor
 forgo-copy-button
 forgo-toolbar  forgo-tree (+ forgo-tree-item)  forgo-context-menu
 forgo-layout  forgo-scroll-area  forgo-splitter  forgo-file-drop
-forgo-color-picker  forgo-color-swatch
+forgo-color-picker  forgo-color-swatch  forgo-command
 ```
 
 ## Preview the demo locally
@@ -37,7 +40,7 @@ Then open **http://localhost:8000/** (the root `index.html` redirects to `docs/`
 directly to:
 
 - **http://localhost:8000/docs/** — overview / landing page
-- **http://localhost:8000/docs/components_showcase.html** — the component gallery
+- **http://localhost:8000/docs/component.html?name=theme** — a page for every component
   (every component, with copyable markup and a dark/light toggle)
 - **http://localhost:8000/docs/forms-test.html** — form participation
   (`ElementInternals`): submit and watch the `FormData`
@@ -79,10 +82,8 @@ src/
   components/<name>/     one folder per component (raw ES modules)
   shared/                positioning, controllers, focus-trap, escape (pulled in only when needed)
 theme/
-  tokens.css             tier-1 primitives + tier-2 semantic aliases + light remap
-  vocabulary.css         variant / color mappings (sizes are built in)
-  default-theme.css      @imports tokens + vocabulary (the batteries-included theme)
-  forgo-theme.css        back-compat alias for default-theme.css
+  tokens.css             the theme: colors at rest, shape, type, spacing
+  default-theme.css      @imports tokens.css (load this)
 docs/                    landing page + component gallery + forms-test.html
 test/                    zero-dep harness (runner, drivers, a11y model, conformance) + specs
 scripts/                 lint-tokens.mjs, check-tenets.mjs (tenet guardrails, ratcheted)
@@ -101,7 +102,7 @@ validation with no hidden inputs. There is no global component stylesheet.
 <link rel="stylesheet" href="theme/default-theme.css">
 <script type="module" src="src/index.js"></script>
 
-<forgo-button variant="primary">Save</forgo-button>
+<forgo-button variant="solid" intent="accent">Save</forgo-button>
 ```
 
 **Single component only** (per-component imports are free — this never loads the
@@ -135,31 +136,47 @@ reproducible, stamped vendor step.
 
 ## Theming
 
-Components read their surface through
-`var(--forgo-<tag>-<role>, var(--forgo-<semantic>, <fallback>))`, so they render
-a modern dark baseline with **no stylesheet at all**. Three tiers:
+Write the colors you see at rest, light first and dark second. Everything else is
+worked out from them, on whatever element you set them:
 
-- **Tier 1** — primitives in `theme/tokens.css`: the palette, text / space
-  scales, control heights, glyph sizes, radii, shadows, motion.
-- **Tier 2** — semantic aliases every component shares: `--forgo-surface`,
-  `--forgo-text`, `--forgo-border`, `--forgo-hover-bg`, `--forgo-accent`,
-  `--forgo-accent-soft` (selected / pressed), `--forgo-danger-soft`, `--forgo-ring`…
-  Change these to retheme everything coherently.
-- **Tier 3** — one component at a time: `--forgo-button-bg`, `--forgo-tree-bg-selected`,
+```css
+:root {
+  --forgo-accent: light-dark(#c2410c, #ff7a45);
+  --forgo-surface: light-dark(#f6ece3, #201916);
+  --forgo-radius-control: 10px;
+  --forgo-density: 1.1;
+}
+```
+
+- **A theme** is a short list: surfaces, border, text, five intents, and shape
+  (`theme/tokens.css` is the default one — copy it). Hover, press, tints, focus
+  rings and the text on a color follow, and that text always contrasts at 4.5:1.
+- **Set any of those exactly** when you want to: `--forgo-accent-hover`, `-active`,
+  `-soft`, `-border`, `-fg`, `-text`; `--forgo-focus-color`, `-width`, `-offset`; `--forgo-shadow-lg`.
+  For one variant only: `:state(ghost):state(accent) { --forgo-accent-hover: … }`.
+- **One component at a time**: `--forgo-button-bg`, `--forgo-tree-bg-selected`,
   `--forgo-select-h`… (`theme/tokens.json` lists every one).
 
-Load `theme/default-theme.css` for the token layer plus the `variant` /
-`color` vocabulary and to make `[data-theme="light"]` live — on `<html>` or
-any subtree (a light island inside a dark page works). Override any token on
-`:root` or any element.
+Without a stylesheet, components use the same values and follow the page's
+`color-scheme`. With the theme loaded, `data-theme="light"` or `"dark"` switches
+any subtree.
+
+**Look.** `variant` is how strong (`solid`, `soft`, `outline`, `ghost`), `intent` is
+what it means (`neutral`, `accent`, `success`, `warn`, `danger`), `color` is any CSS
+color. Nothing written means neutral.
+
+```html
+<forgo-button variant="solid" intent="accent">Save</forgo-button>
+<forgo-button variant="ghost" intent="danger">Delete</forgo-button>
+<forgo-badge color="teal">Research</forgo-badge>
+```
+
+An app's own intent is a line of CSS: `[intent="confidential"] { --forgo-intent: #7c3aed; }`
 
 **Sizes.** Every inline control takes `size="sm"`, md (default) or `"lg"`
 from one height scale, so rows of controls line up without CSS; `"xs"` is for
 things inside controls (icons, badges). A container (toolbar, button, tabs)
 passes its size to unsized children.
-
-**Colors.** Components with a color take `color` from one set: neutral,
-accent, success, warn, danger, confidential.
 
 ## Status
 

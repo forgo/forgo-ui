@@ -1,0 +1,71 @@
+<article data-tags="forgo-scroll-area" data-related="layout splitter">
+  <h1>Scroll area</h1>
+  <p class="doc-lede">
+    A scrolling box that shows there’s more: the edge fades where something is hidden. In a row, an ordinary mouse wheel scrolls sideways.
+  </p>
+
+  <template class="hero">
+<style>
+  .shelf { width: min(100%, 480px); }
+  .shelf div {
+    flex: none; display: grid; place-items: end start; width: 112px; height: 140px; padding: 10px;
+    box-sizing: border-box; border-radius: 8px; color: #fff; font-size: 0.8rem; font-weight: 600;
+  }
+</style>
+<forgo-scroll-area class="shelf" orientation="horizontal" buttons label="Records">
+  <div style="background: linear-gradient(#f08a5d, #b83b5e)">Low tide</div>
+  <div style="background: linear-gradient(#3a7bd5, #1b2a49)">Night bus</div>
+  <div style="background: linear-gradient(#57a773, #1f4037)">Moss</div>
+  <div style="background: linear-gradient(#8e6bbf, #33235b)">Second floor</div>
+  <div style="background: linear-gradient(#c99a3a, #6b3e12)">Dry season</div>
+  <div style="background: linear-gradient(#6c7a89, #22282f)">Static</div>
+  <div style="background: linear-gradient(#d1495b, #66101f)">Red door</div>
+</forgo-scroll-area>
+  </template>
+
+  <div class="playground" data-tag="forgo-scroll-area" data-attrs='{"orientation":"horizontal","buttons":true,"track-items":true}' data-style="width: min(100%, 420px)"
+       data-content='<forgo-badge variant="outline">design</forgo-badge><forgo-badge variant="outline">tokens</forgo-badge><forgo-badge variant="outline">shadow-dom</forgo-badge><forgo-badge variant="outline">a11y</forgo-badge><forgo-badge variant="outline">forms</forgo-badge><forgo-badge variant="outline">popover</forgo-badge><forgo-badge variant="outline">slider</forgo-badge><forgo-badge variant="outline">tree</forgo-badge><forgo-badge variant="outline">toolbar</forgo-badge><forgo-badge variant="outline">splitter</forgo-badge><forgo-badge variant="outline">zero-deps</forgo-badge>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Text to read</h3>
+      <p>Give it a height and a <code>label</code>. If nothing inside can be focused, the box itself can be, so the arrow keys scroll it.</p>
+      <template>
+<forgo-scroll-area label="House rules" style="max-height: 120px">
+  <p>Keys go back on the hook by the door.</p>
+  <p>The kitchen closes at ten. The kettle never does.</p>
+  <p>Bikes live in the yard, not the hall.</p>
+  <p>If you finish the coffee, start another pot.</p>
+  <p>Plants are watered on Sundays.</p>
+</forgo-scroll-area>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>How many are hidden</h3>
+      <p>With <code>track-items</code>, the <code>overflow</code> event counts what’s out of view at each end.</p>
+      <template>
+<forgo-scroll-area id="days" orientation="horizontal" track-items scrollbar="hidden" style="width: 260px">
+  <forgo-badge>Monday</forgo-badge><forgo-badge>Tuesday</forgo-badge><forgo-badge>Wednesday</forgo-badge>
+  <forgo-badge>Thursday</forgo-badge><forgo-badge>Friday</forgo-badge><forgo-badge>Saturday</forgo-badge>
+</forgo-scroll-area>
+<output id="hidden"></output>
+<script type="module">
+  const count = document.getElementById('hidden');
+  document.getElementById('days').addEventListener('overflow', ({ detail }) => {
+    count.textContent = `${detail.hiddenStart} before, ${detail.hiddenEnd} after`;
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-scroll-area orientation="horizontal" buttons label="Days">
+  <forgo-badge>Monday</forgo-badge><forgo-badge>Tuesday</forgo-badge><forgo-badge>Wednesday</forgo-badge>
+  <forgo-badge>Thursday</forgo-badge><forgo-badge>Friday</forgo-badge><forgo-badge>Saturday</forgo-badge>
+</forgo-scroll-area>
+    </template>
+    <style data-look="Round">--forgo-scroll-area-fade: 40px;</style>
+  </section>
+</article>

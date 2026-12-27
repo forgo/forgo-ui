@@ -1,0 +1,80 @@
+<article data-tags="forgo-modal" data-related="drawer popover toast">
+  <h1>Modal</h1>
+  <p class="doc-lede">
+    Stops everything to ask something. Two one-line helpers cover most cases: a question, and a question with a text field. The rest is
+    <code>&lt;forgo-modal&gt;</code>.
+  </p>
+
+  <template class="hero">
+<forgo-button size="lg" id="erase" intent="danger">Delete “Summer 2019”</forgo-button>
+<span id="answer" aria-live="polite">214 photos</span>
+<script type="module">
+  import { ForgoConfirm } from 'forgo-ui';
+  document.getElementById('erase').addEventListener('click', async () => {
+    const yes = await ForgoConfirm.show('All 214 photos go with it. You can’t undo this.', {
+      title: 'Delete “Summer 2019”?', confirmText: 'Delete album', cancelText: 'Keep it', intent: 'danger',
+    });
+    document.getElementById('answer').textContent = yes ? 'Gone. (Not really.)' : 'Kept, all 214 photos';
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-modal" data-attrs='{"heading":"Custom modal"}'
+       data-content='<p>Any markup can go here.</p>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Ask for a line of text</h3>
+      <p><code>ForgoPrompt</code> gives you the text, or <code>null</code> if they cancel.</p>
+      <template>
+<forgo-button id="rename-it">Rename</forgo-button>
+<output id="new-name">Untitled</output>
+<script type="module">
+  import { ForgoPrompt } from 'forgo-ui';
+  const name = document.getElementById('new-name');
+  document.getElementById('rename-it').addEventListener('click', async () => {
+    const options = { title: 'Rename', value: name.textContent };
+    const text = await ForgoPrompt.show('A new name:', options);
+    if (text) name.textContent = text;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Your own content</h3>
+      <p>Write it once in the page and let a button open it. <code>close</code> brings the answer: <code>true</code> for Confirm,
+        <code>false</code> for Cancel, Esc or a click outside. From code, <code>await show()</code> gives you the same.</p>
+      <template>
+<forgo-modal id="ship" heading="Ship 12 orders?" intent="success">
+  <p>Everyone gets an email with a link to follow their parcel.</p>
+</forgo-modal>
+<forgo-button commandfor="ship" command="--show">Ship</forgo-button>
+<output id="shipped"></output>
+<script type="module">
+  document.getElementById('ship').addEventListener('close', event => {
+    const yes = event.detail.returnValue;
+    document.getElementById('shipped').textContent = yes ? 'On their way' : 'Not yet';
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="helpers">
+    <h2>The helpers</h2>
+    <table>
+      <thead><tr><th scope="col">Call</th><th scope="col">Gives you</th><th scope="col">Options</th></tr></thead>
+      <tr><td><code>ForgoConfirm.show(text, options)</code><td><code>true</code> or <code>false</code><td><code>title</code> <code>confirmText</code> <code>cancelText</code> <code>intent</code>
+      <tr><td><code>ForgoPrompt.show(text, options)</code><td>the text, or <code>null</code><td><code>title</code> <code>value</code> <code>placeholder</code> <code>confirmText</code> <code>cancelText</code>
+    </table>
+  </section>
+
+  <section id="keyboard">
+    <p>It starts on Cancel, so a stray Enter does no harm.</p>
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>Stays inside until it’s answered
+      <tr><td><kbd>Enter</kbd><td>Presses the focused button; in a prompt’s field, accepts the text
+      <tr><td><kbd>Esc</kbd><td>Cancels and returns to what opened it
+    </table>
+  </section>
+</article>

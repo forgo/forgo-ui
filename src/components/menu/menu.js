@@ -5,7 +5,7 @@
  *     <forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button>
  *     <forgo-menu-item icon="pencil">Edit</forgo-menu-item>
  *     <hr>
- *     <forgo-menu-item icon="trash" variant="danger">Delete</forgo-menu-item>
+ *     <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
  *   </forgo-menu>
  *
  * The first child is the trigger (it stays in the light DOM); its real control
@@ -16,7 +16,15 @@
  * The panel renders in the top layer.
  *
  * @tag forgo-menu
- * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens (read once).
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens.
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @slot - The trigger (the first child); <forgo-menu-item>s and <hr> separators are read, not rendered.
  * @csspart panel - The menu.
  * @csspart item - Each entry.
@@ -26,8 +34,10 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
 import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
-import { ensureMenuItem } from './menu-item.js';
+import { ensureMenuItem, chooseItem } from './menu-item.js';
 import { renderIcon } from '../icon/registry.js';
+import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 ensureMenuItem();
 
@@ -35,91 +45,98 @@ const hostStyles = css`:host { display: inline-block; }`;
 
 /* ── <forgo-menu> -- dropdown action menu ────────────────────────────── */
 export class ForgoMenu extends HTMLElement {
+  static observedAttributes = ['open'];
+
   constructor() {
     super();
+    cutTextTooltips(this);
+    this._internals = this.attachInternals();
     /* manual slotting: only the trigger renders; <forgo-menu-item>s are data */
     const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.adoptedStyleSheets = [motionStyles, hostStyles, menuPanelStyles];
+    root.adoptedStyleSheets = [motionStyles, hostStyles, popupStyles, menuPanelStyles];
     root.innerHTML = '<slot></slot><div class="panel" part="panel" role="menu"></div>';
     this._slot = root.querySelector('slot');
     this._panel = root.querySelector('.panel');
   }
 
   connectedCallback() {
-    if (this._built) return;
+    if (this._built) { openOnConnect(this); return; }
     /* the trigger: first child that isn't a menu item */
     this._trigger = [...this.children].find(ch => ch.localName !== 'forgo-menu-item') || null;
     if (!this._trigger) return;
     this._built = true;
     this._slot.assign(this._trigger);
-    this._isOpen = false;
-
     this._floating = new FloatingController(this._trigger, this._panel, {
-      placement: this.getAttribute('placement') || 'bottom-end', offset: 4, topLayer: true,
-      onHide: () => this._close(),
+      host: this, topLayer: true, placement: 'bottom-end',
+      gap: 'var(--forgo-menu-popup-gap, var(--forgo-popup-gap, 4px))',
+      onHide: () => this.hide(),
     });
     /* outside-click dismissal + "only one menu open" via group; Escape is the panel's */
     this._dismiss = new DismissController({
       isInside: t => this.contains(t) || this._panel.contains(t),
-      onDismiss: () => this._close(),
+      onDismiss: () => this.hide(),
       escape: false,
       group: 'menu',
     });
     this._menu = new MenuPanel(this._panel, {
       renderIcon,
       onActivate: item => {
-        this._close({ restoreFocus: true });
+        this.hide({ restoreFocus: true });
         /* re-dispatch on the original item so data-action delegation works */
-        item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        chooseItem(item);
       },
-      onClose: opts => this._close(opts),
+      onClose: opts => this.hide(opts),
     });
 
     /* menu-button semantics on the trigger's real control, from the start */
     whenUpgraded(this._trigger).then(() => {
       const ctl = controlOf(this._trigger);
       ctl.setAttribute('aria-haspopup', 'menu');
-      ctl.setAttribute('aria-expanded', String(!!this._isOpen));
+      ctl.setAttribute('aria-expanded', String(this.open));
     });
 
     /* Enter/Space on a native button arrive as click */
     this._trigger.addEventListener('click', e => {
       e.stopPropagation();
-      if (this._isOpen) this._close({ restoreFocus: true });
-      else this._open();
+      if (this.open) this.hide({ restoreFocus: true });
+      else this.show();
     });
     /* ArrowDown / ArrowUp on the trigger open on the first / last item */
     this._trigger.addEventListener('keydown', e => {
-      if (this._isOpen || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      if (this.open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
       e.preventDefault();
       e.stopPropagation();   // the panel's document key handler is added during this event
-      this._open(e.key === 'ArrowUp');
+      this.show(e.key === 'ArrowUp');
     });
+    openOnConnect(this);
   }
 
-  disconnectedCallback() { this._close({ restoreFocus: false }); }
+  attributeChangedCallback(name) { if (this._built) openAttribute(this, name); }
 
-  _open(focusLast) {
+  disconnectedCallback() { this.hide({ restoreFocus: false }); }
+
+  /** @param {boolean} [focusLast] start on the last item instead of the first */
+  show(focusLast) {
+    if (!this._built || this.open) return;
     this._menu.build([...this.querySelectorAll(':scope > forgo-menu-item, :scope > hr')]);
     this._floating.open();
-    this._isOpen = true;
     this._dismiss.enable();
     controlOf(this._trigger).setAttribute('aria-expanded', 'true');
     this._menu.start(focusLast);
   }
 
   /** @param {{ restoreFocus?: boolean }} [opts] default: restore only if focus was in the menu */
-  _close(opts = {}) {
-    if (!this._isOpen) return;
+  hide(opts = {}) {
+    if (!this.open) return;
     const restore = opts.restoreFocus ?? focusIsWithin(this._panel);
     this._floating.close();
     this._dismiss.disable();
     this._menu.stop();
-    this._isOpen = false;
     const ctl = controlOf(this._trigger);
     ctl.setAttribute('aria-expanded', 'false');
     if (restore) ctl.focus();
   }
 }
 
+popupApi(ForgoMenu, el => el._floating?.isOpen);
 customElements.define('forgo-menu', ForgoMenu);

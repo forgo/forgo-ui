@@ -1,0 +1,110 @@
+<article data-tags="forgo-date-picker" data-related="time-picker datetime-picker">
+  <h1>Date picker</h1>
+  <p class="doc-lede">
+    Type a date the way you’d say it, or pick it from the calendar. Whatever is shown, the value is always ISO, like
+    <code>2026-10-01</code>.
+  </p>
+
+  <template class="hero">
+<style>
+  .stay { display: grid; justify-items: center; gap: 16px; font-size: 1.2rem; }
+  .stay p { margin: 0; }
+</style>
+<div class="stay">
+  <span>When are you staying?</span>
+  <forgo-date-picker id="stay" size="lg" range aria-label="Stay" format="EEE d MMM"
+    value="2026-10-02/2026-10-05"></forgo-date-picker>
+  <p id="nights" aria-live="polite"></p>
+</div>
+<script type="module">
+  const stay = document.getElementById('stay');
+  const show = () => {
+    const nights = (new Date(stay.end) - new Date(stay.start)) / 86400000;
+    document.getElementById('nights').textContent = nights > 0 ? `${nights} nights` : 'Pick two days';
+  };
+  stay.addEventListener('change', show);
+  show();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-date-picker" data-attrs='{"aria-label":"Due date","value":"2026-10-01"}'></div>
+
+  <section id="typing">
+    <h2>What you can type</h2>
+    <p>As you type, it shows the date it understood. Enter, or leaving the field, accepts it.</p>
+    <table>
+      <thead><tr><th scope="col">Type</th><th scope="col">Get</th></tr></thead>
+      <tr><td><code>oct 1</code>, <code>1 october</code>, <code>2026-10-01</code><td>That day, this year unless you say which
+      <tr><td><code>today</code>, <code>tomorrow</code>, <code>next fri</code><td>The day you mean
+      <tr><td><code>+3d</code>, <code>-2w</code>, <code>+1m</code><td>Days, weeks or months from today
+    </table>
+  </section>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Shown your way</h3>
+      <p>A pattern of your own, or the style of a <code>locale</code>. The field is as wide as its longest date.</p>
+      <template>
+<forgo-date-picker aria-label="Due" value="2026-10-01" format="EEE d MMM yyyy"></forgo-date-picker>
+<forgo-date-picker aria-label="Termin" value="2026-10-01" format="long" locale="de-DE"></forgo-date-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A range, with shortcuts</h3>
+      <p><code>presets</code> alone gives the usual ones. Or write your own.</p>
+      <template>
+<forgo-date-picker range presets aria-label="Period" format="d MMM yyyy"
+  value="2026-10-05/2026-10-16"></forgo-date-picker>
+<forgo-date-picker aria-label="Remind me" placeholder="Remind me"
+  presets="Tomorrow:tomorrow, Next week:+1w, In a month:+1m"></forgo-date-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A month, or a year</h3>
+      <p><code>granularity</code> sets what’s being chosen.</p>
+      <template>
+<forgo-date-picker granularity="month" aria-label="Billing month" value="2026-10"></forgo-date-picker>
+<forgo-date-picker granularity="year" aria-label="Vintage" value="2026"></forgo-date-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Days that can’t be picked</h3>
+      <p><code>min</code> and <code>max</code> set the ends. <code>disabledDate</code> rules out any others: here, weekends.</p>
+      <template>
+<forgo-date-picker id="delivery" aria-label="Delivery" value="2026-10-12"
+  min="2026-10-05" max="2026-10-30"></forgo-date-picker>
+<script type="module">
+  const weekend = iso => [0, 6].includes(new Date(iso).getUTCDay());
+  document.getElementById('delivery').disabledDate = weekend;
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-date-picker aria-label="Due" value="2026-10-01" format="d MMM yyyy"></forgo-date-picker>
+    </template>
+    <style data-look="Round">
+      --forgo-date-picker-day-radius: 99px;
+      --forgo-date-picker-h: 36px;
+    </style>
+    <style data-look="Poster">
+      --forgo-date-picker-bg: #ffffff;
+      --forgo-date-picker-h: 36px;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the field, change the part you’re at; the day when you’ve just tabbed in. With <kbd>Shift</kbd>, by ten
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In the field, the part before or after, once one is selected. With a plain caret, one character
+      <tr><td><forgo-kbd keys="alt+arrowdown"></forgo-kbd><td>Opens the calendar
+      <tr><td>The arrows<td>In the calendar, move by day and week
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>The first or last day of the week
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd><td>The month before or after. With <kbd>Shift</kbd>, the year
+      <tr><td><kbd>Enter</kbd><td>Accepts what’s typed, or picks the day
+      <tr><td><kbd>Esc</kbd> or <forgo-kbd keys="alt+arrowup"></forgo-kbd><td>Closes the calendar, and goes back to where you opened it from
+    </table>
+  </section>
+</article>

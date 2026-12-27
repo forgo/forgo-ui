@@ -47,6 +47,14 @@ suite('forgo-combobox', api => {
   focusFlowContract(api, popup);
   lifecycleContract(api, popup);
 
+  test('the placeholder shows from the start, and follows the attribute', async ({ mount, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="City" placeholder="A city"></forgo-combobox>');
+    const field = host.shadowRoot.querySelector('input');
+    await expect(() => field.placeholder).toBe('A city');
+    host.setAttribute('placeholder', 'A town');
+    await expect(() => field.placeholder).toBe('A town');
+  });
+
   test('typing filters, opens, and highlights the match', async ({ mount, user, expect }) => {
     const host = await mount(markup('aria-label="City"'));
     await user.click(field(host));
@@ -313,5 +321,27 @@ suite('forgo-combobox', api => {
     await expect(() => [field(host).value, host.value]).toEqual(['Seattle (SEA)', 'sea']);
     host.value = 'nyc';
     await expect(() => field(host).value).toBe('New York (NYC)');
+  });
+
+  test('highlighting a match keeps the text whole, spaces included', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-combobox aria-label="City"><option>San Francisco</option><option>Seattle</option></forgo-combobox>');
+    await user.click(() => host.shadowRoot.querySelector('.field'));
+    await user.type('fran');
+    const row = () => host.shadowRoot.querySelector('.option');
+    await expect(() => row().innerText).toBe('San Francisco');
+    await expect(() => row().querySelector('mark').textContent).toBe('Fran');
+  });
+
+  test('limit and sort apply to the open list', async ({ mount, expect }) => {
+    const el = await mount('<forgo-combobox aria-label="C"><option>pear</option><option>fig</option><option>apple</option></forgo-combobox>');
+    const rows = () => [...el.shadowRoot.querySelectorAll('[role=option]')].map(o => o.textContent.trim());
+    el.show();
+    await expect(rows).toEqual(['pear', 'fig', 'apple']);
+    el.setAttribute('sort', 'label');
+    await expect(rows).toEqual(['apple', 'fig', 'pear']);
+    el.setAttribute('limit', '1');
+    await expect(() => rows()[0]).toBe('apple');
+    await expect(() => rows().length).toBe(1);
+    el.hide();
   });
 });

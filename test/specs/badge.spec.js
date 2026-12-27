@@ -18,14 +18,14 @@ suite('forgo-badge', api => {
   });
 
   test('count caps at max and carries a text label for AT', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge count="120" max="99" label="unread messages" color="danger"></forgo-badge>');
+    const host = await mount('<forgo-badge count="120" max="99" label="unread messages" intent="danger"></forgo-badge>');
     await expect(() => host.shadowRoot.querySelector('.count').textContent).toBe('99+');
     await expect(() => host.shadowRoot.querySelector('.sr').textContent).toBe('120 unread messages');
     await expect(() => host.shadowRoot.querySelector('.count').getAttribute('aria-hidden')).toBe('true');
   });
 
   test('dot: a status dot with a label, no visible text', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge dot label="Online" color="success"></forgo-badge>');
+    const host = await mount('<forgo-badge dot label="Online" intent="success"></forgo-badge>');
     await expect(() => host.shadowRoot.querySelector('.dot')).toBeVisible();
     await expect(() => host.shadowRoot.querySelector('.sr').textContent).toBe('Online');
   });
@@ -43,7 +43,17 @@ suite('forgo-badge', api => {
     });
 
   test('solid uses the color as background', async ({ mount, expect }) => {
-    const host = await mount('<forgo-badge variant="solid" color="success">Live</forgo-badge>');
+    const host = await mount('<forgo-badge variant="solid" intent="success">Live</forgo-badge>');
     await expect(() => getComputedStyle(box(host)).backgroundColor).toBe('rgb(34, 197, 94)');
+  });
+
+  test('letters that hang below the line (g, p, y) are not cut off', async ({ mount, expect }) => {
+    await mount('<forgo-badge>gypsy</forgo-badge>');
+    const text = document.querySelector('forgo-badge').shadowRoot.querySelector('.text'), s = getComputedStyle(text), r = text.getBoundingClientRect();
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = pen.measureText('gypsy');
+    /* room below the middle for half the capitals' height and the tails */
+    await expect(() => r.height / 2 >= pen.measureText('H').actualBoundingBoxAscent / 2 + down && r.height >= up + down).toBe(true);
   });
 });

@@ -1,0 +1,73 @@
+<article data-tags="forgo-drawer" data-related="modal layout popover">
+  <h1>Drawer</h1>
+  <p class="doc-lede">
+    A panel that slides in from an edge: of the window, or of any box you put it in. Good for settings, filters and details that need more room
+    than a <a href="?name=popover">popover</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .shop {
+    position: relative; overflow: hidden; width: min(100%, 520px); height: 260px; padding: 16px; box-sizing: border-box;
+    border: 1px solid var(--forgo-border); border-radius: 8px; background: var(--forgo-bg);
+  }
+  .shop p { margin: 12px 0; }
+</style>
+<div class="shop">
+  <forgo-button commandfor="cart" command="--show">Basket (2)</forgo-button>
+  <p>This drawer belongs to this box, so that’s all it covers.</p>
+  <forgo-drawer id="cart" within size="240">
+    <span slot="header">Basket</span>
+    <p>Sourdough, two<br>Olive oil, one</p>
+    <forgo-button slot="footer" full-width variant="solid" intent="accent">Pay €21</forgo-button>
+  </forgo-drawer>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-drawer" data-controls='[{"attr":"within","hide":true}]' data-stage="height: 340px; position: relative; overflow: hidden"
+       data-presets='{"Page stays usable":{"attrs":{"within":"","modal":"false","open":true},"content":"<span slot=\"header\">Settings</span><p>Change anything on the right while it is open. Tab goes on into the page.</p><forgo-switch checked>Email alerts</forgo-switch><forgo-button slot=\"footer\" variant=\"solid\" intent=\"accent\">Save</forgo-button>"},"Blocks the page":{"attrs":{"within":""},"content":"<span slot=\"header\">Settings</span><p>Tab stays in here until you close it: with Esc, the ×, or a click outside.</p><forgo-switch checked>Email alerts</forgo-switch><forgo-button slot=\"footer\" variant=\"solid\" intent=\"accent\">Save</forgo-button>"}}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Opened by a button</h3>
+      <p>The page behind waits, dimmed. Esc, the ×, or a click outside closes it, and any button can with <code>command="--hide"</code>.</p>
+      <template>
+<forgo-button commandfor="settings" command="--show">Settings</forgo-button>
+<forgo-drawer id="settings">
+  <span slot="header">Settings</span>
+  <forgo-switch checked>Email alerts</forgo-switch>
+  <forgo-button slot="footer" variant="solid" intent="accent" commandfor="settings" command="--hide">
+    Save
+  </forgo-button>
+</forgo-drawer>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>While you keep working</h3>
+      <p><code>modal="false"</code> leaves the page usable. <code>slide-from="none"</code> fades it in.</p>
+      <template>
+<forgo-button commandfor="inspect" command="--toggle">Inspect</forgo-button>
+<forgo-drawer id="inspect" modal="false" slide-from="none" size="280" label="Inspector">
+  <p>Scroll the page, press things. This stays.</p>
+</forgo-drawer>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>From below</h3>
+      <p>Any edge will do. <code>persistent</code> means only the × or your code can close it.</p>
+      <template>
+<forgo-button commandfor="share" command="--show">Share</forgo-button>
+<forgo-drawer id="share" side="bottom" size="200" persistent label="Share">
+  <p>Copy the link, or pick someone.</p>
+</forgo-drawer>
+      </template>
+    </div>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>Stays inside, unless it’s <code>modal="false"</code>
+      <tr><td><kbd>Esc</kbd><td>Closes it and returns to what opened it, unless it’s <code>persistent</code>
+    </table>
+  </section>
+</article>

@@ -3,9 +3,10 @@
  * its choices from markup (select family, combobox, segmented, radio-group,
  * slider ticks, color palettes).
  *
- *   readOptions(host, { direct }) → [{ value, label, disabled, selected, description, el }]
+ *   readOptions(host, { direct }) → [{ value, label, disabled, selected, description, group, el }]
  *     label: the `label` attribute, else the trimmed text, else the value
  *     selected: the `selected` attribute (authored default)
+ *     group: its <optgroup>'s label ('' without one)
  *     direct: only child options (default: any descendant, e.g. in <optgroup>)
  *   observeOptions(host, onChange) → stop()   batched (one call per microtask)
  *   splitList('a, b, rgb(1, 2, 3)') → ['a', 'b', 'rgb(1, 2, 3)']
@@ -19,9 +20,10 @@ export function readOptions(host, { direct = false } = {}) {
     return {
       value: el.value,
       label: el.getAttribute('label') || text || el.value,
-      disabled: el.disabled,
+      disabled: el.disabled || (el.parentElement?.localName === 'optgroup' && el.parentElement.disabled),
       selected: el.hasAttribute('selected'),
       description: el.getAttribute('description') || '',
+      group: el.parentElement?.localName === 'optgroup' ? el.parentElement.label : '',
       el,
     };
   });

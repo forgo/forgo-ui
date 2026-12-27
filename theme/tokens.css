@@ -1,202 +1,99 @@
 /* ============================================================================
- * tokens.css — forgo-ui design tokens.
- *   tier-1 primitives (palette + scales) + tier-2 semantic aliases, plus the
- *   [data-theme="light"] remap. Components consume these via var() with literal
- *   fallbacks, so this file is optional but is the one place to retheme.
+ * tokens.css — the forgo-ui theme.
+ *
+ * Write the colors you see at rest, light first and dark second. Hover, press,
+ * tints, borders, focus rings and the text on a color are worked out from them
+ * inside the components (src/shared/look.js), so this list stays short, and
+ * setting any of these on any element re-themes what's inside it.
+ *
+ * Anything worked out can also be set exactly:
+ *   --forgo-<intent>-hover | -active | -soft | -border | -fg | -text
+ *   --forgo-focus-color, -width, -offset, --forgo-hover-bg, --forgo-border-hover,
+ *   --forgo-overlay-bg, --forgo-shadow-sm | -md | -lg, --forgo-syntax-<role>,
+ *   --forgo-tip-bg | -fg (tooltips),
+ *   --forgo-radius-box (anything taller than one line; unset: the control corner, at
+ *   most 12px), --forgo-font-heading, --forgo-tracking (letter spacing),
+ *   --forgo-popup-gap, --forgo-popup-shadow, --forgo-popup-joined-radius | -distance,
+ *   --forgo-match-bg | -fg | -radius | -shadow | -decoration | -weight (found text)
+ * and for one variant only:
+ *   :state(ghost):state(accent) { --forgo-accent-hover: … }
+ *
+ * Components carry these same values as fallbacks, so this file is optional.
  * ========================================================================== */
 
+/* light or dark is the element's color-scheme; [data-theme] sets it for any subtree */
+:root, [data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+
 :root {
-  /* ── typography ──────────────────────────────────────────────────── */
+  /* ── colors ──────────────────────────────────────────────────────── */
+  --forgo-bg:             light-dark(#ffffff, #09090b);
+  --forgo-surface:        light-dark(#f1f1f4, #1a1a1f);   /* controls */
+  --forgo-surface-raised: light-dark(#e7e7ea, #232329);   /* hover, tracks */
+  --forgo-surface-sunken: light-dark(#f9f9fb, #111113);   /* panels, dialogs */
+  --forgo-border:         light-dark(#e0e0e4, #27272a);
+  --forgo-fg:             light-dark(#18181b, #fafafa);
+  --forgo-fg-2:           light-dark(#52525b, #a1a1aa);
+  --forgo-fg-muted:       light-dark(#66666f, #8a8a94);
+
+  /* ── intents ─────────────────────────────────────────────────────── */
+  --forgo-accent:  light-dark(#2563eb, #6d9cff);
+  --forgo-success: light-dark(#16a34a, #22c55e);
+  --forgo-warn:    light-dark(#d97706, #f59e0b);
+  --forgo-danger:  light-dark(#dc2626, #ef4444);
+
+  /* ── how far states move, how strong tints and shadows are ───────── */
+  --forgo-hover-shift: 12%;
+  --forgo-active-shift: 24%;
+  --forgo-soft-strength: 10%;
+  --forgo-shadow-strength: 1;
+
+  /* ── shape ───────────────────────────────────────────────────────── */
+  --forgo-radius-control: 4px;   /* one-line things: buttons, fields */
+  --forgo-radius-panel: 4px;
+  --forgo-border-width: 1px;
+
+  /* ── type ────────────────────────────────────────────────────────── */
   --forgo-font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --forgo-font-mono: "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
-  --forgo-text-2xs: 0.65rem;
-  --forgo-text-xs: 0.6875rem;
-  --forgo-text-sm: 0.8125rem;
-  --forgo-text-base: 0.875rem;
-  --forgo-text-lg: 1.1rem;
-  --forgo-text-xl: 1.5rem;
-
-  /* ── spacing ─────────────────────────────────────────────────────── */
-  --forgo-space-1: 4px;
-  --forgo-space-2: 8px;
-  --forgo-space-3: 12px;
-  --forgo-space-4: 16px;
-  --forgo-space-5: 20px;
-  --forgo-space-6: 24px;
-  --forgo-space-8: 32px;
-
   --forgo-weight-medium: 500;
   --forgo-weight-strong: 600;
 
-  /* ── control sizing (size="sm" | md | "lg") ────────────────────
-     Every inline control shares these heights, so a row of analogous
-     controls at one size aligns. xs is for things that sit *inside* a
-     control (icons, count badges) — never a control's own size. */
-  --forgo-control-h-xs: 20px;
-  --forgo-control-h-sm: 24px;
-  --forgo-control-h: 28px;
-  --forgo-control-h-lg: 36px;
-  /* glyphs (icons) sized to fit the matching control */
+  /* ── motion, disabled, stacking ──────────────────────────────────── */
+  --forgo-transition: 150ms ease;
+  --forgo-transition-slow: 250ms ease;
+  --forgo-disabled-cursor: not-allowed;
+  --forgo-disabled-opacity: 0.5;
+  --forgo-z-overlay: 9999;
+  --forgo-z-dropdown: 10000;
+  --forgo-z-toast: 10001;
+}
+
+/* ── two dials ─────────────────────────────────────────────────────────
+   --forgo-density scales control heights and spacing, --forgo-text-scale all
+   text (never below 12px). Set them on :root or on any [data-theme] element. */
+:root, [data-theme] {
+  --forgo-font-size-2xs:  max(12px, calc(0.75rem * var(--forgo-text-scale, 1)));     /* badges */
+  --forgo-font-size-xs:   max(12px, calc(0.8125rem * var(--forgo-text-scale, 1)));   /* hints, small controls */
+  --forgo-font-size-sm:   max(12px, calc(0.875rem * var(--forgo-text-scale, 1)));    /* controls */
+  --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));        /* reading, large controls */
+  --forgo-font-size-lg:   max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
+  --forgo-font-size-xl:   max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+  --forgo-space-1: calc(4px * var(--forgo-density, 1));
+  --forgo-space-2: calc(8px * var(--forgo-density, 1));
+  --forgo-space-3: calc(12px * var(--forgo-density, 1));
+  --forgo-space-4: calc(16px * var(--forgo-density, 1));
+  --forgo-space-5: calc(20px * var(--forgo-density, 1));
+  --forgo-space-6: calc(24px * var(--forgo-density, 1));
+  --forgo-space-8: calc(32px * var(--forgo-density, 1));
+  /* every inline control shares these heights, so a row of them aligns; xs is
+     for things inside a control (icons, badges) */
+  --forgo-control-h-xs: calc(22px * var(--forgo-density, 1));
+  --forgo-control-h-sm: calc(28px * var(--forgo-density, 1));
+  --forgo-control-h: calc(32px * var(--forgo-density, 1));
+  --forgo-control-h-lg: calc(40px * var(--forgo-density, 1));
   --forgo-glyph-xs: 12px;
   --forgo-glyph-sm: 14px;
   --forgo-glyph-md: 16px;
   --forgo-glyph-lg: 20px;
-
-  /* ── radius / motion ─────────────────────────────────────────────── */
-  --forgo-radius: 4px;          /* panels, cards, dialogs */
-  --forgo-radius-sm: 4px;       /* controls */
-  --forgo-transition: 150ms ease;
-  --forgo-transition-slow: 250ms ease;
-
-  /* ── disabled (every interactive component) ──────────────────────── */
-  --forgo-disabled-cursor: not-allowed;
-  --forgo-disabled-opacity: 0.5;
-
-  /* ── stacking ────────────────────────────────────────────────────── */
-  --forgo-z-overlay: 9999;
-  --forgo-z-dropdown: 10000;
-  --forgo-z-toast: 10001;
-
-}
-
-/* ============================================================================
- * Dark theme (default) — tier-1 color primitives. Also selectable on any
- * subtree with [data-theme="dark"], so a dark island works inside a light page.
- * ========================================================================== */
-:root, [data-theme="dark"] {
-  color-scheme: dark;
-  /* theme-dependent effects */
-  --forgo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --forgo-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --forgo-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --forgo-color-overlay: rgba(0, 0, 0, 0.6);
-  --forgo-focus-ring: 0 0 0 1px #09090b, 0 0 0 3px #6d9cff;
-  --forgo-focus-ring-danger: 0 0 0 1px #09090b, 0 0 0 3px #ef4444;
-  /* ── color: surfaces ─────────────────────────────────────────────── */
-  --forgo-color-bg: #09090b;
-  --forgo-color-bg-1: #111113;
-  --forgo-color-bg-2: #1a1a1f;
-  --forgo-color-bg-3: #232329;
-  --forgo-color-border: #27272a;
-  --forgo-color-border-hover: #3f3f46;
-
-  /* ── color: text ─────────────────────────────────────────────────── */
-  --forgo-color-fg: #fafafa;
-  --forgo-color-fg-2: #a1a1aa;
-  --forgo-color-fg-3: #71717a;
-
-  /* ── color: accents (semantic) ───────────────────────────────────── */
-  --forgo-color-accent: #6d9cff;
-  --forgo-color-accent-hover: #5586f0;
-  --forgo-color-accent-bg: #6d9cff26;
-  --forgo-color-accent-border: #6d9cff40;
-  --forgo-color-success: #22c55e;
-  --forgo-color-success-hover: #16a34e;
-  --forgo-color-success-bg: #22c55e18;
-  --forgo-color-success-border: #22c55e30;
-  --forgo-color-warn: #f59e0b;
-  --forgo-color-warn-hover: #d98707;
-  --forgo-color-warn-bg: #f59e0b18;
-  --forgo-color-warn-border: #f59e0b30;
-  --forgo-color-danger: #ef4444;
-  --forgo-color-danger-hover: #dc2626;
-  --forgo-color-danger-bg: #ef444418;
-  --forgo-color-danger-border: #ef444430;
-  --forgo-color-confidential: #a78bfa;
-  --forgo-color-confidential-bg: #a78bfa18;
-  --forgo-color-confidential-border: #a78bfa40;
-
-}
-
-/* ============================================================================
- * Light theme — remap tokens only. Toggled by theme.js via [data-theme].
- * ========================================================================== */
-[data-theme="light"] {
-  color-scheme: light;
-  --forgo-color-bg: #ffffff;
-  --forgo-color-bg-1: #f9f9fb;
-  --forgo-color-bg-2: #f1f1f4;
-  --forgo-color-bg-3: #e7e7ea;
-  --forgo-color-border: #e0e0e4;
-  --forgo-color-border-hover: #c7c7cd;
-  --forgo-color-fg: #18181b;
-  --forgo-color-fg-2: #52525b;
-  --forgo-color-fg-3: #8a8a93;
-  --forgo-color-accent: #2563eb;
-  --forgo-color-accent-hover: #1d4ed8;
-  --forgo-color-accent-bg: #2563eb1f;
-  --forgo-color-accent-border: #2563eb33;
-  --forgo-color-success: #16a34a;
-  --forgo-color-success-hover: #15803d;
-  --forgo-color-success-bg: #16a34a14;
-  --forgo-color-success-border: #16a34a33;
-  --forgo-color-warn: #d97706;
-  --forgo-color-warn-hover: #b45309;
-  --forgo-color-warn-bg: #d9770614;
-  --forgo-color-warn-border: #d9770633;
-  --forgo-color-danger: #dc2626;
-  --forgo-color-danger-hover: #b91c1c;
-  --forgo-color-danger-bg: #dc262614;
-  --forgo-color-danger-border: #dc262633;
-  --forgo-color-confidential: #7c3aed;
-  --forgo-color-confidential-bg: #7c3aed14;
-  --forgo-color-confidential-border: #7c3aed33;
-  --forgo-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.08);
-  --forgo-shadow-md: 0 2px 8px rgba(24, 24, 27, 0.1);
-  --forgo-shadow-lg: 0 4px 12px rgba(24, 24, 27, 0.14);
-  --forgo-color-overlay: rgba(24, 24, 27, 0.35);
-  --forgo-focus-ring: 0 0 0 1px #ffffff, 0 0 0 3px #2563eb;
-  --forgo-focus-ring-danger: 0 0 0 1px #ffffff, 0 0 0 3px #dc2626;
-}
-
-/* ============================================================================
- * Tier-2 semantic aliases — re-declared on every theme scope so they resolve
- * against *that* scope's tier-1 values (custom properties resolve var() where
- * declared; aliases computed only at :root would leak the page theme into a
- * [data-theme] island).
- * ========================================================================== */
-:root, [data-theme] {
-  /* The vocabulary components actually consume. Each maps a tier-1 primitive,
-     so light mode (which remaps tier-1) flows through with no extra work.
-     Component CSS chains tier-3 → tier-2 → literal, e.g.
-       background: var(--forgo-button-bg, var(--forgo-surface, #1a1a1f)); */
-  --forgo-bg:             var(--forgo-color-bg, #09090b);
-  --forgo-surface:        var(--forgo-color-bg-2, #1a1a1f);   /* control rest */
-  --forgo-surface-2:      var(--forgo-color-bg-3, #232329);   /* hover / raised */
-  --forgo-surface-sunken: var(--forgo-color-bg-1, #111113);   /* panels / dialogs */
-  --forgo-text:           var(--forgo-color-fg, #fafafa);
-  --forgo-text-2:         var(--forgo-color-fg-2, #a1a1aa);
-  --forgo-text-muted:     var(--forgo-color-fg-3, #71717a);
-  --forgo-border:         var(--forgo-color-border, #27272a);
-  --forgo-border-hover:   var(--forgo-color-border-hover, #3f3f46);
-  --forgo-hover-bg:       var(--forgo-color-bg-3, #232329);   /* hover on items, rows, ghost controls */
-  --forgo-overlay-bg:     var(--forgo-color-overlay, rgba(0, 0, 0, 0.6));  /* modal / drawer backdrop */
-
-  --forgo-accent:             var(--forgo-color-accent, #6d9cff);
-  --forgo-accent-hover:       var(--forgo-color-accent-hover, #5586f0);
-  --forgo-accent-fg:          #ffffff;                                   /* text on accent */
-  --forgo-accent-soft:        var(--forgo-color-accent-bg, #6d9cff26);   /* selected / pressed / active */
-  --forgo-accent-soft-border: var(--forgo-color-accent-border, #6d9cff40);
-
-  /* status: base, soft background, soft border, hover (solid) */
-  --forgo-success:        var(--forgo-color-success, #22c55e);
-  --forgo-success-soft:   var(--forgo-color-success-bg, #22c55e18);
-  --forgo-success-border: var(--forgo-color-success-border, #22c55e30);
-  --forgo-success-hover:  var(--forgo-color-success-hover, #16a34e);
-  --forgo-warn:           var(--forgo-color-warn, #f59e0b);
-  --forgo-warn-soft:      var(--forgo-color-warn-bg, #f59e0b18);
-  --forgo-warn-border:    var(--forgo-color-warn-border, #f59e0b30);
-  --forgo-warn-hover:     var(--forgo-color-warn-hover, #d98707);
-  --forgo-danger:         var(--forgo-color-danger, #ef4444);
-  --forgo-danger-soft:    var(--forgo-color-danger-bg, #ef444418);
-  --forgo-danger-border:  var(--forgo-color-danger-border, #ef444430);
-  --forgo-danger-hover:   var(--forgo-color-danger-hover, #dc2626);
-  --forgo-confidential:   var(--forgo-color-confidential, #a78bfa);
-  --forgo-confidential-soft:   var(--forgo-color-confidential-bg, #a78bfa18);
-  --forgo-confidential-border: var(--forgo-color-confidential-border, #a78bfa40);
-
-  --forgo-ring:           var(--forgo-focus-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff);
-  --forgo-ring-danger:    var(--forgo-focus-ring-danger, 0 0 0 1px #09090b, 0 0 0 3px #ef4444);
-  --forgo-radius-control: var(--forgo-radius-sm, 4px);
-  --forgo-radius-panel:   var(--forgo-radius, 4px);
 }

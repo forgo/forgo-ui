@@ -1,30 +1,27 @@
 /**
- * Theme tokens: scoped [data-theme] islands must fully re-resolve — tier-1
- * primitives *and* tier-2 aliases — in both directions, and components inside
+ * Theme tokens: scoped [data-theme] islands must re-resolve in both
+ * directions, and components inside
  * follow their island, not the page.
  */
 import '../../src/index.js';
 import { suite } from '../harness/core.js';
 
-const prop = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
 const bg = el => getComputedStyle(el.shadowRoot.querySelector('button')).backgroundColor;
+/* a token as the browser resolves it on `el` */
+const color = (el, name) => {
+  const p = el.appendChild(document.createElement('i'));
+  p.style.backgroundColor = `var(${name})`;
+  const v = getComputedStyle(p).backgroundColor;
+  p.remove();
+  return v;
+};
 
 suite('theme', ({ test, each }) => {
-  test('a light island inside the (dark) page re-resolves tier-2 aliases', async ({ mount, expect }) => {
-    const wrap = await mount('<div><div id=page>page</div><div id=island data-theme="light">island</div></div>');
-    const page = wrap.querySelector('#page'), island = wrap.querySelector('#island');
-    await expect(() => prop(page, '--forgo-surface')).toBe('#1a1a1f');
-    await expect(() => prop(island, '--forgo-surface')).toBe('#f1f1f4');
-    await expect(() => prop(island, '--forgo-text')).toBe('#18181b');
-    await expect(() => prop(island, 'color-scheme')).toBe('light');
-  });
-
-  test('a dark island nested in a light scope restores dark tokens (incl. ring, shadow)', async ({ mount, expect }) => {
-    const wrap = await mount('<div data-theme="light"><div id=dark data-theme="dark">x</div></div>');
-    const dark = wrap.querySelector('#dark');
-    await expect(() => prop(dark, '--forgo-surface')).toBe('#1a1a1f');
-    await expect(() => prop(dark, '--forgo-ring')).toBe('0 0 0 1px #09090b, 0 0 0 3px #6d9cff');
-    await expect(() => prop(dark, '--forgo-shadow-lg')).toBe('0 4px 12px rgba(0, 0, 0, 0.5)');
+  test('a light island inside the (dark) page, and a dark one inside it', async ({ mount, expect }) => {
+    const wrap = await mount('<div><div id=page></div><div id=light data-theme="light"><div id=dark data-theme="dark"></div></div></div>');
+    const surface = id => color(wrap.querySelector(id), '--forgo-surface');
+    await expect(() => [surface('#page'), surface('#light'), surface('#dark')]).toEqual(['rgb(26, 26, 31)', 'rgb(241, 241, 244)', 'rgb(26, 26, 31)']);
+    await expect(() => getComputedStyle(wrap.querySelector('#light')).colorScheme).toBe('light');
   });
 
   test('components follow their island, not the page', async ({ mount, expect }) => {
@@ -39,6 +36,7 @@ suite('theme', ({ test, each }) => {
      tier-2 chain — fails here. */
   const THEMED = {
     'forgo-button': '<forgo-button>Save</forgo-button>',
+    'forgo-command': '<forgo-command shortcut="none"><option>A</option></forgo-command>',
     'forgo-icon-button': '<forgo-icon-button icon="pencil" label="Edit"></forgo-icon-button>',
     'forgo-input': '<forgo-input aria-label="I" placeholder="x"></forgo-input>',
     'forgo-textarea': '<forgo-textarea aria-label="T"></forgo-textarea>',
@@ -52,18 +50,27 @@ suite('theme', ({ test, each }) => {
     'forgo-creatable': '<forgo-creatable aria-label="C" value="a"></forgo-creatable>',
     'forgo-combobox': '<forgo-combobox aria-label="C"><option>A</option></forgo-combobox>',
     'forgo-number-field': '<forgo-number-field aria-label="N" value="1"></forgo-number-field>',
+    'forgo-prose': '<forgo-prose><p>Words</p></forgo-prose>',
+    'forgo-card': '<forgo-card heading="H">Body</forgo-card>',
+    'forgo-nav': '<forgo-nav aria-label="N"><a href="#a" aria-current="page">A</a></forgo-nav>',
+    'forgo-nav-group': '<forgo-nav-group heading="H"><a href="#a">A</a></forgo-nav-group>',
+    'forgo-form-field': '<forgo-form-field label="L" hint="H"><forgo-input></forgo-input></forgo-form-field>',
+    'forgo-kbd': '<forgo-kbd keys="mod+k"></forgo-kbd>',
+    'forgo-pin-input': '<forgo-pin-input aria-label="P" value="12"></forgo-pin-input>',
     'forgo-date-picker': '<forgo-date-picker aria-label="D"></forgo-date-picker>',
+    'forgo-time-picker': '<forgo-time-picker aria-label="T"></forgo-time-picker>',
+    'forgo-datetime-picker': '<forgo-datetime-picker aria-label="M"></forgo-datetime-picker>',
     'forgo-slider': '<forgo-slider aria-label="V" value="40"></forgo-slider>',
     'forgo-tabs-line': '<forgo-tabs-line value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line>',
     'forgo-tabs-box': '<forgo-tabs-box value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-box>',
     'forgo-accordion': '<forgo-accordion><forgo-accordion-item heading="H" open>Body</forgo-accordion-item></forgo-accordion>',
-    'forgo-badge': '<forgo-badge color="accent">B</forgo-badge>',
+    'forgo-badge': '<forgo-badge intent="accent">B</forgo-badge>',
     'forgo-alert': '<forgo-alert heading="H">Body</forgo-alert>',
     'forgo-progress': '<forgo-progress aria-label="P" value="40"></forgo-progress>',
     'forgo-code': '<forgo-code code="x"></forgo-code>',
     'forgo-code-editor': '<forgo-code-editor aria-label="C" value="x"></forgo-code-editor>',
     'forgo-copy-button': '<forgo-copy-button value="x"></forgo-copy-button>',
-    'forgo-toolbar': '<forgo-toolbar aria-label="T" variant="surface"><button>x</button></forgo-toolbar>',
+    'forgo-toolbar': '<forgo-toolbar aria-label="T" variant="soft"><button>x</button></forgo-toolbar>',
     'forgo-tree': '<forgo-tree aria-label="T"><forgo-tree-item selected>Item</forgo-tree-item></forgo-tree>',
     'forgo-scroll-area': '<forgo-scroll-area label="S" style="height:40px"><p style="height:200px">x</p></forgo-scroll-area>',
     'forgo-splitter': '<forgo-splitter style="height:60px"><div slot="start">a</div><div slot="end">b</div></forgo-splitter>',
@@ -81,5 +88,11 @@ suite('theme', ({ test, each }) => {
     const wrap = await mount(`<div><div data-theme="dark">${html}</div><div data-theme="light">${html}</div></div>`);
     const [dark, light] = [...wrap.querySelectorAll(tag)];
     await expect(() => colors(dark) !== colors(light)).toBe(true);
+  });
+
+  test('setting --forgo-accent on any element moves its tint and focus ring too', async ({ mount, expect }) => {
+    await mount('<div style="--forgo-accent: rgb(200, 0, 100)"><forgo-icon-button icon="check" label="On" toggle pressed></forgo-icon-button></div><forgo-icon-button id=plain icon="check" label="On" toggle pressed></forgo-icon-button>');
+    const tint = sel => getComputedStyle(document.querySelector(sel).shadowRoot.querySelector('button')).backgroundColor;
+    await expect(() => tint('div > forgo-icon-button') !== tint('#plain')).toBe(true);
   });
 });

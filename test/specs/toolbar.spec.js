@@ -21,7 +21,7 @@ suite('forgo-toolbar', api => {
   lifecycleContract(api, { markup: bar() });
 
   a11yContract(api, {
-    variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('variant="surface"') },
+    variants: { default: bar(), vertical: bar('orientation="vertical"'), surface: bar('variant="soft"') },
     role: 'toolbar', name: 'Formatting', focusVisible: false,
   });
 
@@ -123,11 +123,12 @@ suite('forgo-toolbar', api => {
       <input id=q aria-label="Find" value="abc">
       <forgo-segmented id=s aria-label="Case"><option value="a">Aa</option><option value="b">ab</option></forgo-segmented>
       <button id=go type="button">Go</button>
-    </forgo-toolbar>`);
+    </forgo-toolbar><button id=after>after</button>`);
     await user.click('#q');
     await user.press('ArrowLeft');
     await expect($('q')).toBeFocused();
-    await user.press('Tab', { allowFocusLoss: true });   // leaves the toolbar (nothing after it)
+    await user.press('Tab');                              // leaves the toolbar
+    await expect($('after')).toBeFocused();
     await user.click('#go');
     await user.press('ArrowLeft');
     await expect($('s')).toBeFocused();
@@ -158,5 +159,17 @@ suite('forgo-toolbar', api => {
     await expect($('b')).toBeFocused();
     await user.press('End');
     await expect($('late')).toBeFocused();
+  });
+
+  test('a page reset (* { margin: 0; padding: 0 }) leaves its spacing alone', async ({ mount, expect }) => {
+    const wrap = await mount('<div><style>* { margin: 0; padding: 0; }</style><forgo-toolbar variant="soft" aria-label="T"><button>a</button><hr><button>b</button></forgo-toolbar></div>');
+    const bar = wrap.querySelector('forgo-toolbar').shadowRoot.querySelector('.bar');
+    await expect(() => getComputedStyle(bar).paddingTop).toBe('3px');
+    await expect(() => getComputedStyle(wrap.querySelector('hr')).marginLeft).toBe('4px');
+  });
+
+  test('vertical: controls keep their own width', async ({ mount, expect }) => {
+    const wrap = await mount('<div><forgo-toolbar orientation="vertical" aria-label="T"><button id=a style="width:30px">a</button><button style="width:120px">wide</button></forgo-toolbar></div>');
+    await expect(() => wrap.querySelector('#a').offsetWidth).toBe(30);
   });
 });

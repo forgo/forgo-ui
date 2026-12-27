@@ -1,8 +1,8 @@
 /**
  * An inline status message (banner / callout).
  *
- *   <forgo-alert kind="success" heading="Saved">Your changes are live.</forgo-alert>
- *   <forgo-alert kind="danger" heading="Payment failed" dismissible live>
+ *   <forgo-alert intent="success" heading="Saved">Your changes are live.</forgo-alert>
+ *   <forgo-alert intent="danger" heading="Payment failed" dismissible live>
  *     Update your card to continue.
  *     <forgo-button slot="actions" size="sm">Update card</forgo-button>
  *   </forgo-alert>
@@ -13,13 +13,15 @@
  * never to <body>.
  *
  * @tag forgo-alert
- * @attr {'info'|'success'|'warn'|'danger'} [kind=info] - Meaning: sets the icon, the default color and (with live) the role.
- * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|'confidential'} color - Color override (kind keeps the role).
+ * @attr {'solid'|'soft'|'outline'} [variant=soft] - How strong it looks.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What it means: sets the color, the icon and (with live) the role.
+ * @attr {string} color - Any CSS color instead of an intent's; its states and text color are worked out from it.
  * @attr {string} heading - Heading text (or use the heading slot).
  * @attr {boolean} dismissible - Shows a dismiss button.
  * @attr {boolean} live - Announce it: danger/warn → role=alert, others → role=status.
  * @attr {string} icon - Icon name override, or "none".
  * @method dismiss() - Hide it (fires a cancelable dismiss first).
+ * @command --dismiss - Hide it, as its own button does.
  * @event dismiss - About to hide (cancelable — preventDefault keeps it).
  * @slot - The message.
  * @slot heading - Rich heading content.
@@ -33,44 +35,34 @@
  * @cssstate slot-heading - A heading is slotted.
  * @cssstate slot-actions - Actions are slotted.
  */
+import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { renderIcon } from '../icon/registry.js';
 import { neighborTabbable } from '../../shared/tabbables.js';
 import { focusIsWithin } from '../../shared/trigger.js';
+import { intentStyles, own, syncLook, variantStyles } from '../../shared/look.js';
+import { headingFont, panelPad, space } from '../../shared/shape.js';
+import { edge, iconButtonStyles, panel } from '../../shared/kinds.js';
 
-const ICONS = { info: 'info', success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
+const ICONS = { success: 'check-circle', warn: 'alert-triangle', danger: 'x-circle' };
 
 const styles = css`
-  /* kind sets the role and, by default, the color; color overrides the
-     color alone (the library-wide color set) */
-  :host {
-    --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff));
-    --_soft: var(--forgo-accent-soft, #6d9cff26);
-    --_line: var(--forgo-accent-soft-border, #6d9cff40);
-    display: block;
-  }
-  :host([kind="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
-  :host([kind="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
-  :host([kind="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
-  :host([color="success"]) { --_c: var(--forgo-alert-accent, var(--forgo-success, #22c55e)); --_soft: var(--forgo-success-soft, #22c55e18); --_line: var(--forgo-success-border, #22c55e30); }
-  :host([color="warn"]) { --_c: var(--forgo-alert-accent, var(--forgo-warn, #f59e0b)); --_soft: var(--forgo-warn-soft, #f59e0b18); --_line: var(--forgo-warn-border, #f59e0b30); }
-  :host([color="danger"]) { --_c: var(--forgo-alert-accent, var(--forgo-danger, #ef4444)); --_soft: var(--forgo-danger-soft, #ef444418); --_line: var(--forgo-danger-border, #ef444430); }
-  :host([color="accent"]) { --_c: var(--forgo-alert-accent, var(--forgo-accent, #6d9cff)); --_soft: var(--forgo-accent-soft, #6d9cff26); --_line: var(--forgo-accent-soft-border, #6d9cff40); }
-  :host([color="confidential"]) { --_c: var(--forgo-alert-accent, var(--forgo-confidential, #a78bfa)); --_soft: var(--forgo-confidential-soft, #a78bfa18); --_line: var(--forgo-confidential-border, #a78bfa40); }
-  :host([color="neutral"]) { --_c: var(--forgo-alert-accent, var(--forgo-text-2, #a1a1aa)); --_soft: var(--forgo-surface, #1a1a1f); --_line: var(--forgo-border, #27272a); }
+  /* never wider than comfortable reading, nor than the window with room around it */
+  :host { display: block; max-width: min(var(--forgo-alert-max-width, 40rem), 100vw - 2 * var(--forgo-space-4, 16px)); }
+  :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: var(--forgo-alert-soft-border, ${own.line}); }
   :host([hidden]) { display: none; }
   .alert {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start;
-    padding: var(--forgo-alert-pad, 12px 14px);
-    border: 1px solid var(--forgo-alert-border, var(--_line));
-    border-left: 3px solid var(--_c);
-    border-radius: var(--forgo-alert-radius, var(--forgo-radius, 4px));
-    background: var(--forgo-alert-bg, var(--_soft));
-    color: var(--forgo-alert-fg, var(--forgo-text, #fafafa));
-    font-size: var(--forgo-alert-text, var(--forgo-text-sm, 0.8125rem));
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: ${space(4)} ${space(10)}; align-items: start;
+    padding: var(--forgo-alert-pad, ${panelPad(space(12))} ${panelPad(space(14))});
+    border: 0 solid var(--forgo-alert-border, var(--_v-bd)); ${edge(panel)}
+    border-left: var(--forgo-alert-edge-width, 3px) solid var(--_i);
+    border-radius: var(--forgo-alert-radius, var(--forgo-radius-panel, 4px));
+    background: ${panel.finish}, var(--forgo-alert-bg, var(--_v-bg)); box-shadow: var(--forgo-alert-shadow, none);
+    color: var(--forgo-alert-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    font-size: var(--forgo-alert-font-size, var(--forgo-font-size-sm, 0.875rem));
   }
-  .icon { color: var(--_c); line-height: 0; padding-top: 1px; }
+  .icon { color: var(--_i); line-height: 0; align-self: var(--forgo-alert-icon-align, center); }
   .icon svg { width: 16px; height: 16px; }
   :host([icon="none"]) .icon { display: none; }
   :host([icon="none"]) .alert { grid-template-columns: minmax(0, 1fr) auto; }
@@ -78,26 +70,34 @@ const styles = css`
   :host(:not([dismissible])) .alert { grid-template-columns: auto minmax(0, 1fr); }
   :host(:not([dismissible])[icon="none"]) .alert { grid-template-columns: minmax(0, 1fr); }
   :host(:not([heading]):not(:state(slot-heading))) .heading { display: none; }
-  .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; overflow-wrap: anywhere; }
-  .body { color: var(--forgo-text-2, #a1a1aa); line-height: 1.5; overflow-wrap: anywhere; }
-  .actions { display: flex; gap: 8px; margin-top: 8px; }
+  .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; font-family: ${headingFont}; overflow-wrap: anywhere; }
+  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); line-height: 1.5; overflow-wrap: anywhere; }
+  /* past this many lines, an ellipsis: a long message must not take over the page */
+  .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-alert-max-lines, 8); overflow: hidden; }
+  .actions { display: flex; gap: ${space(8)}; margin-top: ${space(8)}; }
   :host(:not(:state(slot-actions))) .actions { display: none; }
+  ${iconButtonStyles('.dismiss')}
   .dismiss {
-    display: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--forgo-radius-control, 4px);
-    background: transparent; color: var(--forgo-text-2, #a1a1aa); cursor: pointer; line-height: 0;
+    display: none;
+    margin: calc(-1 * ${space(5)}) calc(-1 * ${space(7)}) calc(-1 * ${space(5)}) 0;      /* as far from the corner as it is from the top */
+    background: color-mix(in srgb, var(--_i) 10%, transparent); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); cursor: pointer; line-height: 0;
   }
   :host([dismissible]) .dismiss { display: inline-flex; align-items: center; justify-content: center; }
-  .dismiss:hover { background: color-mix(in srgb, var(--_c) 15%, transparent); color: var(--forgo-text, #fafafa); }
-  .dismiss:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
-  .dismiss svg { width: 14px; height: 14px; }
+  .dismiss:hover:not(:disabled) { background: color-mix(in srgb, var(--_i) 22%, transparent); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  /* on a solid color everything takes the one readable text color */
+  :host([variant="solid"]) :is(.alert, .icon, .body, .dismiss) { color: var(--forgo-alert-fg, var(--_v-fg)); }
 `;
 
+/* one sheet, shared by every instance */
+const look = css`${intentStyles()}${variantStyles('soft', { interactive: false })}`;
+const LOOK = { variant: 'soft' };
+
 export class ForgoAlert extends ForgoBase {
-  static observedAttributes = ['kind', 'heading', 'live', 'icon'];
+  static observedAttributes = ['intent', 'variant', 'color', 'heading', 'live', 'icon'];
 
   constructor() {
     super();
-    const root = this.createShadow(styles);
+    const root = this.createShadow([look, styles]);
     root.innerHTML =
       '<div class="alert" part="alert">' +
         '<span class="icon" part="icon" aria-hidden="true"></span>' +
@@ -116,6 +116,7 @@ export class ForgoAlert extends ForgoBase {
     dismiss.addEventListener('click', () => this.dismiss());
     this._internals = this.attachInternals();
     trackSlots(this, this._internals);
+    acceptCommands(this, { '--dismiss': () => this.dismiss() });
   }
 
   connectedCallback() { this._sync(); }
@@ -128,15 +129,16 @@ export class ForgoAlert extends ForgoBase {
   }
 
   _doSync() {
-    const kind = ICONS[this.getAttribute('kind')] ? this.getAttribute('kind') : 'info';
+    syncLook(this, this._internals, LOOK);
+    const intent = this.getAttribute('intent') || 'neutral';
     const icon = this.getAttribute('icon');
-    this._icon.innerHTML = icon === 'none' ? '' : renderIcon(icon || ICONS[kind]); // tenet-ok: registry SVG
+    this._icon.innerHTML = icon === 'none' ? '' : renderIcon(icon || ICONS[intent] || 'info'); // tenet-ok: registry SVG
     const heading = this.getAttribute('heading');
     if (heading != null && !this._headingSlot.assignedNodes().length && this._headingSlot.textContent !== heading)
       this._headingSlot.textContent = heading;
     /* live alerts announce; static ones are named regions */
     if (this.hasAttribute('live')) {
-      this._box.setAttribute('role', kind === 'danger' || kind === 'warn' ? 'alert' : 'status');
+      this._box.setAttribute('role', intent === 'danger' || intent === 'warn' ? 'alert' : 'status');
       this._box.removeAttribute('aria-labelledby');
     } else {
       this._box.setAttribute('role', 'region');
@@ -147,7 +149,7 @@ export class ForgoAlert extends ForgoBase {
     const hasHeading = !!heading || this._headingSlot.assignedNodes().length > 0;
     this._headingEl.hidden = !hasHeading;
     if (!hasHeading) {
-      if (!this.hasAttribute('live')) this._box.setAttribute('aria-label', kind[0].toUpperCase() + kind.slice(1));
+      if (!this.hasAttribute('live')) this._box.setAttribute('aria-label', ICONS[intent] ? intent[0].toUpperCase() + intent.slice(1) : 'Info');
     } else {
       this._box.removeAttribute('aria-label');
     }

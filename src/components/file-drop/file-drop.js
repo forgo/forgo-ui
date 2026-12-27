@@ -22,10 +22,11 @@
  * @attr {number} max-files - Cap (multiple).
  * @attr {string} max-size - "5MB", "500kB" or bytes.
  * @attr {boolean} no-sniff - Trust the browser's type instead of reading each file's first bytes.
- * @attr {string} label - Accessible name of the drop zone.
+ * @attr {string} label - A title above the prompt; also names the drop zone for assistive tech (aria-label names it without showing).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a file to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {File[]} files - The chosen files (also value).
  * @method remove(file) - Remove one (also clear()).
  * @prop {HTMLFormElement|null} form - The owning form.
@@ -36,6 +37,7 @@
  * @slot hint - Under the prompt (default: from accept / max-size).
  * @csspart zone - The drop zone button.
  * @csspart icon - The upload icon.
+ * @csspart label - The title.
  * @csspart prompt - The prompt.
  * @csspart hint - The hint.
  * @csspart list - The chosen files.
@@ -49,55 +51,55 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { checkFile, parseSize } from '../../shared/file-type.js';
 import { units } from '../../shared/format.js';
+import { showInvalid } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { splitList } from '../../shared/options.js';
+import { borderHover, focusRing, rest, soft, text } from '../../shared/look.js';
+import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
+import { iconButtonStyles } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: block; }
   .zone {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${space(6)};
     width: 100%; box-sizing: border-box; margin: 0; font: inherit; text-align: center; cursor: pointer;
-    padding: var(--forgo-file-drop-pad, 20px 16px);
-    color: var(--forgo-file-drop-fg, var(--forgo-text-2, #a1a1aa));
-    background: var(--forgo-file-drop-bg, var(--forgo-surface-sunken, #111113));
-    border: 1.5px dashed var(--forgo-file-drop-border, var(--forgo-border-hover, #3f3f46));
+    padding: var(--forgo-file-drop-pad, ${panelPad(space(20))} ${panelPad(space(16))});
+    color: var(--forgo-file-drop-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
+    background: var(--forgo-file-drop-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)));
+    border: var(--forgo-file-drop-border-width, 1.5px) var(--forgo-file-drop-border-style, dashed) var(--forgo-file-drop-border, ${borderHover});
     border-radius: var(--forgo-file-drop-radius, var(--forgo-radius-panel, 4px));
     transition: background var(--forgo-transition, 150ms ease), border-color var(--forgo-transition, 150ms ease);
   }
-  .zone:hover { background: var(--forgo-file-drop-bg-hover, var(--forgo-surface, #1a1a1f)); }
-  .zone:focus-visible { outline: none; box-shadow: var(--forgo-file-drop-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  .zone:hover { background: var(--forgo-file-drop-bg-hover, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f))); }
+  .zone:focus-visible { ${focusRing()} }
   :host(:state(dragover)) .zone {
-    background: var(--forgo-file-drop-bg-active, var(--forgo-accent-soft, #6d9cff26));
-    border-color: var(--forgo-file-drop-border-active, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-file-drop-bg-over, ${soft('accent')});
+    border-color: var(--forgo-file-drop-border-over, ${rest('accent')});
     border-style: solid;
   }
-  :host(:state(invalid)) .zone { border-color: var(--forgo-file-drop-error-fg, var(--forgo-danger, #ef4444)); }
-  .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-text-muted, #71717a)); }
+  :host(:state(invalid)) .zone { border-color: var(--forgo-file-drop-error-fg, ${rest('danger')}); }
+  .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   .icon svg { width: 22px; height: 22px; }
-  .prompt { font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text, #fafafa); }
-  .hint { font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-text-muted, #71717a)); }
+  .title { font-family: ${headingFont}; font-size: var(--forgo-font-size-sm, 0.875rem); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .title:empty { display: none; }
+  .prompt { font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .hint { font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not(:state(hint))) .hint { display: none; }
-  .list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .list { list-style: none; margin: ${space(8)} 0 0; padding: 0; display: flex; flex-direction: column; gap: ${space(4)}; }
   .list:empty { display: none; }
   .file {
-    display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px 0 10px;
-    border-radius: var(--forgo-radius-control, 4px);
-    background: var(--forgo-file-drop-row-bg, var(--forgo-surface, #1a1a1f));
-    font-size: var(--forgo-text-sm, 0.8125rem); color: var(--forgo-text, #fafafa);
+    display: flex; align-items: center; gap: ${space(8)}; min-height: var(--forgo-control-h, 32px); padding: 0 2px 0 ${space(10)};
+    border-radius: ${radiusBox};
+    background: var(--forgo-file-drop-row-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
+    font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
-  .file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-size { color: var(--forgo-text-muted, #71717a); font-size: var(--forgo-text-xs, 0.6875rem); font-variant-numeric: tabular-nums; }
-  .remove {
-    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
-    border: 0; border-radius: var(--forgo-radius-control, 4px); background: none; cursor: pointer;
-    color: var(--forgo-text-muted, #71717a);
-  }
-  .remove:hover { color: var(--forgo-text, #fafafa); background: var(--forgo-surface-2, #232329); }
-  .remove:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
-  .remove svg { width: 14px; height: 14px; }
-  .errors { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-file-drop-error-fg, var(--forgo-danger, #ef4444)); }
+  .file-name { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+  .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums; }
+  ${iconButtonStyles('.remove', { color: 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))' })}
+  .errors { list-style: none; margin: ${space(6)} 0 0; padding: 0; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-file-drop-error-fg, ${text('danger')}); }
   .errors:empty { display: none; }
   input[type=file] { display: none; }
 `;
@@ -117,10 +119,12 @@ export class ForgoFileDrop extends FormControl {
 
   constructor() {
     super();
+    cutTextTooltips(this);
     const root = this.createShadow(styles);
     root.innerHTML = `
       <button type="button" class="zone" part="zone" aria-describedby="hint">
         <span class="icon" part="icon" aria-hidden="true"></span>
+        <span class="title" part="label"></span>
         <span class="prompt" part="prompt"><slot>Drop files here or <u>browse</u></slot></span>
         <span class="hint" part="hint" id="hint"><slot name="hint"></slot><span class="auto"></span></span>
       </button>
@@ -128,6 +132,7 @@ export class ForgoFileDrop extends FormControl {
       <ul class="list" part="list" aria-label="Chosen files"></ul>
       <ul class="errors" part="errors"></ul>`;
     this._zone = root.querySelector('.zone');
+    this._title = root.querySelector('.title');
     this._input = root.querySelector('input');
     this._list = root.querySelector('.list');
     this._errors = root.querySelector('.errors');
@@ -300,6 +305,7 @@ export class ForgoFileDrop extends FormControl {
     for (const rm of this._list.querySelectorAll('.remove')) rm.disabled = disabled;
     this._input.accept = this.getAttribute('accept') || '';
     this._input.multiple = this.multiple;
+    this._title.textContent = this.getAttribute('label') || '';
     syncLabel(this, this._internals, this._zone, { attr: 'label' });
     const required = this.required;
     this._syncRequired(this._zone);
@@ -311,7 +317,7 @@ export class ForgoFileDrop extends FormControl {
     const missing = required && !this._files.length && !disabled;
     if (missing) this._internals.setValidity({ valueMissing: true }, this.multiple ? 'Please choose at least one file.' : 'Please choose a file.', this._zone);
     else this._internals.setValidity({});
-    setState(this._internals, 'invalid', !!(missing && this._touched));
+    showInvalid(this, this._internals, this._zone, missing && this._touched);
     this._touched ||= this._files.length > 0;
   }
 }

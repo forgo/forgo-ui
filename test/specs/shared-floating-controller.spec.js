@@ -22,10 +22,18 @@ suite('shared/floating-controller', ({ test }) => {
     await expect(() => panel.classList.contains('open')).toBe(false);
   });
 
-  test('matchWidth sizes the panel to the anchor', async ({ mount, expect }) => {
-    const { anchor, panel, fc } = await setup(mount, { matchWidth: true });
+  test('width: the anchor’s, a length, or its content (never narrower than the anchor)', async ({ mount, expect }) => {
+    let width = 'var(--_anchor-w)';
+    const { anchor, panel, fc } = await setup(mount, { width: () => width });
+    const w = el => Math.round(el.getBoundingClientRect().width);
     fc.open();
-    await expect(() => Math.round(panel.getBoundingClientRect().width)).toBe(Math.round(anchor.getBoundingClientRect().width));
+    await expect(() => w(panel)).toBe(w(anchor));
+    width = '300px';
+    fc.reposition();
+    await expect(() => w(panel)).toBe(300);
+    width = 'max-content';
+    fc.reposition();
+    await expect(() => w(panel) >= w(anchor) && w(panel) !== 300).toBe(true);
   });
 
   test('closing with focus inside returns it to the anchor; otherwise leaves it', async ({ mount, expect }) => {
@@ -59,5 +67,38 @@ suite('shared/floating-controller', ({ test }) => {
     panel.querySelector('#inside').focus();
     fc.close();
     await expect(anchor).toBeFocused();
+  });
+
+  test('a panel taller than the room available never covers its anchor', async ({ mount, expect }) => {
+    const { anchor, panel, fc } = await setup(mount);
+    anchor.style.cssText = 'position:fixed;left:40px;top:45vh;margin:0';
+    panel.style.height = '3000px';
+    fc.open();
+    await expect(() => {
+      const a = anchor.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return p.top >= a.bottom || p.bottom <= a.top;
+    }).toBe(true);
+  });
+
+  test('a panel above its anchor stays attached when it shrinks', async ({ mount, expect }) => {
+    const { anchor, panel, fc } = await setup(mount);
+    anchor.style.cssText = 'position:fixed;left:40px;bottom:10px;margin:0';
+    panel.style.height = '200px';
+    fc.open();
+    await expect(() => panel.dataset.placement).toBe('top-start');
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // past the first resize callback
+    panel.style.height = '60px';
+    await expect(() => Math.round(anchor.getBoundingClientRect().top - panel.getBoundingClientRect().bottom)).toBe(2);
+  });
+
+  test('scrolling repositions at most once per frame', async ({ mount, expect }) => {
+    let moves = 0;
+    const { fc } = await setup(mount, { onReposition: () => moves++ });
+    fc.open();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    moves = 0;
+    for (let i = 0; i < 5; i++) window.dispatchEvent(new Event('scroll'));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await expect(moves).toBe(1);
   });
 });

@@ -1,0 +1,71 @@
+<article data-tags="forgo-time-picker" data-related="date-picker datetime-picker">
+  <h1>Time picker</h1>
+  <p class="doc-lede">
+    A time on the clock, with no date and no time zone. Type <code>930</code>, <code>2:30pm</code> or <code>noon</code>, or pick from the list.
+  </p>
+
+  <template class="hero">
+<style>
+  .hours { display: grid; grid-template-columns: auto auto; align-items: center; gap: 12px 24px; font-size: 1.05rem; }
+</style>
+<div class="hours">
+  <span>Monday to Friday</span>
+  <forgo-time-picker size="lg" range aria-label="Monday to Friday" value="09:00/17:30"></forgo-time-picker>
+  <span>Saturday</span>
+  <forgo-time-picker size="lg" range aria-label="Saturday" value="10:00/14:00"></forgo-time-picker>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-time-picker" data-attrs='{"aria-label":"Start","value":"14:30"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>12-hour, every 15 minutes</h3>
+      <p><code>interval</code> sets the times listed. Any time can still be typed.</p>
+      <template>
+<forgo-time-picker aria-label="Start" format="h:mm a" interval="15" value="14:30"></forgo-time-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>To the millisecond</h3>
+      <p>Or the nanosecond. In a fraction, <kbd>↑</kbd> and <kbd>↓</kbd> change the digit before the caret.</p>
+      <template>
+<forgo-time-picker granularity="millisecond" aria-label="Cue" value="14:30:15.250"></forgo-time-picker>
+<forgo-time-picker granularity="nanosecond" aria-label="Trace" value="14:30:15.123456789"></forgo-time-picker>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Shortcuts</h3>
+      <p>Each is a name and what you’d type.</p>
+      <template>
+<forgo-time-picker aria-label="Alarm" value="07:00"
+  presets="Now:now, Lunch:12:30, In an hour:+60min"></forgo-time-picker>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <p>It shares its variables with the <a href="?name=date-picker">date picker</a>, so the two always match.</p>
+    <template>
+<forgo-time-picker aria-label="Start" value="09:30"></forgo-time-picker>
+    </template>
+    <style data-look="Round">--forgo-date-picker-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-date-picker-bg: #ffffff;
+      --forgo-date-picker-h: 36px;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the field, change the part you’re at; the hour when you’ve just tabbed in. With <kbd>Shift</kbd>, by ten
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In the field, the part before or after, once one is selected. With a plain caret, one character
+      <tr><td><forgo-kbd keys="alt+arrowdown"></forgo-kbd><td>Opens the list
+      <tr><td>A number<td>In the list, jumps to that time: 9, 14 or 2:3
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd><td>In the list, a page up or down
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In a range, from the start’s list to the end’s and back
+      <tr><td><kbd>Enter</kbd><td>Accepts what’s typed, or picks the time. In a range, goes on to the end
+      <tr><td><kbd>Esc</kbd> or <forgo-kbd keys="alt+arrowup"></forgo-kbd><td>Closes the list, and goes back to where you opened it from
+    </table>
+  </section>
+</article>

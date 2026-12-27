@@ -1,0 +1,81 @@
+<article data-tags="forgo-creatable" data-related="tags multiselect textarea">
+  <h1>Creatable</h1>
+  <p class="doc-lede">
+    A list of values nobody can know in advance: addresses, ids, domains. Paste a whole column and check each one. For suggestions, use
+    <a href="?name=tags">Tags</a>.
+  </p>
+
+  <template class="hero">
+<style>
+  .allow { display: grid; gap: 8px; width: min(100%, 420px); font-size: 0.95rem; }
+</style>
+<div class="allow">
+  <span id="who">Who can sign in?</span>
+  <forgo-creatable id="domains" size="lg" aria-label="Allowed domains" value="acme.com,acme.dev"
+    placeholder="Add a domain…"></forgo-creatable>
+</div>
+<script type="module">
+  const looksRight = /^([a-z0-9-]+\.)+[a-z]{2,}$/i;
+  document.getElementById('domains').setValidate(text =>
+    (looksRight.test(text) ? null : 'not a domain, like acme.com'));
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-creatable" data-attrs='{"aria-label":"Keywords","placeholder":"Enter values…","value":"alpha,beta"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>What ends an entry</h3>
+      <p><kbd>Enter</kbd> always does. A <code>delimiter</code> does too, as you type it. Pasted lists are split for you.</p>
+      <template>
+<forgo-creatable aria-label="Names" delimiter="," placeholder="ada, grace, linus"></forgo-creatable>
+<forgo-creatable aria-label="Ports" delimiter=" " placeholder="80 443 8080"></forgo-creatable>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Paste a whole list</h3>
+      <p>Copy the column, open the field and paste. Each line becomes an entry, and one that’s already there is skipped.</p>
+      <template>
+<forgo-copy-button value="ada@example.com
+grace@example.com
+linus@example.com">Copy three addresses</forgo-copy-button>
+<forgo-creatable aria-label="Invite" value="grace@example.com" placeholder="Addresses"></forgo-creatable>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Check each entry</h3>
+      <p>Return a message to turn one away. The check may be async, so it can ask a server. Try “admin”.</p>
+      <template>
+<forgo-creatable id="handles" aria-label="Handles" placeholder="Type a handle"></forgo-creatable>
+<script type="module">
+  document.getElementById('handles').setValidate(async text => {
+    await new Promise(done => setTimeout(done, 300)); // your fetch() goes here
+    return text === 'admin' ? 'reserved' : null;
+  }, { debounce: 200 });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-creatable aria-label="Domains" value="acme.com,acme.dev"></forgo-creatable>
+    </template>
+    <style data-look="Round">--forgo-creatable-h: 36px;</style>
+    <style data-look="Poster">
+      --forgo-creatable-bg: #ffffff;
+      --forgo-creatable-pill-bg: #ffd60a;
+      --forgo-creatable-pill-fg: #111111;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td>A letter, <kbd>Enter</kbd>, <kbd>↓</kbd><td>Opens the field to type in; a letter is already the first of the entry
+      <tr><td><kbd>Enter</kbd><td>Adds what’s typed; with nothing typed, closes
+      <tr><td><kbd>Tab</kbd><td>Adds what’s typed and moves on
+      <tr><td><kbd>Backspace</kbd><td>With nothing typed, takes the last entry away
+      <tr><td><kbd>Esc</kbd><td>Closes without adding
+    </table>
+  </section>
+</article>

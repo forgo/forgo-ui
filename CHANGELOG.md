@@ -1,5 +1,208 @@
 # Changelog
 
+## Unreleased (v0.4) — one language for looks
+
+### Breaking renames (no aliases; pre-1.0)
+
+**Attributes**
+
+| Before | After |
+|---|---|
+| button, icon-button `variant="primary"` | `variant="solid" intent="accent"` |
+| button `variant="danger"` / `"success"` / `"warn"` | `variant="solid" intent="danger"` … |
+| icon-button, menu-item `variant="danger"` | `intent="danger"` |
+| badge, slider, tabs, `forgo-level` `color="success"` … | `intent="success"` … (`color` is now any CSS color) |
+| `forgo-alert kind="warn"` | `intent="warn"` (with none, an alert is neutral, not blue) |
+| `forgo-modal danger`, `ForgoConfirm.show(…, { danger: true })` | `intent="danger"`, `{ intent: 'danger' }` |
+| `ForgoToast.show(…, { kind: 'ok' / 'err' / 'info' })` | `{ intent: 'success' / 'danger' }`, or none |
+| toolbar `variant="surface"` | `variant="soft"` |
+| `color="confidential"` | an intent of your own: `[intent="confidential"] { --forgo-intent: #7c3aed; }` |
+
+**Popups** (popover, menus, tooltip, select family, combobox, date-picker, color-swatch, drawer, modal)
+
+| Before | After |
+|---|---|
+| `isOpen`, `open()` / `close()`, `openAt(x, y)` | `open` (property and attribute), `show()` / `hide()` / `toggle()`, `show(x, y)` |
+| `open` / `close` events on some, bubbling | on all of them, not bubbling (like `<dialog>`) |
+| `forgo-modal.open()`, `forgo-drawer.close(value)` | `show()`, `hide(value)` |
+
+**Custom properties**
+
+| Before | After |
+|---|---|
+| `--forgo-text`, `-text-2`, `-text-muted` | `--forgo-fg`, `-fg-2`, `-fg-muted` |
+| `--forgo-text-sm` … (sizes), `--forgo-<tag>-text` | `--forgo-font-size-sm` …, `--forgo-<tag>-font-size` |
+| `--forgo-surface-2` | `--forgo-surface-raised` |
+| `--forgo-color-*` | gone: set the role itself (`--forgo-bg`, `--forgo-accent` …) |
+| `--forgo-accent-soft-border` | `--forgo-accent-border` |
+| `--forgo-focus-ring(-danger)` | `--forgo-ring(-danger)` |
+| `--forgo-radius`, `--forgo-radius-sm` | `--forgo-radius-panel`, `--forgo-radius-control` |
+| `--forgo-code-keyword`, `--forgo-code-editor-keyword` … | `--forgo-syntax-<role>`, one palette for both |
+| `--forgo-date-picker-selected-bg` / `-fg`, `-today` | `-bg-selected` / `-fg-selected`, `-fg-today` |
+| `--forgo-file-drop-*-active`, `--forgo-combobox-option-bg-active` | `-over`, `-highlighted` |
+
+`theme/vocabulary.css` and `theme/forgo-theme.css` are gone: variants work with no stylesheet.
+
+### Theme
+- Colors are `light-dark()` pairs, written once. Hover, press, tint, border, focus ring, shadow and the
+  text on a color are worked out from them (`shared/look.js`), on any element, and can each be set exactly.
+- A pressed look for buttons; `--forgo-hover-shift`, `--forgo-active-shift`, `--forgo-soft-strength`,
+  `--forgo-shadow-strength`, `--forgo-density`, `--forgo-border-width`.
+- Text on every variant, intent and color reaches 4.5:1 at rest, hovered and held. Muted text is a little
+  stronger for the same reason.
+- **Without a stylesheet, components follow the page's `color-scheme`** instead of always being dark.
+
+### Sizes: larger, and never below 12px
+
+| | Before | After |
+|---|---|---|
+| Control (`--forgo-control-h`) | 28px, text 13px | **32px, text 14px** |
+| Small, `sm` | 24px, text 11px | 28px, text 13px |
+| Large, `lg` | 36px, text 14px | 40px, text 16px |
+| Inside controls, `xs` | 20px, text 10.4px | 22px, text 12px |
+| `--forgo-font-size-2xs` … `-xl` | 10.4, 11, 13, 14, 17.6, 24px | 12, 13, 14, 16, 20, 28px |
+
+Close to the old look, still readable:
+
+```css
+:root { --forgo-density: 0.875; --forgo-text-scale: 0.93; }
+```
+
+- `--forgo-text-scale` moves all text, apart from `--forgo-density` (heights and gaps). The 12px floor holds at any setting.
+- Labels and field text are centered by their letters, in any font (`text-box`; where a browser lacks it, as before).
+- `--forgo-radius-control` is for one-line things. What's taller takes `--forgo-radius-box`: the control corner, up to 12px. Panel padding
+  grows with its corner, so nothing is cut off at any radius.
+- New: `--forgo-font-heading`, `--forgo-tracking`. Gaps, padding and rows that were fixed follow density (`shared/shape.js`).
+- `forgo-combobox`: the border is on the new part `control`; `field` is the text input inside it.
+
+### Themes reach the details
+- **Kinds**, a level between "everything" and one component: `--forgo-field-*`, `-panel-*`, `-popup-*`, `-row-*`, `-mark-*`, `-track-*`, and
+  `--forgo-button-*` for every framed button, those inside other components too (`shared/kinds.js`). With none set, nothing changes.
+- **Characters**, the detail work of a look: Flat (porcelain), Tactile (midnight), Print (newsprint). A look file is now complete by itself.
+- Dialogs and drawers take the popup color. Button `-shadow` and the new `-finish` go on solid, outlined and plain buttons only.
+- An outlined icon button is now the plain button's twin.
+- Text on a solid color of middling lightness is always black or white; it could come out gray.
+- **Fonts**: eight free families in `theme/fonts`, each with its license, in eight pairs. A look brings the one or two it uses, and nothing
+  moves when they arrive. Keep `theme/fonts` next to `theme/looks`; the plain theme still uses the reader's own font.
+
+### Focus
+- One line, drawn as an outline, instead of two shadows and a border. Its gap shows what's behind it, nothing that scrolls cuts it off, and
+  high-contrast modes keep it. `--forgo-focus-color`, `-width` and `-offset` set it, for everything or on any element; they replace
+  `--forgo-ring`, `--forgo-ring-danger` and every `--forgo-<tag>-focus-ring` but the fields'.
+- Dividers get a thicker line. The search in a list is its first row, not a box in a box. A radio's ring is on its circle, as a checkbox's is.
+- `default-theme.css` gives your own links and buttons the same focus.
+
+### Date and time pickers, by keyboard
+- Tabbed in, ↑ / ↓ change the day (or the hour), not the year. In an empty field they start from now. ← / → go from part to part.
+- Closing goes back to where you opened it from. Alt+↑ closes too.
+- Shift+Tab from a list of times leaves it: the list around them is no stop of its own.
+- Enter on a day goes on to the times, and on a range's start to its end. In the times: type one to jump to it, Page Up / Down, ← / → across.
+
+### Fixed
+- Drawer: changing `modal` while it's open takes effect at once.
+- Command palette: Tab stays inside it instead of dropping out of the page.
+- Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
+- Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.
+- Creatable: its field looks like every other, and the entry being typed sits level with the rest.
+- Tree: with `selection="none"`, what was selected before no longer looks selected.
+
+### Color picker
+- The color square is never rounded: `--forgo-color-picker-radius` is gone.
+- A copy button (part `copy`, events `copy`, `copy-error`) copies the color as written: hex, `rgb()` or `hsl()`. Pasting a whole color works in any box.
+- `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
+
+### New
+- **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
+- **`forgo-card`**: header, picture (top, bottom or a side), words, footer; `linked` makes all of it its first link.
+- **`forgo-nav`**, **`forgo-nav-group`**: your own links, groups that fold (or open below, in a row). `follow="page"` marks the page you're at,
+  `follow="section"` the part you're reading.
+- `aria-description` and `aria-invalid` on any control reach the element inside that has the focus. Every control can look invalid now.
+  `setError()` and `clearError()` fire `error-change`.
+- **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. **`forgo-kbd`** names keys as
+  the reader's keyboard does. Eight type steps (`shared/type.js`): `--forgo-type-title-size`, `-weight`, `-leading`, `-tracking`, `-case`.
+- **`forgo-pin-input`**: a one-time code or a PIN, one box per character. Paste the code, or the whole message it came in, with any box
+  active; autofill, security keys, `mask`, `group`, `auto-submit`. `shared/one-time-code.js` finds the code.
+- **The docs wear any ready-made look** (the select in the top bar), so every example can be seen in it.
+- Layout: sides slide open and shut; `--forgo-layout-shadow-scrolled` lifts a header while content is under it; `:state(main-scrolled)`.
+- Tabs: `justify="center"`; `justify` and `span` work in columns too, where words now start at the left.
+- **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
+  `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
+- **Theme studio** (`docs/studio.html`): a look is a palette, type, shape, density and contrast, made by hand to suit each other; mix
+  them, be surprised, or fine-tune, with advice that can fix itself. The address is the theme.
+- **Twelve ready-made looks** in `theme/looks/*.css` (`npm run looks` writes them); all 41 palettes on `docs/palettes.html`.
+- The switch's knob turns black on an accent too light to show a white one. The landing page opens with a film: the components
+  playing by themselves while the looks go by.
+- **A page per component** in the docs: `docs/component.html?name=select`, with live examples, four looks, keys and API.
+- The manifest says what every CSS variable falls back to (`default`), read from the code.
+- A select without a search box picks with Space, like a native one. Group headings follow `--forgo-listbox-bg`.
+- **Cut-off text shows itself.** Text a component ends in "…" (buttons, badges, tabs, segmented options, select
+  values and rows, pills, menus, trees, file names) has a tooltip with all of it, on hover or keyboard focus, only
+  while it is cut off. `no-tooltip` turns it off. For your own elements: `cutTextTooltips(table)`.
+- `--forgo-menu-max-width`; a menu is never wider than the window.
+- Fixed: a combobox didn't show its `placeholder` until the attribute changed; markup in a `<forgo-code>`'s
+  `<template>` lost its tags; hidden labels inside a `<forgo-scroll-area>` could widen the page; `forgo-creatable` was documented as splitting on commas by default (it doesn't as you type).
+- Fixed: a popup stayed open when the thing clicked elsewhere stopped the click, so a menu could open on top of an
+  open calendar. Toasts stack in the order they came.
+- **Buttons that need no script:** `<forgo-button commandfor="cart" command="--toggle">`, the web's Invoker Commands API. From
+  forgo-button, forgo-icon-button, forgo-menu-item or a plain `<button>`; `--show`, `--hide` and `--toggle` for every popup,
+  drawer, modal and accordion item, `--toggle-left` / `-right` for a layout, `--dismiss` for an alert.
+- `forgo-modal` has `open`, `hide()`, `toggle()` and `open` / `close` events; `close` carries the answer.
+- **Tested in Firefox too**, with real input: `npm test -- --browser=firefox` (also `edge`, `safari`, `all`). Fixed there: drawers
+  slide out instead of vanishing, long lists no longer jump when a row changes height, text half a pixel too long gets its
+  tooltip, and a scroll area with controls in it isn't an extra Tab stop.
+- Muted text is a touch stronger, so hints on a highlighted row reach 4.5:1 too.
+- **Safari** passes the same tests with scripted input. Fixed there: a long value in a combobox gets its tooltip.
+- **Attributes that were read once are live**, open or not: `placement`, `offset`, `popup-width`, popover's `trigger`,
+  `hover-close-delay` and `label`, input's `type` and `prefix`, textarea's `show-count` and `autogrow`, select's
+  `search`, combobox's `limit` and `sort`.
+- `forgo-code-editor`: many cursors, VS Code's keys and mouse, folding; highlighting from an engine handed to it.
+- **Popups share one engine.** The gap is set per instance (`offset`), component (`--forgo-select-popup-gap`) or
+  theme (`--forgo-popup-gap`); fields and their lists touch by default and join into one shape
+  (`--forgo-popup-joined-radius`, `-joined-distance`). `--forgo-popup-shadow` styles or removes every popup's shadow,
+  which never falls on the field.
+- Hover popovers and tooltips stay open while the pointer crosses the gap to them.
+- **Tabs** `overflow="scroll"` or `"scroll-menu"`: the strip scrolls, and "⋯" lists only what's out of view, as you
+  scroll. Scroll area and tabs share one engine (`shared/overflow-items.js`).
+- Scroll-area buttons sit beside the row, level with it, and page item by item; they replace the scrollbar.
+- Slider `decimals`. `<optgroup>` headings show in select lists, stick to the top, and stay in long ones.
+- Found text looks the same everywhere (combobox, select search; `shared/match.js`), themed by `--forgo-match-*`.
+- Tooltips invert the page's colors (`--forgo-tip-bg` / `-fg`), so they stand out anywhere; they stay inside the window.
+- `forgo-accordion variant="outline | soft"`; tree guide lines; `width` on combobox and number-field.
+- **Dates and times**: `forgo-date-picker` rebuilt, `forgo-time-picker` and `forgo-datetime-picker` added, `range` on each.
+  Type anything ("oct 1", "+3d", "tomorrow 2pm", a pasted timestamp) and see what it becomes; ↑ / ↓ change the part under the
+  caret. `format`, `granularity` (year to nanosecond), `presets`, `time-zone` (UTC by default, always shown), `disabledDate`,
+  jump by month and year. Values stay ISO 8601. The field fits its longest text, or `width`.
+- `time-zone` takes a place, or an offset (`+02:00`, `UTC+2`). Playgrounds show the current value in their markup, and apply as you type.
+- Select family and combobox: `popup-width` (`content`, a length, or the field's), `--forgo-<tag>-popup-width`, `--forgo-popup-width`.
+- **Enter picks as you type** in the select family and combobox. The row Enter would take is marked: `↵` picks and closes,
+  `↵+` picks and stays open. `enter-picks="only | best | none"`: the last match left (default where only options are allowed),
+  the strongest match, or arrows only (default for free text). `close-on="pick | done | never"`.
+  With free text, the typed words get a row of their own, and Backspace right after a pick gives them back.
+- Select family: typing on a closed field searches; select opens at its current choice, and re-picking it isn't a change;
+  multiselect clears the search after a pick; Escape clears the search first; "Everything is selected". Tags stay open after a pick.
+- Slider `tick-labels="all | ends"`; labels that would overlap are left out.
+
+### Fixed
+- A popup opened by your own button (`popover.show()` in a click handler) no longer closes again on that same click.
+- Tabs, segmented options and pills end long text in "…" instead of chopping it.
+- A `locale` that isn't a language tag is ignored instead of throwing.
+- Select with `enableAsync()`: answering a search with `setOptions()` started another one.
+- A slider, progress or meter never changes size as its value gets longer: it keeps room for the widest.
+- Tabs: a wide selected tab could push the "⋯" button out; tabs stretched a grid or flex row instead of overflowing.
+- Popups: a list stayed on screen after its field scrolled away, could cover its field, or came apart from it when it
+  shrank; `offset="0"` was ignored; Escape closed every nested popup at once; `start` / `end` ignored right-to-left.
+- Button and badge labels cut off the tails of g, p, y. Icons now take the color of the text around them.
+- Disabled buttons still reacted to hover and press.
+- Checkbox and radio: centred on their text, with a description too (`--forgo-checkbox-align: start` for the old way).
+- A pinch-zoomed page inside `forgo-layout` could not be panned to its top and bottom.
+- Matching text in a combobox lost its spaces; highlighting was off by one after an emoji.
+- Toolbar and tabs lost their spacing to a page reset (`* { margin: 0; padding: 0 }`).
+- `placeholder` is live on select, multiselect, tags and creatable; `size` works on copy-button; a tab's `value` can be set.
+- The date field was too narrow for a date. Alerts have a maximum width and number of lines.
+
+### Changed
+- `forgo-file-drop label` is shown as a title. `--forgo-accordion-pad` is now `-heading-pad` and `-content-pad`.
+
 ## Unreleased (v0.3)
 
 ### New components

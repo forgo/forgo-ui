@@ -134,8 +134,8 @@ suite('forgo-drawer', api => {
     await expect(() => dialog().open).toBe(true);
     let detail;
     drawer().addEventListener('close', e => { detail = e.detail; });
-    await note('drawer.close("saved")');
-    drawer().close('saved');
+    await note('drawer.hide("saved")');
+    drawer().hide('saved');
     await expect(() => detail).toEqual({ returnValue: 'saved' });
     await expect(drawer()).not.toHaveAttribute('open');
   });
@@ -161,7 +161,7 @@ suite('forgo-drawer', api => {
     await expect(() => [sheet().scrollHeight <= sheet().clientHeight, getComputedStyle(sheet()).overflowY]).toEqual([true, 'hidden']);
     await expect(() => body.scrollHeight > body.clientHeight).toBe(true);           // the body is the one scroller
     await expect(() => getComputedStyle(body).overscrollBehaviorY).toBe('contain');
-    drawer().close();
+    drawer().hide();
   });
 
   test('closing restores the page exactly (no leftover style on <html>)', async (ctx) => {
@@ -190,7 +190,7 @@ suite('forgo-drawer', api => {
     await settle();
     await expect(() => rect(dialog())).toEqual(visible(scroller));
     await expect(() => [Math.round(sheet().getBoundingClientRect().width), rect(sheet())[1]]).toEqual([300, rect(dialog())[1]]);
-    drawer().close();
+    drawer().hide();
   });
 
   test('within="<id>": any element — and it follows that element (resize, scroll)', async ({ mount, expect }) => {
@@ -205,7 +205,7 @@ suite('forgo-drawer', api => {
     await expect(() => rect(dialog())[1]).toBe(visible(target)[1]);
     document.getElementById('scroll').scrollTop = 60;
     await expect(() => rect(dialog())[0]).toBe(visible(target)[0]);
-    drawer().close();
+    drawer().hide();
   });
 
   test('closing slides out inside its region (no jump to the viewport mid-transition)', async ({ mount, expect }) => {
@@ -213,7 +213,7 @@ suite('forgo-drawer', api => {
     drawer().show();
     await settle();
     const region = rect(dialog());
-    drawer().close();
+    drawer().hide();
     await new Promise(r => requestAnimationFrame(r));
     await expect(() => rect(dialog())).toEqual(region);
     await expect(() => rect(sheet())[0]).toBe(region[0]);
@@ -234,7 +234,7 @@ suite('forgo-drawer', api => {
     await expect(() => r.edge(rect(sheet()))).toBe(r.regionEdge(region));
     const full = r.span === 'height' ? region[2] - region[0] : region[1] - region[3];
     await expect(() => Math.round(sheet().getBoundingClientRect()[r.span])).toBe(full);
-    drawer().close();
+    drawer().hide();
   });
 
   test('any region by CSS: --forgo-drawer-inset-* (e.g. an app wiring in the layout\'s published geometry)', async ({ mount, expect }) => {
@@ -243,7 +243,7 @@ suite('forgo-drawer', api => {
     drawer().show();
     await settle();
     await expect(() => [rect(dialog())[0], rect(dialog())[2]]).toEqual([visible(body)[0], visible(body)[2]]);
-    drawer().close();
+    drawer().hide();
   });
 
   test('clicking outside the sheet (the undimmed rest of the page) closes it', async ({ mount, expect }) => {
@@ -260,7 +260,7 @@ suite('forgo-drawer', api => {
     drawer().show();
     await settle();
     await expect(() => [rect(dialog())[0], rect(dialog())[2]]).toEqual([0, document.documentElement.clientHeight]);
-    drawer().close();
+    drawer().hide();
   });
 
   each([
@@ -294,11 +294,35 @@ suite('forgo-drawer', api => {
     await expect(() => document.activeElement?.id).toBe('opener');
   });
 
+  test('modal changed while open: it blocks the page, or lets it go, at once; nobody hears it close', async ({ mount, user, expect }) => {
+    await mount('<button id=out>out</button><forgo-drawer modal="false" label="D"><button id=a>a</button><button id=b>b</button></forgo-drawer><button id=after>after</button>');
+    const d = document.querySelector('forgo-drawer'), dialog = d.shadowRoot.querySelector('dialog'), said = [], at = () => document.activeElement.id;
+    for (const type of ['open', 'close']) d.addEventListener(type, () => said.push(type));
+    d.show();
+    document.getElementById('b').focus();
+    d.setAttribute('modal', 'true');
+    await expect(() => [dialog.matches(':modal'), d.open, at()]).toEqual([true, true, 'b']);
+    await user.press('Tab');
+    await expect(() => d.contains(document.activeElement)).toBe(true);
+    d.setAttribute('modal', 'false');
+    await expect(() => [dialog.matches(':modal'), d.open]).toEqual([false, true]);
+    document.getElementById('b').focus();
+    await user.press('Tab');
+    await expect(() => at()).toBe('after');
+    await new Promise(r => setTimeout(r, 100));
+    await expect(said).toEqual(['open']);
+    document.getElementById('out').focus();
+    d.setAttribute('modal', 'true');
+    await expect(() => d.contains(document.activeElement) || document.activeElement === d).toBe(true);
+    d.hide();
+    await expect(() => said).toEqual(['open', 'close']);
+  });
+
   test('modal="false": focus that already left is not pulled back on close', async ({ mount, user, expect }) => {
     await mount(markup('modal="false"'));
     drawer().show();
     await user.click('#after');
-    drawer().close();
+    drawer().hide();
     await expect(() => document.activeElement?.id).toBe('after');
   });
 
@@ -314,7 +338,7 @@ suite('forgo-drawer', api => {
     await expect(() => d.open).toBe(false);
     d.open = true;
     await expect(() => d.hasAttribute('open')).toBe(true);
-    d.close();
+    d.hide();
   });
 
   test('close-label names the close button; [autofocus] content gets focus', async ({ mount, expect }) => {
@@ -323,7 +347,7 @@ suite('forgo-drawer', api => {
     drawer().show();
     await expect(closeBtn()).toHaveAccessibleName('Schließen');
     await expect(() => document.activeElement?.id).toBe('auto');
-    drawer().close();
+    drawer().hide();
   });
 
   test('stacked modal drawers: the page unlocks only when the last one closes, in any order', async ({ mount, expect }) => {
@@ -332,9 +356,9 @@ suite('forgo-drawer', api => {
     const before = html.getAttribute('style');
     a.show();
     b.show();
-    a.close();
+    a.hide();
     await expect(() => html.style.overflow).toBe('hidden');
-    b.close();
+    b.hide();
     await expect(() => html.getAttribute('style')).toBe(before);
   });
 
@@ -342,11 +366,11 @@ suite('forgo-drawer', api => {
     await mount(`<forgo-drawer><button>x</button></forgo-drawer>`);
     const html = document.documentElement, before = html.getAttribute('style');
     drawer().show();
-    drawer().close();
+    drawer().hide();
     drawer().show();                                          // before the first close event is delivered
     await new Promise(r => setTimeout(r, 50));
     await expect(() => [dialog().open, drawer().hasAttribute('open')]).toEqual([true, true]);
-    drawer().close();
+    drawer().hide();
     await expect(() => html.getAttribute('style')).toBe(before);
   });
 
@@ -362,6 +386,6 @@ suite('forgo-drawer', api => {
     await expect(() => Math.round(sheet().getBoundingClientRect()[r.dim || 'width'])).toBe(want);
     drawer().removeAttribute('size');                                           // back to --forgo-drawer-size
     await expect(() => Math.round(sheet().getBoundingClientRect()[r.dim || 'width'])).toBe(300);
-    drawer().close();
+    drawer().hide();
   });
 });

@@ -1,6 +1,7 @@
 /**
- * Trusted driver (page side). Real input is produced by Chrome itself via the
- * DevTools Protocol, driven from Node (`test/cli.mjs`):
+ * Trusted driver (page side). Real input is produced by the browser itself: Chrome's
+ * DevTools Protocol, or WebDriver in Firefox and Safari (test/browsers.mjs), driven
+ * from Node (`test/cli.mjs`):
  *
  *   page:  window.top.__forgoCdp(JSON.stringify({ id, op, args }))   ← Runtime.addBinding
  *   node:  Input.dispatchMouseEvent / dispatchKeyEvent / Accessibility.*
@@ -13,6 +14,8 @@
  * Coordinates arrive in this frame's viewport; they're translated to the top
  * viewport when running inside the visual runner's iframe.
  */
+
+import { syntheticDriver } from './synthetic.js';
 
 /* Bounds a lost reply so it fails the step instead of hanging the run.
    (Known past cause of lost/late input acks: a wrong nativeVirtualKeyCode —
@@ -61,7 +64,19 @@ export function cdpDriver(win = window) {
   };
   const at = (x, y) => { const o = offset(); return { x: x + o.x, y: y + o.y }; };
 
-  return {
+  /* WebDriver has no menu key; and Command would run the browser's own shortcuts (Safari's ⌘I
+     writes an email). Those, and what's pressed with them, are dispatched in the page instead. */
+  const soft = syntheticDriver(win);
+  let command = false;
+  const key = (type, name) => {
+    if (top.__forgoBridge && (command || name === 'ContextMenu' || (name === 'Meta' && top.__forgoBridge.noCommand))) {
+      if (name === 'Meta') command = type === 'keyDown';
+      return soft[type](name);
+    }
+    return call('key', { type, key: name });
+  };
+
+  const driver = {
     name: 'trusted',
     trusted: true,
     move: (x, y) => call('mouse', { type: 'mouseMoved', ...at(x, y) }),
@@ -73,8 +88,8 @@ export function cdpDriver(win = window) {
       await call('mouse', { type: 'mousePressed', ...at(x, y), button: 'right', clickCount: 1 });
       await call('mouse', { type: 'mouseReleased', ...at(x, y), button: 'right', clickCount: 1 });
     },
-    keyDown: key => call('key', { type: 'keyDown', key }),
-    keyUp: key => call('key', { type: 'keyUp', key }),
+    keyDown: name => key('keyDown', name),
+    keyUp: name => key('keyUp', name),
     type: text => call('type', { text }),
 
     /** { role, name, description, properties: { disabled, focusable, checked, expanded, … }, ignored } */
@@ -83,6 +98,8 @@ export function cdpDriver(win = window) {
       try { return await call('ax'); } finally { top.__forgoAxTarget = null; }
     },
 
-    reset: () => call('reset'),
+    async reset() { command = false; await soft.reset(); await call('reset'); },
   };
+  if (top.__forgoBridge?.noTree) delete driver.ax;      // the checks then read ElementInternals, as the synthetic driver's do
+  return driver;
 }

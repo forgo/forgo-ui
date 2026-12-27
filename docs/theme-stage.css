@@ -1,0 +1,17 @@
+/* the components a theme is shown on: landing page and studio */
+.st { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; align-items: start; }
+.st > forgo-card { --forgo-card-pad: var(--forgo-space-5); }
+.st-col { display: flex; flex-direction: column; gap: var(--forgo-space-3); color: var(--forgo-fg); }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--forgo-space-2); }
+.st-pair { display: grid; grid-template-columns: 1fr auto; gap: var(--forgo-space-2); }
+.st-bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+.st-bars i { flex: 1; background: var(--forgo-accent); border-radius: min(var(--forgo-radius-control), 8px) min(var(--forgo-radius-control), 8px) 0 0; }
+.st-lines { display: grid; grid-template-columns: 1fr auto; gap: var(--forgo-space-2); align-items: center; }
+/* a form, small print, and a dense list */
+.st-wide { grid-column: 1 / -1; }
+.st-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: var(--forgo-space-3); }
+.st .st-hint { margin: 0; font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); }
+.st-list { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: var(--forgo-space-3); align-items: center; }
+.st-list > * { min-height: var(--forgo-control-h-sm); display: flex; align-items: center; border-top: var(--forgo-border-width) solid var(--forgo-border); }
+.st-list > * { margin-inline: calc(var(--forgo-space-3) / -2); padding-inline: calc(var(--forgo-space-3) / 2); height: 100%; box-sizing: border-box; }
+.st-list small { font-size: var(--forgo-font-size-xs); color: var(--forgo-fg-muted); }

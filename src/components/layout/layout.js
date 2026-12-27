@@ -52,6 +52,8 @@
  * @attr {boolean} right-collapsed - The right column is collapsed.
  * @method toggle(side, force) - Collapse or restore a side ('left' | 'right'); force true collapses.
  * @method scrollerOf(region) - The scrolling element of 'main', 'left' or 'right'.
+ * @command --toggle-left - Collapse or restore the left side.
+ * @command --toggle-right - Collapse or restore the right side.
  * @event input - A side is being resized (detail { side, size }).
  * @event change - A resize was committed (detail { side, size }).
  * @event toggle - A side collapsed or reopened (detail { side, collapsed }).
@@ -84,7 +86,9 @@
  * @cssstate resizing - A handle is being dragged.
  * @cssstate left-collapsed - The left column is collapsed.
  * @cssstate right-collapsed - The right column is collapsed.
+ * @cssstate main-scrolled - The main column isn't at its top (also left-scrolled, right-scrolled).
  */
+import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { trackSlots, slotHasContent } from '../../shared/slots.js';
 import { setState } from '../../shared/states.js';
@@ -93,6 +97,7 @@ import { insetsOf, insetProps } from '../../shared/insets.js';
 import { frameThrottle } from '../../shared/frame.js';
 import { clamp } from '../../shared/numeric.js';
 import { scrollParents } from '../../shared/positioning.js';
+import { focusLine, rest } from '../../shared/look.js';
 
 const styles = css`
   :host {
@@ -103,8 +108,8 @@ const styles = css`
     /* clip, not hidden: a hidden box is still a scroll container that hash
        navigation / scrollIntoView can scroll — only the column scrollers may */
     box-sizing: border-box; overflow: clip;
-    background: var(--forgo-layout-bg, var(--forgo-bg, #09090b));
-    color: var(--forgo-layout-fg, var(--forgo-text, #fafafa));
+    background: var(--forgo-layout-bg, var(--forgo-bg, light-dark(#ffffff, #09090b)));
+    color: var(--forgo-layout-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   :host([fill="container"]) { position: relative; inset: auto; height: 100%; min-height: 0; }
   :host([hidden]) { display: none; }
@@ -114,8 +119,8 @@ const styles = css`
      item auto-place into its auto-sized track */
   .header { grid-row: 1; } .body { grid-row: 2; } .footer { grid-row: 3; }
   .col-header { grid-row: 1; } .scroller { grid-row: 2; } .col-footer { grid-row: 3; }
-  .header { background: var(--forgo-layout-header-bg, var(--forgo-surface-sunken, #111113)); border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
-  .footer { background: var(--forgo-layout-footer-bg, var(--forgo-surface-sunken, #111113)); border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
+  .header { background: var(--forgo-layout-header-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  .footer { background: var(--forgo-layout-footer-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); border-top: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
   :host(:not(:state(slot-header))) .header, :host(:not(:state(slot-footer))) .footer { display: none; }
 
   /* left | handle | main | handle | right — widths from JS (0 when absent) */
@@ -123,15 +128,16 @@ const styles = css`
     display: grid; min-height: 0; min-width: 0; overflow: clip;
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns:
-      min(var(--_lw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - var(--_rw, 0px) - 2 * var(--_hs))))
+      min(var(--_forgo-lw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - var(--_forgo-rw, 0px) - 2 * var(--_hs))))
       var(--_lh, 0px) minmax(0, 1fr) var(--_rh, 0px)
-      min(var(--_rw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - 2 * var(--_hs))));
+      min(var(--_forgo-rw, 0px), max(0px, calc(100% - var(--forgo-layout-main-min, 240px) - 2 * var(--_hs))));
   }
   .col { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: clip; }
-  .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, #111113)); }
-  .col-header { border-bottom: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
-  .col-footer { border-top: 1px solid var(--forgo-layout-border, var(--forgo-border, #27272a)); }
-  .scroller { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .left, .right { background: var(--forgo-layout-side-bg, var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113))); }
+  .col-header { border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  .col-footer { border-top: var(--forgo-border-width, 1px) solid var(--forgo-layout-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
+  /* no overscroll containment: it would also stop a pinch-zoomed page from panning to its edges */
+  .scroller { min-height: 0; overflow: auto; }
   :host(:not(:state(slot-left-header))) .left > .col-header,
   :host(:not(:state(slot-left-footer))) .left > .col-footer,
   :host(:not(:state(slot-main-header))) .main > .col-header,
@@ -139,10 +145,20 @@ const styles = css`
   :host(:not(:state(slot-right-header))) .right > .col-header,
   :host(:not(:state(slot-right-footer))) .right > .col-footer { display: none; }
   .col[data-collapsed] { visibility: hidden; }
+  /* content passing under a header or over a footer: a theme can lift them (--forgo-layout-shadow-scrolled) */
+  .header, .footer, .col-header, .col-footer { position: relative; z-index: 1; transition: box-shadow var(--forgo-layout-transition, var(--forgo-transition-slow, 250ms ease)); }
+  .col-header, .col-footer { background: inherit; }
+  ${['left', 'main', 'right'].map(r => `:host(:state(${r}-scrolled)) .${r} > .col-header`).join(', ')},
+  :host(:state(main-scrolled):not(:state(slot-main-header))) .header { box-shadow: var(--forgo-layout-shadow-scrolled, none); }
+  /* a side slides open and shut; a column that's new is just there */
+  .body.moves { transition: --_forgo-lw var(--forgo-layout-transition, var(--forgo-transition-slow, 250ms ease)), --_forgo-rw var(--forgo-layout-transition, var(--forgo-transition-slow, 250ms ease)); }
+  .body.moves .col { transition: visibility 0s; }
+  .body.moves .col[data-collapsed] { transition: visibility 0s var(--_out, 200ms); }
+  :host(:state(resizing)) .body.moves { transition: none; }
 
   .handle {
     position: relative; z-index: 1; outline: none; touch-action: none;
-    background: var(--forgo-layout-handle-color, var(--forgo-border, #27272a));
+    background: var(--forgo-layout-handle-color, var(--forgo-border, light-dark(#e0e0e4, #27272a)));
     transition: background var(--forgo-transition, 150ms ease);
   }
   .handle[role="separator"] { cursor: col-resize; }
@@ -151,12 +167,15 @@ const styles = css`
     content: ''; position: absolute; inset: 0 calc((var(--forgo-layout-handle-hit, 9px) - var(--_hs)) / -2);
   }
   .handle[role="separator"]:hover, .handle[data-dragging], .handle[role="separator"]:focus-visible {
-    background: var(--forgo-layout-handle-color-active, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-layout-handle-color-active, ${rest('accent')});
   }
-  .handle:focus-visible { box-shadow: var(--forgo-layout-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff)); }
+  .handle:focus-visible { ${focusLine} }
   :host(:state(resizing)) { user-select: none; cursor: col-resize; }
   @media (prefers-reduced-motion: reduce) { .handle { transition: none; } }
 `;
+
+/* registered, so a width can move from one number to the next */
+for (const name of ['--_forgo-lw', '--_forgo-rw']) { try { CSS.registerProperty({ name, syntax: '<length>', inherits: true, initialValue: '0px' }); } catch { /* already, or not supported: the sides then jump */ } }
 
 const SIDES = ['left', 'right'];
 const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
@@ -167,6 +186,7 @@ export class ForgoLayout extends ForgoBase {
 
   constructor() {
     super();
+    acceptCommands(this, { '--toggle-left': () => this.toggle('left'), '--toggle-right': () => this.toggle('right') });
     this._internals = this.attachInternals();
     const root = this.createShadow(styles);
     /* the published contract lives in its own :host sheet — never in the host's style attribute */
@@ -206,6 +226,10 @@ export class ForgoLayout extends ForgoBase {
     trackSlots(this, this._internals);
     for (const slot of root.querySelectorAll('slot')) slot.addEventListener('slotchange', () => this._sync());
     this._measure = frameThrottle(() => this._publish());
+    for (const region of ['left', 'main', 'right']) {
+      const scroller = this.scrollerOf(region);
+      scroller.addEventListener('scroll', () => setState(this._internals, `${region}-scrolled`, scroller.scrollTop > 0), { passive: true });
+    }
   }
 
   connectedCallback() {
@@ -265,12 +289,15 @@ export class ForgoLayout extends ForgoBase {
       if (collapsed && !wasCollapsed) this._rescueFocus(side);
       colEl.toggleAttribute('data-collapsed', collapsed);
       colEl.inert = collapsed;
-      s.setProperty(`--_${side[0]}w`, present && !collapsed ? `${this._sizeOf(side)}px` : '0px');
+      s.setProperty(`--_forgo-${side[0]}w`, present && !collapsed ? `${this._sizeOf(side)}px` : '0px');
       /* the handle: a border when there's a column, a real separator when resizable (kept while collapsed) */
       s.setProperty(`--_${side[0]}h`, present && (!collapsed || resizable) ? 'var(--_hs)' : '0px');
       this._syncHandle(side, resizable);
       setState(this._internals, `${side}-collapsed`, collapsed);
       if (collapsed !== wasCollapsed && this.isConnected && this._synced) {
+        this._body.classList.add('moves');
+        clearTimeout(this._still);
+        this._still = setTimeout(() => this._body.classList.remove('moves'), 800);
         this.dispatchEvent(new CustomEvent('toggle', { bubbles: true, detail: { side, collapsed } }));
       }
     }

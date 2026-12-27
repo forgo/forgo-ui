@@ -14,13 +14,18 @@
  * outside click closes without stealing focus.
  *
  * @tag forgo-popover
- * @attr {'click'|'hover'|'click hover'} [trigger=click] - What opens it (read once).
- * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom] - Where it opens (read once).
- * @attr {number} [offset=4] - Gap from the trigger in px (read once).
- * @attr {number} [hover-close-delay=150] - Hover mode: ms before closing (read once).
+ * @attr {'click'|'hover'|'click hover'} [trigger=click] - What opens it.
+ * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom] - Where it opens.
+ * @attr {number} offset - Gap from the trigger in px, for this one (default: the theme's, 4).
+ * @attr {number} [hover-close-delay=150] - Hover mode: ms before closing.
  * @attr {string} label - Names the panel as a dialog.
- * @prop {boolean} isOpen - Open.
- * @method show() - Open (also hide(), toggle()).
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @slot - The trigger (first child) and the panel content (the rest).
  * @csspart panel - The floating panel.
  */
@@ -28,28 +33,36 @@ import { css, motionStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded, onFocusLeave } from '../../shared/trigger.js';
+import { popupShadow } from '../../shared/look.js';
+import { panelPad, space } from '../../shared/shape.js';
+import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
+import { hoverIntent } from '../../shared/hover-intent.js';
+import { edge, popup } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-block; }
   .panel {
-    position: fixed; inset: auto; margin: 0; box-sizing: border-box; display: none;
+    display: none;
     z-index: var(--forgo-z-dropdown, 10000);
-    color: var(--forgo-popover-fg, var(--forgo-text, #fafafa));
-    background: var(--forgo-popover-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-popover-border, var(--forgo-border, #27272a));
+    color: var(--forgo-popover-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
+    background: var(--forgo-popover-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
+    border: 0 solid var(--forgo-popover-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-popover-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-popover-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
-    padding: var(--forgo-popover-pad, var(--forgo-space-2, 8px));
+    box-shadow: var(--forgo-popover-shadow, ${popupShadow});
+    padding: var(--forgo-popover-pad, ${panelPad(space(8), 'var(--forgo-popover-radius, var(--forgo-radius-panel, 4px))')});
   }
   .panel.open { display: block; }
 `;
 
 export class ForgoPopover extends HTMLElement {
+  static observedAttributes = ['open', 'label'];
+
   constructor() {
     super();
+    this._internals = this.attachInternals();
     /* manual slotting: first child → trigger slot, the rest → panel slot */
     const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.adoptedStyleSheets = [motionStyles, styles];
+    root.adoptedStyleSheets = [motionStyles, popupStyles, styles];
     root.innerHTML = '<slot></slot><div class="panel" part="panel"><slot></slot></div>';
     [this._triggerSlot, this._contentSlot] = root.querySelectorAll('slot');
     this._panel = root.querySelector('.panel');
@@ -59,20 +72,19 @@ export class ForgoPopover extends HTMLElement {
   connectedCallback() {
     this._assign();
     this._mo.observe(this, { childList: true });
-    if (this._built || !this._trigger) return;
+    if (this._built || !this._trigger) { openOnConnect(this); return; }
     this._built = true;
 
-    const label = this.getAttribute('label');
-    if (label) { this._panel.setAttribute('role', 'dialog'); this._panel.setAttribute('aria-label', label); }
+    this._syncLabel();
 
     whenUpgraded(this._trigger).then(() => {
-      controlOf(this._trigger).setAttribute('aria-expanded', String(this.isOpen));
+      controlOf(this._trigger).setAttribute('aria-expanded', String(this.open));
     });
 
     this._floating = new FloatingController(this._trigger, this._panel, {
-      placement: this.getAttribute('placement') || 'bottom',
-      offset: parseInt(this.getAttribute('offset')) || 4,
-      topLayer: true,
+      host: this, topLayer: true,
+      placement: 'bottom',
+      gap: 'var(--forgo-popover-popup-gap, var(--forgo-popup-gap, 4px))',
       onHide: () => this.hide(),
     });
     this._dismiss = new DismissController({
@@ -80,19 +92,26 @@ export class ForgoPopover extends HTMLElement {
       onDismiss: () => this.hide(),
     });
 
-    const mode = this.getAttribute('trigger') || 'click';
-    if (mode.includes('click')) {
-      this._trigger.addEventListener('click', e => { e.stopPropagation(); this.toggle(); });
-    }
-    if (mode.includes('hover')) {
-      /* the panel is inside this element, so hovering onto it never counts as leaving */
-      let timer;
-      const closeDelay = parseInt(this.getAttribute('hover-close-delay')) || 150;
-      this.addEventListener('mouseenter', () => { clearTimeout(timer); this.show(); });
-      this.addEventListener('mouseleave', () => { clearTimeout(timer); timer = setTimeout(() => this.hide(), closeDelay); });
-    }
+    const on = how => (this.getAttribute('trigger') || 'click').includes(how);
+    this._trigger.addEventListener('click', e => { if (on('click')) { e.stopPropagation(); this.toggle(); } });
+    this._hover = hoverIntent(this, {
+      anchor: () => this._trigger, panel: () => this._panel, when: () => on('hover'),
+      isOpen: () => this.open, show: () => this.show(), hide: () => this.hide(),
+      closeDelay: () => parseInt(this.getAttribute('hover-close-delay'), 10) || 150,
+    });
     /* close when focus leaves the popover (trigger + panel) */
-    onFocusLeave(this, () => { if (this.isOpen) this.hide({ restoreFocus: false }); });
+    onFocusLeave(this, () => { if (this.open) this.hide({ restoreFocus: false }); });
+    openOnConnect(this);
+  }
+
+  attributeChangedCallback(name) {
+    if (!this._built || openAttribute(this, name)) return;
+    this._syncLabel();
+  }
+
+  _syncLabel() {
+    const label = this.getAttribute('label');
+    for (const [k, v] of [['role', 'dialog'], ['aria-label', label]]) if (label) this._panel.setAttribute(k, v); else this._panel.removeAttribute(k);
   }
 
   disconnectedCallback() {
@@ -119,6 +138,7 @@ export class ForgoPopover extends HTMLElement {
   /** @param {{ restoreFocus?: boolean }} [opts] default: restore only if focus was in the panel */
   hide(opts = {}) {
     if (!this._floating || !this._floating.isOpen) return;
+    this._hover?.stop();
     const restore = opts.restoreFocus ?? focusIsWithin(this._panel);
     this._floating.close();
     this._dismiss.disable();
@@ -126,8 +146,7 @@ export class ForgoPopover extends HTMLElement {
     if (restore) controlOf(this._trigger).focus();
   }
 
-  toggle() { this.isOpen ? this.hide() : this.show(); }
-  get isOpen() { return !!this._floating?.isOpen; }
 }
 
+popupApi(ForgoPopover, el => el._floating?.isOpen);
 customElements.define('forgo-popover', ForgoPopover);

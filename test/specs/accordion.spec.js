@@ -143,4 +143,10 @@ suite('forgo-accordion', api => {
     await expect(() => item('Returns')().open).toBe(true);
     await expect(() => host.items.filter(i => i.open).length).toBe(1);
   });
+
+  test('turning single on keeps only the first open section', async ({ mount, expect }) => {
+    const host = await mount('<forgo-accordion><forgo-accordion-item heading="A" open>a</forgo-accordion-item><forgo-accordion-item heading="B" open>b</forgo-accordion-item></forgo-accordion>');
+    host.setAttribute('single', '');
+    await expect(() => host.items.map(i => i.open)).toEqual([true, false]);
+  });
 });

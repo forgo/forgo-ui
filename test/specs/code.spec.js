@@ -13,6 +13,17 @@ suite('forgo-code', api => {
   a11yContract(api, {
     variants: { default: '<forgo-code language="js" code="const a = 1;"></forgo-code>', plain: '<forgo-code code="x" no-copy></forgo-code>' },
   });
+  test('markup in a <template> is shown as source; plain text is never escaped', async ({ mount, expect }) => {
+    const host = await mount(`<div>
+      <forgo-code language="html"><template>
+        <forgo-button disabled>Save</forgo-button>
+      </template></forgo-code>
+      <forgo-code language="js"><template>if (a &lt; b) go();</template></forgo-code></div>`);
+    const [html, js] = host.querySelectorAll('forgo-code');
+    await expect(() => html.code).toBe('<forgo-button disabled>Save</forgo-button>');
+    await expect(() => js.code).toBe('if (a < b) go();');
+  });
+
   test('source from a <template>, dedented; language label; focusable, named region', async ({ mount, expect }) => {
     const host = await mount(`<forgo-code language="js"><template>
         const x = 1;
@@ -111,10 +122,10 @@ if (a.b?.c !== 0x1F && d ?? true) fn(n => n * 2e-3);`;
 
   test('highlight: built-in tokens render as spans; the text is unchanged', async ({ mount, expect }) => {
     const host = await mount('<forgo-code language="html" highlight></forgo-code>');
-    host.setAttribute('code', '<forgo-badge color="accent">New</forgo-badge>');
+    host.setAttribute('code', '<forgo-badge intent="accent">New</forgo-badge>');
     const code = () => host.shadowRoot.querySelector('code');
     await expect(() => code().querySelectorAll('.tok-tag').length).toBe(2);
-    await expect(() => code().textContent).toBe('<forgo-badge color="accent">New</forgo-badge>');
+    await expect(() => code().textContent).toBe('<forgo-badge intent="accent">New</forgo-badge>');
     await expect(() => getComputedStyle(code().querySelector('.tok-attr')).color !== getComputedStyle(code()).color).toBe(true);
   });
 

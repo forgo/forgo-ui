@@ -10,7 +10,7 @@
  *     renderIcon(name),               optional: SVG markup for an item's `icon`
  *   })
  *     .build(items)                  entries from source elements: text = label,
- *                                    [disabled], variant="danger", icon="…";
+ *                                    [disabled], intent="danger", icon="…";
  *                                    <hr> → separator
  *     .start(focusLast)              keyboard on; focus the first/last enabled entry
  *     .stop()                        keyboard off
@@ -21,6 +21,9 @@
  */
 import { RovingFocus } from './roving-focus.js';
 import { Typeahead } from './typeahead.js';
+import { INTENTS, popupShadow, rest } from './look.js';
+import { panelPad, space, trim } from './shape.js';
+import { edge, popup, row, rowStyles } from './kinds.js';
 
 const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
@@ -29,49 +32,55 @@ const sheet = text => { const s = new CSSStyleSheet(); s.replaceSync(text); retu
 export const menuPanelStyles = sheet(`
   /* the panel lives in the owner's shadow root (usually in the top layer) */
   .panel {
-    position: fixed; inset: auto; margin: 0; box-sizing: border-box; color: inherit;
+    color: inherit;
     display: none; flex-direction: column;
-    min-width: var(--forgo-menu-min-width, 160px);
+    min-width: var(--forgo-menu-min-width, 160px); max-width: var(--forgo-menu-max-width, calc(100vw - 16px)); box-sizing: border-box;
     max-height: var(--forgo-menu-max-h, 60vh); overflow-y: auto;
-    padding: var(--forgo-menu-pad, 4px) 0;
-    background: var(--forgo-menu-bg, var(--forgo-surface-sunken, #111113));
-    border: 1px solid var(--forgo-menu-border, var(--forgo-border, #27272a));
+    padding: var(--forgo-menu-pad, ${panelPad(space(4), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}) 0;
+    background: var(--forgo-menu-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
+    border: 0 solid var(--forgo-menu-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-menu-radius, var(--forgo-radius-panel, 4px));
-    box-shadow: var(--forgo-menu-shadow, var(--forgo-shadow-lg, 0 4px 12px rgba(0,0,0,0.5)));
+    box-shadow: var(--forgo-menu-shadow, ${popupShadow});
     z-index: var(--forgo-z-dropdown, 10000);
   }
   .panel.open { display: flex; }
   .forgo-menu-entry {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); flex-shrink: 0;
-    padding: 0 var(--forgo-space-3, 12px); height: var(--forgo-menu-item-h, var(--forgo-control-h, 28px));
-    font-size: var(--forgo-menu-text, var(--forgo-text-sm, 0.8125rem));
-    color: var(--forgo-menu-fg, var(--forgo-text-2, #a1a1aa));
+    padding: 0 ${panelPad(space(12), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}; height: var(--forgo-menu-item-h, var(--forgo-control-h, 32px));
+    font-size: var(--forgo-menu-font-size, var(--forgo-font-size-sm, 0.875rem));
+    color: var(--forgo-menu-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     cursor: pointer; white-space: nowrap; outline: none;
   }
-  .forgo-menu-entry:hover, .forgo-menu-entry.active {
-    background: var(--forgo-menu-bg-hover, var(--forgo-surface-2, #232329));
-    color: var(--forgo-menu-fg-hover, var(--forgo-text, #fafafa));
-  }
+  ${rowStyles('.forgo-menu-entry', { highlighted: '.forgo-menu-entry.active', selected: '.forgo-menu-entry[aria-checked="true"]' })}
+  .forgo-menu-entry:hover, .forgo-menu-entry.active { background: var(--forgo-menu-bg-hover, ${row.bgHighlighted}); color: var(--forgo-menu-fg-hover, ${row.fgHighlighted}); }
   .forgo-menu-entry[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5);
     cursor: var(--forgo-disabled-cursor, not-allowed);
     background: none;
   }
+  .forgo-menu-entry-label { ${trim()} line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; }
   .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
   .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
-  .forgo-menu-entry-danger { color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444)); }
-  .forgo-menu-entry-danger:hover, .forgo-menu-entry-danger.active {
-    background: var(--forgo-menu-bg-danger, var(--forgo-danger-soft, #ef444418));
-    color: var(--forgo-menu-fg-danger, var(--forgo-danger, #ef4444));
-  }
-  .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: 4px 0; background: var(--forgo-menu-border, var(--forgo-border, #27272a)); }
+  /* an entry with an intent or a color of its own */
+  .forgo-menu-entry-colored, .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { color: light-dark(oklch(from var(--_entry) min(l, 0.47) c h), oklch(from var(--_entry) max(l, 0.72) c h)); }
+  .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { background: color-mix(in srgb, var(--_entry) 14%, transparent); }
+  .forgo-menu-sep { height: 1px; flex-shrink: 0; margin: ${space(4)} 0; background: var(--forgo-menu-border, var(--forgo-border, light-dark(#e0e0e4, #27272a))); }
 `);
+
+/* a color (any CSS color), else the intent's; an app's own intent sets --forgo-intent on the item */
+function entryColor(item) {
+  const color = item.getAttribute?.('color'), intent = item.getAttribute?.('intent');
+  if (color && CSS.supports('color', color)) return color;
+  if (!intent || intent === 'neutral') return null;
+  return INTENTS.includes(intent) ? rest(intent) : getComputedStyle(item).getPropertyValue('--forgo-intent').trim() || null;
+}
 
 const isDisabledEntry = el => el.getAttribute('aria-disabled') === 'true';
 
 export class MenuPanel {
   constructor(panel, { onActivate, onClose, renderIcon } = {}) {
     this.panel = panel;
+    panel.tabIndex = -1;                 // long, it scrolls, and a box that scrolls would be a Tab stop of its own
     this.entries = [];
     this._onActivate = onActivate;
     this._renderIcon = renderIcon;
@@ -112,7 +121,8 @@ export class MenuPanel {
       entry.setAttribute('part', 'item');
       entry.tabIndex = -1;
       if (item.hasAttribute('disabled')) entry.setAttribute('aria-disabled', 'true');
-      if (item.getAttribute?.('variant') === 'danger') entry.classList.add('forgo-menu-entry-danger');
+      const color = entryColor(item);
+      if (color) { entry.classList.add('forgo-menu-entry-colored'); entry.style.setProperty('--_entry', color); }
       const iconName = item.getAttribute('icon');
       if (iconName && this._renderIcon) {
         const icon = document.createElement('span');
@@ -121,6 +131,7 @@ export class MenuPanel {
         entry.appendChild(icon);
       }
       const label = document.createElement('span');
+      label.className = 'forgo-menu-entry-label';
       label.textContent = item.textContent.replace(/\s+/g, ' ').trim() || item.getAttribute('value') || '';
       entry.appendChild(label);
       const index = this.entries.length;

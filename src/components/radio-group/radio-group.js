@@ -33,6 +33,9 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
+import { focusRing, rest } from '../../shared/look.js';
+import { radiusBox, trim } from '../../shared/shape.js';
+import { mark } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: block; }
@@ -44,11 +47,12 @@ const styles = css`
   :host([orientation="horizontal"]) .group { flex-direction: row; flex-wrap: wrap; gap: var(--forgo-radio-group-gap, var(--forgo-space-4, 16px)); }
   .option {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: var(--forgo-radio-group-align, center);   /* start: level with the first line */
+    min-height: var(--_size-h, 32px);
     gap: var(--forgo-space-2, 8px);
     cursor: pointer;
     outline: none;
-    border-radius: var(--forgo-radius-control, 4px);
+    border-radius: ${radiusBox};
   }
   .option[aria-disabled="true"] {
     cursor: var(--forgo-disabled-cursor, not-allowed);
@@ -60,26 +64,24 @@ const styles = css`
     box-sizing: border-box;
     width: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
     height: var(--forgo-radio-group-size, var(--_size-glyph, 16px));
-    margin-top: calc((var(--_size-h, 28px) - var(--forgo-radio-group-size, var(--_size-glyph, 16px))) / 2);
-    border: 1.5px solid var(--forgo-radio-group-border, var(--forgo-text-muted, #71717a));
+    border: ${mark.borderWidth} solid var(--forgo-radio-group-border, ${mark.border}); background: ${mark.bg}; box-shadow: ${mark.shadow};
     border-radius: 50%;
     transition: border-color var(--forgo-transition, 150ms ease);
   }
-  .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-text-2, #a1a1aa); }
-  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, var(--forgo-accent, #6d9cff)); }
+  .option:hover:not([aria-disabled="true"]) .dot { border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }
+  :host(:state(invalid)) .dot { border-color: ${rest('danger')}; }
+  .option[aria-checked="true"] .dot { border-color: var(--forgo-radio-group-checked, ${mark.bgChecked}); }
   .option[aria-checked="true"] .dot::after {
     content: '';
     position: absolute;
     inset: calc(var(--forgo-radio-group-size, var(--_size-glyph, 16px)) * 0.19);
     border-radius: 50%;
-    background: var(--forgo-radio-group-checked, var(--forgo-accent, #6d9cff));
+    background: var(--forgo-radio-group-checked, ${mark.bgChecked});
   }
-  .option:focus-visible {
-    box-shadow: var(--forgo-radio-group-focus-ring, var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff));
-  }
-  .text { display: flex; flex-direction: column; gap: 2px; padding-top: calc((var(--_size-h, 28px) - var(--_size-text, 0.8125rem) * 1.3) / 2); }
-  .label { font-size: var(--forgo-radio-group-text, var(--_size-text, 0.8125rem)); color: var(--forgo-text, #fafafa); line-height: 1.3; }
-  .desc { font-size: var(--forgo-text-xs, 0.6875rem); color: var(--forgo-text-muted, #71717a); line-height: 1.4; }
+  .option:focus-visible .dot { ${focusRing()} }
+  .text { display: flex; flex-direction: column; gap: 2px; }
+  .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.875rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; ${trim('0.25em')} }
+  .desc { font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); line-height: 1.4; }
 `;
 
 export class ForgoRadioGroup extends FormControl {
@@ -126,6 +128,7 @@ export class ForgoRadioGroup extends FormControl {
       const dot = document.createElement('span');
       dot.className = 'dot';
       dot.setAttribute('part', 'dot');
+      dot.setAttribute('data-focus-ring', '');
       const text = document.createElement('span');
       text.className = 'text';
       const label = document.createElement('span');

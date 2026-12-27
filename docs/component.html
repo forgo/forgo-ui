@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>forgo/ui</title>
+  <link rel="stylesheet" href="../theme/default-theme.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./docs.css">
+  <link rel="stylesheet" href="./component.css">
+  <script src="./theme.js"></script>
+  <!-- examples import "forgo-ui" as an app would -->
+  <script type="importmap">{ "imports": { "forgo-ui": "../src/index.js", "forgo-ui/": "../src/" } }</script>
+</head>
+
+<body>
+  <!-- One shell for every component: ?name=select loads pages/select.html (see component.js). -->
+  <forgo-layout id="shell" resizable="left" left-size="220" left-min="180" left-max="420" right-size="190">
+    <header slot="header" class="showcase-topbar">
+      <forgo-icon-button id="nav-toggle" commandfor="nav-drawer" command="--toggle" class="showcase-nav-toggle" icon="menu" label="Component navigation"
+                         variant="ghost"></forgo-icon-button>
+      <a class="showcase-brand" href="./index.html">
+        <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
+      </a>
+      <div class="showcase-topbar-actions">
+        <forgo-nav class="top-links" aria-label="Main" orientation="horizontal" variant="ghost">
+          <a href="./studio.html">Theme studio</a>
+        </forgo-nav>
+        <forgo-segmented id="theme-mode" aria-label="Theme" value="system">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </forgo-segmented>
+      </div>
+    </header>
+    <forgo-nav slot="left" class="showcase-nav" aria-label="Components"></forgo-nav>
+    <main class="doc" id="doc"></main>
+    <forgo-nav slot="right" class="doc-toc" aria-label="On this page" follow="section" variant="ghost"></forgo-nav>
+  </forgo-layout>
+  <script type="module" src="./component.js"></script>
+</body>
+
+</html>

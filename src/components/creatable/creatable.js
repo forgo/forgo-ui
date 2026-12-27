@@ -11,9 +11,10 @@
  * @wraps input
  * @attr {string} value - Native: Initial values, delimiter-separated.
  * @attr {string} placeholder - Native: Placeholder text.
- * @attr {string} [delimiter=,] - Commits an entry as it's typed.
+ * @attr {string} delimiter - A character that commits an entry as it's typed (Enter always does), and joins the value (else a comma).
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
+ * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs at least one value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -24,16 +25,26 @@
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The pending text changed.
+ * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @prop {boolean} open - Open.
+ * @method show() - Open.
+ * @method hide() - Close.
+ * @method toggle(force?) - Open or close.
+ * @event open - Opened (doesn't bubble).
+ * @event close - Closed (doesn't bubble).
  * @event change - Values added or removed by the user.
  */
 import { esc } from '../../shared/escape.js';
 import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
-import { FloatingController } from '../../shared/floating-controller.js';
+import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { readText } from '../../shared/clipboard.js';
+import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, comboDropdownStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
+import { cutTextTooltips } from '../../shared/cut-text.js';
 
 /* this component's theming surface → the shared combo trigger styles */
 const vars = css`
@@ -44,7 +55,7 @@ const vars = css`
     --_combo-bg: var(--forgo-creatable-bg);
     --_combo-border-focus: var(--forgo-creatable-border-focus);
     --_combo-focus-ring: var(--forgo-creatable-focus-ring);
-    --_combo-text: var(--forgo-creatable-text);
+    --_combo-text: var(--forgo-creatable-font-size);
     --_combo-fg: var(--forgo-creatable-fg);
     --_combo-placeholder: var(--forgo-creatable-placeholder);
     --_combo-pill-bg: var(--forgo-creatable-pill-bg);
@@ -53,16 +64,18 @@ const vars = css`
 `;
 
 export class ForgoCreatable extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open'];
 
   constructor() {
     super();
+    cutTextTooltips(this);
     this.createShadow(comboTriggerStyles);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {
     syncWidth(this);
+    openOnConnect(this);
     if (this._built) { this._syncState(); return; }
     this._built = true;
     this._values = [];
@@ -70,7 +83,6 @@ export class ForgoCreatable extends FormControl {
     this._validateDebounce = 0;
     this._validateTimer = null;
     this._validateSeq = 0;
-    this._isOpen = false;
     let ph = this.getAttribute('placeholder') || '';
     this._delim = this.getAttribute('delimiter') || '';
 
@@ -93,6 +105,7 @@ export class ForgoCreatable extends FormControl {
     this._ghost.className = 'forgo-combo-pill forgo-creatable-ghost';
     this._ghost.style.display = 'none';
     this._ghost.setAttribute('aria-hidden', 'true');
+    this._ghost.append(Object.assign(document.createElement('span'), { className: 'forgo-combo-pill-text' }));      // built like a real pill, so it sits like one
     this._pillArea.appendChild(this._ghost);
 
     this._phEl = document.createElement('span');
@@ -113,9 +126,9 @@ export class ForgoCreatable extends FormControl {
     /* Dropdown lives in our own shadow root, shown in the top layer. */
     let sr = this.shadowRoot;
     if (!sr.adoptedStyleSheets.includes(comboDropdownStyles))
-      sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, comboDropdownStyles];
+      sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, popupStyles, comboDropdownStyles];
     this._dropdown = document.createElement('div');
-    this._dropdown.className = 'forgo-combo-dropdown';
+    this._dropdown.className = 'forgo-combo-dropdown joins-field';
     let dr = this._dropdown;
     let inputWrap = document.createElement('div');
     inputWrap.className = 'forgo-combo-search';
@@ -123,7 +136,10 @@ export class ForgoCreatable extends FormControl {
     this._input.type = 'text';
     this._input.placeholder = ph;
     this._input.setAttribute('aria-label', 'Add value');
-    inputWrap.appendChild(this._input);
+    let box = document.createElement('div');
+    box.className = 'forgo-combo-search-field';
+    box.append(this._input);
+    inputWrap.appendChild(box);
     dr.appendChild(inputWrap);
 
     this._feedbackEl = document.createElement('div');
@@ -134,48 +150,51 @@ export class ForgoCreatable extends FormControl {
 
     sr.appendChild(this._dropdown);
     this._floating = new FloatingController(this._wrap, this._dropdown, {
-      topLayer: true,
-      placement: 'bottom-start', offset: 2, matchWidth: true,
+      host: this, box: this._wrap, topLayer: true, placement: 'bottom-start',
+      width: () => popupWidth(this, 'var(--forgo-creatable-popup-width, var(--forgo-popup-width, var(--_anchor-w)))'),
+      gap: 'var(--forgo-creatable-popup-gap, var(--forgo-popup-gap, 0px))',
+      onHide: () => this._closeQuiet(),
       restoreFocus: false,   // creatable parks focus on its trigger itself (Tab / Escape / close)
     });
     this._dismiss = new DismissController({
       isInside: t => this.contains(t) || this._dropdown.contains(t),
-      onDismiss: () => this._close(),
+      onDismiss: () => this.hide(),
       escape: false,
     });
 
     /* -- Open/close logic ------------------------------------------ */
     this._trigger.addEventListener('click', e => {
       if (e.target.closest('.forgo-combo-pill-x')) return;
-      this._isOpen ? this._close() : this._open();
+      this.toggle();
     });
     this._trigger.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (!this._isOpen) this._open();
+        if (!this.open) this.show();
       } else if (e.key === 'Escape') {
-        this._close();
-      } else if (!this._isOpen && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (this.open) e.preventDefault();      // ours: an outer popup stays open
+        this.hide();
+      } else if (!this.open && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         /* Type-ahead: printable character opens dropdown and seeds input */
         e.preventDefault();
-        this._open();
+        this.show();
         this._input.value = e.key;
         this._input.dispatchEvent(new Event('input', { bubbles: true }));
-      } else if (!this._isOpen && e.key === 'v' && (e.ctrlKey || e.metaKey)) {
+      } else if (!this.open && e.key === 'v' && (e.ctrlKey || e.metaKey)) {
         /* Ctrl/Cmd+V on trigger: open dropdown and let paste land in input */
         e.preventDefault();
-        this._open();
+        this.show();
         readText().then(text => { if (text) this._commitMulti(text); });
       }
     });
 
     /* Paste on trigger element (fallback for browsers that block clipboard API) */
     this._trigger.addEventListener('paste', e => {
-      if (this._isOpen) return;
+      if (this.open) return;
       e.preventDefault();
       let text = e.clipboardData.getData('text');
       if (text) {
-        this._open();
+        this.show();
         this._commitMulti(text);
       }
     });
@@ -189,7 +208,7 @@ export class ForgoCreatable extends FormControl {
         e.stopPropagation();
         let trimmed = val.trim();
         if (trimmed) this._commit(trimmed);
-        else this._close();
+        else this.hide();
         return;
       }
       if (this._delim && e.key === this._delim) {
@@ -214,7 +233,7 @@ export class ForgoCreatable extends FormControl {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        this._close();
+        this.hide();
         return;
       }
       if (e.key === 'Backspace' && !val && this._values.length) {
@@ -233,8 +252,7 @@ export class ForgoCreatable extends FormControl {
       if (this._delim && v.indexOf(this._delim) !== -1) { this._commitMulti(v); return; }
       /* Update ghost text but clear invalid state until validation resolves */
       let text = v.trim();
-      this._ghost.textContent = text;
-      this._ghost.style.display = this._isOpen ? '' : 'none';
+      this._setGhost(text);
       this._ghost.classList.remove('invalid');
       if (this._validateDebounce > 0) {
         clearTimeout(this._validateTimer);
@@ -259,7 +277,9 @@ export class ForgoCreatable extends FormControl {
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
-    if (this._built) this._syncState();
+    if (!this._built || openAttribute(this, name)) return;
+    if (name === 'placeholder') { this._ph = this._phEl.textContent = this._input.placeholder = this.getAttribute('placeholder') || ''; return; }
+    this._syncState();
   }
 
   /* ── form-associated lifecycle ── */
@@ -301,36 +321,29 @@ export class ForgoCreatable extends FormControl {
 
   /* -- Open/close -------------------------------------------------- */
 
-  _open() {
-    if (this._isOpen || isDisabled(this)) return;
-    this._isOpen = true;
+  show() {
+    if (!this._built || this.open || isDisabled(this)) return;
     this._trigger.setAttribute('aria-expanded', 'true');
-    this._wrap.classList.add('forgo-combo-open');
     this._phEl.style.display = 'none';
-    this._pillArea.style.display = '';
-    this._ghost.style.display = '';
-    this._ghost.textContent = '';
     this._floating.open();
     this._dismiss.enable();
     this._syncFeedback();
     requestAnimationFrame(() => this._input.focus());
   }
 
-  _close() {
-    if (!this._isOpen) return;
+  hide() {
+    if (!this.open) return;
     this._closeQuiet();
     this._trigger.focus();
   }
 
   /* Close without stealing focus -- used by Tab to let browser handle focus order */
   _closeQuiet() {
-    if (!this._isOpen) return;
-    this._isOpen = false;
+    if (!this.open) return;
     this._trigger.setAttribute('aria-expanded', 'false');
-    this._wrap.classList.remove('forgo-combo-open');
     this._floating.close();
     this._dismiss.disable();
-    this._ghost.style.display = 'none';
+    this._setGhost('');
     this._syncPlaceholder();
   }
 
@@ -433,7 +446,7 @@ export class ForgoCreatable extends FormControl {
     this._announce(val + ' removed. ' + this._values.length + ' remaining.');
     /* keep focus where the user is: the entry while open, else the trigger
        (the removed pill's × may have held it) */
-    if (this._isOpen) this._input.focus();
+    if (this.open) this._input.focus();
     else this._trigger.focus();
   }
 
@@ -448,8 +461,8 @@ export class ForgoCreatable extends FormControl {
   _syncPlaceholder() {
     _comboFormSync(this, this._internals, this._values, this._trigger, this._delim || ',');
     let hasPills = this._values.length > 0;
-    this._pillArea.style.display = hasPills ? '' : 'none';
-    if (!this._isOpen) {
+    this._pillArea.style.display = hasPills || this._ghost.style.display !== 'none' ? '' : 'none';
+    if (!this.open) {
       this._phEl.textContent = hasPills ? '' : this._ph;
       this._phEl.style.display = hasPills ? 'none' : '';
     }
@@ -459,10 +472,16 @@ export class ForgoCreatable extends FormControl {
     announce(this._live, text);
   }
 
+  /* what's being typed, as the pill it would become */
+  _setGhost(text) {
+    this._ghost.firstChild.textContent = text;
+    this._ghost.style.display = this.open && text ? '' : 'none';
+    if (this._values.length === 0) this._pillArea.style.display = this._ghost.style.display;
+  }
+
   _syncGhost() {
     let text = this._input.value.trim();
-    this._ghost.textContent = text;
-    this._ghost.style.display = this._isOpen ? '' : 'none';
+    this._setGhost(text);
     /* Ghost reflects invalid state from the feedback area (which handles
        both sync and async validation) plus the local duplicate check */
     let invalid = false;
@@ -561,4 +580,5 @@ export class ForgoCreatable extends FormControl {
 
 }
 
+popupApi(ForgoCreatable, el => el._floating?.isOpen);
 customElements.define('forgo-creatable', ForgoCreatable);

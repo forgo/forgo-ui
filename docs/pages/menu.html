@@ -1,0 +1,81 @@
+<article data-tags="forgo-menu, forgo-menu-item" data-related="context-menu popover select">
+  <h1>Menu</h1>
+  <p class="doc-lede">A list of things to do, behind one button. For the same list on a right-click, see <a href="?name=context-menu">Context menu</a>.</p>
+
+  <template class="hero">
+<style>
+  .doc-row { display: flex; align-items: center; gap: 12px; width: min(100%, 380px); padding: 12px 14px; }
+  .doc-row { border: 1px solid var(--forgo-border); border-radius: 8px; background: var(--forgo-bg); }
+  .doc-row span { flex: 1; font-size: 0.95rem; }
+  .doc-row small { display: block; color: var(--forgo-fg-muted); }
+</style>
+<div class="doc-row">
+  <forgo-icon name="file" size="lg"></forgo-icon>
+  <span>Budget 2027<small id="last">Edited yesterday</small></span>
+  <forgo-menu id="actions">
+    <forgo-icon-button icon="dots-vertical" label="Budget 2027 actions"></forgo-icon-button>
+    <forgo-menu-item icon="pencil">Rename</forgo-menu-item>
+    <forgo-menu-item icon="copy">Duplicate</forgo-menu-item>
+    <forgo-menu-item icon="mail">Send a copy</forgo-menu-item>
+    <hr>
+    <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
+  </forgo-menu>
+</div>
+<script type="module">
+  document.getElementById('actions').addEventListener('click', event => {
+    const item = event.target.closest('forgo-menu-item');
+    if (item) document.getElementById('last').textContent = `You chose “${item.textContent.trim()}”`;
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-menu"
+       data-content='<forgo-icon-button icon="dots-vertical" label="Actions"></forgo-icon-button><forgo-menu-item icon="pencil">Edit</forgo-menu-item><forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Any trigger</h3>
+      <p>The first child opens it. Choosing an item fires <code>click</code> on that item, so listen as you would to a button.</p>
+      <template>
+<forgo-menu placement="bottom-start">
+  <forgo-button>Review<forgo-icon slot="right" name="chevron-down"></forgo-icon></forgo-button>
+  <forgo-menu-item icon="check" intent="success">Approve</forgo-menu-item>
+  <forgo-menu-item icon="x" intent="danger">Send back</forgo-menu-item>
+</forgo-menu>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Can’t be chosen now</h3>
+      <p>Disabled items stay in view, so people know they exist. Keys skip them.</p>
+      <template>
+<forgo-menu placement="bottom-start">
+  <forgo-button>Invoice</forgo-button>
+  <forgo-menu-item icon="mail">Send</forgo-menu-item>
+  <forgo-menu-item icon="undo" disabled>Refund</forgo-menu-item>
+</forgo-menu>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-menu placement="bottom-start"><forgo-button>Actions</forgo-button>
+  <forgo-menu-item icon="pencil">Rename</forgo-menu-item><forgo-menu-item icon="copy">Duplicate</forgo-menu-item>
+  <hr><forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item></forgo-menu>
+    </template>
+    <style data-look="Round">
+      --forgo-menu-pad: 6px;
+      --forgo-menu-item-h: 32px;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd><td>Opens it on the first item; <kbd>↑</kbd> opens it on the last
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd><td>Move through the items
+      <tr><td>Letters<td>Jump to an item by name
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Chooses it
+      <tr><td><kbd>Esc</kbd><td>Closes the menu and returns to the button
+    </table>
+  </section>
+</article>

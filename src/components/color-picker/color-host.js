@@ -31,6 +31,7 @@ export const COLOR_ATTRS = ['value', 'alpha', 'palette', 'eyedropper', 'format',
 export const ColorHost = Base => class extends Base {
   _initColor(container) {
     this._panel = new ColorPanel(container, {
+      host: this,
       onInput: () => { this._touched = true; this._render(); this.dispatchEvent(new Event('input', { bubbles: true })); },
       onChange: () => this.dispatchEvent(new Event('change', { bubbles: true })),
     });

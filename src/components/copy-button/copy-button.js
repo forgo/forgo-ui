@@ -24,20 +24,26 @@
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
+import { trackSlots } from '../../shared/slots.js';
+import { focusRing, text } from '../../shared/look.js';
+import { space, trim } from '../../shared/shape.js';
+import { iconButton } from '../../shared/kinds.js';
 
 const styles = css`
   :host { display: inline-flex; vertical-align: middle; }
   button {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-width: var(--forgo-copy-button-size, var(--_size-h, 28px)); height: var(--forgo-copy-button-size, var(--_size-h, 28px)); padding: 0 6px;
-    border: 0; border-radius: var(--forgo-radius-control, 4px); background: transparent; cursor: pointer;
-    color: var(--forgo-copy-button-fg, var(--forgo-text-2, #a1a1aa)); font: inherit; font-size: var(--forgo-text-xs, 0.6875rem);
+    display: inline-flex; align-items: center; justify-content: center; gap: ${space(6)};
+    min-width: var(--forgo-copy-button-size, var(--_size-h, 32px)); height: var(--forgo-copy-button-size, var(--_size-h, 32px)); padding: 0 ${space(6)};
+    border: 0; border-radius: ${iconButton.radius}; background: transparent; cursor: pointer;
+    color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
-  button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-text, #fafafa)); background: var(--forgo-copy-button-bg-hover, var(--forgo-surface-2, #232329)); }
-  button:focus-visible { outline: none; box-shadow: var(--forgo-ring, 0 0 0 1px #09090b, 0 0 0 3px #6d9cff); }
-  button.done { color: var(--forgo-copy-button-success, var(--forgo-success, #22c55e)); }
+  button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, ${iconButton.bgHover}); }
+  button:focus-visible { ${focusRing()} }
+  button.done { color: var(--forgo-copy-button-success, ${text('success')}); }
   .icon { line-height: 0; }
-  .icon svg { width: 15px; height: 15px; }
+  .text { ${trim()} line-height: 1.4; }
+  :host(:not(:state(slot-default))) .text { display: none; }
+  .icon svg { width: var(--_size-glyph, 16px); height: var(--_size-glyph, 16px); }
 `;
 
 export class ForgoCopyButton extends ForgoBase {
@@ -46,12 +52,14 @@ export class ForgoCopyButton extends ForgoBase {
   constructor() {
     super();
     const root = this.createShadow(styles);
-    root.innerHTML = '<button type="button" part="button"><span class="icon"></span><slot></slot></button><span class="sr" role="status"></span>';
+    root.innerHTML = '<button type="button" part="button"><span class="icon"></span><span class="text"><slot></slot></span></button><span class="sr" role="status"></span>';
     this._btn = root.querySelector('button');
     this._icon = root.querySelector('.icon');
     this._status = root.querySelector('[role=status]');
     this._icon.innerHTML = renderIcon('copy'); // tenet-ok: registry SVG
     this._btn.addEventListener('click', () => this.copy());
+    this._internals = this.attachInternals();
+    trackSlots(this, this._internals);
   }
 
   connectedCallback() { this._sync(); }

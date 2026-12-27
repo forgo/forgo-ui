@@ -124,6 +124,7 @@ export function syntheticDriver(win = window) {
       focusEl(next, { keyboard: true });
       return;
     }
+    if (key.toLowerCase() === 'a' && (mods.has('Meta') || mods.has('Control')) && isTextControl(t)) return t.select();
     if (isTextControl(t) && !t.readOnly && !t.disabled) {
       if (key === 'Enter' && t.localName === 'textarea') return editText(t, 'insertLineBreak', '\n');
       if (k.text && key !== 'Enter' && !mods.has('Control') && !mods.has('Meta')) return editText(t, 'insertText', k.text);

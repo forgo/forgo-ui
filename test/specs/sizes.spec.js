@@ -15,7 +15,10 @@ const BOXES = size => {
     `<forgo-creatable ${s} aria-label="Creatable" width="120"></forgo-creatable>`,
     `<forgo-combobox ${s} aria-label="Combo" width="120"><option>Alpha</option></forgo-combobox>`,
     `<forgo-number-field ${s} aria-label="Number" width="100"></forgo-number-field>`,
+    `<forgo-pin-input ${s} aria-label="Pin" length="3"></forgo-pin-input>`,
     `<forgo-date-picker ${s} aria-label="Date" width="150"></forgo-date-picker>`,
+    `<forgo-time-picker ${s} aria-label="Time" width="90"></forgo-time-picker>`,
+    `<forgo-datetime-picker ${s} aria-label="Moment" width="190"></forgo-datetime-picker>`,
     `<forgo-segmented ${s} aria-label="Seg" values="A,B"></forgo-segmented>`,
     `<forgo-color-swatch ${s} label="Color" value="#6d9cff"></forgo-color-swatch>`,
     `<forgo-copy-button ${s} value="x"></forgo-copy-button>`,
@@ -25,7 +28,7 @@ const ROWS = size => {
   const s = size ? `size="${size}"` : '';
   return [`<forgo-checkbox ${s}>Check</forgo-checkbox>`, `<forgo-switch ${s}>Switch</forgo-switch>`];
 };
-const H = { sm: 24, '': 28, lg: 36 };
+const H = { sm: 28, '': 32, lg: 40 };
 
 suite('sizes', ({ test, each }) => {
   test('size / variant / color are reflecting properties (null or "" removes)', async ({ mount, expect }) => {
@@ -34,7 +37,7 @@ suite('sizes', ({ test, each }) => {
     b.variant = 'primary';
     b.color = 'danger';
     await expect(() => ['size', 'variant', 'color'].map(a => b.getAttribute(a))).toEqual(['sm', 'primary', 'danger']);
-    await expect(() => Math.round(b.getBoundingClientRect().height)).toBe(24);          // the sm control height
+    await expect(() => Math.round(b.getBoundingClientRect().height)).toBe(28);          // the sm control height
     b.setAttribute('size', 'lg');
     await expect(() => b.size).toBe('lg');
     b.size = null;
