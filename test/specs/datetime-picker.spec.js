@@ -81,6 +81,15 @@ suite('forgo-datetime-picker', api => {
     await ctx.expect(() => [h.open, h.value.slice(10), inner().className]).toEqual([false, 'T15:00:00Z', 'field']);
   });
 
+  test('Tab and Shift+Tab go between the calendar and the times, one stop each', async ctx => {
+    const h = await ctx.mount(markup(`aria-label="M" value="${V}"`)), at = () => { const a = h.shadowRoot.activeElement; return a?.dataset?.time ? 'time' : a?.dataset?.date ? 'day' : a?.className; };
+    await open(ctx, h);
+    for (const [key, where] of [['Tab', 'time'], ['Shift+Tab', 'day'], ['Shift+Tab', 'next'], ['Tab', 'day'], ['Tab', 'time'], ['Tab', 'prev'], ['Shift+Tab', 'time']]) {
+      await ctx.user.press(key);
+      await ctx.expect(at).toBe(where);
+    }
+  });
+
   test('a range submits one ISO interval', async ({ mount, expect }) => {
     const form = await mount(`<form>${markup('aria-label="M" name="m" range value="2026-10-01T00:00Z/2026-10-02T00:00Z"')}</form>`);
     await expect(() => new FormData(form).getAll('m')).toEqual(['2026-10-01T00:00:00Z/2026-10-02T00:00:00Z']);

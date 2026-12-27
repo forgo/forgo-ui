@@ -105,6 +105,16 @@ suite('forgo-time-picker', api => {
     await ctx.expect(() => [h.value, h.open]).toEqual(['09:30/17:30', false]);
   });
 
+  test('Tab and Shift+Tab: a list is one stop, and nothing is a trap', async ctx => {
+    const h = await ctx.mount(markup('aria-label="T" range value="09:00/17:00"')), at = () => { const a = h.shadowRoot.activeElement; return a?.dataset?.time ? a.parentElement.dataset.end : a?.className; };
+    await open(ctx, h);
+    await ctx.expect(at).toBe('0');
+    for (const [key, where] of [['Tab', '1'], ['Shift+Tab', '0'], ['Shift+Tab', '1'], ['Shift+Tab', '0'], ['Tab', '1'], ['Tab', '0']]) {
+      await ctx.user.press(key);
+      await ctx.expect(at).toBe(where);
+    }
+  });
+
   test('tabbed in: ↑ / ↓ change the hour', async ({ mount, user, expect }) => {
     const h = await mount(markup('aria-label="T" value="14:30"'));
     field(h).focus();

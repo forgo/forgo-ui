@@ -145,7 +145,7 @@ export class ForgoTabsBase extends HTMLElement {
     this.shadowRoot.adoptedStyleSheets = [...baseSheets, sizeInheritStyles, intentSheet, baseStyles, popupStyles, menuPanelStyles, this.constructor.styleSheet].filter(Boolean);
     this.shadowRoot.innerHTML =
       '<div class="tablist" part="tablist" role="tablist">' +
-      '<div class="strip" part="strip"><slot></slot></div>' +
+      '<div class="strip" part="strip" tabindex="-1"><slot></slot></div>' +
       '<button class="overflow" part="overflow" type="button" ' +
       'aria-haspopup="menu" aria-expanded="false" aria-label="More tabs">⋯</button>' +
       '</div>' +

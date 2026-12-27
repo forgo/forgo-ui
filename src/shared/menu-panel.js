@@ -80,6 +80,7 @@ const isDisabledEntry = el => el.getAttribute('aria-disabled') === 'true';
 export class MenuPanel {
   constructor(panel, { onActivate, onClose, renderIcon } = {}) {
     this.panel = panel;
+    panel.tabIndex = -1;                 // long, it scrolls, and a box that scrolls would be a Tab stop of its own
     this.entries = [];
     this._onActivate = onActivate;
     this._renderIcon = renderIcon;

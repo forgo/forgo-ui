@@ -83,6 +83,7 @@ export class ForgoListbox {
     this.searchInput = null;
     this.viewport = document.createElement('div');
     this.viewport.className = 'forgo-combo-viewport';
+    this.viewport.tabIndex = -1;                        // a box that scrolls would be a Tab stop of its own
     this.viewport.id = this.uid + '-listbox';
     this.viewport.setAttribute('role', 'listbox');
     this._root.appendChild(this.viewport);

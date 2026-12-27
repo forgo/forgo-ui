@@ -168,6 +168,7 @@ export class ForgoCombobox extends FormControl {
     this._panel.setAttribute('part', 'list');
     this._list = document.createElement('div');
     this._list.className = 'listbox';
+    this._list.tabIndex = -1;                           // a box that scrolls would be a Tab stop of its own
     this._list.id = id + '-list';
     this._list.setAttribute('role', 'listbox');
     this._list.setAttribute('part', 'listbox');

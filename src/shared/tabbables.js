@@ -7,7 +7,8 @@
  *   tabbables(root)            → [el, …] in sequential focus order
  *   wrapTab(event, root)       → keep Tab / Shift+Tab cycling inside `root`
  *                                (call from a keydown handler); returns true
- *                                if it moved focus
+ *                                if it moved focus. From something focused that isn't in the
+ *                                order (a box that scrolls, a heading), it goes on from there
  *   neighborTabbable(el, root) → the tabbable after `el` (else before it),
  *                                skipping anything inside `el` — where focus
  *                                should go when `el` is about to disappear
@@ -25,7 +26,8 @@ function isTabbable(el) {
   return el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0;
 }
 
-export function tabbables(root) {
+/* every element inside, in the order Tab would meet it */
+function everything(root) {
   const out = [];
   const walk = node => {
     const kids = node instanceof HTMLSlotElement
@@ -33,11 +35,16 @@ export function tabbables(root) {
       : [...(node.shadowRoot ? node.shadowRoot.children : node.children)];
     for (const k of kids) {
       if (k.localName === 'template' || k.localName === 'script' || k.localName === 'style') continue;
-      if (isTabbable(k)) out.push(k);
+      out.push(k);
       walk(k);
     }
   };
   walk(root);
+  return out;
+}
+
+export function tabbables(root) {
+  const out = everything(root).filter(isTabbable);
   const positive = out.filter(e => e.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex);
   return [...positive, ...out.filter(e => e.tabIndex === 0)];
 }
@@ -53,15 +60,16 @@ export function wrapTab(e, root) {
   if (e.key !== 'Tab') return false;
   const items = tabbables(root);
   if (!items.length) { e.preventDefault(); return true; }
-  const active = deepActive();
-  const first = items[0], last = items[items.length - 1];
-  if (e.shiftKey && (active === first || !items.includes(active))) {
-    e.preventDefault(); last.focus(); return true;
+  const active = deepActive(), at = items.indexOf(active), end = e.shiftKey ? items.length - 1 : 0;
+  let to = null;
+  if (at >= 0) { if (at === (e.shiftKey ? 0 : items.length - 1)) to = items[end]; } else {
+    const all = everything(root), here = all.indexOf(active), order = e.shiftKey ? [...items].reverse() : items;
+    to = (here >= 0 && order.find(n => (e.shiftKey ? all.indexOf(n) < here : all.indexOf(n) > here))) || items[end];
   }
-  if (!e.shiftKey && (active === last || !items.includes(active))) {
-    e.preventDefault(); first.focus(); return true;
-  }
-  return false;
+  if (!to) return false;
+  e.preventDefault();
+  to.focus();
+  return true;
 }
 
 /** Where focus should go when `el` (or something inside it) is about to be removed. */

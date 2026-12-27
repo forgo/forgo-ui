@@ -654,6 +654,7 @@ export class DateField extends FormControl {
       const at = this._sel[end], box = document.createElement('div'), list = document.createElement('div');
       if (range) box.append(Object.assign(document.createElement('h3'), { textContent: name }));
       list.className = 'list';
+      list.tabIndex = -1;                               // its times are the stop: Firefox makes any box that scrolls one too
       list.dataset.end = end;
       list.setAttribute('role', 'listbox');
       list.setAttribute('aria-label', name);
