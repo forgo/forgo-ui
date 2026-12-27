@@ -95,9 +95,11 @@ Close to the old look, still readable:
 ### Date and time pickers, by keyboard
 - Tabbed in, ↑ / ↓ change the day (or the hour), not the year. In an empty field they start from now. ← / → go from part to part.
 - Closing goes back to where you opened it from. Alt+↑ closes too.
+- Shift+Tab from a list of times leaves it: the list around them is no stop of its own.
 - Enter on a day goes on to the times, and on a range's start to its end. In the times: type one to jump to it, Page Up / Down, ← / → across.
 
 ### Fixed
+- Command palette: Tab stays inside it instead of dropping out of the page.
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
 - Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.
 - Creatable: its field looks like every other, and the entry being typed sits level with the rest.

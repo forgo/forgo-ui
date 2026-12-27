@@ -29,6 +29,17 @@ suite('shared/tabbables', ({ test }) => {
     await expect(() => document.activeElement.id).toBe('last');
   });
 
+  test('wrapTab from something outside the order goes on from there, not to the end', async ({ mount, user, expect }) => {
+    const wrap = await mount('<div><button id=a>a</button><div id=mid tabindex="-1"><button id=b>b</button></div><button id=c>c</button></div>'), at = () => document.activeElement.id;
+    wrap.addEventListener('keydown', e => wrapTab(e, wrap));
+    document.getElementById('mid').focus();
+    await user.press('Shift+Tab');
+    await expect(at).toBe('a');
+    document.getElementById('mid').focus();
+    await user.press('Tab');
+    await expect(at).toBe('b');
+  });
+
   test('deepActive descends shadow roots', async ({ mount, expect }) => {
     const host = await mount('<div></div>');
     const root = host.attachShadow({ mode: 'open' });

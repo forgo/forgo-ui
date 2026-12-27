@@ -96,6 +96,28 @@ suite('focus', ({ test, each }) => {
     } finally { own.remove(); }
   }, { timeout: 30000 });
 
+  /* Firefox makes any box that scrolls a stop for Tab: in a list, its rows are the stop */
+  const LONG = Array.from({ length: 60 }, (_, i) => `<option value="${i}">Row ${i}</option>`).join('');
+  const LISTS = {
+    select: `<forgo-select aria-label="s">${LONG}</forgo-select>`, multiselect: `<forgo-multiselect aria-label="m">${LONG}</forgo-multiselect>`, combobox: `<forgo-combobox aria-label="c">${LONG}</forgo-combobox>`, tags: `<forgo-tags aria-label="t">${LONG}</forgo-tags>`,
+    'time-picker': '<forgo-time-picker aria-label="t" range></forgo-time-picker>', 'datetime-picker': '<forgo-datetime-picker aria-label="d" range></forgo-datetime-picker>', command: `<forgo-command>${LONG}</forgo-command>`,
+    menu: `<forgo-menu><button>Go</button>${'<forgo-menu-item>Row</forgo-menu-item>'.repeat(60)}</forgo-menu>`,
+    tabs: `<forgo-tabs-line value="1" overflow="scroll">${Array.from({ length: 30 }, (_, i) => `<forgo-tab value="${i}">Tab number ${i}</forgo-tab>`).join('')}</forgo-tabs-line>`,
+  };
+  each(Object.keys(LISTS).flatMap(name => ['Tab', 'Shift+Tab'].map(key => ({ name, key }))), r => `${r.name}, long: ${r.key} never stops at the box that scrolls`, async ({ mount, user, expect }, { name, key }) => {
+    await mount(`<div style="width:400px"><button id=before>b</button>${LISTS[name]}<button id=after>a</button><button>z</button></div>`);
+    const h = document.querySelector(`forgo-${name === 'tabs' ? 'tabs-line' : name}`), stops = [];
+    if (h.show) h.show(); else h.querySelector('[selected]').focus();
+    await new Promise(r => setTimeout(r, 120));
+    for (let i = 0; i < 7; i++) {
+      const a = deepActive();
+      if (a.id === 'before' || a.id === 'after') break;
+      if (/auto|scroll/.test(getComputedStyle(a).overflowY) && a.localName !== 'textarea') stops.push(a.className);
+      await user.press(key);
+    }
+    await expect(stops).toEqual([]);
+  });
+
   test('one color, width and distance for all of it, on any element', async ({ mount, user, expect }) => {
     const box = await mount('<div style="--forgo-focus-color: rgb(1, 2, 3); --forgo-focus-width: 5px; --forgo-focus-offset: 7px"><button id=first>x</button><forgo-button>B</forgo-button><forgo-checkbox>C</forgo-checkbox><forgo-input aria-label="i"></forgo-input></div>');
     box.firstElementChild.focus();

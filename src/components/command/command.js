@@ -60,6 +60,7 @@ import { lockScroll } from '../../shared/scroll-lock.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { trackSlots } from '../../shared/slots.js';
 import { uid } from '../../shared/ids.js';
+import { wrapTab } from '../../shared/tabbables.js';
 import { overlay, shadow } from '../../shared/look.js';
 import { fieldLine, onLine, panelPad, radiusBox, space, within } from '../../shared/shape.js';
 import { edge, panel, popup, row, rowStyles } from '../../shared/kinds.js';
@@ -108,7 +109,7 @@ export class ForgoCommand extends ForgoBase {
     root.innerHTML = // tenet-ok: static template; only the internal id is interpolated
       `<dialog part="dialog"><div class="top">${renderIcon('search')}<input class="field" part="field" type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" ` +
       `aria-controls="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>` +
-      `<div class="list" part="list" role="listbox" id="${id}"></div><p class="message" part="message" role="status"></p>` +
+      `<div class="list" part="list" role="listbox" id="${id}" tabindex="-1"></div><p class="message" part="message" role="status"></p>` +
       `<div class="footer" part="footer"><slot name="footer"></slot></div></dialog>`;
     [this._dialog, this._field, this._list, this._message] = ['dialog', '.field', '.list', '.message'].map(s => root.querySelector(s));
     this._internals = this.attachInternals();
@@ -120,6 +121,7 @@ export class ForgoCommand extends ForgoBase {
     this._query = new OptionQuery({ options: () => this._options ?? this._own(), debounce: 150, limit: 50, onResult: r => this._render(r) });
     this._field.addEventListener('input', () => this._ask());
     this._field.addEventListener('keydown', e => this._key(e));
+    this._dialog.addEventListener('keydown', e => wrapTab(e, this._dialog));
     this._dialog.addEventListener('close', () => this._closed());
     /* a click outside lands on the dialog itself, beyond its box */
     this._dialog.addEventListener('click', e => {
