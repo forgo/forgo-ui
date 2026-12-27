@@ -5,9 +5,9 @@
   </p>
 
   <template class="hero">
-<forgo-nav aria-label="Shop" current="#orders" style="width: 220px; margin: auto">
+<forgo-nav aria-label="Shop" style="width: 220px; margin: auto">
   <a href="#home">Home</a>
-  <a href="#orders">Orders <forgo-badge>12</forgo-badge></a>
+  <a href="#orders" aria-current="page">Orders <forgo-badge>12</forgo-badge></a>
   <forgo-nav-group heading="Products" collapsible open>
     <a href="#bread">Bread</a>
     <a href="#pastry">Pastry</a>
@@ -19,26 +19,40 @@
 </forgo-nav>
   </template>
 
-  <div class="playground" data-tag="forgo-nav" data-attrs='{"aria-label":"Shop","current":"#orders"}'
-       data-content='<a href="#home">Home</a><a href="#orders">Orders</a><a href="#people">People</a>'></div>
+  <div class="playground" data-tag="forgo-nav" data-attrs='{"aria-label":"Demo","follow":"section"}' data-style="min-width: 180px"
+       data-presets='{"Parts of this page":{"attrs":{"aria-label":"Parts","follow":"section"},"content":"<a href=\"#playground\">Playground</a><a href=\"#current\">The current link</a><a href=\"#examples\">Examples</a>"},"Pages":{"attrs":{"aria-label":"Pages","follow":"page"},"content":"<a href=\"?name=tabs\">Tabs</a><a href=\"?name=nav\">Nav</a><forgo-nav-group heading=\"More\"><a href=\"?name=tree\">Tree</a><a href=\"?name=menu\">Menu</a></forgo-nav-group>"}}'></div>
+
+  <section id="current">
+    <h2>The current link</h2>
+    <p>It’s always the link with <code>aria-current</code>. What differs is who writes it:</p>
+    <table>
+      <thead><tr><th scope="col">Your links go to<th scope="col">Write<th scope="col">What happens</thead>
+      <tr><td>Other pages, from a server that knows which page it’s sending<td><code>aria-current="page"</code> on the link<td>You’re in charge; the nav only shows it
+      <tr><td>Other pages, in a static site or an app<td><code>follow="page"</code> on the nav<td>The link to the address you’re at is current, also when an app changes the address without loading a page
+      <tr><td>Parts of this page: <code>#install</code>, <code>#use</code><td><code>follow="section"</code> on the nav<td>The link to the part you’re reading is current, as you scroll
+    </table>
+    <p>
+      With <code>follow="page"</code>, write addresses any way you like: <code>/orders</code>, <code>../orders</code> and
+      <code>https://your.site/orders</code> are the same page, and so are <code>/orders/</code> and <code>/orders/index.html</code>.
+      <code>/orders?page=2</code> is another page, and so is <code>/orders/12</code>.
+    </p>
+  </section>
 
   <section id="examples">
     <div class="recipe">
-      <h3>Which one is current</h3>
-      <p>
-        Put <code>aria-current="page"</code> on the link yourself, give <code>current</code> an address, or write
-        <code>current="auto"</code> to follow the address bar, also in an app that changes it without loading a page.
-      </p>
+      <h3>Pages</h3>
+      <p>You’re reading about Nav, so that link is current. Follow another one, and come back.</p>
       <template>
-<forgo-nav aria-label="By hand" style="width: 200px">
-  <a href="#home">Home</a>
-  <a href="#orders" aria-current="page">Orders</a>
+<forgo-nav aria-label="Pages" follow="page" style="width: 200px">
+  <a href="./component.html?name=tabs">Tabs</a>
+  <a href="./component.html?name=nav">Nav</a>
+  <a href="./component.html?name=tree">Tree</a>
 </forgo-nav>
       </template>
     </div>
     <div class="recipe">
-      <h3>On this page</h3>
-      <p><code>spy</code> marks the part you’re reading. Scroll the box.</p>
+      <h3>Parts of a page</h3>
+      <p>Scroll the recipe: the link follows. Press a link: the recipe does.</p>
       <template>
 <style>
   .reading { display: grid; grid-template-columns: 130px 1fr; gap: 16px; }
@@ -46,7 +60,7 @@
   .reading section { min-height: 130px; }
 </style>
 <div class="reading">
-  <forgo-nav aria-label="Recipe" spy variant="ghost">
+  <forgo-nav aria-label="Recipe" follow="section" variant="ghost">
     <a href="#mix">Mix</a> <a href="#rest">Rest</a> <a href="#bake">Bake</a>
   </forgo-nav>
   <div tabindex="0" role="region" aria-label="Recipe">
@@ -58,11 +72,21 @@
       </template>
     </div>
     <div class="recipe">
-      <h3>In a row</h3>
-      <p>For the top of a page.</p>
+      <h3>In a row, with groups</h3>
+      <p>For the top of a page. A group is a button, and its links open below it. The one with the current page shows it.</p>
       <template>
-<forgo-nav aria-label="Main" orientation="horizontal" current="#docs">
-  <a href="#docs">Docs</a> <a href="#studio">Studio</a> <a href="#about">About</a>
+<forgo-nav aria-label="Main" orientation="horizontal">
+  <a href="#home">Home</a>
+  <forgo-nav-group heading="Shop">
+    <a href="#bread" aria-current="page">Bread</a>
+    <a href="#pastry">Pastry</a>
+    <a href="#gifts">Gifts</a>
+  </forgo-nav-group>
+  <forgo-nav-group heading="About">
+    <a href="#people">The bakers</a>
+    <a href="#visit">Visit us</a>
+  </forgo-nav-group>
+  <a href="#contact">Contact</a>
 </forgo-nav>
       </template>
     </div>
@@ -81,7 +105,7 @@
   <section id="theming">
     <p>Its links are rows: <code>--forgo-row-*</code> sets them along with menus and lists, <code>--forgo-nav-*</code> these alone.</p>
     <template>
-<forgo-nav aria-label="Pages" current="#orders"><a href="#home">Home</a><a href="#orders">Orders</a><a href="#people">People</a></forgo-nav>
+<forgo-nav aria-label="Pages"><a href="#home">Home</a><a href="#orders" aria-current="page">Orders</a><a href="#people">People</a></forgo-nav>
     </template>
     <style data-look="Poster">--forgo-nav-link-weight-selected: 800;</style>
   </section>
@@ -91,6 +115,8 @@
       <tr><td><kbd>Tab</kbd><td>The next link, or a group’s heading if it folds
       <tr><td><kbd>Enter</kbd><td>Follows the link; opens or closes the group
       <tr><td><kbd>Space</kbd><td>Opens or closes the group
+      <tr><td><kbd>↓</kbd> <kbd>↑</kbd><td>In a row: opens the group and goes to its first link, then from link to link
+      <tr><td><kbd>Esc</kbd><td>In a row: closes the group and goes back to its button
     </table>
   </section>
 </article>

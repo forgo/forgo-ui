@@ -92,6 +92,10 @@ const NOT_POPUPS = new Set(['forgo-accordion-item', 'forgo-drawer', 'forgo-modal
 const NEEDS = {
   ...Object.fromEntries(['time-picker', 'datetime-picker', 'date-picker', 'number-field', 'creatable'].map(t => [`forgo-${t} placeholder`, 'empty'])),
   'forgo-badge max': 'count',
+  'forgo-card media-position': 'slot:media',
+  'forgo-card heading': '!slot:header',
+  'forgo-form-field label': '!slot:label',
+  'forgo-form-field hint': '!slot:hint',
   'forgo-combobox debounce': 'async',
   'forgo-popover hover-close-delay': 'trigger=hover|trigger=click hover',
   'forgo-textarea max-rows': 'autogrow',
@@ -109,6 +113,7 @@ const NEEDS = {
 };
 const met = (target, need) => need.split('|').some(n => {
   if (n === 'empty') return !target.value;
+  if (n.startsWith('!slot:')) return ![...target.children].some(k => k.slot === n.slice(6));
   if (n.startsWith('slot:')) return [...target.children].some(k => k.slot === n.slice(5));
   if (n.includes('!=')) { const [a, not] = n.split('!='); return target.getAttribute(a) !== not; }
   const [name, value] = n.split('=');
@@ -117,6 +122,7 @@ const met = (target, need) => need.split('|').some(n => {
 const needText = need => {
   if (need === 'empty') return 'shows while empty';
   const first = need.split('|')[0];
+  if (first.startsWith('!slot:')) return `the ${first.slice(6)} slot is used instead`;
   if (first.includes('!=')) return `not when ${first.replace('!=', ' = ')}`;
   return `needs ${first.startsWith('slot:') ? `the ${first.slice(5)} slot` : first.replace('=', ' = ')}`;
 };
@@ -347,8 +353,11 @@ async function buildPlayground(root) {
 
   /* the live value, where it has moved on from the attribute it started as */
   const started = {};
+  /* what the component writes on what's in it isn't yours to copy */
+  const itself = () => (tag === 'forgo-form-field' ? ['aria-label', 'aria-description', 'aria-invalid'] : tag === 'forgo-nav' && target.hasAttribute('follow') ? ['aria-current'] : []);
   const snippet = () => {
     const copy = inert.importNode(target, true);
+    for (const name of itself()) for (const n of copy.querySelectorAll(`[${name}]`)) n.removeAttribute(name);
     for (const [name, was] of Object.entries(started)) {
       const now = target[name];
       if (String(now) === was) continue;

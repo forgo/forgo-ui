@@ -1011,7 +1011,7 @@
             },
             {
               "name": "footer",
-              "description": "Buttons, or small print, at the bottom."
+              "description": "Buttons, or small print, at the bottom. Put slot=\"footer\" on each: they line up in a row."
             }
           ],
           "cssParts": [
@@ -1079,7 +1079,7 @@
             },
             {
               "name": "--forgo-card-media-width",
-              "default": "11rem",
+              "default": "8rem",
               "description": ""
             },
             {
@@ -5261,7 +5261,7 @@
           "tagName": "forgo-form-field",
           "customElement": true,
           "summary": "A label, a hint, and what's wrong, around one control: ours or the browser's.",
-          "description": "<forgo-form-field label=\"Email\" hint=\"Only for receipts.\">\n    <forgo-input type=\"email\" name=\"email\" required></forgo-input>\n  </forgo-form-field>\n\nThe label names the control, and clicking it goes there. Screen readers hear the hint and\nthe mistake with the control, wherever they are on screen.\n\nMistakes show once you leave a field you've changed, or try to submit: never while you type.\nAfter that they go as soon as it's right. Submitting goes to the first mistake, and shows\nthe message here instead of in the browser's bubble. The words are the control's own; write\nbetter ones with `message`. An `error` of yours (from your server, say) shows until you\ntake it away, and doesn't stop the form from being sent.\n\nWith several controls inside, it's a group: the label names all of them.",
+          "description": "<forgo-form-field label=\"Email\" hint=\"Only for receipts.\">\n    <forgo-input type=\"email\" name=\"email\" required></forgo-input>\n  </forgo-form-field>\n\nThe label names the control, and clicking it goes there. Screen readers hear the hint and\nthe mistake with the control, wherever they are on screen.\n\nMistakes show once you leave a field you've changed, or try to submit: never while you type.\nAfter that they go as soon as it's right. Submitting goes to the first mistake, and shows\nthe message here instead of in the browser's bubble. The words are the control's own; write\nbetter ones with `invalid-message`. An `error` of yours (from your server, say) shows at once,\ninstead of any other, until you take it away; it doesn't stop the form from being sent.\nOne mistake shows at a time, and the hint stays under it.\n\nWith several controls inside, it's a group: the label names all of them.",
           "attributes": [
             {
               "name": "label",
@@ -5282,14 +5282,14 @@
               "type": {
                 "text": "string"
               },
-              "description": "Something wrong that only you can know. It shows until you remove it."
+              "description": "Something wrong right now that only you can know (\"That name is taken\"). Shows at once, until you remove it."
             },
             {
-              "name": "message",
+              "name": "invalid-message",
               "type": {
                 "text": "string"
               },
-              "description": "What to say when the value isn't right, instead of the control's own words."
+              "description": "Better words for when the control finds the value wrong. Shows only then; an empty required field keeps its own words."
             },
             {
               "name": "optional",
@@ -5311,7 +5311,7 @@
                 "text": "'top'|'start'|'hidden'"
               },
               "default": "top",
-              "description": "Above, beside (above again where it's narrow), or only for screen readers."
+              "description": "top: above the control. start: beside it, for settings (above again where there's no room). hidden: only for screen readers."
             },
             {
               "name": "size",
@@ -5325,11 +5325,11 @@
           "members": [
             {
               "kind": "field",
-              "name": "message",
+              "name": "invalidMessage",
               "type": {
                 "text": "string|function"
               },
-              "description": "The same, or a function (validity, control) → text; return nothing for the control's own words."
+              "description": "The same as invalid-message, or a function (validity, control) → text; return nothing for the control's own words."
             },
             {
               "kind": "field",
@@ -5426,7 +5426,7 @@
             },
             {
               "name": "--forgo-form-field-label-width",
-              "default": "10rem",
+              "default": "9rem",
               "description": ""
             },
             {
@@ -7355,6 +7355,7 @@
           "tagName": "forgo-nav-group",
           "customElement": true,
           "summary": "Links of a <forgo-nav> that belong together, under a heading. With `collapsible` the heading opens and closes them; the group with the current page opens by itself. Groups may hold groups.",
+          "description": "In a horizontal nav the heading is always a button, and the links open below it: Enter, Space\nor ↓ opens, Escape closes, and so does following a link or going elsewhere.",
           "attributes": [
             {
               "name": "heading",
@@ -7405,7 +7406,7 @@
             },
             {
               "name": "items",
-              "description": "Around the links."
+              "description": "Around the links; the panel, in a horizontal nav."
             }
           ],
           "cssProperties": [
@@ -7445,6 +7446,7 @@
             },
             {
               "name": "--forgo-nav-link-fg",
+              "default": "--forgo-fg-2",
               "description": ""
             },
             {
@@ -7475,9 +7477,24 @@
               "name": "--forgo-nav-link-weight-selected",
               "default": "--forgo-weight-medium",
               "description": ""
+            },
+            {
+              "name": "--forgo-nav-popup-bg",
+              "default": "--forgo-popup-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-nav-popup-gap",
+              "default": "--forgo-popup-gap",
+              "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [
+            {
+              "name": "below",
+              "description": "Its links open below it (in a horizontal nav)."
+            }
+          ]
         }
       ],
       "exports": [
@@ -7501,21 +7518,14 @@
           "tagName": "forgo-nav",
           "customElement": true,
           "summary": "Links to pages, or to the parts of this one.",
-          "description": "<forgo-nav aria-label=\"Docs\" current=\"auto\">\n    <a href=\"/start\">Getting started</a>\n    <forgo-nav-group heading=\"Form\">\n      <a href=\"/button\">Button</a>\n      <a href=\"/input\">Input</a>\n    </forgo-nav-group>\n  </forgo-nav>\n\n  <forgo-nav aria-label=\"On this page\" spy variant=\"ghost\">\n    <a href=\"#install\">Install</a> <a href=\"#use\">Use it</a>\n  </forgo-nav>\n\nThe links are yours, in the page: they work before any script, your router and the\nbrowser's own menu see ordinary links, and search engines follow them. The current one is\nthe one with aria-current; mark it yourself, or let `current` or `spy` do it. When the nav\nfills a list that scrolls, the current link is brought into view.",
+          "description": "<forgo-nav aria-label=\"Docs\" follow=\"page\">\n    <a href=\"/start\">Getting started</a>\n    <forgo-nav-group heading=\"Form\">\n      <a href=\"/button\">Button</a>\n      <a href=\"/input\">Input</a>\n    </forgo-nav-group>\n  </forgo-nav>\n\n  <forgo-nav aria-label=\"On this page\" follow=\"section\" variant=\"ghost\">\n    <a href=\"#install\">Install</a> <a href=\"#use\">Use it</a>\n  </forgo-nav>\n\nThe links are yours, in the page: they work before any script, your router and the\nbrowser's own menu see ordinary links, and search engines follow them.\n\nThe current link is the one with aria-current. Either you write it (your server knows which\npage it's sending), or `follow` keeps it right for you:\n  follow=\"page\"      compares each link with the address bar. For links to other pages\n  follow=\"section\"   watches the scrolling. For links to parts of this page (#install)\n\nWith orientation=\"horizontal\", a group is a button that opens its links below it. When the\nnav fills a list that scrolls, the current link is brought into view.",
           "attributes": [
             {
-              "name": "current",
+              "name": "follow",
               "type": {
-                "text": "string"
+                "text": "'page'|'section'"
               },
-              "description": "Marks the current page: \"auto\" compares each link with the address, also when an app changes it without loading a page; or the address to mark."
-            },
-            {
-              "name": "spy",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "For links to parts of this page: marks the one being read."
+              "description": "Keeps the current link right by itself. page: the one that leads to the address you're at. section: the one to the part being read. With none, it's the one you gave aria-current."
             },
             {
               "name": "variant",
@@ -7531,7 +7541,7 @@
                 "text": "'vertical'|'horizontal'"
               },
               "default": "vertical",
-              "description": "A column, or a row (in a header)."
+              "description": "A column, or a row with groups that open below it."
             },
             {
               "name": "size",

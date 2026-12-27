@@ -1,3 +1,6 @@
+/* words after a table stand off from it */
+.doc-scroll + p { margin-top: 20px; }
+
 /* component.css — a component's own page (component.html). Everything reads
    the theme's variables, so a theme restyles the docs too. */
 .doc { max-width: 1040px; margin: 0 auto; padding: 40px 40px 96px; container-type: inline-size; }

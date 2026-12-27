@@ -324,6 +324,14 @@ suite('docs', ({ test, each }) => {
     await expect(() => doc.documentElement.style.getPropertyValue('--forgo-bg')).toBe('light-dark(#ffffff, #09090b)');
   }, { timeout: 40000 });
 
+  test('playgrounds: what a component writes on its content is not in the code to copy', async ({ mount, expect }) => {
+    for (const name of ['form-field', 'nav']) {
+      const { doc } = await page(mount, name);
+      const code = () => doc.querySelector('.playground .pg-code').getAttribute('code') || '';
+      await expect(() => [code().includes('</forgo-'), /aria-(description|current)|<forgo-input[^>]*aria-label/.test(code())]).toEqual([true, false]);
+    }
+  });
+
   test('component pages: together they document every element', async ({ expect }) => {
     const manifest = await (await fetch('../custom-elements.json')).json();
     const all = manifest.modules.flatMap(m => m.declarations || []).map(d => d.tagName).sort();
@@ -349,6 +357,7 @@ suite('docs', ({ test, each }) => {
     const known = [await (await fetch('../theme/tokens.css')).text(), await (await fetch('../src/shared/kinds.js')).text(), JSON.stringify(manifest)].join();
     const derived = /^--forgo-(type|match|popup|ring|shadow|syntax|intent|layout|toast|density|space|control|glyph|(neutral|accent|success|warn|danger)-(hover|active|soft|border|fg|text))\b/;
     problems.push(...new Set(source.match(/--forgo-[a-z0-9-]+/g)?.filter(v => !v.endsWith('-') && !derived.test(v) && !new RegExp(`${v}(?![\\w-])`).test(known)).map(v => `no variable ${v}`)));
+    problems.push(...[...doc.querySelectorAll('.pg-row [data-slot][disabled]')].map(n => `nothing to show in the ${n.dataset.slot} slot (data-slots)`));
     problems.push(...[...source.matchAll(/\?name=([\w-]+)/g)].map(m => m[1]).filter(n => !COMPONENT_PAGES.includes(n)).map(n => `no page ${n}`));
     problems.push(...(source.match(/data-related="([^"]*)"/)?.[1] || '').split(' ').filter(n => n && !COMPONENT_PAGES.includes(n)).map(n => `no related page ${n}`));
     for (const el of doc.querySelectorAll('.example-preview *, .look *, .pg-stage *')) {

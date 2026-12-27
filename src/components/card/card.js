@@ -28,7 +28,7 @@
  * @slot media - A picture, a video or a color, out to the edges.
  * @slot header - A link, which becomes the heading, or a heading of your own with whatever goes with it.
  * @slot actions - Buttons at the end of the header.
- * @slot footer - Buttons, or small print, at the bottom.
+ * @slot footer - Buttons, or small print, at the bottom. Put slot="footer" on each: they line up in a row.
  * @csspart card - The panel.
  * @csspart media - Around the picture.
  * @csspart header - The heading and the actions.
@@ -73,9 +73,9 @@ const styles = css`
   }
   :host([variant="ghost"]) .main { padding-inline: var(--forgo-card-pad, 0px); }
   /* beside each other while both have room */
-  :host(:is([media-position="start"], [media-position="end"])) .media { flex: 1 1 var(--forgo-card-media-width, 11rem); }
+  :host(:is([media-position="start"], [media-position="end"])) .media { flex: 1 1 var(--forgo-card-media-width, 8rem); }
   :host(:is([media-position="start"], [media-position="end"])) .media ::slotted(*) { height: 100%; }
-  :host(:is([media-position="start"], [media-position="end"])) .main { flex: 2 1 15rem; }
+  :host(:is([media-position="start"], [media-position="end"])) .main { flex: 2 1 12rem; }
   :host([media-position="end"]) .media { order: 1; }
   .header { display: flex; align-items: flex-start; gap: ${space(12)}; }
   .heading { flex: 1; min-width: 0; overflow-wrap: anywhere; ${type('subheading')} color: var(--forgo-card-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }

@@ -11,21 +11,22 @@
  * Mistakes show once you leave a field you've changed, or try to submit: never while you type.
  * After that they go as soon as it's right. Submitting goes to the first mistake, and shows
  * the message here instead of in the browser's bubble. The words are the control's own; write
- * better ones with `message`. An `error` of yours (from your server, say) shows until you
- * take it away, and doesn't stop the form from being sent.
+ * better ones with `invalid-message`. An `error` of yours (from your server, say) shows at once,
+ * instead of any other, until you take it away; it doesn't stop the form from being sent.
+ * One mistake shows at a time, and the hint stays under it.
  *
  * With several controls inside, it's a group: the label names all of them.
  *
  * @tag forgo-form-field
  * @attr {string} label - What to fill in (or use the label slot).
  * @attr {string} hint - Help that's always there (or use the hint slot).
- * @attr {string} error - Something wrong that only you can know. It shows until you remove it.
- * @attr {string} message - What to say when the value isn't right, instead of the control's own words.
+ * @attr {string} error - Something wrong right now that only you can know ("That name is taken"). Shows at once, until you remove it.
+ * @attr {string} invalid-message - Better words for when the control finds the value wrong. Shows only then; an empty required field keeps its own words.
  * @attr {string} optional - A note after the label, for fields that may stay empty: "optional".
  * @attr {boolean} count - Shows how many characters there are, out of the control's maxlength if it has one.
- * @attr {'top'|'start'|'hidden'} [label-position=top] - Above, beside (above again where it's narrow), or only for screen readers.
+ * @attr {'top'|'start'|'hidden'} [label-position=top] - top: above the control. start: beside it, for settings (above again where there's no room). hidden: only for screen readers.
  * @attr {'sm'|'md'|'lg'} [size=md] - The size of the label, and of a control that says no size itself.
- * @prop {string|function} message - The same, or a function (validity, control) → text; return nothing for the control's own words.
+ * @prop {string|function} invalidMessage - The same as invalid-message, or a function (validity, control) → text; return nothing for the control's own words.
  * @prop {HTMLElement|null} control - The control inside (the first, in a group).
  * @prop {string} shown - The mistake on show, or "".
  * @slot - The control.
@@ -51,10 +52,10 @@ import { whenUpgraded } from '../../shared/trigger.js';
 
 const MUTED = 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))';
 const styles = css`
-  :host { display: block; min-width: 0; font-size: var(--_size-text, 0.875rem); }
+  /* as wide as there's room, like the fields in it: never as wide as its words */
+  :host { display: block; box-sizing: border-box; width: 100%; min-width: 0; font-size: var(--_size-text, 0.875rem); }
   :host([hidden]) { display: none; }
-  .field { display: flex; flex-wrap: wrap; gap: var(--forgo-form-field-gap, ${space(6)}) var(--forgo-form-field-column-gap, ${space(20)}); }
-  .field > * { flex: 1 1 100%; min-width: 0; }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--forgo-form-field-gap, ${space(6)}) var(--forgo-form-field-column-gap, ${space(20)}); }
   .label {
     display: flex; align-items: baseline; gap: ${space(6)}; line-height: 1.4;
     color: var(--forgo-form-field-label-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
@@ -65,9 +66,13 @@ const styles = css`
   .optional { color: ${MUTED}; font-size: var(--forgo-font-size-xs, 0.8125rem); font-weight: 400; }
   /* a control's own message steps back: it's shown here */
   .control { --_own-error: none; display: flex; flex-direction: column; align-items: stretch; gap: ${space(8)}; }
-  /* beside: as wide as it says, until the control would be squeezed */
-  :host([label-position="start"]) .label { flex: 1 1 var(--forgo-form-field-label-width, 10rem); max-width: 100%; align-self: flex-start; min-height: var(--_size-h, 32px); align-items: center; }
-  :host([label-position="start"]) .main { flex: 999 1 min(100%, 16rem); }
+  /* beside, level with the control's first line, while there's room for both */
+  :host([label-position="start"]) .box { container-type: inline-size; contain-intrinsic-inline-size: 26rem; }
+  @container (min-width: 20rem) {
+    :host([label-position="start"]) .field { grid-template-columns: min(var(--forgo-form-field-label-width, 9rem), 40%) minmax(0, 1fr); }
+    :host([label-position="start"]) .label { align-self: start; align-items: center; min-height: var(--_size-h, 32px); }
+    :host([label-position="start"]) .label.of-marks { min-height: 1.5em; }
+  }
   .notes { display: flex; align-items: baseline; gap: ${space(12)}; font-size: var(--forgo-form-field-note-font-size, var(--forgo-font-size-xs, 0.8125rem)); line-height: 1.5; }
   .notes:not(.on) { display: none; }
   .notes { margin-block-start: var(--forgo-form-field-gap, ${space(6)}); }
@@ -89,17 +94,17 @@ const inform = el => el.localName.includes('-') && 'validationMessage' in el && 
 const WATCHED = ['aria-label', 'required', 'maxlength', 'disabled', 'name', 'id', 'for'];
 
 export class ForgoFormField extends ForgoBase {
-  static observedAttributes = ['label', 'hint', 'error', 'message', 'optional', 'count', 'label-position'];
+  static observedAttributes = ['label', 'hint', 'error', 'invalid-message', 'optional', 'count', 'label-position'];
 
   constructor() {
     super();
     this._internals = this.attachInternals();
     const root = this.createShadow([sizeInheritStyles, styles]);
-    root.innerHTML = '<div class="field"><div class="label"><span class="name" part="label"><slot name="label"></slot><span class="required" part="required" aria-hidden="true" hidden>*</span></span>' +
+    root.innerHTML = '<div class="box"><div class="field"><div class="label"><span class="name" part="label"><slot name="label"></slot><span class="required" part="required" aria-hidden="true" hidden>*</span></span>' +
       '<span class="optional" part="optional" hidden></span></div>' +
       '<div class="main"><div class="control"><slot></slot></div>' +
       '<div class="notes"><div class="words"><div class="error" part="error" aria-live="polite"></div><div class="hint" part="hint"><slot name="hint"></slot></div></div>' +
-      '<span class="count" part="count" hidden></span></div></div></div>';
+      '<span class="count" part="count" hidden></span></div></div></div></div>';
     const $ = s => root.querySelector(s);
     this._els = { label: $('.label'), name: $('.name'), required: $('.required'), optional: $('.optional'), notes: $('.notes'), error: $('.error'), hint: $('.hint'), count: $('.count') };
     [this._labelSlot, , this._hintSlot] = root.querySelectorAll('slot');
@@ -132,8 +137,8 @@ export class ForgoFormField extends ForgoBase {
 
   get control() { return this._find()[0] || null; }
   get shown() { return this._message || ''; }
-  get message() { return this._say ?? this.getAttribute('message') ?? ''; }
-  set message(v) { if (typeof v === 'function') { this._say = v; this._show(); } else { this._say = null; if (v) this.setAttribute('message', v); else this.removeAttribute('message'); } }
+  get invalidMessage() { return this._say ?? this.getAttribute('invalid-message') ?? ''; }
+  set invalidMessage(v) { if (typeof v === 'function') { this._say = v; this._show(); } else { this._say = null; if (v) this.setAttribute('invalid-message', v); else this.removeAttribute('invalid-message'); } }
 
   focus(opts) { this.control?.focus(opts); }
 
@@ -155,6 +160,7 @@ export class ForgoFormField extends ForgoBase {
     const words = this._words(this._labelSlot), beside = this.getAttribute('label-position');
     label.hidden = !words;
     label.classList.toggle('sr', beside === 'hidden');
+    label.classList.toggle('of-marks', !!one && (one.matches('[type="checkbox"], [type="radio"]') || /-(checkbox|switch|radio-group)$/.test(one.localName)));      // a line high, not a field
     hint.hidden = !this._words(this._hintSlot);
     required.hidden = group || !(one?.hasAttribute('required'));
     const note = this.getAttribute('optional');
@@ -220,7 +226,7 @@ export class ForgoFormField extends ForgoBase {
   }
 
   _explain(c) {
-    const own = this._say ? this._say(c.validity, c) : c.validity.valueMissing ? '' : this.getAttribute('message');
+    const own = this._say ? this._say(c.validity, c) : c.validity.valueMissing ? '' : this.getAttribute('invalid-message');
     return own || c.validationMessage;
   }
 

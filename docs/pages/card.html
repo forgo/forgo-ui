@@ -26,7 +26,9 @@
   </template>
 
   <div class="playground" data-tag="forgo-card" data-attrs='{"heading":"Sourdough"}'
-       data-content='Flour, water, salt, and a day of patience.<forgo-button slot="footer" size="sm">Bake it</forgo-button>'></div>
+       data-slots='{"media":"<div style=\"min-height: 120px; background: linear-gradient(135deg, #e9b872, #a4582b)\"></div>","header":"<a href=\"#sourdough\">A link as the heading</a>","actions":"<forgo-icon-button icon=\"copy\" label=\"Copy the link\" variant=\"ghost\" size=\"sm\"></forgo-icon-button>","footer":"<forgo-button size=\"sm\">Bake it</forgo-button>"}'
+       data-groups='{"Picture":["slot:media","media-position"]}'
+       data-content='<div slot="media" style="min-height: 120px; background: linear-gradient(135deg, #e9b872, #a4582b)"></div>Flour, water, salt, and a day of patience.<forgo-button slot="footer" size="sm">Bake it</forgo-button>'></div>
 
   <section id="examples">
     <div class="recipe">
@@ -45,7 +47,10 @@
     </div>
     <div class="recipe">
       <h3>Buttons at the top and bottom</h3>
-      <p>Parts you leave out take no room.</p>
+      <p>
+        Parts you leave out take no room. Put <code>slot="footer"</code> on each button: the footer lines them up, spaces them, and wraps them
+        where it’s narrow. A <code>&lt;div&gt;</code> around them works too, but then their spacing is up to you.
+      </p>
       <template>
 <forgo-card heading="Autumn sale">
   <forgo-badge slot="actions" intent="success">Live</forgo-badge>
