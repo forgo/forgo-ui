@@ -26,7 +26,7 @@ import { pressing } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
-import { ring } from '../../shared/look.js';
+import { focusRing } from '../../shared/look.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { tipStyles } from '../../shared/tip.js';
@@ -45,7 +45,7 @@ const triggerStyles = css`
   .trigger svg { width: 14px; height: 14px; }
   .trigger:focus-visible {
     border-radius: 50%;
-    box-shadow: var(--forgo-tooltip-focus-ring, ${ring});
+    ${focusRing()}
   }
 `;
 

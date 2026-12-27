@@ -1,7 +1,8 @@
 /**
  * Every ready-made look (theme/looks), on every component: what a look may never break, however
- * far it goes. Text readable at rest, hovered and pressed; a focus you can see; popups that stand
+ * far it goes. Text readable at rest, hovered and pressed; popups that stand
  * out; chosen things that look chosen; rows of controls level; and the same everywhere, alone too.
+ * (Focus: focus.spec.js.)
  */
 import '../../src/index.js';
 import { suite } from '../harness/core.js';
@@ -136,22 +137,6 @@ suite('looks', ({ test, each }) => {
     }
     await expect([...new Set(wrong)]).toEqual([]);
   });
-
-  each(LOOKS, r => `${r.look}, ${r.mode}: focus shows, 3:1 or more`, async ({ mount, user, expect }, row) => {
-    const box = await dressed(mount, row, `<button>first</button><forgo-button>B</forgo-button><forgo-input aria-label="i"></forgo-input><forgo-select aria-label="s">${OPT}</forgo-select><forgo-checkbox>C</forgo-checkbox><forgo-switch>S</forgo-switch><forgo-number-field aria-label="n"></forgo-number-field><forgo-textarea aria-label="t"></forgo-textarea>`);
-    const page = paint([getComputedStyle(box).backgroundColor]), wrong = [];
-    const looks = () => [...box.children].slice(1).map(h => [h, ...h.shadowRoot.querySelectorAll('*')].map(e => { const s = getComputedStyle(e); return `${s.boxShadow}|${s.borderBottomColor}`; }));
-    const rest = looks();
-    box.firstElementChild.focus();
-    for (let i = 0; i < rest.length; i++) {
-      await user.press('Tab');
-      await wait(200);
-      const now = looks()[i], changed = now.map((v, k) => (v === rest[i][k] ? '' : v)).join(' ');
-      const best = Math.max(1, ...(changed.match(COLOR) ?? []).map(c => ratio(page, paint([getComputedStyle(box).backgroundColor, c]))));
-      if (best < 3) wrong.push(`${box.children[i + 1].localName}: ${best.toFixed(2)}`);
-    }
-    await expect(wrong).toEqual([]);
-  }, { timeout: 15000 });
 
   each(LOOKS, r => `${r.look}, ${r.mode}: buttons read hovered and pressed`, async ({ mount, user, expect }, row) => {
     const box = await dressed(mount, row, PAGE.split('<forgo-segmented')[0]), wrong = [];

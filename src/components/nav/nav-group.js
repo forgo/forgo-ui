@@ -24,7 +24,7 @@ import { nextIndex } from '../../shared/list-keys.js';
 import { popupStyles } from '../../shared/popup.js';
 import { setState } from '../../shared/states.js';
 import { focusIsWithin, onFocusLeave } from '../../shared/trigger.js';
-import { popupShadow, ring } from '../../shared/look.js';
+import { focusInside, popupShadow } from '../../shared/look.js';
 import { panelPad, space, trim } from '../../shared/shape.js';
 import { edge, popup, row } from '../../shared/kinds.js';
 import { type } from '../../shared/type.js';
@@ -34,10 +34,10 @@ const MOVE = 'var(--forgo-transition-slow, 250ms ease)';
 const styles = css`
   :host { display: block; min-width: 0; }
   :host([hidden]) { display: none; }
-  :host(:not(:first-child)) { margin-block-start: var(--forgo-nav-group-gap, ${space(16)}); }
-  :host([collapsible]:not(:first-child)) { margin-block-start: var(--forgo-nav-gap, 1px); }
+  /* inside, where a page's reset (* { margin: 0 }) can't take it away */
+  :host(:not(:first-child, [collapsible])) .group { padding-block-start: var(--forgo-nav-group-gap, ${space(16)}); }
   .heading {
-    display: flex; align-items: center; gap: ${space(6)}; box-sizing: border-box; width: 100%; margin: 0; border: 0; background: none; text-align: start;
+    display: flex; align-items: center; gap: ${space(6)}; box-sizing: border-box; width: calc(100% - 2 * ${row.inset}); margin: 0 ${row.inset}; border: 0; background: none; text-align: start;
     padding: ${space(4)} var(--forgo-nav-link-pad, ${space(10)}); padding-inline-start: calc(var(--forgo-nav-link-pad, ${space(10)}) + var(--_in));
     ${type('label')} color: var(--forgo-nav-heading-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
   }
@@ -49,7 +49,7 @@ const styles = css`
     color: var(--forgo-nav-heading-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   button.heading:hover { background: var(--forgo-nav-link-bg-hover, ${row.bgHighlighted}); color: ${row.fgHighlighted}; }
-  button.heading:focus-visible { outline: none; box-shadow: var(--forgo-nav-focus-ring, ${ring}); }
+  button.heading:focus-visible { ${focusInside()} }
   .heading svg { flex: none; width: 14px; height: 14px; opacity: .7; transition: transform ${MOVE}; }
   :host([open]) .heading svg { transform: rotate(180deg); }
   .heading[hidden] { display: none; }
@@ -60,7 +60,9 @@ const styles = css`
   :host([collapsible][open]) .items { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows ${MOVE}, visibility 0s; }
 
   /* in a row: a button, and a panel below it */
-  :host(:state(below)) { margin: 0 !important; flex: none; }
+  :host(:state(below)) { flex: none; }
+  :host(:state(below)) .group { padding: 0 !important; }
+  :host(:state(below)) .heading { width: auto; }
   :host(:state(below)) button.heading { font-weight: 400; color: var(--forgo-nav-link-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); }
   :host(:state(below)) button.heading:is(:hover, [aria-expanded="true"]) { color: ${row.fgHighlighted}; background: var(--forgo-nav-link-bg-hover, ${row.bgHighlighted}); }
   :host(:state(below)) button.heading.holds:not(:hover, [aria-expanded="true"]) { background: var(--forgo-nav-link-bg-selected, var(--_nav-chosen, ${row.bgChosen})); color: var(--forgo-nav-link-fg-selected, var(--_nav-chosen-fg, ${row.fgSelected})); box-shadow: var(--_nav-chosen-shadow, ${row.shadowSelected}); }

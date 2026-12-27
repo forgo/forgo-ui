@@ -80,6 +80,7 @@ import './shared-describe.spec.js';
 import './shared-reading.spec.js';
 import './legibility.spec.js';
 import './looks.spec.js';
+import './focus.spec.js';
 import './shared-match.spec.js';
 import './shared-menu-panel.spec.js';
 import './shared-numeric.spec.js';

@@ -32,7 +32,7 @@
 import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { describedBy } from '../../shared/describe.js';
 import { slotHasText } from '../../shared/slots.js';
-import { hover, on, rest, ring } from '../../shared/look.js';
+import { focusRing, hover, on, rest } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
 import { mark } from '../../shared/kinds.js';
 
@@ -76,9 +76,7 @@ const styles = css`
     text-overflow: clip;
   }
   .control:focus-visible {
-    box-shadow: ${ring};
-    border-color: ${rest('accent')};
-    outline: none;
+    ${focusRing()}
   }
   .control:hover {
     border-color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));

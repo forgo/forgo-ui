@@ -23,7 +23,7 @@ import { renderIcon } from '../icon/registry.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
-import { ring } from '../../shared/look.js';
+import {  } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 import { row } from '../../shared/kinds.js';
@@ -51,7 +51,8 @@ const itemStyles = css`
     background: var(--forgo-tree-bg-selected, ${row.bgChosen}); box-shadow: ${row.shadowSelected};
     color: var(--forgo-tree-fg-selected, ${row.fgSelected});
   }
-  :host(:focus-visible) .row { box-shadow: var(--forgo-tree-focus-ring, ${ring}); }
+  :host(:focus-visible) .row { ${row.focus} }
+  :host([selected]:focus-visible) .row { ${row.focusSelected} }
   .toggle {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 16px; height: 16px; border-radius: 3px;

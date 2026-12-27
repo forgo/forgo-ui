@@ -30,7 +30,7 @@ import { FormControl, css, isDisabled, syncLabel } from '../base.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions, splitList } from '../../shared/options.js';
-import { ring, shadow } from '../../shared/look.js';
+import { focusRing, shadow } from '../../shared/look.js';
 import { trim, within } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -87,8 +87,7 @@ const styles = css`
     box-shadow: var(--forgo-segmented-shadow-selected, ${shadow.sm});
   }
   button:focus-visible {
-    box-shadow: ${ring};
-    outline: none;
+    ${focusRing()} outline-offset: 0px; z-index: 1;
   }
 `;
 

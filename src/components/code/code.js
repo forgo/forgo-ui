@@ -40,7 +40,7 @@ import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
 import { dedent } from '../../shared/text.js';
 import { loadHighlighter } from './highlighters.js';
-import { ring, syntax, syntaxStyles, text } from '../../shared/look.js';
+import { focusInside, syntax, syntaxStyles, text } from '../../shared/look.js';
 import { panelPad, space, trim } from '../../shared/shape.js';
 import { edge, iconButton, iconButtonStyles, panel } from '../../shared/kinds.js';
 
@@ -72,7 +72,7 @@ const styles = css`
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
     color: var(--_fg, var(--forgo-code-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
   }
-  pre:focus-visible { outline: none; box-shadow: inset ${ring}; }
+  pre:focus-visible { ${focusInside()} }
   code { font: inherit; white-space: pre; }
   :host([wrap]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .gutter { display: none; padding-right: ${space(14)}; text-align: right; user-select: none; color: var(--_dim, var(--forgo-code-gutter-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)))); white-space: pre; }

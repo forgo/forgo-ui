@@ -25,7 +25,7 @@ import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { copyWithFeedback } from '../../shared/clipboard.js';
 import { trackSlots } from '../../shared/slots.js';
-import { ring, text } from '../../shared/look.js';
+import { focusRing, text } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { iconButton } from '../../shared/kinds.js';
 
@@ -38,7 +38,7 @@ const styles = css`
     color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.8125rem);
   }
   button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, ${iconButton.bgHover}); }
-  button:focus-visible { outline: none; box-shadow: ${ring}; }
+  button:focus-visible { ${focusRing()} }
   button.done { color: var(--forgo-copy-button-success, ${text('success')}); }
   .icon { line-height: 0; }
   .text { ${trim()} line-height: 1.4; }

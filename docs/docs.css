@@ -2,53 +2,7 @@
    column) and the content (main) scroll on their own ─────────────── */
 #shell { --forgo-layout-main-min: 320px; }
 
-.showcase-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--forgo-space-4, 16px);
-  padding: var(--forgo-space-3, 12px);
-}
-
-.showcase-nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.showcase-nav-heading {
-  text-transform: uppercase;
-  font-size: var(--forgo-font-size-2xs);
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  color: var(--forgo-fg-muted);
-  padding: 0 var(--forgo-space-2, 8px);
-  margin-bottom: var(--forgo-space-1, 4px);
-}
-
-.showcase-nav-link {
-  display: block;
-  padding: var(--forgo-space-1, 4px) var(--forgo-space-2, 8px);
-  font-size: var(--forgo-font-size-sm);
-  color: var(--forgo-fg-2);
-  text-decoration: none;
-  border-radius: var(--forgo-radius-control);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color var(--forgo-transition, 150ms ease),
-              background var(--forgo-transition, 150ms ease);
-}
-
-.showcase-nav-link:hover {
-  color: var(--forgo-fg);
-  background: var(--forgo-surface);
-}
-
-.showcase-nav-link.active {
-  color: var(--forgo-fg);
-  background: var(--forgo-surface-raised);
-  font-weight: 600;
-}
+.showcase-nav { padding: var(--forgo-space-3, 12px); }
 
 /* Narrow windows: the left column collapses (page JS) and the header's
    menu button opens the same nav in a drawer under the header. */
@@ -140,7 +94,7 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
 .pg-controls { display: flex; flex-direction: column; gap: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
 .pg-group { display: flex; flex-direction: column; gap: 6px; }
 .pg-group-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--forgo-fg-muted); }
-.pg-behavior { --forgo-accordion-border: transparent; --forgo-accordion-font-size: 12px; --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-heading-pad: 4px 0; --forgo-accordion-content-pad: 6px 0 0; }
+.pg-behavior { --forgo-accordion-border: transparent; --forgo-accordion-font-size: 12px; --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-content-pad: 6px 0 0; }
 .pg-behavior .pg-group { margin: 0; }
 .pg-stage { flex-wrap: wrap; gap: 12px; }
 .pg-note { margin: 0; font-size: 12px; color: var(--forgo-fg-muted); }
@@ -175,7 +129,7 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
 .api-element + .api-element { margin-top: 24px; }
 .api-tag { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: var(--forgo-font-size-sm); font-weight: 600; }
 .api-summary { font-weight: 400; color: var(--forgo-fg-2); }
-.api-panels { overflow-x: auto; }
+.api-panel { overflow-x: auto; }
 .api-panel[hidden] { display: none; }
 .api-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--forgo-font-size-xs); }
 .api-table th { text-align: left; font-weight: 600; color: var(--forgo-fg-muted); padding: 6px 10px; border-bottom: 1px solid var(--forgo-border); white-space: nowrap; }

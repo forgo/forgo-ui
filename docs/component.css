@@ -15,14 +15,7 @@
 h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 
 /* on this page */
-.doc-toc { display: flex; flex-direction: column; padding: 48px 16px 24px 20px; }
-.doc-toc a {
-  padding: 4px 0 4px 12px; border-inline-start: 1px solid var(--forgo-border);
-  font-size: var(--forgo-font-size-sm); color: var(--forgo-fg-muted); text-decoration: none;
-}
-.doc-toc .showcase-nav-heading { padding: 0; margin-bottom: 10px; }
-.doc-toc a:hover { color: var(--forgo-fg); }
-.doc-toc a[aria-current] { color: var(--forgo-fg); border-inline-start-color: var(--forgo-accent); }
+.doc-toc { padding: 44px 12px 24px; }
 #shell { --forgo-layout-side-bg: var(--forgo-bg); }
 
 /* the opening demo */
@@ -32,7 +25,7 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
   /* dots at the edges only: some looks have see-through fields */
   background: radial-gradient(closest-side, var(--forgo-surface-sunken) 72%, transparent), radial-gradient(color-mix(in srgb, var(--forgo-fg) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px, var(--forgo-surface-sunken);
 }
-.example-fold { --forgo-accordion-border: transparent; --forgo-accordion-font-size: var(--forgo-font-size-sm); --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-heading-pad: 4px 0; }
+.example-fold { --forgo-accordion-border: transparent; --forgo-accordion-font-size: var(--forgo-font-size-sm); --forgo-accordion-fg: var(--forgo-fg-2); --forgo-accordion-content-pad: 8px 0 0; margin-top: 6px; }
 
 /* examples: what it's for on the left, live, code under it */
 .recipe { scroll-margin-top: 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }

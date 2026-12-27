@@ -77,7 +77,7 @@ import { fromHost } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
-import { intentStyles, own, ring, shadow, syncLook, tip } from '../../shared/look.js';
+import { focusRing, intentStyles, own, shadow, syncLook, tip } from '../../shared/look.js';
 import { radiusBox, space } from '../../shared/shape.js';
 import { track } from '../../shared/kinds.js';
 
@@ -123,7 +123,7 @@ const styles = css`
   }
   :host(:not([vertical])) .thumb { top: 0; left: calc(var(--p, 0) * (100% - var(--_thumb))); }
   :host([vertical]) .thumb { left: 0; bottom: calc(var(--p, 0) * (100% - var(--_thumb))); }
-  .thumb:focus-visible { box-shadow: var(--forgo-slider-focus-ring, ${ring}); z-index: 3; }
+  .thumb:focus-visible { ${focusRing()} z-index: 3; }
   .dragging .thumb { cursor: grabbing; }
 
   .tip {

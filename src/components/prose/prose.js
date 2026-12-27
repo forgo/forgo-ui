@@ -22,7 +22,7 @@ import { ForgoBase, css } from '../base.js';
 import { cssLength } from '../../shared/css-length.js';
 import { type } from '../../shared/type.js';
 import { kbdStyles, panel } from '../../shared/kinds.js';
-import { rest, text } from '../../shared/look.js';
+import { focusRing, rest, text } from '../../shared/look.js';
 import { radiusBox } from '../../shared/shape.js';
 
 const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))', FG2 = 'var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))', MUTED = 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))';
@@ -54,7 +54,7 @@ const SHEET = `forgo-prose > :where(:not(:first-child)) { margin-block-start: ${
   :where(:scope[lede]) > p:first-of-type { ${type('lede')} }
   a { color: var(--forgo-prose-link-fg, ${text('accent')}); text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
   a:hover { text-decoration-color: currentColor; }
-  a:focus-visible { outline: 2px solid ${rest('accent')}; outline-offset: 2px; border-radius: 2px; }
+  a:focus-visible { ${focusRing()} border-radius: 2px; }
   :is(strong, b, dt) { font-weight: 650; color: ${FG}; }
   :is(ul, ol) { padding-inline-start: 1.4em; }
   li + li { margin-block-start: 0.35em; }

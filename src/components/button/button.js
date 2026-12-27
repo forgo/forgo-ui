@@ -31,12 +31,11 @@
  * @cssprop --forgo-button-bg-hover - Background on hover.
  * @cssprop --forgo-button-fg - Text color.
  * @cssprop --forgo-button-border - Border color.
- * @cssprop --forgo-button-focus-ring - Focus ring.
  * @cssstate slot-default - Has a label.
  */
 import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
-import { intentStyles, ring, syncLook, variantStyles } from '../../shared/look.js';
+import { focusRing, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
@@ -109,9 +108,7 @@ const styles = css`
     border-color: var(--forgo-button-border-active, var(--forgo-button-border, var(--_v-bd)));
   }
   button:focus-visible {
-    outline: none;
-    box-shadow: var(--forgo-button-focus-ring,
-      ${ring});
+    ${focusRing()}
   }
   :host([justify="left"]) button { justify-content: flex-start; }
   :host([justify="right"]) button { justify-content: flex-end; }

@@ -44,7 +44,7 @@
 import { ForgoBase, css } from '../base.js';
 import { setState } from '../../shared/states.js';
 import { trackSlots } from '../../shared/slots.js';
-import { borderHover, ring } from '../../shared/look.js';
+import { borderHover, focusRing } from '../../shared/look.js';
 import { panelPad, space } from '../../shared/shape.js';
 import { edge, panel } from '../../shared/kinds.js';
 import { type } from '../../shared/type.js';
@@ -91,7 +91,7 @@ const styles = css`
 
   :host([linked]) { cursor: pointer; }
   :host([linked]:hover) .card { border-color: var(--forgo-card-border-hover, ${borderHover}); box-shadow: var(--forgo-card-shadow-hover, var(--forgo-card-shadow, ${panel.shadow})); }
-  :host(:state(link-focused)) .card { box-shadow: ${ring}; }
+  :host(:state(link-focused)) .card { ${focusRing()} }
 `;
 
 const PRESSABLE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [contenteditable], [tabindex]';

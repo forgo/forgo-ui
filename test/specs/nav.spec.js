@@ -90,6 +90,11 @@ suite('forgo-nav', api => {
     const style = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '* { margin: 0; padding: 0 } a { color: rgb(255, 0, 0); text-decoration: underline }' }));
     const h = await mount(NAV('', '').replace('<a href="?p=1"', '<a aria-current="page" href="?p=1"')), css = (i, p) => getComputedStyle(h.links[i])[p];
     await expect(() => [css(1, 'color') !== 'rgb(255, 0, 0)', css(1, 'textDecorationLine'), css(0, 'backgroundColor') !== css(1, 'backgroundColor'), parseFloat(css(0, 'paddingLeft')) >= 8]).toEqual([true, 'none', true, true]);
+    h.insertAdjacentHTML('beforeend', '<forgo-nav-group heading="More"><a href="#m">M</a></forgo-nav-group>');
+    await expect(() => $(h.lastElementChild, '.heading').getBoundingClientRect().top - h.links[1].getBoundingClientRect().bottom > 10).toBe(true);
+    h.style.setProperty('--forgo-row-inset', '6px');
+    const start = n => n.getBoundingClientRect().left + parseFloat(getComputedStyle(n).paddingInlineStart);
+    await expect(() => Math.abs(start($(h.lastElementChild, '.heading')) - start(h.links[0])) < 0.5).toBe(true);
     h.style.setProperty('--forgo-nav-link-fg', 'rgb(1, 2, 3)');
     await expect(() => css(1, 'color')).toBe('rgb(1, 2, 3)');
     style.remove();

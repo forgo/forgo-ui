@@ -20,12 +20,13 @@
  *   buttonStyles(selector)   a framed button inside another component, the same as forgo-button
  *   iconButtonStyles(sel)    a quiet one with only an icon, the same as forgo-icon-button
  *   kbdStyles(selector)      a key on the keyboard, the same as forgo-kbd
- *   fieldStyles(selector)    a small field inside another component: a box (`sel`) around an <input>
+ *   fieldStyles(selector)    a small field inside another component: a box (`sel`) around an <input>;
+ *                            plain: no box of its own, for the first row of a popup
  *
  * A finish is a see-through layer over whatever color is there (a gloss, a grain), so one line
  * suits every variant and meaning.
  */
-import { borderHover, hover, hoverBg, popupShadow, rest, ring, ringDanger, soft } from './look.js';
+import { borderHover, hover, focusColor, focusInside, focusRing, hoverBg, popupShadow, rest, soft } from './look.js';
 import { fieldLine, lineCorner, onLine, radiusBox, space, trim } from './shape.js';
 
 const BG = 'var(--forgo-bg, light-dark(#ffffff, #09090b))';
@@ -41,14 +42,14 @@ const CONTROL = 'var(--forgo-radius-control, 4px)', PANEL = 'var(--forgo-radius-
 export const field = {
   bg: `var(--forgo-field-bg, ${BG})`,
   border: `var(--forgo-field-border, ${BORDER})`,
-  borderFocus: `var(--forgo-field-border-focus, ${rest('accent')})`,
+  borderFocus: `var(--forgo-field-border-focus, ${focusColor})`,
   borderWidth: `var(--forgo-field-border-width, ${WIDTH})`,
   radius: `var(--forgo-field-radius, ${CONTROL})`,
   boxRadius: `var(--forgo-field-radius, ${radiusBox})`,          // more than a line high
   shadow: 'var(--forgo-field-shadow, none)',
-  ring: `var(--forgo-field-ring, ${ring})`,
+  ring: `var(--forgo-field-ring, 0 0 0 1px ${focusColor})`,          // with its border: one line, 2px
   shadowInvalid: 'var(--forgo-field-shadow-invalid, var(--forgo-field-shadow, none))',
-  ringInvalid: `var(--forgo-field-ring-invalid, ${ringDanger})`,
+  ringInvalid: `var(--forgo-field-ring-invalid, 0 0 0 1px ${rest('danger')})`,
 };
 export const panel = {
   bg: `var(--forgo-panel-bg, ${SUNKEN})`,
@@ -70,6 +71,7 @@ export const popup = {
   shadow: popupShadow,
   backdrop: 'var(--forgo-popup-backdrop, none)',
 };
+const FOCUS_SELECTED = `var(--forgo-row-focus-selected, ${focusColor})`;
 export const row = {
   bgHighlighted: `var(--forgo-row-bg-highlighted, ${RAISED})`,
   fgHighlighted: `var(--forgo-row-fg-highlighted, ${FG})`,
@@ -78,6 +80,10 @@ export const row = {
   fgSelected: `var(--forgo-row-fg-selected, ${FG})`,
   shadow: 'var(--forgo-row-shadow, none)',
   shadowSelected: 'var(--forgo-row-shadow-selected, var(--forgo-row-shadow, none))',
+  /* on a chosen row filled with the accent, an accent line can't be seen: such a theme names another */
+  focus: focusInside(),
+  focusSelected: focusInside({ color: FOCUS_SELECTED }),
+  focusSelectedColor: FOCUS_SELECTED,
   radius: 'var(--forgo-row-radius, 0px)',
   boxRadius: `var(--forgo-row-radius, ${radiusBox})`,     // rows that were always rounded
   inset: 'var(--forgo-row-inset, 0px)',
@@ -114,7 +120,6 @@ export const button = {
   shadowHover: 'var(--forgo-button-shadow-hover, var(--forgo-button-shadow, none))',
   shadowActive: 'var(--forgo-button-shadow-active, var(--forgo-button-shadow, none))',
   press: 'var(--forgo-button-press, none)',
-  ring: `var(--forgo-button-focus-ring, ${ring})`,
 };
 export const iconButton = {
   radius: `var(--forgo-icon-button-radius, ${button.radius})`,
@@ -138,7 +143,7 @@ export const buttonStyles = (sel, { height = SM, size = 'var(--forgo-font-size-x
   ${sel} > span { ${trim()} line-height: 1.4; }
   ${states(sel, 'hover')} { background: ${button.finish}, ${button.plainBgHover}, ${hoverBg}); border-color: ${`var(--forgo-button-plain-border-hover, ${borderHover})`}; box-shadow: ${button.shadowHover}; }
   ${states(sel, 'active')} { background: ${button.finishActive}, ${button.plainBgHover}, ${hoverBg}); box-shadow: ${button.shadowActive}; transform: ${button.press}; }
-  ${sel}:focus-visible { outline: none; box-shadow: ${button.ring}; }
+  ${sel}:focus-visible { ${focusRing()} }
   ${sel}[hidden] { display: none; }
   ${sel} svg { width: 14px; height: 14px; flex: none; }`;
 
@@ -150,16 +155,16 @@ export const iconButtonStyles = (sel, { size = SM, glyph = '14px', color = FG2 }
   }
   ${states(sel, 'hover')} { background: ${iconButton.bgHover}; color: var(--forgo-icon-button-fg-hover, ${FG}); }
   ${states(sel, 'active')} { background: var(--forgo-icon-button-bg-active, ${hoverBg}); transform: ${button.press}; }
-  ${sel}:focus-visible { outline: none; box-shadow: var(--forgo-icon-button-focus-ring, ${button.ring}); }
+  ${sel}:focus-visible { ${focusRing()} }
   ${sel}[hidden] { display: none; }
   ${sel} svg { width: ${glyph}; height: ${glyph}; }`;
 
 /* ── fields ──────────────────────────────────────────────────────────── */
-export const fieldStyles = (sel, { height = SM, size = 'var(--forgo-font-size-sm, 0.875rem)', pad = space(8), align = 'start' } = {}) => `
+export const fieldStyles = (sel, { height = SM, size = 'var(--forgo-font-size-sm, 0.875rem)', pad = space(8), align = 'start', plain = false } = {}) => `
   ${sel} {
     display: flex; box-sizing: border-box; min-width: 0; height: ${height}; font-size: ${size}; cursor: text;
-    border: 0 solid ${field.border}; border-width: ${field.borderWidth}; border-radius: ${lineCorner(field.radius, height)};
-    background: ${field.bg}; color: ${FG}; box-shadow: ${field.shadow};
+    ${plain ? `color: ${FG};` : `border: 0 solid ${field.border}; border-width: ${field.borderWidth}; border-radius: ${lineCorner(field.radius, height)};
+    background: ${field.bg}; color: ${FG}; box-shadow: ${field.shadow};`}
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
   ${sel}::before { ${fieldLine('0')} }
@@ -168,7 +173,7 @@ export const fieldStyles = (sel, { height = SM, size = 'var(--forgo-font-size-sm
     color: inherit; font: inherit; font-weight: normal; text-align: ${align}; text-overflow: ellipsis;
   }
   ${sel} > input::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
-  ${sel}:has(:focus-visible) { border-color: ${field.borderFocus}; box-shadow: ${field.ring}; }`;
+  ${plain ? '' : `${sel}:has(:focus-visible) { border-color: ${field.borderFocus}; box-shadow: ${field.ring}; }`}`;
 
 /* ── a key on the keyboard: forgo-kbd, and <kbd> in prose and hints ───── */
 export const kbdStyles = sel => `

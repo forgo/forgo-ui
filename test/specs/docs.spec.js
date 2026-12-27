@@ -355,7 +355,7 @@ suite('docs', ({ test, each }) => {
 
     /* the variables, attributes and pages it names */
     const known = [await (await fetch('../theme/tokens.css')).text(), await (await fetch('../src/shared/kinds.js')).text(), JSON.stringify(manifest)].join();
-    const derived = /^--forgo-(type|match|popup|ring|shadow|syntax|intent|layout|toast|density|space|control|glyph|(neutral|accent|success|warn|danger)-(hover|active|soft|border|fg|text))\b/;
+    const derived = /^--forgo-(type|match|popup|focus|shadow|syntax|intent|layout|toast|density|space|control|glyph|(neutral|accent|success|warn|danger)-(hover|active|soft|border|fg|text))\b/;
     problems.push(...new Set(source.match(/--forgo-[a-z0-9-]+/g)?.filter(v => !v.endsWith('-') && !derived.test(v) && !new RegExp(`${v}(?![\\w-])`).test(known)).map(v => `no variable ${v}`)));
     problems.push(...[...doc.querySelectorAll('.pg-row [data-slot][disabled]')].map(n => `nothing to show in the ${n.dataset.slot} slot (data-slots)`));
     problems.push(...[...source.matchAll(/\?name=([\w-]+)/g)].map(m => m[1]).filter(n => !COMPONENT_PAGES.includes(n)).map(n => `no page ${n}`));
@@ -552,7 +552,7 @@ suite('docs', ({ test, each }) => {
         if (![...doc.styleSheets].some(s => s.href?.endsWith(`/looks/${look}.css`))) wrong.push(`${page}: not wearing it`);
         const main = doc.getElementById('shell').scrollerOf('main');
         if (main.scrollWidth > main.clientWidth + 1) wrong.push(`${page}: too wide by ${main.scrollWidth - main.clientWidth}`);
-        for (const el of doc.querySelectorAll('.doc :is(h1, h2, h3, p, td, th, code, label, .pg-group-title), .showcase-nav-link, .doc-toc a')) {
+        for (const el of doc.querySelectorAll('.doc :is(h1, h2, h3, p, td, th, code, label, .pg-group-title), .showcase-nav a, .doc-toc a')) {
           if (!el.checkVisibility() || el.closest('.look, .example-preview, .pg-stage')) continue;
           let fill = null;
           for (let n = el; n && !fill; n = n.parentElement ?? n.getRootNode().host) { const c = win.getComputedStyle(n).backgroundColor; if (!/, 0\)$|transparent/.test(c)) fill = c; }
@@ -603,7 +603,7 @@ suite('docs', ({ test, each }) => {
     const { doc, win } = await load(mount, 'component.html?name=badge');
     await until(() => doc.querySelector('.doc-toc a'));
     win.stayed = true;
-    const link = name => [...doc.querySelectorAll('.showcase-nav-link')].find(a => a.search === `?name=${name}`);
+    const link = name => [...doc.querySelectorAll('.showcase-nav a')].find(a => a.search === `?name=${name}`);
     link('button').click();
     await expect(() => doc.querySelector('.doc h1').textContent).toBe('Button');
     await expect(() => [win.stayed, doc.querySelectorAll('.doc article').length, win.location.search, link('button').getAttribute('aria-current'), link('badge').hasAttribute('aria-current'), doc.title]).toEqual([true, 1, '?name=button', 'page', false, 'Button · forgo/ui']);

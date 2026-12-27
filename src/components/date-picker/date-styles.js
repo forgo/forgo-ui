@@ -1,6 +1,6 @@
 /** Styles shared by the date, time and datetime pickers (one set of --forgo-date-picker-* variables). */
 import { css } from '../base.js';
-import { active, hover, hoverBg, line, on, popupShadow, rest, ring, soft, text, tint, tip } from '../../shared/look.js';
+import { active, focusRing, hover, hoverBg, line, on, popupShadow, rest, soft, text, tint, tip } from '../../shared/look.js';
 import { centerText, fieldLine, fieldPad, headingFont, lineCorner, onLine, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
 import { button, edge, field, iconButton, iconButtonStyles, popup, row } from '../../shared/kinds.js';
 
@@ -41,7 +41,7 @@ export const dateStyles = css`
     cursor: pointer; border-radius: ${radiusBox}; font: inherit;
   }
   button:hover { color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  button:focus-visible { outline: none; box-shadow: ${ring}; }
+  button:focus-visible { ${focusRing()} }
   button svg { width: 15px; height: 15px; }
   .open-btn { border-radius: var(--forgo-date-picker-radius, var(--forgo-radius-control, 4px)); flex: none; width: calc(var(--forgo-date-picker-h, var(--_size-h, 32px)) - 2px); height: 100%; }
 
@@ -99,7 +99,7 @@ export const dateStyles = css`
   .day.edge:active { background: var(--forgo-date-picker-bg-selected, ${active('accent')}); }
   .day.from:not(.to) { border-start-end-radius: 0; border-end-end-radius: 0; }
   .day.to:not(.from) { border-start-start-radius: 0; border-end-start-radius: 0; }
-  .day:focus-visible, .time:focus-visible { outline: none; box-shadow: var(--forgo-date-picker-focus-ring, ${ring}); position: relative; z-index: 1; }
+  .day:focus-visible, .time:focus-visible { ${focusRing()} position: relative; z-index: 1; }
   .day[aria-disabled="true"], .time[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none; }
 
   .times { display: flex; align-items: stretch; }

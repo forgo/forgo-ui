@@ -14,11 +14,9 @@ const FIELDS = {
   select: [`<forgo-select aria-label="F">${OPT}</forgo-select>`, inner('.forgo-combo')],
   'pin-input': ['<forgo-pin-input aria-label="F"></forgo-pin-input>', inner('.box')],
   creatable: ['<forgo-creatable aria-label="F"></forgo-creatable>', inner('.forgo-combo')],
-  'creatable’s entry': ['<forgo-creatable aria-label="F"></forgo-creatable>', inner('.forgo-combo-search-field'), h => h.show()],
   tags: ['<forgo-tags aria-label="F"></forgo-tags>', inner('.forgo-combo')],
   'code-editor': ['<forgo-code-editor aria-label="F"></forgo-code-editor>', inner('.frame')],
   'the color picker’s': ['<forgo-color-picker aria-label="F"></forgo-color-picker>', inner('.field-box')],
-  'a list’s search': [`<forgo-select search="true" aria-label="F">${OPT}</forgo-select>`, inner('.forgo-combo-search-field'), h => h.show()],
 };
 const BUTTONS = {
   button: ['<forgo-button>B</forgo-button>', inner('button')],
