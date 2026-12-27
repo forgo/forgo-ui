@@ -9,7 +9,7 @@
   .join { display: grid; gap: 20px; max-width: 380px; margin: auto; }
 </style>
 <form class="join">
-  <forgo-form-field label="Email" hint="For receipts, and nothing else." message="Write it like ada@example.com.">
+  <forgo-form-field label="Email" hint="For receipts, and nothing else." invalid-message="Write it like ada@example.com.">
     <forgo-input type="email" name="email" required></forgo-input>
   </forgo-form-field>
   <forgo-form-field label="Plan">
@@ -31,8 +31,27 @@
 </script>
   </template>
 
-  <div class="playground" data-tag="forgo-form-field" data-attrs='{"label":"Email","hint":"For receipts, and nothing else."}'
-       data-content='<forgo-input value="ada@example.com" maxlength="40"></forgo-input>'></div>
+  <div class="playground" data-tag="forgo-form-field" data-attrs='{"label":"Email","hint":"For receipts, and nothing else.","invalid-message":"Write it like ada@example.com."}'
+       data-groups='{"Always there":["label","label-position","hint","optional","count","size"],"When it’s wrong":["error","invalid-message"]}'
+       data-slots='{"label":"<span>Your <b>email</b></span>","hint":"<span>We <a href=\"#privacy\">never share it</a>.</span>"}'
+       data-content='<forgo-input type="email" value="ada@example.com" maxlength="40"></forgo-input>'></div>
+
+  <section id="words">
+    <h2>Which words go where</h2>
+    <p>Only the label matters to every field. The rest are for when you need them, and they work together.</p>
+    <table>
+      <thead><tr><th scope="col">Attribute<th scope="col">What it’s for<th scope="col">When it shows</thead>
+      <tr><td><code>label</code><td>What to fill in<td>Always
+      <tr><td><code>optional</code><td>Says it may stay empty. Required fields get a <b>*</b> by themselves<td>Next to the label, unless the control is <code>required</code>
+      <tr><td><code>hint</code><td>Help before they start<td>Always, also under a mistake
+      <tr><td><code>invalid-message</code><td>Better words than the browser’s “Please match the requested format”<td>When the control finds its value wrong, after they leave it or submit
+      <tr><td><code>error</code><td>What only you can know: “That name is taken”<td>At once, until you remove it
+    </table>
+    <p>
+      One mistake shows at a time: your <code>error</code> first, then the control’s own. The <code>label</code> and <code>hint</code> slots
+      replace the attributes of the same name, for when plain text isn’t enough: a link in the hint, say.
+    </p>
+  </section>
 
   <section id="examples">
     <div class="recipe">
@@ -50,20 +69,26 @@
     </div>
     <div class="recipe">
       <h3>Words that fit the mistake</h3>
-      <p>Give <code>message</code> a function. Return nothing to keep the control’s own words.</p>
+      <p>
+        <code>invalid-message</code> is one text for every mistake. For one each, give <code>invalidMessage</code> a function. Return nothing
+        to keep the control’s own words.
+      </p>
       <template>
 <forgo-form-field id="seats" label="Seats" hint="Type 500 and leave the field.">
   <forgo-number-field min="1" max="50" value="3"></forgo-number-field>
 </forgo-form-field>
 <script type="module">
-  document.getElementById('seats').message = validity =>
+  document.getElementById('seats').invalidMessage = validity =>
     validity.rangeOverflow && 'For more than 50 seats, write to us.';
 </script>
       </template>
     </div>
     <div class="recipe">
       <h3>Several controls</h3>
-      <p>They become a group, and the label names all of them.</p>
+      <p>
+        They become a group, as in a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>: a screen reader says “Tell me by, group”,
+        then each control by its own name.
+      </p>
       <template>
 <forgo-form-field label="Tell me by">
   <forgo-checkbox checked>Email</forgo-checkbox>
@@ -73,7 +98,10 @@
     </div>
     <div class="recipe">
       <h3>Beside the control</h3>
-      <p>For settings. Where it’s narrow, the label moves above.</p>
+      <p>
+        For settings pages, where people look down the names on the left. Every label is as wide as the next, so the controls line up. Where
+        there’s no room for both, the label goes above.
+      </p>
       <template>
 <div style="display: grid; gap: 14px">
   <forgo-form-field label="Name" label-position="start"><forgo-input value="Ada"></forgo-input></forgo-form-field>

@@ -134,6 +134,7 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
 }
 .pg-stage > * { max-width: 100%; }
 .pg-stage > forgo-slider:not([vertical]), .pg-stage > forgo-input { width: 100%; }
+.pg-stage > forgo-card { width: min(100%, 400px); }
 .pg-stage > forgo-tree { width: min(100%, 320px); }
 .pg-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pg-controls { display: flex; flex-direction: column; gap: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }

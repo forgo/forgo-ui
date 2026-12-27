@@ -11,7 +11,7 @@ const field = f => f.control.shadowRoot?.querySelector('input') ?? f.control;
 
 suite('forgo-form-field', api => {
   const { test, each } = api;
-  upgradeContract(api, { cls: ForgoFormField, props: { message: 'Write it like a@b.c' }, read: el => el.message });
+  upgradeContract(api, { cls: ForgoFormField, props: { invalidMessage: 'Write it like a@b.c' }, read: el => el.invalidMessage });
   a11yContract(api, { variants: {
     plain: F(INPUT, 'label="Email" hint="For receipts"'), wrong: F(INPUT, 'label="Email" error="Taken" count'), native: F('<input>', 'label="Name" optional'),
     group: F('<forgo-checkbox>Email</forgo-checkbox><forgo-checkbox>Text</forgo-checkbox>', 'label="Tell me by"'), beside: F(INPUT, 'label="Email" label-position="start"'),
@@ -83,8 +83,8 @@ suite('forgo-form-field', api => {
     await expect(() => sent).toBe(1);
   });
 
-  test('message: your words, as text or worked out; a missing value keeps its own', async ({ mount, user, fixture, expect }) => {
-    await mount(`${F(INPUT, 'label="Email" message="Write it like a@b.c"')}<button id=go>Go</button>`, { form: true });
+  test('invalid-message: your words, as text or worked out; a missing value keeps its own', async ({ mount, user, fixture, expect }) => {
+    await mount(`${F(INPUT, 'label="Email" invalid-message="Write it like a@b.c"')}<button id=go>Go</button>`, { form: true });
     const h = fixture.form.querySelector('forgo-form-field');
     fixture.form.addEventListener('submit', e => e.preventDefault());
     await user.click('#go');
@@ -92,7 +92,7 @@ suite('forgo-form-field', api => {
     await user.click(field(h));
     await user.type('ada');
     await expect(() => h.shown).toBe('Write it like a@b.c');
-    h.message = (v, c) => (v.typeMismatch ? `“${c.value}” isn’t an email.` : '');
+    h.invalidMessage = (v, c) => (v.typeMismatch ? `“${c.value}” isn’t an email.` : '');
     await expect(() => h.shown).toBe('“ada” isn’t an email.');
   });
 
@@ -137,10 +137,32 @@ suite('forgo-form-field', api => {
   test('beside the control, and above it where it\'s narrow; hidden still names it', async ({ mount, expect }) => {
     const h = await mount(F(INPUT, 'label="Email" label-position="start" style="width:600px"')), top = s => $(h, s).getBoundingClientRect();
     await expect(() => top('.label').right <= top('.main').left && Math.abs(top('.name').top + top('.name').height / 2 - (top('.main').top + top('.main').height / 2)) < 2).toBe(true);
+    h.style.width = '340px';
+    await expect(() => top('.label').right <= top('.main').left).toBe(true);
     h.style.width = '240px';
     await expect(() => top('.label').bottom <= top('.main').top).toBe(true);
     h.setAttribute('label-position', 'hidden');
     await expect(() => [top('.label').width <= 1, field(h).getAttribute('aria-label')]).toEqual([true, 'Email']);
+  });
+
+  test('is as wide as there is room, whatever its words are; its error replaces the control\'s, never the hint', async ({ mount, user, expect }) => {
+    const box = await mount(`<div style="display:flex;justify-content:center;width:500px">${F(INPUT, 'label="A" hint="H" invalid-message="Fix it"')}</div>`), h = box.firstElementChild;
+    const wide = () => h.getBoundingClientRect().width;
+    await expect(wide).toBe(500);
+    for (const a of ['label', 'hint']) h.removeAttribute(a);
+    await expect(wide).toBe(500);
+    h.setAttribute('label-position', 'start');
+    h.setAttribute('label', 'A');
+    h.setAttribute('hint', 'H');
+    await expect(wide).toBe(500);
+    await user.click(field(h));
+    await user.type('x');
+    field(h).blur();
+    await expect(() => h.shown).toBe('Fix it');
+    h.setAttribute('error', 'Taken');
+    await expect(() => [h.shown, $(h, '.hint').hidden]).toEqual(['Taken', false]);
+    h.removeAttribute('error');
+    await expect(() => h.shown).toBe('Fix it');
   });
 
   test('a slotted <label> and hint; a control added later', async ({ mount, user, expect }) => {

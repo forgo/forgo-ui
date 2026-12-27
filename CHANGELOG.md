@@ -99,7 +99,8 @@ Close to the old look, still readable:
 ### New
 - **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
 - **`forgo-card`**: header, picture, words, footer; `linked` makes all of it its first link.
-- **`forgo-nav`**, **`forgo-nav-group`**: your own links, the current page or the part being read marked, groups that fold.
+- **`forgo-nav`**, **`forgo-nav-group`**: your own links, groups that fold (or open below, in a row). `follow="page"` marks the page you're at,
+  `follow="section"` the part you're reading.
 - `aria-description` and `aria-invalid` on any control reach the element inside that has the focus. Every control can look invalid now.
   `setError()` and `clearError()` fire `error-change`.
 - **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. **`forgo-kbd`** names keys as
