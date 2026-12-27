@@ -7,7 +7,9 @@
  *
  * Type however is quickest — "930", "2:30pm", "noon", "+90min" — and it shows
  * what it will become; Enter or leaving the field accepts it. ↑ / ↓ change the
- * part under the caret (Shift: by ten; in a fraction, the digit before it).
+ * part under the caret (Shift: by ten; in a fraction, the digit before it), the
+ * hour when you've just tabbed in; ← / → go to the part before or after. In the
+ * list, type a time to jump to it.
  * The value is ISO whatever is shown: "14:30", "14:30:15.250", "09:00/17:00".
  * It's a time on the clock, with no zone. A range may cross midnight.
  *

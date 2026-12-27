@@ -77,10 +77,15 @@
 
   <section id="keyboard">
     <table class="keys">
-      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the field, change the part the caret is in
-      <tr><td><kbd>Alt</kbd> <kbd>↓</kbd><td>Opens the calendar and the times
-      <tr><td><kbd>Enter</kbd><td>Accepts what’s typed, or picks
-      <tr><td><kbd>Esc</kbd><td>Closes it
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the field, change the part you’re at; the day when you’ve just tabbed in. With <kbd>Shift</kbd>, by ten
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>In the field, the part before or after, once one is selected. With a plain caret, one character
+      <tr><td><forgo-kbd keys="alt+arrowdown"></forgo-kbd><td>Opens the calendar and the times
+      <tr><td>The arrows<td>In the calendar, move by day and week
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd><td>The month before or after, or a page of times
+      <tr><td><kbd>Enter</kbd><td>Accepts what’s typed; on a day, picks it and goes on to the times; on a time, picks it and closes
+      <tr><td>A number<td>In the times, jumps to that one: 9, 14 or 2:3
+      <tr><td><kbd>←</kbd><td>In the times, back to the calendar
+      <tr><td><kbd>Esc</kbd> or <forgo-kbd keys="alt+arrowup"></forgo-kbd><td>Closes it, and goes back to where you opened it from
     </table>
   </section>
 </article>

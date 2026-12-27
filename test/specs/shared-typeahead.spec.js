@@ -19,6 +19,14 @@ suite('shared/typeahead', ({ test }) => {
     await expect(() => got).toEqual([1, 2, 4, 1]);
   });
 
+  test('cycle: false reads a number twice over as that number, and cycles only when there is none', async ({ expect }) => {
+    const c = clock(), ta = new Typeahead({ now: c.now, cycle: false }), hours = ['1:00', '2:00', '2:30', '11:00', '22:00'];
+    const type = keys => { c.tick(9999); let i = 0; for (const k of keys) i = ta.next(k, hours, i); return hours[i]; };
+    await expect(['1', '11', '2', '22', '2:3'].map(type)).toEqual(['1:00', '11:00', '2:00', '22:00', '2:30']);
+    const twelve = new Typeahead({ now: c.now, cycle: false });
+    await expect(twelve.next('2', ['1:00', '2:00', '2:30'], twelve.next('2', ['1:00', '2:00', '2:30'], 0))).toBe(2);
+  });
+
   test('a typed prefix narrows the match, and may keep the current item', async ({ expect }) => {
     const c = clock(); const ta = new Typeahead({ now: c.now });
     let i = ta.next('b', LABELS, -1);

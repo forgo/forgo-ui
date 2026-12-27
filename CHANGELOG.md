@@ -92,6 +92,11 @@ Close to the old look, still readable:
 - Dividers get a thicker line. The search in a list is its first row, not a box in a box. A radio's ring is on its circle, as a checkbox's is.
 - `default-theme.css` gives your own links and buttons the same focus.
 
+### Date and time pickers, by keyboard
+- Tabbed in, ↑ / ↓ change the day (or the hour), not the year. In an empty field they start from now. ← / → go from part to part.
+- Closing goes back to where you opened it from. Alt+↑ closes too.
+- Enter on a day goes on to the times, and on a range's start to its end. In the times: type one to jump to it, Page Up / Down, ← / → across.
+
 ### Fixed
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.
 - Studio: density and text size show in the preview. Docs: component pages change without loading again, and nothing unstyled flashes.
@@ -105,7 +110,7 @@ Close to the old look, still readable:
 
 ### New
 - **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
-- **`forgo-card`**: header, picture, words, footer; `linked` makes all of it its first link.
+- **`forgo-card`**: header, picture (top, bottom or a side), words, footer; `linked` makes all of it its first link.
 - **`forgo-nav`**, **`forgo-nav-group`**: your own links, groups that fold (or open below, in a row). `follow="page"` marks the page you're at,
   `follow="section"` the part you're reading.
 - `aria-description` and `aria-invalid` on any control reach the element inside that has the focus. Every control can look invalid now.

@@ -8,8 +8,9 @@
  * Type however is quickest — "oct 1", "tomorrow", "+3d", "fri",
  * "tomorrow 2pm", a pasted timestamp (seconds to nanoseconds), or ISO —
  * and it shows what it will become; Enter or leaving the field accepts it.
- * ↑ / ↓ change the part under the caret (Shift: by ten). Alt+↓ or the button
- * opens the panel; Escape closes it.
+ * ↑ / ↓ change the part under the caret (Shift: by ten), the day when you've
+ * just tabbed in; ← / → go to the part before or after. Alt+↓ or the button opens
+ * the panel, where Enter on a day goes on to the times; Escape or Alt+↑ closes it.
  *
  * The value is an ISO instant in UTC ("2026-10-01T14:30:00Z") whatever zone it's
  * shown and typed in; the zone is always written beside the field. With
