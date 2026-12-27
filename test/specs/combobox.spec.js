@@ -344,4 +344,11 @@ suite('forgo-combobox', api => {
     await expect(() => rows().length).toBe(1);
     el.hide();
   });
+
+  test('keywords find an option that is called something else', async ({ mount, user, expect }) => {
+    const h = await mount('<forgo-combobox aria-label="C"><option keywords="holland">Netherlands</option><option>Norway</option></forgo-combobox>');
+    await user.click(h);
+    await user.type('holl');
+    await expect(() => [...h.shadowRoot.querySelectorAll('[role=option]')].map(r => r.textContent.trim())).toEqual(['Netherlands']);
+  });
 });

@@ -83,4 +83,23 @@ suite('shared/option-query', ({ test }) => {
     await tick(40);
     await expect(() => seen.length).toBe(n);
   });
+
+  test('first letters, keywords, and words in any order, each after a better match', async ({ expect }) => {
+    const opts = normalizeOptions(['Also', 'Ship orders', 'Soap', { value: 'theme', label: 'Theme', keywords: 'dark light' }, 'Print the slips']);
+    await expect(() => labels(filterOptions(opts, 'so'))).toEqual(['Soap', 'Ship orders', 'Also']);
+    await expect(() => labels(filterOptions(opts, 'light'))).toEqual(['Theme']);
+    await expect(() => labels(filterOptions(opts, 'ark'))).toEqual([]);
+    await expect(() => labels(filterOptions(opts, 'slips pri'))).toEqual(['Print the slips']);
+    await expect(() => labels(filterOptions(opts, 'theme dark'))).toEqual(['Theme']);
+  });
+
+  test('add: local at once, then the source\'s after them, none twice; a failing source keeps the local ones', async ({ expect }) => {
+    const seen = [];
+    const q = new OptionQuery({ options: () => OPTS, add: true, debounce: 0, source: async () => ['Bogotá', 'Boston'], onResult: r => seen.push([labels(r), r.loading, !!r.error]) });
+    q.run('bo');
+    await expect(() => seen).toEqual([[['Boston', 'Bost'], true, false], [['Boston', 'Bost', 'Bogotá'], false, false]]);
+    q.source = async () => { throw new Error('no'); };
+    q.run('bo');
+    await expect(() => seen.at(-1)).toEqual([['Boston', 'Bost'], false, true]);
+  });
 });

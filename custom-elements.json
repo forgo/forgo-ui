@@ -3435,7 +3435,7 @@
           "tagName": "forgo-command",
           "customElement": true,
           "summary": "A command palette: press a shortcut, type a few letters, go.",
-          "description": "<forgo-command placeholder=\"Search…\">\n    <optgroup label=\"Pages\">\n      <option href=\"/orders\">Orders</option>\n    </optgroup>\n    <option commandfor=\"settings\" command=\"--show\" description=\"Name, email, password\">Settings</option>\n  </forgo-command>\n  palette.addEventListener('pick', e => run(e.detail.value));\n  palette.source = async (query, { signal }) => results;\n\nOpens with ⌘K (Ctrl+K on Windows and Linux) unless `shortcut` says otherwise;\na button can open it with commandfor. Picking an option fires `pick`; unless\nthat's prevented, one with an `href` goes there and one with a `commandfor`\nsends its command. ⌘ or Ctrl with Enter opens an href in a new tab.\n\nBuilt on the native <dialog>: the page behind is inert, focus stays in the\nfield (aria-activedescendant follows the arrows) and returns when it closes.\nOptions match case- and accent-insensitively, the best first, and stay in\ntheir groups.",
+          "description": "<forgo-command placeholder=\"Search…\">\n    <optgroup label=\"Pages\">\n      <option href=\"/orders\">Orders</option>\n    </optgroup>\n    <option commandfor=\"settings\" command=\"--show\" description=\"Name, email, password\">Settings</option>\n  </forgo-command>\n  palette.addEventListener('pick', e => run(e.detail.value));\n  palette.source = async (query, { signal }) => results;\n\nOpens with ⌘K (Ctrl+K on Windows and Linux) unless `shortcut` says otherwise;\na button can open it with commandfor. Picking an option fires `pick`; unless\nthat's prevented, one with an `href` goes there and one with a `commandfor`\nsends its command. ⌘ or Ctrl with Enter opens an href in a new tab.\n\nAn option can also have:\n  icon=\"cart\"                 before its name\n  shortcut=\"mod+shift+n\"      after it; the key works while the palette is closed, too\n  keywords=\"dark light\"       other words that find it. First letters do as well: \"so\" finds \"Ship orders\"\n  list=\"themes\"               the id of a <datalist> with more options, which it opens in here.\n                              Backspace in the empty field, or Escape, goes back\n\n  <option list=\"themes\">Change theme…</option>\n  <datalist id=\"themes\"><option>Midnight</option><option>Porcelain</option></datalist>\n\nBuilt on the native <dialog>: the page behind is inert, focus stays in the\nfield (aria-activedescendant follows the arrows) and returns when it closes.\nOptions match case- and accent-insensitively, the best first, and stay in\ntheir groups.",
           "attributes": [
             {
               "name": "shortcut",
@@ -3478,6 +3478,29 @@
               "description": "Delay (ms) before asking a source."
             },
             {
+              "name": "recent",
+              "type": {
+                "text": "string"
+              },
+              "description": "Shows what was picked last first. With a name, also after the page is loaded again (kept in the browser under it)."
+            },
+            {
+              "name": "recent-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Recent",
+              "description": "The heading above those."
+            },
+            {
+              "name": "source-mode",
+              "type": {
+                "text": "'replace'|'add'"
+              },
+              "default": "replace",
+              "description": "What a source's options do to the ones in the page: take their place, or come after them when they arrive."
+            },
+            {
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -3492,7 +3515,7 @@
               "type": {
                 "text": "Function|null"
               },
-              "description": "(query, { signal, limit }) → options | Promise<options>; replaces the options in the page. Each: { value, label, description, group, href, disabled }."
+              "description": "(query, { signal, limit }) → options | Promise<options>; see source-mode. Each: { value, label, description, group, href, disabled, icon, keywords, list } (list: options, or a function that finds them)."
             },
             {
               "kind": "field",
@@ -3546,7 +3569,7 @@
             },
             {
               "name": "pick",
-              "description": "An option was chosen (cancelable; detail { value, option, newTab })."
+              "description": "An option was chosen (cancelable; detail { value, option, newTab, path }: path is the options that led to it, from list to list)."
             }
           ],
           "slots": [
@@ -3565,6 +3588,10 @@
               "description": "The text field."
             },
             {
+              "name": "level",
+              "description": "Before the field, the list you're in; it goes back."
+            },
+            {
               "name": "list",
               "description": "The options."
             },
@@ -3577,8 +3604,16 @@
               "description": "An option."
             },
             {
+              "name": "icon",
+              "description": "An option's icon."
+            },
+            {
               "name": "description",
               "description": "An option's second line."
+            },
+            {
+              "name": "shortcut",
+              "description": "An option's keys."
             },
             {
               "name": "message",
@@ -3611,6 +3646,21 @@
               "description": ""
             },
             {
+              "name": "--forgo-command-icon-fg",
+              "default": "--forgo-fg-muted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-level-bg",
+              "default": "--forgo-surface-raised",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-level-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
               "name": "--forgo-command-option-bg-highlighted",
               "default": "--forgo-row-bg-highlighted",
               "description": ""
@@ -3633,6 +3683,11 @@
             {
               "name": "--forgo-command-width",
               "default": "600px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-spinner-duration",
+              "default": "700ms",
               "description": ""
             }
           ],

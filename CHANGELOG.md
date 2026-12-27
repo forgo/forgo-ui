@@ -145,7 +145,9 @@ Close to the old look, still readable:
 - Layout: sides slide open and shut; `--forgo-layout-shadow-scrolled` lifts a header while content is under it; `:state(main-scrolled)`.
 - Tabs: `justify="center"`; `justify` and `span` work in columns too, where words now start at the left.
 - **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
-  `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
+  `source`. It is the docs' search. Options can have an `icon`, a `shortcut` that also works while it's closed, `keywords`, and a `list` of
+  their own; first letters find them too; `recent` puts what was picked last on top; `source-mode="add"` keeps the page's options beside a server's.
+  `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
 - **Theme studio** (`docs/studio.html`): a look is a palette, type, shape, density and contrast, made by hand to suit each other; mix
   them, be surprised, or fine-tune, with advice that can fix itself. The address is the theme.
 - **Twelve ready-made looks** in `theme/looks/*.css` (`npm run looks` writes them); all 41 palettes on `docs/palettes.html`.

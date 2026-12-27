@@ -52,6 +52,7 @@ function learn() {
 /** Puts the button in `bar`, first, and the palette at the end of the page. */
 export function addSearch(bar) {
   const palette = document.createElement('forgo-command');
+  palette.setAttribute('recent', 'docs');
   palette.id = 'site-search';
   palette.setAttribute('placeholder', 'Search components, attributes, variables…');
   palette.setAttribute('label', 'Search the docs');

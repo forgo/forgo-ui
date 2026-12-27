@@ -140,4 +140,112 @@ suite('forgo-command', api => {
     it().setOptions(['One', { value: '2', label: 'Two', group: 'More' }]);
     await expect(rows).toEqual(['One', 'Two']);
   });
+
+  test('found by first letters, other words, and words in any order; the name itself wins', async ctx => {
+    const { user, expect } = ctx;
+    await open(ctx, '', '<option>Ship orders</option><option>Soap</option><option keywords="dark light, colors">Theme</option><option>Print the packing slips</option>');
+    const find = async text => { q('.field').value = ''; await user.type(text); };
+    await find('so');
+    await expect(rows).toEqual(['Soap', 'Ship orders']);
+    await find('dark');
+    await expect(rows).toEqual(['Theme']);
+    await find('slips print');
+    await expect(rows).toEqual(['Print the packing slips']);
+  });
+
+  test('a list inside a list: in, back with Backspace or Escape, and pick says the way', async ctx => {
+    const { user, expect } = ctx;
+    await ctx.mount('<datalist id="themes"><option>Midnight</option><option>Porcelain</option></datalist>');
+    document.body.append(...document.querySelectorAll('#themes'));
+    try {
+      await open(ctx, '', '<option>Orders</option><option value="theme" list="themes">Change theme…</option>');
+      const picks = [];
+      it().addEventListener('pick', e => picks.push([e.detail.value, e.detail.path.map(o => o.value)]));
+      await user.type('cha');
+      await user.press('Enter');
+      await expect(() => [rows(), q('.level').textContent, q('.field').getAttribute('aria-label'), q('.field').value]).toEqual([['Midnight', 'Porcelain'], 'Change theme', 'Change theme', '']);
+      await expect(q('dialog')).toHaveNoA11yViolations();
+      await user.press('Backspace');
+      await expect(() => [rows(), q('.field').value, q('.level').hidden, active()]).toEqual([['Change theme…'], 'cha', true, 'Change theme…']);
+      await user.press('Enter');
+      await user.press('Escape');
+      await expect(() => [it().open, rows()]).toEqual([true, ['Change theme…']]);
+      await user.press('Enter');
+      await user.click(() => q('.level'));
+      await expect(() => [rows(), it().shadowRoot.activeElement === q('.field')]).toEqual([['Change theme…'], true]);
+      await user.press('Enter');
+      await user.type('por');
+      await user.press('Enter');
+      await expect(() => [picks, it().open]).toEqual([[['Porcelain', ['theme']]], false]);
+      await user.press('Control+k');
+      await expect(() => [rows().length, q('.level').hidden]).toEqual([2, true]);          // a fresh start
+    } finally { document.getElementById('themes').remove(); }
+  });
+
+  test('from code a list is options or a function that finds them', async ctx => {
+    const { user, expect } = ctx;
+    await open(ctx, 'debounce="0"', '');
+    it().setOptions([{ value: 'a', label: 'People…', list: ['Ada', 'Grace'] }, { value: 'b', label: 'Cities…', list: async query => ['Oslo', 'Lima'].filter(c => c.toLowerCase().includes(query)) }]);
+    await user.press('Enter');
+    await expect(rows).toEqual(['Ada', 'Grace']);
+    await user.press('Escape');
+    await user.press('ArrowDown');
+    await user.press('Enter');
+    await expect(rows).toEqual(['Oslo', 'Lima']);
+    await user.type('li');
+    await expect(rows).toEqual(['Lima']);
+  });
+
+  test('icons in one column; a shortcut shows, and works while it is closed, but not while typing', async ({ mount, user, expect }) => {
+    await mount(`<input id="field"><button id="b">b</button><forgo-command shortcut="none"><option value="new" icon="plus" shortcut="n">New</option><option value="save" shortcut="ctrl+e">Save</option></forgo-command>`);
+    const picks = [];
+    it().addEventListener('pick', e => picks.push(e.detail.value));
+    document.getElementById('field').focus();
+    await user.press('n');
+    await expect(() => [picks, document.getElementById('field').value]).toEqual([[], 'n']);
+    await user.press('Control+e');
+    document.getElementById('b').focus();
+    await user.press('n');
+    await expect(() => [picks, it().open]).toEqual([['save', 'new'], false]);
+    it().querySelector('option').setAttribute('shortcut', 'm');
+    await new Promise(r => setTimeout(r));
+    await user.press('m');
+    await expect(() => picks.length).toBe(3);
+    it().show();
+    await expect(() => all('[role=option]').map(r => [r.getAttribute('aria-keyshortcuts'), !!r.querySelector('.icon svg'), r.querySelector('kbd:last-child').textContent])).toEqual([['M', true, 'M'], ['Control+E', false, 'E']]);
+    await expect(() => { const [a, b] = all('.match-text').map(n => n.getBoundingClientRect().left); return Math.abs(a - b) < 0.5; }).toBe(true);
+  });
+
+  test('recent: what was picked last comes first, also in a new page', async ctx => {
+    const { user, expect } = ctx;
+    localStorage.removeItem('forgo-command:spec');
+    try {
+      await open(ctx, 'recent="spec"');
+      await expect(() => all('.group').map(g => g.textContent)).toEqual(['Pages', 'Actions']);
+      await user.type('new');
+      await user.press('Enter');
+      it().show();
+      await expect(() => [all('.group').map(g => g.textContent), rows()]).toEqual([['Recent', 'Pages', 'Actions'], ['New order', 'Orders', 'Café menu', 'Old orders']]);
+      await user.press('Escape');
+      const again = await ctx.mount(markup('recent="spec"')).then(() => [...document.querySelectorAll('forgo-command')].at(-1));
+      again.show();
+      await expect(() => again.shadowRoot.querySelector('[role=option] .match-text').textContent).toBe('New order');
+      again.hide();
+    } finally { localStorage.removeItem('forgo-command:spec'); }
+  });
+
+  test('source-mode=add: the page\'s options at once, the server\'s after them, and the chosen row stays', async ctx => {
+    const { user, expect } = ctx;
+    await open(ctx, 'source-mode="add" debounce="10"');
+    let answer;
+    it().source = () => new Promise(done => { answer = done; });
+    await user.type('or');
+    await expect(rows).toEqual(['Orders', 'New order', 'Old orders']);
+    await user.press('ArrowDown');
+    await expect(() => [active(), q('dialog').getAttribute('aria-busy'), !!answer]).toEqual(['New order', 'true', true]);
+    await expect(() => q('.busy').checkVisibility()).toBe(true);
+    answer([{ value: 'x', label: 'Order 1042', group: 'Found' }, { value: 'orders', label: 'Twice' }]);
+    await expect(() => [rows(), active(), q('dialog').getAttribute('aria-busy')]).toEqual([['Orders', 'New order', 'Old orders', 'Order 1042'], 'New order', 'false']);
+    await expect(() => q('.busy').checkVisibility()).toBe(false);
+  });
 });
