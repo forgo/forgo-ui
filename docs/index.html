@@ -8,6 +8,7 @@
   <meta name="description" content="Portable, zero-dependency, buildless Web Components. Native ES modules, Shadow DOM, form-associated, themeable.">
   <link rel="stylesheet" href="../theme/default-theme.css">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./docs.css">
   <link rel="stylesheet" href="./landing.css">
   <link rel="stylesheet" href="./theme-stage.css">
   <script src="./theme.js" data-look="none"></script>
@@ -16,41 +17,40 @@
 <body>
   <!-- The page is a <forgo-layout>: header and footer stay put, the content scrolls. -->
   <forgo-layout>
-    <header slot="header" class="lp-topbar">
+    <header slot="header" class="showcase-topbar lp-topbar">
       <a class="showcase-brand" href="./index.html">
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
       </a>
-      <nav class="lp-nav">
-        <a class="showcase-toplink" href="./component.html?name=button">Components</a>
-        <a class="showcase-toplink" href="./studio.html">Theme studio</a>
-        <a class="showcase-toplink" href="#install">Install</a>
+      <div class="showcase-topbar-actions">
+        <forgo-nav class="top-links" aria-label="Main" orientation="horizontal" variant="ghost">
+          <a href="./component.html?name=button">Components</a> <a href="./studio.html">Theme studio</a> <a href="#install">Install</a>
+        </forgo-nav>
         <forgo-segmented id="theme-mode" size="sm" aria-label="Light or dark" value="system">
           <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
         </forgo-segmented>
-      </nav>
+      </div>
     </header>
 
     <main>
     <!-- The film: components playing by themselves (reel-view.js). It can't be touched, and takes no focus. -->
     <section class="lp-film" id="film">
       <div class="lp-reel" id="reel"></div>
-      <div class="lp-copy">
-        <h1 class="lp-title">Web components that look <span class="lp-accent">like you.</span></h1>
-        <p class="lp-lede">
+      <forgo-prose class="lp-copy" lede>
+        <h1>Web components that look <span class="lp-accent">like you.</span></h1>
+        <p>
           Fifty of them, in plain JavaScript modules. No framework, no build step, nothing to install.
         </p>
-        <div class="lp-cta">
+        <div class="lp-cta not-prose">
           <forgo-button variant="solid" intent="accent" size="lg" id="cta-components">Browse components</forgo-button>
           <forgo-button size="lg" id="cta-studio">Make a theme</forgo-button>
         </div>
-      </div>
+      </forgo-prose>
       <forgo-button class="lp-pause" size="sm" id="pause">Pause</forgo-button>
     </section>
 
     <div class="lp">
     <section class="lp-section lp-try" id="try">
-      <h2 class="lp-h2">Now you</h2>
-      <p class="lp-section-lede">These are real. The look has a name, and it’s about twenty CSS variables.</p>
+      <forgo-prose><h2>Now you</h2><p>These are real. The look has a name, and it’s about twenty CSS variables.</p></forgo-prose>
       <div class="lp-wearing">
         <span>Wearing <a id="worn" href="./studio.html"></a></span>
         <forgo-button size="sm" id="another">Another</forgo-button>
@@ -61,73 +61,36 @@
 
     <!-- Features -->
     <section class="lp-section" id="features">
-      <h2 class="lp-h2">Why forgo/ui</h2>
+      <forgo-prose><h2>Why forgo/ui</h2></forgo-prose>
       <div class="lp-features">
-        <div class="lp-feature">
-          <forgo-icon name="check"></forgo-icon>
-          <h3>Zero dependencies</h3>
-          <p>No runtime deps, no framework. Just the platform — custom elements, Shadow DOM, ES modules.</p>
-        </div>
-        <div class="lp-feature">
-          <forgo-icon name="plus"></forgo-icon>
-          <h3>Buildless</h3>
-          <p>Ship the source as-is. Import a <code>.js</code> file and the element registers itself.</p>
-        </div>
-        <div class="lp-feature">
-          <forgo-icon name="shield"></forgo-icon>
-          <h3>Every browser</h3>
-          <p>Tested in Firefox, Chrome and Safari. Your page’s styles can’t break a component, nor the other way round.</p>
-        </div>
-        <div class="lp-feature">
-          <forgo-icon name="key"></forgo-icon>
-          <h3>Real form controls</h3>
-          <p>Inputs, selects, tags and more are form-associated via <code>ElementInternals</code> — they submit and validate natively.</p>
-        </div>
-        <div class="lp-feature">
-          <forgo-icon name="filter"></forgo-icon>
-          <h3>Any look</h3>
-          <p>A theme is about twenty CSS variables. Hover, press, focus and readable text are worked out from them.</p>
-        </div>
-        <div class="lp-feature">
-          <forgo-icon name="user"></forgo-icon>
-          <h3>Works for everyone</h3>
-          <p>Full keyboard use, screen reader names and roles, right-to-left, and less motion for those who ask.</p>
-        </div>
+        <forgo-card heading="Zero dependencies"><forgo-icon slot="actions" name="check"></forgo-icon>No runtime deps, no framework. Just the platform — custom elements, Shadow DOM, ES modules.</forgo-card>
+        <forgo-card heading="Buildless"><forgo-icon slot="actions" name="plus"></forgo-icon>Ship the source as-is. Import a <code>.js</code> file and the element registers itself.</forgo-card>
+        <forgo-card heading="Every browser"><forgo-icon slot="actions" name="shield"></forgo-icon>Tested in Firefox, Chrome and Safari. Your page’s styles can’t break a component, nor the other way round.</forgo-card>
+        <forgo-card heading="Real form controls"><forgo-icon slot="actions" name="key"></forgo-icon>Inputs, selects, tags and more are form-associated via <code>ElementInternals</code> — they submit and validate natively.</forgo-card>
+        <forgo-card heading="Any look"><forgo-icon slot="actions" name="filter"></forgo-icon>A theme is about twenty CSS variables. Hover, press, focus and readable text are worked out from them.</forgo-card>
+        <forgo-card heading="Works for everyone"><forgo-icon slot="actions" name="user"></forgo-icon>Full keyboard use, screen reader names and roles, right-to-left, and less motion for those who ask.</forgo-card>
       </div>
     </section>
 
     <!-- Install -->
     <section class="lp-section" id="install">
-      <h2 class="lp-h2">Drop it in</h2>
-      <p class="lp-section-lede">No install required. Pick whichever fits — all are buildless.</p>
+      <forgo-prose><h2>Drop it in</h2><p>No install required. Pick whichever fits — all are buildless.</p></forgo-prose>
 
       <div class="lp-install">
-        <div class="lp-snippet">
-          <div class="lp-snippet-head">Raw &lt;script&gt; — no tooling</div>
-          <pre class="lp-code"><code>&lt;link rel="stylesheet" href="theme/default-theme.css"&gt;
+        <pre class="lp-code" data-label="Raw &lt;script&gt; — no tooling"><code>&lt;link rel="stylesheet" href="theme/default-theme.css"&gt;
 &lt;script type="module" src="src/index.js"&gt;&lt;/script&gt;
 
 &lt;forgo-button variant="solid" intent="accent"&gt;Save&lt;/forgo-button&gt;</code></pre>
-        </div>
 
-        <div class="lp-snippet">
-          <div class="lp-snippet-head">One component only (pulls nothing extra)</div>
-          <pre class="lp-code"><code>&lt;script type="module"&gt;
+        <pre class="lp-code" data-label="One component only (pulls nothing extra)"><code>&lt;script type="module"&gt;
   import "./src/components/button/button.js";
 &lt;/script&gt;</code></pre>
-        </div>
 
-        <div class="lp-snippet">
-          <div class="lp-snippet-head">Via CDN, zero npm (jsDelivr from a GitHub tag)</div>
-          <pre class="lp-code"><code>&lt;script type="module"
+        <pre class="lp-code" data-label="Via CDN, zero npm (jsDelivr from a GitHub tag)"><code>&lt;script type="module"
   src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.2.0/src/index.js"&gt;&lt;/script&gt;</code></pre>
-        </div>
 
-        <div class="lp-snippet">
-          <div class="lp-snippet-head">From JS — the barrel re-exports the helpers</div>
-          <pre class="lp-code"><code>import { ForgoToast, ForgoConfirm } from "./src/index.js";
+        <pre class="lp-code" data-label="From JS — the barrel re-exports the helpers"><code>import { ForgoToast, ForgoConfirm } from "./src/index.js";
 ForgoToast.ok("Saved");</code></pre>
-        </div>
       </div>
     </section>
     </div>
@@ -135,11 +98,9 @@ ForgoToast.ok("Saved");</code></pre>
 
     <footer slot="footer" class="lp-footer">
       <span>forgo/ui · MIT licensed</span>
-      <span class="lp-footer-links">
-        <a href="./component.html?name=theme">Components</a>
-        <a href="./forms-test.html">Forms</a>
-        <a href="../test/">Tests</a>
-      </span>
+      <forgo-nav aria-label="More" orientation="horizontal" variant="ghost" size="sm">
+        <a href="./component.html?name=theme">Components</a> <a href="./forms-test.html">Forms</a> <a href="../test/">Tests</a>
+      </forgo-nav>
     </footer>
   </forgo-layout>
 

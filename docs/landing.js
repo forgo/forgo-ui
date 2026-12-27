@@ -8,7 +8,7 @@ import { surprise, lookName, PLAIN } from './theme-make.js';
 import { openReel } from './reel-view.js';
 import { addSearch } from './search.js';
 
-addSearch(document.querySelector('.lp-nav'));
+addSearch(document.querySelector('.showcase-topbar-actions'));
 
 const $ = id => document.getElementById(id);
 const go = (id, href) => $(id).addEventListener('click', () => { location.href = href; });
@@ -48,5 +48,11 @@ openReel($('reel'), { theme: look.theme, onWear: theme => look.wear(theme),
 /* ── install snippets: <forgo-code highlight> (copy built in) ───────── */
 document.querySelectorAll('pre.lp-code').forEach(pre => {
   const language = pre.textContent.trim().startsWith('<') ? 'html' : 'js';
-  pre.replaceWith(codeBlock(pre.textContent.trim(), { language, className: 'lp-code' }));
+  const box = document.createElement('div'), about = document.createElement('forgo-prose');
+  about.setAttribute('size', 'sm');
+  about.append(Object.assign(document.createElement('p'), { textContent: pre.dataset.label }));
+  box.append(about, codeBlock(pre.textContent.trim(), { language, label: pre.dataset.label }));
+  pre.replaceWith(box);
 });
+
+window.forgoTheme.ready();

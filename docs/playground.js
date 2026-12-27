@@ -403,7 +403,8 @@ async function buildPlayground(root) {
     ? [el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} ${title.toLowerCase()}` },
         el('div', { class: 'pg-group-title', 'aria-hidden': 'true', text: title }), ...rows)]
     : []);
-  root.append(
+  root.classList.add('not-prose');
+  root.append(el('forgo-card', {}, el('div', { class: 'pg-grid' },
     el('div', { class: 'pg-main' },
       el('div', { class: 'pg-toolbar' }, start ?? el('span', { class: 'pg-title', text: 'Playground' }), themeSwitch),
       stage, code),
@@ -415,7 +416,7 @@ async function buildPlayground(root) {
           el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} behavior` }, ...behaviorRows))] : []),
         ...(methodRows.length ? group('Methods', [el('div', { class: 'pg-methods' }, ...methodRows)]) : [])),
       el('div', { class: 'pg-log-wrap' }, el('div', { class: 'pg-group-title', text: 'Events' }), log)),
-  );
+  )));
   /* the panel is part of the demo: using it neither closes the target's popup nor counts as leaving it */
   const side = root.querySelector('.pg-side');
   let pressed = false;
@@ -441,6 +442,7 @@ function buildVariantGrid(root) {
   const states = json(root.dataset.states, ['']);
   const extra = json(root.dataset.attrs, {});
 
+  root.classList.add('not-prose');
   const table = el('table', { class: 'vg' });
   const head = el('tr', {}, el('th', { scope: 'col', text: `${rowAttr || ''} \\ ${colAttr || ''}` }));
   for (const c of cols) for (const s of states) head.append(el('th', { scope: 'col', text: [c || 'default', s].filter(Boolean).join(' · ') }));

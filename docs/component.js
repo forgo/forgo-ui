@@ -18,6 +18,8 @@
  * An example's <script type="module"> is the code that runs: what you read
  * can't differ from what you see. It imports "forgo-ui" as an app would (the
  * import map is in component.html).
+ *
+ * All text is set by forgo-prose; examples, playgrounds and looks opt out of it (not-prose).
  */
 import '../src/index.js';
 import { formatSnippet, codeBlock } from './snippets.js';
@@ -59,19 +61,19 @@ const freshScript = old => {
 };
 
 function example(tpl, { fold = false } = {}) {
-  const preview = el('div', { class: 'example-preview' });
+  const preview = el('div', { class: 'example-preview not-prose' });
   const content = document.importNode(tpl.content, true);
   content.querySelectorAll('script').forEach(freshScript);      // before it's in the page
   preview.append(content);
   const code = codeBlock(formatSnippet(tpl.content, { width: 80 }));
-  return [preview, fold ? el('forgo-accordion-item', { class: 'example-fold', heading: 'Code' }, code) : code];
+  return [el('forgo-card', {}, preview), fold ? el('forgo-accordion-item', { class: 'example-fold', heading: 'Code' }, code) : code];
 }
 
 function recipe(box) {
   const tpl = box.querySelector('template');
   const about = [...box.children].filter(n => n !== tpl);
   box.id = slug(box.querySelector('h3').textContent);              // search links here
-  box.replaceChildren(el('div', {}, ...about), el('div', { class: 'example' }, ...example(tpl)));
+  box.replaceChildren(el('forgo-prose', { size: 'sm' }, ...about), el('div', { class: 'example' }, ...example(tpl)));
 }
 
 /* ── looks: the same component, dressed by CSS variables only ───────── */
@@ -79,7 +81,7 @@ function recipe(box) {
 function looks(section) {
   const demo = section.querySelector('template');
   const own = Object.fromEntries([...section.querySelectorAll('style[data-look]')].map(s => [s.dataset.look, s.textContent]));
-  const box = el('div', { class: 'looks' });
+  const box = el('div', { class: 'looks not-prose' });
   const all = Object.keys(LOOKS).map((name, i) => {
     const card = el('div', { class: `look look-${name.toLowerCase()}`, role: 'group', 'aria-label': name, 'data-theme': '' }, document.importNode(demo.content, true));
     for (const type of ['focusin', 'pointerdown']) card.addEventListener(type, () => choose(i));
@@ -107,7 +109,7 @@ function complete(article, tags, metas) {
   const lede = article.querySelector('.doc-lede');
   const related = list(article.dataset.related);
   if (related.length) {
-    lede.after(el('p', { class: 'doc-related' }, 'See also ', ...related.flatMap((name, i) => [i ? ', ' : '', el('a', { href: `?name=${name}`, text: labelOf(name) })])));
+    lede.after(el('p', { class: 'doc-related' }, el('small', {}, 'See also ', ...related.flatMap((name, i) => [i ? ', ' : '', el('a', { href: `?name=${name}`, text: labelOf(name) })]))));
   }
   if (metas.length) {
     const lines = [...new Set(metas.map(importLine))].join('\n');
@@ -135,7 +137,6 @@ function complete(article, tags, metas) {
   article.querySelectorAll('.recipe').forEach(recipe);
   article.querySelectorAll('#theming').forEach(looks);
   for (const table of article.querySelectorAll('table')) {
-    table.classList.add('doc-table');
     if (table.matches('.keys') && !table.tHead) table.prepend(el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Key' }), el('th', { scope: 'col', text: 'What it does' }))));
     const scroll = el('div', { class: 'doc-scroll' });
     table.replaceWith(scroll);
@@ -154,7 +155,7 @@ async function build() {
   const name = pageName(), mine = ++turn;
   if (!document.querySelector('.showcase-nav').children.length) document.querySelector('.showcase-nav').append(...navLinks());
   if (!PAGES.includes(name)) {
-    main.append(el('h1', { text: 'No such page' }), el('p', { class: 'doc-lede', text: 'Pick a component on the left.' }));
+    main.append(el('forgo-prose', { lede: '' }, el('h1', { text: 'No such page' }), el('p', { text: 'Pick a component on the left.' })));
     return;
   }
   const html = await (await fetch(new URL(`./pages/${name}.html`, import.meta.url))).text();
@@ -164,8 +165,8 @@ async function build() {
   document.title = `${article.querySelector('h1').textContent} · forgo/ui`;
   complete(article, tags, metas);
   /* everything above happened out of sight: the last page stays until this one is ready */
-  main.querySelectorAll(':scope > article').forEach(old => old.remove());
-  main.prepend(article);               // the examples' scripts run now
+  main.querySelectorAll(':scope > forgo-prose').forEach(old => old.remove());
+  main.prepend(el('forgo-prose', {}, article));               // the examples' scripts run now
   for (const nav of document.querySelectorAll('.showcase-nav')) for (const a of nav.links) if (a.search === `?name=${name}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   await Promise.all([
     initPlaygrounds(article),
@@ -224,4 +225,4 @@ addEventListener('click', e => {
 let shown = location.search;
 addEventListener('popstate', () => { if (location.search !== shown) build(); shown = location.search; });
 
-export const ready = customElements.whenDefined('forgo-layout').then(build).then(fit);
+export const ready = customElements.whenDefined('forgo-layout').then(build).then(fit).finally(window.forgoTheme.ready);

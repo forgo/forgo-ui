@@ -22,7 +22,7 @@
  * @attr {number} [heading-level=3] - The heading's level, 1 to 6.
  * @attr {'soft'|'outline'|'ghost'} variant - soft: a color and no border. outline: a border and no color. ghost: neither. With none, both, as panels are.
  * @attr {'sm'|'md'|'lg'} [size=md] - How much room there is inside.
- * @attr {'top'|'start'|'end'} [media-position=top] - Where the picture goes; at a side it moves to the top where it's narrow.
+ * @attr {'top'|'bottom'|'start'|'end'} [media-position=top] - Where the picture goes; at a side it moves to the top where it's narrow. Only where it's seen: it's always read first, so keep buttons out of a picture at the bottom or end.
  * @attr {boolean} linked - The whole card is its first link.
  * @slot - What it's about.
  * @slot media - A picture, a video or a color, out to the edges.
@@ -76,13 +76,14 @@ const styles = css`
   :host(:is([media-position="start"], [media-position="end"])) .media { flex: 1 1 var(--forgo-card-media-width, 8rem); }
   :host(:is([media-position="start"], [media-position="end"])) .media ::slotted(*) { height: 100%; }
   :host(:is([media-position="start"], [media-position="end"])) .main { flex: 2 1 12rem; }
-  :host([media-position="end"]) .media { order: 1; }
-  .header { display: flex; align-items: flex-start; gap: ${space(12)}; }
-  .heading { flex: 1; min-width: 0; overflow-wrap: anywhere; ${type('subheading')} color: var(--forgo-card-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
+  :host(:is([media-position="end"], [media-position="bottom"])) .media { order: 1; }
+  /* what doesn't fit beside a heading goes under it: words are never broken to make room */
+  .header { display: flex; flex-wrap: wrap; align-items: first baseline; gap: ${space(6)} ${space(12)}; }
+  .heading { flex: 1 1 7rem; min-width: 0; overflow-wrap: break-word; ${type('subheading')} color: var(--forgo-card-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .heading ::slotted(:is(h1, h2, h3, h4, h5, h6)) { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
   .heading ::slotted(a) { color: inherit !important; text-decoration: none !important; }
   .heading ::slotted(a:focus-visible) { outline: none !important; }
-  .actions { flex: none; display: flex; align-items: center; gap: ${space(4)}; margin-block: calc(-1 * ${space(3)}); }
+  .actions { flex: 0 1 auto; min-width: 0; display: flex; align-items: first baseline; gap: ${space(4)}; margin-block: calc(-1 * ${space(3)}); }
   .body { flex: 1 1 auto; min-width: 0; color: var(--forgo-card-body-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); line-height: 1.6; overflow-wrap: break-word; }
   .footer { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; padding-block-start: ${space(4)}; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   :host(:not(:state(slot-media))) .media, :host(:not(:state(slot-default))) .body, :host(:not(:state(slot-footer))) .footer, :host(:not(:state(slot-actions))) .actions { display: none; }

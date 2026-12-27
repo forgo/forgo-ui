@@ -967,10 +967,10 @@
             {
               "name": "media-position",
               "type": {
-                "text": "'top'|'start'|'end'"
+                "text": "'top'|'bottom'|'start'|'end'"
               },
               "default": "top",
-              "description": "Where the picture goes; at a side it moves to the top where it's narrow."
+              "description": "Where the picture goes; at a side it moves to the top where it's narrow. Only where it's seen: it's always read first, so keep buttons out of a picture at the bottom or end."
             },
             {
               "name": "linked",
@@ -3361,7 +3361,7 @@
           "tagName": "forgo-date-picker",
           "customElement": true,
           "summary": "A date, or a range of dates: a field you can type into, with a calendar.",
-          "description": "<forgo-date-picker name=\"due\" aria-label=\"Due date\" value=\"2026-10-01\"></forgo-date-picker>\n  <forgo-date-picker range presets aria-label=\"Period\" format=\"d MMM yyyy\"></forgo-date-picker>\n  <forgo-date-picker granularity=\"month\" aria-label=\"Billing month\"></forgo-date-picker>\n  el.disabledDate = iso => isHoliday(iso);\n\nType however is quickest — \"oct 1\", \"tomorrow\", \"+3d\", \"fri\", or ISO —\nand it shows what it will become; Enter or leaving the field accepts it.\n↑ / ↓ change the part under the caret (Shift: by ten). Alt+↓ or the button\nopens the panel; Escape closes it.\n\nThe value is ISO whatever is shown: \"2026-10-01\", or \"2026-10-01/2026-10-07\".\nCalendar keys: arrows ±1 day / week (mirrored in RTL), Home / End the week's\nends, PageUp / PageDown ±1 month (Shift: year), Enter / Space pick.",
+          "description": "<forgo-date-picker name=\"due\" aria-label=\"Due date\" value=\"2026-10-01\"></forgo-date-picker>\n  <forgo-date-picker range presets aria-label=\"Period\" format=\"d MMM yyyy\"></forgo-date-picker>\n  <forgo-date-picker granularity=\"month\" aria-label=\"Billing month\"></forgo-date-picker>\n  el.disabledDate = iso => isHoliday(iso);\n\nType however is quickest — \"oct 1\", \"tomorrow\", \"+3d\", \"fri\", or ISO —\nand it shows what it will become; Enter or leaving the field accepts it.\n↑ / ↓ change the part under the caret (Shift: by ten), the day when you've\njust tabbed in; ← / → go to the part before or after. Alt+↓ or the button opens\nthe panel; Escape or Alt+↑ closes it and goes back to where you were.\n\nThe value is ISO whatever is shown: \"2026-10-01\", or \"2026-10-01/2026-10-07\".\nCalendar keys: arrows ±1 day / week (mirrored in RTL), Home / End the week's\nends, PageUp / PageDown ±1 month (Shift: year), Enter / Space pick.",
           "attributes": [
             {
               "name": "value",
@@ -3799,7 +3799,7 @@
           "tagName": "forgo-datetime-picker",
           "customElement": true,
           "summary": "A moment — a date and a time in a time zone — or a range of two.",
-          "description": "<forgo-datetime-picker name=\"at\" aria-label=\"Starts\" value=\"2026-10-01T14:30:00Z\"></forgo-datetime-picker>\n  <forgo-datetime-picker time-zone=\"local\" format=\"medium\" aria-label=\"Meeting\"></forgo-datetime-picker>\n  <forgo-datetime-picker range presets time-zone=\"Europe/Paris\" aria-label=\"Log window\"></forgo-datetime-picker>\n\nType however is quickest — \"oct 1\", \"tomorrow\", \"+3d\", \"fri\",\n\"tomorrow 2pm\", a pasted timestamp (seconds to nanoseconds), or ISO —\nand it shows what it will become; Enter or leaving the field accepts it.\n↑ / ↓ change the part under the caret (Shift: by ten). Alt+↓ or the button\nopens the panel; Escape closes it.\n\nThe value is an ISO instant in UTC (\"2026-10-01T14:30:00Z\") whatever zone it's\nshown and typed in; the zone is always written beside the field. With\ntime-zone=\"none\" it's a plain wall-clock time, without a Z.",
+          "description": "<forgo-datetime-picker name=\"at\" aria-label=\"Starts\" value=\"2026-10-01T14:30:00Z\"></forgo-datetime-picker>\n  <forgo-datetime-picker time-zone=\"local\" format=\"medium\" aria-label=\"Meeting\"></forgo-datetime-picker>\n  <forgo-datetime-picker range presets time-zone=\"Europe/Paris\" aria-label=\"Log window\"></forgo-datetime-picker>\n\nType however is quickest — \"oct 1\", \"tomorrow\", \"+3d\", \"fri\",\n\"tomorrow 2pm\", a pasted timestamp (seconds to nanoseconds), or ISO —\nand it shows what it will become; Enter or leaving the field accepts it.\n↑ / ↓ change the part under the caret (Shift: by ten), the day when you've\njust tabbed in; ← / → go to the part before or after. Alt+↓ or the button opens\nthe panel, where Enter on a day goes on to the times; Escape or Alt+↑ closes it.\n\nThe value is an ISO instant in UTC (\"2026-10-01T14:30:00Z\") whatever zone it's\nshown and typed in; the zone is always written beside the field. With\ntime-zone=\"none\" it's a plain wall-clock time, without a Z.",
           "attributes": [
             {
               "name": "value",
@@ -4253,7 +4253,7 @@
           "tagName": "forgo-time-picker",
           "customElement": true,
           "summary": "A time of day, or a range of them: a field you can type into, with a list.",
-          "description": "<forgo-time-picker name=\"at\" aria-label=\"Start\" value=\"14:30\"></forgo-time-picker>\n  <forgo-time-picker range format=\"h:mm a\" interval=\"15\" aria-label=\"Opening hours\"></forgo-time-picker>\n  <forgo-time-picker granularity=\"millisecond\" aria-label=\"Cue\"></forgo-time-picker>\n\nType however is quickest — \"930\", \"2:30pm\", \"noon\", \"+90min\" — and it shows\nwhat it will become; Enter or leaving the field accepts it. ↑ / ↓ change the\npart under the caret (Shift: by ten; in a fraction, the digit before it).\nThe value is ISO whatever is shown: \"14:30\", \"14:30:15.250\", \"09:00/17:00\".\nIt's a time on the clock, with no zone. A range may cross midnight.",
+          "description": "<forgo-time-picker name=\"at\" aria-label=\"Start\" value=\"14:30\"></forgo-time-picker>\n  <forgo-time-picker range format=\"h:mm a\" interval=\"15\" aria-label=\"Opening hours\"></forgo-time-picker>\n  <forgo-time-picker granularity=\"millisecond\" aria-label=\"Cue\"></forgo-time-picker>\n\nType however is quickest — \"930\", \"2:30pm\", \"noon\", \"+90min\" — and it shows\nwhat it will become; Enter or leaving the field accepts it. ↑ / ↓ change the\npart under the caret (Shift: by ten; in a fraction, the digit before it), the\nhour when you've just tabbed in; ← / → go to the part before or after. In the\nlist, type a time to jump to it.\nThe value is ISO whatever is shown: \"14:30\", \"14:30:15.250\", \"09:00/17:00\".\nIt's a time on the clock, with no zone. A range may cross midnight.",
           "attributes": [
             {
               "name": "value",
