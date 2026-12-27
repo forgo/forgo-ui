@@ -8,8 +8,9 @@
  *
  * Type however is quickest — "oct 1", "tomorrow", "+3d", "fri", or ISO —
  * and it shows what it will become; Enter or leaving the field accepts it.
- * ↑ / ↓ change the part under the caret (Shift: by ten). Alt+↓ or the button
- * opens the panel; Escape closes it.
+ * ↑ / ↓ change the part under the caret (Shift: by ten), the day when you've
+ * just tabbed in; ← / → go to the part before or after. Alt+↓ or the button opens
+ * the panel; Escape or Alt+↑ closes it and goes back to where you were.
  *
  * The value is ISO whatever is shown: "2026-10-01", or "2026-10-01/2026-10-07".
  * Calendar keys: arrows ±1 day / week (mirrored in RTL), Home / End the week's

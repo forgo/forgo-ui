@@ -71,6 +71,51 @@ suite('forgo-time-picker', api => {
     await ctx.expect(() => [h.value, field(h).value, h.checkValidity()]).toEqual(['', '', true]);
   });
 
+  test('the list: type a time to go to it, pages, and no wandering off', async ctx => {
+    const h = await ctx.mount(markup('aria-label="T" value="01:00"')), at = t => ctx.expect(() => active(h)).toBe(t);
+    await open(ctx, h);
+    await ctx.user.type('14');
+    await at('14:0');
+    await new Promise(r => setTimeout(r, 950));
+    await ctx.user.type('09');
+    await at('9:0');
+    await new Promise(r => setTimeout(r, 950));
+    await ctx.user.type('22:3');
+    await at('22:30');
+    await ctx.user.press('PageUp');
+    await ctx.expect(() => { const [hh] = active(h).split(':').map(Number); return hh < 21 && hh > 15; }).toBe(true);
+    await ctx.user.press('PageDown');
+    await ctx.user.press('PageDown');
+    await at('23:30');
+  });
+
+  test('a range by keyboard: Enter goes from the start to the end, then closes; ← / → cross over', async ctx => {
+    const h = await ctx.mount(markup('aria-label="T" range value="09:00/17:00"'));
+    const list = () => h.shadowRoot.activeElement?.parentElement?.dataset?.end;
+    await open(ctx, h);
+    await ctx.user.press('ArrowRight');
+    await ctx.expect(list).toBe('1');
+    await ctx.user.press('ArrowLeft');
+    await ctx.expect(list).toBe('0');
+    await ctx.user.press('ArrowDown');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [list(), active(h), h.open]).toEqual(['1', '17:0', true]);
+    await ctx.user.press('ArrowDown');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [h.value, h.open]).toEqual(['09:30/17:30', false]);
+  });
+
+  test('tabbed in: ↑ / ↓ change the hour', async ({ mount, user, expect }) => {
+    const h = await mount(markup('aria-label="T" value="14:30"'));
+    field(h).focus();
+    field(h).select();
+    await user.press('ArrowUp');
+    await expect(() => h.value).toBe('15:30');
+    await user.press('ArrowRight');
+    await user.press('ArrowUp');
+    await expect(() => h.value).toBe('15:31');
+  });
+
   test('min and max: unlisted times are skipped, typed ones are invalid', async ctx => {
     const h = await ctx.mount(markup('aria-label="T" min="09:00" max="17:00" value="17:00"'));
     await open(ctx, h);

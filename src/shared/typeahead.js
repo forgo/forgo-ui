@@ -1,7 +1,9 @@
 /**
  * Typeahead — type characters to jump to a matching item (WAI-ARIA APG:
  * listbox, menu, tree). Keystrokes within `timeout` ms build a prefix;
- * repeating one character cycles through the items starting with it.
+ * repeating one character cycles through the items starting with it. With
+ * `cycle: false`, only when nothing starts with it twice: in a list of numbers
+ * "22" is 22, not the second 2.
  *
  *   const ta = new Typeahead();
  *   if (Typeahead.isChar(e)) {
@@ -11,8 +13,9 @@
  */
 export class Typeahead {
   /** @param {{ timeout?: number, now?: () => number }} [opts] `now` is injectable for tests */
-  constructor({ timeout = 500, now = () => performance.now() } = {}) {
+  constructor({ timeout = 500, cycle = true, now = () => performance.now() } = {}) {
     this.timeout = timeout;
+    this.cycle = cycle;
     this._now = now;
     this._buf = '';
     this._at = -Infinity;
@@ -41,6 +44,8 @@ export class Typeahead {
     this._buf += char.toLowerCase();
     const n = labels.length;
     if (!n) return -1;
+    const starts = q => labels.findIndex(l => l && l.trim().toLowerCase().startsWith(q));
+    if (!this.cycle) { const i = starts(this._buf); if (i >= 0) return i; }
     const cycling = [...this._buf].every(c => c === this._buf[0]);
     const q = cycling ? this._buf[0] : this._buf;
     /* a fresh or cycling search starts after the current item; a longer

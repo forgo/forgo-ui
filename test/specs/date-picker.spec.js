@@ -270,6 +270,63 @@ suite('forgo-date-picker', api => {
     await expect(() => host.value).toBe('2026-03-05');
   });
 
+  test('tabbed in: ↑ / ↓ change the day; ← / → go from part to part; a plain caret stays a caret', async ({ mount, user, expect }) => {
+    await mount(`<button id=before>b</button>${markup('aria-label="Due" value="2026-03-15"')}`);
+    const host = document.querySelector('forgo-date-picker'), f = field(host), part = () => f.value.slice(f.selectionStart, f.selectionEnd);
+    await user.click('#before');
+    await user.press('Tab');
+    f.select();                                                   // Tab selects all of it (not in every browser under test)
+    await user.press('ArrowUp');
+    await expect(() => [host.value, part()]).toEqual(['2026-03-16', '16']);
+    await user.press('ArrowLeft');
+    await expect(part).toBe('03');
+    await user.press('ArrowDown');
+    await expect(() => host.value).toBe('2026-02-16');
+    await user.press('ArrowLeft');
+    await user.press('ArrowLeft');
+    await expect(part).toBe('2026');                              // no further
+    await user.press('ArrowRight');
+    await user.type('11');
+    await expect(() => host.value).toBe('2026-11-16');
+    f.select();
+    await user.press('ArrowRight');
+    await expect(part).toBe('2026');
+    f.setSelectionRange(3, 3);
+    await user.press('ArrowRight');
+    await expect(() => [f.selectionStart, f.selectionEnd]).toEqual([4, 4]);
+  });
+
+  test('↑ in an empty field starts from today; a range moves from one end into the other', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Due"')), d = new Date(), pad = n => String(n).padStart(2, '0');
+    field(host).focus();
+    await user.press('ArrowUp');
+    await expect(() => host.value).toBe(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    const r = await mount(markup('aria-label="P" range value="2026-03-10/2026-03-12"')), f = field(r);
+    f.focus();
+    f.setSelectionRange(8, 10);
+    await user.press('ArrowRight');
+    await expect(() => [f.selectionStart, f.value.slice(f.selectionStart, f.selectionEnd)]).toEqual([13, '2026']);
+    await user.press('ArrowUp');
+    await expect(() => r.value).toBe('2026-03-10/2027-03-12');
+  });
+
+  test('closing goes back to where you were: the field, or the button', async ({ mount, user, expect }) => {
+    const host = await mount(markup('aria-label="Due" value="2026-03-15"'));
+    for (const key of ['Escape', 'Enter', 'Alt+ArrowUp']) {
+      field(host).focus();
+      await user.press('Alt+ArrowDown');
+      await expect(isOpen(host)).toBe(true);
+      await user.press(key);
+      await expect(isOpen(host)).toBe(false);
+      await expect(field(host)).toBeFocused();
+    }
+    button(host).focus();
+    await user.press('ArrowDown');
+    await expect(isOpen(host)).toBe(true);
+    await user.press('Escape');
+    await expect(button(host)).toBeFocused();
+  });
+
   each(['', 'full', 'EEEE d MMMM yyyy'].map(format => ({ format })), r => `the field fits its longest text (${r.format || 'ISO'}), and never resizes`, async ({ mount, expect }, { format }) => {
     const host = await mount(markup(`aria-label="Due" locale="en-US" format="${format}"`));
     const w = host.offsetWidth;

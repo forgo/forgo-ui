@@ -66,6 +66,21 @@ suite('forgo-datetime-picker', api => {
     await ctx.expect(() => [h.open, h.value, changes]).toEqual([false, '2026-10-20T15:00:00Z', 1]);
   });
 
+  test('by keyboard: Enter on a day goes on to the times, ← back, Enter on a time is the end of it', async ctx => {
+    const h = await ctx.mount(markup(`aria-label="M" value="${V}"`)), inner = () => h.shadowRoot.activeElement;
+    h.shadowRoot.querySelector('.field').focus();
+    await ctx.user.press('Alt+ArrowDown');
+    await ctx.user.press('ArrowRight');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [h.open, inner().dataset.time]).toEqual([true, '14:30']);
+    await ctx.user.press('ArrowLeft');
+    await ctx.expect(() => !!inner().dataset.date).toBe(true);
+    await ctx.user.press('Enter');
+    await ctx.user.press('ArrowDown');
+    await ctx.user.press('Enter');
+    await ctx.expect(() => [h.open, h.value.slice(10), inner().className]).toEqual([false, 'T15:00:00Z', 'field']);
+  });
+
   test('a range submits one ISO interval', async ({ mount, expect }) => {
     const form = await mount(`<form>${markup('aria-label="M" name="m" range value="2026-10-01T00:00Z/2026-10-02T00:00Z"')}</form>`);
     await expect(() => new FormData(form).getAll('m')).toEqual(['2026-10-01T00:00:00Z/2026-10-02T00:00:00Z']);

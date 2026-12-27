@@ -8,7 +8,8 @@
  *
  * Typing is the fast way in: anything shared/date-parse understands ("oct 1",
  * "+3d", "tomorrow 2pm", a pasted timestamp) shows what it will become, and
- * Enter or leaving the field accepts it. ↑ / ↓ change the part under the caret.
+ * Enter or leaving the field accepts it. ↑ / ↓ change the part under the caret; ← / → go from part
+ * to part once one is selected, as it is after ↑ / ↓ and on tabbing in.
  */
 import { FormControl, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
@@ -19,6 +20,7 @@ import { uid } from '../../shared/ids.js';
 import { isRtl } from '../../shared/dir.js';
 import { revealIn } from '../../shared/scroll.js';
 import { nextIndex } from '../../shared/list-keys.js';
+import { Typeahead } from '../../shared/typeahead.js';
 import { openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { GRANULARITIES, addDays, addMonths, atLeast, civil, compare, daysInMonth, formatISO, nowIn, parseISO, sameDay, step, toCivil, toInstant, truncate, validZone, weekday, zoneLabel } from '../../shared/datetime.js';
 import { dateOrder, formatDate, segmentAt, segments, widestDates, knownLocale } from '../../shared/date-format.js';
@@ -83,6 +85,8 @@ export class DateField extends FormControl {
     q('.next').innerHTML = renderIcon('chevron-right'); // tenet-ok: registry SVG
     this._sel = [null, null];
     this._text = '';
+    this._typed = new Typeahead({ timeout: 900, cycle: false });
+    this._opener = this._btn;
 
     this._floating = new FloatingController(this._control, this._dialog, {
       host: this, box: this._control, topLayer: true, placement: 'bottom-start', restoreFocus: false,
@@ -96,13 +100,14 @@ export class DateField extends FormControl {
     this._field.addEventListener('blur', () => this._commit());
     this._field.addEventListener('keydown', e => this._onFieldKey(e));
     this._btn.addEventListener('click', () => this.toggle());
+    this._btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' && !this.open) { e.preventDefault(); this.show(); } });
     q('.prev').addEventListener('click', () => this._page(-1));
     q('.next').addEventListener('click', () => this._page(1));
     this._jump.addEventListener('click', () => this._zoomOut());
     this._dialog.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); } else wrapTab(e, this._dialog);
+      if (e.key === 'Escape' || (e.key === 'ArrowUp' && e.altKey)) { e.preventDefault(); e.stopPropagation(); this.hide(); } else wrapTab(e, this._dialog);
     });
-    this._grids.addEventListener('keydown', e => this._onGridKey(e));
+    this._grids.addEventListener('keydown', e => { if (!e.defaultPrevented && !e.altKey) this._onGridKey(e); });
     this._grids.addEventListener('click', e => { const c = this._cellAt(e); if (c) this._pick(c); });
     for (const type of ['pointerover', 'focusin']) this._grids.addEventListener(type, e => { const c = this._cellAt(e); if (c && this._from) this._paintRange(this._from, c); });
     this._times.addEventListener('click', e => { const t = e.target.closest('.time'); if (t && t.getAttribute('aria-disabled') !== 'true') this._pickTime(+t.parentElement.dataset.end, t.dataset.time); });
@@ -241,6 +246,7 @@ export class DateField extends FormControl {
     if (!this._built || isDisabled(this) || this.open) return;
     this._hint.close();
     this._from = null;
+    this._opener = this.shadowRoot.activeElement === this._field ? this._field : this._btn;      // where closing goes back to
     const { granularity, days } = this._cfg;
     this._view = !days ? null : granularity === 'year' ? 'years' : granularity === 'month' ? 'months' : 'days';
     this._focus = this._clamp(dayOf(this._sel[0] || this._today));
@@ -250,7 +256,7 @@ export class DateField extends FormControl {
     this._dismiss.enable();
     this._btn.setAttribute('aria-expanded', 'true');
     this._scrollTimes();
-    if (days) this._focusCell(); else this._times.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
+    if (days) this._focusCell(); else this._focusTime(0);
   }
 
   /** @param {{ restoreFocus?: boolean }} [opts] */
@@ -261,7 +267,7 @@ export class DateField extends FormControl {
     this._btn.setAttribute('aria-expanded', 'false');
     this._from = null;
     if (this._cfg.range && !this._sel[0] !== !this._sel[1]) this._sel = [null, null];      // half a range isn't one
-    if (restoreFocus) this._btn.focus();
+    if (restoreFocus) this._opener.focus();
     this._commit();
   }
 
@@ -356,7 +362,32 @@ export class DateField extends FormControl {
     } else if (e.key === 'ArrowDown' && e.altKey) {
       e.preventDefault();
       this.show();
-    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.metaKey && !e.ctrlKey) this._nudge(e, e.key === 'ArrowUp' ? 1 : -1);
+    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.metaKey && !e.ctrlKey && !e.altKey) this._nudge(e, e.key === 'ArrowUp' ? 1 : -1);
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) this._toPart(e, e.key === 'ArrowRight' ? 1 : -1);
+  }
+
+  /* the text's parts, both ends of a range in one list */
+  _parts() {
+    const { format, opts, range } = this._cfg, out = [];
+    if (!this._sel[0] || this._field.value !== this._display()) return out;
+    let at = 0;
+    for (const which of range ? [0, 1] : [0]) {
+      for (const s of segments(this._sel[which], format, opts)) { if (s.unit) out.push({ which, unit: s.unit, start: at, end: at + s.text.length }); at += s.text.length; }
+      at += JOIN.length;
+    }
+    return out;
+  }
+  _allSelected() { const f = this._field; return f.value !== '' && f.selectionStart === 0 && f.selectionEnd === f.value.length; }
+
+  /* ← / →: with a part selected, the next one; with all of it (as after Tab), the first or the last.
+     With a plain caret they move it, as in any field */
+  _toPart(e, by) {
+    const parts = this._parts().filter(p => p.unit !== 'weekday'), f = this._field;
+    const at = parts.findIndex(p => p.start === f.selectionStart && p.end === f.selectionEnd);
+    if (parts.length < 2 || (at < 0 && !this._allSelected())) return;
+    const next = parts[at < 0 ? (by > 0 ? 0 : parts.length - 1) : at + by];
+    e.preventDefault();
+    if (next) f.setSelectionRange(next.start, next.end);
   }
 
   /* ↑ / ↓: the part of the text the caret is in, one up or down */
@@ -364,8 +395,19 @@ export class DateField extends FormControl {
     const { format, opts, granularity } = this._cfg;
     if (this._text.trim() && !this._sel[0]) return;
     e.preventDefault();
-    if (!this._sel[0]) { const now = truncate(this._now(), granularity); this._choose([now, now]); if (!this._cfg.range) this._sel[1] = null; }
+    /* the day, or the hour: what people mean before they've pointed at a part */
+    const usual = () => { const u = this._cfg.kind === 'time' ? 'hour' : granularity === 'day' || this._cfg.clock ? 'day' : granularity; return this._parts().find(p => p.unit === u); };
+    const input = () => this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    if (!this._sel[0]) {                                  // empty: now is the start, not a step from it
+      const now = truncate(this._now(), granularity);
+      this._choose(this._cfg.range ? [now, now] : [now, null]);
+      const part = usual();
+      if (part) this._field.setSelectionRange(part.start, part.end);
+      input();
+      return;
+    }
     if (this._field.value !== this._display()) this._commit();
+    if (this._allSelected()) { const part = usual(); if (part) this._field.setSelectionRange(part.start, part.end); }
     let caret = this._field.selectionStart, which = 0, base = 0;
     if (this._cfg.range) { const len = this._show(this._sel[0]).length; if (caret > len + 1) { which = 1; base = len + JOIN.length; } }
     const hit = segmentAt(segments(this._sel[which], format, opts), caret - base);
@@ -384,7 +426,7 @@ export class DateField extends FormControl {
     if (which) base = this._show(this._sel[0]).length + JOIN.length;
     if (hit.unit === 'nanosecond' || hit.unit === 'millisecond') this._field.setSelectionRange(caret, caret);
     else this._field.setSelectionRange(base + again.start, base + again.end);
-    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input();
   }
 
   /* ── the panel ── */
@@ -533,7 +575,7 @@ export class DateField extends FormControl {
     return td && td.getAttribute('aria-disabled') !== 'true' ? civil(parseISO(td.dataset.date)) : null;
   }
 
-  _pick(c) {
+  _pick(c, byKey = false) {
     const { granularity, clock, range } = this._cfg, unit = this._unit();
     if (this._cellBlocked(c)) return;
     /* a month or a year on the way to a day: go in */
@@ -559,7 +601,7 @@ export class DateField extends FormControl {
     if (!clock) { this.hide(); return; }
     this._focus = c;
     this._renderPanel();
-    this._focusCell();
+    if (byKey) this._focusTime(0); else this._focusCell();
   }
 
   /* ── moving around the calendar ── */
@@ -589,7 +631,7 @@ export class DateField extends FormControl {
       ArrowRight: () => by(rtl), ArrowLeft: () => by(-rtl), ArrowDown: () => by(across), ArrowUp: () => by(-across),
       Home: () => by(-dow), End: () => by(across - 1 - dow), PageUp: () => addMonths(f, -page), PageDown: () => addMonths(f, page),
     }[e.key];
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._pick(f); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._pick(f, true); return; }
     if (!next) return;
     e.preventDefault();
     this._focus = this._clamp(next());
@@ -656,21 +698,38 @@ export class DateField extends FormControl {
       /* half a range: keep it, and wait for the other */
       this._sel = next;
       this._renderTimes();
-      this._times.querySelector(`[data-end="${1 - end}"] [tabindex="0"]`)?.focus({ preventScroll: true });
+      this._focusTime(1 - end);
       return;
     }
     this._choose(next);
     if (!range || end === 1) { this.hide(); return; }
     this._renderTimes();
-    this._times.querySelector(`[data-end="${end}"] [tabindex="0"]`)?.focus({ preventScroll: true });
+    this._focusTime(1);                                 // the start is chosen: now the end
   }
+
+  _focusTime(end) { this._times.querySelector(`[data-end="${end}"] [tabindex="0"]`)?.focus({ preventScroll: true }); }
 
   _onTimeKey(e) {
     const o = e.target.closest('.time');
     if (!o) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); return; }
-    const list = [...o.parentElement.children].filter(x => !x.hasAttribute('aria-disabled'));
-    const i = nextIndex(e.key, list.length, list.indexOf(o), { orientation: 'vertical' });
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    /* across: the other end's list, or back to the calendar */
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const to = +o.parentElement.dataset.end + ((e.key === 'ArrowRight') === !isRtl(this) ? 1 : -1);
+      e.preventDefault();
+      if (to < 0 && this._cfg.days) this._focusCell(); else this._focusTime(to);
+      return;
+    }
+    const list = [...o.parentElement.children].filter(x => !x.hasAttribute('aria-disabled')), at = list.indexOf(o);
+    let i = nextIndex(e.key, list.length, at, { orientation: 'vertical' });
+    /* a page: what's in view, but for one */
+    if (e.key === 'PageUp' || e.key === 'PageDown') i = Math.min(list.length - 1, Math.max(0, at + (e.key === 'PageDown' ? 1 : -1) * Math.max(1, Math.floor(o.parentElement.clientHeight / o.offsetHeight) - 1)));
+    /* typed: "14", "9", "2:3" */
+    if (Typeahead.isChar(e)) {
+      if (e.key === '0' && !this._typed.active) { e.preventDefault(); return; }
+      i = this._typed.next(e.key, list.map(x => x.textContent.replace(/^0(?=\d)/, '')), at);
+    }
     if (i < 0) return;
     e.preventDefault();
     o.tabIndex = -1;
