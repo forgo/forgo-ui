@@ -461,7 +461,7 @@
           "name": "ForgoAvatarGroup",
           "tagName": "forgo-avatar-group",
           "customElement": true,
-          "summary": "Several avatars, overlapping, that end in \"+3\" when there are more than fit.",
+          "summary": "Several avatars, overlapping, that end in \"+3\" when there are more than fit. Pressing that shows the others, with their names.",
           "description": "<forgo-avatar-group max=\"3\" aria-label=\"On this project\">\n    <forgo-avatar name=\"Ada Lovelace\"></forgo-avatar>\n    <forgo-avatar name=\"Grace Hopper\"></forgo-avatar> …\n  </forgo-avatar-group>",
           "attributes": [
             {
@@ -492,6 +492,10 @@
             {
               "name": "more",
               "description": "The number at the end."
+            },
+            {
+              "name": "panel",
+              "description": "The list of the others."
             }
           ],
           "cssProperties": [
@@ -545,7 +549,7 @@
           "tagName": "forgo-avatar",
           "customElement": true,
           "summary": "A person, or a thing with a name: their picture, else their initials on a color of their own.",
-          "description": "<forgo-avatar name=\"Ada Lovelace\" src=\"ada.jpg\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" status=\"success\" status-label=\"Online\"></forgo-avatar>\n\nThe initials show until the picture is there, and stay if it never comes. The color is worked\nout from the name, so it's the same everywhere, and light or dark enough to read on.\n\nBeside the name in words, a screen reader would hear it twice: add aria-hidden=\"true\".",
+          "description": "<forgo-avatar name=\"Ada Lovelace\" src=\"ada.jpg\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" status=\"success\" status-label=\"Online\"></forgo-avatar>\n\nThe initials show until the picture is there, and stay if it never comes. The color is worked\nout from the name, so it's the same everywhere, and light or dark enough to read on.\n\nWith something to do it's a button or a link, and answers the pointer in the theme's way:\n  <forgo-avatar name=\"Ada Lovelace\" href=\"/people/ada\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" commandfor=\"profile\" command=\"--show\"></forgo-avatar>\n  <forgo-menu><forgo-avatar name=\"You\" pressable></forgo-avatar> …</forgo-menu>\n\nResting the pointer on it shows the name. Beside the name in words, a screen reader would hear it twice:\nadd aria-hidden=\"true\", which takes the tooltip away too.",
           "attributes": [
             {
               "name": "name",
@@ -611,12 +615,74 @@
                 "text": "string"
               },
               "description": "What the dot means, for screen readers: \"Online\"."
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "description": "Makes it a link."
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where the link opens: _blank for a new tab."
+            },
+            {
+              "name": "pressable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Makes it a button, for a click handler of yours, a menu or a popover."
+            },
+            {
+              "name": "commandfor",
+              "type": {
+                "text": "string"
+              },
+              "description": "Makes it a button: the id of what it acts on."
+            },
+            {
+              "name": "command",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to ask of it: --show, --hide, --toggle."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its link or button can't be used."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip with the name."
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "button",
+              "type": {
+                "text": "HTMLElement|null"
+              },
+              "description": "The button or link inside, if it is one. Read-only."
+            }
+          ],
           "events": [],
           "slots": [],
           "cssParts": [
+            {
+              "name": "button",
+              "description": "The button or link, if it is one."
+            },
             {
               "name": "avatar",
               "description": "The circle or square."
@@ -873,7 +939,7 @@
           "tagName": "forgo-breadcrumbs",
           "customElement": true,
           "summary": "The way back up: where this page sits.",
-          "description": "<forgo-breadcrumbs>\n    <a href=\"/\">Home</a>\n    <a href=\"/recipes\">Recipes</a>\n    <span>Sourdough</span>\n  </forgo-breadcrumbs>\n\nThe links are yours, in the page: they work before any script. The last one is the page you're\non (it gets aria-current=\"page\" unless you mark one). Where there isn't room for all of them,\nthe middle ones move into a menu behind \"…\"; the first and the last stay.",
+          "description": "<forgo-breadcrumbs>\n    <a href=\"/\">Home</a>\n    <a href=\"/recipes\">Recipes</a>\n    <span>Sourdough</span>\n  </forgo-breadcrumbs>\n\nThe links are yours, in the page: they work before any script. The last one is the page you're\non (it gets aria-current=\"page\" unless you mark one). Where there isn't room for all of them,\nthe middle ones move into a menu behind \"…\"; the first and the last stay. Where even that doesn't\nfit, there's one link: back to the page above.",
           "attributes": [
             {
               "name": "separator",
@@ -1020,7 +1086,12 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [
+            {
+              "name": "back",
+              "description": "No room: only the link to the page above."
+            }
+          ]
         }
       ],
       "exports": [
@@ -3369,7 +3440,7 @@
           "tagName": "forgo-command",
           "customElement": true,
           "summary": "A command palette: press a shortcut, type a few letters, go.",
-          "description": "<forgo-command placeholder=\"Search…\">\n    <optgroup label=\"Pages\">\n      <option href=\"/orders\">Orders</option>\n    </optgroup>\n    <option commandfor=\"settings\" command=\"--show\" description=\"Name, email, password\">Settings</option>\n  </forgo-command>\n  palette.addEventListener('pick', e => run(e.detail.value));\n  palette.source = async (query, { signal }) => results;\n\nOpens with ⌘K (Ctrl+K on Windows and Linux) unless `shortcut` says otherwise;\na button can open it with commandfor. Picking an option fires `pick`; unless\nthat's prevented, one with an `href` goes there and one with a `commandfor`\nsends its command. ⌘ or Ctrl with Enter opens an href in a new tab.\n\nBuilt on the native <dialog>: the page behind is inert, focus stays in the\nfield (aria-activedescendant follows the arrows) and returns when it closes.\nOptions match case- and accent-insensitively, the best first, and stay in\ntheir groups.",
+          "description": "<forgo-command placeholder=\"Search…\">\n    <optgroup label=\"Pages\">\n      <option href=\"/orders\">Orders</option>\n    </optgroup>\n    <option commandfor=\"settings\" command=\"--show\" description=\"Name, email, password\">Settings</option>\n  </forgo-command>\n  palette.addEventListener('pick', e => run(e.detail.value));\n  palette.source = async (query, { signal }) => results;\n\nOpens with ⌘K (Ctrl+K on Windows and Linux) unless `shortcut` says otherwise;\na button can open it with commandfor. Picking an option fires `pick`; unless\nthat's prevented, one with an `href` goes there and one with a `commandfor`\nsends its command. ⌘ or Ctrl with Enter opens an href in a new tab.\n\nAn option can also have:\n  icon=\"cart\"                 before its name\n  shortcut=\"mod+shift+n\"      after it; the key works while the palette is closed, too\n  keywords=\"dark light\"       other words that find it. First letters do as well: \"so\" finds \"Ship orders\"\n  list=\"themes\"               the id of a <datalist> with more options, which it opens in here.\n                              Backspace in the empty field, or Escape, goes back\n\n  <option list=\"themes\">Change theme…</option>\n  <datalist id=\"themes\"><option>Midnight</option><option>Porcelain</option></datalist>\n\nBuilt on the native <dialog>: the page behind is inert, focus stays in the\nfield (aria-activedescendant follows the arrows) and returns when it closes.\nOptions match case- and accent-insensitively, the best first, and stay in\ntheir groups.",
           "attributes": [
             {
               "name": "shortcut",
@@ -3412,6 +3483,29 @@
               "description": "Delay (ms) before asking a source."
             },
             {
+              "name": "recent",
+              "type": {
+                "text": "string"
+              },
+              "description": "Shows what was picked last first. With a name, also after the page is loaded again (kept in the browser under it)."
+            },
+            {
+              "name": "recent-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Recent",
+              "description": "The heading above those."
+            },
+            {
+              "name": "source-mode",
+              "type": {
+                "text": "'replace'|'add'"
+              },
+              "default": "replace",
+              "description": "What a source's options do to the ones in the page: take their place, or come after them when they arrive."
+            },
+            {
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -3426,7 +3520,7 @@
               "type": {
                 "text": "Function|null"
               },
-              "description": "(query, { signal, limit }) → options | Promise<options>; replaces the options in the page. Each: { value, label, description, group, href, disabled }."
+              "description": "(query, { signal, limit }) → options | Promise<options>; see source-mode. Each: { value, label, description, group, href, disabled, icon, keywords, list } (list: options, or a function that finds them)."
             },
             {
               "kind": "field",
@@ -3480,7 +3574,7 @@
             },
             {
               "name": "pick",
-              "description": "An option was chosen (cancelable; detail { value, option, newTab })."
+              "description": "An option was chosen (cancelable; detail { value, option, newTab, path }: path is the options that led to it, from list to list)."
             }
           ],
           "slots": [
@@ -3499,6 +3593,10 @@
               "description": "The text field."
             },
             {
+              "name": "level",
+              "description": "Before the field, the list you're in; it goes back."
+            },
+            {
               "name": "list",
               "description": "The options."
             },
@@ -3511,8 +3609,16 @@
               "description": "An option."
             },
             {
+              "name": "icon",
+              "description": "An option's icon."
+            },
+            {
               "name": "description",
               "description": "An option's second line."
+            },
+            {
+              "name": "shortcut",
+              "description": "An option's keys."
             },
             {
               "name": "message",
@@ -3545,6 +3651,21 @@
               "description": ""
             },
             {
+              "name": "--forgo-command-icon-fg",
+              "default": "--forgo-fg-muted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-level-bg",
+              "default": "--forgo-surface-raised",
+              "description": ""
+            },
+            {
+              "name": "--forgo-command-level-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
               "name": "--forgo-command-option-bg-highlighted",
               "default": "--forgo-row-bg-highlighted",
               "description": ""
@@ -3567,6 +3688,11 @@
             {
               "name": "--forgo-command-width",
               "default": "600px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-spinner-duration",
+              "default": "700ms",
               "description": ""
             }
           ],
@@ -5652,7 +5778,7 @@
           "tagName": "forgo-empty",
           "customElement": true,
           "summary": "What to show where there's nothing yet: say why, and what to do about it.",
-          "description": "<forgo-empty icon=\"folder\" heading=\"No recipes yet\">\n    The ones you save show up here.\n    <forgo-button slot=\"actions\" variant=\"solid\" intent=\"accent\">Add a recipe</forgo-button>\n  </forgo-empty>",
+          "description": "<forgo-empty icon=\"folder\" heading=\"No recipes yet\">\n    The ones you save show up here.\n    <forgo-button slot=\"actions\" variant=\"solid\" intent=\"accent\">Add a recipe</forgo-button>\n  </forgo-empty>\n\nFor a search that finds nothing, add `announce`: a screen reader hears it when it appears.\n  <forgo-empty announce size=\"sm\" heading=\"Nothing found\">Try fewer letters.</forgo-empty>",
           "attributes": [
             {
               "name": "heading",
@@ -5683,6 +5809,36 @@
               },
               "default": "md",
               "description": "sm for a panel or a list, lg for a whole page."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'ghost'|'outline'|'soft'"
+              },
+              "default": "ghost",
+              "description": "ghost: nothing around it. outline: a dashed line, as where something can be put. soft: a quiet color."
+            },
+            {
+              "name": "align",
+              "type": {
+                "text": "'center'|'start'"
+              },
+              "default": "center",
+              "description": "start: beside other text that starts at the side."
+            },
+            {
+              "name": "announce",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Screen readers hear it when it appears or changes: for \"Nothing found\"."
+            },
+            {
+              "name": "hidden",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: not shown. With `announce` it's read out when it comes back."
             }
           ],
           "members": [],
@@ -5721,8 +5877,18 @@
           ],
           "cssProperties": [
             {
+              "name": "--forgo-empty-bg",
+              "default": "--forgo-panel-surface",
+              "description": ""
+            },
+            {
               "name": "--forgo-empty-body-fg",
               "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-border",
+              "default": "--forgo-panel-border",
               "description": ""
             },
             {
@@ -5746,6 +5912,11 @@
             },
             {
               "name": "--forgo-empty-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-radius",
+              "default": "--forgo-radius-panel",
               "description": ""
             }
           ],
@@ -9677,7 +9848,7 @@
           "tagName": "forgo-prose",
           "customElement": true,
           "summary": "Ordinary HTML, set in the theme's type: headings, paragraphs, lists, quotes, code, keys, pictures and simple tables. For articles, help, and whatever a CMS or Markdown gives you.",
-          "description": "<forgo-prose>\n    <h1>Bread</h1>\n    <p>Flour, water, salt, and <a href=\"/time\">time</a>.</p>\n  </forgo-prose>\n\nYour HTML stays where it is, in the page: search engines and screen readers read it as\nalways, and it's there before any script. The component adds one stylesheet to the page\n(or to the shadow root it's in) that reaches only its own content, and stops at any other\nforgo element inside it and at anything with class=\"not-prose\".",
+          "description": "<forgo-prose>\n    <h1>Bread</h1>\n    <p>Flour, water, salt, and <a href=\"/time\">time</a>.</p>\n  </forgo-prose>\n\nYour HTML stays where it is, in the page: search engines and screen readers read it as\nalways, and it's there before any script. The component adds one stylesheet to the page\n(or to the shadow root it's in) that reaches only its own content, and stops at any other\nforgo element inside it and at anything with class=\"not-prose\".\n\nIt also knows what Markdown and CMSs give: text wrapped in an <article>, <section> or <div>, task\nlists, footnotes, GitHub's alerts, <details>, embedded video. A table wider than its column\nscrolls sideways by itself.",
           "attributes": [
             {
               "name": "size",
@@ -13385,6 +13556,172 @@
           "declaration": {
             "name": "ForgoTextarea",
             "module": "src/components/textarea/textarea.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/toast/toast.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoToast",
+          "tagName": "forgo-toast",
+          "customElement": true,
+          "summary": "Short messages at the edge of the window that go away by themselves.",
+          "description": "ForgoToast.ok('Saved');\n  ForgoToast.err('That didn’t save');\n  ForgoToast.show('Album deleted', { action: 'Undo', onAction: restore });\n\n  const saving = ForgoToast.show('Saving…', { loading: true });\n  saving.update('Saved', { intent: 'success' });\n\nThat's all it takes: the first call puts a <forgo-toast> in the page. Write one yourself to say\nwhere they appear and how long they stay:\n  <forgo-toast placement=\"bottom\" duration=\"5000\"></forgo-toast>\n\nOptions: intent, heading, icon (a name, or \"none\"), duration (ms; 0 stays), loading, action (a\nbutton's text) with onAction, placement of the element made for you. What you get back has\nupdate(text, options), close(), element, and closed: a promise of why it went (\"time\", \"action\",\n\"closed\").\n\nRead out by screen readers when there's a pause; at once for danger and warn. The clock stops while\nthe pointer or the focus is on one, and while the page is in the background. F8 goes to the\nnewest; Escape closes it and goes back. While a modal is open they show inside it, or nobody\ncould reach them, and move to the page when it closes.",
+          "attributes": [
+            {
+              "name": "placement",
+              "type": {
+                "text": "'top-start'|'top'|'top-end'|'bottom-start'|'bottom'|'bottom-end'"
+              },
+              "default": "top-end",
+              "description": "Where in the window."
+            },
+            {
+              "name": "duration",
+              "type": {
+                "text": "number"
+              },
+              "description": "How long each stays, in milliseconds; 0 until it's closed (default: 3 seconds, or 8 with an action, danger or warn)."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "5",
+              "description": "More than this, and the oldest leaves. Those that stay until closed don't."
+            },
+            {
+              "name": "shortcut",
+              "type": {
+                "text": "string"
+              },
+              "default": "f8",
+              "description": "The key that goes to the newest, or \"none\"."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Notifications",
+              "description": "The name of the region."
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show(text,",
+              "description": "options?) - Show one here. Also ForgoToast.show(), from anywhere; ok() and err() are success and danger."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "signature": "clear()",
+              "description": "Close all of them."
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "toast",
+              "description": "One message."
+            },
+            {
+              "name": "icon",
+              "description": "Its icon."
+            },
+            {
+              "name": "heading",
+              "description": "Its heading."
+            },
+            {
+              "name": "text",
+              "description": "What it says."
+            },
+            {
+              "name": "action",
+              "description": "Its button."
+            },
+            {
+              "name": "close",
+              "description": "The × button."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-spinner-duration",
+              "default": "700ms",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-bg",
+              "default": "--forgo-popup-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-border",
+              "default": "--forgo-popup-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-font-size",
+              "default": "--forgo-font-size-sm",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-gap",
+              "default": "8px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-inset",
+              "default": "--forgo-space-5",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-max-width",
+              "default": "400px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-radius",
+              "default": "--forgo-radius-panel",
+              "description": ""
+            },
+            {
+              "name": "--forgo-toast-shadow",
+              "default": "--forgo-shadow-lg",
+              "description": ""
+            }
+          ],
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--clear",
+              "description": "Close all of them."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-toast",
+          "declaration": {
+            "name": "ForgoToast",
+            "module": "src/components/toast/toast.js"
           }
         }
       ]

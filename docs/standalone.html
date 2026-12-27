@@ -155,6 +155,7 @@
   <h2 style="margin:32px 0 8px;font-size:1rem;color:#a1a1aa">forgo-badge / alert / progress</h2>
   <p><forgo-badge>Draft</forgo-badge> <forgo-badge intent="success" variant="solid">Live</forgo-badge></p>
   <forgo-alert intent="warn" heading="Standalone">No stylesheet loaded.</forgo-alert>
+  <forgo-button onclick="customElements.get('forgo-toast').show('No stylesheet loaded.', { action: 'Undo' })">Show a toast</forgo-button>
   <forgo-progress aria-label="Progress" value="60" show-value></forgo-progress>
   <forgo-meter aria-label="Meter" value="0.9" levels="value < 0.6: success; 0.6 <= value < 0.85: warn; value >= 0.85: danger"></forgo-meter>
 

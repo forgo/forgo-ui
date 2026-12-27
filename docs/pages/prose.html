@@ -36,6 +36,27 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>From Markdown or a CMS</h3>
+      <p>Put what you get in it as it is: wrapped in an <code>&lt;article&gt;</code> or not, with task lists, footnotes and GitHub’s alerts. A
+        table wider than its column scrolls by itself.</p>
+      <template>
+<forgo-prose>
+  <article>
+    <h3>Before Friday</h3>
+    <ul>
+      <li><input type="checkbox" checked disabled aria-label="Done"> Feed the starter</li>
+      <li><input type="checkbox" disabled aria-label="To do"> Buy <mark>rye flour</mark>, <del>white</del></li>
+    </ul>
+    <div class="markdown-alert markdown-alert-tip">
+      <p class="markdown-alert-title">Tip</p><p>Cold water slows it down.<sup><a href="#n1">1</a></sup></p>
+    </div>
+    <details><summary>Why rye?</summary><p>It wakes up faster.</p></details>
+    <section class="footnotes"><ol><li id="n1">Below 20 °C.</li></ol></section>
+  </article>
+</forgo-prose>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Small print</h3>
       <p><code>size="sm"</code> for text beside controls, and <code>measure</code> for the longest a line may be, in characters.</p>
       <template>

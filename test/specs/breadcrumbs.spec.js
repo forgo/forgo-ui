@@ -47,4 +47,18 @@ suite('forgo-breadcrumbs', api => {
     await expect(() => [getComputedStyle(h.children[0]).color !== 'rgb(255, 0, 0)', h.scrollWidth <= 201, h.lastElementChild.scrollWidth > h.lastElementChild.clientWidth]).toEqual([true, true, true]);
     style.remove();
   });
+
+  test('no room even for that: one link, back to the page above', async ({ mount, user, expect }) => {
+    const wrap = await mount(`<div style="width:110px">${B('', 3)}</div>`), h = wrap.firstElementChild;
+    await expect(() => [shown(h), h.matches(':state(back)'), h.scrollWidth <= 111, $(h, '.above .up').checkVisibility()]).toEqual([['Section 2'], true, true, true]);
+    await expect(h).toHaveNoA11yViolations();
+    let went = '';
+    h.addEventListener('click', e => { e.preventDefault(); went = e.target.getAttribute('href'); });
+    await user.click(h.children[3]);
+    await expect(() => went).toBe('#p2');
+    wrap.style.width = '900px';
+    await expect(() => [shown(h).length, h.matches(':state(back)')]).toEqual([5, false]);
+    const two = await mount('<div style="width:70px"><forgo-breadcrumbs><a href="#a">Home</a><span>Sourdough</span></forgo-breadcrumbs></div>').then(w => w.firstElementChild);
+    await expect(() => shown(two)).toEqual(['Home']);
+  });
 });

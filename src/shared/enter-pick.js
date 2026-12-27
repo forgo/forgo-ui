@@ -33,7 +33,7 @@ export function enterPick(items, { query = '', mode = 'only', ranked = false, mo
   if (exact.length === 1) return exact[0].i;
   if (mode === 'only') return open.length === 1 && !more ? open[0].i : -1;
   if (ranked) return open[0].i;
-  const strength = x => { const r = matchRank(x.o, q); return says(x.o, q) ? -1 : r < 0 ? 3 : r; };
+  const strength = x => { const r = matchRank(x.o, q); return says(x.o, q) ? -1 : r < 0 || r > 2 || r === 1.5 ? 3 : r; };
   return open.reduce((a, b) => (strength(b) < strength(a) ? b : a)).i;
 }
 

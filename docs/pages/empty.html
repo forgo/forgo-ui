@@ -18,12 +18,37 @@
   <section id="examples">
     <div class="recipe">
       <h3>Nothing found</h3>
-      <p>Different from nothing yet: repeat what they looked for, and help them widen it.</p>
+      <p>Different from nothing yet: repeat what they looked for, and help them widen it. With <code>announce</code>, people who can’t see
+        it appear hear it.</p>
       <template>
-<forgo-empty size="sm" icon="search" heading="Nothing for “sordough”" style="width: 100%">
-  Check the spelling, or try fewer words.
-  <forgo-button slot="actions" size="sm">Clear the search</forgo-button>
-</forgo-empty>
+<div style="width: 100%">
+  <forgo-input id="find-bread" type="search" aria-label="Find a bread" value="sordough"></forgo-input>
+  <p id="breads"></p>
+  <forgo-empty id="none" announce size="sm" icon="search" hidden>Check the spelling, or try fewer letters.</forgo-empty>
+</div>
+<script type="module">
+  const field = document.getElementById('find-bread'), none = document.getElementById('none');
+  const breads = ['Sourdough', 'Focaccia', 'Rye'];
+  const find = () => {
+    const found = breads.filter(name => name.toLowerCase().includes(field.value.toLowerCase()));
+    document.getElementById('breads').textContent = found.join(', ');
+    none.setAttribute('heading', `Nothing for “${field.value}”`);
+    none.hidden = found.length > 0;
+  };
+  field.addEventListener('input', find);
+  find();
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A place to put something</h3>
+      <p><code>variant="outline"</code> draws a dashed line around it, <code>soft</code> a quiet color. <code>align="start"</code> lines it
+        up with text that starts at the side.</p>
+      <template>
+<div style="display: grid; gap: 14px; width: 100%">
+  <forgo-empty variant="outline" size="sm" icon="plus" heading="No widgets here">Add one from the menu.</forgo-empty>
+  <forgo-empty variant="soft" align="start" size="sm" heading="No comments yet">Be the first.</forgo-empty>
+</div>
       </template>
     </div>
     <div class="recipe">

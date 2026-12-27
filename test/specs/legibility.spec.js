@@ -71,6 +71,7 @@ const CASES = {
   'tabs box': ['<forgo-tabs-box value="a"><forgo-tab value="a">Typography</forgo-tab><forgo-tab value="b">Page</forgo-tab></forgo-tabs-box>'],
   'tabs folder': ['<forgo-tabs-folder value="a"><forgo-tab value="a">Typography</forgo-tab><forgo-tab value="b">Page</forgo-tab></forgo-tabs-folder>'],
   accordion: ['<forgo-accordion variant="outline"><forgo-accordion-item heading="Typography" open>Every page of it</forgo-accordion-item></forgo-accordion>'],
+  toast: ['<forgo-toast></forgo-toast>', h => h.show('Every page of it', { heading: 'Typography', intent: 'warn', action: 'Copy', duration: 0 })],
   alert: ['<forgo-alert heading="Page saved" dismissible>Typography is ready.</forgo-alert>'],
   menu: ['<forgo-menu><forgo-button>Go</forgo-button><forgo-menu-item>Copy page</forgo-menu-item><forgo-menu-item>Paste</forgo-menu-item></forgo-menu>', h => h.show()],
   popover: ['<forgo-popover><forgo-button>Go</forgo-button><span slot="content">Typography</span></forgo-popover>', h => h.show()],

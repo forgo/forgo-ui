@@ -65,4 +65,36 @@ suite('forgo-prose', api => {
     const h = await mount(`<forgo-prose><${tag}>${inner}</${tag}></forgo-prose>`), r = h.getBoundingClientRect(), i = h.firstElementChild.getBoundingClientRect();
     await expect([Math.round(i.top - r.top), Math.round(r.bottom - i.bottom)]).toEqual([0, 0]);
   });
+
+  const sample = async name => (await fetch(new URL(`../fixtures/prose/${name}.html`, import.meta.url))).text();
+  const top = el => parseFloat(css(el, 'margin-top'));
+  each(['github', 'wordpress', 'pandoc'].flatMap(name => ['ltr', 'rtl'].map(dir => ({ name, dir }))), r => `what ${r.name} gives: evenly spaced, more above a heading, nothing sticks out (${r.dir})`, async ({ mount, expect }, { name, dir }) => {
+    const h = await mount(`<div dir="${dir}" style="width:360px"><forgo-prose>${await sample(name)}</forgo-prose></div>`).then(w => w.firstElementChild);
+    await expect(() => h.scrollWidth <= 361).toBe(true);
+    const holders = [h, ...h.querySelectorAll('article, section, .entry-content')].filter(n => !n.matches('.footnotes'));
+    const bad = [];
+    for (const n of holders) for (const [i, k] of [...n.children].entries()) if (i ? top(k) < 6 : top(k) > 0) bad.push(`${n.localName} > ${k.localName} ${top(k)}`);
+    await expect(bad).toEqual([]);
+    const p = h.querySelector('p + p, ul, li + li') ?? h.querySelector('p'), late = [...h.querySelectorAll('h2:not(.sr-only)')].at(-1), lead = late.previousElementSibling ? late : late.parentElement;
+    await expect(top(lead) > top(p) * 1.5).toBe(true);
+    await expect(h).toHaveNoA11yViolations();
+  });
+
+  test('a table wider than its column scrolls in it and is still a table; with room it goes back', async ({ mount, expect }) => {
+    const wrap = await mount(`<div style="width:300px"><forgo-prose>${await sample('github')}</forgo-prose></div>`), t = wrap.querySelector('table');
+    await expect(() => [t.offsetWidth <= 300, t.scrollWidth > t.clientWidth, t.getAttribute('role'), css(t, 'overflow-x')]).toEqual([true, true, 'table', 'auto']);
+    wrap.style.width = '900px';
+    await expect(() => [css(t, 'display'), t.hasAttribute('role'), t.getAttribute('style') || '']).toEqual(['table', false, '']);
+  });
+
+  test('a task list has boxes for bullets; a layout of yours keeps its own spacing', async ({ mount, expect }) => {
+    const h = await mount(`<forgo-prose>${await sample('github')}<div id="mine" style="display:flex"><span>a</span><span>b</span></div></forgo-prose>`), li = h.querySelector('.task-list-item');
+    await expect(() => [css(li, 'list-style-type'), li.querySelector('input').getBoundingClientRect().left < li.getBoundingClientRect().left]).toEqual(['none', true]);
+    await expect(top(h.querySelector('#mine').lastElementChild)).toBe(0);
+  });
+
+  test('a component in a wrapper stands off from the text too', async ({ mount, expect }) => {
+    const h = await mount('<forgo-prose><article><p>One</p><forgo-alert heading="H">x</forgo-alert><section><p>Two</p><forgo-card heading="C">x</forgo-card></section></article></forgo-prose>');
+    await expect(() => ['forgo-alert', 'forgo-card'].map(s => top(h.querySelector(s)) > 8)).toEqual([true, true]);
+  });
 });

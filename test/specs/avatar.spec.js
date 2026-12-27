@@ -1,6 +1,6 @@
 import '../../src/index.js';
 import { suite } from '../harness/core.js';
-import { a11yContract } from '../harness/conformance.js';
+import { a11yContract, disabledContract, lifecycleContract } from '../harness/conformance.js';
 
 const $ = (h, s) => h.shadowRoot.querySelector(s), box = h => $(h, '.avatar'), letters = h => $(h, '.letters').textContent;
 const PIC = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>';
@@ -52,7 +52,7 @@ suite('forgo-avatar', api => {
 
   test('a group: only so many, then a number that says who; live', async ({ mount, expect }) => {
     const g = await mount(GROUP('max="3" aria-label="Team"')), shown = () => [...g.children].filter(a => a.checkVisibility()).length, more = () => $(g, '.more');
-    await expect(() => [shown(), more().firstChild.textContent, more().lastChild.textContent]).toEqual([3, '+2', 'and 2 more: Radia Perlman, Alan Turing']);
+    await expect(() => [shown(), more().firstChild.textContent, more().getAttribute('aria-label')]).toEqual([3, '+2', '+2 more: Radia Perlman, Alan Turing']);
     await expect($(g, '.group')).toHaveAccessibleName('Team');
     g.firstElementChild.remove();
     await expect(() => more().firstChild.textContent).toBe('+1');
@@ -62,5 +62,86 @@ suite('forgo-avatar', api => {
     await expect([a.right > b.left, Math.abs(a.left - g.getBoundingClientRect().left) < 1]).toEqual([true, true]);
     g.setAttribute('size', 'lg');
     await expect(() => g.children[0].offsetHeight).toBe(40);
+  });
+
+  const PRESS = a => `<forgo-avatar name="Ada Lovelace" pressable ${a}></forgo-avatar>`;
+  disabledContract(api, { markup: PRESS, part: h => h.button });
+  lifecycleContract(api, { markup: PRESS(''), works: async ({ user, expect }, h) => { let n = 0; h.addEventListener('click', () => n++); await user.click(h); await expect(() => n).toBe(1); } });
+  lifecycleContract(api, { markup: GROUP('max="2"'), open: async ({ user }, h) => user.click($(h, '.more')), isOpen: h => $(h, '.panel').classList.contains('open') });
+
+  test('a picture until it has something to do; then a link or a button with its name', async ({ mount, user, expect }) => {
+    const h = await mount('<forgo-avatar name="Ada Lovelace" status="success" status-label="Online"></forgo-avatar>');
+    await expect(() => [h.button, box(h).getAttribute('role')]).toEqual([null, 'img']);
+    h.setAttribute('href', '#ada');
+    await expect(() => [h.button.localName, h.button.getAttribute('href'), box(h).hasAttribute('role')]).toEqual(['a', '#ada', false]);
+    await expect(h.button).toHaveAccessibleName('Ada Lovelace, Online');
+    h.setAttribute('disabled', '');
+    await expect(() => [h.button.hasAttribute('href'), h.button.getAttribute('aria-disabled')]).toEqual([false, 'true']);
+    h.removeAttribute('disabled');
+    h.removeAttribute('href');
+    h.setAttribute('pressable', '');
+    let n = 0;
+    h.addEventListener('click', () => n++);
+    await user.click(h);
+    h.focus();
+    await user.press('Enter');
+    await expect(() => [h.button.localName, n]).toEqual(['button', 2]);
+    await expect(h).toHaveNoA11yViolations();
+  });
+
+  test('opens a drawer without script, and a menu', async ({ mount, user, expect }) => {
+    const wrap = await mount('<div><forgo-avatar name="Ada" commandfor="who" command="--toggle"></forgo-avatar><forgo-drawer id="who" modal="false" size="200" label="Ada">Words</forgo-drawer><forgo-menu><forgo-avatar name="You" pressable></forgo-avatar><forgo-menu-item>Sign out</forgo-menu-item></forgo-menu></div>');
+    const [a, d, m] = wrap.children;
+    await user.click(a);
+    await expect(() => [d.open, a.button.getAttribute('aria-expanded')]).toEqual([true, 'true']);
+    d.hide();
+    await user.click(m.firstElementChild);
+    await expect(() => [m.open, m.firstElementChild.button.getAttribute('aria-expanded'), m.firstElementChild.button.getAttribute('aria-haspopup')]).toEqual([true, 'true', 'menu']);
+    await user.press('Escape');
+    await expect(() => m.firstElementChild.shadowRoot.activeElement === m.firstElementChild.button).toBe(true);
+  });
+
+  each(['light', 'dark'].map(mode => ({ mode })), r => `hovered and pressed it changes, and its letters can still be read (${r.mode})`, async ({ mount, user, expect }, { mode }) => {
+    const wrap = await mount(`<div style="color-scheme:${mode};--forgo-transition:0s;color:CanvasText"></div>`), low = [];
+    const add = attrs => { const h = document.createElement('forgo-avatar'); h.setAttribute('pressable', ''); for (const [k, v] of Object.entries(attrs)) h.setAttribute(k, v); wrap.append(h); return h; };
+    const all = [...Array.from({ length: 10 }, (_, i) => ({ name: `Person ${i} ${i * 7}` })), ...['#ffd400', '#0a0a0a', '#7f7f7f', '#777777', 'rebeccapurple'].map(color => ({ color, initials: 'A' }))].map(add);
+    for (const h of all) {
+      const rest = getComputedStyle(box(h)).backgroundColor;
+      await user.hover(h);
+      const over = getComputedStyle(box(h)).backgroundColor;
+      if (over === rest || ratio(box(h)) < 4.5) low.push([h.getAttribute('name') ?? h.getAttribute('color'), over === rest ? 'same' : ratio(box(h)).toFixed(2)]);
+    }
+    await expect(low).toEqual([]);
+  });
+
+  test('the pointer resting on it shows the name; not when it is hidden or told not to', async ({ mount, user, expect }) => {
+    const tip = () => [...document.body.children].map(n => n.shadowRoot?.querySelector('.tip.open')).find(Boolean)?.textContent ?? null;
+    const wrap = await mount('<div><forgo-avatar name="Ada Lovelace"></forgo-avatar> <forgo-avatar name="Grace" aria-hidden="true"></forgo-avatar> <forgo-avatar name="Alan" no-tooltip></forgo-avatar></div>'), [a, b, c] = wrap.children;
+    await user.hover(a);
+    await expect(tip).toBe('Ada Lovelace');
+    await user.hover(b);
+    await expect(tip).toBe(null);
+    await user.hover(c);
+    await new Promise(r => setTimeout(r, 500));
+    await expect(tip).toBe(null);
+  });
+
+  test('"+2" shows the others with their names; Escape goes back; they stay what they are', async ({ mount, user, expect }) => {
+    const g = await mount(GROUP('max="3" aria-label="Team"')), more = $(g, '.more'), panel = $(g, '.panel');
+    let pressed = '';
+    g.children[4].setAttribute('pressable', '');
+    g.addEventListener('click', e => { if (e.target.localName === 'forgo-avatar') pressed = e.target.getAttribute('name'); });
+    more.focus();
+    await user.press('Enter');
+    await expect(() => [more.getAttribute('aria-expanded'), [...panel.querySelectorAll('.person > span')].map(s => s.textContent), g.children[3].checkVisibility()]).toEqual(['true', ['Radia Perlman', 'Alan Turing'], true]);
+    await expect(g).toHaveNoA11yViolations();
+    await user.press('Escape');
+    await expect(() => [more.getAttribute('aria-expanded'), g.shadowRoot.activeElement === more]).toEqual(['false', true]);
+    await user.click(more);
+    await user.click(panel.querySelectorAll('.person > span')[1]);
+    await expect(() => pressed).toBe('Alan Turing');
+    g.children[4].remove();
+    g.children[3].remove();
+    await expect(() => [more.hidden, more.getAttribute('aria-expanded')]).toEqual([true, 'false']);
   });
 });

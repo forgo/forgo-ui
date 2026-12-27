@@ -36,7 +36,7 @@ async function load(mount, page, hash = '') {
 const undefinedForgo = doc => [...doc.querySelectorAll(':not(:defined)')].filter(n => n.localName.startsWith('forgo-')).map(n => n.localName);
 
 /* Elements that are legitimately zero-size (data holders, closed overlays). */
-const INVISIBLE = new Set(['forgo-command', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
+const INVISIBLE = new Set(['forgo-command', 'forgo-toast', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
 const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
@@ -377,7 +377,7 @@ suite('docs', ({ test, each }) => {
     if (doc.querySelector('.showcase-nav [aria-current="page"]')?.getAttribute('href') !== `./component.html?name=${name}`) problems.push('not marked in the nav');
     const same = [[...doc.querySelectorAll('.doc-toc a')].map(a => a.hash.slice(1)), [...doc.querySelectorAll('.doc article > section[id]')].map(s => s.id)];
     if (String(same[0]) !== String(same[1])) problems.push(`contents ${same[0]} for sections ${same[1]}`);
-    const ids = [...doc.querySelectorAll('.doc [id]')].map(n => n.id);
+    const ids = [...doc.querySelectorAll('[id]')].map(n => n.id);
     problems.push(...ids.filter((id, i) => ids.indexOf(id) !== i).map(id => `id ${id} twice`));
 
     /* the variables, attributes and pages it names */
@@ -398,7 +398,7 @@ suite('docs', ({ test, each }) => {
       }
       if (!d || INVISIBLE.has(el.localName) || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
       if (el.parentElement.closest('forgo-tree-item:not([expanded])')) continue;
-      if (el.parentElement.matches('forgo-avatar-group[max]') && !el.assignedSlot) continue;      // behind "+2"
+      if (el.parentElement.matches('forgo-avatar-group[max]') && !el.checkVisibility()) continue;      // behind "+2"
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) problems.push(`<${el.localName}> renders ${Math.round(r.width)}×${Math.round(r.height)}`);
     }
@@ -441,7 +441,7 @@ suite('docs', ({ test, each }) => {
     popups: async ($, fire) => { $('#gap').value = '8'; fire($('#gap'), 'input'); return $('#try').style.getPropertyValue('--forgo-popup-gap') === '8px'; },
     alert: async $ => { $('#check').click(); return $('#result forgo-alert')?.textContent.startsWith('Connected'); },
     modal: async ($, fire, doc) => { $('#erase').click(); await new Promise(r => setTimeout(r, 80)); return [...doc.body.children].some(n => n.shadowRoot?.querySelector('dialog[open]')); },
-    toast: async ($, fire, doc) => { $('#ok').click(); await new Promise(r => setTimeout(r, 120)); return doc.getElementById('forgo-toasts').shadowRoot.querySelectorAll('.toast').length === 1; },
+    toast: async ($, fire, doc) => { $('#ok').click(); await new Promise(r => setTimeout(r, 120)); return [...doc.querySelectorAll('forgo-toast')].flatMap(t => [...t.shadowRoot.querySelectorAll('.toast')]).length === 1; },
   };
   each(Object.keys(DEMOS).map(name => ({ name })), r => `component page ${r.name}: its demo works, and it fits a phone`, async ({ mount, expect }, { name }) => {
     const { doc, win, frame } = await page(mount, name);

@@ -6,6 +6,7 @@
  *   parseShortcut('none')      → null (as is anything it can't read)
  *   matchesShortcut(event, shortcut)    a key by itself never fires while someone types in a field
  *   shortcutLabel(shortcut)    '⌘K', 'Ctrl+K', '/'
+ *   ariaShortcut(shortcut)    'Meta+K', for aria-keyshortcuts
  *   shortcutKeys(shortcut)     key by key: [{ cap: '⌘', said: 'Command' }, { cap: 'K', said: 'K' }]
  */
 const onMac = () => /^(Mac|iP)/.test(navigator.platform);
@@ -40,6 +41,9 @@ export function shortcutLabel(s, mac = onMac()) {
   const names = mac ? { ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘' } : { ctrl: 'Ctrl+', alt: 'Alt+', shift: 'Shift+', meta: 'Win+' };
   return Object.keys(names).filter(n => s[n]).map(n => names[n]).join('') + key;
 }
+
+const ARIA = { ctrl: 'Control', alt: 'Alt', shift: 'Shift', meta: 'Meta' };
+export const ariaShortcut = s => (s ? [...Object.keys(ARIA).filter(n => s[n]).map(n => ARIA[n]), s.key.length === 1 ? s.key.toUpperCase() : s.key[0].toUpperCase() + s.key.slice(1)].join('+') : '');
 
 /* keys whose cap is a sign, with their name */
 const SIGNS = { arrowup: ['↑', 'Up arrow'], arrowdown: ['↓', 'Down arrow'], arrowleft: ['←', 'Left arrow'], arrowright: ['→', 'Right arrow'], up: ['↑', 'Up arrow'], down: ['↓', 'Down arrow'], left: ['←', 'Left arrow'], right: ['→', 'Right arrow'], escape: ['Esc', 'Escape'], esc: ['Esc', 'Escape'], pageup: ['Page Up', 'Page Up'], pagedown: ['Page Down', 'Page Down'], delete: ['Del', 'Delete'] };

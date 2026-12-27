@@ -118,13 +118,18 @@ Close to the old look, still readable:
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-toast`**: toasts are an element now, so where they appear and how long they stay can be set in the page, and they theme like the rest.
+  `ForgoToast.ok()`, `err()`, `show()` and `clear()` work as before, but give the message back at once, not a promise of a node. New: a
+  heading, an action such as Undo, a close button, `loading` and `update()`, F8 and Escape. They show in front of an open modal.
 - **`forgo-spinner`**, and `loading` on buttons and icon buttons: same width, same focus, and no second press.
 - **`forgo-skeleton`**: lines, a circle or a box; around the real thing it's exactly as big, so nothing jumps. `animation`: `pulse`, `sweep` or `none`.
-- **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3".
-- **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room.
+- **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3", which
+  opens the list of the others. With `href`, `commandfor` or `pressable` it's a link or a button and answers the pointer in its own color; the name shows as a
+  tooltip.
+- **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room, and with less still there's one link back.
 - **`forgo-pagination`**: links or buttons, with "next" always in the same place.
 - **`forgo-steps`**, **`forgo-step`**: what's done, what's now, what's to come, in a row or a column.
-- **`forgo-empty`**: what to show where there's nothing yet.
+- **`forgo-empty`**: what to show where there's nothing yet; `variant` for a frame, `align="start"`, and `announce` for "Nothing found".
 - **`forgo-calendar`**: always there: a day, several or a range, with marked days. The date pickers use the same engine (`shared/calendar-panel.js`).
 - **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
 - **`forgo-card`**: header, picture (top, bottom or a side), words, footer; `linked` makes all of it its first link.
@@ -132,7 +137,8 @@ Close to the old look, still readable:
   `follow="section"` the part you're reading.
 - `aria-description` and `aria-invalid` on any control reach the element inside that has the focus. Every control can look invalid now.
   `setError()` and `clearError()` fire `error-change`.
-- **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. **`forgo-kbd`** names keys as
+- **`forgo-prose`** sets ordinary HTML in the theme's type; it stays in the page and only what's inside is touched. It knows what
+  Markdown and CMSs give: wrappers, task lists, footnotes, alerts, `<details>`, embedded video; wide tables scroll. **`forgo-kbd`** names keys as
   the reader's keyboard does. Eight type steps (`shared/type.js`): `--forgo-type-title-size`, `-weight`, `-leading`, `-tracking`, `-case`.
 - **`forgo-pin-input`**: a one-time code or a PIN, one box per character. Paste the code, or the whole message it came in, with any box
   active; autofill, security keys, `mask`, `group`, `auto-submit`. `shared/one-time-code.js` finds the code.
@@ -140,7 +146,9 @@ Close to the old look, still readable:
 - Layout: sides slide open and shut; `--forgo-layout-shadow-scrolled` lifts a header while content is under it; `:state(main-scrolled)`.
 - Tabs: `justify="center"`; `justify` and `span` work in columns too, where words now start at the left.
 - **`forgo-command`**, a command palette: ⌘K / Ctrl+K by default, `shortcut` for another key or none; options, links, commands or a
-  `source`. It is the docs' search. `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
+  `source`. It is the docs' search. Options can have an `icon`, a `shortcut` that also works while it's closed, `keywords`, and a `list` of
+  their own; first letters find them too; `recent` puts what was picked last on top; `source-mode="add"` keeps the page's options beside a server's.
+  `shared/shortcut.js` reads and shows shortcuts. New icon: `search`.
 - **Theme studio** (`docs/studio.html`): a look is a palette, type, shape, density and contrast, made by hand to suit each other; mix
   them, be surprised, or fine-tune, with advice that can fix itself. The address is the theme.
 - **Twelve ready-made looks** in `theme/looks/*.css` (`npm run looks` writes them); all 41 palettes on `docs/palettes.html`.

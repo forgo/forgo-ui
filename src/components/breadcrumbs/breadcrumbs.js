@@ -9,7 +9,8 @@
  *
  * The links are yours, in the page: they work before any script. The last one is the page you're
  * on (it gets aria-current="page" unless you mark one). Where there isn't room for all of them,
- * the middle ones move into a menu behind "…"; the first and the last stay.
+ * the middle ones move into a menu behind "…"; the first and the last stay. Where even that doesn't
+ * fit, there's one link: back to the page above.
  *
  * @tag forgo-breadcrumbs
  * @attr {string} separator - Text between them ("/") instead of an arrow.
@@ -20,6 +21,7 @@
  * @csspart more - The "…" button.
  * @csspart panel - Its menu.
  * @csspart item - An entry of that menu.
+ * @cssstate back - No room: only the link to the page above.
  */
 import { ForgoBase, css, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
@@ -27,6 +29,7 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { MenuPanel, menuPanelStyles } from '../../shared/menu-panel.js';
 import { popupStyles } from '../../shared/popup.js';
+import { setState } from '../../shared/states.js';
 import { focusRing } from '../../shared/look.js';
 import { iconButtonStyles } from '../../shared/kinds.js';
 import { space, trim } from '../../shared/shape.js';
@@ -52,6 +55,15 @@ const styles = css`
   ::slotted(a:hover) { color: var(--forgo-breadcrumbs-fg-hover, ${FG}) !important; text-decoration: underline !important; text-underline-offset: 0.2em; }
   ::slotted(a:focus-visible) { ${focusRing({ important: true })} }
   ::slotted([aria-current="page"]) { color: var(--forgo-breadcrumbs-fg-current, ${FG}) !important; font-weight: var(--forgo-weight-medium, 500); }
+  /* only the way back */
+  .up { display: none; flex: none; margin-inline-end: ${space(3)}; color: var(--forgo-breadcrumbs-separator-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  .up svg { width: 1em; height: 1em; }
+  :host(:dir(rtl)) .up svg { scale: -1 1; }
+  :host(:state(back)) :is(li:not(.above), .sep) { display: none; }
+  :host(:state(back)) .up { display: inline-flex; }
+  :host(:state(back)) .above { flex: 0 1 auto; }
+  :host(:state(back)) .above slot { display: block; min-width: 0; overflow: clip; text-overflow: ellipsis; overflow-clip-margin: 4px; }
+  :host(:state(back)) .above ::slotted(*) { overflow: hidden; text-overflow: ellipsis; }
   .last slot { display: block; min-width: 0; overflow: clip; text-overflow: ellipsis; overflow-clip-margin: 4px; }
   .last ::slotted(*) { overflow: hidden; text-overflow: ellipsis; }
   ${iconButtonStyles('.more', { size: 'var(--_row)' })}
@@ -66,6 +78,7 @@ export class ForgoBreadcrumbs extends ForgoBase {
     /* each of yours gets a place of its own in the list */
     const root = this.createShadow([popupStyles, menuPanelStyles, styles], { slotAssignment: 'manual' });
     root.innerHTML = '<nav><ol part="list"></ol></nav><div class="panel" part="panel" role="menu"></div>';
+    this._internals = this.attachInternals();
     this._nav = root.firstElementChild;
     this._list = root.querySelector('ol');
     this._panel = root.querySelector('.panel');
@@ -103,6 +116,14 @@ export class ForgoBreadcrumbs extends ForgoBase {
     this._items = all.map(child => {
       const li = document.createElement('li'), slot = document.createElement('slot');
       if (child === last) li.className = 'last';
+      if (child === all.at(-2)) {
+        const up = document.createElement('span');
+        li.className = 'above';
+        up.className = 'up';
+        up.setAttribute('aria-hidden', 'true');
+        up.innerHTML = renderIcon('chevron-left'); // tenet-ok: registry SVG
+        li.append(up);
+      }
       li.append(slot, this._separator());
       return [li, slot, child];
     });
@@ -121,9 +142,17 @@ export class ForgoBreadcrumbs extends ForgoBase {
     const middle = this._items.slice(1, -1), inside = this.shadowRoot.activeElement === this._more;
     for (const [li] of middle) li.hidden = false;
     this._moreItem.hidden = true;
+    setState(this._internals, 'back', false);
     const over = () => this._list.scrollWidth > this._list.clientWidth + 1 || this._cut();
     let n = 0;
     while (n < middle.length && over()) { middle[n++][0].hidden = true; this._moreItem.hidden = false; }
+    const last = this._items.at(-1)?.[2], em = parseFloat(getComputedStyle(this).fontSize);
+    if (n === middle.length && this._items.length > 1 && over() && last.clientWidth < 5 * em) {      // a name of four letters and "…" tells nobody anything
+      for (const [li] of middle) li.hidden = false;
+      this._moreItem.hidden = true;
+      setState(this._internals, 'back', true);
+      n = 0;
+    }
     this._away = middle.slice(0, n).map(([, , child]) => child);
     if (!n) { this._close(); if (inside) this._items[0]?.[2].focus?.(); }
   }

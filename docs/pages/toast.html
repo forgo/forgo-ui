@@ -1,52 +1,106 @@
-<article data-related="alert modal">
+<article data-tags="forgo-toast" data-related="alert modal">
   <h1>Toast</h1>
   <p class="doc-lede">
-    A short message in the corner that goes away by itself. For something people must see or act on, use an <a href="?name=alert">alert</a>.
+    A short message at the edge of the window that goes away by itself. For something people must see or act on, use an <a href="?name=alert">alert</a>.
   </p>
-  <forgo-code class="section-import" language="js" highlight code="import { ForgoToast } from &quot;forgo-ui&quot;;"></forgo-code>
 
   <template class="hero">
 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">
   <forgo-button size="lg" id="ok">It worked</forgo-button>
   <forgo-button size="lg" id="bad">It didn’t</forgo-button>
-  <forgo-button size="lg" id="plain">Just saying</forgo-button>
+  <forgo-button size="lg" id="undo">Delete the album</forgo-button>
 </div>
 <script type="module">
   import { ForgoToast } from 'forgo-ui';
   const on = (id, run) => document.getElementById(id).addEventListener('click', run);
   on('ok', () => ForgoToast.ok('Saved'));
   on('bad', () => ForgoToast.err('That didn’t save. Try again?'));
-  on('plain', () => ForgoToast.show('Grace is looking at this too'));
+  on('undo', () => ForgoToast.show('Album deleted', {
+    action: 'Undo', onAction: () => ForgoToast.ok('It’s back'),
+  }));
 </script>
   </template>
 
+  <div class="playground" data-tag="forgo-toast" data-stage="min-height: 120px"></div>
+
   <section id="examples">
     <div class="recipe">
-      <h3>How long it stays</h3>
-      <p>Three seconds, or as long as you say. <code>0</code> keeps it until it’s clicked. Resting the pointer on one stops its clock.</p>
+      <h3>From “Saving…” to “Saved”</h3>
+      <p><code>show()</code> gives the message back. <code>update()</code> changes it in place, so nothing jumps.</p>
       <template>
-<forgo-button id="stay">Until I click it</forgo-button>
-<forgo-button id="clear" variant="ghost">Clear them all</forgo-button>
+<forgo-button id="save">Save</forgo-button>
+<script type="module">
+  import { ForgoToast } from 'forgo-ui';
+  document.getElementById('save').addEventListener('click', async () => {
+    const saving = ForgoToast.show('Saving…', { loading: true });
+    await new Promise(done => setTimeout(done, 1500)); // your fetch() goes here
+    saving.update('Saved', { intent: 'success' });
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>How long it stays</h3>
+      <p>Three seconds; eight for a mistake, a warning, or one with a button. Or as long as you say: <code>0</code> keeps it until it’s closed.
+        The clock stops while someone points at it, has the focus in it, or is looking at another tab.</p>
+      <template>
+<forgo-button id="stay">Until I close it</forgo-button>
+<forgo-button id="clear" variant="ghost">Close them all</forgo-button>
 <script type="module">
   import { ForgoToast } from 'forgo-ui';
   document.getElementById('stay').addEventListener('click', () =>
-    ForgoToast.show('You’re offline. Changes are kept here.', { intent: 'warn', duration: 0 }));
+    ForgoToast.show('Changes are kept on this device.', {
+      heading: 'You’re offline', intent: 'warn', duration: 0,
+    }));
   document.getElementById('clear').addEventListener('click', () => ForgoToast.clear());
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Where they appear</h3>
+      <p>The first message makes a <code>&lt;forgo-toast&gt;</code> at the end of the page. Put one there yourself to choose the place, and
+        everything after it uses yours. While a modal is open they show in front of it.</p>
+      <template>
+<forgo-toast id="below" placement="bottom" duration="5000" max="3"></forgo-toast>
+<forgo-button id="there">Down there</forgo-button>
+<script type="module">
+  document.getElementById('there').addEventListener('click', () =>
+    document.getElementById('below').show('Here, for five seconds'));
 </script>
       </template>
     </div>
   </section>
 
   <section id="calls">
-    <h2>API</h2>
-    <p>Errors and warnings interrupt a screen reader; the rest wait their turn.</p>
+    <h2>Calls</h2>
+    <p>Mistakes and warnings interrupt a screen reader; the rest wait for a pause.</p>
     <table>
       <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
-      <tr><td><code>ForgoToast.ok(text, options)</code><td>Something went well
-      <tr><td><code>ForgoToast.err(text, options)</code><td>Something went wrong
-      <tr><td><code>ForgoToast.show(text, options)</code><td>Anything else. Options are <code>intent</code> and <code>duration</code>, in milliseconds
-      <tr><td><code>ForgoToast.clear()</code><td>Takes them all away
-      <tr><td><code>--forgo-toast-bg</code> <code>-fg</code><td>Its colors, set on <code>:root</code>. Otherwise <code>--forgo-surface-sunken</code> and the intent’s color
+      <tr><td><code>ForgoToast.show(text, options)</code><td>Shows a message and gives it back
+      <tr><td><code>ForgoToast.ok(text, options)</code><td>The same, for something that went well
+      <tr><td><code>ForgoToast.err(text, options)</code><td>The same, for something that went wrong
+      <tr><td><code>ForgoToast.clear()</code><td>Closes them all
+      <tr><td><code>message.update(text, options)</code><td>Says something else in the same place
+      <tr><td><code>message.close()</code><td>Closes it
+      <tr><td><code>await message.closed</code><td>Why it went: <code>"time"</code>, <code>"action"</code> or <code>"closed"</code>
+    </table>
+    <table>
+      <thead><tr><th scope="col">Option</th><th scope="col">What it is</th></tr></thead>
+      <tr><td><code>intent</code><td><code>accent</code>, <code>success</code>, <code>warn</code> or <code>danger</code>
+      <tr><td><code>heading</code><td>A few words above the message
+      <tr><td><code>icon</code><td>The name of an icon, or <code>none</code>
+      <tr><td><code>duration</code><td>Milliseconds; <code>0</code> until it’s closed
+      <tr><td><code>action</code> <code>onAction</code><td>A button’s text, and what it does
+      <tr><td><code>loading</code><td>A spinner; it stays until you update it
+      <tr><td><code>placement</code><td>Where, if the page has no <code>&lt;forgo-toast&gt;</code> yet
+    </table>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>F8</kbd><td>Goes to the newest message (<code>shortcut</code> for another key)
+      <tr><td><kbd>Tab</kbd><td>Its buttons, then the next message
+      <tr><td><kbd>Esc</kbd><td>Closes it, goes to the next, and after the last back to where you were
     </table>
   </section>
 </article>

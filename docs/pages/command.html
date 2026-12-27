@@ -11,14 +11,17 @@
 <span id="chose" aria-live="polite">Nothing yet</span>
 <forgo-command id="palette" shortcut="none" placeholder="Type “ship”…">
   <optgroup label="Orders">
-    <option value="ship" description="12 waiting">Ship today’s orders</option>
-    <option value="refund">Refund an order</option><option value="print">Print packing slips</option>
+    <option value="ship" icon="check" description="12 waiting">Ship today’s orders</option>
+    <option value="refund" icon="undo">Refund an order</option>
+    <option value="print" icon="file" keywords="paper labels">Print packing slips</option>
   </optgroup>
   <optgroup label="Shop">
-    <option value="sale" description="Autumn, 20% off">Start the sale</option><option value="hours">Change opening hours</option>
+    <option value="sale" icon="plus" description="Autumn, 20% off">Start the sale</option>
+    <option value="hours" icon="clock" list="hours">Change opening hours…</option>
     <option value="close" disabled description="Only the owner can">Close the shop</option>
   </optgroup>
 </forgo-command>
+<datalist id="hours"><option>Open late</option><option>Close early</option><option>Closed today</option></datalist>
 <script type="module">
   document.getElementById('palette').addEventListener('pick', event => {
     document.getElementById('chose').textContent = event.detail.option.label;
@@ -55,8 +58,57 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Icons, and keys of their own</h3>
+      <p>An option’s <code>shortcut</code> shows at its end, and works while the palette is closed. A key by itself is left alone while
+        someone types.</p>
+      <template>
+<forgo-button commandfor="keyed" command="--show">Open it, or press the keys</forgo-button> <output id="did"></output>
+<forgo-command id="keyed" shortcut="none">
+  <option icon="plus" shortcut="mod+shift+u">New order</option>
+  <option icon="calendar" shortcut="g">Go to today</option>
+</forgo-command>
+<script type="module">
+  document.getElementById('keyed').addEventListener('pick', event => {
+    document.getElementById('did').textContent = event.detail.option.label;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A list inside a list</h3>
+      <p><code>list</code> is the id of a <code>&lt;datalist&gt;</code> with more options. <kbd>Backspace</kbd> in the empty field goes back.
+        <code>pick</code> tells you the way there, in <code>path</code>.</p>
+      <template>
+<forgo-button commandfor="nested" command="--show">Change something</forgo-button> <output id="to"></output>
+<forgo-command id="nested" shortcut="none">
+  <option value="language" list="languages">Change language…</option>
+  <option value="size" list="text-sizes">Change text size…</option>
+</forgo-command>
+<datalist id="languages"><option>Nederlands</option><option>English</option><option>Español</option></datalist>
+<datalist id="text-sizes"><option>Small</option><option>Large</option></datalist>
+<script type="module">
+  document.getElementById('nested').addEventListener('pick', ({ detail }) => {
+    document.getElementById('to').textContent = `${detail.path[0].value}: ${detail.value}`;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Found by more than its name</h3>
+      <p>First letters do: “cp” finds “Change password”. So do words in any order, and your own <code>keywords</code>. With
+        <code>recent</code>, what someone picked last comes first; give it a name and it’s remembered in their browser.</p>
+      <template>
+<forgo-button commandfor="found" command="--show">Try “cp”, or “dark”</forgo-button>
+<forgo-command id="found" shortcut="none" recent>
+  <option keywords="dark light colors">Theme</option>
+  <option>Change password</option><option>Sign out everywhere</option>
+</forgo-command>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Search anything</h3>
-      <p>Give it a <code>source</code>. It waits for a pause in typing, and an old answer never replaces a newer one.</p>
+      <p>Give it a <code>source</code>. It waits for a pause in typing, and an old answer never replaces a newer one. With
+        <code>source-mode="add"</code> the options in the page show at once, and these come after them.</p>
       <template>
 <forgo-button commandfor="cities" command="--show">Find a city</forgo-button>
 <forgo-command id="cities" shortcut="none" placeholder="A city…"></forgo-command>
@@ -77,7 +129,8 @@
       <tr><td>The shortcut<td>Opens it; again, closes it
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Move through what was found
       <tr><td><kbd>Enter</kbd><td>Picks it. With <kbd>⌘</kbd> or <kbd>Ctrl</kbd>, a link opens in a new tab
-      <tr><td><kbd>Esc</kbd><td>Closes it
+      <tr><td><kbd>Backspace</kbd><td>In the empty field of a list inside a list: back
+      <tr><td><kbd>Esc</kbd><td>The same there; otherwise closes it
     </table>
   </section>
 </article>
