@@ -46,6 +46,7 @@ const POPUPS = {
   popover: ['<forgo-popover><button>P</button><span slot="content">Words</span></forgo-popover>', inner('.panel')],
   dates: ['<forgo-date-picker aria-label="d" value="2028-02-14" presets></forgo-date-picker>', inner('.dialog')],
   combobox: [`<forgo-combobox aria-label="c">${OPT}</forgo-combobox>`, inner('.list')],
+  toast: ['<forgo-toast></forgo-toast>', inner('.toast'), null, async h => { h.show('Words', { heading: 'Offline', intent: 'warn', action: 'Undo', duration: 0 }); await wait(260); }],
 };
 
 const LOOKS = Object.keys(READY).flatMap(look => ['light', 'dark'].map(mode => ({ look, mode })));
@@ -65,9 +66,9 @@ suite('looks', ({ test, each }) => {
 
   each(LOOKS, r => `${r.look}, ${r.mode}: popups stand out, their text reads, and the chosen row looks chosen`, async ({ mount, expect }, row) => {
     const wrong = [];
-    for (const [what, [html, part, rows]] of Object.entries(POPUPS)) {
+    for (const [what, [html, part, rows, open = h => h.show()]] of Object.entries(POPUPS)) {
       const box = await dressed(mount, row, html), host = box.firstElementChild;
-      host.show();
+      await open(host);
       await wait(60);
       const el = part(host), s = getComputedStyle(el), page = paint([getComputedStyle(box).backgroundColor]), fill = paint([getComputedStyle(box).backgroundColor, s.backgroundColor]);
       const edge = parseFloat(s.borderBottomWidth) ? ratio(page, paint([getComputedStyle(box).backgroundColor, s.borderBottomColor])) : 1;
@@ -78,7 +79,7 @@ suite('looks', ({ test, each }) => {
         const all = [...rows(host)], look = r => { const c = getComputedStyle(r); return `${c.backgroundColor} ${c.boxShadow} ${c.color}`; };
         if (look(all[1]) === look(all[0])) wrong.push(`${what}: the chosen row looks like the rest`);
       }
-      host.hide();
+      host.hide?.();
       box.remove();
     }
     await expect([...new Set(wrong)]).toEqual([]);

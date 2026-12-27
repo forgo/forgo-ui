@@ -36,7 +36,7 @@ async function load(mount, page, hash = '') {
 const undefinedForgo = doc => [...doc.querySelectorAll(':not(:defined)')].filter(n => n.localName.startsWith('forgo-')).map(n => n.localName);
 
 /* Elements that are legitimately zero-size (data holders, closed overlays). */
-const INVISIBLE = new Set(['forgo-command', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
+const INVISIBLE = new Set(['forgo-command', 'forgo-toast', 'forgo-menu-item', 'forgo-modal', 'forgo-drawer', 'forgo-context-menu', 'forgo-level']);
 const CLOSED_CONTAINERS = 'forgo-modal, forgo-drawer';
 const FIELDS = 'forgo-input, forgo-textarea, forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox';
 
@@ -441,7 +441,7 @@ suite('docs', ({ test, each }) => {
     popups: async ($, fire) => { $('#gap').value = '8'; fire($('#gap'), 'input'); return $('#try').style.getPropertyValue('--forgo-popup-gap') === '8px'; },
     alert: async $ => { $('#check').click(); return $('#result forgo-alert')?.textContent.startsWith('Connected'); },
     modal: async ($, fire, doc) => { $('#erase').click(); await new Promise(r => setTimeout(r, 80)); return [...doc.body.children].some(n => n.shadowRoot?.querySelector('dialog[open]')); },
-    toast: async ($, fire, doc) => { $('#ok').click(); await new Promise(r => setTimeout(r, 120)); return doc.getElementById('forgo-toasts').shadowRoot.querySelectorAll('.toast').length === 1; },
+    toast: async ($, fire, doc) => { $('#ok').click(); await new Promise(r => setTimeout(r, 120)); return [...doc.querySelectorAll('forgo-toast')].flatMap(t => [...t.shadowRoot.querySelectorAll('.toast')]).length === 1; },
   };
   each(Object.keys(DEMOS).map(name => ({ name })), r => `component page ${r.name}: its demo works, and it fits a phone`, async ({ mount, expect }, { name }) => {
     const { doc, win, frame } = await page(mount, name);

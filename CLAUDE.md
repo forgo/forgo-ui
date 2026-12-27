@@ -171,6 +171,11 @@ attribute that also exists there says `Native: …` (forwarded, same meaning) or
 count). Theme selectors that set anything but `--forgo-*` variables are
 tag-qualified (`forgo-button[variant="solid"]`).
 
+**Called, not placed.** Some things are called from code rather than put in the page: `ForgoToast.show()`, `ForgoConfirm.show()`,
+`ForgoPrompt.show()`. Each has an element underneath (`<forgo-toast>`, `<forgo-modal>`), so it has attributes, a playground, theming and
+types like everything else; the static call finds or makes that element. Whatever shows over the page goes inside the open modal, if there
+is one: everything outside it is inert.
+
 **Shared utilities first.** Logic another component could use (numeric
 quantize/snap/clamp, scales, series/ticks, pointer drag, value formatting,
 color, clipboard, menu panels (`shared/menu-panel.js`), option parsing, list keys…) lives in a small single-purpose

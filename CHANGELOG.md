@@ -118,6 +118,9 @@ Close to the old look, still readable:
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-toast`**: toasts are an element now, so where they appear and how long they stay can be set in the page, and they theme like the rest.
+  `ForgoToast.ok()`, `err()`, `show()` and `clear()` work as before, but give the message back at once, not a promise of a node. New: a
+  heading, an action such as Undo, a close button, `loading` and `update()`, F8 and Escape. They show in front of an open modal.
 - **`forgo-spinner`**, and `loading` on buttons and icon buttons: same width, same focus, and no second press.
 - **`forgo-skeleton`**: lines, a circle or a box; around the real thing it's exactly as big, so nothing jumps. `animation`: `pulse`, `sweep` or `none`.
 - **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3".

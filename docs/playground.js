@@ -296,6 +296,11 @@ async function buildPlayground(root) {
     open.addEventListener('click', () => target.show());
     stage.prepend(open);
   }
+  if (tag === 'forgo-toast') {
+    const show = el('forgo-button', { text: 'Show one' });
+    show.addEventListener('click', () => target.show('Album deleted', { action: 'Undo', onAction: () => target.show('Back again', { intent: 'success' }) }));
+    stage.prepend(show);
+  }
 
   const themeSwitch = el('forgo-segmented', { 'aria-label': 'Preview theme', class: 'pg-theme', 'size': 'sm' },
     el('option', { value: '', text: 'Page' }), el('option', { value: 'dark', text: 'Dark' }), el('option', { value: 'light', text: 'Light' }));

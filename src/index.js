@@ -64,6 +64,7 @@ import './components/creatable/creatable.js';
 import './components/combobox/combobox.js';
 import './components/command/command.js';
 import './components/drawer/drawer.js';
+import './components/toast/toast.js';
 import './components/accordion/accordion.js';
 import './components/badge/badge.js';
 import './components/alert/alert.js';
