@@ -1,9 +1,8 @@
 /**
  * Virtual list — render only the rows in view (plus an overscan margin) of a
  * long list inside a scrolling viewport. Rows may differ in height: each is
- * measured once rendered (and re-measured when it resizes), positions are
- * prefix sums of the known / estimated heights, and the row at a scroll
- * position is found by binary search. Short lists render every row as plain
+ * measured once rendered (and re-measured when it resizes), positions come
+ * from the known and estimated heights (shared/offsets). Short lists render every row as plain
  * DOM (find-in-page, no spacer).
  *
  *   const list = new VirtualList(viewport, {
@@ -29,6 +28,7 @@
  * corrected so what you're looking at doesn't move.
  */
 import { frameThrottle } from './frame.js';
+import { Offsets } from './offsets.js';
 import { revealIn } from './scroll.js';
 
 export class VirtualList {
@@ -45,9 +45,7 @@ export class VirtualList {
     this.virtual = false;
     this._rows = new Map();
     this._range = [0, 0];
-    this._sizes = new Float64Array(0);
-    this._offsets = new Float64Array(1);   // _offsets[i] = top of row i; [count] = total
-    this._validTo = 0;                     // offsets are correct up to and including this index
+    this._at = new Offsets(0);             // where each row starts
     this._onScroll = frameThrottle(() => this._paint());
     this._onResize = frameThrottle(() => this._measure());
     this._ro = new ResizeObserver(this._onResize);
@@ -75,10 +73,7 @@ export class VirtualList {
       this.viewport.replaceChildren(...nodes);
       return;
     }
-    this._sizes = new Float64Array(n);
-    for (let i = 0; i < n; i++) this._sizes[i] = this._estimate(i);
-    this._offsets = new Float64Array(n + 1);
-    this._validTo = 0;
+    this._at = new Offsets(n, this._estimate);
     this._spacer = document.createElement('div');
     this._spacer.style.cssText = 'position:relative';
     this._window = document.createElement('div');
@@ -89,7 +84,7 @@ export class VirtualList {
     this._stuck.setAttribute('aria-hidden', 'true');
     this._spacer.append(this._stuck, this._window);
     this.viewport.replaceChildren(this._spacer);
-    this._spacer.style.height = `${this._offset(n)}px`;
+    this._spacer.style.height = `${this._at.total}px`;
     this._paint(true);
   }
 
@@ -104,7 +99,7 @@ export class VirtualList {
     }
     /* twice: rendering the row can correct its (estimated) height */
     for (let pass = 0; pass < 2; pass++) {
-      const top = this._offset(i), h = this._sizes[i], st = this.viewport.scrollTop, vh = this._viewHeight();
+      const top = this._at.top(i), h = this._at.size(i), st = this.viewport.scrollTop, vh = this._viewHeight();
       if (top < st) this.viewport.scrollTop = top;
       else if (top + h > st + vh) this.viewport.scrollTop = top + h - vh;
       this._paint();
@@ -126,30 +121,10 @@ export class VirtualList {
 
   _viewHeight() { return this.viewport.clientHeight || this._estimate(0) * 10; }
 
-  /* top of row i (prefix sums, extended lazily from the last valid index) */
-  _offset(i) {
-    for (let k = this._validTo; k < i; k++) this._offsets[k + 1] = this._offsets[k] + this._sizes[k];
-    if (i > this._validTo) this._validTo = i;
-    return this._offsets[i];
-  }
-
-  /* the row at scroll position y (binary search over the offsets) */
-  _indexAt(y) {
-    this._offset(this.count);
-    let lo = 0, hi = this.count - 1;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (this._offsets[mid] <= y) lo = mid; else hi = mid - 1;
-    }
-    return lo;
-  }
-
   _paint(force = false) {
     if (!this.virtual || !this.count) return;
     const st = this.viewport.scrollTop, vh = this._viewHeight();
-    const first = this._indexAt(st);
-    let last = first;
-    while (last < this.count - 1 && this._offset(last + 1) < st + vh) last++;
+    const first = this._at.at(st), last = this._at.at(st + vh - 0.01);
     if (this._headerFor) {
       const head = st > 0 ? this._headerFor(first) : null;
       if ((head?.textContent ?? '') !== this._stuck.textContent) this._stuck.replaceChildren(...(head ? [head] : []));
@@ -173,7 +148,7 @@ export class VirtualList {
     this._ro.disconnect();
     this._rows = next;
     this._heads = heads;
-    this._window.style.transform = `translateY(${this._offset(start)}px)`;
+    this._window.style.transform = `translateY(${this._at.top(start)}px)`;
     this._window.replaceChildren(...nodes);
     for (const row of nodes) this._ro.observe(row);
     this._measure();
@@ -183,18 +158,17 @@ export class VirtualList {
   _measure() {
     if (!this.virtual || !this._rows.size) return;
     const st = this.viewport.scrollTop;
-    const anchor = this._indexAt(st), anchorTop = this._offset(anchor);
-    let changedFrom = Infinity;
+    const anchor = this._at.at(st), anchorTop = this._at.top(anchor);
+    let changed = false;
     for (const [i, row] of this._rows) {
       /* a heading is part of its first row's height */
       const h = row.getBoundingClientRect().height + (this._heads.get(i)?.getBoundingClientRect().height ?? 0);
-      if (h > 0 && Math.abs(h - this._sizes[i]) > 0.5) { this._sizes[i] = h; changedFrom = Math.min(changedFrom, i); }
+      if (h > 0 && this._at.set(i, h)) changed = true;
     }
-    if (changedFrom === Infinity) return;
-    this._validTo = Math.min(this._validTo, changedFrom);
-    this._spacer.style.height = `${this._offset(this.count)}px`;
-    this._window.style.transform = `translateY(${this._offset(this._range[0])}px)`;
-    const drift = this._offset(anchor) - anchorTop;
+    if (!changed) return;
+    this._spacer.style.height = `${this._at.total}px`;
+    this._window.style.transform = `translateY(${this._at.top(this._range[0])}px)`;
+    const drift = this._at.top(anchor) - anchorTop;
     if (drift && anchor > 0) this.viewport.scrollTop = st + drift;
   }
 }

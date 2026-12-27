@@ -19,7 +19,7 @@
  *   table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',
  *                      format: { style: 'currency', currency: 'EUR' } }];
  *   table.rows = orders;
- * A column has key, label, and if you like: type, format (Intl.NumberFormat or DateTimeFormat
+ * A column has key, label, and if you like: type ("text", "number", "date", "boolean"), format (Intl.NumberFormat or DateTimeFormat
  * options, or a function of value and row), cell (a function of the row that gives text or a node),
  * width, align ("start", "center", "end"), filter ("values", "contains", "range" or false) and total ("sum", "average", "count", text, or a function
  * of the rows). Rows keep their place in the page as long as their id does (row-key).
@@ -33,6 +33,16 @@
  *
  * For more rows than you'd send at once, a source gets what's asked for, one page at a time:
  *   table.source = async ({ page, pageSize, sort, query, filters, signal }) => ({ rows, total });
+ *
+ * Thousands of rows from code are no trouble: past a thousand, only the ones in view are in the page.
+ * `group-by` puts rows under a heading for each value of a column, with the columns' totals for each.
+ *
+ * With `cells`, arrow keys go from cell to cell; what's chosen copies to a spreadsheet and back.
+ * `edit="cell"` edits in place, each cell saved as you leave it. `edit="row"` opens a whole row, saved
+ * or cancelled together. A column's own settings for it: options, required, min, max, step,
+ * pattern, maxlength, multiline, editable: false, validate (value, row → what's wrong), and editor
+ * (row → an element of yours with a value). Rows from code are changed in place; give `save` a function
+ * and a failure puts the old value back.
  *
  * @tag forgo-table
  * @attr {boolean} sortable - Its headings sort. A column that shouldn't: "none" in column-types. Start sorted with aria-sort="ascending" on a heading.
@@ -59,6 +69,9 @@
  * @attr {boolean} reorderable - Columns can be moved: drag a heading, or use the menu of columns.
  * @attr {boolean} column-menu - A menu above it, to hide columns and bring them back.
  * @attr {string} remember - A name to keep widths, order, hidden columns and sorting under, in the browser.
+ * @attr {string} group-by - The key of the column to group rows from code by.
+ * @attr {boolean} cells - Arrow keys go from cell to cell, and cells can be copied. For working in a table, not for reading one.
+ * @attr {'cell'|'row'} edit - Values can be changed: cell by cell, or a row at a time.
  * @prop {object[]|null} columns - The columns, when the table comes from code.
  * @prop {object[]|null} rows - The rows, when the table comes from code.
  * @prop {object|null} sort - How it's sorted: { column, key, direction }, or null. Settable: { key: 'total', direction: 'descending' } or { column: 2, … } (from 0).
@@ -68,11 +81,22 @@
  * @prop {number} page - The page shown, from 1.
  * @prop {object} filters - The headings' filters, by key, or by number from 0: { total: { from: 10 }, who: { values: ['Ada'] }, note: { contains: 'x' } }.
  * @prop {Function|null} filter - A filter of your own: gets a row (or a <tr>), says whether it shows.
+ * @prop {Function|null} save - Gets { row, changes, old } after a change, may give a promise. If it fails, the change is undone.
  * @prop {Array} selected - The chosen rows (your <tr>s, or rows from code). Settable, with rows or their keys.
  * @prop {Function|null} detail - What a row from code shows when it opens: gets the row, gives text or a node, or null for nothing to open.
  * @prop {HTMLTableElement|null} table - The table in it. Read-only.
  * @method refresh() - Look again, after changing a row from code in place; ask the source again.
  * @method toggleRow(row, force?) - Open or close a row that has more to show.
+ * @method add(row?) - Fill in a new row, with these values to start from.
+ * @method undo() - Take back the last change in cells.
+ * @method redo() - Do it again.
+ * @method toCSV(options?) - The rows as CSV, as they're found and sorted now: { separator, selected, raw }.
+ * @method download(name?) - The same as a file.
+ * @event cell-change - A value was changed (cancelable; detail { row, column, key, value, old }). Prevent it to change it yourself.
+ * @event row-change - A row was saved (cancelable; detail { row, changes, old }).
+ * @event row-add - A new row was filled in (cancelable; detail { row }). It joins the others unless you prevent that.
+ * @command --add - Fill in a new row.
+ * @command --download - Save the rows as a CSV file.
  * @event selection-change - Rows were chosen or let go (detail { selected }).
  * @event filter-change - Someone searched or filtered (detail { query, filters }).
  * @event page-change - Another page (detail { page }).
@@ -94,6 +118,7 @@
  * @cssstate scrolls - It doesn't fit, and scrolls sideways.
  * @cssstate scrolled - It's scrolled away from its start.
  * @cssstate busy - Rows are on their way.
+ * @cssstate grid - Cells can be moved through (cells, or edit="cell").
  * @cssstate sized - Someone changed a column's width.
  * @cssstate slot-toolbar - There's something in the toolbar.
  * @cssstate cards - Each row is a card.
@@ -102,13 +127,16 @@
 import { ForgoBase, css } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { announce, liveRegion } from '../../shared/announce.js';
-import { compareValues, foldText, hasWords, missingDecimals, passes, readColumn, tidyText } from '../../shared/cell-values.js';
+import { acceptCommands } from '../../shared/commands.js';
+import { compareValues, decimalsIn, foldText, hasWords, lacks, passes, readColumn, tidyText } from '../../shared/cell-values.js';
 import { cssLength } from '../../shared/css-length.js';
 import { isRtl } from '../../shared/dir.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { buttonStyles, edge, fieldStyles, iconButtonStyles, panel, popup } from '../../shared/kinds.js';
 import { focusColor, focusInside, popupShadow } from '../../shared/look.js';
+import { writeDelimited } from '../../shared/delimited.js';
+import { matchRange } from '../../shared/option-query.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 import { popupStyles } from '../../shared/popup.js';
 import { resizeHandle } from '../../shared/resize-handle.js';
@@ -119,6 +147,7 @@ import { tabbables } from '../../shared/tabbables.js';
 import { focusIsWithin, onFocusLeave } from '../../shared/trigger.js';
 import { uid } from '../../shared/ids.js';
 import { columnContent, filterContent } from './panels.js';
+import { RowWindow } from './window.js';
 import { COLUMNS, SHADE, checkStyles, dressTable } from './sheet.js';
 
 const RADIUS = 'var(--forgo-table-radius, var(--forgo-radius-panel, 4px))', FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))', MUTED = 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))';
@@ -185,6 +214,10 @@ const styles = css`
   ${checkStyles('.panel input[type="checkbox"]')}
   @media print { :host([hidden]) { display: none; } .scroller { overflow: visible !important; } .note, .more-that-way, .tools, .foot, .chosen { display: none !important; } }
 `;
+const FOUND = window.Highlight ? new Highlight() : null;
+const PLAIN = 1000;           // up to so many rows are all in the page: find in page, printing and copying work as anywhere
+/* a heading for the rows under it */
+class Group { constructor(value, rows, open) { Object.assign(this, { value, rows, open }); } }
 const OURS = '.forgo-sort, .forgo-filter, .forgo-size';
 const INTERACTIVE = 'a[href], button, input, select, textarea, label, [tabindex], [role="button"], [role="checkbox"]';
 const own = (cell, sel) => (cell.children.length === 1 && cell.firstElementChild.matches(sel) ? cell.firstElementChild : cell.querySelector(`:scope > ${sel}`));
@@ -196,7 +229,7 @@ const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
 
 export class ForgoTable extends ForgoBase {
   static observedAttributes = ['sortable', 'column-types', 'sticky', 'narrow', 'hide-first', 'loading', 'size', 'variant', 'lines', 'striped', 'hover', 'empty-text', 'row-key', 'selectable', 'searchable', 'filterable', 'resizable', 'reorderable', 'column-menu',
-    'query', 'page', 'page-size', 'paging'];
+    'query', 'page', 'page-size', 'paging', 'group-by', 'cells', 'edit'];
 
   constructor() {
     super();
@@ -231,6 +264,9 @@ export class ForgoTable extends ForgoBase {
     this._filters = new Map();                      // column → filter
     this._chosen = new Map();                       // key → row
     this._opened = new Set();                       // keys
+    this._shut = new Set();                         // values of groups that are folded
+    this._from = new WeakMap();                     // <tr> → its row or group
+    this._auto = new Map();                         // column → px, while only the rows in view are there to measure
     this._sorted = null;
     this._shown = [];
     this._id = uid('table');
@@ -245,14 +281,15 @@ export class ForgoTable extends ForgoBase {
   _listen() {
     const { find, menu, nothing, more, pages, chosen, panel } = this._els, [back, , next] = pages.children;
     this.addEventListener('click', e => {
-      const b = e.target.closest?.('.forgo-sort, .forgo-filter, .forgo-open');
+      const b = e.target.closest?.('.forgo-sort, .forgo-filter, .forgo-open, .forgo-fold');
       if (!b || b.closest('forgo-table') !== this) return;
-      if (b.matches('.forgo-sort')) this._press(b.parentElement); else if (b.matches('.forgo-filter')) this._ask(b); else this._toggle(this._recordOf(b.closest('tr')), undefined, true);
+      if (b.matches('.forgo-sort')) this._press(b.parentElement); else if (b.matches('.forgo-filter')) this._ask(b); else if (b.matches('.forgo-fold')) this._fold(this._from.get(b.closest('tr'))); else this._toggle(this._recordOf(b.closest('tr')), undefined, true);
     });
     this.addEventListener('keydown', e => this._widthKey(e));
     this.addEventListener('pointerdown', e => this._drag(e));
     find.addEventListener('input', () => { this._typed = true; this.query = find.value; this._told_('filter-change'); });
     find.addEventListener('change', stop);
+    acceptCommands(this, { '--add': () => this.add(), '--download': () => this.download() });
     menu.addEventListener('click', () => this._columnMenu());
     nothing.lastElementChild.addEventListener('click', () => { if (this._failed) { this._asked = null; this._soon(false); } else this._clearFilters(); });
     back.addEventListener('click', () => this._turn(-1));
@@ -286,6 +323,12 @@ export class ForgoTable extends ForgoBase {
     this._near.disconnect();
     this._request?.abort();
     clearTimeout(this._later);
+    this._window?.stop();
+    this._window = null;
+    this._grid?.stop();
+    this._grid = null;
+    for (const range of this._lit ?? []) FOUND.delete(range);
+    this._lit = null;
   }
   attributeChangedCallback(name, was, now) { if (this.isConnected && was !== now) this._soon(!/^(query|page|page-size|paging)$/.test(name)); }
 
@@ -295,11 +338,14 @@ export class ForgoTable extends ForgoBase {
   get columns() { return this._columns ?? null; }
   set columns(v) { this._columns = Array.isArray(v) ? v.map(c => (typeof c === 'string' ? { key: c, label: c } : c)) : null; this._cells = null; this._soon(true); }
   get rows() { return this._rows ?? null; }
-  set rows(v) { this._rows = Array.isArray(v) ? v : null; this._soon(true); }
+  /* the first time at once, so the table is there on the next line of your code */
+  set rows(v) { this._rows = Array.isArray(v) ? v : null; if (this.isConnected && this._columns && !this.table) this._sync(); else this._soon(true); }
   get source() { return this._source ?? null; }
   set source(fn) { this._source = typeof fn === 'function' ? fn : null; if (this._source) this._rows ??= []; this._soon(true); }
   get detail() { return this._detail ?? null; }
   set detail(fn) { this._detail = typeof fn === 'function' ? fn : null; this._soon(true); }
+  get save() { return this._save ?? null; }
+  set save(fn) { this._save = typeof fn === 'function' ? fn : null; }
   get filter() { return this._mine ?? null; }
   set filter(fn) { this._mine = typeof fn === 'function' ? fn : null; this._start(); this._soon(false); }
   get query() { return this.getAttribute('query') ?? ''; }
@@ -327,7 +373,7 @@ export class ForgoTable extends ForgoBase {
     this._chose(false);
   }
   toggleRow(row, force) { this._toggle(row, force); }
-  refresh() { this._cells = null; this._drawn_ = null; this._asked = null; this._sync(); }
+  refresh() { this._cells = null; this._padded = null; this._drawn_ = null; this._asked = null; this._sync(); }
 
   /* `all`: what's in the table may have changed; else only which rows show */
   _soon(all) {
@@ -356,7 +402,7 @@ export class ForgoTable extends ForgoBase {
       this._told = true;
       this._headings(this._heads());
       this._totals(table);
-      for (const key of [...this._chosen.keys()]) if (!this._source && !this._keys().has(key)) this._chosen.delete(key);
+      if (this._chosen.size && !this._source) { const keys = this._keys(); for (const key of [...this._chosen.keys()]) if (!keys.has(key)) this._chosen.delete(key); }
     }
     const { tools, search, find, menu } = this._els, has = a => this.hasAttribute(a);
     search.hidden = !has('searchable');
@@ -365,8 +411,33 @@ export class ForgoTable extends ForgoBase {
     this._none.textContent = this.getAttribute('empty-text') ?? 'Nothing here yet.';
     if (this.shadowRoot.activeElement !== find) find.value = this.query;
     this._work(false);
-    this._watch.observe(this, { childList: true, subtree: true, characterData: true });
+    this._look_out();
+    this._cellwise();
+    this._warm();
   }
+  /* searching a hundred thousand rows needs the text of each: worked out while nothing else happens, so the first letter is as quick as the next */
+  _warm() {
+    const rows = this._rows, idle = window.requestIdleCallback ?? (fn => setTimeout(() => fn({ timeRemaining: () => 8 }), 50));
+    if (!this.hasAttribute('searchable') || this._source || !this._columns || !(rows?.length > 3000)) return;
+    let i = 0;
+    const hay = this._hay, on = left => { while (i < rows.length && left.timeRemaining() > 2) for (const end = Math.min(rows.length, i + 100); i < end; i++) this._text(rows[i]); if (i < rows.length && this._hay === hay && this._rows === rows && this.isConnected) idle(on); };
+    idle(on);
+  }
+  /* what was searched for, lit up where it stands: the browser paints it, your cells stay as they are */
+  _found() {
+    if (!window.Highlight || !CSS.highlights) return;
+    for (const range of this._lit ?? []) FOUND.delete(range);
+    this._lit = [];
+    const query = this.query.split(/\s+/).filter(Boolean);
+    if (!query.length || this._source && !this._shown.length) return;
+    CSS.highlights.set('forgo-found', FOUND);
+    for (const r of this._shown.slice(0, 300)) {
+      const walk = document.createTreeWalker(this._trOf(r) ?? document.createElement('i'), NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const word of query) { const at = matchRange(n.data, word); if (!at) continue; const range = new StaticRange({ startContainer: n, startOffset: at[0], endContainer: n, endOffset: at[1] }); this._lit.push(range); FOUND.add(range); }
+    }
+  }
+  /* rows from code are only changed here: nothing to watch */
+  _look_out() { this._watch.observe(this, this._rows && this._columns ? { childList: true } : { childList: true, subtree: true, characterData: true }); }
 
   /* ── rows and cells ── */
   _plain(tr) { return tr ? [...tr.cells].filter(c => !c.classList.contains('forgo-lead')) : []; }
@@ -387,23 +458,24 @@ export class ForgoTable extends ForgoBase {
   /* what can be searched, sorted and chosen: rows from code, or the <tr>s of yours */
   _records() {
     if (this._rows && this._columns) return this._rows;
-    return this._bodies().flatMap(b => [...b.rows]).filter(tr => !tr.classList.contains('forgo-detail') && (!tr.hidden || this._away.has(tr)));
+    return this._bodies().flatMap(b => [...b.rows]).filter(tr => !tr.matches('.forgo-detail, .forgo-draft') && (!tr.hidden || this._away.has(tr)));
   }
-  _key(r) { if (r instanceof Node) return r; const k = r?.[this.getAttribute('row-key') || 'id']; return k ?? (this._rows?.includes(r) ? `#${this._rows.indexOf(r)}` : r); }
+  /* rows an app can use: groups are only headings */
+  _key(r) { if (r instanceof Node) return r; const k = r?.[this.getAttribute('row-key') || 'id']; return k ?? r; }
   _keys() { return new Set(this._records().map(r => this._key(r))); }
-  _recordOf(tr) { return this._rows && this._columns ? this._shown.find(r => this._made?.get(this._key(r)) === tr) : tr; }
+  _recordOf(tr) { return this._rows && this._columns ? this._from.get(tr) : tr; }
   _trOf(r) { return r instanceof Node ? r : this._made?.get(this._key(r)); }
 
   /* a cell in front if rows can be chosen or opened, and every row's cells in the order of the columns */
   _arrange() {
     const table = this.table, markup = !(this._rows && this._columns);
-    if (markup) for (const d of table.querySelectorAll(':scope > tbody > tr.forgo-detail')) { let of = d.previousElementSibling; while (of?.classList.contains('forgo-detail')) of = of.previousElementSibling; if (of && !this._details.has(of)) { this._details.set(of, d); this._first.set(d, 0); } }
-    this._opens = !!this._detail || (markup && !!table.querySelector(':scope > tbody > tr.forgo-detail'));
-    this._lead = this.hasAttribute('selectable') || this._opens;
+    if (markup) for (const d of table.querySelectorAll(':scope > tbody > tr.forgo-detail:not(.forgo-doing-row)')) { let of = d.previousElementSibling; while (of?.classList.contains('forgo-detail')) of = of.previousElementSibling; if (of && !this._details.has(of)) { this._details.set(of, d); this._first.set(d, 0); } }
+    this._opens = !!this._detail || (markup && !!table.querySelector(':scope > tbody > tr.forgo-detail:not(.forgo-doing-row)'));
+    this._lead = this.hasAttribute('selectable') || this._opens || this.getAttribute('edit') === 'row';
     for (const tr of table.rows) this._line(tr);
   }
   _line(tr) {
-    if (tr.classList.contains('forgo-detail')) return;
+    if (tr.classList.contains('forgo-detail') || tr.classList.contains('forgo-space')) return;
     if (tr.parentNode?.classList.contains('forgo-wait')) return;
     let lead = tr.querySelector(':scope > .forgo-lead');
     if (this._lead && !lead) tr.prepend(lead = make('td', 'forgo-lead')); else if (!this._lead) lead?.remove();
@@ -446,7 +518,7 @@ export class ForgoTable extends ForgoBase {
     if (!this.table || !this._kinds) { this._fit(true); return; }
     if (alone) this._watch.disconnect();
     if (this._source) this._request_(); else this._display(this._records());
-    if (alone) this._watch.observe(this, { childList: true, subtree: true, characterData: true });
+    if (alone) { this._look_out(); this._grid?.sync(); }
   }
 
   _display(all) {
@@ -471,10 +543,11 @@ export class ForgoTable extends ForgoBase {
     if (size && !this._source) {
       if (this._scrolls()) { this._upto = Math.max(size, this._upto || 0); rows = list.slice(0, this._upto); } else { from = (Math.min(this.page, Math.max(1, Math.ceil(total / size))) - 1) * size; rows = list.slice(from, from + size); }
     } else if (size && !this._scrolls()) from = (this.page - 1) * size;
+    this._decimals();
     this._place(rows);
     this._boxes();
+    this._found();
     this._footer(from, rows.length, total, all.length);
-    this._decimals();
     this._spread();
     const busy = this.loading || !!this._waiting, any = rows.length > 0;
     this._stand(busy && !any);
@@ -496,43 +569,114 @@ export class ForgoTable extends ForgoBase {
 
   /* put them in the page: rows from code are made here and only the ones that show; yours are moved, or hidden */
   _place(rows) {
-    const bodies = this._bodies(), focus = this.table.contains(document.activeElement) ? document.activeElement : null, before = this._shown;
+    const bodies = this._bodies(), focus = this.table.contains(document.activeElement) ? document.activeElement : null, was = focus && this._recordOf(focus.closest('tr')), before = this._list_ ?? [];
     this._shown = rows;
+    this._list_ = rows;
     if (this._rows && this._columns) {
-      const body = bodies[0] ?? this.table.createTBody(), next = [], made = this._made ??= new Map(), live = new Set();
-      for (const r of rows) {
-        const key = this._key(r), open = this._opened.has(key);
-        let tr = made.get(key);
-        if (!tr) made.set(key, tr = document.createElement('tr'));
-        live.add(key);
-        this._fill(tr, r);
-        next.push(tr);
-        if (open) { const d = this._detailRow(r, key); if (d) next.push(d); }
+      const items = this._items = [...(this._draft ? [this._draft] : []), ...this._grouped(rows)], body = bodies[0] ?? this.table.createTBody(), many = items.length > PLAIN;
+      if (many && !this._window) { body.replaceChildren(); this._window = new RowWindow(this, body, this._scroller, (from, to, force) => this._nodes(from, to, force)); } else if (!many && this._window) { this._window.stop(); this._window = null; this._auto.clear(); }
+      if (many) {
+        if (!this._auto.size && !this._sized.size) this._measure(body, rows);
+        this._window.set(items.length);
+        this.table.setAttribute('aria-rowcount', String(items.length + 1));
+      } else {
+        this.table.removeAttribute('aria-rowcount');
+        const next = this._nodes(0, items.length, true).flat(), now = [...body.children];
+        if (next.length !== now.length || next.some((r, i) => r !== now[i])) body.replaceChildren(...next);
       }
-      for (const [key] of made) if (!live.has(key)) { made.delete(key); this._drawn_?.delete(key); }
-      const now = [...body.rows];
-      if (next.length !== now.length || next.some((r, i) => r !== now[i])) body.replaceChildren(...next);
     } else {
+      this._items = rows;
       const on = new Set(rows), place = new Map(rows.map((r, i) => [r, i]));
       for (const body of bodies) {
-        const all = [...body.rows].filter(tr => !tr.classList.contains('forgo-detail')), sorted = this._sorted && !this._elsewhere, rank = tr => (sorted ? place.get(tr) ?? rows.length + this._came(tr) : this._came(tr));      // not sorted, nothing moves
+        const all = [...body.rows].filter(tr => !tr.matches('.forgo-detail, .forgo-draft')), sorted = this._sorted && !this._elsewhere, rank = tr => (sorted ? place.get(tr) ?? rows.length + this._came(tr) : this._came(tr));      // not sorted, nothing moves
         for (const tr of all) {
           const hide = !on.has(tr);
           if (hide && !tr.hidden) { tr.hidden = true; this._away.add(tr); } else if (!hide && this._away.has(tr)) { tr.hidden = false; this._away.delete(tr); }
           const d = this._details.get(tr);
           if (d) d.hidden = hide || !this._opened.has(tr);
         }
-        const next = (this._elsewhere ? all : all.sort((a, b) => rank(a) - rank(b))).flatMap(tr => [tr, ...(this._details.has(tr) ? [this._details.get(tr)] : [])]), now = [...body.rows];
+        const next = (this._elsewhere ? all : all.sort((a, b) => rank(a) - rank(b))).flatMap(tr => [tr, this._details.get(tr), this._grid?.under(tr)].filter(Boolean)), now = [...body.rows];
         if (next.some((r, i) => r !== now[i])) body.append(...next);
       }
     }
     /* moved, it lost the focus; gone, the focus goes to the row that took its place */
     if (focus && document.activeElement !== focus) {
-      const row = focus.closest('tr');
       if (focus.isConnected && focus.checkVisibility()) focus.focus({ preventScroll: true });
-      else { const i = Math.max(0, before.findIndex(r => this._trOf(r) === row)), tr = this._trOf(rows[Math.min(i, rows.length - 1)]); (tr?.querySelector('input, button, a[href]') ?? this.table.querySelector('.forgo-sort') ?? this._els.find).focus({ preventScroll: true }); }
+      else if (!this._grid) { const i = Math.max(0, before.indexOf(was)), tr = this._trOf(rows[Math.min(i, rows.length - 1)]); (tr?.querySelector('input, button, a[href]') ?? this.table.querySelector('.forgo-sort') ?? this._els.find).focus({ preventScroll: true }); }
     }
-    for (const d of this.table.querySelectorAll(':scope > tbody > .forgo-detail')) { const td = d.cells[0], over = Math.max(1, this._order.length - this._hidden.length + (this._lead ? 1 : 0)); if (d.cells.length === 1 && td.colSpan !== over) td.colSpan = over; }
+  }
+
+  /* the <tr>s for items from … to, each with the one it opens */
+  _nodes(from, to, force) {
+    const made = this._made ??= new Map(), live = new Set(), out = [], windowed = !!this._window;
+    for (let i = from; i < to; i++) {
+      const r = this._items[i], group = r instanceof Group, key = group ? r : this._key(r);
+      let tr = made.get(key);
+      const fresh = !tr;
+      if (fresh) made.set(key, tr = document.createElement('tr'));
+      live.add(key);
+      if (fresh || force || this._from.get(tr) !== r) { this._from.set(tr, r); if (group) this._heading(tr, r); else this._fill(tr, r); }
+      if (windowed) tr.setAttribute('aria-rowindex', String(i + 2)); else if (tr.hasAttribute('aria-rowindex')) tr.removeAttribute('aria-rowindex');
+      const d = !group && this._opened.has(key) ? this._detailRow(r, key) : null;
+      const e = this._grid?.under(r);                 // Save and Cancel, while it's being changed
+      out.push([tr, d, e].filter(Boolean));
+    }
+    /* the ones that have the focus or are being changed stay made; the rest are made again if they come back */
+    for (const [key, tr] of made) if (!live.has(key) && !tr.contains(document.activeElement)) { made.delete(key); this._drawn_?.delete(key); }
+    if (windowed) {
+      this._shown = this._items.slice(from, to).filter(r => !(r instanceof Group));
+      queueMicrotask(() => { if (this.isConnected && this._kinds) { this._boxes(); this._found(); if (this._roles) this._role(true); this._grid?.sync(); } });
+    }
+    return out;
+  }
+
+  /* ── groups ── */
+  _grouped(rows) {
+    const key = this.getAttribute('group-by'), i = key ? this._columns.findIndex(c => c.key === key) : -1;
+    if (i < 0) return rows;
+    const groups = new Map();
+    for (const r of rows) { const v = this._says(r, i); if (!groups.has(v)) groups.set(v, []); groups.get(v).push(r); }
+    /* in the order of their values, or the other way when that column is sorted so */
+    const col = this._column(i), by = compareValues(col.type, { locale: this._locale, descending: this._sorted?.column === i && this._sorted.direction === 'descending' });
+    const was = this._groups ?? new Map();
+    this._groups = new Map([...groups].sort(([, a], [, b]) => by(col.of(a[0]), col.of(b[0]))).map(([v, list]) => { const g = was.get(v) ?? new Group(v); return [v, Object.assign(g, { rows: list, open: !this._shut.has(v) })]; }));
+    return [...this._groups.values()].flatMap(g => (g.open ? [g, ...g.rows] : [g]));
+  }
+  _heading(tr, g) {
+    const cols = this._columns;
+    tr.className = 'forgo-group';
+    if (this._plain(tr).length !== cols.length) { tr.replaceChildren(...cols.map((_, i) => document.createElement(i === this._order[0] ? 'th' : 'td'))); this._placed.set(tr, null); }
+    this._line(tr);
+    const cells = this._row(tr), seen = this._order.filter(i => !this._hidden.includes(i));
+    cells.forEach((td, i) => {
+      if (i === seen[0]) {
+        let b = td.querySelector('.forgo-fold');
+        if (!b) { td.replaceChildren(b = make('button', 'forgo-fold', { type: 'button' }), make('span', 'forgo-many')); td.setAttribute('scope', 'rowgroup'); }
+        b.textContent = g.value || '(empty)';
+        b.setAttribute('aria-expanded', String(g.open));
+        td.lastElementChild.textContent = g.rows.length.toLocaleString();
+      } else td.textContent = cols[i].total != null && typeof cols[i].total !== 'string' || /^(sum|average|count)$/.test(cols[i].total) ? this._total(cols[i], g.rows) : '';
+    });
+  }
+  _fold(g) {
+    if (!g) return;
+    if (this._shut.has(g.value)) this._shut.delete(g.value); else this._shut.add(g.value);
+    this._work(true);
+  }
+
+  /* what the columns need, once: only what's in view will be there to tell. The longest of a good many rows stand in for all */
+  _measure(body, rows) {
+    const step = Math.max(1, Math.floor(rows.length / 1500)), longest = new Map();
+    for (let k = 0; k < rows.length; k += step) for (const i of this._order) { const n = String(this._says(rows[k], i)).length; if (!(longest.get(i)?.[0] >= n)) longest.set(i, [n, rows[k]]); }
+    const some = [...new Set([...rows.slice(0, 20), ...[...longest.values()].map(([, r]) => r)])], table = this.table, was = table.style.width;
+    this._shown = some;
+    body.replaceChildren(...some.map(r => { const tr = document.createElement('tr'); this._fill(tr, r); return tr; }));
+    this._draw();
+    table.style.width = 'max-content';
+    this._heads().forEach((th, i) => this._auto.set(i, Math.ceil(Math.min(360, th.getBoundingClientRect().width)) + 1));
+    this._window._usual = body.offsetHeight / some.length || undefined;
+    table.style.width = was;
+    body.replaceChildren();
   }
 
   _fill(tr, r) {
@@ -548,11 +692,14 @@ export class ForgoTable extends ForgoBase {
       const what = c.cell ? c.cell(r) : this._format(c, v, r);
       this._cells.set(td, { row: r, value: v });
       if (what instanceof Node) td.replaceChildren(what); else if (td.textContent !== String(what ?? '') || td.firstElementChild) td.textContent = what ?? '';      // text is never markup
+      const kind = this._kinds?.[j];
+      if (kind?.type === 'number' && !c.cell && (kind.most || td.style.length)) this._pad(td, String(what ?? ''), kind);
     });
   }
 
   _format(c, value, r) {
     if (value == null) return '';
+    if (typeof value === 'boolean' && !c.format) return value ? '✓' : '';
     if (typeof c.format === 'function') return String(c.format(value, r));
     const locale = this._locale, how = (this._formats ??= new Map());
     if (typeof value === 'number' || value instanceof Date) {
@@ -578,16 +725,19 @@ export class ForgoTable extends ForgoBase {
       th.style.width = this._sized.size ? '' : cssLength(c.width) || '';
     });
   }
+  _total(c, rows) {
+    const values = rows.map(r => r[c.key]).filter(v => typeof v === 'number'), sum = () => values.reduce((a, b) => a + b, 0);
+    const all = { sum, average: () => (values.length ? sum() / values.length : null), count: () => rows.length }[c.total], what = typeof c.total === 'function' ? c.total(rows) : all ? all() : c.total ?? '';
+    return typeof what === 'number' ? (c.total === 'count' ? what.toLocaleString(this._locale) : this._format(c, what, null)) : String(what ?? '');
+  }
   _totals(table) {
     const cols = this._columns;
     if (!cols?.some(c => c.total != null)) { if (this._foot) { this._foot.remove(); this._foot = null; } return; }
-    const foot = this._foot ??= table.tFoot ?? table.createTFoot(), tr = foot.rows[0] ?? foot.insertRow(), rows = this._rows ?? [];
+    const foot = this._foot ??= table.tFoot ?? table.createTFoot(), tr = foot.rows[0] ?? foot.insertRow();
     if (this._plain(tr).length !== cols.length) { tr.replaceChildren(...cols.map((_, i) => document.createElement(i ? 'td' : 'th'))); this._placed.delete(tr); }
     this._line(tr);
     this._row(tr).forEach((td, i) => {
-      const c = cols[i], values = rows.map(r => r[c.key]).filter(v => typeof v === 'number'), sum = values.reduce((a, b) => a + b, 0);
-      const all = { sum: () => sum, average: () => (values.length ? sum / values.length : null), count: () => rows.length }[c.total];
-      const what = typeof c.total === 'function' ? c.total(rows) : all ? all() : c.total ?? (i ? '' : 'Total'), text = typeof what === 'number' ? (c.total === 'count' ? String(what) : this._format(c, what, null)) : String(what ?? '');
+      const text = cols[i].total == null && !i ? 'Total' : this._total(cols[i], this._rows ?? []);
       if (td.localName === 'th') td.setAttribute('scope', 'row');
       if (td.textContent !== text) td.textContent = text;
     });
@@ -732,13 +882,16 @@ export class ForgoTable extends ForgoBase {
     };
     const top = table.tHead?.rows[table.tHead.rows.length - 1]?.querySelector(':scope > .forgo-lead');
     if (top) {
-      if (many) { const n = this._list.filter(r => this._chosen.has(this._key(r))).length, all = box(top, 'Choose all rows', n > 0 && n === this._list.length, () => { const on = all.checked; for (const r of this._list) if (on) this._chosen.set(this._key(r), r); else this._chosen.delete(this._key(r)); this._chose(); }); if (all) all.indeterminate = n > 0 && n < this._list.length; } else top.querySelector('input')?.remove();
+      if (many) { if (this._counted?.[0] !== this._list || this._counted[1] !== this._changes) this._counted = [this._list, this._changes, this._chosen.size ? this._list.reduce((k, r) => k + (this._chosen.has(this._key(r)) ? 1 : 0), 0) : 0];
+      const n = this._counted[2], all = box(top, 'Choose all rows', n > 0 && n === this._list.length, () => { const on = all.checked; for (const r of this._list) if (on) this._chosen.set(this._key(r), r); else this._chosen.delete(this._key(r)); this._chose(); }); if (all) all.indeterminate = n > 0 && n < this._list.length; } else top.querySelector('input')?.remove();
     }
     for (const r of this._shown) {
       const tr = this._trOf(r), lead = tr?.querySelector(':scope > .forgo-lead'), key = this._key(r);
       if (!lead) continue;
       const name = tidyText(tr.querySelector(':scope > th')?.textContent || this._plain(tr)[0]?.textContent || 'row');
       const input = box(lead, `Choose ${name}`, this._chosen.has(key), () => this._pick(r, input.checked));
+      let pencil = lead.querySelector(':scope > .forgo-pencil');
+      if (this.getAttribute('edit') !== 'row') pencil?.remove(); else { if (!pencil) lead.append(pencil = make('button', 'forgo-pencil', { type: 'button' })); pencil.setAttribute('aria-label', `Change ${name}`); }
       let open = lead.querySelector(':scope > .forgo-open');
       const has = r instanceof Node ? this._details.has(r) : this._opens && this._detail(r) != null;
       if (!has) { open?.remove(); continue; }
@@ -753,13 +906,14 @@ export class ForgoTable extends ForgoBase {
     requestAnimationFrame(() => { const w = top?.offsetWidth; if (w && w !== this._leadWidth) { this._leadWidth = w; this._draw(); } });
   }
   _pick(r, on) {
-    const key = this._key(r), from = this._shown.indexOf(this._last_), to = this._shown.indexOf(r);
-    if (this.getAttribute('selectable') === 'one') { this._chosen.clear(); this._chosen.set(key, r); } else for (const x of this._shift && from >= 0 ? this._shown.slice(Math.min(from, to), Math.max(from, to) + 1) : [r]) if (on) this._chosen.set(this._key(x), x); else this._chosen.delete(this._key(x));
+    const key = this._key(r), list = this._shown.length < this._list_.length ? this._list_ : this._shown, from = list.indexOf(this._last_), to = list.indexOf(r);
+    if (this.getAttribute('selectable') === 'one') { this._chosen.clear(); this._chosen.set(key, r); } else for (const x of this._shift && from >= 0 ? list.slice(Math.min(from, to), Math.max(from, to) + 1) : [r]) if (on) this._chosen.set(this._key(x), x); else this._chosen.delete(this._key(x));
     this._last_ = r;
     this._chose();
   }
   _chose(tell = true) {
-    if (this.table && this._kinds) { this._watch.disconnect(); this._boxes(); this._watch.observe(this, { childList: true, subtree: true, characterData: true }); }
+    this._changes = (this._changes ?? 0) + 1;
+    if (this.table && this._kinds) { this._watch.disconnect(); this._boxes(); this._look_out(); }
     if (!tell) return;
     announce(this._live, `${this._chosen.size} chosen`, { clearAfter: 1500 });
     this.dispatchEvent(new CustomEvent('selection-change', { detail: { selected: this.selected } }));
@@ -926,16 +1080,58 @@ export class ForgoTable extends ForgoBase {
     if (kept.sort && at(kept.sort.column) >= 0) { this._sorted = { column: at(kept.sort.column), direction: kept.sort.direction === 'descending' ? 'descending' : 'ascending' }; this._told = true; }
   }
 
+  /* ── cells and changes: loaded when a table asks for them ── */
+  _cellwise() {
+    const edit = this.getAttribute('edit'), want = this.hasAttribute('cells') || edit === 'cell' || edit === 'row' || !!this._adding;
+    if (!want) { this._grid?.stop(); this._grid = null; return; }
+    if (this._grid) { this._grid.sync(); return; }
+    this._loading_ ??= import('./cells.js');
+    this._loading_.then(({ Cells }) => { if (this.isConnected && !this._grid && this.table) { this._grid = new Cells(this); this._grid.sync(); if (this._adding) this.add(this._adding); } });
+  }
+  add(row = {}) { if (this._grid) { this._adding = null; this._grid.add(row); } else { this._adding = row; this._cellwise(); } }
+  undo() { this._grid?.undo(); }
+  redo() { this._grid?.redo(); }
+  _tell(type, detail) {
+    return this.dispatchEvent(type === 'cell-change' ? new CustomEvent('cell-change', { cancelable: true, detail }) : type === 'row-change' ? new CustomEvent('row-change', { cancelable: true, detail }) : new CustomEvent('row-add', { cancelable: true, detail }));
+  }
+  _value(r, i) { return r instanceof Node ? this._column(i).of(r) : r[this._columns[i].key]; }
+  /* write a value where it lives; `text` is how it was typed, for a cell of yours */
+  _write(r, i, value, text) {
+    this._vals.delete(i);
+    this._hay.delete(r);
+    if (!(r instanceof Node)) { r[this._columns[i].key] = value; const tr = this._trOf(r); if (tr) this._fill(tr, r); return; }
+    const td = this._row(r)[i], data = own(td, 'data[value]'), time = own(td, 'time[datetime]');
+    if (data) data.value = value ?? '';
+    if (time) time.dateTime = text ?? '';
+    /* a number keeps what's around it, and its decimals: €3.00 becomes €5.00 */
+    const was = td.textContent, core = typeof value === 'number' && /^\D*([\d.,'’\u00a0\u202f]*\d)\D*$/.exec(was)?.[1], n = core ? decimalsIn(core, this._kinds[i].decimal ?? this._mark()) ?? 0 : 0;
+    const said = core && !/[^\d.,\s-]/.test(text ?? '') ? was.replace(core, Math.abs(value).toLocaleString(this._locale, { minimumFractionDigits: n, maximumFractionDigits: Math.max(n, 6), useGrouping: /\d[,.'’\u00a0\u202f]\d{3}/.test(core) || Math.abs(value) >= 1000 && /[^\d.,]/.test(was) })).replace(/^(\D*?)[-−]?/, `$1${value < 0 ? '-' : ''}`) : text ?? String(value ?? '');
+    (data ?? time ?? td).textContent = said;
+  }
+
+  toCSV({ separator = ',', selected = false, raw = false } = {}) {
+    if (!this.table) return '';
+    const cols = this._order.filter(i => !this._off.has(i)), heads = this._heads(), iso = v => (v instanceof Date ? `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}${v.getHours() || v.getMinutes() ? `T${String(v.getHours()).padStart(2, '0')}:${String(v.getMinutes()).padStart(2, '0')}` : ''}` : v);
+    const say = (r, i) => (raw && !(r instanceof Node) ? iso(r[this._columns[i].key]) : this._says(r, i));
+    return writeDelimited([cols.map(i => labelOf(heads[i])), ...(selected ? this.selected : this._list ?? []).map(r => cols.map(i => say(r, i)))], { separator, safe: true });
+  }
+  download(name = this.table?.caption?.textContent.trim() || 'table') {
+    /* the mark in front tells Excel the letters are Unicode */
+    const url = URL.createObjectURL(new Blob(['\ufeff', this.toCSV()], { type: 'text/csv;charset=utf-8' })), a = Object.assign(document.createElement('a'), { href: url, download: /\.csv$/i.test(name) ? name : `${name}.csv` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
   /* ── looks that depend on the columns ── */
   _draw() {
-    const heads = this._heads(), kinds = this._kinds ?? [], sized = this._sized.size > 0, out = [`--_lead: ${this._leadWidth ?? 40}px`];
+    const heads = this._heads(), kinds = this._kinds ?? [], widths = this._sized.size ? this._sized : this._auto, sized = widths.size > 0, out = [`--_lead: ${this._leadWidth ?? 40}px`];
     let sum = this._lead ? this._leadWidth ?? 40 : 0;
     kinds.forEach((k, i) => {
       const n = this._at(i), side = k.align ?? (k.type === 'number' ? 'end' : null);
       out.push(`--_h${n}: ${JSON.stringify(labelOf(heads[i])).replace(/</g, '\\3c ')}`);
       if (side && side !== 'start') out.push(`--_a${n}: ${side}`, `--_j${n}: ${side === 'end' ? 'flex-start' : 'center'}`, ...(side === 'end' ? [`--_f${n}: row-reverse`] : []));
       if (k.type === 'number' || k.type === 'date') out.push(`--_n${n}: tabular-nums`, `--_w${n}: nowrap`);
-      if (this._hidden.includes(i)) out.push(`--_d${n}: none`); else if (sized) { const w = this._sized.get(i) ?? 120; sum += w; out.push(`--_s${n}: ${w}px`); }
+      if (this._hidden.includes(i)) out.push(`--_d${n}: none`); else if (sized) { const w = widths.get(i) ?? 120; sum += w; out.push(`--_s${n}: ${w}px`); }
     });
     if (sized) out.push(`--_sum: ${sum}px`);
     setState(this._internals, 'sized', sized);
@@ -943,27 +1139,34 @@ export class ForgoTable extends ForgoBase {
     if (text !== this._drawn) this._look.replaceSync(this._drawn = text);
   }
 
-  /* numbers that only differ in how many decimals they show: room for the ones they lack */
+  /* Numbers that only differ in how many decimals they show get room for the ones they lack, so their
+     units stand under each other. What a missing ".00" takes is measured once for each font. */
   _decimals() {
-    const rows = this._shown.map(r => this._trOf(r)).filter(tr => tr && this._plain(tr).length === this._order.length).map(tr => this._row(tr));
-    if (rows.length > 1000) return;
+    const code = !!(this._rows && this._columns), all = this._records(), some = code && all.length > 1000 ? all.slice(0, 1000) : all;
     this._kinds.forEach((k, i) => {
-      const cells = rows.map(r => r[i]), lack = k.type === 'number' && !k.shown ? missingDecimals(cells.map(c => c.textContent), k.decimal ?? '.') : null;
-      if (!lack && !k.padded) return;
-      k.padded = !!lack;
-      const wide = new Map();             // in the cell's own font, digits as wide as each other: only the page can say
-      cells.forEach((c, j) => {
-        const text = lack?.[j];
-        if (!text) { c.style.removeProperty('--_lack'); return; }
-        if (!wide.has(text)) {
-          const probe = make('span', '', { textContent: text, style: 'position: absolute; visibility: hidden' });
-          c.append(probe);
-          wide.set(text, probe.getBoundingClientRect().width);
-          probe.remove();
-        }
-        c.style.setProperty('--_lack', `${wide.get(text).toFixed(2)}px`);
-      });
+      if (k.type !== 'number' || k.shown || (code && this._columns[i].cell)) return;
+      let most = 0, least = Infinity;
+      const texts = code ? some.map(r => this._says(r, i)) : some.map(tr => this._row(tr)[i]?.textContent ?? '');
+      for (const t of texts) { const n = decimalsIn(t, k.decimal ?? this._mark()); if (n === undefined) { most = 0; break; } if (n !== null) { most = Math.max(most, n); least = Math.min(least, n); } }
+      k.most = most > least ? most : 0;
+      if (!code && (k.most || this._padded?.has(i))) { (this._padded ??= new Set()).add(i); some.forEach((tr, j) => { const c = this._row(tr)[i]; if (c) this._pad(c, texts[j], k); }); }
     });
+  }
+  _mark() { return (this._point ??= new Intl.NumberFormat(this._locale).formatToParts(1.5).find(p => p.type === 'decimal')?.value ?? '.'); }
+  _pad(td, text, k) {
+    const mark = k.decimal ?? this._mark(), lack = k.most ? lacks(decimalsIn(text, mark), k.most, mark) : '', now = td.style.getPropertyValue('--_lack'), want = lack ? `${this._wide(lack)}px` : '';
+    if (now !== want) { if (want) td.style.setProperty('--_lack', want); else td.style.removeProperty('--_lack'); }
+  }
+  _wide(text) {
+    const cs = getComputedStyle(this.table), font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} / 1 ${cs.fontFamily}`, key = `${font} ${cs.letterSpacing} ${text}`, known = this._wides ??= new Map();
+    if (!known.has(key)) {
+      const probe = make('span', '', { textContent: text });
+      probe.style.cssText = `position: absolute; visibility: hidden; white-space: pre; font: ${font}; letter-spacing: ${cs.letterSpacing}; font-variant-numeric: tabular-nums`;
+      this.shadowRoot.append(probe);
+      known.set(key, Math.round(probe.getBoundingClientRect().width * 100) / 100);
+      probe.remove();
+    }
+    return known.get(key);
   }
 
   /* while there's nothing yet: rows that stand for what's coming, in the table's own columns */
@@ -1013,6 +1216,9 @@ export class ForgoTable extends ForgoBase {
   /* the least width its columns can do with */
   _least(table) { const was = table.style.width; table.style.width = '0'; const w = table.offsetWidth; table.style.width = was; return w; }
 
+  /* how many columns there are to see */
+  _across() { return Math.max(1, this._order.length - this._hidden.length + (this._lead ? 1 : 0)); }
+
   _show(hidden) {
     const same = hidden.length === this._hidden.length && hidden.every((h, i) => h === this._hidden[i]);
     this._hidden = hidden;
@@ -1026,8 +1232,8 @@ export class ForgoTable extends ForgoBase {
     for (const tr of this.table.rows) {
       if (tr.parentNode.localName === 'thead') continue;
       const cells = this._plain(tr);
+      if (tr.classList.contains('forgo-detail') && cells.length === 1) { if (cells[0].colSpan !== this._across()) cells[0].colSpan = this._across(); continue; }
       if (!cells.some(c => c.colSpan > 1 || this._spans.has(c))) continue;
-      if (tr.classList.contains('forgo-detail') && cells.length === 1) { cells[0].colSpan = Math.max(1, order.length - hidden.length + (this._lead ? 1 : 0)); continue; }
       let at = 0;
       for (const c of cells) {
         const over = this._spans.get(c) ?? c.colSpan, left = Array.from({ length: over }, (_, k) => order[at + k]).filter(i => !hidden.includes(i)).length, n = at + 1 + (this._lead ? 1 : 0);

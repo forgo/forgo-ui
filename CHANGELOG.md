@@ -120,7 +120,9 @@ Close to the old look, still readable:
 ### New
 - **`forgo-table`**: your own `<table>`, or `columns` and `rows` from code. Headings that sort by what the cells mean, headings and a first column that
   stay, numbers aligned by their decimals, totals, and for narrow screens: scroll, hide columns, or cards. Search, filters on the headings, pages or more on
-  scrolling, a `source` for what stays on a server, choosing rows, rows that open, and columns to resize, move, hide and `remember`. `shared/cell-values.js` reads the cells,
+  scrolling, a `source` for what stays on a server, choosing rows, rows that open, and columns to resize, move, hide and `remember`.
+  Past a thousand rows only the ones in view are drawn (`shared/offsets.js`). Groups with subtotals. Cells to go through with the arrow keys, to copy and paste
+  with spreadsheets, and to edit, cell by cell or by the row, with checks, `save` and undo. CSV (`shared/delimited.js`). `shared/cell-values.js` reads the cells,
   `shared/page-sheet.js` styles HTML that stays in the page.
 - **`forgo-toast`**: toasts are an element now, so where they appear and how long they stay can be set in the page, and they theme like the rest.
   `ForgoToast.ok()`, `err()`, `show()` and `clear()` work as before, but give the message back at once, not a promise of a node. New: a

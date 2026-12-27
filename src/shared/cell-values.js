@@ -75,12 +75,20 @@ export function compareValues(type, { locale, descending = false } = {}) {
   };
 }
 
+/** How many decimals a number is written with: 0 without any, null for nothing there, undefined when something follows it. */
+export function decimalsIn(text, decimal = '.') {
+  const s = String(text ?? '').trim();
+  if (EMPTY.test(s)) return null;
+  if (!/\d$/.test(s)) return undefined;
+  const at = s.lastIndexOf(decimal);
+  return at < 0 ? 0 : s.length - at - 1;
+}
+export const lacks = (n, most, decimal = '.') => (n == null || n >= most ? '' : (n ? '' : decimal) + '0'.repeat(most - n));
 export function missingDecimals(texts, decimal = '.') {
-  const tails = texts.map(t => { const s = String(t ?? '').trim(); if (EMPTY.test(s)) return null; if (!/\d$/.test(s)) return undefined; const at = s.lastIndexOf(decimal); return at < 0 ? 0 : s.length - at - 1; });
-  if (tails.includes(undefined)) return null;
-  const counts = tails.filter(t => t !== null), most = Math.max(0, ...counts);
-  if (!most || counts.every(n => n === most)) return null;
-  return tails.map(n => (n === null || n === most ? '' : (n ? '' : decimal) + '0'.repeat(most - n)));
+  const all = texts.map(t => decimalsIn(t, decimal));
+  if (all.includes(undefined)) return null;
+  const counts = all.filter(n => n !== null), most = Math.max(0, ...counts);
+  return !most || counts.every(n => n === most) ? null : all.map(n => lacks(n, most, decimal));
 }
 
 /**
@@ -90,7 +98,7 @@ export function missingDecimals(texts, decimal = '.') {
  *   { contains: 'lace' }           its text has that in it, whatever the case or accents
  */
 const at = (end, late) => { if (end == null || end === '') return null; if (typeof end === 'string' && DAY.test(end)) { const [y, m, d] = end.split('-').map(Number); return late ? new Date(y, m - 1, d + 1).getTime() - 1 : new Date(y, m - 1, d).getTime(); } return Number(end); };
-const plain = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const plain = s => { const t = String(s ?? ''); return /^[\x00-\x7f]*$/.test(t) ? t.toLowerCase() : t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase(); };       // plain letters have nothing to fold
 export function passes(value, text, filter) {
   if (!filter) return true;
   if (filter.values) return filter.values.includes(tidy(String(text ?? '')));

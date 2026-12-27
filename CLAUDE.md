@@ -136,7 +136,7 @@ src/shared/                behaviour shared across components — each with a sp
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
-                           describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), reading (the section being read),
+                           describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), offsets (where rows of a very long list start), delimited (CSV and what spreadsheets copy), reading (the section being read),
                            calendar-panel (the calendar of forgo-calendar and the date pickers), spinner (+ `loading` on a button), page-window, initials
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
                            fonts/ (open-license files with their licenses; list and @font-face rules: docs/fonts.js, download: scripts/get-fonts.mjs)
