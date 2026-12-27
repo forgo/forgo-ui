@@ -55,6 +55,17 @@
 </div>
       </template>
     </div>
+    <div class="recipe">
+      <h3>How it moves</h3>
+      <p>It fades in and out, or a light passes over it, or it stands still. It always stands still for people who ask for less motion.</p>
+      <template>
+<div style="display: grid; gap: 20px; width: 280px" aria-busy="true">
+  <forgo-skeleton lines="2"></forgo-skeleton>
+  <forgo-skeleton lines="2" animation="sweep"></forgo-skeleton>
+  <forgo-skeleton lines="2" animation="none"></forgo-skeleton>
+</div>
+      </template>
+    </div>
   </section>
 
   <section id="theming">

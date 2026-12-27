@@ -13,6 +13,7 @@
  *
  * @tag forgo-skeleton
  * @attr {'text'|'box'|'circle'} [shape=text] - What it stands for.
+ * @attr {'pulse'|'sweep'|'none'} [animation=pulse] - How it moves: fades in and out, a light that passes over, or not at all.
  * @attr {number} [lines=1] - Lines of text; the last of several is shorter.
  * @attr {string} width - Any CSS length, or a number of pixels.
  * @attr {string} height - The same (a line is as high as the text around it).
@@ -35,12 +36,20 @@ const styles = css`
   .shape {
     display: block; flex: none; box-sizing: border-box; width: 100%; height: var(--_h, 0.72em); margin-block: calc((1lh - var(--_h, 0.72em)) / 2);
     border-radius: min(${radiusBox}, 0.36em); background: var(--forgo-skeleton-bg, color-mix(in srgb, var(--forgo-fg, light-dark(#18181b, #fafafa)) 12%, transparent));
-    animation: breathe var(--forgo-skeleton-duration, 1.6s) ease-in-out infinite;
+    animation: pulse var(--forgo-skeleton-duration, 1.6s) ease-in-out infinite;
   }
   .shape:nth-child(n+2):last-child { width: 62%; }
   :host([shape="box"]) .shape { height: var(--_h, 6rem); margin: 0; border-radius: ${radiusBox}; }
   :host([shape="circle"]) .shape { width: var(--_w, 2.5rem); height: auto; aspect-ratio: 1; margin: 0; border-radius: 50%; }
-  @keyframes breathe { 50% { opacity: 0.55; } }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  :host([animation="none"]) .shape { animation: none; }
+  :host([animation="sweep"]) .shape { animation: none; position: relative; overflow: clip; }
+  :host([animation="sweep"]) .shape::after {
+    content: ""; position: absolute; inset: 0; translate: -100% 0; animation: sweep var(--forgo-skeleton-duration, 1.6s) ease-in-out infinite;
+    background: linear-gradient(90deg, transparent, var(--forgo-skeleton-sweep-bg, color-mix(in srgb, var(--forgo-bg, light-dark(#ffffff, #09090b)) 60%, transparent)), transparent);
+  }
+  @keyframes sweep { 60%, 100% { translate: 100% 0; } }
+  :host([animation="sweep"]:dir(rtl)) .shape::after { animation-direction: reverse; }
   /* over something: its size, not ours */
   :host(:state(slot-default)) { position: relative; }
   :host(:state(slot-default)) .shapes { position: absolute; inset: 0; }

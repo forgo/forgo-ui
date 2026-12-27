@@ -69,4 +69,21 @@ suite('sizes', ({ test, each }) => {
     await expect(() => [...row.children].map(e => `${e.localName}:${Math.round(e.getBoundingClientRect().height)}`))
       .toEqual([...row.children].map(e => `${e.localName}:${H[size]}`));
   });
+
+  /* things that aren't boxes in a row: a size has to be seen there too */
+  const SEEN = {
+    breadcrumbs: s => `<forgo-breadcrumbs ${s}><a href="#a">Home</a><a href="#b">Recipes</a><span>Bread</span></forgo-breadcrumbs>`,
+    steps: s => `<forgo-steps ${s} orientation="vertical"><forgo-step heading="Basket"></forgo-step><forgo-step heading="Pay"></forgo-step></forgo-steps>`,
+    pagination: s => `<forgo-pagination ${s} pages="5"></forgo-pagination>`,
+    avatar: s => `<forgo-avatar ${s} name="Ada"></forgo-avatar>`, spinner: s => `<forgo-spinner ${s}></forgo-spinner>`,
+    empty: s => `<forgo-empty ${s} icon="folder" heading="Nothing yet">Really</forgo-empty>`,
+    nav: s => `<forgo-nav ${s}><a href="#a">Home</a><a href="#b">Recipes</a></forgo-nav>`,
+    card: s => `<forgo-card ${s} heading="Bread">Flour</forgo-card>`,
+    badge: s => `<forgo-badge ${s}>New</forgo-badge>`, 'radio-group': s => `<forgo-radio-group ${s} aria-label="R"><option>A</option><option>B</option></forgo-radio-group>`,
+  };
+  each(Object.keys(SEEN).map(tag => ({ tag })), r => `forgo-${r.tag}: sm, md and lg can be told apart`, async ({ mount, expect }, { tag }) => {
+    const box = await mount(`<div>${['sm', 'md', 'lg'].map(s => `<div style="width:max-content">${SEEN[tag](`size="${s}"`)}</div>`).join('')}</div>`);
+    const steps = () => { const a = [...box.children].map(c => { const r = c.getBoundingClientRect(); return r.width * r.height; }); return [a[1] / a[0], a[2] / a[1]].map(n => n > 1.1 || Math.round(n * 100) / 100); };
+    await expect(steps).toEqual([true, true]);
+  });
 });

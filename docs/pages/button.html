@@ -52,6 +52,24 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>While it works</h3>
+      <p><code>loading</code> says it’s busy. The button keeps its width and its focus, and pressing it again does nothing, so nothing is
+        saved twice. The <a href="?name=spinner">spinner</a> also comes alone.</p>
+      <template>
+<forgo-button id="save" variant="solid" intent="accent">Save changes</forgo-button>
+<span id="saved" role="status">Not saved yet</span>
+<script type="module">
+  const save = document.getElementById('save'), saved = document.getElementById('saved');
+  save.addEventListener('click', async () => {
+    save.loading = true;
+    await new Promise(done => setTimeout(done, 1500)); // your fetch() goes here
+    save.loading = false;
+    saved.textContent = 'All changes saved';
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>In a form</h3>
       <p>It submits, like a native button, unless <code>type</code> says otherwise. <kbd>Enter</kbd> in a field presses it too.</p>
       <template>

@@ -942,7 +942,6 @@
             },
             {
               "name": "--forgo-breadcrumbs-gap",
-              "default": "6px",
               "description": ""
             },
             {
@@ -10613,6 +10612,14 @@
               "description": "What it stands for."
             },
             {
+              "name": "animation",
+              "type": {
+                "text": "'pulse'|'sweep'|'none'"
+              },
+              "default": "pulse",
+              "description": "How it moves: fades in and out, a light that passes over, or not at all."
+            },
+            {
               "name": "lines",
               "type": {
                 "text": "number"
@@ -10673,6 +10680,10 @@
             {
               "name": "--forgo-skeleton-duration",
               "default": "1.6s",
+              "description": ""
+            },
+            {
+              "name": "--forgo-skeleton-sweep-bg",
               "description": ""
             }
           ],
@@ -11435,6 +11446,13 @@
                 "text": "string"
               },
               "description": "An icon instead of its number."
+            },
+            {
+              "name": "no-tooltip",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No tooltip when text is cut off."
             }
           ],
           "members": [],

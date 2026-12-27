@@ -40,4 +40,36 @@ suite('forgo-steps', api => {
     await expect(() => Math.abs(box(0, '.mark').left - box(1, '.mark').left) < 1 && box(1, '.mark').top > box(0, '.mark').bottom).toBe(true);
     await expect(() => { const l = box(0, '.line'), m = box(0, '.mark'); return Math.abs((l.left + l.right) / 2 - (m.left + m.right) / 2) < 1 && l.height > 5; }).toBe(true);
   });
+
+  /* every word of every name that shows, in one piece */
+  const broken = h => h.steps.flatMap(step => {
+    const name = $(step, '.name');
+    if (name.getBoundingClientRect().width < 2 || $(step, '.heading').classList.contains('sr')) return [];
+    const text = [...name.querySelector('slot').childNodes].find(n => n.nodeType === 3) ?? step.querySelector('[slot=heading]').firstChild;
+    return [...text.data.matchAll(/\S+/g)].filter(w => { const r = document.createRange(); r.setStart(text, w.index); r.setEnd(text, w.index + w[0].length); return new Set([...r.getClientRects()].map(b => Math.round(b.top))).size > 1; }).map(w => w[0]);
+  });
+  each(['Basket,Address,Payment', 'Basket,Shipping address,Payment,Done', 'Your details,Verification,Plan,Team,Confirmation'].flatMap(names => ['sm', 'md', 'lg'].map(size => ({ names, size }))), r => `at any width no word is broken and nothing sticks out (${r.names}, ${r.size})`, async ({ mount, expect }, { names, size }) => {
+    const wrap = await mount(`<div>${S(`current="2" size="${size}"`, names.split(',').map(n => `<forgo-step heading="${n}"></forgo-step>`).join(''))}</div>`), h = wrap.firstElementChild;
+    for (let w = 900; w >= h.steps.length * 50 + 70; w -= 40) {
+      wrap.style.width = `${w}px`;
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const marks = h.steps.map(s => $(s, '.mark').getBoundingClientRect().width);
+      await expect([w, broken(h), h.scrollWidth <= w + 1, marks.every(m => Math.abs(m - marks[0]) < 0.5), $(h.steps[1], '.heading').getBoundingClientRect().width > 10]).toEqual([w, [], true, true, true]);
+    }
+  });
+
+  test('a longer name, or a larger size, is measured again', async ({ mount, expect }) => {
+    const wrap = await mount(`<div style="width:420px">${S('current="2"')}</div>`), h = wrap.firstElementChild;
+    await expect(() => h.matches(':state(narrow)')).toBe(false);
+    h.steps[0].setAttribute('heading', 'Everything in your basket');
+    await expect(() => h.matches(':state(narrow)')).toBe(true);
+    h.steps[0].setAttribute('heading', 'Basket');
+    await expect(() => h.matches(':state(narrow)')).toBe(false);
+  });
+
+  each(['ltr', 'rtl'].map(dir => ({ dir })), r => `in a column every mark and every name lines up, the last too (${r.dir})`, async ({ mount, expect }, { dir }) => {
+    const h = await mount(`<div dir="${dir}" style="width:500px">${S('current="2" orientation="vertical"')}</div>`).then(w => w.firstElementChild);
+    const edge = s => h.steps.map(x => { const r = $(x, s).getBoundingClientRect(); return Math.round(dir === 'rtl' ? r.right : r.left); });
+    await expect(() => ['.mark', '.heading'].map(s => new Set(edge(s)).size)).toEqual([1, 1]);
+  });
 });

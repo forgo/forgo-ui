@@ -34,13 +34,16 @@ import { space, trim } from '../../shared/shape.js';
 const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))';
 const styles = css`
   :host { display: block; min-width: 0; font-size: var(--forgo-breadcrumbs-font-size, var(--_size-text, 0.875rem)); }
+  :host { --_gap: ${space(6)}; --_row: var(--forgo-control-h-xs, 22px); }
+  :host([size="sm"]) { --_size-text: var(--forgo-font-size-2xs, 0.75rem); --_gap: ${space(3)}; }
+  :host([size="lg"]) { --_gap: ${space(9)}; --_row: var(--forgo-control-h-sm, 28px); }
   :host([hidden]) { display: none; }
-  ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; min-width: 0; min-height: var(--forgo-control-h-xs, 22px); white-space: nowrap; }
+  ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; min-width: 0; min-height: var(--_row); white-space: nowrap; }
   li { display: flex; align-items: center; flex: none; min-width: 0; }
   li:last-child { flex: 0 1 auto; }
   li[hidden] { display: none; }
-  .sep { display: inline-flex; flex: none; margin-inline: var(--forgo-breadcrumbs-gap, ${space(6)}); color: var(--forgo-breadcrumbs-separator-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
-  .sep svg { width: 14px; height: 14px; }
+  .sep { display: inline-flex; flex: none; margin-inline: var(--forgo-breadcrumbs-gap, var(--_gap)); color: var(--forgo-breadcrumbs-separator-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  .sep svg { width: 1em; height: 1em; }
   :host(:dir(rtl)) .sep svg { scale: -1 1; }
   li:last-child .sep { display: none; }
   /* in your page, any rule of yours for links would beat these: hence the !important ones */
@@ -51,12 +54,12 @@ const styles = css`
   ::slotted([aria-current="page"]) { color: var(--forgo-breadcrumbs-fg-current, ${FG}) !important; font-weight: var(--forgo-weight-medium, 500); }
   .last slot { display: block; min-width: 0; overflow: clip; text-overflow: ellipsis; overflow-clip-margin: 4px; }
   .last ::slotted(*) { overflow: hidden; text-overflow: ellipsis; }
-  ${iconButtonStyles('.more', { size: 'var(--forgo-control-h-xs, 22px)' })}
+  ${iconButtonStyles('.more', { size: 'var(--_row)' })}
   .more { font-size: 1.1em; line-height: 1; letter-spacing: 0; }
 `;
 
 export class ForgoBreadcrumbs extends ForgoBase {
-  static observedAttributes = ['separator', 'aria-label'];
+  static observedAttributes = ['separator', 'size', 'aria-label'];
 
   constructor() {
     super();
