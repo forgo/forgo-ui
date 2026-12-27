@@ -137,10 +137,11 @@ function complete(article, tags, metas) {
   article.querySelectorAll('.recipe').forEach(recipe);
   article.querySelectorAll('#theming').forEach(looks);
   for (const table of article.querySelectorAll('table')) {
+    if (table.closest('forgo-table')) continue;
     if (table.matches('.keys') && !table.tHead) table.prepend(el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Key' }), el('th', { scope: 'col', text: 'What it does' }))));
-    const scroll = el('div', { class: 'doc-scroll' });
-    table.replaceWith(scroll);
-    scroll.append(table);
+    const ours = el('forgo-table', { class: 'doc-table' });
+    table.replaceWith(ours);
+    ours.append(table);
   }
 }
 

@@ -118,6 +118,9 @@ Close to the old look, still readable:
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-table`**: your own `<table>`, or `columns` and `rows` from code. Headings that sort by what the cells mean, headings and a first column that
+  stay, numbers aligned by their decimals, totals, and for narrow screens: scroll, hide columns, or cards. `shared/cell-values.js` reads the cells,
+  `shared/page-sheet.js` styles HTML that stays in the page.
 - **`forgo-toast`**: toasts are an element now, so where they appear and how long they stay can be set in the page, and they theme like the rest.
   `ForgoToast.ok()`, `err()`, `show()` and `clear()` work as before, but give the message back at once, not a promise of a node. New: a
   heading, an action such as Undo, a close button, `loading` and `update()`, F8 and Escape. They show in front of an open modal.

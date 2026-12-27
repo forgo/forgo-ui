@@ -1,0 +1,169 @@
+<article data-tags="forgo-table" data-related="pagination empty prose">
+  <h1>Table</h1>
+  <p class="doc-lede">
+    Your own <code>&lt;table&gt;</code>, made better: it sorts, its headings stay, its numbers line up, and it copes with a phone. Or give it
+    rows from code.
+  </p>
+
+  <template class="hero">
+<forgo-table sortable hover variant="outline" style="width: min(100%, 560px)">
+  <table>
+    <caption>This week’s bread</caption>
+    <thead><tr><th>Bread</th><th>Baker</th><th>Baked</th><th>Price</th></tr></thead>
+    <tbody>
+      <tr><td>Sourdough</td><td>Ada</td><td>1,204</td><td>€6.50</td></tr>
+      <tr><td>Focaccia</td><td>Grace</td><td>96</td><td>€4.25</td></tr>
+      <tr><td>Rye</td><td>Alan</td><td>310</td><td>€5.75</td></tr>
+      <tr><td>Brioche</td><td>Radia</td><td>48</td><td>€12.00</td></tr>
+    </tbody>
+  </table>
+</forgo-table>
+  </template>
+
+  <div class="playground" data-tag="forgo-table" data-attrs='{"sortable":true,"column-types":"text"}' data-slots='{"empty":"<forgo-empty size=\"sm\" heading=\"No orders yet\"></forgo-empty>"}' data-style="width: 100%" data-stage="align-items: stretch"
+       data-content='<table><caption>Orders</caption><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Total</th></tr></thead><tbody><tr><td>1042</td><td>Ada Lovelace</td><td>2026-03-10</td><td>€21.00</td></tr><tr><td>1043</td><td>Grace Hopper</td><td>2026-03-09</td><td>€1,204.50</td></tr><tr><td>1044</td><td>Alan Turing</td><td>2026-03-11</td><td>€3.00</td></tr></tbody></table>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Sorting</h3>
+      <p>Press a heading: up, down, and back to how it was. It reads the cells, so 9 comes before 10 and €21 before €1,204. Where a value is
+        written in words, say it with HTML’s own <code>&lt;data&gt;</code> and <code>&lt;time&gt;</code>.</p>
+      <template>
+<forgo-table sortable column-types="auto auto auto none" style="width: 100%">
+  <table>
+    <thead><tr><th>Task</th><th>Takes</th><th aria-sort="ascending">Due</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Bake</td><td><data value="45">¾ hour</data></td>
+        <td><time datetime="2026-03-12">Thursday</time></td><td>Very hot</td></tr>
+      <tr><td>Fold</td><td><data value="5">a moment</data></td>
+        <td><time datetime="2026-03-10">Tuesday</time></td><td>Twice</td></tr>
+      <tr><td>Rest</td><td><data value="1080">overnight</data></td>
+        <td><time datetime="2026-03-11">Wednesday</time></td><td>Don’t look</td></tr>
+    </tbody>
+  </table>
+</forgo-table>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>From code</h3>
+      <p>Give it <code>columns</code> and <code>rows</code> and it makes the same table, in the page. It formats numbers and dates the
+        reader’s way. Text is only ever text.</p>
+      <template>
+<forgo-table id="orders" sortable striped style="width: 100%"></forgo-table>
+<script type="module">
+  const table = document.getElementById('orders');
+  const money = { style: 'currency', currency: 'EUR' };
+  table.columns = [
+    { key: 'who', label: 'Customer', total: 'Together' },
+    { key: 'when', label: 'Placed' },
+    { key: 'amount', label: 'Amount', format: money, total: 'sum' },
+  ];
+  table.rows = [
+    { id: 1, who: 'Ada Lovelace', when: new Date(2026, 2, 10), amount: 21 },
+    { id: 2, who: 'Grace Hopper', when: new Date(2026, 1, 28), amount: 1204.5 },
+    { id: 3, who: 'Alan Turing', when: new Date(2026, 2, 2), amount: 3 },
+  ];
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Headings and a column that stay</h3>
+      <p><code>sticky</code> keeps the headings in sight: at the top of the table if it has a height of its own, else at the top of the page.
+        <code>both</code> keeps the first column too.</p>
+      <template>
+<forgo-table id="hours" sticky="both" variant="outline" size="sm" style="height: 220px; width: 100%"></forgo-table>
+<script type="module">
+  const hours = document.getElementById('hours');
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  hours.columns = [{ key: 'time', label: 'Hour', type: 'text' },
+    ...days.map(day => ({ key: day, label: day, total: 'sum' }))];
+  hours.rows = Array.from({ length: 12 }, (_, i) => ({ id: i, time: `${i + 7}:00`,
+    ...Object.fromEntries(days.map((day, j) => [day, (i * 7 + j * 5) % 23])) }));
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Without room</h3>
+      <p><code>narrow</code> says what to do: <code>scroll</code> sideways, <code>hide</code> columns and say so, or make <code>cards</code>.
+        <code>hide-first</code> names the columns to give up first. Drag the line.</p>
+      <template>
+<forgo-segmented id="how" value="hide" values="scroll,hide,cards" aria-label="When it’s narrow"></forgo-segmented>
+<forgo-splitter value="62" label="Width of the table" style="width: 100%; height: 330px">
+  <div slot="start" style="padding-inline-end: 14px; overflow: auto">
+    <forgo-table id="narrow" narrow="hide" hide-first="3 4">
+      <table>
+        <thead><tr><th>Baker</th><th>Bread</th><th>Shelf</th><th>Baked</th><th>Sold</th></tr></thead>
+        <tbody>
+          <tr><td>Ada</td><td>Sourdough</td><td>North wall</td><td>204</td><td>198</td></tr>
+          <tr><td>Grace</td><td>Focaccia</td><td>Window</td><td>96</td><td>96</td></tr>
+        </tbody>
+      </table>
+    </forgo-table>
+  </div>
+  <div slot="end"></div>
+</forgo-splitter>
+<script type="module">
+  document.getElementById('how').addEventListener('change', event =>
+    document.getElementById('narrow').setAttribute('narrow', event.target.value));
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Waiting, and nothing there</h3>
+      <p><code>loading</code> shows stand-ins while there are no rows, and dims them while there are. For nothing at all, use the
+        <code>empty</code> slot.</p>
+      <template>
+<forgo-switch id="waits" checked>Loading</forgo-switch>
+<forgo-table id="waiting" loading style="width: 100%">
+  <table><thead><tr><th>Order</th><th>Customer</th><th>Total</th></tr></thead><tbody></tbody></table>
+  <forgo-empty slot="empty" size="sm" icon="folder" heading="No orders yet">They show up here.</forgo-empty>
+</forgo-table>
+<script type="module">
+  document.getElementById('waits').addEventListener('change', event => {
+    document.getElementById('waiting').loading = event.target.checked;
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Sort somewhere else</h3>
+      <p>Prevent <code>sort</code> when a server does it. The heading shows the order, and the rows are up to you.</p>
+      <template>
+<forgo-table id="elsewhere" sortable style="width: 100%">
+  <table><thead><tr><th>Name</th><th>Size</th></tr></thead>
+    <tbody><tr><td>flour.csv</td><td>12 kB</td></tr></tbody></table>
+</forgo-table>
+<output id="asked">Press a heading</output>
+<script type="module">
+  document.getElementById('elsewhere').addEventListener('sort', event => {
+    event.preventDefault();
+    const { label, direction } = event.detail;
+    document.getElementById('asked').textContent = `Ask for: ${label}, ${direction}`;
+  });
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-table striped variant="outline">
+  <table><thead><tr><th>Bread</th><th>Price</th></tr></thead>
+    <tbody><tr><td>Rye</td><td>€5.75</td></tr><tr><td>Focaccia</td><td>€4.25</td></tr></tbody></table>
+</forgo-table>
+    </template>
+    <style data-look="Poster">
+      --forgo-table-head-bg: #111111;
+      --forgo-table-head-fg: #ffffff;
+      --forgo-table-line: #111111;
+    </style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>The next heading that sorts, or whatever is in a cell. A table that scrolls is a stop too
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>On a heading: sorts
+      <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Scroll a table that’s too wide
+    </table>
+  </section>
+</article>

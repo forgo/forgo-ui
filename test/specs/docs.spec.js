@@ -342,7 +342,7 @@ suite('docs', ({ test, each }) => {
 
   /* what the docs still draw by hand, by file: type, corners and borders are the components' job. Only ever lower these */
   test('hand-drawn rules in the docs only get fewer', async ({ expect }) => {
-    const MOST = { 'style.css': 5, 'docs.css': 27, 'component.css': 10, 'landing.css': 5, 'studio.css': 20, 'theme-stage.css': 4 };
+    const MOST = { 'style.css': 5, 'docs.css': 19, 'component.css': 10, 'landing.css': 5, 'studio.css': 20, 'theme-stage.css': 4 };
     const over = await Promise.all(Object.entries(MOST).map(async ([file, most]) => {
       const css = (await (await fetch(`../docs/${file}`)).text()).replace(/\/\*[\s\S]*?\*\//g, '');
       const n = (css.match(/[{;]\s*(font(-size|-weight|-family)?|letter-spacing|text-transform|line-height|border(-[a-z-]+)?|box-shadow)\s*:/g) ?? []).length;
@@ -396,7 +396,7 @@ suite('docs', ({ test, each }) => {
         if (!known) problems.push(`<${el.localName} ${a}>: not an attribute it has`);
         else if (words && value && !words.includes(value)) problems.push(`<${el.localName} ${a}="${value}">: not one of ${words}`);
       }
-      if (!d || INVISIBLE.has(el.localName) || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
+      if (!d || INVISIBLE.has(el.localName) || el.matches('forgo-table > [slot=empty]') || el.closest('[hidden], forgo-modal, forgo-drawer, forgo-popover > :not(:first-child), forgo-accordion-item:not([open])')) continue;
       if (el.parentElement.closest('forgo-tree-item:not([expanded])')) continue;
       if (el.parentElement.matches('forgo-avatar-group[max]') && !el.checkVisibility()) continue;      // behind "+2"
       const r = el.getBoundingClientRect();

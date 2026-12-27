@@ -1,5 +1,5 @@
 /* words after a table stand off from it */
-.doc-scroll + p { margin-top: 20px; }
+.doc-table + p { margin-top: 20px; }
 
 /* component.css — a component's own page (component.html). Everything reads
    the theme's variables, so a theme restyles the docs too. */
@@ -59,11 +59,8 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .look[data-current] { outline-color: var(--forgo-accent); }
 .looks > forgo-segmented { margin: 16px 0 10px; }
 
-/* tables: forgo-prose's, over the whole width */
-.doc :is(.doc-scroll, .api-panel) > table { width: 100%; }
-.doc :is(.doc-scroll, .api-panel) td:first-child { white-space: nowrap; }
-.doc-scroll { overflow-x: auto; }
-.looks + .doc-scroll { margin-top: 32px; }
+.doc-table td:first-child { white-space: nowrap; }
+.looks + .doc-table { margin-top: 32px; }
 
 .doc-related { margin: -8px 0 20px; }
 .doc-tag { margin: 28px 0 10px; }

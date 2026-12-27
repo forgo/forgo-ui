@@ -12069,6 +12069,308 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/table/table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoTable",
+          "tagName": "forgo-table",
+          "customElement": true,
+          "summary": "Your own <table>, made better: sorted by its headings, with headings that stay, numbers that line up, and an answer for narrow screens.",
+          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it columns and rows from code, and it makes the same table:\n  table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',\n                     format: { style: 'currency', currency: 'EUR' } }];\n  table.rows = orders;\nA column has key, label, and if you like: type, format (Intl.NumberFormat or DateTimeFormat\noptions, or a function of value and row), cell (a function of the row that gives text or a node),\nwidth, align (\"start\", \"center\", \"end\") and total (\"sum\", \"average\", \"count\", text, or a function\nof the rows). Rows keep their place in the page as long as their id does (row-key).",
+          "attributes": [
+            {
+              "name": "sortable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its headings sort. A column that shouldn't: \"none\" in column-types. Start sorted with aria-sort=\"ascending\" on a heading."
+            },
+            {
+              "name": "column-types",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the columns hold, where the cells don't make it clear: \"text number date none\", in order; \"auto\" leaves one to it."
+            },
+            {
+              "name": "sticky",
+              "type": {
+                "text": "'header'|'column'|'both'"
+              },
+              "description": "What stays while the rest scrolls: the headings (and totals), the first column, or both. Alone it means header."
+            },
+            {
+              "name": "narrow",
+              "type": {
+                "text": "'scroll'|'hide'|'cards'"
+              },
+              "default": "scroll",
+              "description": "Without room for every column: scroll sideways, hide some and say so, or make each row a card."
+            },
+            {
+              "name": "hide-first",
+              "type": {
+                "text": "string"
+              },
+              "description": "The columns to hide first, by number: \"4 3\". Otherwise from the last to the second."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'ghost'|'outline'|'soft'"
+              },
+              "default": "ghost",
+              "description": "ghost: only lines. outline: a frame. soft: a quiet color."
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "'rows'|'grid'|'none'"
+              },
+              "default": "rows",
+              "description": "Lines between the rows, around every cell, or none."
+            },
+            {
+              "name": "striped",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Every other row in a quiet color."
+            },
+            {
+              "name": "hover",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The row under the pointer lights up."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "How much room each row has, and the size of its text."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Rows are on their way: it says so, and shows stand-ins while there are none."
+            },
+            {
+              "name": "empty-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "Nothing here yet.",
+              "description": "What it says without rows (or use the empty slot)."
+            },
+            {
+              "name": "row-key",
+              "type": {
+                "text": "string"
+              },
+              "default": "id",
+              "description": "The field that tells rows from code apart."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "columns",
+              "type": {
+                "text": "object[]|null"
+              },
+              "description": "The columns, when the table comes from code."
+            },
+            {
+              "kind": "field",
+              "name": "rows",
+              "type": {
+                "text": "object[]|null"
+              },
+              "description": "The rows, when the table comes from code."
+            },
+            {
+              "kind": "field",
+              "name": "sort",
+              "type": {
+                "text": "object|null"
+              },
+              "description": "How it's sorted: { column, key, direction }, or null. Settable: { key: 'total', direction: 'descending' } or { column: 2, … } (from 0)."
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Rows are on their way."
+            },
+            {
+              "kind": "field",
+              "name": "table",
+              "type": {
+                "text": "HTMLTableElement|null"
+              },
+              "description": "The table in it. Read-only."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "signature": "refresh()",
+              "description": "Look again, after changing a row from code in place."
+            }
+          ],
+          "events": [
+            {
+              "name": "sort",
+              "description": "A heading was pressed (cancelable; detail { column, key, label, direction }). Prevent it to sort elsewhere: the heading still shows it."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Your <table>."
+            },
+            {
+              "name": "empty",
+              "description": "What to show without rows: a <forgo-empty>."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "frame",
+              "description": "Around the table."
+            },
+            {
+              "name": "scroller",
+              "description": "What scrolls."
+            },
+            {
+              "name": "note",
+              "description": "The line that says columns are hidden."
+            },
+            {
+              "name": "empty",
+              "description": "Around what shows without rows."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-table-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-border",
+              "default": "--forgo-panel-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-font-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-case",
+              "default": "none",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-fg-sorted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-font-size",
+              "default": "max(12px, 0.94em)",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-tracking",
+              "default": "normal",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-head-weight",
+              "default": "--forgo-weight-strong",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-line",
+              "default": "--forgo-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-pad-x",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-pad-y",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-radius",
+              "default": "--forgo-radius-panel",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-sticky-top",
+              "default": "0px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-table-stripe-bg",
+              "default": "a tint of --forgo-neutral",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "scrolls",
+              "description": "It doesn't fit, and scrolls sideways."
+            },
+            {
+              "name": "scrolled",
+              "description": "It's scrolled away from its start."
+            },
+            {
+              "name": "cards",
+              "description": "Each row is a card."
+            },
+            {
+              "name": "empty",
+              "description": "There are no rows."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-table",
+          "declaration": {
+            "name": "ForgoTable",
+            "module": "src/components/table/table.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/tabs/tab.js",
       "declarations": [
         {

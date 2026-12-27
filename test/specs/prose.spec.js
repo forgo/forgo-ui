@@ -28,9 +28,16 @@ suite('forgo-prose', api => {
     reset.remove();
   });
 
+  test('in a forgo-table, what is in a cell is prose, and the cell is the table\'s', async ({ mount, expect }) => {
+    const T = '<forgo-table><table><tbody><tr><td><a href="#x">a</a></td><td>b</td></tr></tbody></table></forgo-table>';
+    const box = await mount(`<div><forgo-prose style="--forgo-prose-link-fg: rgb(1, 2, 3)">${T}</forgo-prose>${T}</div>`), [a, b] = box.querySelectorAll('td:first-child');
+    await expect(() => css(a.firstChild, 'color')).toBe('rgb(1, 2, 3)');
+    await expect(() => ['padding-top', 'padding-right', 'border-bottom-width', 'vertical-align', 'background-color'].map(p => css(a, p))).toEqual(['padding-top', 'padding-right', 'border-bottom-width', 'vertical-align', 'background-color'].map(p => css(b, p)));
+  });
+
   test('knows every component of ours that holds your HTML', async ({ expect }) => {
     const manifest = await (await fetch('../custom-elements.json')).json();
-    const holding = manifest.modules.flatMap(m => m.declarations ?? []).filter(d => d.tagName && (d.slots ?? []).length && d.tagName !== 'forgo-prose').map(d => d.tagName);
+    const holding = manifest.modules.flatMap(m => m.declarations ?? []).filter(d => d.tagName && (d.slots ?? []).length && !['forgo-prose', 'forgo-table'].includes(d.tagName)).map(d => d.tagName);
     await expect(holding.filter(t => !STOPS.includes(t))).toEqual([]);
   });
 

@@ -41,6 +41,7 @@ import './components/input/input.js';
 import './components/prose/prose.js';
 import './components/kbd/kbd.js';
 import './components/card/card.js';
+import './components/table/table.js';
 import './components/nav/nav.js';
 import './components/nav/nav-group.js';
 import './components/form-field/form-field.js';

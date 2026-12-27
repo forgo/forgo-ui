@@ -84,11 +84,6 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
 
 /* ── variant grid ────────────────────────────────────────────────── */
 .variant-grid { margin: 0 0 20px; }
-.vg-scroll { overflow-x: auto; border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel); }
-.vg { border-collapse: collapse; width: 100%; }
-.vg th { font: 12px var(--forgo-font-mono, ui-monospace, monospace); color: var(--forgo-fg-muted); font-weight: 400; padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--forgo-border); }
-.vg td { padding: 10px; border-bottom: 1px solid var(--forgo-border); }
-.vg tr:last-child td { border-bottom: 0; }
 .pg-row forgo-segmented { max-width: 100%; overflow-x: auto; }
 
 .split-pane {
@@ -99,7 +94,6 @@ forgo-code.section-import { display: block; margin: 0 0 var(--forgo-space-6); ma
 .api-title { display: none; }
 .api-element + .api-element { margin-top: 40px; }
 .api-tag { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.api-panel { overflow-x: auto; }
 .api-panel[hidden] { display: none; }
 .api-type { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
 
