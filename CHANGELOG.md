@@ -112,6 +112,14 @@ Close to the old look, still readable:
 - `eyedropper` works everywhere: where the browser can't read the screen (Firefox, Safari), it opens the system's color window.
 
 ### New
+- **`forgo-spinner`**, and `loading` on buttons and icon buttons: same width, same focus, and no second press.
+- **`forgo-skeleton`**: lines, a circle or a box; around the real thing it's exactly as big, so nothing jumps.
+- **`forgo-avatar`**, **`forgo-avatar-group`**: a picture, else initials on a color of their own; a status dot; "+3".
+- **`forgo-breadcrumbs`**: your own links; the middle ones move into a menu where there's no room.
+- **`forgo-pagination`**: links or buttons, with "next" always in the same place.
+- **`forgo-steps`**, **`forgo-step`**: what's done, what's now, what's to come, in a row or a column.
+- **`forgo-empty`**: what to show where there's nothing yet.
+- **`forgo-calendar`**: always there: a day, several or a range, with marked days. The date pickers use the same engine (`shared/calendar-panel.js`).
 - **`forgo-form-field`**: label, hint, mistake and count around any control, ours or the browser's. Mistakes show on leaving a field.
 - **`forgo-card`**: header, picture (top, bottom or a side), words, footer; `linked` makes all of it its first link.
 - **`forgo-nav`**, **`forgo-nav-group`**: your own links, groups that fold (or open below, in a row). `follow="page"` marks the page you're at,

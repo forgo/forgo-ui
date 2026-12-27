@@ -1,0 +1,42 @@
+<article data-tags="forgo-empty" data-related="card skeleton file-drop">
+  <h1>Empty state</h1>
+  <p class="doc-lede">
+    What to show where there’s nothing yet. Say why, and give people the one thing that changes it.
+  </p>
+
+  <template class="hero">
+<forgo-empty icon="folder" heading="No recipes yet">
+  The ones you save show up here.
+  <forgo-button slot="actions" variant="solid" intent="accent">Add a recipe</forgo-button>
+  <forgo-button slot="actions">Browse ours</forgo-button>
+</forgo-empty>
+  </template>
+
+  <div class="playground" data-tag="forgo-empty" data-attrs='{"icon":"folder","heading":"No recipes yet"}' data-controls='[{"attr":"icon","type":"icon"}]'
+       data-slots='{"media":"<forgo-avatar size=\"lg\" shape=\"square\" name=\"Recipes\"></forgo-avatar>","actions":"<forgo-button>Add a recipe</forgo-button>"}' data-content='The ones you save show up here.'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Nothing found</h3>
+      <p>Different from nothing yet: repeat what they looked for, and help them widen it.</p>
+      <template>
+<forgo-empty size="sm" icon="search" heading="Nothing for “sordough”" style="width: 100%">
+  Check the spelling, or try fewer words.
+  <forgo-button slot="actions" size="sm">Clear the search</forgo-button>
+</forgo-empty>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>All done</h3>
+      <p>Sometimes empty is good news.</p>
+      <template>
+<forgo-card style="width: 100%"><forgo-empty size="sm" icon="check-circle" heading="Inbox zero">Enjoy your day.</forgo-empty></forgo-card>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template><forgo-empty size="sm" icon="folder" heading="No recipes yet">Save one to see it here.</forgo-empty></template>
+    <style data-look="Poster">--forgo-empty-icon-fg: #111111;</style>
+  </section>
+</article>

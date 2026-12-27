@@ -17,6 +17,8 @@
  * @attr {string} commandfor - The id of what it acts on: a drawer, a modal, a menu, any popup.
  * @attr {string} command - What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element).
  * @attr {boolean} disabled - Disabled.
+ * @attr {boolean} loading - Busy: a ring takes the place of the icon, it keeps the focus, and presses do nothing.
+ * @prop {boolean} loading - Busy.
  * @prop {boolean} pressed - On.
  * @event change - Toggled (toggle mode).
  * @csspart button - The button.
@@ -25,6 +27,7 @@ import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { focusRing, intentStyles, soft, syncLook, text, variantStyles } from '../../shared/look.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
+import { Busy, busyStyles } from '../../shared/spinner.js';
 import { button } from '../../shared/kinds.js';
 
 const styles = css`
@@ -85,6 +88,7 @@ const styles = css`
   button:focus-visible {
     ${focusRing()}
   }
+  ${busyStyles}
 `;
 
 /* one sheet, shared by every instance */
@@ -92,7 +96,7 @@ const look = css`${intentStyles()}${variantStyles('ghost')}`;
 const LOOK = { variant: 'ghost' };
 
 export class ForgoIconButton extends ForgoBase {
-  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle', 'variant', 'intent', 'color', 'commandfor', 'command'];
+  static observedAttributes = ['icon', 'label', 'aria-label', 'disabled', 'pressed', 'toggle', 'variant', 'intent', 'color', 'commandfor', 'command', 'loading'];
 
   constructor() {
     super();
@@ -103,6 +107,7 @@ export class ForgoIconButton extends ForgoBase {
     this._btn.type = 'button';
     this._btn.setAttribute('part', 'button');
     root.appendChild(this._btn);
+    this._busy = new Busy(this, this._btn);
     this._invoker = invoker(this, this._btn);
     this._btn.addEventListener('click', () => {
       if (!this.hasAttribute('toggle') || isDisabled(this)) return;
@@ -118,17 +123,19 @@ export class ForgoIconButton extends ForgoBase {
     this._sync('disabled');
     this._sync('pressed');
     this._invoker.sync();
+    this._busy.sync();
   }
 
   disconnectedCallback() { this._invoker.stop(); }
 
   attributeChangedCallback(name) {
-    if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); } else this._sync(name);
+    if (name === 'loading') { if (this.isConnected) this._busy.sync(); }
+    else if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); } else this._sync(name);
   }
 
   _sync(name) {
     if (name === 'variant' || name === 'intent' || name === 'color') syncLook(this, this._internals, LOOK);
-    else if (name === 'icon') this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); // tenet-ok: registry SVG
+    else if (name === 'icon') { this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); this._busy.sync(true); } // tenet-ok: registry SVG
     else if (name === 'label' || name === 'aria-label') syncLabel(this, null, this._btn, { attr: 'label' });
     else if (name === 'disabled') this._btn.disabled = isDisabled(this);
     else if (name === 'pressed' || name === 'toggle') {
@@ -142,6 +149,8 @@ export class ForgoIconButton extends ForgoBase {
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
   get pressed() { return this.hasAttribute('pressed'); }
   set pressed(v) { this.toggleAttribute('pressed', !!v); }
+  get loading() { return this.hasAttribute('loading'); }
+  set loading(v) { this.toggleAttribute('loading', !!v); }
   get button() { return this._btn; }
   focus(opts) { this._btn.focus(opts); }
 }

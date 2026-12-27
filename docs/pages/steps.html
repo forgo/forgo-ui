@@ -1,0 +1,89 @@
+<article data-tags="forgo-steps, forgo-step" data-related="progress tabs form-field">
+  <h1>Steps</h1>
+  <p class="doc-lede">
+    Where you are in something that takes several steps: what’s done, what’s now, and what’s still to come.
+  </p>
+
+  <template class="hero">
+<div style="display: grid; gap: 28px; width: 100%">
+  <forgo-steps id="checkout" current="2" aria-label="Checkout">
+    <forgo-step heading="Basket"></forgo-step>
+    <forgo-step heading="Address"></forgo-step>
+    <forgo-step heading="Payment"></forgo-step>
+    <forgo-step heading="Done"></forgo-step>
+  </forgo-steps>
+  <div style="display: flex; justify-content: center; gap: 8px">
+    <forgo-button id="less">Back</forgo-button>
+    <forgo-button id="more" variant="solid" intent="accent">Continue</forgo-button>
+  </div>
+</div>
+<script type="module">
+  const steps = document.getElementById('checkout');
+  const go = by => { steps.current = Math.min(5, Math.max(1, steps.current + by)); };
+  document.getElementById('less').addEventListener('click', () => go(-1));
+  document.getElementById('more').addEventListener('click', () => go(1));
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-steps" data-attrs='{"current":2,"aria-label":"Checkout"}' data-style="width: 100%"
+       data-content='<forgo-step heading="Basket"></forgo-step><forgo-step heading="Address"></forgo-step><forgo-step heading="Payment"></forgo-step>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>With a few words more</h3>
+      <p>A column has room for them.</p>
+      <template>
+<forgo-steps current="2" orientation="vertical" aria-label="Your order">
+  <forgo-step heading="Ordered">Tuesday, 9:12</forgo-step>
+  <forgo-step heading="In the oven">Ready around noon</forgo-step>
+  <forgo-step heading="On its way"></forgo-step>
+</forgo-steps>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Going back</h3>
+      <p>Make a heading a link or a button of yours, for the steps people may go back to.</p>
+      <template>
+<forgo-steps current="3" aria-label="Checkout" style="width: 100%">
+  <forgo-step><a slot="heading" href="#basket">Basket</a></forgo-step>
+  <forgo-step><a slot="heading" href="#address">Address</a></forgo-step>
+  <forgo-step heading="Payment"></forgo-step>
+</forgo-steps>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Something needs another look</h3>
+      <p><code>error</code> marks the step. Say what’s wrong where it can be put right.</p>
+      <template>
+<forgo-steps current="3" aria-label="Sign up" style="width: 100%">
+  <forgo-step heading="Name"></forgo-step>
+  <forgo-step heading="Email" error></forgo-step>
+  <forgo-step heading="Confirm"></forgo-step>
+</forgo-steps>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Without room for every name</h3>
+      <p>Only the current step keeps its own. Screen readers still hear them all.</p>
+      <template>
+<forgo-steps current="2" aria-label="Checkout" style="width: 220px">
+  <forgo-step heading="Basket"></forgo-step>
+  <forgo-step heading="Address"></forgo-step>
+  <forgo-step heading="Payment"></forgo-step>
+</forgo-steps>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-steps current="2" aria-label="Checkout" orientation="vertical" style="width: 100%">
+  <forgo-step heading="Basket"></forgo-step><forgo-step heading="Address"></forgo-step><forgo-step heading="Payment"></forgo-step>
+</forgo-steps>
+    </template>
+    <style data-look="Poster">
+      --forgo-step-mark-radius: 0px;
+      --forgo-step-line-width: 3px;
+    </style>
+  </section>
+</article>

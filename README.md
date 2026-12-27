@@ -13,7 +13,9 @@ forgo-radio-group  forgo-textarea  forgo-drawer
 forgo-date-picker  forgo-time-picker  forgo-datetime-picker
 forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field
 forgo-pin-input  forgo-form-field  forgo-prose  forgo-kbd
-forgo-card  forgo-nav (+ forgo-nav-group)
+forgo-card  forgo-nav (+ forgo-nav-group)  forgo-breadcrumbs  forgo-pagination
+forgo-steps (+ forgo-step)  forgo-calendar  forgo-avatar (+ forgo-avatar-group)
+forgo-spinner  forgo-skeleton  forgo-empty
 forgo-badge  forgo-alert  forgo-progress  forgo-meter  forgo-code  forgo-code-editor
 forgo-copy-button
 forgo-toolbar  forgo-tree (+ forgo-tree-item)  forgo-context-menu

@@ -1,0 +1,64 @@
+<article data-tags="forgo-skeleton" data-related="spinner progress empty">
+  <h1>Skeleton</h1>
+  <p class="doc-lede">
+    The shape of what’s coming, so the page doesn’t jump when it arrives. Put it around the real thing and it’s exactly as big.
+  </p>
+
+  <template class="hero">
+<style>
+  .person { display: flex; align-items: center; gap: 14px; width: 300px; }
+  .person p { margin: 0; }
+</style>
+<div class="person" id="person" aria-busy="true">
+  <forgo-skeleton shape="circle"><forgo-avatar size="lg" name="Ada Lovelace"></forgo-avatar></forgo-skeleton>
+  <div>
+    <forgo-skeleton><p><strong>Ada Lovelace</strong></p></forgo-skeleton>
+    <forgo-skeleton style="margin-top: 4px"><p>Wrote the first program</p></forgo-skeleton>
+  </div>
+</div>
+<forgo-switch id="here">It’s here</forgo-switch>
+<script type="module">
+  const person = document.getElementById('person'), here = document.getElementById('here');
+  here.addEventListener('change', () => {
+    person.setAttribute('aria-busy', String(!here.checked));
+    for (const part of person.querySelectorAll('forgo-skeleton')) part.loaded = here.checked;
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-skeleton" data-attrs='{"lines":3}' data-style="width: 260px"></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>When you don’t have the real thing yet</h3>
+      <p>Lines are as high as the text around them. Circles and boxes take a size.</p>
+      <template>
+<div style="display: grid; gap: 14px; width: 280px" aria-busy="true">
+  <forgo-skeleton shape="box" height="120"></forgo-skeleton>
+  <forgo-skeleton lines="2"></forgo-skeleton>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In a list</h3>
+      <p>Show about as many as you expect. A page full of them is a promise you may not keep.</p>
+      <template>
+<div style="display: grid; gap: 12px; width: 280px" aria-busy="true">
+  <div style="display: flex; gap: 12px">
+    <forgo-skeleton shape="circle" width="36"></forgo-skeleton>
+    <forgo-skeleton lines="2" style="flex: 1"></forgo-skeleton>
+  </div>
+  <div style="display: flex; gap: 12px">
+    <forgo-skeleton shape="circle" width="36"></forgo-skeleton>
+    <forgo-skeleton lines="2" style="flex: 1"></forgo-skeleton>
+  </div>
+</div>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template><forgo-skeleton lines="3" style="width: 100%"></forgo-skeleton></template>
+    <style data-look="Poster">--forgo-skeleton-bg: #111111;</style>
+  </section>
+</article>

@@ -454,6 +454,228 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/avatar/avatar-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoAvatarGroup",
+          "tagName": "forgo-avatar-group",
+          "customElement": true,
+          "summary": "Several avatars, overlapping, that end in \"+3\" when there are more than fit.",
+          "description": "<forgo-avatar-group max=\"3\" aria-label=\"On this project\">\n    <forgo-avatar name=\"Ada Lovelace\"></forgo-avatar>\n    <forgo-avatar name=\"Grace Hopper\"></forgo-avatar> …\n  </forgo-avatar-group>",
+          "attributes": [
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many to show; the rest become a number."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'xs'|'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The size of those that say no size themselves."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The avatars."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "more",
+              "description": "The number at the end."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-avatar-group-more-bg",
+              "default": "--forgo-surface-raised",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-group-more-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-radius",
+              "default": "50%",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-ring",
+              "default": "--forgo-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-size",
+              "default": "size",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-avatar-group",
+          "declaration": {
+            "name": "ForgoAvatarGroup",
+            "module": "src/components/avatar/avatar-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/avatar/avatar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoAvatar",
+          "tagName": "forgo-avatar",
+          "customElement": true,
+          "summary": "A person, or a thing with a name: their picture, else their initials on a color of their own.",
+          "description": "<forgo-avatar name=\"Ada Lovelace\" src=\"ada.jpg\"></forgo-avatar>\n  <forgo-avatar name=\"Ada Lovelace\" status=\"success\" status-label=\"Online\"></forgo-avatar>\n\nThe initials show until the picture is there, and stay if it never comes. The color is worked\nout from the name, so it's the same everywhere, and light or dark enough to read on.\n\nBeside the name in words, a screen reader would hear it twice: add aria-hidden=\"true\".",
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Who or what it is. Screen readers hear it."
+            },
+            {
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "description": "The picture."
+            },
+            {
+              "name": "initials",
+              "type": {
+                "text": "string"
+              },
+              "description": "Your own letters instead of the ones worked out from the name."
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "description": "An icon instead of letters: for a team, a robot, or nobody yet."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'xs'|'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "As high as a control of that size."
+            },
+            {
+              "name": "shape",
+              "type": {
+                "text": "'circle'|'square'"
+              },
+              "default": "circle",
+              "description": "People are round; companies and projects are square."
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "Any CSS color instead of the one from the name."
+            },
+            {
+              "name": "status",
+              "type": {
+                "text": "'neutral'|'accent'|'success'|'warn'|'danger'"
+              },
+              "description": "A dot at the corner, in the color of what it means."
+            },
+            {
+              "name": "status-label",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the dot means, for screen readers: \"Online\"."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "avatar",
+              "description": "The circle or square."
+            },
+            {
+              "name": "image",
+              "description": "The picture."
+            },
+            {
+              "name": "status",
+              "description": "The dot."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-avatar-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-radius",
+              "default": "50%",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-ring",
+              "default": "--forgo-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-size",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-avatar-weight",
+              "default": "--forgo-weight-strong",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-avatar",
+          "declaration": {
+            "name": "ForgoAvatar",
+            "module": "src/components/avatar/avatar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/badge/badge.js",
       "declarations": [
         {
@@ -643,6 +865,178 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/breadcrumbs/breadcrumbs.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoBreadcrumbs",
+          "tagName": "forgo-breadcrumbs",
+          "customElement": true,
+          "summary": "The way back up: where this page sits.",
+          "description": "<forgo-breadcrumbs>\n    <a href=\"/\">Home</a>\n    <a href=\"/recipes\">Recipes</a>\n    <span>Sourdough</span>\n  </forgo-breadcrumbs>\n\nThe links are yours, in the page: they work before any script. The last one is the page you're\non (it gets aria-current=\"page\" unless you mark one). Where there isn't room for all of them,\nthe middle ones move into a menu behind \"…\"; the first and the last stay.",
+          "attributes": [
+            {
+              "name": "separator",
+              "type": {
+                "text": "string"
+              },
+              "description": "Text between them (\"/\") instead of an arrow."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The size of the text."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Your links, then the page itself."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "list",
+              "description": "The row."
+            },
+            {
+              "name": "separator",
+              "description": "What's between two."
+            },
+            {
+              "name": "more",
+              "description": "The \"…\" button."
+            },
+            {
+              "name": "panel",
+              "description": "Its menu."
+            },
+            {
+              "name": "item",
+              "description": "An entry of that menu."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-breadcrumbs-fg",
+              "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-breadcrumbs-fg-current",
+              "description": ""
+            },
+            {
+              "name": "--forgo-breadcrumbs-fg-hover",
+              "description": ""
+            },
+            {
+              "name": "--forgo-breadcrumbs-font-size",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-breadcrumbs-gap",
+              "default": "6px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-breadcrumbs-separator-fg",
+              "default": "--forgo-fg-muted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-bg",
+              "default": "--forgo-popup-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-bg-hover",
+              "default": "--forgo-row-bg-highlighted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-border",
+              "default": "--forgo-popup-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-fg",
+              "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-fg-hover",
+              "default": "--forgo-row-fg-highlighted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-font-size",
+              "default": "--forgo-font-size-sm",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-item-h",
+              "default": "--forgo-control-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-h",
+              "default": "60vh",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-max-width",
+              "default": "calc(100vw - 16px)",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-min-width",
+              "default": "160px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-pad",
+              "default": "4px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-popup-gap",
+              "default": "--forgo-popup-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-radius",
+              "default": "--forgo-radius-panel",
+              "description": ""
+            },
+            {
+              "name": "--forgo-menu-shadow",
+              "default": "--forgo-popup-shadow",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-breadcrumbs",
+          "declaration": {
+            "name": "ForgoBreadcrumbs",
+            "module": "src/components/breadcrumbs/breadcrumbs.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/button/button.js",
       "declarations": [
         {
@@ -728,6 +1122,13 @@
               "description": "Native: Disabled (also via <fieldset disabled>)."
             },
             {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Busy: a ring takes the place of what it says, it keeps its width and the focus, and presses do nothing."
+            },
+            {
               "name": "no-tooltip",
               "type": {
                 "text": "boolean"
@@ -735,7 +1136,16 @@
               "description": "No tooltip when text is cut off."
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Busy."
+            }
+          ],
           "events": [],
           "slots": [
             {
@@ -901,6 +1311,11 @@
               "name": "--forgo-button-weight",
               "default": "--forgo-weight-medium",
               "description": ""
+            },
+            {
+              "name": "--forgo-spinner-duration",
+              "default": "700ms",
+              "description": ""
             }
           ],
           "cssStates": [
@@ -918,6 +1333,268 @@
           "declaration": {
             "name": "ForgoButton",
             "module": "src/components/button/button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/calendar/calendar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoCalendar",
+          "tagName": "forgo-calendar",
+          "customElement": true,
+          "summary": "A calendar that's always there: choose a day, several, or a range, and see which days matter. (For a date in a form, forgo-date-picker takes less room, and you can type in it.)",
+          "description": "<forgo-calendar name=\"day\" value=\"2026-10-01\" aria-label=\"Day\"></forgo-calendar>\n  <forgo-calendar range months=\"2\" aria-label=\"Your stay\"></forgo-calendar>\n  el.marks = { '2026-10-09': 'Release', '2026-10-12': { label: 'Holiday', intent: 'danger' } };\n\nThe value is ISO: \"2026-10-01\"; a range \"2026-10-01/2026-10-07\"; several \"2026-10-01,2026-10-05\"\n(a form gets one entry for each). A marked day has a dot, and screen readers hear its label.\n\nArrows move by day and week (mirrored in RTL), Home / End to the week's ends, Page Up / Down by\nmonth (Shift: year), Enter or Space chooses. The heading goes out to months, then years.",
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's chosen; also what a form reset goes back to."
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "The earliest day that can be chosen."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "The latest."
+            },
+            {
+              "name": "range",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Two days, and all between them."
+            },
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Any number of days; choosing one again takes it away."
+            },
+            {
+              "name": "months",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "How many months to show side by side, up to 3; fewer where there's no room."
+            },
+            {
+              "name": "first-day",
+              "type": {
+                "text": "number"
+              },
+              "description": "First weekday, 0 = Sunday … 6 (default from the locale)."
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Month and weekday names (default: page / browser)."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'outline'|'ghost'"
+              },
+              "default": "outline",
+              "description": "In a panel, or without one: inside something that has its own."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Form field name."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Must have a value to submit."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Only to look at (also via <fieldset disabled>)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "ISO ('' when nothing is chosen)."
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "type": {
+                "text": "string[]"
+              },
+              "description": "The days chosen, or a range's two ends."
+            },
+            {
+              "kind": "field",
+              "name": "month",
+              "type": {
+                "text": "string"
+              },
+              "description": "The first month on show (\"2026-10\"); set it to go there."
+            },
+            {
+              "kind": "field",
+              "name": "marks",
+              "type": {
+                "text": "object|function"
+              },
+              "description": "Days that matter: { iso: label | { label, intent, color } }, or a function (iso) → the same."
+            },
+            {
+              "kind": "field",
+              "name": "disabledDate",
+              "type": {
+                "text": "function|null"
+              },
+              "description": "(iso) → true for days that can't be chosen."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "description": "Something else was chosen."
+            },
+            {
+              "name": "month-change",
+              "description": "Another month is on show (detail { month }): time to load its marks."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "calendar",
+              "description": "The panel."
+            },
+            {
+              "name": "heading",
+              "description": "The month and year; press it to jump by month, then by year."
+            },
+            {
+              "name": "prev",
+              "description": "The previous-month button."
+            },
+            {
+              "name": "next",
+              "description": "The next-month button."
+            },
+            {
+              "name": "grid",
+              "description": "A month (or the months, or years)."
+            },
+            {
+              "name": "day",
+              "description": "Each day (or month, or year)."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-calendar-bg",
+              "default": "--forgo-panel-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-calendar-border",
+              "default": "--forgo-panel-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-calendar-pad",
+              "description": ""
+            },
+            {
+              "name": "--forgo-calendar-radius",
+              "default": "--forgo-radius-panel",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-active",
+              "default": "a tint of --forgo-accent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-hover",
+              "default": "--forgo-hover-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-range",
+              "default": "--forgo-accent-soft",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-bg-selected",
+              "default": "--forgo-accent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-border-today",
+              "default": "--forgo-accent-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-day-radius",
+              "default": "--forgo-radius-box",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-day-size",
+              "default": "--forgo-control-h",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg-selected",
+              "default": "--forgo-accent-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-fg-today",
+              "default": "--forgo-accent-text",
+              "description": ""
+            },
+            {
+              "name": "--forgo-date-picker-shadow-today",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-calendar",
+          "declaration": {
+            "name": "ForgoCalendar",
+            "module": "src/components/calendar/calendar.js"
           }
         }
       ]
@@ -3658,7 +4335,7 @@
             },
             {
               "name": "--forgo-date-picker-bg-hover",
-              "default": "--forgo-row-bg-highlighted",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
@@ -4112,7 +4789,7 @@
             },
             {
               "name": "--forgo-date-picker-bg-hover",
-              "default": "--forgo-row-bg-highlighted",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
@@ -4535,7 +5212,7 @@
             },
             {
               "name": "--forgo-date-picker-bg-hover",
-              "default": "--forgo-row-bg-highlighted",
+              "default": "--forgo-hover-bg",
               "description": ""
             },
             {
@@ -4962,6 +5639,140 @@
           "declaration": {
             "name": "ForgoDrawer",
             "module": "src/components/drawer/drawer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/empty/empty.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoEmpty",
+          "tagName": "forgo-empty",
+          "customElement": true,
+          "summary": "What to show where there's nothing yet: say why, and what to do about it.",
+          "description": "<forgo-empty icon=\"folder\" heading=\"No recipes yet\">\n    The ones you save show up here.\n    <forgo-button slot=\"actions\" variant=\"solid\" intent=\"accent\">Add a recipe</forgo-button>\n  </forgo-empty>",
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "What isn't there."
+            },
+            {
+              "name": "heading-level",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "The heading's level, 1 to 6."
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "description": "An icon above it."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "sm for a panel or a list, lg for a whole page."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Why, or what will change it."
+            },
+            {
+              "name": "media",
+              "description": "A picture of your own instead of the icon."
+            },
+            {
+              "name": "actions",
+              "description": "Buttons."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "icon",
+              "description": "Around the icon or the picture."
+            },
+            {
+              "name": "heading",
+              "description": "The heading."
+            },
+            {
+              "name": "body",
+              "description": "Around the words."
+            },
+            {
+              "name": "actions",
+              "description": "The row of buttons."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-empty-body-fg",
+              "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-icon-fg",
+              "default": "--forgo-fg-muted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-icon-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-max-width",
+              "default": "44ch",
+              "description": ""
+            },
+            {
+              "name": "--forgo-empty-pad",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "slot-media",
+              "description": "There's a picture."
+            },
+            {
+              "name": "slot-default",
+              "description": "There are words."
+            },
+            {
+              "name": "slot-actions",
+              "description": "There are buttons."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-empty",
+          "declaration": {
+            "name": "ForgoEmpty",
+            "module": "src/components/empty/empty.js"
           }
         }
       ]
@@ -5533,9 +6344,24 @@
                 "text": "boolean"
               },
               "description": "Disabled."
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Busy: a ring takes the place of the icon, it keeps the focus, and presses do nothing."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Busy."
+            },
             {
               "kind": "field",
               "name": "pressed",
@@ -5677,6 +6503,11 @@
             {
               "name": "--forgo-icon-button-transition",
               "default": "--forgo-transition",
+              "description": ""
+            },
+            {
+              "name": "--forgo-spinner-duration",
+              "default": "700ms",
               "description": ""
             }
           ],
@@ -7826,6 +8657,187 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/pagination/pagination.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoPagination",
+          "tagName": "forgo-pagination",
+          "customElement": true,
+          "summary": "Pages of a long list.",
+          "description": "<forgo-pagination pages=\"20\" page=\"3\" link=\"/orders?page={page}\"></forgo-pagination>\n  <forgo-pagination total=\"240\" page-size=\"25\"></forgo-pagination>\n\nWith `link`, every page is a real link: it can be opened in a new tab, bookmarked and found by\nsearch engines. Without it they're buttons, and you listen for `change`.\n\nThe number of places stays the same from page to page, so \"next\" doesn't move from under the\npointer, and focus stays on what you pressed. Where it's narrow, \"3 of 20\" takes the place of\nthe numbers.",
+          "attributes": [
+            {
+              "name": "page",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The page you're on."
+            },
+            {
+              "name": "pages",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many there are."
+            },
+            {
+              "name": "total",
+              "type": {
+                "text": "number"
+              },
+              "description": "Or: how many things there are…"
+            },
+            {
+              "name": "page-size",
+              "type": {
+                "text": "number"
+              },
+              "default": "20",
+              "description": "…and how many go on a page."
+            },
+            {
+              "name": "link",
+              "type": {
+                "text": "string"
+              },
+              "description": "The address of a page, with {page} where its number goes."
+            },
+            {
+              "name": "siblings",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "How many pages to show on each side of the current one."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size on the shared control scale."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Can't be used, while a page loads say."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "page",
+              "type": {
+                "text": "number"
+              },
+              "description": "The page you're on."
+            },
+            {
+              "kind": "field",
+              "name": "pages",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many there are."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "description": "Another page was chosen (bubbles). Read `page`. With `link` too: preventDefault() keeps the browser from following it."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "nav",
+              "description": "The landmark."
+            },
+            {
+              "name": "page",
+              "description": "Each number."
+            },
+            {
+              "name": "previous",
+              "description": "The arrow back."
+            },
+            {
+              "name": "next",
+              "description": "The arrow on."
+            },
+            {
+              "name": "where",
+              "description": "\"3 of 20\", where it's narrow."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-pagination-align",
+              "default": "center",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-bg-hover",
+              "default": "--forgo-hover-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-bg-selected",
+              "default": "--forgo-row-bg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-fg",
+              "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-fg-selected",
+              "default": "--forgo-row-fg-selected",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-font-size",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-gap",
+              "default": "2px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-h",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pagination-radius",
+              "default": "--forgo-button-radius",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-pagination",
+          "declaration": {
+            "name": "ForgoPagination",
+            "module": "src/components/pagination/pagination.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/pin-input/pin-input.js",
       "declarations": [
         {
@@ -9582,6 +10594,109 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/skeleton/skeleton.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoSkeleton",
+          "tagName": "forgo-skeleton",
+          "customElement": true,
+          "summary": "The shape of what's coming, so the page doesn't jump when it arrives.",
+          "description": "<forgo-skeleton lines=\"3\"></forgo-skeleton>\n  <forgo-skeleton shape=\"circle\" width=\"40\"></forgo-skeleton>\n  <forgo-skeleton><h3>Any words as long as the real ones</h3></forgo-skeleton>\n\nAlone, it's lines, a circle or a box. Around something, it's exactly as big as that, and covers\nit until you add `loaded`: nothing moves. What's covered can't be seen, read out or reached.\n\nSay once that the whole part is loading, with aria-busy=\"true\" on what's around it: skeletons\nthemselves are silent. They stand still for people who want less motion.",
+          "attributes": [
+            {
+              "name": "shape",
+              "type": {
+                "text": "'text'|'box'|'circle'"
+              },
+              "default": "text",
+              "description": "What it stands for."
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Lines of text; the last of several is shorter."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Any CSS length, or a number of pixels."
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "string"
+              },
+              "description": "The same (a line is as high as the text around it)."
+            },
+            {
+              "name": "loaded",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "It's here: shows what's inside."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "loaded",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The same."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The real thing, or something as big."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "shape",
+              "description": "Each line, the circle or the box."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-skeleton-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-skeleton-duration",
+              "default": "1.6s",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "slot-default",
+              "description": "There's something inside."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-skeleton",
+          "declaration": {
+            "name": "ForgoSkeleton",
+            "module": "src/components/skeleton/skeleton.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/slider/slider.js",
       "declarations": [
         {
@@ -10024,6 +11139,91 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/spinner/spinner.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoSpinner",
+          "tagName": "forgo-spinner",
+          "customElement": true,
+          "summary": "Something is happening, and nobody knows how long it takes. (When you do know: forgo-progress.)",
+          "description": "<forgo-spinner label=\"Loading orders\"></forgo-spinner>\n  <forgo-spinner delay=\"300\"></forgo-spinner>\n\nIt takes the color of the text around it. Screen readers hear its label. With `delay`, a wait\nthat's over at once shows nothing. For people who want less motion it stands still.",
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "Loading",
+              "description": "What's going on, for screen readers."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'xs'|'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "As big as an icon of that size."
+            },
+            {
+              "name": "intent",
+              "type": {
+                "text": "'neutral'|'accent'|'success'|'warn'|'danger'|string"
+              },
+              "description": "A theme color instead of the text's own."
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "Any CSS color instead."
+            },
+            {
+              "name": "delay",
+              "type": {
+                "text": "number"
+              },
+              "description": "Milliseconds to wait before it shows."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "ring",
+              "description": "The ring."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-spinner-duration",
+              "default": "700ms",
+              "description": ""
+            },
+            {
+              "name": "--forgo-spinner-size",
+              "default": "size",
+              "description": ""
+            }
+          ],
+          "cssStates": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-spinner",
+          "declaration": {
+            "name": "ForgoSpinner",
+            "module": "src/components/spinner/spinner.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/splitter/splitter.js",
       "declarations": [
         {
@@ -10200,6 +11400,263 @@
           "declaration": {
             "name": "ForgoSplitter",
             "module": "src/components/splitter/splitter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/steps/step.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoStep",
+          "tagName": "forgo-step",
+          "customElement": true,
+          "summary": "One step of <forgo-steps>. The steps around it say whether it's done, current or still to come.",
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its name (or use the heading slot)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Something here needs another look."
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "string"
+              },
+              "description": "An icon instead of its number."
+            }
+          ],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "A few words more."
+            },
+            {
+              "name": "heading",
+              "description": "A link or a button of yours as the heading, to go back to it."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "mark",
+              "description": "The circle with the number."
+            },
+            {
+              "name": "heading",
+              "description": "The heading."
+            },
+            {
+              "name": "body",
+              "description": "Around the words."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-step-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-fg-current",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-font-size",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-gap",
+              "default": "24px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-line",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-line-done",
+              "default": "--forgo-accent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-line-width",
+              "default": "max(1px, var(--forgo-border-width, 1px))",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-bg",
+              "default": "transparent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-bg-done",
+              "default": "--forgo-accent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-border-current",
+              "default": "--forgo-accent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-border-width",
+              "default": "1.5px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-fg-current",
+              "default": "--forgo-accent-text",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-fg-done",
+              "default": "--forgo-accent-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-radius",
+              "default": "50%",
+              "description": ""
+            },
+            {
+              "name": "--forgo-step-mark-size",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "done",
+              "description": "Before the current one."
+            },
+            {
+              "name": "current",
+              "description": "The one you're at."
+            },
+            {
+              "name": "upcoming",
+              "description": "Still to come."
+            },
+            {
+              "name": "slot-default",
+              "description": "There are words."
+            },
+            {
+              "name": "slot-heading",
+              "description": "The heading is slotted."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-step",
+          "declaration": {
+            "name": "ForgoStep",
+            "module": "src/components/steps/step.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/steps/steps.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoSteps",
+          "tagName": "forgo-steps",
+          "customElement": true,
+          "summary": "Where you are in something that takes several steps: what's done, what's now, what's to come.",
+          "description": "<forgo-steps current=\"2\" aria-label=\"Checkout\">\n    <forgo-step heading=\"Basket\"></forgo-step>\n    <forgo-step heading=\"Address\">Where should it go?</forgo-step>\n    <forgo-step heading=\"Payment\"></forgo-step>\n  </forgo-steps>\n\nScreen readers hear a list, which step is current, and which are completed. To let people go\nback, make a step's heading a link or a button of yours:\n  <forgo-step><a slot=\"heading\" href=\"/basket\">Basket</a></forgo-step>\n\nIn a row where there's no room for all the headings, only the current one keeps its own.",
+          "attributes": [
+            {
+              "name": "current",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The step you're at, counted from 1. One more than there are: all done."
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal'|'vertical'"
+              },
+              "default": "horizontal",
+              "description": "A row, or a column with room for words."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The size of the numbers and the headings."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "number"
+              },
+              "description": "The same."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "The <forgo-step>s."
+            }
+          ],
+          "cssParts": [],
+          "cssProperties": [
+            {
+              "name": "--forgo-steps-gap",
+              "default": "12px",
+              "description": ""
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "narrow",
+              "description": "A row without room for every heading."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-steps",
+          "declaration": {
+            "name": "ForgoSteps",
+            "module": "src/components/steps/steps.js"
           }
         }
       ]

@@ -1,0 +1,64 @@
+<article data-tags="forgo-avatar, forgo-avatar-group" data-related="badge card skeleton">
+  <h1>Avatar</h1>
+  <p class="doc-lede">
+    A person, or anything with a name: their picture, or their initials on a color of their own. The same name gets the same color everywhere.
+  </p>
+
+  <template class="hero">
+<forgo-avatar-group size="lg" max="4" aria-label="On this project">
+  <forgo-avatar name="Ada Lovelace"></forgo-avatar>
+  <forgo-avatar name="Grace Hopper"></forgo-avatar>
+  <forgo-avatar name="Linus Torvalds"></forgo-avatar>
+  <forgo-avatar name="Radia Perlman"></forgo-avatar>
+  <forgo-avatar name="Alan Turing"></forgo-avatar>
+  <forgo-avatar name="Barbara Liskov"></forgo-avatar>
+</forgo-avatar-group>
+  </template>
+
+  <div class="playground" data-tag="forgo-avatar" data-attrs='{"name":"Ada Lovelace","size":"lg"}' data-controls='[{"attr":"icon","type":"icon"}]'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>With a picture</h3>
+      <p>The initials show until the picture is there, and stay if it never comes.</p>
+      <template>
+<forgo-avatar name="Sunny Day" src="./portrait.svg"></forgo-avatar>
+<forgo-avatar name="No Picture" src="missing.jpg"></forgo-avatar>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Who’s here</h3>
+      <p>A dot in the color of an intent. <code>status-label</code> says what it means to those who can’t see it.</p>
+      <template>
+<forgo-avatar name="Ada Lovelace" status="success" status-label="Online"></forgo-avatar>
+<forgo-avatar name="Grace Hopper" status="warn" status-label="Away"></forgo-avatar>
+<forgo-avatar name="Linus Torvalds" status="neutral" status-label="Offline"></forgo-avatar>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Beside the name</h3>
+      <p>A screen reader would hear the name twice, so hide the avatar from it.</p>
+      <template>
+<span style="display: inline-flex; align-items: center; gap: 8px">
+  <forgo-avatar name="Ada Lovelace" size="sm" aria-hidden="true"></forgo-avatar> Ada Lovelace
+</span>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Companies, teams and robots</h3>
+      <p>People are round; other things are square. An icon stands in where letters don’t fit.</p>
+      <template>
+<forgo-avatar shape="square" name="Forgo Bakery"></forgo-avatar>
+<forgo-avatar shape="square" name="Docs" color="#7c3aed" icon="folder"></forgo-avatar>
+<forgo-avatar icon="user"></forgo-avatar>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="display: flex; gap: 6px"><forgo-avatar name="Ada Lovelace"></forgo-avatar><forgo-avatar name="Grace Hopper"></forgo-avatar></div>
+    </template>
+    <style data-look="Poster">--forgo-avatar-radius: 0px;</style>
+  </section>
+</article>

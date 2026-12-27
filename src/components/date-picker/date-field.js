@@ -22,9 +22,10 @@ import { revealIn } from '../../shared/scroll.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { Typeahead } from '../../shared/typeahead.js';
 import { openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
-import { GRANULARITIES, addDays, addMonths, atLeast, civil, compare, daysInMonth, formatISO, nowIn, parseISO, sameDay, step, toCivil, toInstant, truncate, validZone, weekday, zoneLabel } from '../../shared/datetime.js';
+import { GRANULARITIES, addMonths, atLeast, civil, compare, daysInMonth, formatISO, nowIn, parseISO, step, toCivil, toInstant, truncate, validZone, weekday, zoneLabel } from '../../shared/datetime.js';
 import { dateOrder, formatDate, segmentAt, segments, widestDates, knownLocale } from '../../shared/date-format.js';
 import { parseLoose, splitRange } from '../../shared/date-parse.js';
+import { CalendarPanel, calendarStyles, firstDayOf } from '../../shared/calendar-panel.js';
 import { dateStyles } from './date-styles.js';
 
 const JOIN = ' – ';
@@ -54,7 +55,7 @@ export const DATE_ATTRS = ['value', 'min', 'max', 'format', 'granularity', 'rang
 export class DateField extends FormControl {
   constructor() {
     super();
-    const root = this.createShadow([popupStyles, dateStyles]);
+    const root = this.createShadow([popupStyles, calendarStyles, dateStyles]);
     const id = uid('dp');
     root.innerHTML = // tenet-ok: static template; only the internal id is interpolated
       `<div class="control" part="control">` +
@@ -64,25 +65,27 @@ export class DateField extends FormControl {
       `</div>` +
       `<span class="sr" id="${id}-fmt"></span><span class="sr live" role="status"></span>` +
       `<div class="preview" part="preview" aria-hidden="true"></div>` +
-      `<div class="dialog joins-field" part="dialog" role="dialog" aria-modal="true" aria-labelledby="${id}-heading">` +
+      `<div class="dialog joins-field" part="dialog" role="dialog" aria-modal="true">` +
         `<div class="presets" part="presets" role="group" aria-label="Shortcuts" hidden></div>` +
-        `<div class="main">` +
-          `<div class="head">` +
-            `<button class="prev" part="prev" type="button"></button>` +
-            `<h2 class="heading" part="heading" id="${id}-heading" aria-live="polite"><button class="jump" type="button"></button></h2>` +
-            `<button class="next" part="next" type="button"></button>` +
-          `</div>` +
-          `<div class="grids"></div>` +
-        `</div>` +
+        `<div class="main"></div>` +
         `<div class="times" part="times" hidden></div>` +
       `</div>`;
     const q = s => root.querySelector(s);
     this._control = q('.control'); this._box = q('.box'); this._field = q('.field'); this._zoneEl = q('.zone'); this._btn = q('.open-btn');
     this._desc = q('.sr'); this._live = q('.live'); this._previewEl = q('.preview'); this._dialog = q('.dialog');
-    this._presetsEl = q('.presets'); this._main = q('.main'); this._jump = q('.jump'); this._heading = q('.heading'); this._grids = q('.grids'); this._times = q('.times');
+    this._presetsEl = q('.presets'); this._main = q('.main'); this._times = q('.times');
     this._btn.innerHTML = renderIcon(this.constructor.kind === 'time' ? 'clock' : 'calendar'); // tenet-ok: registry SVG
-    q('.prev').innerHTML = renderIcon('chevron-left'); // tenet-ok: registry SVG
-    q('.next').innerHTML = renderIcon('chevron-right'); // tenet-ok: registry SVG
+    this._cal = new CalendarPanel(this._main, {
+      config: () => {
+        const { granularity, range, clock, locale, min, max } = this._cfg;
+        return { granularity: clock ? 'day' : granularity, range, months: range && innerWidth > 640 ? 2 : 1, locale, min, max, today: this._today, firstDay: firstDayOf(this.getAttribute('first-day'), locale), rtl: isRtl(this) };
+      },
+      chosen: () => this._sel,
+      blocked: iso => !!this._disabledDate?.(iso),
+      pick: (ends, byKey) => this._pickDays(ends, byKey),
+      began: c => { this._live.textContent = `${formatDate(c, 'full', { locale: this._cfg.locale })}. Now choose the end.`; },
+    });
+    this._dialog.setAttribute('aria-labelledby', this._cal.id);
     this._sel = [null, null];
     this._text = '';
     this._typed = new Typeahead({ timeout: 900, cycle: false });
@@ -101,15 +104,9 @@ export class DateField extends FormControl {
     this._field.addEventListener('keydown', e => this._onFieldKey(e));
     this._btn.addEventListener('click', () => this.toggle());
     this._btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' && !this.open) { e.preventDefault(); this.show(); } });
-    q('.prev').addEventListener('click', () => this._page(-1));
-    q('.next').addEventListener('click', () => this._page(1));
-    this._jump.addEventListener('click', () => this._zoomOut());
     this._dialog.addEventListener('keydown', e => {
       if (e.key === 'Escape' || (e.key === 'ArrowUp' && e.altKey)) { e.preventDefault(); e.stopPropagation(); this.hide(); } else wrapTab(e, this._dialog);
     });
-    this._grids.addEventListener('keydown', e => { if (!e.defaultPrevented && !e.altKey) this._onGridKey(e); });
-    this._grids.addEventListener('click', e => { const c = this._cellAt(e); if (c) this._pick(c); });
-    for (const type of ['pointerover', 'focusin']) this._grids.addEventListener(type, e => { const c = this._cellAt(e); if (c && this._from) this._paintRange(this._from, c); });
     this._times.addEventListener('click', e => { const t = e.target.closest('.time'); if (t && t.getAttribute('aria-disabled') !== 'true') this._pickTime(+t.parentElement.dataset.end, t.dataset.time); });
     this._times.addEventListener('keydown', e => this._onTimeKey(e));
     this._presetsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this._usePreset(b.textContent); });
@@ -245,18 +242,16 @@ export class DateField extends FormControl {
   show() {
     if (!this._built || isDisabled(this) || this.open) return;
     this._hint.close();
-    this._from = null;
+    this._cal.from = null;
     this._opener = this.shadowRoot.activeElement === this._field ? this._field : this._btn;      // where closing goes back to
-    const { granularity, days } = this._cfg;
-    this._view = !days ? null : granularity === 'year' ? 'years' : granularity === 'month' ? 'months' : 'days';
-    this._focus = this._clamp(dayOf(this._sel[0] || this._today));
-    this._anchor = this._focus;
+    const { days } = this._cfg;
+    this._cal.open(this._sel[0] || this._today);
     this._renderPanel();
     this._floating.open();
     this._dismiss.enable();
     this._btn.setAttribute('aria-expanded', 'true');
     this._scrollTimes();
-    if (days) this._focusCell(); else this._focusTime(0);
+    if (days) this._cal.focus(); else this._focusTime(0);
   }
 
   /** @param {{ restoreFocus?: boolean }} [opts] */
@@ -265,7 +260,7 @@ export class DateField extends FormControl {
     this._floating.close();
     this._dismiss.disable();
     this._btn.setAttribute('aria-expanded', 'false');
-    this._from = null;
+    this._cal.from = null;
     if (this._cfg.range && !this._sel[0] !== !this._sel[1]) this._sel = [null, null];      // half a range isn't one
     if (restoreFocus) this._opener.focus();
     this._commit();
@@ -280,7 +275,7 @@ export class DateField extends FormControl {
     this._sel = ok ? this._order([read[0], read[1] ?? null]) : [null, null];
     this._text = this._field.value = ok ? this._display() : t;
     this._sync();
-    if (this.open) { this._focus = this._clamp(dayOf(this._sel[0] || this._focus)); this._renderPanel(); }
+    if (this.open) { if (this._sel[0]) this._cal.at = this._cal.clamp(dayOf(this._sel[0])); this._renderPanel(); }
   }
 
   _choose(sel) {
@@ -292,11 +287,6 @@ export class DateField extends FormControl {
   _blocked(c) {
     const { min, max, kind } = this._cfg;
     return !!((min && compare(c, min) < 0) || (max && compare(c, max) > 0) || (kind !== 'time' && this._disabledDate?.(key(c))));
-  }
-  _clamp(c) {
-    const { min, max } = this._cfg;
-    if (min && compare(c, dayOf(min)) < 0) return dayOf(min);
-    return max && compare(c, dayOf(max)) > 0 ? dayOf(max) : c;
   }
 
   _sync() {
@@ -338,7 +328,7 @@ export class DateField extends FormControl {
       this._previewEl.textContent = this._live.textContent = words;
       if (this._hint.isOpen) this._hint.reposition(); else this._hint.open();
     } else { this._hint.close(); this._live.textContent = ''; }
-    if (this.open && sel) { this._focus = this._anchor = this._clamp(dayOf(sel[0])); this._renderPanel(); }
+    if (this.open && sel) { this._cal.at = this._cal.anchor = this._cal.clamp(dayOf(sel[0])); this._renderPanel(); }
   }
 
   /* accept what's there: written the standard way, one change event */
@@ -434,7 +424,7 @@ export class DateField extends FormControl {
     const { days, clock, range } = this._cfg;
     this._renderPresets();
     this._main.hidden = !days;
-    if (days) this._renderGrids();
+    if (days) { this._cal.refresh(); this._cal.render(); }
     this._times.hidden = !clock;
     if (clock) this._renderTimes();
     if (!days) { this._dialog.removeAttribute('aria-labelledby'); this._dialog.setAttribute('aria-label', range ? 'Choose times' : 'Choose a time'); }
@@ -461,186 +451,14 @@ export class DateField extends FormControl {
     this.hide();
   }
 
-  /* one month — two for a range where there's room — or twelve months, or twelve years */
-  _renderGrids() {
-    const { locale, range } = this._cfg, a = this._anchor;
-    const two = this._view === 'days' && range && innerWidth > 640;
-    this._months = two ? 2 : 1;
-    if (two) { const m = (this._focus.y - a.y) * 12 + this._focus.mo - a.mo; if (m < 0 || m > 1) this._anchor = this._focus; } else this._anchor = this._focus;
-    const first = { ...this._anchor, d: 1 };
-    const title = c => formatDate(c, 'MMMM yyyy', { locale });
-    const from = first.y - (first.y % 12);
-    this._jump.textContent = this._view === 'days' ? (two ? `${title(first)} – ${title(addMonths(first, 1))}` : title(first)) : this._view === 'months' ? String(first.y) : `${from} – ${from + 11}`;
-    const what = { days: 'month', months: 'year', years: '12 years' }[this._view];
-    this._jump.setAttribute('aria-label', this._jump.textContent);
-    this._jump.disabled = this._view === 'years';
-    this.shadowRoot.querySelector('.prev').setAttribute('aria-label', `Previous ${what}`);
-    this.shadowRoot.querySelector('.next').setAttribute('aria-label', `Next ${what}`);
-    this._grids.classList.toggle('wide', this._view !== 'days');
-    this._grids.replaceChildren(...(this._view === 'days' ? Array.from({ length: this._months }, (_, i) => this._monthGrid(addMonths(first, i)))
-      : [this._bigGrid(this._view === 'months' ? Array.from({ length: 12 }, (_, i) => civil({ y: first.y, mo: i + 1, d: 1 })) : Array.from({ length: 12 }, (_, i) => civil({ y: from + i, mo: 1, d: 1 })))]));
-    this._paintRange(...(this._from ? [this._from, null] : this._sel));
-  }
-
-  _table(label) {
-    const t = document.createElement('table');
-    t.setAttribute('role', 'grid');
-    t.setAttribute('part', 'grid');
-    t.setAttribute('aria-label', label);
-    if (this._cfg.range) t.setAttribute('aria-multiselectable', 'true');
-    return t;
-  }
-
-  _cell(row, c, text, label, current) {
-    const td = row.insertCell();
-    td.className = 'day';
-    td.setAttribute('part', 'day');
-    td.dataset.date = key(c);
-    td.textContent = text;
-    td.setAttribute('aria-label', label);
-    td.setAttribute('aria-selected', 'false');
-    td.tabIndex = this._sameCell(c, this._focus) ? 0 : -1;
-    if (current) td.setAttribute('aria-current', 'date');
-    if (this._cellBlocked(c)) td.setAttribute('aria-disabled', 'true');
-  }
-
-  /* cells stand for a day, a month or a year, by the view */
-  _unit() { return this._view === 'days' ? 'day' : this._view === 'months' ? 'month' : 'year'; }
-  _sameCell(a, b) { return !!a && !!b && key(truncate(a, this._unit())) === key(truncate(b, this._unit())); }
-  _cellBlocked(c) {
-    const { min, max } = this._cfg, u = this._unit();
-    if ((min && compare(truncate(c, u), truncate(min, u)) < 0) || (max && compare(truncate(c, u), truncate(max, u)) > 0)) return true;
-    return u === 'day' && !!this._disabledDate?.(key(c));
-  }
-
-  _firstDay() {
-    const attr = this.getAttribute('first-day');
-    if (attr != null && /^[0-6]$/.test(attr)) return +attr;
-    try {
-      const l = new Intl.Locale(this._cfg.locale), info = l.getWeekInfo?.() ?? l.weekInfo;
-      if (info?.firstDay) return info.firstDay % 7;     // Intl: 1 = Monday … 7 = Sunday
-    } catch { /* unsupported */ }
-    return 0;
-  }
-
-  _monthGrid(first) {
-    const { locale } = this._cfg, start = this._firstDay(), now = this._today;
-    const table = this._table(formatDate(first, 'MMMM yyyy', { locale }));
-    const head = table.createTHead().insertRow();
-    for (let i = 0; i < 7; i++) {
-      const ref = civil({ y: 2024, mo: 1, d: 7 + ((start + i) % 7) });         // 2024-01-07 is a Sunday
-      const th = document.createElement('th');
-      th.scope = 'col';
-      th.abbr = formatDate(ref, 'EEEE', { locale });
-      th.textContent = formatDate(ref, 'EEE', { locale });
-      head.append(th);
-    }
-    const body = table.createTBody();
-    let row = body.insertRow();
-    for (let i = (weekday(first) - start + 7) % 7; i > 0; i--) row.insertCell();
-    for (let d = 1; d <= daysInMonth(first.y, first.mo); d++) {
-      if (row.cells.length === 7) row = body.insertRow();
-      const c = { ...first, d };
-      this._cell(row, c, String(d), formatDate(c, 'full', { locale }), sameDay(c, now));
-    }
-    while (row.cells.length < 7) row.insertCell();
-    return table;
-  }
-
-  _bigGrid(cells) {
-    const { locale } = this._cfg, months = this._view === 'months', now = this._today;
-    const body = this._table(this._jump.textContent).createTBody();
-    let row;
-    cells.forEach((c, i) => {
-      if (i % 3 === 0) row = body.insertRow();
-      this._cell(row, c, months ? formatDate(c, 'MMM', { locale }) : String(c.y), formatDate(c, months ? 'MMMM yyyy' : 'yyyy', { locale }), this._sameCell(c, now));
-    });
-    return body.parentNode;
-  }
-
-  /* selected cells, updated in place: an unfinished range follows the pointer */
-  _paintRange(a, b) {
-    const u = this._unit(), at = c => c && key(truncate(c, u));
-    let from = at(a), to = at(b);
-    if (from && to && from > to) [from, to] = [to, from];
-    for (const td of this._grids.querySelectorAll('.day')) {
-      const d = td.dataset.date, isFrom = d === from, isTo = d === (to || from), mid = !!to && d > from && d < to;
-      td.classList.toggle('from', isFrom); td.classList.toggle('to', isTo); td.classList.toggle('mid', mid); td.classList.toggle('edge', isFrom || isTo);
-      td.setAttribute('aria-selected', String(isFrom || isTo || mid));
-    }
-  }
-
-  _cellAt(e) {
-    const td = e.target.closest?.('td[data-date]');
-    return td && td.getAttribute('aria-disabled') !== 'true' ? civil(parseISO(td.dataset.date)) : null;
-  }
-
-  _pick(c, byKey = false) {
-    const { granularity, clock, range } = this._cfg, unit = this._unit();
-    if (this._cellBlocked(c)) return;
-    /* a month or a year on the way to a day: go in */
-    if (unit !== (clock ? 'day' : granularity)) {
-      this._view = unit === 'year' ? 'months' : 'days';
-      this._focus = this._anchor = this._clamp({ ...this._focus, ...(unit === 'year' ? { y: c.y } : { y: c.y, mo: c.mo }), d: 1 });
-      this._renderGrids();
-      this._focusCell();
-      return;
-    }
-    const withTime = (day, old) => (clock && old ? { ...day, h: old.h, mi: old.mi, s: old.s, ns: old.ns } : day);
-    if (range && !this._from) {
-      this._from = this._focus = c;
-      this._renderGrids();
-      this._focusCell();
-      this._live.textContent = `${formatDate(c, 'full', { locale: this._cfg.locale })}. Now choose the end.`;
-      return;
-    }
-    const [x, y] = range ? (compare(this._from, c) <= 0 ? [this._from, c] : [c, this._from]) : [c, null];
-    this._from = null;
+  /* the calendar's days, each keeping the time it had */
+  _pickDays([x, y], byKey) {
+    const { clock } = this._cfg, withTime = (day, old) => (clock && old ? { ...day, h: old.h, mi: old.mi, s: old.s, ns: old.ns } : day);
     this._choose([withTime(x, this._sel[0]), y && withTime(y, this._sel[1])]);
     /* with a clock there's a time to pick too: stay open */
     if (!clock) { this.hide(); return; }
-    this._focus = c;
     this._renderPanel();
-    if (byKey) this._focusTime(0); else this._focusCell();
-  }
-
-  /* ── moving around the calendar ── */
-  _focusCell() { this._grids.querySelector('td[tabindex="0"]')?.focus(); }
-
-  _page(dir) {
-    const months = this._view === 'days' ? dir : this._view === 'months' ? 12 * dir : 144 * dir;
-    this._focus = this._clamp(addMonths(this._focus, months));
-    this._anchor = this._months === 2 ? addMonths(this._anchor, dir) : this._focus;
-    if (this._months === 2) this._focus = this._clamp({ ...this._anchor, d: Math.min(this._focus.d, daysInMonth(this._anchor.y, this._anchor.mo)) });
-    this._renderGrids();
-  }
-
-  _zoomOut() {
-    this._view = this._view === 'days' ? 'months' : 'years';
-    this._renderGrids();
-    this._focusCell();
-  }
-
-  _onGridKey(e) {
-    const f = this._focus, days = this._view === 'days', rtl = isRtl(this) ? -1 : 1;
-    const by = n => (days ? addDays(f, n) : addMonths(f, n * (this._view === 'months' ? 1 : 12)));
-    const across = days ? 7 : 3;
-    const dow = days ? (weekday(f) - this._firstDay() + 7) % 7 : (this._view === 'months' ? f.mo - 1 : f.y) % 3;
-    const page = days ? (e.shiftKey ? 12 : 1) : this._view === 'months' ? 12 : 144;
-    const next = {
-      ArrowRight: () => by(rtl), ArrowLeft: () => by(-rtl), ArrowDown: () => by(across), ArrowUp: () => by(-across),
-      Home: () => by(-dow), End: () => by(across - 1 - dow), PageUp: () => addMonths(f, -page), PageDown: () => addMonths(f, page),
-    }[e.key];
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._pick(f, true); return; }
-    if (!next) return;
-    e.preventDefault();
-    this._focus = this._clamp(next());
-    const there = this._grids.querySelector(`td[data-date="${key(truncate(this._focus, this._unit()))}"]`);
-    if (there) {
-      for (const td of this._grids.querySelectorAll('td[tabindex="0"]')) td.tabIndex = -1;
-      there.tabIndex = 0;
-    } else this._renderGrids();
-    this._focusCell();
+    if (byKey) this._focusTime(0); else this._cal.focus();
   }
 
   /* ── times ── */
@@ -692,7 +510,7 @@ export class DateField extends FormControl {
 
   _pickTime(end, time) {
     const { kind, range } = this._cfg, [h, mi] = time.split(':').map(Number);
-    const day = kind === 'time' ? civil({}) : dayOf(this._sel[end] || this._sel[0] || this._focus);
+    const day = kind === 'time' ? civil({}) : dayOf(this._sel[end] || this._sel[0] || this._cal.at);
     const next = [...this._sel];
     next[end] = { ...day, h, mi, s: 0, ns: 0 };
     if (range && !next[1 - end]) {
@@ -719,7 +537,7 @@ export class DateField extends FormControl {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       const to = +o.parentElement.dataset.end + ((e.key === 'ArrowRight') === !isRtl(this) ? 1 : -1);
       e.preventDefault();
-      if (to < 0 && this._cfg.days) this._focusCell(); else this._focusTime(to);
+      if (to < 0 && this._cfg.days) this._cal.focus(); else this._focusTime(to);
       return;
     }
     const list = [...o.parentElement.children].filter(x => !x.hasAttribute('aria-disabled')), at = list.indexOf(o);

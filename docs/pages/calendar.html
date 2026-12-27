@@ -1,0 +1,80 @@
+<article data-tags="forgo-calendar" data-related="date-picker datetime-picker">
+  <h1>Calendar</h1>
+  <p class="doc-lede">
+    Always there, with the days that matter marked. Choose one day, several, or a range. In a form, a
+    <a href="?name=date-picker">date picker</a> takes less room and can be typed in.
+  </p>
+
+  <template class="hero">
+<forgo-calendar id="bakery" value="2026-10-08" min="2026-10-01" locale="en-US" aria-label="Pick up on"></forgo-calendar>
+<output id="when"></output>
+<script type="module">
+  const calendar = document.getElementById('bakery'), when = document.getElementById('when');
+  calendar.marks = {
+    '2026-10-09': 'Rye bread day',
+    '2026-10-16': 'Rye bread day',
+    '2026-10-26': { label: 'Closed', intent: 'danger' },
+  };
+  calendar.disabledDate = iso => iso === '2026-10-26' || new Date(`${iso}T12:00`).getDay() === 0;
+  const say = () => { when.textContent = calendar.marks[calendar.value] ?? 'Sourdough, as always'; };
+  calendar.addEventListener('change', say);
+  say();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-calendar" data-attrs='{"value":"2026-10-08","aria-label":"Day"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>A range, over two months</h3>
+      <p>Where there isn’t room for as many <code>months</code> as you ask for, it shows fewer.</p>
+      <template>
+<forgo-calendar range months="2" value="2026-10-28/2026-11-03" aria-label="Your stay"></forgo-calendar>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Several days</h3>
+      <p>Choosing a day again takes it away. A form gets one entry for each.</p>
+      <template>
+<forgo-calendar multiple value="2026-10-06,2026-10-08,2026-10-13" aria-label="Days off"></forgo-calendar>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Marks that load as you go</h3>
+      <p><code>month-change</code> says which month is on show, so you only fetch what’s seen.</p>
+      <template>
+<forgo-calendar id="load" value="2026-10-08" aria-label="Day"></forgo-calendar>
+<script type="module">
+  const calendar = document.getElementById('load');
+  const fetchMarks = async month => ({ [`${month}-05`]: 'Market', [`${month}-19`]: 'Market' });
+  const load = async () => { calendar.marks = await fetchMarks(calendar.month); };
+  calendar.addEventListener('month-change', load);
+  load();
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Inside something else</h3>
+      <p><code>variant="ghost"</code> leaves out its own panel.</p>
+      <template>
+<forgo-card heading="Pick a day"><forgo-calendar variant="ghost" aria-label="Day"></forgo-calendar></forgo-card>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <p>It shares its days with the date pickers, so <code>--forgo-date-picker-*</code> sets them all.</p>
+    <template><forgo-calendar value="2026-10-08" aria-label="Day" style="--forgo-date-picker-day-size: 22px"></forgo-calendar></template>
+    <style data-look="Round">--forgo-date-picker-day-radius: 99px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td>The arrows<td>By day and week
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd><td>The first or last day of the week
+      <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd><td>The month before or after. With <kbd>Shift</kbd>, the year
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>Chooses the day
+      <tr><td><kbd>Esc</kbd><td>Halfway through a range, gives up on it
+    </table>
+  </section>
+</article>

@@ -93,6 +93,8 @@ const PAGE = `
   <forgo-nav aria-label="Pages"><a href="#1" aria-current="page">Here</a><a href="#2">There</a><forgo-nav-group heading="More"><a href="#3">Three</a></forgo-nav-group><forgo-nav-group heading="Folds" collapsible open><a href="#4">Four</a></forgo-nav-group></forgo-nav>
   <forgo-nav aria-label="Parts" variant="ghost"><a href="#1" aria-current="location">Here</a><a href="#2">There</a></forgo-nav>
   <forgo-form-field label="Email" hint="Only for receipts" error="Something’s missing" optional="optional" count><forgo-input value="ada" maxlength="20"></forgo-input></forgo-form-field>
+  <forgo-pagination pages="9" page="3"></forgo-pagination><forgo-breadcrumbs><a href="#a">Home</a><span>Page</span></forgo-breadcrumbs><forgo-steps current="2" aria-label="S"><forgo-step heading="Typography"></forgo-step><forgo-step heading="Pages">Gypsy</forgo-step><forgo-step heading="Jargon"></forgo-step></forgo-steps>
+  <forgo-empty heading="Nothing yet" icon="folder">Words</forgo-empty><forgo-avatar name="Ada Lovelace"></forgo-avatar><forgo-calendar aria-label="C" value="2026-03-10" locale="en-US"></forgo-calendar>
   <forgo-checkbox checked>Yes</forgo-checkbox><forgo-switch checked>On</forgo-switch>`;
 const POPUPS = {
   select: [`<forgo-select aria-label="s" value="b">${OPT}</forgo-select>`, inner('.forgo-combo-dropdown'), h => h.shadowRoot.querySelectorAll('[role=option]')],

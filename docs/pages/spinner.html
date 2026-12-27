@@ -1,0 +1,67 @@
+<article data-tags="forgo-spinner" data-related="progress skeleton button">
+  <h1>Spinner</h1>
+  <p class="doc-lede">
+    Says that something is happening when nobody knows how long it takes. When you do know, use a <a href="?name=progress">progress bar</a>.
+  </p>
+
+  <template class="hero">
+<p style="display: flex; align-items: center; gap: 10px; margin: 0">
+  <forgo-spinner label="Looking for tables"></forgo-spinner> Looking for a table for four…
+</p>
+  </template>
+
+  <div class="playground" data-tag="forgo-spinner" data-attrs='{"size":"lg"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>In a button</h3>
+      <p>
+        Buttons have it built in: <code>loading</code> keeps the button’s width and its focus, and pressing it again does nothing. So nobody
+        pays twice.
+      </p>
+      <template>
+<forgo-button id="pay" variant="solid" intent="accent">Pay €21</forgo-button>
+<forgo-icon-button id="sync" icon="redo" label="Refresh" variant="outline"></forgo-icon-button>
+<script type="module">
+  for (const id of ['pay', 'sync']) {
+    const button = document.getElementById(id);
+    button.addEventListener('click', async () => {
+      button.loading = true;
+      await new Promise(done => setTimeout(done, 1500)); // your fetch() goes here
+      button.loading = false;
+    });
+  }
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Only when it takes a while</h3>
+      <p>Something that flashes past is worse than nothing. <code>delay</code> waits before showing it.</p>
+      <template>
+<forgo-button id="again" size="sm">Load for two seconds</forgo-button>
+<span id="wait"></span>
+<script type="module">
+  document.getElementById('again').addEventListener('click', () => {
+    const spot = document.getElementById('wait');
+    spot.innerHTML = '<forgo-spinner delay="500"></forgo-spinner>';
+    setTimeout(() => { spot.textContent = 'Done.'; }, 2000);
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>The color of what’s around it</h3>
+      <p>It takes the text’s color. An <code>intent</code> gives it one of its own.</p>
+      <template>
+<span style="color: var(--forgo-fg-muted)"><forgo-spinner></forgo-spinner> Quiet</span>
+<forgo-spinner intent="accent"></forgo-spinner>
+<forgo-spinner intent="danger"></forgo-spinner>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template><forgo-spinner size="lg" intent="accent"></forgo-spinner></template>
+    <style data-look="Terminal">--forgo-spinner-duration: 1.6s;</style>
+  </section>
+</article>

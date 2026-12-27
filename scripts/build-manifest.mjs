@@ -102,7 +102,7 @@ function familyModules(file, text, seen = new Set([file])) {
   const out = [];
   for (const p of relativeImports(file, text)) {
     if (seen.has(p) || !fs.existsSync(p) || /[\\/](base|registry)\.js$/.test(p)) continue;
-    if (!/src[\\/](components|shared[\\/](menu-panel|tip)\.js)/.test(p)) continue;
+    if (!/src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p)) continue;
     seen.add(p);
     const t = read(p);
     if (tagsOf(blank(t)).length) continue;
@@ -148,7 +148,7 @@ function cssVarsFor(file, seen = new Set()) {
   const text = read(file);
   const own = parseVars(blank(text)).map(v => v.name);
   const fam = relativeImports(file, text)
-    .filter(p => /src[\\/](components|shared[\\/](menu-panel|tip)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p))
+    .filter(p => /src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p))
     .filter(p => !tagsOf(blank(read(p))).length)            // family modules, not other elements
     .flatMap(p => cssVarsFor(p, seen));
   return uniq([...own, ...fam]);
@@ -197,7 +197,7 @@ const familyFiles = (file, seen = new Set()) => {
   if (seen.has(file) || !fs.existsSync(file)) return seen;
   seen.add(file);
   for (const p of relativeImports(file, read(file))) {
-    if (/src[\\/](components|shared[\\/](menu-panel|tip)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p) && !tagsOf(blank(read(p))).length) familyFiles(p, seen);
+    if (/src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p) && !tagsOf(blank(read(p))).length) familyFiles(p, seen);
   }
   return seen;
 };

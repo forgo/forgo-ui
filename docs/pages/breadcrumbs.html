@@ -1,0 +1,64 @@
+<article data-tags="forgo-breadcrumbs" data-related="nav tabs pagination">
+  <h1>Breadcrumbs</h1>
+  <p class="doc-lede">
+    Where this page sits, and the way back up. The links are your own, so they work before any script.
+  </p>
+
+  <template class="hero">
+<forgo-breadcrumbs>
+  <a href="#home">Home</a>
+  <a href="#recipes">Recipes</a>
+  <a href="#bread">Bread</a>
+  <span>Sourdough</span>
+</forgo-breadcrumbs>
+  </template>
+
+  <div class="playground" data-tag="forgo-breadcrumbs" data-attrs='{}' data-style="width: 300px"
+       data-content='<a href="#home">Home</a><a href="#recipes">Recipes</a><a href="#bread">Bread</a><span>Sourdough</span>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Without room for all of them</h3>
+      <p>The middle ones go into a menu behind the dots. The first and the last stay. Drag the line.</p>
+      <template>
+<forgo-splitter value="60" label="Width of the breadcrumbs" style="height: 60px; width: 100%">
+  <div slot="start" style="padding: 16px">
+    <forgo-breadcrumbs>
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#kitchen">Kitchen</a>
+      <a href="#pans">Pots and pans</a>
+      <span>Dutch oven</span>
+    </forgo-breadcrumbs>
+  </div>
+  <div slot="end"></div>
+</forgo-splitter>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Another separator</h3>
+      <p>Any text will do. Screen readers don’t hear it.</p>
+      <template>
+<forgo-breadcrumbs separator="/">
+  <a href="#src">src</a>
+  <a href="#components">components</a>
+  <span>breadcrumbs.js</span>
+</forgo-breadcrumbs>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template><forgo-breadcrumbs><a href="#home">Home</a><span>Bread</span></forgo-breadcrumbs></template>
+    <style data-look="Terminal">--forgo-breadcrumbs-gap: 10px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>The next link, or the dots
+      <tr><td><kbd>Enter</kbd><td>Follows the link; on the dots, opens their menu
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>In the menu, from page to page
+      <tr><td><kbd>Esc</kbd><td>Closes the menu
+    </table>
+  </section>
+</article>

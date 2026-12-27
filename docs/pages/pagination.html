@@ -1,0 +1,58 @@
+<article data-tags="forgo-pagination" data-related="nav breadcrumbs">
+  <h1>Pagination</h1>
+  <p class="doc-lede">
+    Pages of a long list, as real links or as buttons. “Next” stays under the pointer from page to page.
+  </p>
+
+  <template class="hero">
+<forgo-pagination id="orders" pages="20" page="6" style="width: 100%"></forgo-pagination>
+<output id="on"></output>
+<script type="module">
+  const pages = document.getElementById('orders'), on = document.getElementById('on');
+  const say = () => { on.textContent = `Orders ${pages.page * 25 - 24} to ${pages.page * 25}`; };
+  pages.addEventListener('change', say);
+  say();
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-pagination" data-attrs='{"pages":20,"page":6}' data-style="width: 100%"></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Links</h3>
+      <p>
+        With <code>link</code>, every page has an address: it opens in a new tab, can be bookmarked, and search engines find it. In an app,
+        <code>preventDefault()</code> on <code>change</code> and load it yourself.
+      </p>
+      <template>
+<forgo-pagination pages="12" page="3" link="#orders-{page}" style="width: 100%"></forgo-pagination>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Counted for you</h3>
+      <p>Say how many there are, and how many go on a page.</p>
+      <template>
+<forgo-pagination total="118" page-size="25" style="width: 100%"></forgo-pagination>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Narrow</h3>
+      <p>Words take the place of the numbers.</p>
+      <template>
+<forgo-pagination pages="20" page="6" style="width: 220px"></forgo-pagination>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template><forgo-pagination pages="5" page="2" style="width: 100%"></forgo-pagination></template>
+    <style data-look="Round">--forgo-pagination-gap: 4px;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>The next page number, or arrow
+      <tr><td><kbd>Enter</kbd><td>Goes there; the focus stays on it
+    </table>
+  </section>
+</article>

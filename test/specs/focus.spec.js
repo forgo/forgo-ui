@@ -20,7 +20,8 @@ const PAGE = [
   '<forgo-tabs-line value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line>', '<forgo-tabs-box value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-box>', '<forgo-tabs-folder value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-folder>',
   '<forgo-tabs-line value="a"><forgo-tab value="a" panel="focus-panel">A</forgo-tab></forgo-tabs-line><div class="cuts" style="overflow:auto"><div id="focus-panel">Only words</div></div>',
   '<forgo-tree aria-label="t"><forgo-tree-item selected>One</forgo-tree-item><forgo-tree-item>Two</forgo-tree-item></forgo-tree>', '<forgo-accordion variant="outline"><forgo-accordion-item heading="H">B</forgo-accordion-item></forgo-accordion>',
-  '<forgo-nav aria-label="n"><a href="#1" aria-current="page">Here</a><a href="#2">There</a><forgo-nav-group heading="F" collapsible open><a href="#3">Three</a></forgo-nav-group></forgo-nav>', '<forgo-card linked><a slot="header" href="#c">Card</a>Words</forgo-card>',
+  '<forgo-nav aria-label="n"><a href="#1" aria-current="page">Here</a><a href="#2">There</a><forgo-nav-group heading="F" collapsible open><a href="#3">Three</a></forgo-nav-group></forgo-nav>', '<forgo-pagination pages="9" page="3"></forgo-pagination>', '<forgo-breadcrumbs><a href="#a">Home</a><span>Page</span></forgo-breadcrumbs>', '<forgo-calendar aria-label="C" value="2026-03-10"></forgo-calendar>',
+  '<forgo-card linked><a slot="header" href="#c">Card</a>Words</forgo-card>',
   '<forgo-splitter label="s" style="height:60px"><div slot="start">a</div><div slot="end">b</div></forgo-splitter>', '<forgo-tooltip text="tip"></forgo-tooltip>', '<forgo-prose><p>A <a href="#p">link</a></p></forgo-prose>',
   '<a href="#own">A link of yours</a>', '<button>A button of yours</button>',
 ].map(m => `<div class="tight">${m}</div>`).join('');
@@ -81,7 +82,7 @@ suite('focus', ({ test, each }) => {
       walk(box);
       box.querySelector('#first').focus();
       let stops = 0;
-      for (; stops < 90; stops++) {
+      for (; stops < 100; stops++) {
         if (deepActive().getRootNode().host?.localName === 'forgo-code-editor') await user.press('Escape');      // Tab writes a tab in there
         await user.press('Tab');
         const a = deepActive();
@@ -91,7 +92,7 @@ suite('focus', ({ test, each }) => {
         const said = judge(a, rest), host = a.closest('.tight') ? a : a.getRootNode().host;
         for (const w of said) wrong.push(`${host?.localName ?? ''} ${a.className || a.localName}: ${w}`);
       }
-      if (stops < 40 || stops > 89) wrong.push(`${stops} stops`);
+      if (stops < 40 || stops > 99) wrong.push(`${stops} stops`);
       await expect([...new Set(wrong)]).toEqual([]);
     } finally { own.remove(); }
   }, { timeout: 30000 });
