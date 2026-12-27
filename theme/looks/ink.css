@@ -17,4 +17,26 @@
   --forgo-shadow-strength: 0.6;
   --forgo-soft-strength: 18%;
   --forgo-font-sans: system-ui, sans-serif;
+
+  /* and these, one by one */
+  --forgo-button-weight: 600;
+  --forgo-button-tracking: 0.01em;
+  --forgo-row-bg-selected: var(--forgo-fg);
+  --forgo-row-fg-selected: var(--forgo-bg);
+  --forgo-row-focus-selected: var(--forgo-bg);
+  --forgo-row-bg-selected-highlighted: color-mix(in srgb, var(--forgo-fg) 84%, transparent);
+  --forgo-mark-border: var(--forgo-fg);
+  --forgo-switch-radius: 0px;
+  --forgo-switch-thumb-radius: 0px;
+  --forgo-track-radius: 0px;
+  --forgo-slider-thumb-radius: 0px;
+  --forgo-badge-radius: 0px;
+  --forgo-avatar-radius: 0px;
+  --forgo-step-mark-radius: 0px;
+  --forgo-segmented-bg-selected: var(--forgo-fg);
+  --forgo-segmented-fg-selected: var(--forgo-bg);
+  --forgo-tab-track-bg-selected: var(--forgo-fg);
+  --forgo-tab-track-fg-selected: var(--forgo-bg);
+  --forgo-tab-track-focus-selected: var(--forgo-bg);
+  --forgo-tab-indicator-size: 3px;
 }

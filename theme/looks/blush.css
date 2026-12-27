@@ -38,6 +38,27 @@
   --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+
+  /* and these, one by one */
+  --forgo-button-weight: 700;
+  --forgo-button-plain-border: transparent;
+  --forgo-button-plain-border-hover: transparent;
+  --forgo-button-plain-bg: color-mix(in srgb, var(--forgo-accent) 12%, transparent);
+  --forgo-button-plain-bg-hover: color-mix(in srgb, var(--forgo-accent) 20%, transparent);
+  --forgo-panel-bg: light-dark(#ffffff, var(--forgo-surface-sunken));
+  --forgo-panel-border: transparent;
+  --forgo-panel-shadow: 0 6px 24px light-dark(rgb(150 40 80 / 0.1), rgb(0 0 0 / 0.35));
+  --forgo-field-bg: color-mix(in srgb, var(--forgo-accent) 7%, transparent);
+  --forgo-field-border: color-mix(in srgb, var(--forgo-accent) 26%, transparent);
+  --forgo-row-radius: 12px;
+  --forgo-row-inset: 6px;
+  --forgo-row-bg-selected: color-mix(in srgb, var(--forgo-accent) 18%, transparent);
+  --forgo-row-bg-highlighted: color-mix(in srgb, var(--forgo-accent) 9%, transparent);
+  --forgo-badge-soft-border: transparent;
+  --forgo-alert-edge-width: 0px;
+  --forgo-alert-soft-border: transparent;
+  --forgo-mark-border: color-mix(in srgb, var(--forgo-accent) 85%, transparent);
+  --forgo-track-bg: color-mix(in srgb, var(--forgo-accent) 18%, transparent);
 }
 
 /* its fonts: copy theme/fonts too, and point these at it */

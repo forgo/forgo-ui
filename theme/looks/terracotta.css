@@ -26,6 +26,23 @@
   --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+
+  /* and these, one by one */
+  --forgo-button-weight: 600;
+  --forgo-button-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18);
+  --forgo-button-shadow-hover: inset 0 -3px 0 rgb(0 0 0 / 0.24);
+  --forgo-button-shadow-active: inset 0 0 0 rgb(0 0 0 / 0.18);
+  --forgo-button-press: translateY(1px);
+  --forgo-field-bg: light-dark(#fffaf6, color-mix(in oklab, black 25%, var(--forgo-bg)));
+  --forgo-field-shadow: inset 0 2px 0 light-dark(rgb(110 50 20 / 0.08), rgb(0 0 0 / 0.3));
+  --forgo-panel-bg: light-dark(#fffaf6, var(--forgo-surface-sunken));
+  --forgo-panel-shadow: 0 2px 0 light-dark(rgb(110 50 20 / 0.16), rgb(0 0 0 / 0.4));
+  --forgo-badge-radius: 6px;
+  --forgo-tab-indicator-size: 3px;
+  --forgo-alert-edge-width: 5px;
+  --forgo-row-radius: 4px;
+  --forgo-row-inset: 4px;
+  --forgo-track-shadow: inset 0 1px 1px rgb(0 0 0 / 0.2);
 }
 
 /* its fonts: copy theme/fonts too, and point these at it */

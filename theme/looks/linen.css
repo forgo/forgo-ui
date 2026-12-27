@@ -26,6 +26,20 @@
   --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
   --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+
+  /* and these, one by one */
+  --forgo-type-title-weight: 500;
+  --forgo-type-heading-weight: 500;
+  --forgo-type-subheading-weight: 600;
+  --forgo-button-weight: 600;
+  --forgo-field-bg: light-dark(#fffdf9, color-mix(in oklab, black 22%, var(--forgo-bg)));
+  --forgo-panel-bg: light-dark(#fffdf9, var(--forgo-surface-sunken));
+  --forgo-panel-shadow: 0 1px 2px light-dark(rgb(80 50 20 / 0.08), rgb(0 0 0 / 0.3));
+  --forgo-badge-radius: 4px;
+  --forgo-badge-soft-border: transparent;
+  --forgo-row-radius: 4px;
+  --forgo-row-inset: 4px;
+  --forgo-alert-soft-border: transparent;
 }
 
 /* its fonts: copy theme/fonts too, and point these at it */

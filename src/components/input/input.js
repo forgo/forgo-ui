@@ -47,14 +47,14 @@ import { edge, field } from '../../shared/kinds.js';
 const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
   'minlength', 'readonly', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'title'];
 
-const INNER = 'calc(var(--forgo-input-h, var(--_size-h, 32px)) - 2 * var(--forgo-border-width, 1px))';
 const RADIUS = `var(--forgo-input-radius, ${field.radius})`;
 const PAD = fieldPad('var(--forgo-input-h, var(--_size-h, 32px))', RADIUS);
 const styles = css`
   :host {
     position: relative; display: flex; align-items: center; width: 100%;
     box-sizing: border-box;
-    min-height: var(--forgo-input-h, var(--_size-h, 32px));
+    /* all of it, borders included, however thick: what's inside takes what's left */
+    height: var(--forgo-input-h, var(--_size-h, 32px));
     border: 0 solid var(--forgo-input-border, ${field.border}); ${edge(field)}
     border-radius: ${RADIUS};
     background: var(--forgo-input-bg, ${field.bg});
@@ -71,9 +71,9 @@ const styles = css`
   :host(:state(invalid):focus-within) {
     box-shadow: var(--forgo-input-focus-ring-danger, ${field.ringInvalid});
   }
-  :host::before { ${fieldLine(INNER)} font-size: var(--forgo-input-font-size, var(--_size-text, 0.875rem)); }
+  :host::before { ${fieldLine('0px')} font-size: var(--forgo-input-font-size, var(--_size-text, 0.875rem)); }
   .field {
-    ${onLine} height: ${INNER};
+    ${onLine} height: 100%;
     border: none; outline: none; background: transparent;
     color: var(--forgo-input-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-size: var(--forgo-input-font-size, var(--_size-text, 0.875rem));

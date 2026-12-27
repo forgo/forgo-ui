@@ -78,7 +78,10 @@ Close to the old look, still readable:
 ### Themes reach the details
 - **Kinds**, a level between "everything" and one component: `--forgo-field-*`, `-panel-*`, `-popup-*`, `-row-*`, `-mark-*`, `-track-*`, and
   `--forgo-button-*` for every framed button, those inside other components too (`shared/kinds.js`). With none set, nothing changes.
-- **Characters**, the detail work of a look: Flat (porcelain), Tactile (midnight), Print (newsprint). A look file is now complete by itself.
+- **Characters**, the detail work of a look: Flat (porcelain, cobalt), Tactile (midnight), Print (newsprint), Poster (lemonade: thick outlines, hard
+  shadows that close when pressed) and Glass (dusk: see-through layers, a bright edge). The other looks have details of their own too.
+- **The studio tunes one component**, or all of its kind: click it, or pick it from the list. What no value makes good is never offered; what makes
+  words hard to read is measured on the component and can be put right. A look file is now complete by itself.
 - Dialogs and drawers take the popup color. Button `-shadow` and the new `-finish` go on solid, outlined and plain buttons only.
 - An outlined icon button is now the plain button's twin.
 - Text on a solid color of middling lightness is always black or white; it could come out gray.
@@ -99,6 +102,7 @@ Close to the old look, still readable:
 - Enter on a day goes on to the times, and on a range's start to its end. In the times: type one to jump to it, Page Up / Down, ← / → across.
 
 ### Fixed
+- A select or a color swatch is as high as its neighbours with borders thicker than 1px.
 - Drawer: changing `modal` while it's open takes effect at once.
 - Command palette: Tab stays inside it instead of dropping out of the page.
 - Folder tabs in a column: the selected one has its folder edge. `tab-position` from the other axis (`top` in a column) means the usual side.

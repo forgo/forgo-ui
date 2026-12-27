@@ -44,8 +44,8 @@ export const comboTriggerStyles = css`
   }
   .forgo-combo-trigger {
     display: flex; align-items: center; gap: var(--forgo-space-1, 4px);
-    /* inside the bordered box: the whole control is exactly one control high */
-    min-height: calc(var(--_combo-h, var(--_size-h, 32px)) - 2px);
+    /* fills the bordered box, however thick its border: the whole control is exactly one control high */
+    align-self: stretch;
     padding: 0 ${fieldPad('var(--_combo-h, var(--_size-h, 32px))', RADIUS)}; width: 100%; box-sizing: border-box;
     cursor: pointer; user-select: none;
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);

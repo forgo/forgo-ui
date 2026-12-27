@@ -140,7 +140,7 @@ src/shared/                behaviour shared across components — each with a sp
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
                            fonts/ (open-license files with their licenses; list and @font-face rules: docs/fonts.js, download: scripts/get-fonts.mjs)
 docs/                      (the top bar's look switch dresses every page in theme/looks/*: check new pages in a few)
-                           landing, studio and palettes (themes; the parts are palettes.js and characters.js, mixed by theme-make.js), forms-test, standalone; component.html?name=<x> shows
+                           landing, studio and palettes (themes; the parts are palettes.js and characters.js, mixed by theme-make.js; tune.js says which variables may be changed by hand, measure.js how well things read: looks.spec uses it too), forms-test, standalone; component.html?name=<x> shows
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component

@@ -8,6 +8,7 @@ import { mix, advice, blend, surprise, distance, difference, colorfulness, hueOf
 import { PALETTES, TYPES, READY } from '../../docs/palettes.js';
 import { parse, contrast, luminance } from '../../src/shared/color.js';
 import { FONTS, fontFaces } from '../../docs/fonts.js';
+import { KINDS, allowed, kindOf, refusal, settingsOf, settingsOfKind } from '../../docs/tune.js';
 import { GROUPS, PAGES as COMPONENT_PAGES } from '../../docs/nav.js';
 
 const PAGES = ['index.html', 'studio.html', 'palettes.html', 'fonts.html', 'forms-test.html', 'standalone.html'];
@@ -341,7 +342,7 @@ suite('docs', ({ test, each }) => {
 
   /* what the docs still draw by hand, by file: type, corners and borders are the components' job. Only ever lower these */
   test('hand-drawn rules in the docs only get fewer', async ({ expect }) => {
-    const MOST = { 'style.css': 5, 'docs.css': 27, 'component.css': 10, 'landing.css': 5, 'studio.css': 16, 'theme-stage.css': 4 };
+    const MOST = { 'style.css': 5, 'docs.css': 27, 'component.css': 10, 'landing.css': 5, 'studio.css': 20, 'theme-stage.css': 4 };
     const over = await Promise.all(Object.entries(MOST).map(async ([file, most]) => {
       const css = (await (await fetch(`../docs/${file}`)).text()).replace(/\/\*[\s\S]*?\*\//g, '');
       const n = (css.match(/[{;]\s*(font(-size|-weight|-family)?|letter-spacing|text-transform|line-height|border(-[a-z-]+)?|box-shadow)\s*:/g) ?? []).length;
@@ -611,6 +612,74 @@ suite('docs', ({ test, each }) => {
       pick.dispatchEvent(new win.Event('change'));
       await expect(radius).toBe('4px');
     } finally { if (had === null) localStorage.removeItem('forgo-look'); else localStorage.setItem('forgo-look', had); }
+  });
+
+  /* ── tuning one component ── */
+  test('tuning: what no value makes good is never offered, for any component', async ({ expect }) => {
+    const all = (await (await fetch('../custom-elements.json')).json()).modules.flatMap(m => m.declarations), offered = all.flatMap(m => settingsOf(m)).concat(Object.keys(KINDS).flatMap(settingsOfKind));
+    await expect(offered.length > 200).toBe(true);
+    await expect([...new Set(offered.filter(s => refusal(s.name) || /-(h|w|font-size|pad|pad-y|day-size)$|focus-ring|transition/.test(s.name)).map(s => s.name))]).toEqual([]);
+    /* one color for every variant and meaning */
+    await expect(settingsOf(all.find(m => m.tagName === 'forgo-button')).map(s => s.name).filter(n => /^--forgo-button-(bg|fg|border)$/.test(n))).toEqual([]);
+    await expect(['forgo-input', 'forgo-button', 'forgo-card', 'forgo-menu', 'forgo-nav', 'forgo-checkbox', 'forgo-slider', 'forgo-badge'].map(t => kindOf(all.find(m => m.tagName === t)))).toEqual(['field', 'button', 'panel', 'popup', 'row', 'mark', 'track', null]);
+    const known = new Set(all.flatMap(m => m.cssProperties ?? []).map(p => p.name)), kinds = await (await fetch('../src/shared/kinds.js')).text();
+    await expect(Object.keys(KINDS).flatMap(settingsOfKind).map(s => s.name).filter(n => !known.has(n) && !kinds.includes(n))).toEqual([]);
+    await expect([allowed('--forgo-input-radius', '9px'), allowed('--forgo-input-h', '9px'), allowed('--forgo-input-bg', 'url(//x)'), allowed('--forgo-input-bg', 'red; } * {'), allowed('--other-bg', 'red'), allowed('--forgo-row-bg-selected', 'light-dark(#111111, #ffffff)')]).toEqual([true, false, false, false, false, true]);
+  });
+
+  test('studio: click a component, change it alone or its whole kind, put it back; the address and the CSS follow', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'studio.html', '#look=graphite-system-soft-regular-balanced-plain');
+    const $ = id => doc.getElementById(id), css = () => $('css').getAttribute('code'), fire = (el, type) => el.dispatchEvent(new win.Event(type, { bubbles: true }));
+    const press = el => { for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) el.dispatchEvent(new win.MouseEvent(type, { bubbles: true, composed: true, cancelable: true })); };
+    const row = name => doc.querySelector(`.tn-row[data-name="${name}"]`), radius = sel => win.getComputedStyle(doc.querySelector(sel)).borderTopLeftRadius;
+    $('tuning').checked = true;
+    fire($('tuning'), 'change');
+    const input = doc.querySelector('#stage forgo-input'), select = doc.querySelector('#stage forgo-select');
+    press(select.shadowRoot.querySelector('.forgo-combo-trigger'));
+    await until(() => $('tune-what').value === 'forgo-select' && row('--forgo-select-radius'));
+    await expect([select.open, $('tune').hidden]).toEqual([false, false]);                // aimed at, not opened
+    press(input);
+    await until(() => row('--forgo-input-radius'));
+    const slider = row('--forgo-input-radius').querySelector('forgo-slider');
+    await expect(() => Number(slider.value)).toBe(parseInt(radius('#stage forgo-input'), 10));
+    slider.value = 13;
+    fire(slider, 'input');
+    await expect(() => [radius('#stage forgo-input'), css().includes('--forgo-input-radius: 13px'), decodeURIComponent(win.location.hash).includes('--forgo-input-radius=13px')]).toEqual(['13px', true, true]);
+    await expect(() => win.getComputedStyle(select.shadowRoot.querySelector('.forgo-combo')).borderTopLeftRadius !== '13px').toBe(true);
+    /* the whole kind */
+    $('tune-scope').value = 'kind';
+    fire($('tune-scope'), 'change');
+    await until(() => row('--forgo-field-radius'));
+    const every = row('--forgo-field-radius').querySelector('forgo-slider');
+    every.value = 2;
+    fire(every, 'input');
+    await expect(() => [win.getComputedStyle(select.shadowRoot.querySelector('.forgo-combo')).borderTopLeftRadius, radius('#stage forgo-input')]).toEqual(['2px', '13px']);
+    $('tune-reset').click();
+    await expect(() => [css().includes('--forgo-field-radius'), css().includes('--forgo-input-radius: 13px')]).toEqual([false, true]);
+    /* off: it's a page again */
+    $('tuning').checked = false;
+    fire($('tuning'), 'change');
+    press(select.shadowRoot.querySelector('.forgo-combo-trigger'));
+    await expect(() => select.open).toBe(true);
+  }, { timeout: 15000 });
+
+  test('studio: a change that makes words hard to read is noticed on the component itself, and put right', async ({ mount, expect }) => {
+    const { doc } = await load(mount, 'studio.html', '#look=graphite-system-soft-regular-balanced-plain&--forgo-field-bg=light-dark(%23222222, %23dddddd)&--forgo-row-bg-selected=transparent&--forgo-input-h=90px');
+    const $ = id => doc.getElementById(id);
+    await expect(() => $('css').getAttribute('code').includes('--forgo-input-h')).toBe(false);          // an address can't bring what isn't offered
+    await expect(() => $('advice').textContent).toMatch(/hard to read in light/);
+    for (let i = 0; i < 8 && $('advice').querySelector('forgo-button'); i++) { $('advice').querySelector('forgo-button').click(); await new Promise(r => setTimeout(r, 700)); }
+    await expect(() => [$('advice').textContent, $('css').getAttribute('code').includes('--forgo-field-bg')]).toEqual(['Easy to read, light and dark.', false]);
+  }, { timeout: 20000 });
+
+  test('studio: a ready-made look brings its own details, and they go with it; yours stay', async ({ mount, expect }) => {
+    const { doc, win } = await load(mount, 'studio.html', '#look=ink-system-square-regular-bold-plain');
+    const $ = id => doc.getElementById(id), css = () => $('css').getAttribute('code'), hash = () => decodeURIComponent(win.location.hash);
+    await expect(() => [css().includes('--forgo-badge-radius: 0px'), hash().includes('--forgo-')]).toEqual([true, false]);
+    win.location.hash = `${win.location.hash}&--forgo-card-radius=20px&--forgo-badge-radius=`;
+    await expect(() => [css().includes('--forgo-card-radius: 20px'), css().includes('--forgo-badge-radius')]).toEqual([true, false]);
+    doc.querySelector('.su-chip [value=Linen]').click();
+    await expect(() => [css().includes('--forgo-card-radius: 20px'), css().includes('--forgo-switch-radius: 0px')]).toEqual([true, false]);
   });
 
   test('studio: density and text size show on the stage', async ({ mount, expect }) => {

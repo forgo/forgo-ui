@@ -14,7 +14,7 @@
 </head>
 
 <body>
-  <forgo-layout id="shell" resizable="left" left-size="330" left-min="280" left-max="460">
+  <forgo-layout id="shell" resizable="left" right-size="300" right-collapsed left-size="330" left-min="280" left-max="460">
     <header slot="header" class="showcase-topbar">
       <a class="showcase-brand" href="./index.html">
         <span class="showcase-brand-name">forgo<span class="showcase-brand-ui">/ui</span></span>
@@ -80,7 +80,10 @@
       <p><small>“Keep” holds a choice still while you try others.</small></p>
     </forgo-prose></aside>
 
+    <aside slot="right" class="tn" id="tune" aria-label="Tune one component" hidden></aside>
+
     <main class="su-main">
+      <div class="su-bar"><forgo-switch id="tuning">Tune: click a component to change only that</forgo-switch></div>
       <div id="stage"></div>
       <div class="su-out">
         <forgo-prose size="sm"><h2>Your theme</h2>
