@@ -39,7 +39,8 @@
  *              with nothing across from it keeps its own radius.
  *   width      `width: () => popupWidth(host, 'var(--forgo-x-popup-width, …)')`: the anchor's own by
  *              default, else a length, or "content" (as wide as it needs, at least the anchor's)
- *   shadow     clipped at the anchor's edge: it may fill the gap, never fall on the field
+ *   shadow     clipped at the anchor's edge: it may fill the gap, never fall on the field.
+ *              `over: true` for what floats over things and belongs to no field (a tip): the shadow falls where it falls
  *   fitting    held to the room on its side (its own content scrolls), re-placed when
  *              the anchor or the panel changes size, closed when the anchor leaves view
  *   live       with `host`: its `placement`, `offset` and `popup-width` attributes, read
@@ -134,7 +135,7 @@ export class FloatingController {
     css.top = `${pos.y}px`;
     css.setProperty('--_drop', pos.side === 'top' ? '-1' : '1');
     const cut = { bottom: 0, left: 1, top: 2, right: 3 }[pos.side];      // the edge facing the anchor
-    css.clipPath = `inset(${[0, 1, 2, 3].map(i => (i === cut ? `${-Math.max(0, gap - overlap)}px` : '-64px')).join(' ')})`;
+    css.clipPath = opts.over ? '' : `inset(${[0, 1, 2, 3].map(i => (i === cut ? `${-Math.max(0, gap - overlap)}px` : '-64px')).join(' ')})`;
     this._join(joined ? pos.side : null, pos);
 
     panel.dataset.placement = pos.placement;
