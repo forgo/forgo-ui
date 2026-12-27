@@ -1,8 +1,8 @@
 /** Styles shared by the date, time and datetime pickers (one set of --forgo-date-picker-* variables). */
 import { css } from '../base.js';
-import { active, focusRing, hover, hoverBg, line, on, popupShadow, rest, soft, text, tint, tip } from '../../shared/look.js';
-import { centerText, fieldLine, fieldPad, headingFont, lineCorner, onLine, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
-import { button, edge, field, iconButton, iconButtonStyles, popup, row } from '../../shared/kinds.js';
+import { focusRing, hover, on, popupShadow, rest, text, tip } from '../../shared/look.js';
+import { centerText, fieldLine, fieldPad, lineCorner, onLine, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
+import { button, edge, field, popup, row } from '../../shared/kinds.js';
 
 const RADIUS = `var(--forgo-date-picker-radius, ${field.radius})`;
 export const dateStyles = css`
@@ -71,36 +71,8 @@ export const dateStyles = css`
   .presets button { display: block; text-align: start; ${centerText} height: var(--forgo-control-h-sm, 28px); padding: 0 ${space(10)}; white-space: nowrap; }
   .presets button:hover { background: var(--forgo-date-picker-bg-hover, ${row.bgHighlighted}); }
 
-  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: ${space(8)}; }
-  ${iconButtonStyles('.head :is(.prev, .next)', { size: 'var(--forgo-control-h, 32px)', glyph: '15px' })}
-  .head .jump { height: var(--forgo-control-h, 32px); border-radius: ${button.radius}; }
-  .head .jump:hover { background: ${iconButton.bgHover}; }
-  .heading { margin: 0; font-size: inherit; font-family: ${headingFont}; font-weight: 600; }
-  .heading button { display: block; ${centerText} padding: 0 ${space(10)}; font-weight: inherit; color: inherit; }
-  .grids { display: flex; gap: ${space(20)}; }
-  table { border-collapse: separate; border-spacing: 0 2px; }
-  th {
-    width: max(2.7em, var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px))); height: var(--forgo-control-h-sm, 28px); padding: 0;
-    font-size: var(--forgo-font-size-2xs, 0.75rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
-  }
-  td { padding: 0; }
-  .day {
-    width: var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)); height: var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)); box-sizing: border-box;
-    border-radius: var(--forgo-date-picker-day-radius, ${radiusBox}); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
-    font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; user-select: none; ${centerText}
-  }
-  .wide .day { width: calc(var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)) * 7 / 3); height: calc(var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)) * 1.35); }
-  .day:hover { background: var(--forgo-date-picker-bg-hover, ${hoverBg}); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .day:active { background: var(--forgo-date-picker-bg-active, ${tint('accent', 'var(--forgo-active-shift, 24%)')}); }
-  .day[aria-current="date"] { color: var(--forgo-date-picker-fg-today, ${text('accent')}); font-weight: 600; box-shadow: var(--forgo-date-picker-shadow-today, inset 0 0 0 1px var(--forgo-date-picker-border-today, ${line('accent')})); }
-  .day.mid { background: var(--forgo-date-picker-bg-range, ${soft('accent')}); border-radius: 0; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .day.edge { background: var(--forgo-date-picker-bg-selected, ${rest('accent')}); color: var(--forgo-date-picker-fg-selected, ${on('accent')}); }
-  .day.edge:hover { background: var(--forgo-date-picker-bg-selected, ${hover('accent')}); }
-  .day.edge:active { background: var(--forgo-date-picker-bg-selected, ${active('accent')}); }
-  .day.from:not(.to) { border-start-end-radius: 0; border-end-end-radius: 0; }
-  .day.to:not(.from) { border-start-start-radius: 0; border-end-start-radius: 0; }
-  .day:focus-visible, .time:focus-visible { ${focusRing()} position: relative; z-index: 1; }
-  .day[aria-disabled="true"], .time[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none; }
+  .time:focus-visible { ${focusRing()} position: relative; z-index: 1; }
+  .time[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none; }
 
   .times { display: flex; align-items: stretch; }
   .times:not(:first-child, [hidden] + *) { border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }

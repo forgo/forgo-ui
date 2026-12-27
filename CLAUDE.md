@@ -135,7 +135,8 @@ src/shared/                behaviour shared across components — each with a sp
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
-                           describe (aria-description / aria-invalid from the host), reading (the section being read)
+                           describe (aria-description / aria-invalid from the host), reading (the section being read),
+                           calendar-panel (the calendar of forgo-calendar and the date pickers), spinner (+ `loading` on a button), page-window, initials
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
                            fonts/ (open-license files with their licenses; list and @font-face rules: docs/fonts.js, download: scripts/get-fonts.mjs)
 docs/                      (the top bar's look switch dresses every page in theme/looks/*: check new pages in a few)

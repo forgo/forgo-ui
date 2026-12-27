@@ -21,7 +21,9 @@
  * @attr {string} commandfor - Native: The id of what it acts on: a drawer, a modal, a menu, any popup.
  * @attr {string} command - Native: What to ask of it: --show, --hide, --toggle (or a browser's own, such as show-modal, for a native element).
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {boolean} loading - Busy: a ring takes the place of what it says, it keeps its width and the focus, and presses do nothing.
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @prop {boolean} loading - Busy.
  * @slot - The label.
  * @slot left - Leading adornment (icon, svg, emoji).
  * @slot right - Trailing adornment.
@@ -38,6 +40,7 @@ import { trackSlots } from '../../shared/slots.js';
 import { focusRing, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
+import { Busy, busyStyles } from '../../shared/spinner.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 import { button, buttonText, scaled } from '../../shared/kinds.js';
 
@@ -125,6 +128,8 @@ const styles = css`
     align-items: center;
     pointer-events: none;
   }
+  ${busyStyles}
+  :host([loading]) ::slotted(*) { opacity: 0; }
 `;
 
 /* one sheet, shared by every instance */
@@ -132,7 +137,7 @@ const look = css`${intentStyles()}${variantStyles('outline')}`;
 const LOOK = { variant: 'outline' };
 
 export class ForgoButton extends FormControl {
-  static observedAttributes = ['disabled', 'aria-label', 'variant', 'intent', 'color', 'commandfor', 'command'];
+  static observedAttributes = ['disabled', 'aria-label', 'variant', 'intent', 'color', 'commandfor', 'command', 'loading'];
 
   constructor() {
     super();
@@ -145,6 +150,7 @@ export class ForgoButton extends FormControl {
       '<slot name="right"></slot>' +
       '</button>';
     this._btn = root.querySelector('button');
+    this._busy = new Busy(this, this._btn);
     trackSlots(this, this._internals);
     this.addEventListener('click', () => this._activate());
     this._invoker = invoker(this, this._btn);
@@ -155,12 +161,14 @@ export class ForgoButton extends FormControl {
     this._syncDisabled();
     syncLabel(this, this._internals, this._btn);
     this._invoker.sync();
+    this._busy.sync();
   }
 
   disconnectedCallback() { this._invoker.stop(); }
 
   attributeChangedCallback(name) {
     if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); }
+    else if (name === 'loading') { if (this.isConnected) this._busy.sync(); }
     else if (name === 'disabled') this._syncDisabled();
     else if (name !== 'aria-label') syncLook(this, this._internals, LOOK);
     else syncLabel(this, this._internals, this._btn);
@@ -190,6 +198,8 @@ export class ForgoButton extends FormControl {
   set type(v) { this.setAttribute('type', v); }
 
 
+  get loading() { return this.hasAttribute('loading'); }
+  set loading(v) { this.toggleAttribute('loading', !!v); }
   get button() { return this._btn; }
   focus(opts) { this._btn.focus(opts); }
 }
