@@ -26,7 +26,7 @@ const when = s => `forgo-table:where(${s}) > table`;
 /* CSS says the direction of an arrow with a picture; this one takes the text's color */
 const ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E")`;
 const mask = d => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='STROKE' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='${d}'/%3E%3C/svg%3E")`.replace('STROKE', '2.5');
-const CHECK = mask('M20 6 9 17l-5-5'), DASH = mask('M5 12h14'), CHEVRON = mask('m9 18 6-6-6-6'), FUNNEL = mask('M3 5h18l-7 8.5V20l-4-2v-4.5Z');
+const CHECK = mask('M20 6 9 17l-5-5'), DASH = mask('M5 12h14'), CHEVRON = mask('m9 18 6-6-6-6'), FUNNEL = mask('M3 5h18l-7 8.5V20l-4-2v-4.5Z'), PENCIL = mask('M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z');
 /** A checkbox or radio of the browser's own, in the theme's marks. */
 export const checkStyles = sel => `
   ${sel} { appearance: none; flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 16px; height: 16px; margin: 0; border: ${mark.borderWidth} solid ${mark.border}; border-radius: min(${mark.radius}, 5px); background: ${mark.bg}; box-shadow: ${mark.shadow}; cursor: pointer; }
@@ -62,7 +62,7 @@ export const dressTable = pageSheet(`
   ${when('[lines="grid"]')} > :is(thead, tbody, tfoot) > tr > :is(th, td) + :is(th, td) { border-inline-start-width: ${WIDTH}; }
 
   /* a color over the cell's own, so a column that stays in place keeps covering what goes under it */
-  ${when('[striped]')} > tbody > tr:nth-child(even of :not([hidden], .forgo-detail)) > :is(th, td) { background: linear-gradient(var(--_tint) 0 0), ${BG}; --_tint: var(--forgo-table-stripe-bg, ${tint('neutral', '7%')}); }
+  ${when('[striped]')} > tbody > tr:nth-child(even of :not([hidden], .forgo-detail, .forgo-group)) > :is(th, td) { background: linear-gradient(var(--_tint) 0 0), ${BG}; --_tint: var(--forgo-table-stripe-bg, ${tint('neutral', '7%')}); }
   ${when('[hover]')} > tbody > tr:hover > :is(th, td) { background: linear-gradient(${row.bgHighlighted} 0 0), ${BG}; }
 
   /* in a frame everything stands off from it, by more where its corners are round */
@@ -121,18 +121,31 @@ export const dressTable = pageSheet(`
   ${when(':state(sized)')} > thead > tr > th { overflow: clip; text-overflow: ellipsis; overflow-clip-margin: 5px; }
   ${each(n => `${when(':state(sized)')} > thead > tr > :is(th, td):nth-child(${n}) { width: var(--_s${n}, auto); }`)}
 
+  /* only the rows in view are here: one empty row stands for all above, one for all below */
+  ${BODY}.forgo-space > td { height: 0; padding: 0; border: 0; background: none; }
+
+  /* a heading for the rows under it */
+  ${BODY}.forgo-group > :is(th, td) { font-weight: var(--forgo-weight-strong, 600); color: ${FG}; background: linear-gradient(${tint('neutral', '9%')} 0 0), ${BG}; }
+  ${BODY}.forgo-group > :is(th, td) > .forgo-fold { display: inline-flex; align-items: baseline; gap: ${space(6)}; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+  ${BODY}.forgo-group > :is(th, td) > .forgo-fold::before { content: ""; flex: none; align-self: center; width: 14px; height: 14px; background: currentColor; mask: ${CHEVRON} center / contain no-repeat; transition: rotate var(--forgo-transition, 150ms ease); }
+  ${BODY}.forgo-group > :is(th, td) > .forgo-fold:dir(rtl)::before { rotate: 180deg; }
+  ${BODY}.forgo-group > :is(th, td) > .forgo-fold[aria-expanded="true"]::before { rotate: 90deg; }
+  ${BODY}.forgo-group > :is(th, td) > .forgo-fold:focus-visible { ${focusRing()} }
+  ${BODY}.forgo-group > :is(th, td) > .forgo-many { margin-inline-start: ${space(8)}; font-weight: 400; color: ${MUTED}; }
+
   /* the cell in front: a box to choose the row, an arrow to open it */
   ${ROW} > .forgo-lead { width: 1px; white-space: nowrap; min-width: 0; padding-inline-end: ${space(4)}; vertical-align: middle; }
   ${when(':state(sized)')} > thead > tr > .forgo-lead { width: var(--_lead, 40px); }
   ${ROW} > .forgo-lead > :is(input, button) { vertical-align: middle; }
-  ${ROW} > .forgo-lead > button + input, ${ROW} > .forgo-lead > input + button { margin-inline-start: ${space(4)}; }
+  ${ROW} > .forgo-lead > :is(input, button) + :is(input, button) { margin-inline-start: ${space(4)}; }
   ${checkStyles(`${ROW} > .forgo-lead > input`)}
-  ${ROW} > .forgo-lead > .forgo-open { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: ${radiusBox}; background: none; color: ${MUTED}; cursor: pointer; }
+  ${ROW} > .forgo-lead > :is(.forgo-open, .forgo-pencil) { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: ${radiusBox}; background: none; color: ${MUTED}; cursor: pointer; }
   ${ROW} > .forgo-lead > .forgo-open::after { content: ""; width: 14px; height: 14px; background: currentColor; mask: ${CHEVRON} center / contain no-repeat; transition: rotate var(--forgo-transition, 150ms ease); }
+  ${ROW} > .forgo-lead > .forgo-pencil::after { content: ""; width: 14px; height: 14px; background: currentColor; mask: ${PENCIL} center / contain no-repeat; }
   ${ROW} > .forgo-lead > .forgo-open:dir(rtl)::after { rotate: 180deg; }
   ${ROW} > .forgo-lead > .forgo-open[aria-expanded="true"]::after { rotate: 90deg; }
-  ${ROW} > .forgo-lead > .forgo-open:hover { background: ${hoverBg}; color: ${FG}; }
-  ${ROW} > .forgo-lead > .forgo-open:focus-visible { ${focusRing()} outline-offset: 0; }
+  ${ROW} > .forgo-lead > :is(.forgo-open, .forgo-pencil):hover { background: ${hoverBg}; color: ${FG}; }
+  ${ROW} > .forgo-lead > :is(.forgo-open, .forgo-pencil):focus-visible { ${focusRing()} outline-offset: 0; }
   ${BODY}:has(> .forgo-lead > input:checked) > :is(th, td) { background: linear-gradient(${row.bgChosen} 0 0), ${BG}; }
   ${BODY}.forgo-detail > td { padding-block-start: ${space(4)}; padding-block-end: ${space(16)}; white-space: normal; text-align: start; display: table-cell; }
   ${BODY}:has(+ .forgo-detail:not([hidden])) > :is(th, td) { border-block-end-width: 0; }
@@ -156,6 +169,8 @@ export const dressTable = pageSheet(`
   ${when(':state(cards)')} > tbody > tr > .forgo-lead + :is(th, td)::before { content: none; }
   ${when(':state(cards)')} > tbody > tr[hidden] { display: none; }
   ${each(n => `${when(':state(cards)')} > tbody > tr:not(.forgo-detail) > :is(th, td):where(:nth-child(${n + 1})):not(.forgo-lead + *)::before { content: var(--_h${n + 1}, ""); }`)}
+
+  ${T} ::highlight(forgo-found) { background-color: var(--forgo-match-bg, ${tint('accent', '30%')}); color: var(--forgo-match-fg, ${FG}); }
 
   @media print {
     ${T} > thead { display: table-header-group; }

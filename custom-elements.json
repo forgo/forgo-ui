@@ -12077,7 +12077,7 @@
           "tagName": "forgo-table",
           "customElement": true,
           "summary": "Your own <table>, made better: sorted by its headings, with headings that stay, numbers that line up, and an answer for narrow screens.",
-          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it columns and rows from code, and it makes the same table:\n  table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',\n                     format: { style: 'currency', currency: 'EUR' } }];\n  table.rows = orders;\nA column has key, label, and if you like: type, format (Intl.NumberFormat or DateTimeFormat\noptions, or a function of value and row), cell (a function of the row that gives text or a node),\nwidth, align (\"start\", \"center\", \"end\"), filter (\"values\", \"contains\", \"range\" or false) and total (\"sum\", \"average\", \"count\", text, or a function\nof the rows). Rows keep their place in the page as long as their id does (row-key).\n\nWorking with rows: `selectable` puts a box before each, and what you put in slot=\"selection\" shows\nwhile some are chosen. `searchable` and `filterable` give a search field and a filter on each\nheading; or set `query`, `filters` or `filter` (a function of the row) from controls of your own.\n`page-size` shows a page at a time, `resizable`, `reorderable` and `column-menu` let people\narrange the columns, and `remember` keeps that in their browser. A row can open: give `detail`, a\nfunction of the row, or follow a <tr> of yours with one of class=\"forgo-detail\".\n\nFor more rows than you'd send at once, a source gets what's asked for, one page at a time:\n  table.source = async ({ page, pageSize, sort, query, filters, signal }) => ({ rows, total });",
+          "description": "<forgo-table sortable sticky>\n    <table>\n      <caption>Orders</caption>\n      <thead><tr><th>Order<th>Customer<th>Total</thead>\n      <tr><td>1042<td>Ada<td>€21.00\n    </table>\n  </forgo-table>\n\nIt stays in the page: there before any script, found by search engines, and yours to fill in any\nway. What a column holds is read from its cells: numbers go to the end of their column and line\nup by their decimals, and sorting knows 9 from 10. For a value that's written in words, HTML has\nits own elements: <data value=\"3\">three</data>, <time datetime=\"2026-03-10\">last Tuesday</time>.\n\nOr give it columns and rows from code, and it makes the same table:\n  table.columns = [{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', total: 'sum',\n                     format: { style: 'currency', currency: 'EUR' } }];\n  table.rows = orders;\nA column has key, label, and if you like: type (\"text\", \"number\", \"date\", \"boolean\"), format (Intl.NumberFormat or DateTimeFormat\noptions, or a function of value and row), cell (a function of the row that gives text or a node),\nwidth, align (\"start\", \"center\", \"end\"), filter (\"values\", \"contains\", \"range\" or false) and total (\"sum\", \"average\", \"count\", text, or a function\nof the rows). Rows keep their place in the page as long as their id does (row-key).\n\nWorking with rows: `selectable` puts a box before each, and what you put in slot=\"selection\" shows\nwhile some are chosen. `searchable` and `filterable` give a search field and a filter on each\nheading; or set `query`, `filters` or `filter` (a function of the row) from controls of your own.\n`page-size` shows a page at a time, `resizable`, `reorderable` and `column-menu` let people\narrange the columns, and `remember` keeps that in their browser. A row can open: give `detail`, a\nfunction of the row, or follow a <tr> of yours with one of class=\"forgo-detail\".\n\nFor more rows than you'd send at once, a source gets what's asked for, one page at a time:\n  table.source = async ({ page, pageSize, sort, query, filters, signal }) => ({ rows, total });\n\nThousands of rows from code are no trouble: past a thousand, only the ones in view are in the page.\n`group-by` puts rows under a heading for each value of a column, with the columns' totals for each.\n\nWith `cells`, arrow keys go from cell to cell; what's chosen copies to a spreadsheet and back.\n`edit=\"cell\"` edits in place, each cell saved as you leave it. `edit=\"row\"` opens a whole row, saved\nor cancelled together. A column's own settings for it: options, required, min, max, step,\npattern, maxlength, multiline, editable: false, validate (value, row → what's wrong), and editor\n(row → an element of yours with a value). Rows from code are changed in place; give `save` a function\nand a failure puts the old value back.",
           "attributes": [
             {
               "name": "sortable",
@@ -12254,6 +12254,27 @@
                 "text": "string"
               },
               "description": "A name to keep widths, order, hidden columns and sorting under, in the browser."
+            },
+            {
+              "name": "group-by",
+              "type": {
+                "text": "string"
+              },
+              "description": "The key of the column to group rows from code by."
+            },
+            {
+              "name": "cells",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Arrow keys go from cell to cell, and cells can be copied. For working in a table, not for reading one."
+            },
+            {
+              "name": "edit",
+              "type": {
+                "text": "'cell'|'row'"
+              },
+              "description": "Values can be changed: cell by cell, or a row at a time."
             }
           ],
           "members": [
@@ -12331,6 +12352,14 @@
             },
             {
               "kind": "field",
+              "name": "save",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "Gets { row, changes, old } after a change, may give a promise. If it fails, the change is undone."
+            },
+            {
+              "kind": "field",
               "name": "selected",
               "type": {
                 "text": "Array"
@@ -12364,9 +12393,51 @@
               "name": "toggleRow",
               "signature": "toggleRow(row,",
               "description": "force?) - Open or close a row that has more to show."
+            },
+            {
+              "kind": "method",
+              "name": "add",
+              "signature": "add(row?)",
+              "description": "Fill in a new row, with these values to start from."
+            },
+            {
+              "kind": "method",
+              "name": "undo",
+              "signature": "undo()",
+              "description": "Take back the last change in cells."
+            },
+            {
+              "kind": "method",
+              "name": "redo",
+              "signature": "redo()",
+              "description": "Do it again."
+            },
+            {
+              "kind": "method",
+              "name": "toCSV",
+              "signature": "toCSV(options?)",
+              "description": "The rows as CSV, as they're found and sorted now: { separator, selected, raw }."
+            },
+            {
+              "kind": "method",
+              "name": "download",
+              "signature": "download(name?)",
+              "description": "The same as a file."
             }
           ],
           "events": [
+            {
+              "name": "cell-change",
+              "description": "A value was changed (cancelable; detail { row, column, key, value, old }). Prevent it to change it yourself."
+            },
+            {
+              "name": "row-change",
+              "description": "A row was saved (cancelable; detail { row, changes, old })."
+            },
+            {
+              "name": "row-add",
+              "description": "A new row was filled in (cancelable; detail { row }). It joins the others unless you prevent that."
+            },
             {
               "name": "selection-change",
               "description": "Rows were chosen or let go (detail { selected })."
@@ -12537,6 +12608,10 @@
               "description": "Rows are on their way."
             },
             {
+              "name": "grid",
+              "description": "Cells can be moved through (cells, or edit=\"cell\")."
+            },
+            {
               "name": "sized",
               "description": "Someone changed a column's width."
             },
@@ -12551,6 +12626,16 @@
             {
               "name": "empty",
               "description": "There are no rows."
+            }
+          ],
+          "commands": [
+            {
+              "name": "--add",
+              "description": "Fill in a new row."
+            },
+            {
+              "name": "--download",
+              "description": "Save the rows as a CSV file."
             }
           ]
         }

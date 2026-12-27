@@ -230,6 +230,111 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>A hundred thousand rows</h3>
+      <p>Nothing to set. Past a thousand rows from code, only the ones in view are in the page, and rows may differ in height. Up to a
+        thousand, all of them are, so the browser’s own search and printing find everything.</p>
+      <template>
+<forgo-table id="lots" sortable searchable sticky variant="outline" style="width: 100%; height: 360px"></forgo-table>
+<script type="module">
+  const lots = document.getElementById('lots');
+  const breads = ['Sourdough', 'Focaccia', 'Rye', 'Brioche', 'Baguette'];
+  lots.columns = [{ key: 'id', label: 'Loaf' }, { key: 'bread', label: 'Bread' },
+    { key: 'baked', label: 'Baked' }, { key: 'grams', label: 'Grams' }];
+  lots.rows = Array.from({ length: 100_000 }, (_, i) => ({
+    id: i + 1, bread: breads[i % 5],
+    baked: new Date(2026, 0, 1 + i % 365), grams: 400 + (i * 73) % 600,
+  }));
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Groups and subtotals</h3>
+      <p><code>group-by</code> is the key of a column. Each group shows how many it has and the totals its columns ask for. Press one to fold
+        it.</p>
+      <template>
+<forgo-table id="grouped" group-by="town" sortable variant="outline" style="width: 100%"></forgo-table>
+<script type="module">
+  const grouped = document.getElementById('grouped');
+  grouped.columns = [{ key: 'baker', label: 'Baker' }, { key: 'town', label: 'Town' },
+    { key: 'loaves', label: 'Loaves', total: 'sum' }];
+  grouped.rows = [
+    { id: 1, baker: 'Ada', town: 'Oslo', loaves: 204 },
+    { id: 2, baker: 'Grace', town: 'Lima', loaves: 96 },
+    { id: 3, baker: 'Alan', town: 'Oslo', loaves: 48 },
+    { id: 4, baker: 'Radia', town: 'Lima', loaves: 310 },
+  ];
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Editing cell by cell</h3>
+      <p>As in a spreadsheet: type, paste a block, take it back. A column says what it accepts. Every change fires <code>cell-change</code>;
+        give <code>save</code> a function, and if that fails the old value comes back. Try a price of 13.</p>
+      <template>
+<forgo-table id="prices" edit="cell" lines="grid" variant="outline" style="width: 100%"></forgo-table>
+<script type="module">
+  const prices = document.getElementById('prices');
+  const euro = { style: 'currency', currency: 'EUR' };
+  prices.columns = [
+    { key: 'bread', label: 'Bread', required: true },
+    { key: 'shelf', label: 'Shelf', options: ['North wall', 'Window', 'Counter'] },
+    { key: 'price', label: 'Price', min: 0, max: 50, format: euro },
+    { key: 'since', label: 'Since' }, { key: 'vegan', label: 'Vegan', type: 'boolean' },
+  ];
+  prices.rows = [
+    { id: 1, bread: 'Sourdough', shelf: 'Window', price: 6.5, vegan: true,
+      since: new Date(2024, 2, 1) },
+    { id: 2, bread: 'Brioche', shelf: 'Counter', price: 4, vegan: false,
+      since: new Date(2025, 8, 9) },
+    { id: 3, bread: 'Rye', shelf: 'North wall', price: 5.75, vegan: true,
+      since: new Date(2023, 5, 20) },
+  ];
+  prices.save = async ({ changes }) => {
+    await new Promise(done => setTimeout(done, 400)); // your fetch() goes here
+    if (changes.price === 13) throw new Error('the baker is superstitious');
+  };
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Editing a row at a time</h3>
+      <p>For values that depend on each other, careful changes, and phones: a row opens with its pencil, and is saved or cancelled as a whole.
+        New rows are always filled in this way.</p>
+      <template>
+<forgo-table id="people" edit="row" style="width: 100%">
+  <forgo-button slot="toolbar" commandfor="people" command="--add">New person</forgo-button>
+</forgo-table>
+<script type="module">
+  const people = document.getElementById('people');
+  people.columns = [{ key: 'name', label: 'Name', required: true },
+    { key: 'role', label: 'Role', options: ['Can look', 'Can edit', 'Owner'], required: true },
+    { key: 'since', label: 'Since' }];
+  people.rows = [
+    { id: 1, name: 'Ada Lovelace', role: 'Owner', since: new Date(2024, 0, 8) },
+    { id: 2, name: 'Grace Hopper', role: 'Can edit', since: new Date(2025, 4, 2) },
+  ];
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>To a spreadsheet and back</h3>
+      <p>With <code>cells</code>, arrow keys go from cell to cell, and what you choose with <kbd>Shift</kbd> or by dragging copies into any
+        spreadsheet; below the table is what its numbers come to. <code>--download</code> saves the rows as a CSV file.</p>
+      <template>
+<forgo-table id="sheet" cells lines="grid" style="width: 100%">
+  <forgo-button slot="toolbar" commandfor="sheet" command="--download">Download</forgo-button>
+  <table>
+    <caption>Loaves baked</caption>
+    <thead><tr><th>Baker</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th></tr></thead>
+    <tbody>
+      <tr><td>Ada</td><td>204</td><td>198</td><td>210</td></tr>
+      <tr><td>Grace</td><td>96</td><td>104</td><td>99</td></tr>
+    </tbody>
+  </table>
+</forgo-table>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Sort somewhere else</h3>
       <p>Prevent <code>sort</code> when a server does it. The heading shows the order, and the rows are up to you.</p>
       <template>
@@ -269,6 +374,10 @@
       <tr><td><kbd>Enter</kbd> <kbd>Space</kbd><td>On a heading: sorts
       <tr><td><kbd>Space</kbd><td>On a box: chooses the row
       <tr><td><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd><td>On a heading: makes its column narrower or wider
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd><td>With <code>cells</code> or <code>edit="cell"</code>: from cell to cell; with <kbd>Shift</kbd>, chooses several; with <kbd>Ctrl</kbd> or <kbd>⌘</kbd>, to the end
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd> <kbd>Page Up</kbd> <kbd>Page Down</kbd><td>There: along the row, and by what’s in sight
+      <tr><td><kbd>Enter</kbd> <kbd>F2</kbd><td>Changes the cell. Then <kbd>Enter</kbd> goes on down, <kbd>Tab</kbd> to the side, <kbd>Esc</kbd> leaves it as it was
+      <tr><td><kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd> <kbd>Z</kbd> <kbd>D</kbd><td>Copy, cut, paste, take back, and copy the first row down
       <tr><td><kbd>Esc</kbd><td>Closes a filter or the menu of columns, and goes back to its button
       <tr><td><kbd>←</kbd> <kbd>→</kbd><td>Scroll a table that’s too wide
     </table>

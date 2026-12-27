@@ -94,3 +94,22 @@ Its look would come from a sheet limited to its own table with `@scope`, as `for
 - A heading's filter follows from what the column holds: a list for up to 50 different values, a word for more, from and to for numbers and dates.
 - Widths by keyboard are Shift and an arrow on a heading, so the lines between headings aren't stops for Tab.
 - With a `source` the table only asks: it never sorts, filters or cuts what it's given.
+
+**C. Cells.**
+- Past 1,000 rows from code, only the ones in view are in the page. They stay rows of the real `<table>`; one empty row above and one below stand for the rest.
+- Heights are kept in a tree (`shared/offsets.js`), so one that turns out different costs a handful of steps in a list of any length.
+- Past 15 million pixels the way is scaled, so two million rows scroll to the very end in every browser.
+- Moving and editing are a module of their own (`cells.js`), loaded only by a table that asks for it.
+- Every change, typed, pasted, cleared or taken back, goes through one check, one event and one `save`.
+
+Measured in Firefox, 8 to 10 columns:
+
+| | Before step C | Now |
+|---|---|---|
+| Draw 1,000 rows | 113 ms | 87 ms |
+| Draw 100,000 rows | 131 ms, a page of 1,000 | 15 ms, all of them |
+| Sort 100,000 rows | 120 ms | 48 ms |
+| Search 100,000 rows, once they're all read | 318 ms the first time | 12 to 22 ms |
+| Work for each frame while scrolling fast through 100,000 | – | 2 ms |
+
+**Left for later:** more than one column that stays, a handle to drag values down, columns under a shared heading.

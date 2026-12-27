@@ -214,6 +214,18 @@ suite('forgo-table', api => {
     }
   });
 
+  test('what was searched for lights up, without a change to the cells', async ({ mount, expect }) => {
+    if (!window.Highlight) return;
+    const h = await mount(T('query="GRA"')), lit = () => [...(CSS.highlights.get('forgo-found') ?? [])].map(r => r.startContainer.data.slice(r.startOffset, r.endOffset));
+    await expect(() => [lit(), td(h, 0, 1).innerHTML]).toEqual([['Gra'], 'Grace']);
+    h.query = '';
+    await expect(lit).toEqual([]);
+    h.query = '9';
+    await expect(() => lit().length > 0).toBe(true);
+    h.remove();
+    await expect(lit).toEqual([]);
+  });
+
   test('a filter on a heading: values, from and to, dates; and from code', async ({ mount, user, expect }) => {
     const h = await code(mount, 'filterable sortable'), filter = i => th(h, i).querySelector('.forgo-filter'), panel = $(h, '.panel');
     await user.click(filter(1));
@@ -330,7 +342,7 @@ suite('forgo-table', api => {
     const c = await code(mount, '', { detail: r => { made++; return r.id === 2 ? null : `About ${r.who}`; } });
     await expect(() => seen(c).slice(0, 3).map(r => !!r.querySelector('.forgo-open'))).toEqual([true, false, true]);
     c.toggleRow(PEOPLE[0]);
-    await expect(() => c.table.querySelector('.forgo-detail').textContent).toBe('About Ada 1');
+    await expect(() => [c.table.querySelector('.forgo-detail').textContent, c.table.querySelector('.forgo-detail').cells[0].colSpan]).toEqual(['About Ada 1', 5]);
   });
 
   test('columns: hidden and moved from a menu, by keyboard too; kept under a name', async ({ mount, user, expect }) => {
@@ -382,5 +394,282 @@ suite('forgo-table', api => {
     h.toggleRow(PEOPLE[1], true);
     h.selected = [2];
     await expect(() => [h.table.querySelectorAll('.forgo-detail').length, box(h, 1).checked]).toEqual([1, true]);
+  });
+
+  /* ── thousands of rows, groups, cells ── */
+  const MANY = n => Array.from({ length: n }, (_, i) => ({ id: i, who: `Person ${i}`, city: ['Oslo', 'Lima', 'Kraków'][i % 3], age: (i * 7919) % 97, born: new Date(2000, 0, 1 + (i % 365)) }));
+  const texts = h => seen(h).filter(r => !r.classList.contains('forgo-space')).map(r => r.cells[0].textContent);
+
+  test('a hundred thousand rows: only the ones in view are there, the scrollbar is right, headings stay', async ({ mount, expect }) => {
+    const h = await mount('<forgo-table sortable sticky style="height:300px;width:600px"></forgo-table>'), rows = MANY(100000);
+    h.columns = COLS;
+    h.rows = rows;
+    await expect(() => [texts(h)[0], h.table.querySelectorAll('tr').length < 60, h.table.getAttribute('aria-rowcount')]).toEqual(['Person 0', true, '100001']);
+    const box = scroller(h), wide = () => [0, 1, 2].map(i => th(h, i).offsetWidth), was = wide();
+    await expect(() => Math.abs(th(h, 3).getBoundingClientRect().right - box.getBoundingClientRect().left - box.clientWidth) <= 1).toBe(true);
+    await expect(box.scrollHeight > 3000000).toBe(true);
+    box.scrollTop = box.scrollHeight / 2;
+    await expect(() => { const n = Number(texts(h)[0].slice(7)); return n > 49000 && n < 51000; }).toBe(true);
+    await expect(() => { const v = box.getBoundingClientRect(), all = seen(h).filter(r => !r.classList.contains('forgo-space')).map(r => r.getBoundingClientRect()); return all[0].top <= v.top + 40 && all.at(-1).bottom >= v.bottom; }).toBe(true);
+    await expect(wide()).toEqual(was);
+    box.scrollTop = box.scrollHeight;
+    await expect(() => texts(h).at(-1)).toBe('Person 99999');
+    await expect(() => Math.abs(seen(h).at(-1).getBoundingClientRect().bottom - box.getBoundingClientRect().bottom) < 3).toBe(true);
+    await expect(() => Math.abs(th(h, 0).getBoundingClientRect().top - box.getBoundingClientRect().top) <= 1).toBe(true);
+    h.sort = { key: 'age', direction: 'descending' };
+    h.query = 'person 9999';
+    await expect(() => [texts(h).length, h.table.hasAttribute('aria-rowcount')]).toEqual([19, false]);
+  });
+
+  test('two million: past what a browser can make so high, the last is still at the end', async ({ mount, expect }) => {
+    const h = await mount('<forgo-table style="height:300px;width:400px"></forgo-table>');
+    h.columns = [{ key: 'n', label: 'N' }];
+    h.rows = Array.from({ length: 2000000 }, (_, i) => ({ n: i }));
+    await expect(() => texts(h)[0]).toBe('0');
+    const box = scroller(h);
+    box.scrollTop = box.scrollHeight;
+    await expect(() => texts(h).at(-1)).toBe('1,999,999');
+    await expect(() => { const v = box.getBoundingClientRect(), last = seen(h).at(-1).getBoundingClientRect(); return Math.abs(last.bottom - v.bottom) < 3; }).toBe(true);
+  });
+
+  test('many rows without a height of its own: the page scrolls, and every other row stays every other row', async ({ mount, expect }) => {
+    const page = await mount('<div style="height:300px;overflow:auto"><forgo-table striped></forgo-table></div>'), h = page.firstElementChild;
+    h.columns = COLS;
+    h.rows = MANY(5000);
+    const striped = () => seen(h).filter(r => !r.classList.contains('forgo-space')).every(r => (Number(r.cells[0].textContent.slice(7)) % 2 === 1) === getComputedStyle(r.cells[0]).backgroundImage.includes('gradient'));
+    await expect(() => [h.table.querySelectorAll('tr').length < 80, striped()]).toEqual([true, true]);
+    page.scrollTop = 60000;
+    await expect(() => { const v = page.getBoundingClientRect(), all = seen(h).map(r => r.getBoundingClientRect()); return texts(h)[0] !== 'Person 0' && all.some(r => r.top <= v.top && r.bottom >= v.top) && all.some(r => r.top <= v.bottom && r.bottom >= v.bottom); }).toBe(true);
+    await expect(striped).toBe(true);
+  });
+
+  test('groups: a heading for each value with its totals; folded by a press; sorted inside', async ({ mount, user, expect }) => {
+    const h = await mount('<forgo-table group-by="city" sortable></forgo-table>');
+    h.columns = [{ key: 'who', label: 'Name' }, { key: 'city', label: 'City' }, { key: 'age', label: 'Age', total: 'sum' }];
+    h.rows = [{ id: 1, who: 'Ada', city: 'Oslo', age: 3 }, { id: 2, who: 'Grace', city: 'Lima', age: 5 }, { id: 3, who: 'Alan', city: 'Oslo', age: 4 }];
+    const lines = () => seen(h).map(r => [...r.cells].map(c => c.textContent).join('|'));
+    await expect(lines).toEqual(['Lima1||5', 'Grace|Lima|5', 'Oslo2||7', 'Ada|Oslo|3', 'Alan|Oslo|4']);
+    await expect(h).toHaveNoA11yViolations();
+    h.sort = { key: 'age', direction: 'descending' };
+    await expect(lines).toEqual(['Lima1||5', 'Grace|Lima|5', 'Oslo2||7', 'Alan|Oslo|4', 'Ada|Oslo|3']);
+    const fold = h.table.querySelectorAll('.forgo-fold')[1];
+    await user.click(fold);
+    await expect(() => [lines(), h.table.querySelectorAll('.forgo-fold')[1].getAttribute('aria-expanded')]).toEqual([['Lima1||5', 'Grace|Lima|5', 'Oslo2||7'], 'false']);
+  });
+
+  test('CSV: what shows, in its order, as it reads; nothing a spreadsheet would run', async ({ mount, expect }) => {
+    const h = await code(mount, 'sortable', { rows: [{ id: 1, who: '=evil()', city: 'a,b', age: 1234.5, born: new Date(2026, 2, 10) }, { id: 2, who: 'B', city: 'x', age: -5, born: null }] });
+    h.closest('[lang]') ?? h.setAttribute('lang', 'en-US');
+    h.sort = { key: 'age', direction: 'ascending' };
+    await settle();
+    await expect(h.toCSV()).toBe('Name,City,Age,Born\r\nB,x,-5,\r\n\'=evil(),"a,b","1,234.5","Mar 10, 2026"');
+    await expect(h.toCSV({ raw: true, separator: ';' })).toBe('Name;City;Age;Born\r\nB;x;-5;\r\n\'=evil();a,b;1234.5;2026-03-10');
+  });
+
+  const G = [{ key: 'who', label: 'Name', required: true }, { key: 'city', label: 'City', options: ['Oslo', 'Lima', 'Kraków'] }, { key: 'age', label: 'Age', min: 0, max: 120 }, { key: 'born', label: 'Born' }, { key: 'ok', label: 'Ok', type: 'boolean' }];
+  const some = () => [{ id: 1, who: 'Ada', city: 'Oslo', age: 36, born: new Date(2000, 0, 2), ok: true }, { id: 2, who: 'Grace', city: 'Lima', age: 85, born: new Date(2000, 0, 3), ok: false }, { id: 3, who: 'Alan', city: 'Oslo', age: 41, born: null, ok: false }];
+  const grid = async (mount, attrs, more = {}) => { const h = await mount(`<div lang="en-US" style="width:700px"><button id="first">x</button><forgo-table ${attrs}></forgo-table><button id="last">y</button></div>`).then(w => w.querySelector('forgo-table')); Object.assign(h, { columns: G, rows: some(), ...more }); for (let i = 0; i < 50 && !h._grid; i++) await new Promise(r => setTimeout(r, 20)); await settle(); return h; };
+  const td = (h, r, c) => [...seen(h)[r].cells].filter(x => !x.classList.contains('forgo-lead'))[c], here = () => document.activeElement.closest('td, th')?.textContent;
+  const clip = (type, text = '') => { const data = new DataTransfer(); if (text) data.setData('text/plain', text); const e = new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true, composed: true }); if (text && e.clipboardData?.getData('text/plain') !== text) Object.defineProperty(e, 'clipboardData', { value: data }); document.activeElement.dispatchEvent(e); return (e.clipboardData ?? data).getData('text/plain'); };
+
+  each(['ltr', 'rtl'].map(dir => ({ dir })), r => `cells: one stop for Tab, arrows from cell to cell (${r.dir})`, async ({ mount, user, expect }, { dir }) => {
+    const h = await grid(mount, 'cells sortable selectable'), on = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    h.parentElement.dir = dir;
+    await expect(() => h.table.getAttribute('role')).toBe('grid');
+    await expect(h).toHaveNoA11yViolations();
+    await user.click('#first');
+    await user.press('Tab');
+    await expect(here).toBe('Ada');
+    await user.press(on);
+    await user.press('ArrowDown');
+    await expect(here).toBe('Lima');
+    await user.press('Home');
+    await expect(() => document.activeElement.type).toBe('checkbox');           // the box is the cell
+    await user.press('Space');
+    await expect(() => h.selected.length).toBe(1);
+    await user.press('Space');
+    await user.press('Control+End');
+    await expect(() => document.activeElement.closest('tr') === seen(h)[2]).toBe(true);
+    await user.press('Control+Home');
+    await user.press(on);
+    await user.press('ArrowUp');
+    await expect(() => document.activeElement === button(h, 0)).toBe(true);
+    await user.press('Tab');
+    await expect(() => document.activeElement.id).toBe('last');
+    await user.press('Shift+Tab');
+    await expect(() => document.activeElement === button(h, 0)).toBe(true);
+  });
+
+  test('several cells: with Shift, or dragged; what the numbers come to; they copy as a spreadsheet expects', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'cells');
+    await user.click(td(h, 0, 1));
+    await user.press('Shift+ArrowRight');
+    await user.press('Shift+ArrowDown');
+    await expect(() => [h.querySelectorAll('.forgo-in').length, $(h, '.sums').textContent]).toEqual([4, 'Sum 121 · Average 60.5 · 2 numbers']);
+    await expect(clip('copy')).toBe('Oslo\t36\nLima\t85');
+    await user.drag(td(h, 0, 0), td(h, 2, 0));
+    await expect(() => [...h.querySelectorAll('.forgo-in')].map(c => c.textContent)).toEqual(['Ada', 'Grace', 'Alan']);
+    clip('paste', 'x');
+    await expect(() => td(h, 0, 0).textContent).toBe('Ada');                    // only to look at
+  });
+
+  test('editing a cell: typing replaces, Enter goes on down, Escape leaves it, Tab to the side; told, and taken back', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"'), told = [];
+    h.addEventListener('cell-change', e => told.push([e.detail.key, e.detail.old, e.detail.value]));
+    await user.click(td(h, 0, 2));
+    await user.type('4');
+    await user.type('2');
+    const size = () => { const r = td(h, 0, 2).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }, was = size();
+    await user.press('Enter');
+    await expect(() => [h.rows[0].age, td(h, 0, 2).textContent, here(), size()]).toEqual([42, '42', '85', was]);
+    await user.press('F2');
+    await user.type('0');
+    await user.press('Escape');
+    await expect(() => [h.rows[1].age, document.activeElement === td(h, 1, 2)]).toEqual([85, true]);
+    await user.press('Enter');
+    await user.press('Tab');
+    await expect(here).toBe('Jan 3, 2000');
+    await expect(told).toEqual([['age', 36, 42]]);
+    await user.press('Control+z');
+    await expect(() => [h.rows[0].age, td(h, 0, 2).textContent, here()]).toEqual([36, '36', '36']);
+    await user.press('Control+Shift+z');
+    await expect(() => h.rows[0].age).toBe(42);
+  });
+
+  test('what can\'t be: said beside the cell and not let go with Enter; elsewhere it stays as it was', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"'), oops = $(h, '.oops');
+    await user.click(td(h, 0, 2));
+    await user.type('200');
+    await user.press('Enter');
+    await expect(() => [oops.textContent, oops.classList.contains('open'), document.activeElement.getAttribute('aria-invalid'), h.rows[0].age]).toEqual(['At most 120.', true, 'true', 36]);
+    await user.click('#last');
+    await expect(() => [td(h, 0, 2).textContent, h.querySelector('.forgo-edit'), document.activeElement.id]).toEqual(['36', null, 'last']);
+    await user.click(td(h, 0, 0));
+    await user.press('Delete');
+    await expect(() => [h.rows[0].who, oops.textContent]).toEqual(['Ada', 'One can’t be empty.']);
+  });
+
+  test('a choice, a date and a yes or no have fields of their own kind', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"');
+    await user.click(td(h, 0, 1));
+    await user.type('k');
+    await expect(() => document.activeElement.selectedOptions[0].label).toBe('Kraków');
+    await user.press('Enter');
+    await expect(() => h.rows[0].city).toBe('Kraków');
+    await user.click(td(h, 0, 4));
+    await user.press('Space');
+    await expect(() => [h.rows[0].ok, td(h, 0, 4).textContent]).toEqual([false, '']);
+    await user.click(td(h, 0, 3));
+    await user.press('Enter');
+    await expect(() => [document.activeElement.type, document.activeElement.value]).toEqual(['date', '2000-01-02']);
+    document.activeElement.value = '2001-05-06';
+    await user.press('Enter');
+    await expect(() => h.rows[0].born.getFullYear()).toBe(2001);
+  });
+
+  test('pasting a block, one value into many, and the first row down; what doesn\'t fit is left out and said', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"');
+    await user.click(td(h, 0, 1));
+    clip('paste', 'Lima\t50\nParis\t51\nOslo\tten');
+    await expect(() => [h.rows.map(r => r.city), h.rows.map(r => r.age), $(h, '.oops').textContent.startsWith('2 values left out.')]).toEqual([['Lima', 'Lima', 'Oslo'], [50, 51, 41], true]);
+    await user.click(td(h, 0, 2));
+    await user.press('Shift+ArrowDown');
+    await user.press('Shift+ArrowDown');
+    clip('paste', '7');
+    await expect(() => h.rows.map(r => r.age)).toEqual([7, 7, 7]);
+    await user.press('Control+z');
+    await expect(() => h.rows.map(r => r.age)).toEqual([50, 51, 41]);
+    await user.click(td(h, 0, 0));
+    await user.press('Shift+ArrowDown');
+    await user.press('Control+d');
+    await expect(() => h.rows.map(r => r.who)).toEqual(['Ada', 'Ada', 'Alan']);
+  });
+
+  test('save: told what changed; when it fails the old value comes back', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"'), sent = [];
+    h.save = async x => { sent.push([x.row.id, x.changes, x.old]); await new Promise(r => setTimeout(r, 30)); if (x.changes.age === 13) throw new Error('unlucky'); };
+    await user.click(td(h, 0, 2));
+    await user.type('12');
+    await user.press('Enter');
+    await user.type('13');
+    await user.press('Enter');
+    await expect(() => [sent, h.rows.map(r => r.age), $(h, '.oops').textContent]).toEqual([[[1, { age: 12 }, { age: 36 }], [2, { age: 13 }, { age: 85 }]], [12, 85, 41], 'Not saved: unlucky']);
+  });
+
+  test('a whole row: opened by its pencil, saved or cancelled together, checked first', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="row"'), pencil = i => seen(h)[i].querySelector('.forgo-pencil'), fields = () => [...h.querySelectorAll('.forgo-field > *')], doing = () => h.querySelector('.forgo-doing');
+    let told = null;
+    h.addEventListener('row-change', e => { told = e.detail.changes; });
+    await expect(() => pencil(0).getAttribute('aria-label')).toBe('Change Ada');
+    await user.click(pencil(0));
+    await expect(() => [fields().length, document.activeElement === fields()[0], fields()[0].value, doing().closest('td').colSpan]).toEqual([5, true, 'Ada', 6]);
+    await expect(h).toHaveNoA11yViolations();
+    await user.press('Control+a');
+    await user.press('Delete');
+    await user.press('Enter');
+    await expect(() => [doing().querySelector('span[role=alert]').textContent, h.rows[0].who]).toEqual(['This can’t be empty.', 'Ada']);
+    await user.type('Zoe');
+    await user.press('Tab');
+    await user.press('Tab');
+    await user.press('Control+a');
+    await user.type('30');
+    await user.click(doing().querySelector('.forgo-save'));
+    await expect(() => [told, td(h, 0, 0).textContent, h.rows[0].age, doing(), document.activeElement === pencil(0)]).toEqual([{ who: 'Zoe', age: 30 }, 'Zoe', 30, null, true]);
+    await user.click(pencil(1));
+    await user.type('x');
+    await user.press('Escape');
+    await expect(() => [td(h, 1, 0).textContent, h.rows[1].who]).toEqual(['Grace', 'Grace']);
+  });
+
+  test('a new row: filled in first, then one of the others; cancelled, it was never there', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"');
+    let made = null;
+    h.addEventListener('row-add', e => { made = e.detail.row.who; });
+    h.add({ city: 'Lima' });
+    await expect(() => [seen(h).length, document.activeElement.localName]).toEqual([4, 'input']);
+    await user.press('Escape');
+    await expect(() => [seen(h).length, h.rows.length]).toEqual([3, 3]);
+    h.add({ city: 'Lima' });
+    await user.type('Mary');
+    await user.press('Enter');
+    await expect(() => [made, h.rows.length, h.rows[0].who, h.rows[0].city, names(h)[0]]).toEqual(['Mary', 4, 'Mary', 'Lima', 'Mary']);
+  });
+
+  test('your own table can be edited too, by cell and by row; values in <data> follow', async ({ mount, user, expect }) => {
+    const h = await mount(T('edit="cell"', { rows: [['1', 'Ada', '€21.00'], ['2', 'Grace', '€3.00']] }));
+    await expect(() => !!h._grid).toBe(true);
+    await user.click(td(h, 0, 1));
+    await user.type('Zoe');
+    await user.press('Enter');
+    await expect(() => [td(h, 0, 1).textContent, here()]).toEqual(['Zoe', 'Grace']);
+    h.setAttribute('edit', 'row');
+    await expect(() => !!seen(h)[1].querySelector('.forgo-pencil')).toBe(true);
+    await user.click(seen(h)[1].querySelector('.forgo-pencil'));
+    await user.press('Tab');
+    await user.press('Control+a');
+    await user.type('Mary');
+    await user.press('Enter');
+    await expect(() => [td(h, 1, 1).textContent, td(h, 1, 2).textContent, h.querySelector('.forgo-doing')]).toEqual(['Mary', '€3.00', null]);
+  });
+
+  test('cells in thousands of rows: the ends are a key away, and scrolled out of sight the keys still work', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'cells sticky style="height:240px"', { columns: COLS, rows: MANY(20000) });
+    await user.click(td(h, 1, 0));
+    await user.press('Control+ArrowDown');
+    await expect(here).toBe('Person 19999');
+    await user.press('PageUp');
+    await expect(() => Number(here()?.slice(7)) < 19999).toBe(true);
+    await user.press('Control+Home');
+    await expect(here).toBe('Person 0');
+    scroller(h).scrollTop = 200000;
+    await expect(() => h.shadowRoot.activeElement === scroller(h)).toBe(true);
+    await user.press('ArrowDown');
+    await expect(here).toBe('Person 1');
+  });
+
+  test('without cells or edit, none of that is loaded or changes the table', async ({ mount, expect }) => {
+    const h = await grid(mount, 'cells');
+    h.removeAttribute('cells');
+    await expect(() => [h._grid, h.table.hasAttribute('role'), h.querySelector('.forgo-at'), h.table.querySelector('td[tabindex]')]).toEqual([null, false, null, null]);
   });
 });

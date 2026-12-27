@@ -86,6 +86,7 @@ const FAMILY = {
   'components/progress/progress.js': ['progress', 'meter'],
   'shared/tip.js': ['tooltip'],
   'components/table/sheet.js': ['table'],
+  'components/table/cells.js': ['table'],
   'shared/calendar-panel.js': ['date-picker'],
   'shared/cut-text.js': ['tooltip'],
   'components/base.js': [],
