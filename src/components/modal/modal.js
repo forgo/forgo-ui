@@ -208,7 +208,7 @@ export class ForgoPrompt {
       field.append(input);
       dialog.insertBefore(field, actions);
       const cancel = mkButton(opts.cancelText || 'Cancel', 'btn');
-      const ok = mkButton(opts.confirmText || 'OK', confirmClass());
+      const ok = mkButton(opts.confirmText || 'OK', confirmClass(opts.intent));
       cancel.addEventListener('click', () => settle(null));
       ok.addEventListener('click', () => settle(input.value));
       actions.append(cancel, ok);

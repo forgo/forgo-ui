@@ -38,9 +38,9 @@ export function suite(name, body, opts = {}) {
   test.skip = (tname, fn) => add(tname, fn, { skip: true });
   /* Known bug: must fail today. Passing turns the run red ("remove .fixme"), locking in the fix. */
   test.fixme = (tname, fn) => add(tname, fn, { fixme: true });
-  /* each(rows, 'name with {key} placeholders' | row => name, (t, row) => …) */
-  const each = (rows, title, fn) => rows.forEach(row =>
-    add(typeof title === 'function' ? title(row) : fmt(title, row), t => fn(t, row)));
+  /* each(rows, 'name with {key} placeholders' | row => name, (t, row) => …, { timeout }) */
+  const each = (rows, title, fn, opts) => rows.forEach(row =>
+    test(typeof title === 'function' ? title(row) : fmt(title, row), t => fn(t, row), opts));
   body({ test, each });
   suites.push(s);
   return s;

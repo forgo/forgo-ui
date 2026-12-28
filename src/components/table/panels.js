@@ -24,13 +24,13 @@ export function filterContent(box, { col, kind, options = [], filter, onChange }
     const body = el('div', { className: 'choices' }), own = col.filterField?.cloneNode(true);
     own?.removeAttribute('slot');
     if (kind === 'values') {
-      const chosen = new Set(now?.values ?? []), rows = options.map(({ value, count }) => {
-        const f = fieldFor('boolean', { label: value || '(empty)' });
+      const chosen = new Set(now?.values ?? []), rows = options.map(({ value, label = value, count }) => {
+        const f = fieldFor('boolean', { label: label || '(empty)' });
         f.value = chosen.has(value);
         f.el.addEventListener('change', () => { if (f.value) chosen.add(value); else chosen.delete(value); clear.hidden = !chosen.size; onChange(chosen.size ? { values: [...chosen] } : null); });
-        const row = el('div', { className: 'choice' }, f.el, text(value || '(empty)'), ...(count == null ? [] : [el('span', { className: 'count', textContent: String(count) })]));
+        const row = el('div', { className: 'choice' }, f.el, text(label || '(empty)'), ...(count == null ? [] : [el('span', { className: 'count', textContent: String(count) })]));
         row.addEventListener('click', e => { if (!f.el.contains(e.target)) f.el.click(); });
-        return { row, name: foldText(value), f };
+        return { row, name: foldText(label), f };
       });
       first = rows[0]?.f;
       if (rows.length > 8) { const find = first = word('Find', '', q => { const t = foldText(q).trim(); for (const r of rows) r.row.hidden = !r.name.includes(t); }); box.replaceChildren(find.el, body, clear); } else box.replaceChildren(body, clear);
@@ -54,9 +54,11 @@ export function filterContent(box, { col, kind, options = [], filter, onChange }
 export function columnContent(box, { columns, movable, onShow, onMove, onReset }) {
   const body = el('div', { className: 'choices' });
   body.append(...columns.map(({ i, label, shown }, at) => {
-    const input = el('input', { type: 'checkbox', checked: shown, disabled: shown && columns.filter(c => c.shown).length === 1 });
-    input.addEventListener('change', () => onShow(i, input.checked));
-    const row = el('div', { className: 'choice' }, el('label', { className: 'grow' }, input, text(label)));
+    const f = fieldFor('boolean', { label }), name = el('div', { className: 'grow' }, f.el, text(label)), row = el('div', { className: 'choice' }, name);
+    f.value = shown;
+    f.el.disabled = shown && columns.filter(c => c.shown).length === 1;
+    f.el.addEventListener('change', () => onShow(i, f.value));
+    name.addEventListener('click', e => { if (!f.el.contains(e.target)) f.el.click(); });
     row.dataset.column = i;
     if (movable) for (const [by, icon, word] of [[-1, 'chevron-down', 'earlier'], [1, 'chevron-down', 'later']]) {
       const b = el('button', { type: 'button', className: `icon ${by < 0 ? 'up' : 'down'}` });

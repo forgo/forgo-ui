@@ -56,7 +56,7 @@
  * @attr {string} [empty-text=Nothing here yet.] - What it says without rows (or use the empty slot).
  * @attr {string} [row-key=id] - The field that tells rows from code apart.
  * @attr {'many'|'one'} selectable - Rows can be chosen: any number, or one. Alone it means many.
- * @attr {boolean} searchable - A search field above it.
+ * @attr {boolean} searchable - A search field above it. This and the fields of filters and cells are the browser's own, unless the page has ours: `import 'forgo-ui'`, or src/fields.js beside table.js.
  * @attr {string} query - What's searched for: rows with every word of it somewhere.
  * @attr {boolean} filterable - A filter on each heading, as the column's type or its `filter` says: a list of values, from and to, or a word in it.
  * @attr {number} page-size - Rows shown at a time.
@@ -78,7 +78,7 @@
  * @prop {Function|null} source - ({ page, pageSize, sort, query, filters, signal }) → { rows, total } or rows, or a promise of them. It then searches, filters and sorts.
  * @prop {string} query - What's searched for.
  * @prop {number} page - The page shown, from 1.
- * @prop {object} filters - The headings' filters, by key, or by number from 0: { total: { from: 10 }, who: { values: ['Ada'] }, note: { contains: 'x' } }.
+ * @prop {object} filters - The headings' filters, by key, or by number from 0: { total: { from: 10 }, who: { values: ['Ada'] }, note: { contains: 'x' } }. For a column with options, `values` are theirs, not their labels.
  * @prop {Function|null} filter - A filter of your own: gets a row (or a <tr>), says whether it shows.
  * @prop {Function|null} save - Gets { row, changes, old } after a change, may give a promise. If it fails, the change is undone.
  * @prop {Array} selected - The chosen rows (your <tr>s, or rows from code). Settable, with rows or their keys.
@@ -132,7 +132,7 @@ import { cssLength } from '../../shared/css-length.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 import { isRtl } from '../../shared/dir.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
-import { loadFields } from '../../shared/fields.js';
+import { fieldFor, loadFields } from '../../shared/fields.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { buttonStyles, edge, fieldStyles, iconButtonStyles, panel, popup } from '../../shared/kinds.js';
 import { focusColor, focusInside, popupShadow } from '../../shared/look.js';
@@ -162,7 +162,7 @@ const styles = css`
   :host([hidden]) { display: none; }
   [hidden] { display: none !important; }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; padding-block-end: ${space(12)}; }
-  .tools > .field { flex: 1 1 180px; max-width: 320px; }
+  .tools > :is(.field, .ours) { flex: 1 1 180px; max-width: 320px; }
   .tools > .columns { margin-inline-start: auto; }
   .tools slot { display: contents; }
   ${fieldStyles('.field', { height: 'var(--forgo-control-h, 32px)' })}
@@ -299,8 +299,8 @@ export class ForgoTable extends ForgoBase {
     });
     this.addEventListener('keydown', e => this._headKey(e));
     this.addEventListener('pointerdown', e => this._drag(e));
-    find.addEventListener('input', () => { this._typed = true; this.query = find.value; this._told_('filter-change'); });
-    find.addEventListener('change', stop);
+    this._stopFind = stop;
+    this._hearFind(find);
     acceptCommands(this, { '--add': () => this.add(), '--download': () => this.download() });
     menu.addEventListener('click', () => this._columnMenu());
     nothing.lastElementChild.addEventListener('click', () => { if (this._failed) { this._asked = null; this._soon(false); } else this._clearFilters(); });
@@ -441,6 +441,7 @@ export class ForgoTable extends ForgoBase {
     tools.hidden = search.hidden && menu.hidden && !this.querySelector(':scope > [slot="toolbar"]');
     this._none.textContent = this.getAttribute('empty-text') ?? 'Nothing here yet.';
     if (this.shadowRoot.activeElement !== find) find.value = this.query;
+    if (has('searchable')) this._ourSearch();
     this._work(false);
     this._look_out();
     this._cellwise();
@@ -540,11 +541,33 @@ export class ForgoTable extends ForgoBase {
       return col;
     });
   }
+  _hearFind(find) {
+    find.addEventListener('input', () => { this._typed = true; this.query = find.value; this._told_('filter-change'); });
+    find.addEventListener('change', this._stopFind);
+  }
+  /* the search is the browser's until a field for text was introduced and is here */
+  _ourSearch() {
+    if (this._findAsked) return;
+    this._findAsked = true;
+    loadFields(['text']).then(() => {
+      const { find, search } = this._els, { el } = fieldFor('text', { label: find.getAttribute('aria-label') });
+      if (el.localName === 'input') { this._findAsked = false; return; }
+      const had = this.shadowRoot.activeElement === find;
+      el.setAttribute('type', 'search');
+      el.setAttribute('placeholder', find.placeholder);
+      this._hearFind(el);
+      search.classList.replace('field', 'ours');
+      search.replaceChildren(el);
+      el.value = find.value;
+      this._els.find = el;
+      if (had) el.focus();
+    });
+  }
   /* the fields a table will need, brought in while nobody is waiting for them */
   _fetch() {
-    const edit = this.hasAttribute('edit'), filter = this.hasAttribute('filterable');
-    if (!this._cols || !(edit || filter)) return;
-    loadFields(this._cols.flatMap(c => [...(edit && !c.field && !c.readonly ? [c.fieldKind] : []), ...(filter && !c.filterField ? { contains: ['text'], values: ['boolean', 'text'], range: [c.is.field] }[c.filterKind] ?? [] : [])]));
+    const edit = this.hasAttribute('edit'), filter = this.hasAttribute('filterable'), menu = this.hasAttribute('column-menu');
+    if (!this._cols || !(edit || filter || menu)) return;
+    loadFields([...(menu ? ['boolean'] : []), ...this._cols.flatMap(c => [...(edit && !c.field && !c.readonly ? [c.fieldKind] : []), ...(filter && !c.filterField ? { contains: ['text'], values: ['boolean', 'text'], range: [c.is.field] }[c.filterKind] ?? [] : [])])]);
   }
   /* a column's values: record → value */
   _values(i) {
@@ -1003,9 +1026,9 @@ export class ForgoTable extends ForgoBase {
     if (!kind) return;
     let options = null;
     if (kind === 'values') {
-      const count = new Map(col.options?.map(o => [o.label, 0]) ?? (col.is.word ? [[col.word(true), 0], [col.word(false), 0]] : [])), known = count.size > 0;
-      if (!this._source) for (const r of this._records()) for (const v of this._code || col.is.word || col.is.all ? col.all(this._value(r, i), r) : [this._says(r, i)]) count.set(v, (count.get(v) ?? 0) + 1);
-      options = [...count].map(([value, n]) => ({ value, count: this._source ? null : n }));
+      const count = new Map(col.options?.map(o => [o.value, 0]) ?? (col.is.word ? [[col.word(true), 0], [col.word(false), 0]] : [])), known = count.size > 0;
+      if (!this._source) for (const r of this._records()) for (const v of col.options ? col.held(this._value(r, i)) : this._code || col.is.word || col.is.all ? col.all(this._value(r, i), r) : [this._says(r, i)]) count.set(v, (count.get(v) ?? 0) + 1);
+      options = [...count].map(([value, n]) => ({ value, label: col.optionOf(value)?.label ?? String(value), count: this._source ? null : n }));
       if (!known) { const by = compareValues('text', { locale: this._locale }); options.sort((a, b) => by(a.value || null, b.value || null)); }
     }
     this._openPanel(button, `Filter ${label}`, box => filterContent(box, { col, kind, options, filter: this._filters.get(i), onChange: f => {
@@ -1195,7 +1218,7 @@ export class ForgoTable extends ForgoBase {
       out.push(`--_h${n}: ${JSON.stringify(labelOf(heads[i])).replace(/</g, '\\3c ')}`);
       if (side && side !== 'start') out.push(`--_a${n}: ${side}`, `--_j${n}: ${side === 'end' ? 'flex-start' : 'center'}`, ...(side === 'end' ? [`--_f${n}: row-reverse`] : []));
       if (k.is.digits) out.push(`--_n${n}: tabular-nums`);
-      if (k.is.nowrap) out.push(`--_w${n}: nowrap`);
+      if (k.is.nowrap || k.oneLine) out.push(`--_w${n}: nowrap`);
       if (this._hidden.includes(i)) out.push(`--_d${n}: none`); else if (sized) { const w = widths.get(i) ?? 120; sum += w; out.push(`--_s${n}: ${w}px`); }
     });
     /* which cells are at the sides: the first and the last to be seen, wherever they stand */

@@ -1753,6 +1753,21 @@
               "description": "soft: a color and no border. outline: a border and no color. ghost: neither. With none, both, as panels are."
             },
             {
+              "name": "intent",
+              "type": {
+                "text": "'neutral'|'accent'|'success'|'warn'|'danger'|string"
+              },
+              "default": "neutral",
+              "description": "What it means: colors the border, or the whole of a soft card. A ghost card has neither. Say it in words too."
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "Any CSS color instead of an intent's."
+            },
+            {
               "name": "size",
               "type": {
                 "text": "'sm'|'md'|'lg'"
@@ -12290,6 +12305,13 @@
               "description": "Where its values stand. Otherwise the type decides."
             },
             {
+              "name": "one-line",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Its text stays on one line, and the column as wide as it: for addresses, codes and names. (For all of them: one-line on the table.)"
+            },
+            {
               "name": "hide-first",
               "type": {
                 "text": "boolean"
@@ -12439,7 +12461,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "A search field above it."
+              "description": "A search field above it. This and the fields of filters and cells are the browser's own, unless the page has ours: `import 'forgo-ui'`, or src/fields.js beside table.js."
             },
             {
               "name": "query",
@@ -12605,7 +12627,7 @@
               "type": {
                 "text": "object"
               },
-              "description": "The headings' filters, by key, or by number from 0: { total: { from: 10 }, who: { values: ['Ada'] }, note: { contains: 'x' } }."
+              "description": "The headings' filters, by key, or by number from 0: { total: { from: 10 }, who: { values: ['Ada'] }, note: { contains: 'x' } }. For a column with options, `values` are theirs, not their labels."
             },
             {
               "kind": "field",

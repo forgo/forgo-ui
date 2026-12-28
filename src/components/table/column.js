@@ -39,6 +39,7 @@
  * @attr {boolean} no-sort - Its heading doesn't sort.
  * @attr {string} width - Any CSS length, or a number of pixels.
  * @attr {'start'|'center'|'end'} align - Where its values stand. Otherwise the type decides.
+ * @attr {boolean} one-line - Its text stays on one line, and the column as wide as it: for addresses, codes and names. (For all of them: one-line on the table.)
  * @attr {boolean} hide-first - The first to go where there's no room (narrow="hide").
  * @attr {string} total - Under it: "sum", "average", "count", or text of yours.
  * @slot - The <option>s of a choice, or a field of your own.
@@ -48,7 +49,7 @@ import { ForgoBase, css } from '../base.js';
 import { splitList } from '../../shared/options.js';
 
 const styles = css`:host { display: none !important; }`;
-const TEXT = ['key', 'label', 'type', 'currency', 'format', 'min', 'max', 'step', 'pattern', 'invalid-message', 'filter', 'width', 'align', 'total'], NUMBER = ['decimals', 'maxlength'], YES = ['required', 'multiline', 'readonly', 'no-sort', 'hide-first'];
+const TEXT = ['key', 'label', 'type', 'currency', 'format', 'min', 'max', 'step', 'pattern', 'invalid-message', 'filter', 'width', 'align', 'total'], NUMBER = ['decimals', 'maxlength'], YES = ['required', 'multiline', 'readonly', 'no-sort', 'hide-first', 'one-line'];
 const camel = s => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
 export class ForgoColumn extends ForgoBase {

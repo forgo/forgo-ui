@@ -86,6 +86,13 @@ suite('forgo-modal', ({ test }) => {
     await ctx.expect(result).toBe('fresh');
   });
 
+  test('ForgoPrompt: intent colors the button that answers, as in ForgoConfirm', async (ctx) => {
+    const { result } = await openFrom(ctx, () => ForgoPrompt.show('Type its name', { confirmText: 'Delete', intent: 'danger' }));
+    await ctx.expect(() => button('Delete')()?.classList.contains('btn-danger')).toBe(true);
+    await ctx.user.click(button('Cancel'));
+    await ctx.expect(result).toBe(null);
+  });
+
   test('ForgoPrompt: Cancel resolves null', async (ctx) => {
     const { result } = await openFrom(ctx, () => ForgoPrompt.show('New name'));
     await ctx.user.click(button('Cancel'));
