@@ -188,8 +188,8 @@ export function _comboFormSync(host, internals, values, anchor, joinWith) {
   let value;
   if (joinWith == null) {
     value = new FormData();
-    const name = host.getAttribute('name') || '';
-    for (const v of values) value.append(name, v);
+    const name = host.getAttribute('name');
+    if (name) for (const v of values) value.append(name, v);   // like the browser's: no name, nothing sent
   } else {
     value = values.join(joinWith);
   }

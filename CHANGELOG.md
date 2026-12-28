@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0-rc.2
+
+### Forms do what the browser's do
+- Button: its `name` and `value` are sent when it submits, so one form can have several answers. `submit` has a `submitter`, and `formaction`,
+  `formmethod`, `formenctype`, `formtarget` and `formnovalidate` count.
+- Enter in a field presses the form's submit button, ours or the browser's. It used to submit past it, even one that was disabled or `loading`.
+- Multiselect and tags send nothing without a `name`; they sent entries with an empty one.
+
 ## 0.4.0-rc.1 — one language for looks
 
 ### Breaking renames (no aliases; pre-1.0)

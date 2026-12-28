@@ -63,6 +63,23 @@ suite('forgo-input', api => {
     await expect(fixture.form).toHaveFormValue('q', 'hi');
   });
 
+  for (const [what, button, wanted] of [
+    ['the form\'s first submit button', '<forgo-button type="button">Help</forgo-button><forgo-button name="go" value="1">Go</forgo-button><forgo-button name="go" value="2">Or</forgo-button>', ['x=a&go=1']],
+    ['the browser\'s own button too', '<button name="go" value="1">Go</button>', ['x=a&go=1']],
+    ['nothing while it\'s disabled', '<forgo-button disabled>Go</forgo-button>', []],
+    ['nothing while it\'s busy', '<forgo-button loading>Go</forgo-button>', []],
+  ]) test(`Enter presses ${what}`, async ({ mount, user, fixture, expect }) => {
+    await mount(`<forgo-input name="x" value="a"></forgo-input>${button}`, { form: true });
+    const seen = [];
+    fixture.form.addEventListener('submit', e => {
+      e.preventDefault();
+      seen.push(new URLSearchParams(new FormData(fixture.form, e.submitter)).toString());
+    });
+    await user.click(fixture.form.querySelector('forgo-input'));
+    await user.press('Enter');
+    await expect(() => seen).toEqual(wanted);
+  });
+
   test('change fires when focus leaves an edited field', async ({ mount, user, expect }) => {
     await mount(`${markup('aria-label="Name"')}<button id=after>after</button>`);
     const host = document.querySelector('forgo-input');
