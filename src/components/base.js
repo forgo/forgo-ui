@@ -185,13 +185,30 @@ export function syncWidth(host) {
   else host.style.removeProperty('width');
 }
 
-/* ── Implicit submission ─────────────────────────────────────────────
-   Enter in a text field submits its form — but only for fields that are
-   *form members*. A field inside a shadow root isn't (its form-associated
-   host is), so text-entry components call this on a plain Enter. Goes
-   through requestSubmit(), so validation and the submit event run. */
+/* ── Submitting ──────────────────────────────────────────────────────
+   Submit `form` as if `host`, a button of ours, were a browser's: its name and
+   value go along, `submit` has a submitter, and formaction and the like count.
+   Only a real button can be a submitter, so one stands in for it meanwhile. */
+const SUBMITTER = ['name', 'value', 'formaction', 'formenctype', 'formmethod', 'formnovalidate', 'formtarget'];
+export function submitAs(form, host) {
+  const button = document.createElement('button');
+  button.hidden = true;
+  for (const name of SUBMITTER) if (host.hasAttribute(name)) button.setAttribute(name, host.getAttribute(name));
+  form.append(button);
+  try { form.requestSubmit(button); } finally { button.remove(); }
+}
+
+/* Enter in a text field presses its form's first submit button, ours or the
+   browser's, so one that's disabled or busy stops it. The browser does that only
+   for fields that are *form members*. A field inside a shadow root isn't (its
+   form-associated host is), so text-entry components call this on a plain Enter.
+   Without any such button the form is submitted all the same. */
 export function implicitSubmit(internals) {
-  internals?.form?.requestSubmit();
+  const form = internals?.form;
+  if (!form) return;
+  const button = [...form.elements].find(el => el.type === 'submit');
+  if (button) button.click();
+  else form.requestSubmit();
 }
 
 /* ── Base class ──────────────────────────────────────────────────── */

@@ -127,6 +127,11 @@ export function formControlContract(api, cfg) {
     await expect(fixture.form).toHaveFormValue(name, initial.value);
   });
 
+  t('form: without a name it sends nothing', async ({ mount, fixture, expect }) => {
+    await mount(markup(initial.attrs), { form: true });
+    await expect(() => [...new FormData(fixture.form).keys()]).toEqual([]);
+  });
+
   t('form: user changes update FormData', async (ctx) => {
     const host = await ctx.mount(markup(`name="${name}" ${initial.attrs}`), { form: true });
     await change(ctx, host);

@@ -58,6 +58,35 @@ suite('forgo-button', api => {
     await expect(() => submitted).toBe(2);
   });
 
+  /* what the browser would send */
+  const sent = form => {
+    const seen = [];
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      seen.push(new URLSearchParams(new FormData(form, e.submitter)).toString());
+    });
+    return seen;
+  };
+
+  test('its name and value go with the form, and only the pressed one\'s', async ({ mount, user, fixture, expect }) => {
+    await mount('<input name=q value=x><forgo-button name="answer" value="deny">No</forgo-button><forgo-button name="answer" value="approve">Yes</forgo-button>', { form: true });
+    const seen = sent(fixture.form), [no, yes] = fixture.form.querySelectorAll('forgo-button');
+    await user.click(yes);
+    await user.click(no);
+    await expect(() => seen).toEqual(['q=x&answer=approve', 'q=x&answer=deny']);
+    await expect(() => fixture.form.querySelectorAll('button').length).toBe(0);   // the stand-in is gone
+  });
+
+  test('formnovalidate submits a form that isn\'t valid; formaction and formmethod reach the submitter', async ({ mount, user, fixture, expect }) => {
+    await mount('<input name=q required><forgo-button>Send</forgo-button><forgo-button formnovalidate formaction="/draft" formmethod="post">Save draft</forgo-button>', { form: true });
+    const seen = [], [send, draft] = fixture.form.querySelectorAll('forgo-button');
+    fixture.form.addEventListener('submit', e => { e.preventDefault(); seen.push(`${new URL(e.submitter.formAction).pathname} ${e.submitter.formMethod}`); });
+    await user.click(send);
+    await expect(() => seen).toEqual([]);
+    await user.click(draft);
+    await expect(() => seen).toEqual(['/draft post']);
+  });
+
   test('type=button does not submit', async ({ mount, user, fixture, expect }) => {
     await mount('<forgo-button type="button">Go</forgo-button>', { form: true });
     let submitted = 0;

@@ -1115,7 +1115,7 @@
           "tagName": "forgo-button",
           "customElement": true,
           "summary": "A button: wraps a native <button> and submits/resets its form.",
-          "description": "<forgo-button variant=\"solid\" intent=\"accent\">Save</forgo-button>\n  <forgo-button><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon>New</forgo-button>\n  <forgo-button aria-label=\"Add\"><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon></forgo-button>\n\nForm-associated: type=submit submits the owning <form> (requestSubmit, so\nvalidation and `submit` run); type=reset resets it. Clicks bubble from the\ninner button. An icon-only button is centred (the empty label takes no space).",
+          "description": "<forgo-button variant=\"solid\" intent=\"accent\">Save</forgo-button>\n  <forgo-button><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon>New</forgo-button>\n  <forgo-button aria-label=\"Add\"><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon></forgo-button>\n\nForm-associated: type=submit submits the owning <form> (validation and `submit` run, and its\nname and value go along, so one form can have several answers); type=reset resets it. Clicks bubble from the\ninner button. An icon-only button is centred (the empty label takes no space).",
           "attributes": [
             {
               "name": "variant",
@@ -1155,6 +1155,34 @@
               },
               "default": "submit",
               "description": "Native: Form behaviour, like native."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Sent with the form, with its value, when this button submits it."
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: What's sent under its name."
+            },
+            {
+              "name": "formaction",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Where to send the form instead of its action (also formmethod, formenctype, formtarget)."
+            },
+            {
+              "name": "formnovalidate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Submit without checking the fields, as for a draft."
             },
             {
               "name": "justify",

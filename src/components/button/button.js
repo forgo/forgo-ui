@@ -5,8 +5,8 @@
  *   <forgo-button><forgo-icon slot="left" name="plus"></forgo-icon>New</forgo-button>
  *   <forgo-button aria-label="Add"><forgo-icon slot="left" name="plus"></forgo-icon></forgo-button>
  *
- * Form-associated: type=submit submits the owning <form> (requestSubmit, so
- * validation and `submit` run); type=reset resets it. Clicks bubble from the
+ * Form-associated: type=submit submits the owning <form> (validation and `submit` run, and its
+ * name and value go along, so one form can have several answers); type=reset resets it. Clicks bubble from the
  * inner button. An icon-only button is centred (the empty label takes no space).
  *
  * @tag forgo-button
@@ -16,6 +16,10 @@
  * @attr {string} color - Any CSS color instead of an intent's; its states and text color are worked out from it.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {'submit'|'reset'|'button'} [type=submit] - Native: Form behaviour, like native.
+ * @attr {string} name - Native: Sent with the form, with its value, when this button submits it.
+ * @attr {string} value - Native: What's sent under its name.
+ * @attr {string} formaction - Native: Where to send the form instead of its action (also formmethod, formenctype, formtarget).
+ * @attr {boolean} formnovalidate - Native: Submit without checking the fields, as for a draft.
  * @attr {'left'|'right'} justify - Align the content (default centred).
  * @attr {boolean} full-width - Fill the container's inline size.
  * @attr {string} commandfor - Native: The id of what it acts on: a drawer, a modal, a menu, any popup.
@@ -35,7 +39,7 @@
  * @cssprop --forgo-button-border - Border color.
  * @cssstate slot-default - Has a label.
  */
-import { FormControl, css, isDisabled, syncLabel, sizeInheritStyles } from '../base.js';
+import { FormControl, css, isDisabled, submitAs, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { focusRing, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
@@ -182,7 +186,7 @@ export class ForgoButton extends FormControl {
     const form = this._internals.form;
     if (!form) return;
     const type = this.type;
-    if (type === 'submit') form.requestSubmit();
+    if (type === 'submit') submitAs(form, this);
     else if (type === 'reset') form.reset();
   }
 
