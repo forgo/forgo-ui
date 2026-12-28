@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0-rc.2
 
 ### Forms do what the browser's do
 - Button: its `name` and `value` are sent when it submits, so one form can have several answers. `submit` has a `submitter`, and `formaction`,

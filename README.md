@@ -123,9 +123,9 @@ that line it uses the browser's. `src/index.js` includes it. No component ever l
 
 ```html
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.1/theme/default-theme.css">
+  href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.2/theme/default-theme.css">
 <script type="module"
-  src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.1/src/index.js"></script>
+  src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.2/src/index.js"></script>
 ```
 
 **From JS** (the barrel also re-exports the non-element APIs):
