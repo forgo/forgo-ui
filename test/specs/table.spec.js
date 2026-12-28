@@ -198,13 +198,13 @@ suite('forgo-table', api => {
 
   test('search: words in any order, whatever the accents; it says how many; nothing found offers a way back', async ({ mount, user, expect }) => {
     const h = await code(mount, 'searchable');
-    await user.click($(h, '.tools input'));
+    await user.click($(h, '[part=search]').firstElementChild);
     await user.type('krakow ada');
     await expect(() => [names(h), foot(h)]).toEqual([['Ada 9', 'Ada 21', 'Ada 33', 'Ada 45', 'Ada 57'], '5 rows (60 in all)']);
     await user.type('zz');
     await expect(() => [names(h).length, $(h, '.nothing p').textContent, h.matches(':state(empty)')]).toEqual([0, 'Nothing found.', true]);
     await user.click($(h, '.nothing button'));
-    await expect(() => [names(h).length, h.query, inner() === $(h, '.tools input')]).toEqual([60, '', true]);
+    await expect(() => [names(h).length, h.query, $(h, '[part=search]').contains(h.shadowRoot.activeElement)]).toEqual([60, '', true]);
     const own = await mount(T('searchable query="gra"'));
     await expect(() => names(own)).toEqual(['1043']);
     own.query = '';
@@ -251,6 +251,44 @@ suite('forgo-table', api => {
     h.filters = null;
     h.filter = r => r.age === 20;
     await expect(() => names(h)).toEqual(PEOPLE.filter(p => p.age === 20).map(p => p.who));
+  });
+
+  test('a filter holds what the options are, not what they say: in the page, from code and for a source', async ({ mount, user, expect }) => {
+    const options = [{ value: 1, label: 'Active' }, { value: 2, label: 'Disabled' }], rows = [{ id: 1, who: 'Ada', state: 1 }, { id: 2, who: 'Alan', state: 2 }];
+    const h = await mount('<forgo-table filterable></forgo-table>'), panel = $(h, '.panel'), pick = async n => { await user.click(th(h, 1).querySelector('.forgo-filter')); await user.click(panel.querySelectorAll('.choice')[n]); };
+    h.columns = [{ key: 'who' }, { key: 'state', type: 'choice', options }];
+    h.rows = rows;
+    await pick(1);
+    await expect(() => [[...panel.querySelectorAll('.choice')].map(c => c.textContent), h.filters, names(h)]).toEqual([['Active1', 'Disabled1'], { state: { values: [2] } }, ['Alan']]);
+    await user.press('Escape');
+    h.filters = { state: { values: [1] } };
+    await expect(() => names(h)).toEqual(['Ada']);
+    h.filters = null;
+    const asked = [];
+    h.source = ({ filters }) => { asked.push(filters.state?.values ?? null); return { rows, total: 2 }; };
+    await pick(1);
+    await expect(() => asked.at(-1)).toEqual([2]);
+  });
+
+  test('its search and its menu of columns use the page\'s fields, too', async ({ mount, user, expect }) => {
+    const h = await code(mount, 'searchable column-menu'), find = () => $(h, '[part=search]').firstElementChild;
+    await expect(() => find().localName).toBe('forgo-input');
+    await user.click(find());
+    await user.type('grace');
+    await expect(() => names(h).every(n => n.startsWith('Grace')) && h.query).toBe('grace');
+    h.query = '';
+    await user.click($(h, '.columns'));
+    const boxes = () => [...$(h, '.panel').querySelectorAll('.choice forgo-checkbox')];
+    await expect(() => boxes().length).toBe(COLS.length);
+    await user.click(boxes()[1]);
+    await expect(() => [boxes()[1].checked, th(h, 1) && getComputedStyle(th(h, 1)).display]).toEqual([false, 'none']);
+  });
+
+  test('one-line on a column keeps its text whole; the others give way', async ({ mount, expect }) => {
+    const h = await mount('<forgo-table style="width:320px"><forgo-column key="ip" one-line></forgo-column><forgo-column key="text"></forgo-column></forgo-table>');
+    h.rows = [{ id: 1, ip: '192.168.100 .200', text: 'Several words that need more than one line here' }];
+    const range = c => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
+    await expect(() => [range(td(h, 0, 0)), range(td(h, 0, 1)) > 1]).toEqual([1, true]);
   });
 
   each([{ type: 'number', kind: 'range' }, { type: 'date', kind: 'range' }, { type: 'text', kind: 'contains' }, { type: 'choice', kind: 'values' }], r => `a filter by keyboard: Tab goes round in it, Enter is done with it (${r.type})`, async ({ mount, user, expect }, { type }) => {
@@ -357,7 +395,7 @@ suite('forgo-table', api => {
     await expect(() => names(h)[0]).toBe('Grace 6');
     await user.click(button(h, 2));
     await expect(() => asked.at(-1)).toEqual([1, 'age', '']);
-    await user.click($(h, '.tools input'));
+    await user.click($(h, '[part=search]').firstElementChild);
     await user.type('ada');
     await expect(() => [foot(h), asked.at(-1)]).toEqual(['1–5 of 15 rows', [1, 'age', 'ada']]);
     fail = true;

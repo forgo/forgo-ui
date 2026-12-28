@@ -81,6 +81,30 @@
 </div>
       </template>
     </div>
+    <div class="recipe">
+      <h3>With a meaning</h3>
+      <p><code>intent</code> colors the border, or the whole of a <code>soft</code> card; <code>color</code> takes any color. Say what it means in words
+        too: not everyone sees the color. For news about the page, use <code>forgo-alert</code>.</p>
+      <template>
+<div style="display: grid; gap: 12px">
+  <forgo-card intent="accent" heading="Your plan">Baker, €12 a month.</forgo-card>
+  <forgo-card intent="success" variant="soft" heading="Paid">Order 1042, on Tuesday.</forgo-card>
+  <forgo-card intent="warn" variant="soft" heading="Two loaves left">The next batch is on Friday.</forgo-card>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Something that can’t be taken back</h3>
+      <p>Last on a page of settings. The heading says what it does, a sentence says what is lost, and the button ends in “…” because it asks first.
+        <code>intent="danger"</code> puts the red on what’s dangerous: a thin edge, and the button. Not a <code>forgo-alert</code>: nothing is wrong, and nothing has to be dealt with.</p>
+      <template>
+<forgo-card intent="danger" heading="Delete this shop">
+  Its orders and customers go with it. This can’t be undone.
+  <forgo-button slot="footer" intent="danger" commandfor="sure" command="--show">Delete shop…</forgo-button>
+</forgo-card>
+<forgo-modal id="sure" heading="Delete “Autumn &amp; Co”?" intent="danger">Its 214 orders and 90 customers go with it.</forgo-modal>
+      </template>
+    </div>
   </section>
 
   <section id="theming">

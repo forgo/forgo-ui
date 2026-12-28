@@ -21,6 +21,8 @@
  * @attr {string} heading - Its heading (or use the header slot).
  * @attr {number} [heading-level=3] - The heading's level, 1 to 6.
  * @attr {'soft'|'outline'|'ghost'} variant - soft: a color and no border. outline: a border and no color. ghost: neither. With none, both, as panels are.
+ * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - What it means: colors the border, or the whole of a soft card. A ghost card has neither. Say it in words too.
+ * @attr {string} color - Any CSS color instead of an intent's.
  * @attr {'sm'|'md'|'lg'} [size=md] - How much room there is inside.
  * @attr {'top'|'bottom'|'start'|'end'} [media-position=top] - Where the picture goes; at a side it moves to the top where it's narrow. Only where it's seen: it's always read first, so keep buttons out of a picture at the bottom or end.
  * @attr {boolean} linked - The whole card is its first link.
@@ -44,12 +46,14 @@
 import { ForgoBase, css } from '../base.js';
 import { setState } from '../../shared/states.js';
 import { trackSlots } from '../../shared/slots.js';
-import { borderHover, focusRing } from '../../shared/look.js';
+import { borderHover, focusRing, intentStyles, own, syncLook } from '../../shared/look.js';
 import { panelPad, space } from '../../shared/shape.js';
 import { edge, panel } from '../../shared/kinds.js';
 import { type } from '../../shared/type.js';
 
 const RADIUS = 'var(--forgo-card-radius, var(--forgo-radius-panel, 4px))';
+const MEANT = ':is([color], [intent]:not([intent=""], [intent="neutral"]))';
+const look = css`${intentStyles()}`;
 const styles = css`
   :host { display: flex; min-width: 0; box-sizing: border-box; font-size: var(--forgo-card-font-size, var(--forgo-font-size-sm, 0.875rem)); --_pad: ${space(16)}; }
   :host([size="sm"]) { --_pad: ${space(12)}; }
@@ -63,6 +67,8 @@ const styles = css`
   }
   :host([variant="soft"]) .card { border-color: transparent; background: ${panel.finish}, var(--forgo-card-bg, ${panel.surface}); }
   :host([variant="outline"]) .card { background: var(--forgo-card-bg, transparent); box-shadow: none; }
+  :host(${MEANT}) .card { border-color: var(--forgo-card-border, ${own.edge}); }
+  :host([variant="soft"]${MEANT}) .card { border-color: transparent; background: ${panel.finish}, linear-gradient(${own.soft}, ${own.soft}), var(--forgo-card-bg, ${panel.surface}); }
   :host([variant="ghost"]) .card { border: 0; background: none; box-shadow: none; overflow: visible; }
   .media { flex: 1 1 100%; min-width: 0; display: flex; }
   .media ::slotted(*) { display: block; width: 100%; min-width: 0; height: var(--forgo-card-media-h, auto); object-fit: cover; }
@@ -86,24 +92,26 @@ const styles = css`
   .actions { flex: 0 1 auto; min-width: 0; display: flex; align-items: first baseline; gap: ${space(4)}; margin-block: calc(-1 * ${space(3)}); }
   .body { flex: 1 1 auto; min-width: 0; color: var(--forgo-card-body-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); line-height: 1.6; overflow-wrap: break-word; }
   .footer { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; padding-block-start: ${space(4)}; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  :host([variant="soft"]${MEANT}) .footer { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }      /* the muted one is too faint on a tint */
   :host(:not(:state(slot-media))) .media, :host(:not(:state(slot-default))) .body, :host(:not(:state(slot-footer))) .footer, :host(:not(:state(slot-actions))) .actions { display: none; }
   :host(:not([heading]):not(:state(slot-header)):not(:state(slot-actions))) .header { display: none; }
   :host(:not([heading]):not(:state(slot-header)):not(:state(slot-actions)):not(:state(slot-default)):not(:state(slot-footer))) .main { display: none; }
 
   :host([linked]) { cursor: pointer; }
   :host([linked]:hover) .card { border-color: var(--forgo-card-border-hover, ${borderHover}); box-shadow: var(--forgo-card-shadow-hover, var(--forgo-card-shadow, ${panel.shadow})); }
+  :host([linked]${MEANT}:hover) .card { border-color: var(--forgo-card-border-hover, var(--_i)); }
   :host(:state(link-focused)) .card { ${focusRing()} }
 `;
 
 const PRESSABLE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [contenteditable], [tabindex]';
 
 export class ForgoCard extends ForgoBase {
-  static observedAttributes = ['heading', 'heading-level', 'linked'];
+  static observedAttributes = ['heading', 'heading-level', 'linked', 'intent', 'color'];
 
   constructor() {
     super();
     this._internals = this.attachInternals();
-    this.createShadow(styles).innerHTML =
+    this.createShadow([look, styles]).innerHTML =
       '<div class="card" part="card"><div class="media" part="media"><slot name="media"></slot></div>' +
       '<div class="main"><div class="header" part="header"><div class="heading"><slot name="header"></slot></div><div class="actions"><slot name="actions"></slot></div></div>' +
       '<div class="body" part="body"><slot></slot></div><div class="footer" part="footer"><slot name="footer"></slot></div></div></div>';
@@ -124,6 +132,7 @@ export class ForgoCard extends ForgoBase {
   get link() { return this.querySelector('a[href]'); }
 
   _sync() {
+    syncLook(this, this._internals);
     const said = this.getAttribute('heading'), slotted = this._slot.assignedNodes().length > 0, level = this.getAttribute('heading-level');
     if (!slotted && this._slot.textContent !== (said ?? '')) this._slot.textContent = said ?? '';
     /* a link on its own is the heading */

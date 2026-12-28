@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Table
+- **A filter on a column with `options` holds their values**, not their labels: `{ status: { values: [2] } }` for `{ value: 2, label: 'Disabled' }`, in
+  `filters`, `filter-change` and what a `source` is asked for. A server got words that are for people.
+- Its search box and the menu of columns use the fields you introduced (`src/fields.js`, or `useFields`), as its filters and cells did.
+- Its page says where the fields in filters come from: without `src/fields.js` they are the browser’s.
+- Column: `one-line` keeps an address or a code whole, and the column as wide as it.
+
+### Card
+- `intent` and `color`, as alerts and badges have: they color the border, or the whole of a `soft` card.
+
+### Modal
+- `ForgoPrompt.show()` takes `intent`, as `ForgoConfirm.show()` does: a red button when typing a name deletes something.
+
 ## 0.4.0-rc.3
 
 ### Light and dark

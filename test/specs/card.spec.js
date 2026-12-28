@@ -22,6 +22,24 @@ suite('forgo-card', api => {
     await expect(() => gone(only, '.main')).toBe(true);
   });
 
+  test('intent and color: its edge, or all of a soft one; a card inside it stays plain', async ({ mount, expect }) => {
+    const edge = h => getComputedStyle($(h, '.card')).borderTopColor, fill = h => getComputedStyle($(h, '.card')).backgroundImage;
+    const h = await mount('<forgo-card heading="Out"><forgo-card id="in">In</forgo-card></forgo-card>'), inside = h.querySelector('#in'), plain = edge(h);
+    h.setAttribute('intent', 'danger');
+    await expect(() => [edge(h) !== plain, edge(inside) === plain, h.matches(':state(danger)')]).toEqual([true, true, true]);
+    h.setAttribute('variant', 'soft');
+    await expect(() => [fill(h).includes('gradient'), fill(inside).includes('gradient')]).toEqual([true, false]);
+    h.removeAttribute('variant');
+    h.setAttribute('intent', 'neutral');
+    await expect(() => edge(h)).toBe(plain);
+    h.setAttribute('color', 'rgb(1, 2, 3)');
+    await expect(() => edge(h)).toMatch(/0\.0039.* 0\.45|1, 2, 3, 0\.45/);
+    h.removeAttribute('color');
+    h.style.setProperty('--forgo-card-border', 'rgb(9, 9, 9)');
+    h.setAttribute('intent', 'danger');
+    await expect(() => edge(h)).toBe('rgb(9, 9, 9)');
+  });
+
   test('a link as the header is the heading, and looks like one', async ({ mount, expect }) => {
     const style = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'a { color: rgb(255, 0, 0) }' }));
     const h = await mount('<forgo-card linked><a slot="header" href="#b">Bread</a>Words</forgo-card>');

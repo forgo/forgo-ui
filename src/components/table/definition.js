@@ -47,12 +47,16 @@ export class Column {
   word(v, row) { return this.is.word && typeof this.format !== 'function' ? this.is.word(v, this) : this.say(v, row); }
   all(v, row) { return this.is.all ? this.is.all(v, this) : [tidyText(this.word(v, row))]; }
 
+  /* what a column with options holds: each value, as its options have it */
+  held(v) { return this.is.list ? this.is.list(v) : nothing(v) ? [] : [v]; }
+
   /* ── in order, and found ── */
   rank(v) { return nothing(v) ? null : this.is.rank ? this.is.rank(v, this) : this.is.words ? String(v) : v; }
   compare(descending) { return compareValues(this.is.words ? 'text' : 'other', { locale: this.locale, descending }); }
   get filterKind() { const f = this.given.filter; return f === false || f === 'none' ? null : f === true || f == null ? (this.is.filter === 'none' ? null : this.is.filter) : f; }
   /** `row` and `text` for a cell of yours, which reads as it does whatever it holds. */
   passes(v, filter, row, text) {
+    if (filter.values && this.options) return this.held(v).some(x => filter.values.includes(x)) || (nothing(v) && filter.values.includes(''));
     if (filter.values) return (text !== undefined && !this.is.word && !this.is.all ? [text] : this.all(v, row)).some(x => filter.values.includes(x)) || (nothing(v) && !this.is.word && filter.values.includes(''));
     if (filter.contains) return foldText(text ?? this.word(v, row)).includes(foldText(filter.contains).trim());
     const [from, to] = [this.is.at?.(filter.from, false, this) ?? null, this.is.at?.(filter.to, true, this) ?? null], at = this.rank(v);

@@ -20,6 +20,7 @@
  *   for a host with intent / color / variant attributes
  *     intentStyles(fallback)   adopt it: gives the host --_i (its color), --_i-text (as text)
  *     own.hover | active | soft | line | on      the same derivations, of --_i
+ *     own.edge                 a border that has to show the color by itself, where line only finishes a tint
  *     variantStyles(fallback)  adopt it after: --_v-bg --_v-fg --_v-bd (fill, text, border), which
  *                              follow :hover and :active ({ interactive: false }: they don't); set --_v-edge for a resting border
  *     syncLook(host, internals, { variant, intent })   call on connect and on changes:
@@ -116,6 +117,7 @@ export const own = {
   active: `var(--_i-active, ${darker('var(--_i)', ACTIVE_SHIFT)})`,
   soft: `var(--_i-soft, ${see('var(--_i)', SOFT)})`,
   line: `var(--_i-line, ${see('var(--_i)', '25%')})`,
+  edge: see('var(--_i)', '45%'),
   on: `var(--_i-on, ${readable('var(--_i)')})`,
 };
 
@@ -154,7 +156,7 @@ export function variantStyles(fallback, { interactive = true } = {}) {
   return `
   :host { --_v-bg: transparent; --_v-fg: var(--_i-text); --_v-bd: var(--_v-edge, transparent); }
   ${when('soft')} { --_v-bg: ${own.soft}; }
-  ${when('outline')} { --_v-edge: ${see('var(--_i)', '45%')}; }
+  ${when('outline')} { --_v-edge: ${own.edge}; }
   ${when('solid')} { --_v-bg: var(--_i); --_v-fg: ${own.on}; --_v-bd: var(--_i); }
   ${!interactive ? '' : `${moved(':hover', HOVER_SHIFT, '--_i-hover', own.hover)}
   ${moved(':active', ACTIVE_SHIFT, '--_i-active', own.active)}`}`;

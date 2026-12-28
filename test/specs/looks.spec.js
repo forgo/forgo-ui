@@ -86,6 +86,25 @@ suite('looks', ({ test, each }) => {
     await expect([...new Set(wrong)]).toEqual([]);
   });
 
+  each(LOOKS, r => `${r.look}, ${r.mode}: a card with an intent shows it, and reads`, async ({ mount, expect }, row) => {
+    const INTENTS = ['accent', 'success', 'warn', 'danger'], wrong = [];
+    const card = (intent, variant) => `<forgo-card heading="Bread" ${intent && `intent="${intent}"`} ${variant && `variant="${variant}"`}>Flour and water.<small slot="footer">Now</small></forgo-card>`;
+    const box = await dressed(mount, row, ['', ...INTENTS].flatMap(i => ['', 'outline', 'soft'].map(v => card(i, v))).join(''));
+    const page = getComputedStyle(box).backgroundColor, seen = h => {
+      const s = getComputedStyle(h.shadowRoot.querySelector('.card'));
+      return h.getAttribute('variant') === 'soft' ? s.backgroundImage : String(paint([page, s.borderTopColor]));
+    };
+    const cards = [...box.children], plain = cards.slice(0, 3).map(seen), all = cards.map(seen);
+    cards.forEach((h, i) => {
+      const what = `${h.getAttribute('intent')} ${h.getAttribute('variant') ?? 'card'}`, s = getComputedStyle(h.shadowRoot.querySelector('.card'));
+      for (const t of texts(h)) if (readsAt(t) < 4.45) wrong.push(`${what}: ${name(t)} ${readsAt(t).toFixed(2)}`);
+      if (i < 3) return;
+      if (all[i] === plain[i % 3] || all.indexOf(all[i]) !== i && i % 3 !== 1) wrong.push(`${what} looks like another`);
+      if (i % 3 !== 2 && !(parseFloat(s.borderTopWidth) >= 1 && ratio(paint([page]), paint([page, s.borderTopColor])) >= 1.3)) wrong.push(`${what}: its edge can't be seen (${s.borderTopWidth}, ${ratio(paint([page]), paint([page, s.borderTopColor])).toFixed(2)})`);
+    });
+    await expect(wrong).toEqual([]);
+  });
+
   each(LOOKS, r => `${r.look}, ${r.mode}: buttons read hovered and pressed`, async ({ mount, user, expect }, row) => {
     const box = await dressed(mount, row, PAGE.split('<forgo-segmented')[0]), wrong = [];
     for (const b of box.children) {
