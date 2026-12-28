@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0-rc.4
 
 ### Table
 - **A filter on a column with `options` holds their values**, not their labels: `{ status: { values: [2] } }` for `{ value: 2, label: 'Disabled' }`, in
