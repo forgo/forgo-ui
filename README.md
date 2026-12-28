@@ -1,148 +1,134 @@
 # forgo-ui
 
-Portable, zero-dependency Web Components. Native ES modules — **no bundler, no
-framework, no build step, no npm requirement.** Every component is a custom
-element you can drop onto a page and skin with CSS custom properties.
+**Web components that take on your look.** More than 50 accessible elements in plain JavaScript modules: no framework, no build step, no dependencies.
 
-```
-forgo-button  forgo-icon  forgo-icon-button  forgo-checkbox  forgo-segmented
-forgo-tabs-line / -box / -folder (+ forgo-tab)  forgo-tooltip  forgo-popover
-forgo-menu  forgo-modal (+ ForgoConfirm, ForgoPrompt)  forgo-toast  forgo-input  forgo-select
-forgo-multiselect  forgo-tags  forgo-creatable  forgo-combobox  forgo-switch
-forgo-radio-group  forgo-textarea  forgo-drawer
-forgo-date-picker  forgo-time-picker  forgo-datetime-picker
-forgo-accordion (+ forgo-accordion-item)  forgo-slider  forgo-number-field
-forgo-pin-input  forgo-form-field  forgo-prose  forgo-kbd
-forgo-card  forgo-nav (+ forgo-nav-group)  forgo-breadcrumbs  forgo-pagination
-forgo-steps (+ forgo-step)  forgo-calendar  forgo-avatar (+ forgo-avatar-group)
-forgo-spinner  forgo-skeleton  forgo-empty  forgo-table (+ forgo-column)
-forgo-badge  forgo-alert  forgo-progress  forgo-meter  forgo-code  forgo-code-editor
-forgo-copy-button
-forgo-toolbar  forgo-tree (+ forgo-tree-item)  forgo-context-menu
-forgo-layout  forgo-scroll-area  forgo-splitter  forgo-file-drop
-forgo-color-picker  forgo-color-swatch  forgo-command
-```
+![The same card, form, tabs, switches and alert in four themes: warm paper, dark glass, bold yellow, and a green terminal](docs/images/four-themes.png)
 
-## Preview the demo locally
+<p align="center"><sub>The same HTML, four times. Only the theme changes.</sub></p>
 
-The interactive demo lives in `docs/` and is plain static files — **no build
-step.** Serve the repo root with any static server and open the pages:
+> [!NOTE]
+> This is a release candidate. Names can still change before 1.0; [CHANGELOG.md](CHANGELOG.md) says when they do.
 
-```bash
-npm run dev          # node scripts/serve.mjs — zero-dep, Cache-Control: no-store
-# or, without npm:
-node scripts/serve.mjs 8000
-```
+## Try it
 
-Any static server works, but one that sends no cache headers (e.g.
-`python3 -m http.server`) lets browsers reuse stale modules after you edit
-`src/`, so hard-refresh (⌘⇧R) if a change doesn't show up.
-
-Then open **http://localhost:8000/** (the root `index.html` redirects to `docs/`), or go
-directly to:
-
-- **http://localhost:8000/docs/** — overview / landing page
-- **http://localhost:8000/docs/component.html?name=theme** — a page for every component
-  (every component, with copyable markup and a dark/light toggle)
-- **http://localhost:8000/docs/forms-test.html** — form participation
-  (`ElementInternals`): submit and watch the `FormData`
-- **http://localhost:8000/docs/standalone.html** — portability proof: every
-  component rendered with **no stylesheet loaded**, against its built-in fallbacks
-
-Serve from the repo root so the docs' `../src` and `../theme` paths resolve. The
-same files work unchanged from any host or the CDN.
-
-## Tests
-
-A zero-dependency harness lives in `test/` — no Playwright, no npm installs; just
-Node ≥ 22 and a local Chrome.
-
-```bash
-npm test                      # headless Chrome, trusted input via DevTools Protocol
-npm test -- --driver=synthetic  # headless, in-page synthetic events
-npm test -- --grep="forgo-button › disabled"
-npm run test:headed           # the visual runner in a real window, trusted input
-npm run check                 # token lint + tenet checks + tests
-```
-
-Or open **http://localhost:8000/test/** under `npm run dev` for the **visual
-runner**: watch a cursor drive each component through its states, with a live
-step log. Pause, single-step, change speed, and click any step (or scrub) to
-rewind the test to that point.
-
-Specs are `test/specs/<component>.spec.js`. Shared contracts (disabled, form
-control, accessibility) live in `test/harness/conformance.js`, so every
-component is held to the same bar. `test.fixme` records a known bug. It must
-keep failing, and it turns the run red once the bug is fixed, so the fix gets
-locked in.
-
-## Layout
-
-```
-src/
-  index.js              barrel: registers every element, re-exports the JS APIs
-  components/<name>/     one folder per component (raw ES modules)
-  shared/                positioning, controllers, focus-trap, escape (pulled in only when needed)
-theme/
-  tokens.css             the theme: colors at rest, shape, type, spacing
-  default-theme.css      @imports tokens.css (load this)
-docs/                    landing page + component gallery + forms-test.html
-test/                    zero-dep harness (runner, drivers, a11y model, conformance) + specs
-scripts/                 lint-tokens.mjs, check-tenets.mjs (tenet guardrails, ratcheted)
-```
-
-Every component is Shadow-DOM encapsulated; form controls (input, select,
-multiselect, tags, creatable, checkbox) are form-associated via
-`ElementInternals`, so they participate in `<form>` submission and native
-validation with no hidden inputs. There is no global component stylesheet.
-
-## Use it
-
-**Raw `<script type="module">` — no tooling:**
+Save this as `hello.html` and open it. That's all there is to install.
 
 ```html
-<link rel="stylesheet" href="theme/default-theme.css">
-<script type="module" src="src/index.js"></script>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Hello</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.4/theme/default-theme.css">
+<script type="module" src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.4/src/index.js"></script>
 
-<forgo-button variant="solid" intent="accent">Save</forgo-button>
+<forgo-button variant="solid" intent="accent" commandfor="hi" command="--show">Say hello</forgo-button>
+<forgo-modal id="hi" heading="Hello!">You just used a web component.</forgo-modal>
+</html>
 ```
 
-**Single component only** (per-component imports are free — this never loads the
-positioning engine):
+**New to web components?** They are HTML tags that JavaScript teaches the browser. Once the script has loaded, `<forgo-button>` works wherever `<button>` does: in a plain page, or in what React, Vue, Svelte or your server renders.
+
+## Why this one
+
+- **It's yours to style.** A theme is about twenty CSS variables. Hover, focus, tints and readable text are worked out from them.
+- **It's yours to take apart.** Each component works alone. Import one file and you get that one, or copy its folder with the shared files into your project.
+- **Forms just work.** Fields submit, validate and reset inside a normal `<form>`, like the browser's own.
+- **Everybody can use it.** Keyboard, screen readers, right-to-left text and reduced motion are tested for every component, not added later.
+- **Nothing to keep up with.** What you read in `src/` is what runs. There is no `node_modules`, for you or for us.
+
+## Install
+
+Pick one:
+
+<details open>
+<summary><strong>From a CDN</strong>: nothing to download</summary>
+
+Importing everything is easiest while you try things out. It is about 430 KB compressed, in 160 small files. For a real page, import only what you use:
 
 ```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.4/theme/default-theme.css">
 <script type="module">
-  import "./src/components/button/button.js";
+  import 'https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.4/src/components/button/button.js';
 </script>
 ```
 
-With a table that edits or filters, `src/fields.js` introduces this library's own fields to it; without
-that line it uses the browser's. `src/index.js` includes it. No component ever loads another.
+</details>
 
-**Via CDN, zero npm** (jsDelivr serves any tagged GitHub path):
+<details>
+<summary><strong>Copy the files</strong>: works offline, and nothing changes behind your back</summary>
+
+Take `src/` and `theme/` from a [release](https://github.com/forgo/forgo-ui/releases) and commit them:
 
 ```html
-<link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.4/theme/default-theme.css">
-<script type="module"
-  src="https://cdn.jsdelivr.net/gh/forgo/forgo-ui@v0.4.0-rc.4/src/index.js"></script>
+<link rel="stylesheet" href="/forgo-ui/theme/default-theme.css">
+<script type="module" src="/forgo-ui/src/components/button/button.js"></script>
 ```
 
-**From JS** (the barrel also re-exports the non-element APIs):
+</details>
+
+<details>
+<summary><strong>With npm and a bundler</strong></summary>
+
+It isn't on the npm registry yet. Install the release file:
+
+```bash
+npm install https://github.com/forgo/forgo-ui/releases/download/v0.4.0-rc.4/forgo-ui-0.4.0-rc.4.tgz
+```
 
 ```js
-import { ForgoToast, ForgoConfirm, renderIcon } from "./src/index.js";
-ForgoToast.show("Saved");
+import 'forgo-ui/theme.css';
+import 'forgo-ui/components/button/button.js';   // or 'forgo-ui' for everything
 ```
 
-**Vendoring** (no submodule, no npm) — copy a tagged `src/` + `theme/` into your
-project and commit it. See `scripts/sync-forgo-ui.sh` in consumers for a
-reproducible, stamped vendor step.
+There are no TypeScript types yet.
 
-## Theming
+</details>
 
-Write the colors you see at rest, light first and dark second. Everything else is
-worked out from them, on whatever element you set them:
+## Use it
+
+**One vocabulary for all of them.** `intent` is what it means, `variant` is how loud it is, `size` is how big:
+
+```html
+<forgo-button variant="solid" intent="accent">Save</forgo-button>
+<forgo-button variant="ghost" intent="danger">Delete</forgo-button>
+<forgo-badge intent="success">Live</forgo-badge>
+<forgo-card intent="warn" heading="Two loaves left">The next batch is on Friday.</forgo-card>
+```
+
+| Attribute | Values |
+|---|---|
+| `intent` | `neutral` `accent` `success` `warn` `danger`, or a word of your own |
+| `variant` | `solid` `soft` `outline` `ghost` |
+| `size` | `sm` `md` `lg` |
+| `color` | any CSS color, instead of an intent |
+
+**In a form**, they behave like the browser's fields:
+
+```html
+<form action="/subscribe" method="post">
+  <forgo-form-field label="Email" hint="Only for receipts">
+    <forgo-input name="email" type="email" required></forgo-input>
+  </forgo-form-field>
+  <forgo-button type="submit" variant="solid" intent="accent">Subscribe</forgo-button>
+</form>
+```
+
+**From JavaScript**, some things are easier to call than to place:
+
+```js
+import { ForgoConfirm, ForgoToast } from 'forgo-ui';
+
+if (await ForgoConfirm.show('Delete this shop?', { intent: 'danger' })) {
+  ForgoToast.show('Deleted');
+}
+```
+
+> [!TIP]
+> A `forgo-table` that edits or filters uses the browser's own fields unless you give it ours: import `src/fields.js` beside it. Importing everything does that for you.
+
+## Make it yours
+
+Write the colors you see at rest, light first and dark second. The rest follows, and text on a color stays readable.
 
 ```css
 :root {
@@ -153,46 +139,45 @@ worked out from them, on whatever element you set them:
 }
 ```
 
-- **A theme** is a short list: surfaces, border, text, five intents, and shape
-  (`theme/tokens.css` is the default one — copy it). Hover, press, tints, focus
-  rings and the text on a color follow, and that text always contrasts at 4.5:1.
-- **Set any of those exactly** when you want to: `--forgo-accent-hover`, `-active`,
-  `-soft`, `-border`, `-fg`, `-text`; `--forgo-focus-color`, `-width`, `-offset`; `--forgo-shadow-lg`.
-  For one variant only: `:state(ghost):state(accent) { --forgo-accent-hover: … }`.
-- **One component at a time**: `--forgo-button-bg`, `--forgo-tree-bg-selected`,
-  `--forgo-select-h`… (`theme/tokens.json` lists every one).
+- **Start from a finished theme.** [`theme/looks/`](theme/looks) has twelve, such as `dusk.css` and `terminal.css`. Load one after the default theme.
+- **Start from all the variables.** [`theme/tokens.css`](theme/tokens.css) is the default theme. Copy it and change what you like.
+- **Change one part.** Every component has its own variables, such as `--forgo-button-bg`. [`theme/tokens.json`](theme/tokens.json) lists them all.
+- **Add a meaning.** `[intent="vip"] { --forgo-intent: #7c3aed; }`, and then `<forgo-badge intent="vip">`.
 
-Without a stylesheet, components use the same values and follow the page's
-`color-scheme`. With the theme loaded, `data-theme="light"` or `"dark"` switches
-any subtree.
+Light or dark follows the visitor's system. `data-theme="light"` or `"dark"` on any element sets it for what's inside.
 
-**Look.** `variant` is how strong (`solid`, `soft`, `outline`, `ghost`), `intent` is
-what it means (`neutral`, `accent`, `success`, `warn`, `danger`), `color` is any CSS
-color. Nothing written means neutral.
+## Components
 
-```html
-<forgo-button variant="solid" intent="accent">Save</forgo-button>
-<forgo-button variant="ghost" intent="danger">Delete</forgo-button>
-<forgo-badge color="teal">Research</forgo-badge>
+| | |
+|---|---|
+| **Forms** | button, calendar, checkbox, color picker, color swatch, combobox, creatable, date picker, date-time picker, file drop, form field, input, multiselect, number field, PIN input, radio group, segmented, select, slider, switch, tags, textarea, time picker |
+| **Display** | alert, avatar, badge, card, code, code editor, copy button, empty state, icon, icon button, keys, meter, progress, prose, skeleton, spinner, table |
+| **Navigation** | accordion, breadcrumbs, command palette, nav, pagination, steps, tabs, toolbar, tree |
+| **Layout** | layout, scroll area, splitter |
+| **Overlays** | context menu, drawer, menu, modal, popover, toast, tooltip |
+
+Each has a page with live examples, a playground, its theme variables and its keys. To see them, and to mix a theme in the studio:
+
+```bash
+git clone https://github.com/forgo/forgo-ui
+cd forgo-ui
+node scripts/serve.mjs     # then open http://localhost:8000
 ```
 
-An app's own intent is a line of CSS: `[intent="confidential"] { --forgo-intent: #7c3aed; }`
+For tools and editors, [`custom-elements.json`](custom-elements.json) describes every attribute, event and slot.
 
-**Sizes.** Every inline control takes `size="sm"`, md (default) or `"lg"`
-from one height scale, so rows of controls line up without CSS; `"xs"` is for
-things inside controls (icons, badges). A container (toolbar, button, tabs)
-passes its size to unsized children.
+## Browsers
 
-## Status
+Current Chrome, Edge, Firefox and Safari. It relies on recent CSS such as `light-dark()` and relative colors, so old browsers won't draw it right.
 
-Buildless and dependency-free by design. Every component is Shadow-DOM
-encapsulated and self-styled; floating panels (menu, popover, tooltip, combo
-dropdowns) share a small controller layer (`shared/floating-controller`,
-`dismiss-controller`, `menu-panel`, `roving-focus`, `list-keys`…) over the
-positioning engine. Form controls are form-associated via `ElementInternals`
-(`FormControl` in `base.js`). Every component is tested for accessibility,
-keyboard (including RTL), disabled and form contracts, lifecycle cleanup,
-upgrade order, theme islands, sizing and content edge cases — see
-`CHANGELOG.md` for what's new.
+About 3,400 tests press real keys and click a real mouse in Chrome and in Firefox. They run in Safari too, with simulated input.
 
-MIT licensed.
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) shows how to run it, test it and add a component. Found a bug? [Open an issue](https://github.com/forgo/forgo-ui/issues) with the smallest HTML that shows it.
+
+Used by [forgo-auth](https://github.com/forgo/forgo/tree/main/products/auth), a login server whose every page is made with it.
+
+## License
+
+[MIT](LICENSE). The fonts in [`theme/fonts/`](theme/fonts) have open licenses of their own, kept beside them.

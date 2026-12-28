@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
+
 ## 0.4.0-rc.4
 
 ### Table
