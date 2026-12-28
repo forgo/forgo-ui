@@ -3,6 +3,7 @@
  * imported here explicitly (check-tenets verifies none is missing).
  * Keep alphabetical.
  */
+import './portable.spec.js';
 import './accordion.spec.js';
 import './alert.spec.js';
 import './attribute-rules.spec.js';
@@ -65,6 +66,7 @@ import './shared-hover-intent.spec.js';
 import './shared-ids.spec.js';
 import './shared-insets.spec.js';
 import './shared-key-owner.spec.js';
+import './shared-link.spec.js';
 import './shared-list-keys.spec.js';
 import './shared-look.spec.js';
 import './shared-shape.spec.js';

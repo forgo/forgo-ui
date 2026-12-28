@@ -1115,7 +1115,7 @@
           "tagName": "forgo-button",
           "customElement": true,
           "summary": "A button: wraps a native <button> and submits/resets its form.",
-          "description": "<forgo-button variant=\"solid\" intent=\"accent\">Save</forgo-button>\n  <forgo-button><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon>New</forgo-button>\n  <forgo-button aria-label=\"Add\"><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon></forgo-button>\n\nForm-associated: type=submit submits the owning <form> (validation and `submit` run, and its\nname and value go along, so one form can have several answers); type=reset resets it. Clicks bubble from the\ninner button. An icon-only button is centred (the empty label takes no space).",
+          "description": "<forgo-button variant=\"solid\" intent=\"accent\">Save</forgo-button>\n  <forgo-button><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon>New</forgo-button>\n  <forgo-button href=\"/account\">Your account</forgo-button>\n  <forgo-button aria-label=\"Add\"><forgo-icon slot=\"left\" name=\"plus\"></forgo-icon></forgo-button>\n\nForm-associated: type=submit submits the owning <form> (validation and `submit` run, and its\nname and value go along, so one form can have several answers); type=reset resets it. Clicks bubble from the\ninner button. An icon-only button is centred (the empty label takes no space).\n\nWith `href` it's a real link that looks like a button: it can be opened in a new tab and copied, and is\nheard as a link. Use it to go somewhere, and a button to do something.",
           "attributes": [
             {
               "name": "variant",
@@ -1155,6 +1155,27 @@
               },
               "default": "submit",
               "description": "Native: Form behaviour, like native."
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "description": "Makes it a link to there; type and commandfor have no effect then."
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where the link opens: _blank for a new tab."
+            },
+            {
+              "name": "download",
+              "type": {
+                "text": "string"
+              },
+              "description": "The link saves a file, under this name if there is one."
             },
             {
               "name": "name",
@@ -7671,6 +7692,13 @@
                 "text": "boolean"
               },
               "description": "Shown but not selectable."
+            },
+            {
+              "name": "hidden",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: not in the menu, from the next time it opens."
             },
             {
               "name": "commandfor",

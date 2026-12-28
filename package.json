@@ -1,6 +1,6 @@
 {
   "name": "forgo-ui",
-  "version": "0.4.0-rc.2",
+  "version": "0.4.0-rc.3",
   "description": "Portable, zero-dependency, buildless Web Components. Native ES modules, no framework, no bundler.",
   "type": "module",
   "license": "MIT",
@@ -33,13 +33,14 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "tokens": "node scripts/lint-tokens.mjs",
-    "lint": "node scripts/lint-tokens.mjs --check && node scripts/build-manifest.mjs --check && node scripts/build-looks.mjs --check && node scripts/check-tenets.mjs",
+    "lint": "node scripts/lint-tokens.mjs --check && node scripts/build-manifest.mjs --check && node scripts/build-looks.mjs --check && node scripts/check-tenets.mjs && node scripts/check-size.mjs",
     "test": "node test/cli.mjs",
     "test:all": "node test/cli.mjs --browser=all",
     "test:headed": "node test/cli.mjs --headed",
     "check": "npm run lint && npm test",
     "manifest": "node scripts/build-manifest.mjs",
-    "looks": "node scripts/build-looks.mjs"
+    "looks": "node scripts/build-looks.mjs",
+    "size": "node scripts/check-size.mjs --list"
   },
   "customElements": "custom-elements.json"
 }

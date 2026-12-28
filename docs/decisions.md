@@ -49,3 +49,17 @@ field for a date". A *starting point*, `src/fields.js`, says which that is. `for
 only fields written out in every column (right for the odd one, tiresome for all).
 
 `npm run lint` checks it, and a test edits and filters in a page with nothing but the table and sees that no other component is asked for.
+
+# A button that is a link (v0.4)
+
+**The question.** "Your account" leads somewhere, but should look like a button. Is that a button?
+
+**It's a link.** With `href`, `forgo-button` has a real `<a>` inside: it opens in a new tab, shows its address, can be copied, works with the
+browser's own menu and is heard as a link. A button that changes the address from a script does none of that. `type` and `commandfor` have no
+effect then: it goes somewhere or does something, never both.
+
+**It costs no independence.** What's inside moves between a `<button>` and an `<a>` in the button's own folder, as in `forgo-avatar`; the few
+lines both need are `shared/link.js`.
+
+**What we passed over:** an element of its own (the same looks and sizes twice), and styles for a plain `<a>` (a global stylesheet, which nothing
+here needs).

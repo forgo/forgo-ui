@@ -18,8 +18,8 @@ export const spinnerStyles = sel => `
 
 export const busyStyles = `
   :host([loading]) { cursor: progress; }
-  :host([loading]) button { position: relative; cursor: progress; }
-  :host([loading]) button > :not(.busy) { opacity: 0; }
+  :host([loading]) :is(button, a) { position: relative; cursor: progress; }
+  :host([loading]) :is(button, a) > :not(.busy) { opacity: 0; }
   .busy { position: absolute; inset: 0; margin: auto; font-size: var(--_size-glyph, 16px); }
   ${spinnerStyles('.busy')}`;
 

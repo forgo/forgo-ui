@@ -34,7 +34,7 @@ import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
 import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
-import { ensureMenuItem, chooseItem } from './menu-item.js';
+import { ensureMenuItem, chooseItem, entriesOf } from './menu-item.js';
 import { renderIcon } from '../icon/registry.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
@@ -118,7 +118,7 @@ export class ForgoMenu extends HTMLElement {
   /** @param {boolean} [focusLast] start on the last item instead of the first */
   show(focusLast) {
     if (!this._built || this.open) return;
-    this._menu.build([...this.querySelectorAll(':scope > forgo-menu-item, :scope > hr')]);
+    this._menu.build(entriesOf(this));
     this._floating.open();
     this._dismiss.enable();
     controlOf(this._trigger).setAttribute('aria-expanded', 'true');
