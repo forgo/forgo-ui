@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0-rc.3
 
 ### Light and dark
 - **The theme follows the visitor's system.** It used to be dark unless `data-theme="light"` said otherwise. For the old way, write
