@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (v0.4) — one language for looks
+## 0.4.0-rc.1 — one language for looks
 
 ### Breaking renames (no aliases; pre-1.0)
 
@@ -237,7 +237,7 @@ Close to the old look, still readable:
 ### Changed
 - `forgo-file-drop label` is shown as a title. `--forgo-accordion-pad` is now `-heading-pad` and `-content-pad`.
 
-## Unreleased (v0.3)
+## 0.3 (never released on its own: it is part of 0.4.0)
 
 ### New components
 `forgo-layout`, `forgo-accordion` (+ `forgo-accordion-item`), `forgo-number-field`,
