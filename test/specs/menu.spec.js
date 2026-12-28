@@ -30,6 +30,17 @@ suite('forgo-menu', api => {
     open: async ({ user, expect }) => { await user.click(btn); await expect(item('Edit')).toBeFocused(); },
   });
 
+  test('hidden entries stay out, and so does a line with nothing on one side', async ({ mount, expect }) => {
+    const h = await mount('<forgo-menu><button>M</button><forgo-menu-item hidden>Admin</forgo-menu-item><hr><forgo-menu-item>Edit</forgo-menu-item><hr><forgo-menu-item id=x hidden>Delete</forgo-menu-item></forgo-menu>');
+    const says = () => [...h.shadowRoot.querySelectorAll('[role=menuitem], [role=separator], hr')].map(e => e.textContent.trim() || '-');
+    h.show();
+    await expect(says).toEqual(['Edit']);
+    h.hide();
+    h.querySelector('#x').hidden = false;
+    h.show();
+    await expect(says).toEqual(['Edit', '-', 'Delete']);
+  });
+
   test('menu-button ARIA on the real control, before first open', async ({ mount, user, expect }) => {
     await mount(markup);
     await expect(btn).toHaveAttribute('aria-haspopup', 'menu');

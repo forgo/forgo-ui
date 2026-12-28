@@ -247,7 +247,7 @@ suite('forgo-combobox', api => {
     const signals = [];
     host.source = (query, { signal }) => {
       signals.push(signal);
-      return new Promise(r => setTimeout(() => r([`${query}!`]), query === 'a' ? 150 : 20));
+      return new Promise(r => setTimeout(() => r([`${query}!`]), query === 'a' ? 150 : query === '' ? 300 : 20));   // the first long enough to be seen
     };
     await user.click(field(host));
     await expect(() => msg(host)).toBe('Loading…');

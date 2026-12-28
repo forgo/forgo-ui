@@ -87,6 +87,55 @@ suite('forgo-button', api => {
     await expect(() => seen).toEqual(['/draft post']);
   });
 
+  test('with href it is a real link, in every way but its looks', async ({ mount, expect }) => {
+    const wrap = await mount('<div><forgo-button id=b>Go</forgo-button><forgo-button id=l href="#there" target="_blank">Go</forgo-button></div>');
+    const b = wrap.querySelector('#b'), l = wrap.querySelector('#l'), link = l.shadowRoot.querySelector('a');
+    await expect(() => [l.shadowRoot.querySelector('button'), link.getAttribute('href'), link.target, link.rel]).toEqual([null, '#there', '_blank', 'noopener']);
+    await expect(link).toHaveAccessibleName('Go');
+    const looks = el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return [r.width, r.height, s.color, s.backgroundColor, s.borderColor, s.textDecorationLine, s.fontSize].join(); };
+    await expect(() => looks(link)).toBe(looks(b.shadowRoot.querySelector('button')));
+  });
+
+  test('href comes and goes: the same content, name and focus', async ({ mount, expect }) => {
+    const host = await mount('<forgo-button aria-label="Account">Go</forgo-button>');
+    host.focus();
+    host.setAttribute('href', '#x');
+    const link = host.shadowRoot.querySelector('a');
+    await expect(() => [host.shadowRoot.activeElement === link, link.getAttribute('aria-label'), host.shadowRoot.querySelectorAll('button').length, host.matches(':state(slot-default)')]).toEqual([true, 'Account', 0, true]);
+    host.removeAttribute('href');
+    await expect(() => [host.shadowRoot.activeElement?.localName, host.shadowRoot.querySelectorAll('a').length, host.button.localName]).toEqual(['button', 0, 'button']);
+  });
+
+  test('a disabled link leads nowhere and says so', async ({ mount, user, expect }) => {
+    const host = await mount('<forgo-button href="#never" disabled>Go</forgo-button>');
+    const link = host.shadowRoot.querySelector('a');
+    await expect(() => [link.hasAttribute('href'), link.getAttribute('role'), link.getAttribute('aria-disabled')]).toEqual([false, 'link', 'true']);
+    await user.click(host, { force: true });
+    await expect(() => location.hash).not.toBe('#never');
+  });
+
+  test('a link in a form is never its submit button', async ({ mount, user, fixture, expect }) => {
+    await mount('<input name=q value=x><forgo-button href="#in-form" name="a" value="link">Help</forgo-button><forgo-button name="a" value="send">Go</forgo-button>', { form: true });
+    const seen = sent(fixture.form), [help] = fixture.form.querySelectorAll('forgo-button');
+    help.addEventListener('click', e => e.preventDefault());
+    await user.click(help);
+    await expect(() => seen).toEqual([]);
+    await expect(() => help.type).toBe('button');
+  });
+
+  test('click() from code does all that a press does: one click, a submit, a command', async ({ mount, fixture, expect }) => {
+    await mount('<input name=q value=x><forgo-button name="a" value="1">Go</forgo-button><forgo-button id=c commandfor="target" command="--do">Do</forgo-button><p id=target></p>', { form: true });
+    const seen = sent(fixture.form), [go, command] = fixture.form.querySelectorAll('forgo-button'), heard = [];
+    go.addEventListener('click', () => heard.push('click'));
+    fixture.form.querySelector('#target').addEventListener('command', e => heard.push(e.command));
+    go.click();
+    command.click();
+    await expect(() => [seen, heard]).toEqual([['q=x&a=1'], ['click', '--do']]);
+    go.disabled = true;
+    go.click();
+    await expect(() => seen.length).toBe(1);
+  });
+
   test('type=button does not submit', async ({ mount, user, fixture, expect }) => {
     await mount('<forgo-button type="button">Go</forgo-button>', { form: true });
     let submitted = 0;

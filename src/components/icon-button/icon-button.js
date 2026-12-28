@@ -128,6 +128,9 @@ export class ForgoIconButton extends ForgoBase {
 
   disconnectedCallback() { this._invoker.stop(); }
 
+  /* pressed from code, it does all that a press does */
+  click() { this._btn.click(); }
+
   attributeChangedCallback(name) {
     if (name === 'loading') { if (this.isConnected) this._busy.sync(); }
     else if (name.startsWith('command')) { if (this.isConnected) this._invoker.sync(); } else this._sync(name);

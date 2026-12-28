@@ -528,7 +528,7 @@ suite('docs', ({ test, each }) => {
   test('component pages: light and dark from the menu; nav and main scroll by themselves; groups are alphabetical', async ({ mount, expect }) => {
     const { doc, win } = await page(mount, 'slider');
     const menu = doc.getElementById('theme-mode');
-    for (const [mode, attr] of [['light', 'light'], ['dark', null]]) {
+    for (const [mode, attr] of [['light', 'light'], ['dark', 'dark']]) {
       menu.value = mode;
       menu.dispatchEvent(new Event('change'));
       await expect(() => doc.documentElement.getAttribute('data-theme')).toBe(attr);

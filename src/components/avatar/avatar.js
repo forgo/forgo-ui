@@ -39,6 +39,7 @@
  * @csspart status - The dot.
  */
 import { ForgoBase, css } from '../base.js';
+import { syncLink } from '../../shared/link.js';
 import { renderIcon } from '../icon/registry.js';
 import { INTENTS, focusRing, own, rest } from '../../shared/look.js';
 import { button } from '../../shared/kinds.js';
@@ -105,6 +106,7 @@ export class ForgoAvatar extends ForgoBase {
   get button() { return this._press ?? null; }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', !!v); }
+  click() { if (this._press) this._press.click(); else super.click(); }
   focus(options) { if (this._press) this._press.focus(options); else super.focus(options); }
 
   /* a link, a button, or neither: what's drawn moves into it, and stays the same */
@@ -118,12 +120,7 @@ export class ForgoAvatar extends ForgoBase {
       if (had) press?.focus();
     }
     this._btn.disabled = off;
-    const set = (k, v) => (v == null ? this._link.removeAttribute(k) : this._link.setAttribute(k, v));
-    set('href', off ? null : href);
-    set('target', this.getAttribute('target'));
-    set('rel', this.getAttribute('target') === '_blank' ? 'noopener' : null);
-    set('role', off ? 'link' : null);
-    set('aria-disabled', off ? 'true' : null);
+    syncLink(this._link, this, off);
   }
 
   _sync() {

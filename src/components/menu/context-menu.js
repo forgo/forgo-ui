@@ -30,7 +30,7 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { virtualAnchor } from '../../shared/positioning.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
-import { ensureMenuItem, chooseItem } from './menu-item.js';
+import { ensureMenuItem, chooseItem, entriesOf } from './menu-item.js';
 import { renderIcon } from '../icon/registry.js';
 import { popupApi, popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
@@ -99,7 +99,7 @@ export class ForgoContextMenu extends HTMLElement {
       const r = this._target.getBoundingClientRect();
       [x, y] = [r.left + Math.min(16, r.width / 2), r.top + Math.min(16, r.height / 2)];
     }
-    this._menu.build([...this.querySelectorAll(':scope > forgo-menu-item, :scope > hr')]);
+    this._menu.build(entriesOf(this));
     this._floating = new FloatingController(virtualAnchor(x, y, this._target), this._panel, {
       host: this, placement: 'bottom-start', offset: 0, topLayer: true,
       detail: () => ({ x, y, target: this._target }),

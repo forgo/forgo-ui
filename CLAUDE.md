@@ -137,7 +137,7 @@ src/shared/                behaviour shared across components — each with a sp
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
                            overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
-                           describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), offsets (where rows of a very long list start), delimited (CSV and what spreadsheets copy), reading (the section being read),
+                           link (an <a> inside a component, as its host's href says), describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), offsets (where rows of a very long list start), delimited (CSV and what spreadsheets copy), reading (the section being read),
                            fields (the contract between what needs a value and the form fields that give one),
                            calendar-panel (the calendar of forgo-calendar and the date pickers), spinner (+ `loading` on a button), page-window, initials
 theme/                     tokens.css (the theme), default-theme.css, tokens.json and looks/*.css (generated),
@@ -147,7 +147,7 @@ docs/                      (the top bar's look switch dresses every page in them
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
-scripts/                   lint-tokens.mjs, check-tenets.mjs, build-manifest.mjs, build-looks.mjs
+scripts/                   lint-tokens.mjs, check-tenets.mjs, check-size.mjs, build-manifest.mjs, build-looks.mjs
 custom-elements.json       the API (generated from the JSDoc headers; drives the docs)
 ```
 
@@ -231,6 +231,7 @@ any future cross-component geometry.
   Safari window on the desktop of whoever is at the Mac: ask them first. It uses scripted input, and never real Command keys
   (test/browsers.mjs)
 - `npm run test:headed` — visual runner in a real Chrome window with trusted input
+- `npm run size` — what importing each component costs a page; `npm run lint` holds them to `scripts/size-baseline.json`
 - `npm run check` — lint + tenets + tests; must pass before committing
 
 `scripts/check-tenets.mjs` ratchets against `scripts/tenets-baseline.json` (known

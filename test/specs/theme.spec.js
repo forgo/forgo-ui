@@ -17,15 +17,21 @@ const color = (el, name) => {
 };
 
 suite('theme', ({ test, each }) => {
-  test('a light island inside the (dark) page, and a dark one inside it', async ({ mount, expect }) => {
-    const wrap = await mount('<div><div id=page></div><div id=light data-theme="light"><div id=dark data-theme="dark"></div></div></div>');
+  test('a light island inside a dark one, and a dark one inside that', async ({ mount, expect }) => {
+    const wrap = await mount('<div data-theme="dark"><div id=page></div><div id=light data-theme="light"><div id=dark data-theme="dark"></div></div></div>');
     const surface = id => color(wrap.querySelector(id), '--forgo-surface');
     await expect(() => [surface('#page'), surface('#light'), surface('#dark')]).toEqual(['rgb(26, 26, 31)', 'rgb(241, 241, 244)', 'rgb(26, 26, 31)']);
     await expect(() => getComputedStyle(wrap.querySelector('#light')).colorScheme).toBe('light');
   });
 
+  test('without data-theme the page is as the visitor has it', async ({ expect }) => {
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    await expect(() => getComputedStyle(document.documentElement).colorScheme).toBe('light dark');
+    await expect(() => color(document.body, '--forgo-bg')).toBe(dark ? 'rgb(9, 9, 11)' : 'rgb(255, 255, 255)');
+  });
+
   test('components follow their island, not the page', async ({ mount, expect }) => {
-    const wrap = await mount('<div><forgo-button id=a>Dark</forgo-button><div data-theme="light"><forgo-button id=b>Light</forgo-button></div></div>');
+    const wrap = await mount('<div data-theme="dark"><forgo-button id=a>Dark</forgo-button><div data-theme="light"><forgo-button id=b>Light</forgo-button></div></div>');
     await expect(() => bg(wrap.querySelector('#a'))).toBe('rgb(26, 26, 31)');
     await expect(() => bg(wrap.querySelector('#b'))).toBe('rgb(241, 241, 244)');
   });

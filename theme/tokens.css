@@ -21,8 +21,10 @@
  * Components carry these same values as fallbacks, so this file is optional.
  * ========================================================================== */
 
-/* light or dark is the element's color-scheme; [data-theme] sets it for any subtree */
-:root, [data-theme="dark"] { color-scheme: dark; }
+/* light or dark is the element's color-scheme: what the visitor has chosen in their system, unless [data-theme]
+   says it, for the page or any part of it */
+:root { color-scheme: light dark; }
+[data-theme="dark"] { color-scheme: dark; }
 [data-theme="light"] { color-scheme: light; }
 
 :root {

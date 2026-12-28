@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Light and dark
+- **The theme follows the visitor's system.** It used to be dark unless `data-theme="light"` said otherwise. For the old way, write
+  `<html data-theme="dark">`; a script that removed `data-theme` for dark has to set it now.
+
+### New
+- Button: `href` (with `target` and `download`) makes it a real link that looks like a button.
+- Menu and context menu: an entry with `hidden` isn't shown, nor is a line that then separates nothing.
+- `click()` on a button, icon button or avatar does all that a press does: `commandfor` and `toggle` too.
+
+### Kept portable
+- Tests import each component's file into an empty page and see that it works with only its folder and the shared files; and open every one in
+  a page whose policy allows no inline style, inline script or eval.
+- `npm run lint` fails when a component gets more than 5% heavier (`npm run size` lists what each costs a page).
+
 ## 0.4.0-rc.2
 
 ### Forms do what the browser's do
