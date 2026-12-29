@@ -89,4 +89,3 @@ export { renderIcon } from './components/icon/registry.js';
 export { cutTextTooltips } from './shared/cut-text.js';
 export { esc } from './shared/escape.js';
 export { position, autoUpdate, floatingParent, scrollParents } from './shared/positioning.js';
-export { trapFocus } from './shared/focus-trap.js';

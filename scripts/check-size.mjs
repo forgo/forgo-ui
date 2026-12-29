@@ -36,7 +36,7 @@ function weigh(entries) {
 }
 
 const now = {};
-for (const dir of fs.readdirSync(COMPONENTS, { withFileTypes: true }).filter(d => d.isDirectory())) {
+for (const dir of fs.readdirSync(COMPONENTS, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('.'))) {
   const files = fs.readdirSync(path.join(COMPONENTS, dir.name)).filter(f => f.endsWith('.js')).map(f => path.join(COMPONENTS, dir.name, f));
   now[dir.name] = weigh(files.filter(f => /customElements\.define\(/.test(fs.readFileSync(f, 'utf8'))));
 }

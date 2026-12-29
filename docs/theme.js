@@ -2,8 +2,7 @@
    CSP-safe: no inline handlers, no eval.
 
    Modes: "system" (default — follows the OS, live), "dark", "light".
-   Wires either a #theme-mode <forgo-segmented> (System / Dark / Light) or the
-   legacy #theme-toggle-btn (flips dark ↔ light). */
+   Wires a #theme-mode <forgo-segmented> (System / Dark / Light). */
 (function () {
   var KEY = "forgo-theme";
 
@@ -43,12 +42,6 @@
     var t = effective(mode());
     document.documentElement.setAttribute("data-theme", t);
 
-    var btn = document.getElementById("theme-toggle-btn");
-    if (btn) {
-      var isLight = t === "light";
-      btn.textContent = isLight ? "Dark" : "Light";
-      btn.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
-    }
     var seg = document.getElementById("theme-mode");
     if (seg && seg.value !== mode()) seg.value = mode();
   }
@@ -61,17 +54,10 @@
     apply();
   }
 
-  function toggle() { set(effective(mode()) === "light" ? "dark" : "light"); }
-
   /* Apply immediately — blocks render so no FOUC */
   apply();
 
   function wire() {
-    var btn = document.getElementById("theme-toggle-btn");
-    if (btn && !btn._forgoWired) {
-      btn._forgoWired = true;
-      btn.addEventListener("click", toggle);
-    }
     var seg = document.getElementById("theme-mode");
     if (seg && !seg._forgoWired) {
       seg._forgoWired = true;
@@ -93,5 +79,5 @@
   /* the page is complete: show it */
   function ready() { document.documentElement.setAttribute("data-ready", ""); }
 
-  window.forgoTheme = { ready: ready, look: look, wear: wear, toggle: toggle, set: set, mode: mode, apply: apply };
+  window.forgoTheme = { ready: ready, look: look, wear: wear, set: set, mode: mode, apply: apply };
 })();

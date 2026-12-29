@@ -204,8 +204,7 @@ action menus, `readOptions` / `observeOptions` for `<option>` children,
 `setState` for `:state()`, `announce` for live regions, `resizeHandle` for any
 draggable pane edge (splitter divider, layout sides), and for modal
 surfaces the native `<dialog>` + `showModal()` with `wrapTab()` from
-`shared/tabbables.js` (see drawer / modal). `trapFocus` is legacy (kept only as
-a public export).
+`shared/tabbables.js` (see drawer / modal).
 
 **Physical vs floating.** `forgo-layout` owns physical space (regions that take
 room, exact scroll areas; it fills the window by default). Overlays float

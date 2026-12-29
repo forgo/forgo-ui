@@ -1,5 +1,6 @@
 /**
- * SVG icon registry — Lucide-style 24x24 stroke icons.
+ * SVG icon registry — 24x24 stroke icons, most of them Lucide's (https://lucide.dev), some redrawn.
+ * Their license has to stay with them: LICENSE-lucide.txt.
  * Each entry is a function returning the inner SVG content.
  */
 export const icons = {
