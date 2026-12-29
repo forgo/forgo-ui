@@ -57,6 +57,7 @@ const CASES = {
   calendar: ['<forgo-calendar aria-label="C" value="2026-03-10" locale="en-US"></forgo-calendar>'],
   kbd: ['<forgo-kbd keys="mod+shift+k"></forgo-kbd>'],
   prose: ['<forgo-prose><h1>Typography</h1><p>Every <code>page</code> of it, and <kbd>Esc</kbd>.</p><h2>Gypsy</h2><ul><li>One</li></ul><small>Small print</small></forgo-prose>'],
+  phone: ['<forgo-phone-input aria-label="P" country="GB" countries="GB IE FR" value="+442079460958" format="split"></forgo-phone-input>', h => h.setAttribute('open', '')],
   pin: ['<forgo-pin-input aria-label="P" value="128"></forgo-pin-input>'],
   creatable: ['<forgo-creatable aria-label="C" value="gypsy,paging"></forgo-creatable>', h => { h.show(); h._input.value = 'jargon'; h._input.dispatchEvent(new Event('input')); }],
   number: ['<forgo-number-field aria-label="N" value="128"></forgo-number-field>'],
@@ -183,7 +184,7 @@ function underCorners(root) {
 const inner = sel => h => h.shadowRoot.querySelector(sel);
 const CENTERED = {
   button: inner('button'), 'button lg': inner('button'), 'button sm': inner('button'), badge: inner('.badge'), 'badge xs': inner('.badge'), 'badge count': inner('.badge'),
-  input: h => h, number: inner('.control'), pin: inner('.box'), combobox: inner('.control'), 'date field': inner('.control'), segmented: inner('.wrap'), select: h => h, multiselect: inner('.forgo-combo-pill'), tags: inner('.forgo-combo-pill'), tabs: h => h.querySelector('forgo-tab'),
+  input: h => h, number: inner('.control'), phone: inner('.control'), pin: inner('.box'), combobox: inner('.control'), 'date field': inner('.control'), segmented: inner('.wrap'), select: h => h, multiselect: inner('.forgo-combo-pill'), tags: inner('.forgo-combo-pill'), tabs: h => h.querySelector('forgo-tab'),
   'tabs box': h => h.querySelector('forgo-tab'), switch: h => h, tree: h => h.querySelector('forgo-tree-item').shadowRoot.querySelector('.row'),
   swatch: inner('.trigger'), 'slider value': h => h, progress: h => h, 'copy button': inner('button'), menu: inner('.forgo-menu-entry'), command: inner('.option'), date: inner('.day'), time: inner('.time'), presets: inner('.presets button'), 'date heading': inner('.jump'), 'color format': inner('.model'), code: inner('.copy'),
 };

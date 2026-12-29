@@ -32,7 +32,8 @@
  *     nothing documented is missing from the code (`@internal-slot name` for
  *     slots that aren't author-facing)
  *   - every observedAttributes entry is an @attr (aria-* excepted)
- *   - every event the file dispatches is an @event (forgo-* internal events excepted)
+ *   - every event the file dispatches is an @event (forgo-* internal events excepted; `@internal-event name`
+ *     for one a shared helper has and this element never sends)
  *   - every command an element accepts is a @command, and the other way round
  *   - every @cssprop exists in the code
  *   - attribute names (a component owns its names, so it must not borrow HTML's):
@@ -214,7 +215,7 @@ function parseBlock(raw) {
     else if (doc.tags.length) doc.tags[doc.tags.length - 1] += line.trim() ? ' ' + line.trim() : '';
     else doc.free.push(line);
   }
-  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], commands: [], internalSlots: [] };
+  const out = { tag: '', wraps: '', summary: '', description: '', attributes: [], members: [], events: [], slots: [], cssParts: [], cssProperties: [], cssStates: [], commands: [], internalSlots: [], internalEvents: [] };
   const free = doc.free.join('\n').trim();
   const [first, ...rest] = free.split(/\n\s*\n/);
   out.summary = (first || '').replace(/\s+/g, ' ').trim();
@@ -247,6 +248,7 @@ function parseBlock(raw) {
         out.slots.push(isDefault ? { name: '', description: splitDesc(after) } : { name: id, description }); break;
       }
       case 'internal-slot': out.internalSlots.push(id); break;
+      case 'internal-event': out.internalEvents.push(id); break;
       case 'command': out.commands.push({ name: id, description }); break;
       case 'csspart': out.cssParts.push({ name: id, description }); break;
       case 'cssprop': case 'cssproperty': out.cssProperties.push({ name: id, ...(dflt !== undefined && { default: dflt }), description }); break;
@@ -302,7 +304,7 @@ export function buildManifest() {
         }),
         cssStates: d.cssStates,
         ...(commands.length && { commands }),
-        _internal: d.internalSlots, _short: short,
+        _internal: d.internalSlots, _internalEvents: d.internalEvents, _short: short,
       });
     }
     /* file-level cross-checks: the union of this file's elements vs the code */
@@ -320,9 +322,9 @@ export function buildManifest() {
     for (const c of codeCommands) if (!docCommands.includes(c)) problems.push(`${where}: accepts "${c}" but has no @command ${c}`);
     for (const c of docCommands) if (!codeCommands.includes(c)) problems.push(`${where}: @command "${c}" isn't accepted by the code`);
     const docEvents = union('events').map(e => e.name);
-    for (const e of facts.events) if (!docEvents.includes(e)) problems.push(`${where}: dispatches "${e}" but has no @event ${e}`);
+    for (const e of facts.events) if (!docEvents.includes(e) && !union('_internalEvents').includes(e)) problems.push(`${where}: dispatches "${e}" but has no @event ${e}`);
 
-    for (const d of declarations) { delete d._internal; delete d._short; }
+    for (const d of declarations) { delete d._internal; delete d._internalEvents; delete d._short; }
     modules.push({
       kind: 'javascript-module', path: where, declarations,
       exports: declarations.map(d => ({ kind: 'custom-element-definition', name: d.tagName, declaration: { name: d.name, module: where } })),

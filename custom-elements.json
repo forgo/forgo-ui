@@ -9093,6 +9093,416 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/phone-input/phone-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoPhoneInput",
+          "tagName": "forgo-phone-input",
+          "customElement": true,
+          "summary": "A phone number, from anywhere, written the way people write theirs.",
+          "description": "<forgo-phone-input name=\"phone\" aria-label=\"Phone\"></forgo-phone-input>\n  <forgo-phone-input name=\"phone\" country=\"GB\" preferred=\"GB IE\" required></forgo-phone-input>\n  <forgo-phone-input name=\"phone\" countries=\"US CA\" format=\"split\" value=\"+14155552671\"></forgo-phone-input>\n\nOne field: spaces, brackets, the 0 of home, a pasted +44…, the browser's autofill and 1-800-FLOWERS all work. A number with a + finds\nits country by itself; one without belongs to the country in the button, which starts where the visitor's\nlanguage is from. Choosing another country never changes the digits. The form gets one unambiguous text, +442079460958\n(E.164), or nothing while it isn't a number yet.\n\nWhat's wrong shows when people leave the field, not while they type, and goes as soon as it's right. By default\nonly the length has to fit, so a new range of numbers isn't turned away. check=\"range\" is as strict as can be once\nforgo-ui/shared/phone-rules.js is imported: it knows every range in use, and what it's for.\nThe same reading and writing without a field: shared/phone.js.",
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The number, best with its + (+442079460958); without, it's the country's. Also the reset default (not the native value). What’s typed is `text`."
+            },
+            {
+              "name": "country",
+              "type": {
+                "text": "string"
+              },
+              "description": "The country to start with, in two letters (GB). By default the one in the visitor's language settings."
+            },
+            {
+              "name": "countries",
+              "type": {
+                "text": "string"
+              },
+              "description": "Only these, in two letters each (\"US CA MX\"). With just one there's nothing to choose."
+            },
+            {
+              "name": "preferred",
+              "type": {
+                "text": "string"
+              },
+              "description": "These first in the list (\"GB IE\")."
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "'national'|'international'|'split'"
+              },
+              "default": "national",
+              "description": "How it's written: as at home (020 7946 0958), with the code (+44 20 7946 0958), or the code by the flag and the rest in the field."
+            },
+            {
+              "name": "check",
+              "type": {
+                "text": "'length'|'range'|'none'"
+              },
+              "default": "length",
+              "description": "What a number has to pass: a length its country has, being in a range in use, or nothing."
+            },
+            {
+              "name": "extensions",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow an extension (\"ext. 12\"). The value then ends in \";ext=12\", as in a tel: link."
+            },
+            {
+              "name": "no-flags",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Letters instead of flags. Where the visitor's fonts have no flags that happens by itself."
+            },
+            {
+              "name": "example",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Show a number of the chosen country as the placeholder."
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Language of the countries' names. By default the page's."
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Placeholder text."
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "default": "tel",
+              "description": "Native: Autofill hint (\"work tel\", \"off\")."
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Read-only."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size on the shared control scale (not the native size)."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Fixed width (\"200\" = px, or any CSS length); fields fill their container by default (not the native width)."
+            },
+            {
+              "name": "popup-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "The list's width: \"match\" the field, \"content\", or a length (\"320\", \"20rem\"). By default the field's, at least 18rem."
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native: Form field name."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Must have a value to submit."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The list of countries is open (set it, or use show() / hide())."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The number as +442079460958; '' while it isn't one. Set it in any form."
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's in the field, as written."
+            },
+            {
+              "kind": "field",
+              "name": "country",
+              "type": {
+                "text": "string|null"
+              },
+              "description": "The country chosen or found, in two letters."
+            },
+            {
+              "kind": "field",
+              "name": "phone",
+              "type": {
+                "text": "object"
+              },
+              "description": "Everything known about it: { country, code, national, extension, e164, error, kind } (shared/phone.js)."
+            },
+            {
+              "kind": "field",
+              "name": "messages",
+              "type": {
+                "text": "object"
+              },
+              "description": "Your words for what's wrong, by error: { 'too-short': phone => '…' }, or plain text."
+            },
+            {
+              "kind": "field",
+              "name": "renderFlag",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(country) → Node | string | null: your own flags; null for the usual one."
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The list of countries is open."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement|null"
+              },
+              "description": "The owning form."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "signature": "show()",
+              "description": "Open the list of countries."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "signature": "hide()",
+              "description": "Close it."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "signature": "toggle(force?)",
+              "description": "Open or close it."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "Show an error of yours and mark it invalid, until people type (also clearError())."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "signature": "checkValidity()",
+              "description": "Validity, like native controls (also reportValidity())."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "Typing, or a country chosen."
+            },
+            {
+              "name": "change",
+              "description": "Committed (leaving the field, Enter, a country chosen)."
+            },
+            {
+              "name": "country-change",
+              "description": "Another country, chosen or found in the number; detail { country, code }."
+            },
+            {
+              "name": "error-change",
+              "description": "setError() or clearError() was called (bubbles; detail { message })."
+            },
+            {
+              "name": "open",
+              "description": "The list opened (doesn't bubble)."
+            },
+            {
+              "name": "close",
+              "description": "The list closed (doesn't bubble)."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "country",
+              "description": "The button with the flag."
+            },
+            {
+              "name": "field",
+              "description": "The text field."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-listbox-bg",
+              "default": "--forgo-popup-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-listbox-border",
+              "default": "--forgo-popup-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-listbox-radius",
+              "default": "--forgo-radius-panel",
+              "description": ""
+            },
+            {
+              "name": "--forgo-listbox-shadow",
+              "default": "--forgo-popup-shadow",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-bg",
+              "default": "--forgo-field-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-border",
+              "default": "--forgo-field-border",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-border-focus",
+              "default": "--forgo-field-border-focus",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-country-bg-hover",
+              "default": "--forgo-hover-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-country-fg",
+              "default": "--forgo-fg-2",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-fg",
+              "default": "--forgo-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-focus-ring",
+              "default": "--forgo-field-ring",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-focus-ring-danger",
+              "default": "--forgo-field-ring-invalid",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-font-size",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-h",
+              "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-placeholder",
+              "default": "--forgo-fg-muted",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-popup-gap",
+              "default": "--forgo-popup-gap",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-popup-width",
+              "default": "max(var(--_anchor-w), 18rem)",
+              "description": ""
+            },
+            {
+              "name": "--forgo-phone-input-radius",
+              "default": "--forgo-field-radius",
+              "description": ""
+            }
+          ],
+          "cssStates": [],
+          "commands": [
+            {
+              "name": "--show",
+              "description": "Open."
+            },
+            {
+              "name": "--hide",
+              "description": "Close."
+            },
+            {
+              "name": "--toggle",
+              "description": "Open or close."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-phone-input",
+          "declaration": {
+            "name": "ForgoPhoneInput",
+            "module": "src/components/phone-input/phone-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/pin-input/pin-input.js",
       "declarations": [
         {

@@ -1,0 +1,152 @@
+<article data-tags="forgo-phone-input" data-related="input pin-input form-field">
+  <h1>Phone input</h1>
+  <p class="doc-lede">
+    For a phone number from anywhere. People write it the way they always do, or paste it, or let the browser fill it in. You get one clear
+    text for it, like <code>+442079460958</code>.
+  </p>
+
+  <template class="hero">
+<style>
+  .text-me { display: grid; gap: 14px; width: min(100%, 340px); }
+  .text-me p { margin: 0; color: var(--forgo-fg-2); }
+</style>
+<form class="text-me">
+  <strong>Where can we text you?</strong>
+  <forgo-phone-input name="phone" country="US" preferred="US CA GB" example required aria-label="Phone number"></forgo-phone-input>
+  <forgo-button type="submit" variant="solid" intent="accent">Send the code</forgo-button>
+  <p id="sent">Try pasting +44 20 7946 0958.</p>
+</form>
+<script type="module">
+  const form = document.querySelector('.text-me'), sent = document.getElementById('sent');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    sent.textContent = `The form sends ${new FormData(form).get('phone')}`;
+  });
+</script>
+  </template>
+
+  <div class="playground" data-tag="forgo-phone-input" data-attrs='{"aria-label":"Phone","country":"GB","value":"+442079460958"}'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>Three ways to write it</h3>
+      <p>
+        As at home, with the code in front, or with the code by the flag. All three send the same text, and all three take a number written
+        in any of the others.
+      </p>
+      <template>
+<div style="display: grid; gap: 12px; width: min(100%, 320px)">
+  <forgo-phone-input aria-label="As at home" value="+33612345678"></forgo-phone-input>
+  <forgo-phone-input format="international" aria-label="With the code" value="+33612345678"></forgo-phone-input>
+  <forgo-phone-input format="split" aria-label="Code by the flag" value="+33612345678"></forgo-phone-input>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Only where you are</h3>
+      <p><code>countries</code> limits the list, and what’s accepted. With one country there’s nothing to choose.</p>
+      <template>
+<div style="display: grid; gap: 12px; width: min(100%, 320px)">
+  <forgo-phone-input countries="US CA MX" country="CA" aria-label="North America" example></forgo-phone-input>
+  <forgo-phone-input countries="NZ" aria-label="New Zealand" example></forgo-phone-input>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>In your words</h3>
+      <p>
+        What’s wrong shows when people leave the field, and goes as soon as it’s right: click in this one and out again. <code>messages</code> replaces any of the texts.
+        <code>phone</code> has everything that’s known about the number so far.
+      </p>
+      <template>
+<div style="width: min(100%, 320px)">
+  <forgo-form-field label="Mobile" hint="For delivery updates only">
+    <forgo-phone-input id="mine" country="GB" value="0740012345"></forgo-phone-input>
+  </forgo-form-field>
+</div>
+<script type="module">
+  document.getElementById('mine').messages = {
+    'too-short': phone => `There’s a digit missing: ${phone.national.length} of 10.`,
+  };
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Mobiles only</h3>
+      <p>
+        By default only the length has to fit, so a brand-new range isn’t turned away. Import the rules and the field knows every range in
+        use, and what it’s for. They’re a separate file, about 23 KB, so nobody else pays for them.
+      </p>
+      <template>
+<div style="display: grid; gap: 8px; width: min(100%, 320px)">
+  <forgo-phone-input id="mobile" check="range" country="GB" value="+442079460958" aria-label="Mobile"></forgo-phone-input>
+  <span id="kind" style="color: var(--forgo-fg-2)"></span>
+</div>
+<script type="module">
+  import 'forgo-ui/shared/phone-rules.js';
+  const field = document.getElementById('mobile'), kind = document.getElementById('kind');
+  const look = () => {
+    const { kind: what } = field.phone;
+    kind.textContent = what === 'mobile' ? 'We’ll text you there.' : '';
+    if (what && what !== 'mobile') field.setError('We can only text a mobile.');
+  };
+  field.value = field.text; // read again, now that the rules are here
+  field.addEventListener('change', look);
+  look();
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Extensions</h3>
+      <p>For offices. The value ends in <code>;ext=12</code>, which <code>tel:</code> links understand. Without <code>extensions</code>, people are asked to leave it out.</p>
+      <template>
+<forgo-phone-input extensions country="US" value="(415) 555-2671 ext. 12" width="320" aria-label="Work phone" autocomplete="work tel"></forgo-phone-input>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Without a field</h3>
+      <p>The same reading and writing as plain functions, for lists, imports and servers.</p>
+      <template>
+<pre id="read" style="margin: 0"></pre>
+<script type="module">
+  import { readPhone, formatPhone } from 'forgo-ui/shared/phone.js';
+  const list = ['020 7946 0958', '+1 (604) 555-0100', '0049 1512 3456789', '12'];
+  document.getElementById('read').textContent = list.map(text => {
+    const phone = readPhone(text, { country: 'GB' });
+    return `${text}  →  ${phone.error ?? `${phone.country} ${formatPhone(phone)}`}`;
+  }).join('\n');
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="good-to-know">
+    <h2>Good to know</h2>
+    <ul>
+      <li>Keep the value as text. It starts with a +, and leading zeros matter in some countries.</li>
+      <li>A number that’s well formed may still belong to nobody. Only a call or a code by text can tell; for the code there’s the <a href="?name=pin-input">PIN input</a>.</li>
+      <li>The country starts as the one in the visitor’s language settings. Nothing is looked up online.</li>
+      <li>Windows has no flags in its fonts, so people there see two letters. Give <code>renderFlag</code> your own pictures if you like.</li>
+      <li>Some numbers fit two places, such as Finland and Åland. Then the one that was chosen counts.</li>
+    </ul>
+  </section>
+
+  <section id="theming">
+    <template>
+<forgo-phone-input country="GB" value="+442079460958" format="split" width="280" aria-label="Phone"></forgo-phone-input>
+    </template>
+    <style data-look="Terminal">--forgo-phone-input-country-fg: var(--forgo-accent);</style>
+    <style data-look="Poster">--forgo-phone-input-bg: #ffffff;</style>
+  </section>
+
+  <section id="keyboard">
+    <table class="keys">
+      <tr><td><kbd>Tab</kbd><td>The country, then the number
+      <tr><td><kbd>Alt</kbd> <kbd>↓</kbd><td>In the number: opens the list of countries
+      <tr><td><kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd><td>On the country: opens the list
+      <tr><td>A name, a code, “uk”<td>In the list: finds the country
+      <tr><td><kbd>Esc</kbd><td>Closes the list
+      <tr><td><kbd>Enter</kbd><td>In the number: submits the form
+    </table>
+  </section>
+</article>

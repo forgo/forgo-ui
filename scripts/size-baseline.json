@@ -31,6 +31,7 @@
   "nav": 43.5,
   "number-field": 24.5,
   "pagination": 23.1,
+  "phone-input": 87.3,
   "pin-input": 24.2,
   "popover": 34.2,
   "progress": 28.8,
@@ -53,5 +54,5 @@
   "toolbar": 26.7,
   "tooltip": 36.2,
   "tree": 42.8,
-  "(everything)": 431.4
+  "(everything)": 464.1
 }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **New: `forgo-phone-input`**, a phone number from anywhere in one field. People write it their way, paste it or let the browser fill it in; the form gets
+  one clear text, `+442079460958`. A + finds its country, choosing another keeps the digits, and what's wrong shows only after leaving.
+  `shared/phone.js` reads and writes numbers without a field; `shared/phone-rules.js`, which you import yourself, knows every range in use and mobile from fixed.
+  The numbering plans are Google's (libphonenumber); keep `LICENSE-libphonenumber.txt` with them if you copy them.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 

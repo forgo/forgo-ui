@@ -12,7 +12,8 @@ custom properties.
    platform APIs.
 2. **Buildless.** Files in `src/` are what ships. Imports are relative paths with
    a `.js` extension — never bare specifiers. No transpile, no generated code in
-   `src/`.
+   `src/`. Data alone may be written by a script (`shared/phone-plans.js`, `phone-rules.js`): the script is in `scripts/`, runs by hand and
+   rarely, the file says where the data is from, its license is beside it, and nothing is ever fetched at runtime.
 3. **Standalone components.** A component may import `src/components/base.js`, its own folder and `src/shared/*`, never a file of another
    component that defines an element, not even later with `import()`: import one and you get only that one, copy its folder with the
    shared files and it works, and any part can be swapped for your own. Components that need each other meet through a **contract** in
