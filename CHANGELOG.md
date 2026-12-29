@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
+- Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 
 ## 0.4.0-rc.4
 

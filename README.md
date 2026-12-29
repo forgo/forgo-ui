@@ -148,13 +148,55 @@ Light or dark follows the visitor's system. `data-theme="light"` or `"dark"` on 
 
 ## Components
 
+A name after "with" is a part that goes inside.
+
+**Forms**
+
 | | |
 |---|---|
-| **Forms** | button, calendar, checkbox, color picker, color swatch, combobox, creatable, date picker, date-time picker, file drop, form field, input, multiselect, number field, PIN input, radio group, segmented, select, slider, switch, tags, textarea, time picker |
-| **Display** | alert, avatar, badge, card, code, code editor, copy button, empty state, icon, icon button, keys, meter, progress, prose, skeleton, spinner, table |
-| **Navigation** | accordion, breadcrumbs, command palette, nav, pagination, steps, tabs, toolbar, tree |
-| **Layout** | layout, scroll area, splitter |
-| **Overlays** | context menu, drawer, menu, modal, popover, toast, tooltip |
+| Press | `forgo-button` `forgo-icon-button` |
+| Type | `forgo-input` `forgo-textarea` `forgo-number-field` `forgo-pin-input` |
+| Choose | `forgo-checkbox` `forgo-switch` `forgo-radio-group` `forgo-segmented` `forgo-slider` |
+| Choose from a list | `forgo-select` `forgo-multiselect` `forgo-combobox` |
+| Collect several | `forgo-tags` `forgo-creatable` |
+| Date and time | `forgo-date-picker` `forgo-time-picker` `forgo-datetime-picker` `forgo-calendar` |
+| Color | `forgo-color-picker` `forgo-color-swatch` |
+| Files | `forgo-file-drop` |
+| Label, hint and error around any of them | `forgo-form-field` |
+
+**Display**
+
+| | |
+|---|---|
+| Data | `forgo-table` with `forgo-column` |
+| Content | `forgo-card` `forgo-prose` `forgo-avatar` with `forgo-avatar-group` |
+| Status | `forgo-alert` `forgo-badge` `forgo-empty` |
+| Waiting and measuring | `forgo-spinner` `forgo-skeleton` `forgo-progress` and `forgo-meter`, both with `forgo-level` |
+| Code | `forgo-code` `forgo-code-editor` `forgo-copy-button` |
+| Small things | `forgo-icon` `forgo-kbd` |
+
+**Navigation**
+
+| | |
+|---|---|
+| Links | `forgo-nav` with `forgo-nav-group`, `forgo-breadcrumbs` `forgo-pagination` |
+| Tabs, in three styles | `forgo-tabs-line` `forgo-tabs-box` `forgo-tabs-folder`, each with `forgo-tab` |
+| Sections that open | `forgo-accordion` with `forgo-accordion-item` |
+| Steps of a task | `forgo-steps` with `forgo-step` |
+| Trees and toolbars | `forgo-tree` with `forgo-tree-item`, `forgo-toolbar` |
+| Command palette | `forgo-command` |
+
+**Layout and overlays**
+
+| | |
+|---|---|
+| The page itself | `forgo-layout` `forgo-splitter` `forgo-scroll-area` |
+| Dialogs | `forgo-modal` `forgo-drawer` |
+| Menus | `forgo-menu` and `forgo-context-menu`, both with `forgo-menu-item` |
+| Beside something | `forgo-popover` `forgo-tooltip` |
+| Messages that go away | `forgo-toast` |
+
+Three are easier to call than to place: `ForgoToast.show()`, `ForgoConfirm.show()` and `ForgoPrompt.show()`.
 
 Each has a page with live examples, a playground, its theme variables and its keys. To see them, and to mix a theme in the studio:
 
@@ -180,4 +222,4 @@ Used by [forgo-auth](https://github.com/forgo/forgo/tree/main/products/auth), a 
 
 ## License
 
-[MIT](LICENSE). The fonts in [`theme/fonts/`](theme/fonts) have open licenses of their own, kept beside them.
+[MIT](LICENSE). Two things come from others, with their open licenses beside them: the fonts in [`theme/fonts/`](theme/fonts), and most of the icons, which are [Lucide](https://lucide.dev)'s ([license](src/components/icon/LICENSE-lucide.txt)).
