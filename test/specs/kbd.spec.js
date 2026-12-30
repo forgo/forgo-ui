@@ -22,4 +22,13 @@ suite('forgo-kbd', api => {
     h.textContent = 'Fn';
     await expect(() => [caps(h), h.shadowRoot.querySelector('.own').hidden]).toEqual([[], false]);
   });
+
+  each(['sm', 'md', 'lg'].flatMap(size => ['1', '0.8'].map(density => ({ size, density }))), r => `in a ${r.size} button at density ${r.density}, the keys stay inside its border`, async ({ mount, expect }, { size, density }) => {
+    await import('../../src/components/button/button.js');
+    const wrap = await mount(`<div data-theme="dark" style="--forgo-density:${density}"><forgo-button size="${size}">Search<forgo-kbd slot="right" keys="mod+k"></forgo-kbd></forgo-button></div>`), box = wrap.querySelector('forgo-button').shadowRoot.querySelector('button').getBoundingClientRect();
+    for (const key of wrap.querySelector('forgo-kbd').shadowRoot.querySelectorAll('kbd:not([hidden])')) {
+      const r = key.getBoundingClientRect();
+      await expect([r.top >= box.top + 2, r.bottom <= box.bottom - 2, r.height >= 13]).toEqual([true, true, true]);
+    }
+  });
 });

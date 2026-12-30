@@ -1240,7 +1240,10 @@ export class ForgoTable extends ForgoBase {
       let most = 0, least = Infinity;
       const texts = code ? some.map(r => this._says(r, i)) : some.map(tr => this._row(tr)[i]?.textContent ?? '');
       for (const t of texts) { const n = decimalsIn(t, k.decimal ?? this._mark()); if (n === undefined) { most = 0; break; } if (n !== null) { most = Math.max(most, n); least = Math.min(least, n); } }
+      const was = k.most ?? 0;
       k.most = most > least ? most : 0;
+      /* one cell can make room in all of them, or take it back: also in rows that are drawn already */
+      if (code && k.most !== was) for (const tr of this._made?.values() ?? []) { const c = this._row(tr)[i]; if (c) this._pad(c, c.textContent, k); }
       if (!code && (k.most || this._padded?.has(i))) { (this._padded ??= new Set()).add(i); some.forEach((tr, j) => { const c = this._row(tr)[i]; if (c) this._pad(c, texts[j], k); }); }
     });
   }

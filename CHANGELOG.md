@@ -43,6 +43,11 @@
   - `--forgo-field-error-fg` colors all of them; `:state(error)` and `::part(error)` are there for the rest.
   - `forgo-input` draws its box inside itself now, as the other fields do. If you set a border, height or background **on the element** with CSS of your own,
     use `--forgo-input-border`, `-h` and `-bg`.
+- **Table, `edit="cell"`:** a list or calendar opened in a cell hangs from the cell's own edge, and one line goes around both. It hung from the field inside, a few pixels off.
+  For components of your own that hold a field: `field.popupBox = element` says what its popup hangs from.
+- **Table, `edit="cell"`:** Tab reaches the calendar button of a date before it goes on to the next cell, and Enter there opens the calendar. Both left the cell.
+- **Table:** after an edit, numbers in the whole column line up at the decimal point again. Only the changed cell moved, and could keep a gap that nothing asked for.
+- Keys (`forgo-kbd`) in a button are never higher than fits inside it, in dense themes too.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - **PIN input: codes of any shape.** `group` is written as the code looks: `8-4-4-4-12` is a UUID with its dashes, `2/2` an expiry date, `5-` a dash after every five; `3` is a wider
   space, as before. Several numbers say how long the code is. `characters="hex"` takes 0–9 and A–F, `keep-separators` puts what's between into the value too, and a line break
