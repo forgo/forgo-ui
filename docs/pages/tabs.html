@@ -61,13 +61,18 @@
     </div>
     <div class="recipe">
       <h3>More tabs than room</h3>
-      <p>Drag the corner. They can move into a “⋯” menu, scroll, or scroll with a menu of whatever is out of sight right now.</p>
+      <p>Drag the corner. They scroll, unless you say otherwise: with <code>overflow</code> they can move into a “⋯” menu, or scroll with a menu of whatever is out of sight right now.</p>
       <template>
 <style>
   .tight { width: 340px; max-width: 100%; display: grid; gap: 16px; padding-bottom: 14px; }
   .tight { overflow: hidden; resize: horizontal; }
 </style>
 <div class="tight">
+  <forgo-tabs-line value="1" aria-label="Scrolling">
+    <forgo-tab value="1">Overview</forgo-tab><forgo-tab value="2">Members</forgo-tab>
+    <forgo-tab value="3">Billing</forgo-tab><forgo-tab value="4">Integrations</forgo-tab>
+    <forgo-tab value="5">Audit log</forgo-tab><forgo-tab value="6">Security</forgo-tab>
+  </forgo-tabs-line>
   <forgo-tabs-line overflow="menu" value="1" aria-label="With a menu">
     <forgo-tab value="1">Overview</forgo-tab><forgo-tab value="2">Members</forgo-tab>
     <forgo-tab value="3">Billing</forgo-tab><forgo-tab value="4">Integrations</forgo-tab>

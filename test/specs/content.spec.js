@@ -26,7 +26,8 @@ suite('content', ({ each }) => {
     const box = await mount(`<div style="width:160px; overflow:visible">${html}</div>`);
     const host = box.querySelector(tag);
     const edge = box.getBoundingClientRect().right;
-    const overflowing = () => [host, ...host.shadowRoot.querySelectorAll('*')]
+    /* a scrolling strip of tabs is 3px larger than what's seen, for focus rings; tabs.spec.js checks what's in it */
+    const overflowing = () => [host, ...host.shadowRoot.querySelectorAll(':not(.strip)')]
       .filter(el => el.getClientRects().length && el.getBoundingClientRect().right > edge + 1 && getComputedStyle(el).position !== 'fixed' && !el.matches(':popover-open'))
       .map(el => el === host ? tag : `${tag} ${el.localName}.${[...el.classList].join('.')}`);
     await expect(overflowing).toEqual([]);

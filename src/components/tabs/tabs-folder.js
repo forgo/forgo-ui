@@ -13,7 +13,7 @@
  * @attr {'horizontal'|'vertical'} [orientation=horizontal] - Layout (and arrow keys).
  * @attr {'fill'|'fit-content'} span - Tab widths: share the whole row, or only as wide as their words. In a column: the whole width, or as wide as the longest.
  * @attr {'left'|'center'|'right'} justify - Where the tabs sit in the row; where the words sit in tabs that fill it, or in a column (default: center; in a column, left).
- * @attr {'menu'|'scroll'|'scroll-menu'} overflow - In a row, when the tabs don't fit: move them into a "⋯" menu (also with no value), scroll the strip, or scroll with a "⋯" menu of what's out of view.
+ * @attr {'scroll'|'menu'|'scroll-menu'} [overflow=scroll] - In a row, when the tabs don't fit: scroll the strip, move them into a "⋯" menu (also with no value), or scroll with a "⋯" menu of what's out of view.
  * @attr {'neutral'|'accent'|'success'|'warn'|'danger'|string} [intent=neutral] - Colors the selected tab.
  * @attr {string} color - Any CSS color for it instead.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (passed to the tabs).
