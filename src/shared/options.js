@@ -3,10 +3,11 @@
  * its choices from markup (select family, combobox, segmented, radio-group,
  * slider ticks, color palettes).
  *
- *   readOptions(host, { direct }) → [{ value, label, disabled, selected, description, keywords, group, el }]
+ *   readOptions(host, { direct }) → [{ value, label, disabled, selected, description, keywords, intent, color, group, el }]
  *     label: the `label` attribute, else the trimmed text, else the value
  *     selected: the `selected` attribute (authored default)
  *     keywords: other words it's found by, in a field that searches
+ *     intent, color: for its pill, once chosen
  *     group: its <optgroup>'s label ('' without one)
  *     direct: only child options (default: any descendant, e.g. in <optgroup>)
  *   observeOptions(host, onChange) → stop()   batched (one call per microtask)
@@ -25,6 +26,8 @@ export function readOptions(host, { direct = false } = {}) {
       selected: el.hasAttribute('selected'),
       description: el.getAttribute('description') || '',
       keywords: el.getAttribute('keywords') || '',
+      intent: el.getAttribute('intent') || '',
+      color: el.getAttribute('color') || '',
       group: el.parentElement?.localName === 'optgroup' ? el.parentElement.label : '',
       el,
     };
@@ -41,7 +44,7 @@ export function observeOptions(host, onChange) {
   });
   mo.observe(host, {
     childList: true, subtree: true, characterData: true,
-    attributes: true, attributeFilter: ['value', 'label', 'disabled', 'selected', 'description', 'keywords', 'icon', 'shortcut', 'list', 'href'],
+    attributes: true, attributeFilter: ['value', 'label', 'disabled', 'selected', 'description', 'keywords', 'intent', 'color', 'icon', 'shortcut', 'list', 'href'],
   });
   return () => mo.disconnect();
 }

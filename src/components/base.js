@@ -87,7 +87,7 @@ export const utilityStyles = css`
      min-height: var(--forgo-input-h, var(--_size-h, 32px));
    so --forgo-input-h still wins. A size word means one text size, in a
    control and out of it (--forgo-text-sm …); --_size-note is the step
-   below, for hints, errors and chips; --_size-line a line height that is
+   below, for hints and errors; --_size-line a line height that is
    whole pixels at that size (a ratio, so larger words in it get more). Containers (toolbar, button) pass their
    size to unsized children by letting them inherit --_size-*. */
 export const sizeStyles = css`

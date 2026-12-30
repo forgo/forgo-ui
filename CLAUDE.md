@@ -19,7 +19,7 @@ custom properties.
    shared files and it works, and any part can be swapped for your own. Components that need each other meet through a **contract** in
    `src/shared` (a form field: `fields.js`; a button's command: `commands.js`). Only **starting points** (`src/index.js`, `src/fields.js`)
    name several components, and nothing in `components/` or `shared/` imports one. (Helpers that define no element may be shared: the icon
-   `registry.js`, `listbox.js` / `combo-helpers.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
+   `registry.js`, `listbox.js` / `combo-helpers.js` / `pills.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet. Two exceptions: `forgo-prose` and `forgo-table` style your own HTML, which shadow DOM can't
@@ -66,7 +66,7 @@ custom properties.
    **Sizes:** every inline control honours `size="sm" | (md) | "lg"` via
    base.js `sizeStyles` (read `--_size-h/-pad/-text/-glyph` *behind* your tier-3
    name). **A size word means one text size** in every component and in the page
-   (`--forgo-text-sm/-md/-lg`); what's secondary (hints, errors, chips) reads
+   (`--forgo-text-sm/-md/-lg`); what's secondary (hints, errors) reads
    `--_size-note`, the step below, never a fixed font size. Sizes are whole pixels,
    control heights even, at any density or text scale; a browser's own font size only
    ever makes text larger (`max(0.875rem, 14px)`); line heights are ratios. `"xs"` is only for things inside controls (icons, badges). Rows of

@@ -1,16 +1,15 @@
 /**
  * Shared helpers for combo-style components (select, multiselect, tags, creatable).
  *
- * comboTriggerStyles  -- shadow CSS for a combo host (box + trigger + pills + chevron)
+ * comboTriggerStyles  -- shadow CSS for a combo host (box + trigger + chevron; pills are pills.js)
  * comboDropdownStyles -- shadow CSS for the listbox dropdown panel
- * _comboMkPill    -- create a removable pill element
  * _comboChevron   -- create an <forgo-icon> chevron-down element
  * _comboFormSync  -- mirror a multi-value control into form value + validity
  * _comboParseState -- read back the state _comboFormSync stored (restore)
  */
 import { css } from '../base.js';
-import { focusColor, popupShadow, rest, soft, text } from '../../shared/look.js';
-import { fieldLine, fieldPad, lineCorner, panelPad, space, trim, within } from '../../shared/shape.js';
+import { focusColor, popupShadow, rest, text } from '../../shared/look.js';
+import { fieldPad, lineCorner, panelPad, space, trim, within } from '../../shared/shape.js';
 import { edge, field, fieldStyles, kbdStyles, popup, rowStyles } from '../../shared/kinds.js';
 
 /* Box + trigger surface, adopted into each combo host's shadow root.
@@ -59,54 +58,11 @@ export const comboTriggerStyles = css`
     overflow: clip; text-overflow: ellipsis; white-space: nowrap;
   }
   .forgo-combo-placeholder { color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
-  .forgo-combo-pills {
-    display: flex; flex-wrap: wrap; gap: ${space(3)}; flex: 1; min-width: 0;
-    align-items: baseline; padding: 2px 0;
-  }
-  .forgo-combo-pills > .forgo-combo-placeholder { line-height: 1.4; }      /* or the line is higher than a small control */
-  .forgo-combo-pills::before {
-    ${fieldLine('calc(var(--_combo-h, var(--_size-h, 32px)) - 8px)')} height: auto; margin-inline-end: calc(-1 * ${space(3)});
-    font-size: var(--_combo-text, var(--_size-text, 0.875rem));
-  }
-  .forgo-combo-pill {
-    /* by its box, not its baseline: its text is smaller and in another font, and the room above and below is what's seen */
-    align-self: center;
-    display: inline-flex; align-items: center; gap: 2px; padding: 0 ${space(5)}; height: calc(var(--_combo-h, var(--_size-h, 32px)) - 10px);
-    background: var(--_combo-pill-bg, ${soft('accent')});
-    color: var(--_combo-pill-fg, ${text('accent')});
-    border-radius: ${within('1px', RADIUS)}; font-size: var(--_size-note, 0.8125rem);
-    font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
-    line-height: 1; white-space: nowrap; max-width: min(160px, 100%); box-sizing: border-box;
-  }
-  .forgo-combo-pill-text { ${trim()} line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; }
-  .forgo-combo-pill-x {
-    border: 0; background: none; padding: 0; color: inherit; font: inherit;
-    cursor: pointer; font-weight: 700; opacity: 0.6; flex-shrink: 0; margin-left: 1px; line-height: 1;
-  }
-  .forgo-combo-pill-x:hover { opacity: 1; }
   .forgo-combo-chevron {
     flex-shrink: 0; color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
     line-height: 0; margin-left: auto; transition: transform var(--forgo-transition, 150ms ease);
   }
   :host([open]) .forgo-combo-chevron { transform: rotate(180deg); }
-  .forgo-combo-tag-input {
-    border: none; outline: none; background: transparent;
-    color: var(--_combo-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--_combo-text, var(--_size-text, 0.875rem));
-    min-width: 40px; flex: 1; padding: 0; height: max(1.35em, var(--_combo-h, var(--_size-h, 32px)) - 8px); width: 0; margin-block: -3px;
-  }
-  .forgo-combo-tag-input::placeholder { color: var(--_combo-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
-  .forgo-creatable-ghost {
-    background: transparent; opacity: 0.7;
-    border: 1px dashed ${rest('accent')};
-    color: ${text('accent')};
-  }
-  .forgo-creatable-ghost.invalid {
-    border-color: ${rest('danger')};
-    color: ${text('danger')};
-    text-decoration: line-through;
-  }
 `;
 
 /* Dropdown panel, adopted into the owner's shadow root next to the trigger styles. */
@@ -160,25 +116,6 @@ export const comboDropdownStyles = css`
 `;
 
 /** Read <option> children from an element into a flat array */
-
-/** Create a removable pill element. `label` defaults to the value. The remove
-    control is a real button, kept out of the tab order (Backspace removes the
-    last pill from the keyboard). */
-export function _comboMkPill(val, onRemove, label = val) {
-  const pill = document.createElement('span');
-  pill.className = 'forgo-combo-pill';
-  pill.dataset.value = val;
-  pill.appendChild(Object.assign(document.createElement('span'), { className: 'forgo-combo-pill-text', textContent: label }));
-  const x = document.createElement('button');
-  x.type = 'button';
-  x.tabIndex = -1;
-  x.className = 'forgo-combo-pill-x';
-  x.textContent = '\u00d7';
-  x.setAttribute('aria-label', 'Remove ' + label);
-  x.onclick = e => { e.stopPropagation(); onRemove(val); };
-  pill.appendChild(x);
-  return pill;
-}
 
 /**
  * Mirror a multi-value control into its form value and validity.

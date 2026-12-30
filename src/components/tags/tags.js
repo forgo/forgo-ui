@@ -9,6 +9,8 @@
  * The text field is the control: Enter adds, Backspace on an empty field removes
  * the last tag, arrows move through suggestions. Each tag submits as its own
  * FormData entry. Suggestion <option>s stay live.
+ * The arrow key goes from the field into the pills, and Delete takes away the one it's on.
+ * A tag that's also a suggestion takes that option's `intent` or `color`.
  *
  * @tag forgo-tags
  * @attr {string} value - Initial tags, comma-separated.
@@ -18,6 +20,7 @@
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {'only'|'best'|'none'} [enter-picks=none] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key. With only or best, the typed text gets a row of its own, and Backspace right after a pick gives it back.
  * @attr {'done'|'pick'|'never'} [close-on=done] - When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside).
+ * @attr {boolean} one-line - Never grows taller: pills that don't fit wait behind a "+3", which shows them.
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Needs a tag to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
@@ -25,6 +28,7 @@
  * @prop {string[]} selectedValues - The tags.
  * @method setOptions(options) - Replace the suggestions (also clear()).
  * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
+ * @prop {Function|null} renderPill - (option, ctx) → Node | string | null: what's in one pill, before its ×; ctx { remove() }. The field keeps its size, its × and the keyboard. It renders in the shadow root, so style it inline or give it part names. null = the label.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
@@ -33,6 +37,9 @@
  * @method show() - Open.
  * @method hide() - Close.
  * @method toggle(force?) - Open or close.
+ * @csspart pill - One of what's chosen.
+ * @csspart pill-remove - Its ×.
+ * @csspart pill-more - The "+3" of one-line.
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (doesn't bubble).
  * @event change - Added or removed by the user.
@@ -45,7 +52,9 @@ import { readOptions, observeOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
 import { popupWidth } from '../../shared/floating-controller.js';
 import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
-import { _comboMkPill, _comboFormSync, _comboParseState,
+import { liveRegion } from '../../shared/announce.js';
+import { Pills, pillStyles } from '../select/pills.js';
+import { _comboFormSync, _comboParseState,
   comboTriggerStyles } from '../select/combo-helpers.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -67,12 +76,12 @@ const vars = css`
 `;
 
 export class ForgoTags extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open', 'one-line'];
 
   constructor() {
     super();
     cutTextTooltips(this);
-    this.createShadow(comboTriggerStyles);
+    this.createShadow([comboTriggerStyles, pillStyles]);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
@@ -81,7 +90,7 @@ export class ForgoTags extends FormControl {
     this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
     openOnConnect(this);
-    if (this._built) { this._syncState(); return; }
+    if (this._built) { this._pills.start(); this._syncState(); return; }
     this._built = true;
     this._values = [];
     const opts = readOptions(this);
@@ -107,6 +116,9 @@ export class ForgoTags extends FormControl {
     this._input.placeholder = ph;
     this._input.setAttribute('autocomplete', 'off');
     this._pillArea.appendChild(this._input);
+    this._pills = new Pills({ host: this, area: this._pillArea, before: this._input, home: () => this._input.focus(), remove: v => this._remove(v, true), live: liveRegion(wrap) });
+    this._pills.renderPill = this._renderPillFn || null;
+    this._pills.start();
 
     wrap.appendChild(this._inner);
     root.appendChild(wrap);
@@ -153,6 +165,7 @@ export class ForgoTags extends FormControl {
     };
     this._input.onkeydown = e => {
       if (e.isComposing) return;
+      if (!this._input.selectionStart && !this._input.selectionEnd && this._pills.enter(e)) { this.hide(); return; }
       /* Enter took a match for what was typed: Backspace takes it back */
       const undo = this._undo;
       if (undo && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) {
@@ -191,12 +204,13 @@ export class ForgoTags extends FormControl {
   }
 
   /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
-  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; if (this._listbox) this._listbox.close(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this._pills?.stop(); if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
     if (!this._built || openAttribute(this, name)) return;
     if (name === 'placeholder') { this._ph = this.getAttribute('placeholder') || 'Add…'; this._input.placeholder = this._values.length ? '' : this._ph; return; }
+    if (name === 'one-line') { this._pills.fit(); return; }
     this._syncState();
   }
 
@@ -209,7 +223,7 @@ export class ForgoTags extends FormControl {
   set value(v) { if (this._early('value', v)) return; this._setValues(Array.isArray(v) ? v : splitList(v)); }
   get selectedValues() { return [...(this._values || [])]; }
   focus(opts) { if (this._input) this._input.focus(opts); }
-  setOptions(opts) { this._listbox.setOptions(opts); }
+  setOptions(opts) { this._listbox.setOptions(opts); this._renderPills(); }
   clear() { this._setValues([]); this._input.value = ''; }
 
   show() {
@@ -263,9 +277,11 @@ export class ForgoTags extends FormControl {
   get renderOption() { return this._renderOptionFn || null; }
   set renderOption(fn) { this._renderOptionFn = typeof fn === 'function' ? fn : null; if (this._listbox) this._listbox.renderOption = this._renderOptionFn; }
 
+  get renderPill() { return this._renderPillFn || null; }
+  set renderPill(fn) { this._renderPillFn = typeof fn === 'function' ? fn : null; if (this._pills) { this._pills.renderPill = this._renderPillFn; this._renderPills(); } }
+
   _renderPills() {
-    this._pillArea.querySelectorAll('.forgo-combo-pill').forEach(p => p.remove());
-    for (const v of this._values) this._pillArea.insertBefore(_comboMkPill(v, x => this._remove(x, true)), this._input);
+    this._pills.render(this._values.map(v => ({ ...this._listbox.flat.find(o => o.value === v), value: v, label: v })));
     this._input.placeholder = this._values.length ? '' : this._ph;
   }
 

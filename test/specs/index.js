@@ -78,6 +78,7 @@ import './shared-phone.spec.js';
 import './shared-phone-plans.spec.js';
 import './shared-phone-rules.spec.js';
 import './shared-flag.spec.js';
+import './pills.spec.js';
 import './pin-input.spec.js';
 import './shared-type.spec.js';
 import './prose.spec.js';

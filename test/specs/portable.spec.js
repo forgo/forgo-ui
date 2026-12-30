@@ -10,7 +10,7 @@ const { modules } = await (await fetch('/custom-elements.json')).json();
 const FILES = modules.map(m => ({ path: `/${m.path}`, tags: (m.declarations ?? []).map(d => d.tagName).filter(Boolean) }))
   .filter(m => m.tags.length && m.path !== '/src/components/menu/menu-item.js');   // its menu defines it
 /* helpers that define no element and may be shared (CLAUDE.md, tenet 3) */
-const HELPERS = /^\/src\/(?:shared\/[\w-]+|components\/(?:base|icon\/registry|select\/(?:listbox|combo-helpers)|menu\/menu-item|nav\/links|color-picker\/(?:color-panel|color-host)))\.js$/;
+const HELPERS = /^\/src\/(?:shared\/[\w-]+|components\/(?:base|icon\/registry|select\/(?:listbox|combo-helpers|pills)|menu\/menu-item|nav\/links|color-picker\/(?:color-panel|color-host)))\.js$/;
 
 async function page(mount, attrs) {
   const frame = await mount('<iframe title="page" style="width:600px;height:400px"></iframe>');

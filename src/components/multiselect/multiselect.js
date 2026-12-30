@@ -8,6 +8,8 @@
  *
  * Each selected value submits as its own FormData entry under `name`.
  * Backspace on the trigger, or in the empty search box, removes the last pill. <option> children stay live.
+ * The arrow key goes from the field into the pills, and Delete takes away the one it's on.
+ * An option's `intent` or `color` is its pill's.
  *
  * @tag forgo-multiselect
  * @wraps select
@@ -18,6 +20,7 @@
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
  * @attr {'only'|'best'|'none'} [enter-picks=only] - What Enter picks while typing: the last match left (an exact one counts), the strongest match, or nothing until an arrow key.
  * @attr {'done'|'pick'|'never'} [close-on=done] - When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside).
+ * @attr {boolean} one-line - Never grows taller: pills that don't fit wait behind a "+3", which shows them.
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a selection to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -26,6 +29,7 @@
  * @method setOptions(options) - Replace the options (also setHeader, setFooter, enableAsync, clear).
  * @prop {Function|null} renderOption - (option, ctx) → Node | string | null: custom option content; ctx { index, active, selected, disabled, query, match, group }. Rows may be any height; they render in the shadow root, so style them inline or give them part names (host::part(name)).
  * @prop {Function|null} renderValue - (options[], ctx) → Node | string | null: replaces the pills (e.g. "3 selected"); ctx { placeholder, remove(value) }. null = the default pills.
+ * @prop {Function|null} renderPill - (option, ctx) → Node | string | null: what's in one pill, before its ×; ctx { remove() }. The field keeps its size, its × and the keyboard. It renders in the shadow root, so style it inline or give it part names. null = the label.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
@@ -34,6 +38,9 @@
  * @method show() - Open.
  * @method hide() - Close.
  * @method toggle(force?) - Open or close.
+ * @csspart pill - One of what's chosen.
+ * @csspart pill-remove - Its ×.
+ * @csspart pill-more - The "+3" of one-line.
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (doesn't bubble).
  * @event change - Picked or removed by the user.
@@ -49,7 +56,9 @@ import { splitList } from '../../shared/options.js';
 import { popupWidth } from '../../shared/floating-controller.js';
 import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { focusIsWithin } from '../../shared/trigger.js';
-import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
+import { liveRegion } from '../../shared/announce.js';
+import { Pills, pillStyles } from '../select/pills.js';
+import { _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -71,12 +80,12 @@ const vars = css`
 `;
 
 export class ForgoMultiselect extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open', 'one-line'];
 
   constructor() {
     super();
     cutTextTooltips(this);
-    this.createShadow(comboTriggerStyles);
+    this.createShadow([comboTriggerStyles, pillStyles]);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
@@ -85,7 +94,7 @@ export class ForgoMultiselect extends FormControl {
     this._stopOptions ||= observeOptions(this, () => { const o = readOptions(this); if (o.length) this.setOptions(o); });
     syncWidth(this);
     openOnConnect(this);
-    if (this._built) { this._syncState(); return; }
+    if (this._built) { this._pills.start(); this._syncState(); return; }
     this._built = true;
     this._selected = [];
     const opts = readOptions(this);
@@ -110,6 +119,9 @@ export class ForgoMultiselect extends FormControl {
     this._pillArea.appendChild(this._phEl);
     this._trigger.appendChild(this._pillArea);
     this._trigger.appendChild(_comboChevron());
+    this._pills = new Pills({ host: this, area: this._pillArea, before: this._phEl, home: () => this._trigger.focus(), remove: v => this._remove(v, true), live: liveRegion(wrap) });
+    this._pills.renderPill = this._renderPillFn || null;
+    this._pills.start();
     wrap.appendChild(this._trigger);
     root.appendChild(wrap);
     this._ph = ph;
@@ -135,10 +147,10 @@ export class ForgoMultiselect extends FormControl {
     this._replayEarly();
 
     this._trigger.onclick = e => {
-      if (e.target.closest('.forgo-combo-pill-x')) return;
       this.toggle();
     };
     this._trigger.onkeydown = e => {
+      if (this._pills.enter(e)) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         this.show();
@@ -156,12 +168,13 @@ export class ForgoMultiselect extends FormControl {
   }
 
   /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
-  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; if (this._listbox) this._listbox.close(); }
+  disconnectedCallback() { this._stopOptions?.(); this._stopOptions = null; this._pills?.stop(); if (this._listbox) this._listbox.close(); }
 
   attributeChangedCallback(name) {
     if (name === 'width') { syncWidth(this); return; }
     if (!this._built || openAttribute(this, name)) return;
     if (name === 'placeholder') { this._ph = this._phEl.textContent = this.getAttribute('placeholder') || 'Select…'; return; }
+    if (name === 'one-line') { this._pills.fit(); return; }
     this._syncState();
   }
 
@@ -242,22 +255,23 @@ export class ForgoMultiselect extends FormControl {
   get renderValue() { return this._renderValueFn || null; }
   set renderValue(fn) { this._renderValueFn = typeof fn === 'function' ? fn : null; if (this._pillArea) this._renderPills(); }
 
+  get renderPill() { return this._renderPillFn || null; }
+  set renderPill(fn) { this._renderPillFn = typeof fn === 'function' ? fn : null; if (this._pills) { this._pills.renderPill = this._renderPillFn; this._renderPills(); } }
+
   _renderPills() {
-    this._pillArea.querySelectorAll('.forgo-combo-pill, .forgo-combo-summary').forEach(p => p.remove());
+    this._pillArea.querySelectorAll('.forgo-combo-summary').forEach(p => p.remove());
     /* a custom summary replaces the pills */
     const chosen = this._selected.map(v => this._listbox.flat.find(o => o.value === v) || { value: v, label: v });
     const summary = document.createElement('span');
     summary.className = 'forgo-combo-summary';
     if (this._renderValueFn && setContent(summary, this._renderValueFn(chosen, { placeholder: this._ph, remove: v => this._remove(v, true) }))) {
+      this._pills.render([]);
       this._pillArea.insertBefore(summary, this._phEl);
       this._phEl.style.display = 'none';
       return;
     }
-    for (const v of this._selected) {
-      const opt = this._listbox.flat.find(o => o.value === v);
-      this._pillArea.insertBefore(_comboMkPill(v, x => this._remove(x, true), opt ? opt.label : v), this._phEl);
-    }
     this._phEl.style.display = this._selected.length ? 'none' : '';
+    this._pills.render(chosen);
   }
 
   /* Disabled, name, form value and validity — everything derived from state. */

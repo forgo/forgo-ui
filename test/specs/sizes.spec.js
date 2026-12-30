@@ -99,9 +99,10 @@ suite('sizes', ({ test, each }) => {
     await expect(() => [...box.children].map(words)).toEqual([[TEXT.md], [TEXT.sm], [TEXT.md], [TEXT.lg]]);
   });
 
-  test('what is chosen in a multiselect or tags is a step below, and grows with it', async ({ mount, expect }) => {
+  test('what is chosen in a multiselect is as large as any value', async ({ mount, expect }) => {
     const box = await mount(`<div>${['sm', 'md', 'lg'].map(s => `<forgo-multiselect size="${s}" aria-label="M"><option value="a" selected>Alpha</option></forgo-multiselect>`).join('')}</div>`);
-    await expect(() => [...box.children].map(m => px(m.shadowRoot.querySelector('.forgo-combo-pill')))).toEqual([12, 13, 14]);
+    await expect(() => [...box.children].map(m => px(m.shadowRoot.querySelector('.forgo-combo-pill')))).toEqual([13, 14, 16]);
+    await expect(() => [...box.children].map(m => px(m.shadowRoot.querySelector('.forgo-combo-pill-x')))).toEqual([13, 14, 16]);      // its × too
   });
 
   each([['the usual', 1, 1, ''], ['compact', 0.95, 0.875, ''], ['large', 1.3, 1, ''], ['another font', 1.06, 1.15, 'Georgia, serif']].map(([name, text, density, font]) => ({ name, text, density, font })),

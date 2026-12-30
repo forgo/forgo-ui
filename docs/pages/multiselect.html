@@ -76,6 +76,36 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Pills that mean something</h3>
+      <p>An option’s <code>intent</code>, or a <code>color</code> of your own, is its pill’s. <code>renderPill</code> draws what’s in one: the field keeps the size, the × and the keyboard.</p>
+      <template>
+<forgo-multiselect aria-label="Status" value="open,late">
+  <option value="open" intent="success">Open</option><option value="late" intent="danger">Late</option>
+  <option value="held" color="#a855f7">On hold</option>
+</forgo-multiselect>
+<forgo-multiselect id="people" aria-label="Reviewers" value="Ada,Grace">
+  <option>Ada</option><option>Grace</option><option>Linus</option>
+</forgo-multiselect>
+<script type="module">
+  document.getElementById('people').renderPill = person => {
+    const icon = document.createElement('forgo-icon');
+    icon.setAttribute('name', 'user');
+    icon.setAttribute('size', 'xs');
+    return [icon, person.label];
+  };
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Never taller than one line</h3>
+      <p>With <code>one-line</code>, pills that don’t fit wait behind a count. Press it, or go to it with <kbd>←</kbd>, to see them all.</p>
+      <template>
+<forgo-multiselect one-line aria-label="Toppings" width="240" value="Basil,Olives,Peppers,Mozzarella">
+  <option>Basil</option><option>Olives</option><option>Peppers</option><option>Mozzarella</option><option>Corn</option>
+</forgo-multiselect>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>A count instead of pills</h3>
       <p><code>renderValue</code> draws what’s chosen. Good where the field can’t grow.</p>
       <template>
@@ -109,6 +139,8 @@
     <table class="keys">
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd><td>Open the list, then move through it
       <tr><td><kbd>Enter</kbd><td>Adds the highlighted option
+      <tr><td><kbd>←</kbd><td>From the field into the pills, then along them. <kbd>→</kbd> past the last one goes back
+      <tr><td><kbd>Delete</kbd> <kbd>Backspace</kbd><td>On a pill, removes it and goes on to the next, or the one before
       <tr><td><kbd>Backspace</kbd><td>In the field or an empty search box, removes the last pill
       <tr><td><kbd>Esc</kbd><td>Clears the search, then closes
     </table>
