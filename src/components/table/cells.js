@@ -20,12 +20,13 @@ import { readDelimited, writeDelimited } from '../../shared/delimited.js';
 import { isRtl } from '../../shared/dir.js';
 import { fieldFor } from '../../shared/fields.js';
 import { FloatingController } from '../../shared/floating-controller.js';
-import { bareField, buttonStyles, edge, popup } from '../../shared/kinds.js';
+import { bareField, buttonStyles, edge, field, popup } from '../../shared/kinds.js';
 import { focusInside, on, popupShadow, rest, tint } from '../../shared/look.js';
 import { pageSheet } from '../../shared/page-sheet.js';
 import { startDrag } from '../../shared/pointer-drag.js';
 import { space } from '../../shared/shape.js';
 import { setState } from '../../shared/states.js';
+import { deepActive, tabbables } from '../../shared/tabbables.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 
 const T = 'forgo-table > table', CELL = `${T} > :is(thead, tbody, tfoot) > tr > :is(th, td)`, BODY = `${T} > tbody > tr > :is(th, td)`;
@@ -41,6 +42,8 @@ const dress = pageSheet(`
   /* over its cell and exactly as big, so nothing moves */
   ${BODY} > .forgo-edit { ${bareField} position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; min-width: 100%; box-sizing: border-box; padding-inline: max(0px, ${X} - 8px); border-radius: inherit; background: ${BG}; ${focusInside()} }
   ${BODY} > .forgo-edit.forgo-bad { ${focusInside({ color: rest('danger') })} }
+  /* with a popup joined to it, one line goes around both */
+  ${BODY} > .forgo-edit[data-joined] { outline: ${popup.borderWidth} solid ${field.borderFocus}; outline-offset: calc(-1 * ${popup.borderWidth}); }
   ${BODY} > .forgo-edit > * { flex: 1; min-width: 0; margin: 0; }
   ${BODY} > .forgo-edit > :is([type="checkbox"], forgo-checkbox) { flex: none; margin-inline: auto; }
   /* long text needs more room than a line */
@@ -379,11 +382,14 @@ export class Cells {
     const td = this._cell(r, c), row = this.items[r], one = this._field(row, c, 'forgo-edit'), { field, col } = one, picks = PICKED.has(col.fieldKind);
     this.edit = { ...one, td, row, c, quick: typed != null && !picks };
     td.classList.add('forgo-editing');
+    field.el.popupBox = one.box;           // the cell is the field to the eye: a list or calendar hangs from its edge
     td.append(one.box);
     /* typed: all of it is selected, and the browser puts the letter in its place itself, whatever field it is */
     one.fill();
     field.focus(true);
     if (typed == null && !picks) this._caret();
+    /* back from its calendar: to the text, where Enter keeps it */
+    field.el.addEventListener('close', () => setTimeout(() => { if (this.edit?.field === field && !field.open && tabbables(one.box).length > 1 && one.box.contains(document.activeElement)) field.focus(true); }));
     if (!picks || col.field) return;
     field.show();                          // and here it goes into its search
     /* choosing is the whole answer; of several, there may be more to come */
@@ -410,6 +416,10 @@ export class Cells {
     const { edit } = this;
     if (!edit.box.contains(e.target) || (e.defaultPrevented && e.key !== 'Tab')) return;            // the field needed that key itself
     const several = edit.col.fieldKind === 'longtext';
+    /* a field may have more to it than its text: a date's calendar button is a stop too, and its keys are its own */
+    const stops = edit.field.open ? [] : tabbables(edit.box), at = stops.indexOf(deepActive());
+    if (e.key === 'Tab' && (stops[at + (e.shiftKey ? -1 : 1)] && at >= 0 || (e.defaultPrevented && deepActive().closest('[role="dialog"]')))) return;
+    if (e.key === 'Enter' && stops.length > 1 && deepActive().localName === 'button') return;
     const on = (dr, dc) => { e.preventDefault(); e.stopPropagation(); if (!this._end(true)) return; if (dc) this._side(dc); else this.go(Math.max(0, this.at.r + dr), this.at.c); };
     if (e.key === 'Escape') { if (edit.field.open) return; e.preventDefault(); e.stopPropagation(); this._end(false); }
     else if (e.key === 'Enter' && !(several && e.shiftKey) && !edit.field.open) on(e.shiftKey ? -1 : 1, 0);

@@ -753,6 +753,69 @@ suite('forgo-table', api => {
     });
   }, { timeout: 20000 });
 
+  each([['choice', 'select'], ['date', 'date-picker']].map(([type, tag]) => ({ type, tag })), r => `edit="cell": what a ${r.type} opens hangs from the cell, edge to edge, and one line goes around both`, async ({ mount, user, expect }, { type, tag }) => {
+    const h = await grid(mount, 'edit="cell" lines="grid" style="--forgo-popup-gap:0px;--forgo-focus-width:3px"', { columns: [{ key: 'n' }, { key: 'v', type, values: 'North, South' }], rows: [{ id: 1, n: 'a', v: type === 'date' ? '2027-03-05' : 'North' }] });
+    const cell = td(h, 0, 1);
+    await user.click(cell);
+    await user.press('Enter');
+    await expect(() => cell.querySelector('.forgo-edit')?.firstElementChild.localName).toBe(`forgo-${tag}`);
+    const box = cell.querySelector('.forgo-edit'), field = box.firstElementChild;
+    if (!field.open) field.show();
+    const popup = () => [...field.shadowRoot.querySelectorAll('[popover]')].find(p => p.matches(':popover-open'));
+    await expect(() => box.hasAttribute('data-joined')).toBe(true);
+    const a = box.getBoundingClientRect(), b = popup().getBoundingClientRect();
+    await expect([Math.abs(a.left - b.left) <= 1, Math.abs(a.bottom - b.top - 1) <= 1, getComputedStyle(box).outlineWidth === getComputedStyle(popup()).borderTopWidth]).toEqual([true, true, true]);
+    field.hide();
+    await expect(() => [box.hasAttribute('data-joined'), getComputedStyle(box).outlineWidth]).toEqual([false, '3px']);
+  });
+
+  test('edit="cell": a date can be changed with the keyboard alone: Tab to its button, its calendar, and Enter keeps it', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"', { columns: [{ key: 'n' }, { key: 'v', type: 'date' }, { key: 'm' }], rows: [{ id: 1, n: 'a', v: '2027-03-05', m: 'x' }, { id: 2, n: 'b', v: '2027-04-05', m: 'y' }] });
+    const field = () => h.querySelector('.forgo-edit > *'), inner = () => field()?.shadowRoot.activeElement;
+    await user.click(td(h, 0, 1));
+    await user.press('Enter');
+    await expect(() => inner()?.localName).toBe('input');
+    await user.press('Tab');
+    await expect(() => [inner()?.localName, inner()?.getAttribute('aria-haspopup')]).toEqual(['button', 'dialog']);
+    await user.press('Shift+Tab');
+    await expect(() => inner()?.localName).toBe('input');
+    await user.press('Tab');
+    await user.press('Enter');
+    await expect(() => field()?.open).toBe(true);
+    await expect(() => !!inner()?.closest('[role=dialog]')).toBe(true);
+    await user.press('Tab');                                   // goes round in the calendar, not on to the next cell
+    await expect(() => [field()?.open, !!inner()?.closest('[role=dialog]')]).toEqual([true, true]);
+    await user.press('Shift+Tab');
+    await user.press('ArrowRight');
+    await user.press('Enter');
+    await expect(() => [field()?.open, inner()?.localName]).toEqual([false, 'input']);
+    await user.press('Enter');
+    await expect(() => [h.rows[0].v, field(), document.activeElement === td(h, 1, 1)]).toEqual(['2027-03-06', null, true]);
+    await user.press('Enter');
+    await user.press('Tab');
+    await user.press('Tab');
+    await expect(() => [field(), document.activeElement === td(h, 1, 2)]).toEqual([null, true]);
+    await user.click(td(h, 0, 1));
+    await user.press('Enter');
+    await user.press('Tab');
+    await user.press('Escape');
+    await expect(() => [field(), document.activeElement === td(h, 0, 1)]).toEqual([null, true]);
+  });
+
+  test('edit="cell": numbers stay lined up at the decimal point, whatever is typed, and nothing is left when no decimals are', async ({ mount, user, expect }) => {
+    const h = await grid(mount, 'edit="cell"', { columns: [{ key: 'n' }, { key: 'g', type: 'number' }], rows: [400, 473, 546].map((g, i) => ({ id: i + 1, n: 'a', g })) });
+    /* where the ones end, from the cell's edge */
+    const ones = () => [0, 1, 2].map(r => { const c = td(h, r, 1), t = c.firstChild, dot = t.data.indexOf('.'), at = document.createRange(); at.setStart(t, 0); at.setEnd(t, dot < 0 ? t.length : dot); return Math.round(c.getBoundingClientRect().right - at.getBoundingClientRect().right); });
+    const plain = ones()[0], write = async text => { await user.click(td(h, 1, 1)); await user.type(text); await user.press('Enter'); await expect(() => h.querySelector('.forgo-edit')).toBe(null); };
+    for (const [text, shows, wider] of [['4.', '4', false], ['4.0', '4', false], ['4.5', '4.5', true], ['4.', '4', false], ['4.25', '4.25', true], ['5', '5', false]]) {
+      await write(text);
+      await expect(() => td(h, 1, 1).textContent).toBe(shows);
+      await expect(() => { const at = ones(); return [Math.max(...at) - Math.min(...at) <= 1, wider ? at[0] > plain + 5 : at[0] === plain]; }).toEqual([true, true]);
+    }
+    await user.press('Control+z');
+    await expect(() => { const at = ones(); return [td(h, 1, 1).textContent, Math.max(...at) - Math.min(...at) <= 1, at[0] > plain + 5]; }).toEqual(['4.25', true, true]);
+  });
+
   test('a choice opens at once, a letter searches it, and picking is all it takes', async ({ mount, user, expect }) => {
     const h = await grid(mount, 'edit="cell"');
     await user.click(td(h, 0, 1));

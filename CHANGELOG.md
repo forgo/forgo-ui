@@ -43,6 +43,11 @@
   - `--forgo-field-error-fg` colors all of them; `:state(error)` and `::part(error)` are there for the rest.
   - `forgo-input` draws its box inside itself now, as the other fields do. If you set a border, height or background **on the element** with CSS of your own,
     use `--forgo-input-border`, `-h` and `-bg`.
+- **Table, `edit="cell"`:** a list or calendar opened in a cell hangs from the cell's own edge, and one line goes around both. It hung from the field inside, a few pixels off.
+  For components of your own that hold a field: `field.popupBox = element` says what its popup hangs from.
+- **Table, `edit="cell"`:** Tab reaches the calendar button of a date before it goes on to the next cell, and Enter there opens the calendar. Both left the cell.
+- **Table:** after an edit, numbers in the whole column line up at the decimal point again. Only the changed cell moved, and could keep a gap that nothing asked for.
+- Keys (`forgo-kbd`) in a button are never higher than fits inside it, in dense themes too.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - **New: `forgo-indicator`**, a mark on the corner of anything: a dot, a count or a word on a button, a picture or a card. What's under it is cut out around it, so
   whatever is behind shows through, a photo too, and no background color has to be known. Its `label` is heard with the button it's on.
