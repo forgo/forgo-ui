@@ -60,7 +60,7 @@ const styles = css`
     border-radius: var(--forgo-alert-radius, var(--forgo-radius-panel, 4px));
     background: ${panel.finish}, var(--forgo-alert-bg, var(--_v-bg)); box-shadow: var(--forgo-alert-shadow, none);
     color: var(--forgo-alert-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font-size: var(--forgo-alert-font-size, var(--forgo-font-size-sm, 0.875rem));
+    font-size: var(--forgo-alert-font-size, var(--_size-text, 0.875rem));
   }
   .icon { color: var(--_i); line-height: 0; align-self: var(--forgo-alert-icon-align, center); }
   .icon svg { width: 16px; height: 16px; }
@@ -71,7 +71,7 @@ const styles = css`
   :host(:not([dismissible])[icon="none"]) .alert { grid-template-columns: minmax(0, 1fr); }
   :host(:not([heading]):not(:state(slot-heading))) .heading { display: none; }
   .heading { margin: 0 0 2px; font-weight: var(--forgo-alert-weight, var(--forgo-weight-strong, 600)); font-size: inherit; font-family: ${headingFont}; overflow-wrap: anywhere; }
-  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); line-height: 1.5; overflow-wrap: anywhere; }
+  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); line-height: var(--_size-line, 1.6); overflow-wrap: anywhere; }
   /* past this many lines, an ellipsis: a long message must not take over the page */
   .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--forgo-alert-max-lines, 8); overflow: hidden; }
   .actions { display: flex; gap: ${space(8)}; margin-top: ${space(8)}; }

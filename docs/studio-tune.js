@@ -56,7 +56,7 @@ export function makeTuner({ stage, panel, shell, onChange }) {
 
   /* ── the panel ── */
   const pick = make('forgo-select', { 'aria-label': 'Component', id: 'tune-what' }), where = make('forgo-segmented', { 'aria-label': 'What it applies to', id: 'tune-scope', size: 'sm' }), rows = make('div', { class: 'tn-rows' }), about = make('p'), all = make('forgo-button', { size: 'sm', id: 'tune-reset' }, 'Put all of it back');
-  panel.append(make('forgo-prose', { size: 'sm' }, make('h2', {}, 'Tune'), about), pick, where, rows, all);
+  panel.append(make('forgo-prose', {}, make('h2', {}, 'Tune'), about), pick, where, rows, all);
   pick.addEventListener('change', () => aim(pick.value));
   where.addEventListener('change', () => { scope = where.value; draw(); });
   let list = [];

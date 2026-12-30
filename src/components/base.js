@@ -41,7 +41,7 @@ export const tokens = css`
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
     font-size: var(--forgo-font-size-sm, 0.875rem);
     letter-spacing: var(--forgo-tracking, normal);
-    line-height: 1.6;
+    line-height: var(--_size-line, 1.6);
     -webkit-font-smoothing: antialiased;
   }
 `;
@@ -85,31 +85,42 @@ export const utilityStyles = css`
    analogous controls at one size lines up; components read the private
    --_size-* variables *behind* their own tier-3 names, e.g.
      min-height: var(--forgo-input-h, var(--_size-h, 32px));
-   so --forgo-input-h still wins. Containers (toolbar, button) pass their
+   so --forgo-input-h still wins. A size word means one text size, in a
+   control and out of it (--forgo-text-sm …); --_size-note is the step
+   below, for hints, errors and chips; --_size-line a line height that is
+   whole pixels at that size (a ratio, so larger words in it get more). Containers (toolbar, button) pass their
    size to unsized children by letting them inherit --_size-*. */
 export const sizeStyles = css`
   :host {
     --_size-h: var(--forgo-control-h, 32px);
     --_size-pad: var(--forgo-space-3, 12px);
-    --_size-text: var(--forgo-font-size-sm, 0.875rem);
+    --_size-text: var(--forgo-text-md, var(--forgo-font-size-sm, 0.875rem));
+    --_size-note: var(--forgo-font-size-xs, 0.8125rem);
+    --_size-line: calc(22 / 14);
     --_size-glyph: var(--forgo-glyph-md, 16px);
   }
   :host([size="xs"]) {
     --_size-h: var(--forgo-control-h-xs, 22px);
     --_size-pad: var(--forgo-space-1, 4px);
-    --_size-text: var(--forgo-font-size-2xs, 0.75rem);
+    --_size-text: var(--forgo-text-xs, var(--forgo-font-size-2xs, 0.75rem));
+    --_size-line: calc(19 / 12);
+    --_size-note: var(--forgo-font-size-2xs, 0.75rem);
     --_size-glyph: var(--forgo-glyph-xs, 12px);
   }
   :host([size="sm"]) {
     --_size-h: var(--forgo-control-h-sm, 28px);
     --_size-pad: var(--forgo-space-2, 8px);
-    --_size-text: var(--forgo-font-size-xs, 0.8125rem);
+    --_size-text: var(--forgo-text-sm, var(--forgo-font-size-xs, 0.8125rem));
+    --_size-line: calc(21 / 13);
+    --_size-note: var(--forgo-font-size-2xs, 0.75rem);
     --_size-glyph: var(--forgo-glyph-sm, 14px);
   }
   :host([size="lg"]) {
     --_size-h: var(--forgo-control-h-lg, 40px);
     --_size-pad: var(--forgo-space-4, 16px);
-    --_size-text: var(--forgo-font-size-base, 1rem);
+    --_size-text: var(--forgo-text-lg, var(--forgo-font-size-base, 1rem));
+    --_size-note: var(--forgo-font-size-sm, 0.875rem);
+    --_size-line: calc(26 / 16);
     --_size-glyph: var(--forgo-glyph-lg, 20px);
   }
 `;
@@ -117,7 +128,7 @@ export const sizeStyles = css`
 /** Inside a sized container: unsized slotted children take its size. */
 export const sizeInheritStyles = css`
   ::slotted(:not([size])) {
-    --_size-h: inherit; --_size-pad: inherit; --_size-text: inherit; --_size-glyph: inherit;
+    --_size-h: inherit; --_size-pad: inherit; --_size-text: inherit; --_size-note: inherit; --_size-line: inherit; --_size-glyph: inherit;
   }
 `;
 

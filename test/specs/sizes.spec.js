@@ -71,6 +71,81 @@ suite('sizes', ({ test, each }) => {
       .toEqual([...row.children].map(e => `${e.localName}:${H[size]}`));
   });
 
+  /* the size of all the words shown in it, wherever they're drawn: slotted words take the slot's */
+  const px = n => Math.round(parseFloat(getComputedStyle(n).fontSize) * 10) / 10;
+  const words = el => {
+    const seen = new Set(), walk = n => {
+      if (n.nodeType === 3) { if (n.data.trim()) seen.add(px(n.assignedSlot ?? n.parentElement)); return; }
+      if (n.nodeType !== 1 || /^(style|script|option|datalist|svg)$/.test(n.localName) || n.matches('.sr') || (n.localName !== 'slot' && !n.checkVisibility())) return;   // a slot has no box of its own
+      if (n.matches('input:not([type="checkbox"], [type="radio"], [type="color"]), textarea')) seen.add(px(n));
+      for (const c of n.shadowRoot ? n.shadowRoot.childNodes : n.localName === 'slot' && n.assignedNodes().length ? n.assignedNodes() : n.childNodes) walk(c);
+    };
+    walk(el);
+    return [...seen];
+  };
+  const TEXT = { sm: 13, md: 14, lg: 16 };
+  const WORDED = {
+    button: s => `<forgo-button ${s}>Save</forgo-button>`, input: s => `<forgo-input ${s} aria-label="I" value="a"></forgo-input>`, textarea: s => `<forgo-textarea ${s} aria-label="T" value="a"></forgo-textarea>`,
+    select: s => `<forgo-select ${s} aria-label="S" value="a"><option value="a">Alpha</option></forgo-select>`, combobox: s => `<forgo-combobox ${s} aria-label="C" value="Alpha"><option>Alpha</option></forgo-combobox>`,
+    'phone-input': s => `<forgo-phone-input ${s} aria-label="P" country="GB" value="+442079460958"></forgo-phone-input>`,
+    'number-field': s => `<forgo-number-field ${s} aria-label="N" value="4"></forgo-number-field>`, segmented: s => `<forgo-segmented ${s} aria-label="Seg" values="A,B" value="A"></forgo-segmented>`,
+    checkbox: s => `<forgo-checkbox ${s}>Check</forgo-checkbox>`, switch: s => `<forgo-switch ${s}>Switch</forgo-switch>`, 'radio-group': s => `<forgo-radio-group ${s} aria-label="R"><option>A</option></forgo-radio-group>`,
+    'copy-button': s => `<forgo-copy-button ${s} value="x">Copy</forgo-copy-button>`, slider: s => `<forgo-slider ${s} aria-label="Sl" value="4" show-value></forgo-slider>`,
+    'form-field': s => `<forgo-form-field ${s} label="Name"><forgo-input></forgo-input></forgo-form-field>`, nav: s => `<forgo-nav ${s}><a href="#a">Home</a></forgo-nav>`,
+    breadcrumbs: s => `<forgo-breadcrumbs ${s}><a href="#a">Home</a><span>Bread</span></forgo-breadcrumbs>`, card: s => `<forgo-card ${s}>Flour</forgo-card>`, prose: s => `<forgo-prose ${s}><p>Flour</p></forgo-prose>`,
+  };
+  each(Object.keys(WORDED).map(tag => ({ tag })), r => `forgo-${r.tag}: a size word is one text size, here as everywhere`, async ({ mount, expect }, { tag }) => {
+    const box = await mount(`<div>${['', 'size="sm"', 'size="md"', 'size="lg"'].map(s => WORDED[tag](s)).join('')}</div>`);
+    await expect(() => [...box.children].map(words)).toEqual([[TEXT.md], [TEXT.sm], [TEXT.md], [TEXT.lg]]);
+  });
+
+  test('what is chosen in a multiselect or tags is a step below, and grows with it', async ({ mount, expect }) => {
+    const box = await mount(`<div>${['sm', 'md', 'lg'].map(s => `<forgo-multiselect size="${s}" aria-label="M"><option value="a" selected>Alpha</option></forgo-multiselect>`).join('')}</div>`);
+    await expect(() => [...box.children].map(m => px(m.shadowRoot.querySelector('.forgo-combo-pill')))).toEqual([12, 13, 14]);
+  });
+
+  each([['the usual', 1, 1, ''], ['compact', 0.95, 0.875, ''], ['large', 1.3, 1, ''], ['another font', 1.06, 1.15, 'Georgia, serif']].map(([name, text, density, font]) => ({ name, text, density, font })),
+    r => `pills have as much room above as below, in a field no higher than others (${r.name})`, async ({ mount, expect }, { text, density, font }) => {
+      const box = await mount(`<div data-theme style="--forgo-text-scale: ${text}; --forgo-density: ${density}; ${font && `--forgo-font-sans: ${font}`}">${['sm', 'md', 'lg'].map(s => `<forgo-input size="${s}" aria-label="I"></forgo-input><forgo-multiselect size="${s}" aria-label="M"><option selected>gypsy</option></forgo-multiselect>
+        <forgo-tags size="${s}" aria-label="T" value="gypsy"></forgo-tags><forgo-creatable size="${s}" aria-label="C" value="gypsy"></forgo-creatable>`).join('')}</div>`);
+      const off = () => [...box.children].flatMap((e, i, all) => {
+        const p = e.shadowRoot.querySelector('.forgo-combo-pill')?.getBoundingClientRect(), r = e.getBoundingClientRect(), h = all[i - i % 4].getBoundingClientRect().height;
+        return p && (Math.abs(p.top - r.top - (r.bottom - p.bottom)) > 0.1 || Math.abs(r.height - h) > 0.1) ? [`${e.localName} ${e.getAttribute('size')}: ${p.top - r.top} above, ${r.bottom - p.bottom} below, ${r.height} high, not ${h}`] : [];
+      });
+      await expect(off).toEqual([]);
+    });
+
+  test('in the page, --forgo-text-lg is the size of a large control', async ({ mount, expect }) => {
+    const box = await mount('<div style="--forgo-x: 0"><span style="font-size: var(--forgo-text-lg, 1rem)">a</span><forgo-input size="lg" aria-label="I" value="a"></forgo-input></div>');
+    await expect(() => words(box.lastElementChild)).toEqual([px(box.firstElementChild)]);
+  });
+
+  test('controls in forgo-prose take its size, unless they say one or stand in .not-prose', async ({ mount, expect }) => {
+    const input = '<forgo-input aria-label="I" value="a"></forgo-input>';
+    const box = await mount(`<forgo-prose size="lg"><p>${input}</p><forgo-card>${input}</forgo-card>${input.replace(' ', ' size="sm" ')}<div class="not-prose">${input}<forgo-prose size="sm"><p>${input}</p></forgo-prose></div></forgo-prose>`);
+    const all = () => [...box.querySelectorAll('forgo-input')].map(i => `${words(i)}@${Math.round(i.getBoundingClientRect().height)}`);
+    await expect(all).toEqual(['16@40', '16@40', '13@28', '14@32', '13@28']);
+    box.removeAttribute('size');
+    await expect(all).toEqual(['14@32', '14@32', '13@28', '14@32', '13@28']);
+  });
+
+  test('headings in forgo-prose keep their proportion to its text', async ({ mount, expect }) => {
+    const box = await mount(`<div>${['sm', 'md', 'lg'].map(s => `<forgo-prose size="${s}"><h1>A</h1><h2>B</h2><p>C</p></forgo-prose>`).join('')}</div>`);
+    await expect(() => [...box.children].map(p => [...p.children].slice(0, 2).map(h => Math.round(parseFloat(getComputedStyle(h).fontSize) / parseFloat(getComputedStyle(p.lastElementChild).fontSize) * 10) / 10))).toEqual([[2.2, 1.4], [2.2, 1.4], [2.3, 1.4]]);
+  });
+
+  const heights = box => [...box.children].map(e => `${e.localName} ${Math.round(e.getBoundingClientRect().height * 100) / 100}`);
+  each([['a compact theme', 0.95, 0.875], ['a roomy one', 1.06, 1.15], ['md at 16px', 16 / 14, 1.125], ['odd numbers', 1.12, 1.07]].flatMap(([name, text, density]) => ['sm', '', 'lg'].map(size => ({ name, text, density, size }))),
+    r => `${r.name}, size=${r.size || 'md'}: controls are an even number of pixels, their text a whole one`, async ({ mount, expect }, { text, density, size }) => {
+      const row = await mount(`<div data-theme style="--forgo-text-scale: ${text}; --forgo-density: ${density}; display: flex; align-items: flex-end">${BOXES(size).join('')}</div>`);
+      await expect(() => heights(row).filter(h => h.split(' ')[1] % 2)).toEqual([]);
+      await expect(() => [...row.children].flatMap(words).filter(n => n % 1)).toEqual([]);
+    });
+  test('at the usual scale, what holds text is a whole number of pixels high too', async ({ mount, expect }) => {
+    const box = await mount(`<div style="width: 400px">${['sm', 'md', 'lg'].map(s => ['nav', 'card', 'form-field', 'slider', 'breadcrumbs'].map(t => WORDED[t](`size="${s}"`)).join('') + ['p', 'h1', 'h2', 'h3', 'h4'].map(h => `<forgo-prose size="${s}"><${h}>Rye</${h}></forgo-prose>`).join('') + `<forgo-alert size="${s}" heading="Rye">Bread</forgo-alert>`).join('')}</div>`);
+    await expect(() => heights(box).filter(h => Math.abs(h.split(' ')[1] - Math.round(h.split(' ')[1])) > 0.05)).toEqual([]);
+  });
+
   /* things that aren't boxes in a row: a size has to be seen there too */
   const SEEN = {
     breadcrumbs: s => `<forgo-breadcrumbs ${s}><a href="#a">Home</a><a href="#b">Recipes</a><span>Bread</span></forgo-breadcrumbs>`,

@@ -73,27 +73,34 @@
 
 /* ── two dials ─────────────────────────────────────────────────────────
    --forgo-density scales control heights and spacing, --forgo-text-scale all
-   text (never below 12px). Set them on :root or on any [data-theme] element. */
+   text (never below 12px). Set them on :root or on any [data-theme] element.
+   Whatever they say, text and spaces are whole pixels, and controls an even number,
+   so an icon has a middle; --forgo-space-1 is what small gaps are multiples of, and stays exact. */
 :root, [data-theme] {
-  --forgo-font-size-2xs:  max(12px, calc(0.75rem * var(--forgo-text-scale, 1)));     /* badges */
-  --forgo-font-size-xs:   max(12px, calc(0.8125rem * var(--forgo-text-scale, 1)));   /* hints, small controls */
-  --forgo-font-size-sm:   max(12px, calc(0.875rem * var(--forgo-text-scale, 1)));    /* controls */
-  --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));        /* reading, large controls */
-  --forgo-font-size-lg:   max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-xl:   max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+  --forgo-font-size-2xs:  max(12px, round(0.75rem * var(--forgo-text-scale, 1), 1px));     /* badges */
+  --forgo-font-size-xs:   max(12px, round(0.8125rem * var(--forgo-text-scale, 1), 1px));   /* hints, small controls */
+  --forgo-font-size-sm:   max(12px, round(0.875rem * var(--forgo-text-scale, 1), 1px));    /* controls */
+  --forgo-font-size-base: max(12px, round(1rem * var(--forgo-text-scale, 1), 1px));        /* reading, large controls */
+  --forgo-font-size-lg:   max(12px, round(1.25rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-xl:   max(12px, round(1.75rem * var(--forgo-text-scale, 1), 1px));
+  /* text by its size word: size="lg" on a control, and var(--forgo-text-lg) in the page, are the same size */
+  --forgo-text-xs: var(--forgo-font-size-2xs);
+  --forgo-text-sm: var(--forgo-font-size-xs);
+  --forgo-text-md: var(--forgo-font-size-sm);
+  --forgo-text-lg: var(--forgo-font-size-base);
   --forgo-space-1: calc(4px * var(--forgo-density, 1));
-  --forgo-space-2: calc(8px * var(--forgo-density, 1));
-  --forgo-space-3: calc(12px * var(--forgo-density, 1));
-  --forgo-space-4: calc(16px * var(--forgo-density, 1));
-  --forgo-space-5: calc(20px * var(--forgo-density, 1));
-  --forgo-space-6: calc(24px * var(--forgo-density, 1));
-  --forgo-space-8: calc(32px * var(--forgo-density, 1));
+  --forgo-space-2: round(8px * var(--forgo-density, 1), 1px);
+  --forgo-space-3: round(12px * var(--forgo-density, 1), 1px);
+  --forgo-space-4: round(16px * var(--forgo-density, 1), 1px);
+  --forgo-space-5: round(20px * var(--forgo-density, 1), 1px);
+  --forgo-space-6: round(24px * var(--forgo-density, 1), 1px);
+  --forgo-space-8: round(32px * var(--forgo-density, 1), 1px);
   /* every inline control shares these heights, so a row of them aligns; xs is
      for things inside a control (icons, badges) */
-  --forgo-control-h-xs: calc(22px * var(--forgo-density, 1));
-  --forgo-control-h-sm: calc(28px * var(--forgo-density, 1));
-  --forgo-control-h: calc(32px * var(--forgo-density, 1));
-  --forgo-control-h-lg: calc(40px * var(--forgo-density, 1));
+  --forgo-control-h-xs: round(22px * var(--forgo-density, 1), 2px);
+  --forgo-control-h-sm: round(28px * var(--forgo-density, 1), 2px);
+  --forgo-control-h: round(32px * var(--forgo-density, 1), 2px);
+  --forgo-control-h-lg: round(40px * var(--forgo-density, 1), 2px);
   --forgo-glyph-xs: 12px;
   --forgo-glyph-sm: 14px;
   --forgo-glyph-md: 16px;

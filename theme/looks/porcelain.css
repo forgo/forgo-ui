@@ -19,12 +19,12 @@
   --forgo-soft-strength: 11%;
   --forgo-font-sans: "Source Sans 3", "Source Sans 3 stand-in", system-ui, sans-serif;
   --forgo-tracking: 0.01em;
-  --forgo-font-size-2xs: max(12px, calc(0.75rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-xs: max(12px, calc(0.8125rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-sm: max(12px, calc(0.875rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+  --forgo-font-size-2xs: max(12px, round(0.75rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-xs: max(12px, round(0.8125rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-sm: max(12px, round(0.875rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-base: max(12px, round(1rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-lg: max(12px, round(1.25rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-xl: max(12px, round(1.75rem * var(--forgo-text-scale, 1), 1px));
 
   /* details: flat */
   --forgo-panel-bg: color-mix(in oklab, var(--forgo-fg) 5%, var(--forgo-bg));

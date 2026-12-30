@@ -57,13 +57,13 @@ const styles = css`
   :host([hidden]) { display: none; }
   .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--forgo-form-field-gap, ${space(6)}) var(--forgo-form-field-column-gap, ${space(20)}); }
   .label {
-    display: flex; align-items: baseline; gap: ${space(6)}; line-height: 1.4;
+    display: flex; align-items: baseline; gap: ${space(6)}; line-height: round(1.4em, 1px); min-height: round(up, 1.45em, 1px);
     color: var(--forgo-form-field-label-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
     font-size: var(--forgo-form-field-label-font-size, inherit); font-weight: var(--forgo-form-field-label-weight, var(--forgo-weight-medium, 500));
   }
   .name { ${trim()} min-width: 0; overflow-wrap: anywhere; cursor: default; }
   .required { color: ${text('danger')}; margin-inline-start: 0.2em; }
-  .optional { color: ${MUTED}; font-size: var(--forgo-font-size-xs, 0.8125rem); font-weight: 400; }
+  .optional { color: ${MUTED}; font-size: var(--_size-note, 0.8125rem); font-weight: 400; }
   /* a control's own message steps back: it's shown here */
   .control { --_own-error: none; display: flex; flex-direction: column; align-items: stretch; gap: ${space(8)}; }
   /* beside, level with the control's first line, while there's room for both */
@@ -73,7 +73,8 @@ const styles = css`
     :host([label-position="start"]) .label { align-self: start; align-items: center; min-height: var(--_size-h, 32px); }
     :host([label-position="start"]) .label.of-marks { min-height: 1.5em; }
   }
-  .notes { display: flex; align-items: baseline; gap: ${space(12)}; font-size: var(--forgo-form-field-note-font-size, var(--forgo-font-size-xs, 0.8125rem)); line-height: 1.5; }
+  .notes { display: flex; align-items: baseline; gap: ${space(12)}; font-size: var(--forgo-form-field-note-font-size, var(--_size-note, 0.8125rem)); line-height: calc(20 / 13); }
+  :host(:is([size="sm"], [size="lg"])) .notes { line-height: 1.5; }
   .notes:not(.on) { display: none; }
   .notes { margin-block-start: var(--forgo-form-field-gap, ${space(6)}); }
   .words { flex: 1; min-width: 0; overflow-wrap: anywhere; }

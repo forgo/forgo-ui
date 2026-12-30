@@ -44,8 +44,8 @@ const styles = css`
   :host(:is(:not([variant]), [variant="soft"])) { --_v-edge: var(--forgo-badge-soft-border, ${own.line}); }
   /* its own scale: a badge sits inside controls (md = the xs control height) */
   :host { --_badge-h: var(--forgo-control-h-xs, 22px); --_badge-pad: ${space(7)}; --_badge-text: var(--forgo-font-size-xs, 0.8125rem); }
-  :host([size="xs"]) { --_badge-h: calc(var(--forgo-control-h-xs, 22px) * 0.82); --_badge-pad: ${space(5)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
-  :host([size="sm"]) { --_badge-h: calc(var(--forgo-control-h-xs, 22px) * 0.91); --_badge-pad: ${space(6)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
+  :host([size="xs"]) { --_badge-h: round(var(--forgo-control-h-xs, 22px) * 0.82, 2px); --_badge-pad: ${space(5)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
+  :host([size="sm"]) { --_badge-h: round(var(--forgo-control-h-xs, 22px) * 0.91, 2px); --_badge-pad: ${space(6)}; --_badge-text: var(--forgo-font-size-2xs, 0.75rem); }
   :host([size="lg"]) { --_badge-h: var(--forgo-control-h-sm, 28px); --_badge-pad: ${space(10)}; --_badge-text: var(--forgo-font-size-sm, 0.875rem); }
   .badge {
     display: inline-flex; align-items: center; gap: ${space(4)}; box-sizing: border-box;

@@ -121,7 +121,7 @@ const styles = css`
   .row { flex: 1; min-width: 0; display: flex; align-items: center; gap: ${space(8)}; }
   .row .name { ${trim()} min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   .row .code { ${trim()} flex: none; direction: ltr; color: inherit; opacity: 0.75; font-variant-numeric: tabular-nums; }
-  .error { position: absolute; top: 100%; inset-inline-start: 0; margin-top: ${space(4)}; color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); display: none; }
+  .error { position: absolute; top: 100%; inset-inline-start: 0; margin-top: ${space(4)}; color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); display: none; }
   :host(:state(invalid)) .error:not(:empty) { display: var(--_own-error, block); }
 `;
 
