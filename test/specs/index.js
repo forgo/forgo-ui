@@ -73,6 +73,7 @@ import './shared-kinds.spec.js';
 import './shared-delimited.spec.js';
 import './shared-offsets.spec.js';
 import './shared-one-time-code.spec.js';
+import './same-by-keys.spec.js';
 import './phone-input.spec.js';
 import './shared-phone.spec.js';
 import './shared-phone-plans.spec.js';

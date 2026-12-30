@@ -217,6 +217,15 @@ export class ForgoCombobox extends FormControl {
     this._field.addEventListener('focus', () => this._suggest());
     this._field.addEventListener('click', () => this._suggest());
     this._panel.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field
+    /* the option under the pointer is the one Enter takes, as in a select. Only a pointer that went somewhere
+       counts: browsers also report a move when the list changes under one at rest */
+    this._list.addEventListener('mousemove', e => {
+      const was = this._pointer, el = e.target.closest('[role=option]');
+      this._pointer = { x: e.clientX, y: e.clientY };
+      if (!el || !was || (was.x === e.clientX && was.y === e.clientY)) return;
+      const i = +el.dataset.index;
+      if (i !== this._active && !this._shown[i]?.disabled) this._setActive(i);
+    });
     this._list.addEventListener('click', e => {
       const el = e.target.closest('[role=option]');
       if (el) this._pick(this._shown[+el.dataset.index]);
@@ -410,6 +419,7 @@ export class ForgoCombobox extends FormControl {
     el.setAttribute('part', 'option');
     el.setAttribute('aria-selected', String(i === this._active));
     if (o.disabled) el.setAttribute('aria-disabled', 'true');
+    if (!o.typed && this._picked?.value === o.value) el.setAttribute('aria-current', 'true');
     if (i === this._active) this._hint(el, i, true);
     if (o.typed) { el.append(typedRow(o.label, 'Use')); return el; }
     /* highlight the matched text (text nodes only — never markup) */

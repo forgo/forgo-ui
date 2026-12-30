@@ -45,10 +45,12 @@
  * @cssprop --forgo-button-fg - Text color.
  * @cssprop --forgo-button-border - Border color.
  * @cssstate slot-default - Has a label.
+ * @cssstate held - Space is down on it.
  */
 import { FormControl, css, isDisabled, submitAs, syncLabel, sizeInheritStyles } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
-import { focusRing, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
+import { focusRing, HELD, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
+import { heldByKey } from '../../shared/states.js';
 import { space, trim } from '../../shared/shape.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
 import { syncLink } from '../../shared/link.js';
@@ -64,7 +66,7 @@ const styles = css`
   :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):hover) {
     --_v-bg: ${button.plainBgHover}, var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
   }
-  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled):active) {
+  :host(:is(:not([variant]), [variant="outline"]):is(:not([intent]), [intent="neutral"]):not([color], [disabled], :disabled)${HELD}) {
     --_v-bg: var(--_i-active, color-mix(in oklab, var(--forgo-fg, light-dark(#18181b, #fafafa)) max(0%, var(--forgo-active-shift, 24%) - var(--forgo-hover-shift, 12%)), var(--forgo-surface-raised, light-dark(#e7e7ea, #232329))));
   }
   :host {
@@ -166,6 +168,7 @@ export class ForgoButton extends FormControl {
     this._btn = this._press = root.querySelector('button');
     this._link = document.createElement('a');
     this._busy = new Busy(this, this._btn);
+    heldByKey(this._internals, this._btn);
     trackSlots(this, this._internals);
     this.addEventListener('click', () => this._activate());
     this._invoker = invoker(this, this._btn);

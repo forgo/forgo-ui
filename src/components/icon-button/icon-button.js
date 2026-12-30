@@ -22,20 +22,22 @@
  * @prop {boolean} pressed - On.
  * @event change - Toggled (toggle mode).
  * @csspart button - The button.
+ * @cssstate held - Space is down on it.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { focusRing, intentStyles, soft, syncLook, text, variantStyles } from '../../shared/look.js';
+import { heldByKey } from '../../shared/states.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
 import { Busy, busyStyles } from '../../shared/spinner.js';
 import { button } from '../../shared/kinds.js';
 
 const styles = css`
   /* quiet until hovered */
-  :host(:is(:not([intent]), [intent="neutral"]):not([color], [variant="solid"]):not(:hover:not([disabled]))) { --_v-fg: ${text('neutral')}; }
+  :host(:is(:not([intent]), [intent="neutral"]):not([color], [variant="solid"]):not(:is(:hover, :state(held)):not([disabled]))) { --_v-fg: ${text('neutral')}; }
   /* outlined, it's a plain button's twin */
   :host([variant="outline"]:is(:not([intent]), [intent="neutral"]):not([color])) { --_v-bg: ${button.plainBg}; --_v-edge: ${button.plainBorder}; }
-  :host([variant="outline"]:is(:not([intent]), [intent="neutral"]):not([color], [disabled]):hover) { --_v-bg: ${button.plainBgHover}, var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)))); }
+  :host([variant="outline"]:is(:not([intent]), [intent="neutral"]):not([color], [disabled]):is(:hover, :state(held))) { --_v-bg: ${button.plainBgHover}, var(--_i-hover, var(--forgo-surface-raised, light-dark(#e7e7ea, #232329)))); }
   :host(:is([variant="solid"], [variant="outline"])) button {
     --_fin: ${button.finish}; --_sh: ${button.shadow};
     &:hover { --_sh: ${button.shadowHover}; }
@@ -108,6 +110,7 @@ export class ForgoIconButton extends ForgoBase {
     this._btn.setAttribute('part', 'button');
     root.appendChild(this._btn);
     this._busy = new Busy(this, this._btn);
+    heldByKey(this._internals, this._btn);
     this._invoker = invoker(this, this._btn);
     this._btn.addEventListener('click', () => {
       if (!this.hasAttribute('toggle') || isDisabled(this)) return;

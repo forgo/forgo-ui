@@ -23,7 +23,7 @@
  *     own.hover | active | soft | line | on      the same derivations, of --_i
  *     own.edge                 a border that has to show the color by itself, where line only finishes a tint
  *     variantStyles(fallback)  adopt it after: --_v-bg --_v-fg --_v-bd (fill, text, border), which
- *                              follow :hover and :active ({ interactive: false }: they don't); set --_v-edge for a resting border
+ *                              follow :hover and being held (heldByKey for Space) ({ interactive: false }: they don't); set --_v-edge for a resting border
  *     syncLook(host, internals, { variant, intent })   call on connect and on changes:
  *       custom states for the effective variant and intent (`:state(ghost)` also
  *       matches a default), and the `color` attribute (any CSS color)
@@ -144,8 +144,11 @@ export function intentStyles(fallback = 'neutral') {
   ].join('\n');
 }
 
+/* held with the mouse, or with Space (states.js heldByKey) */
+export const HELD = ':is(:active, :state(held))';
+
 export function variantStyles(fallback, { interactive = true } = {}) {
-  /* state: '' | ':hover' | ':active'. Only a hovered or held component pays for
+  /* state: '' | ':hover' | HELD. Only a hovered or held component pays for
      that state's colors: nothing about it exists the rest of the time. */
   const live = state => (state ? `${state}:not([disabled], :disabled)` : '');      // a disabled host never reacts
   const when = (v, state = '') => (v === fallback
@@ -165,7 +168,7 @@ export function variantStyles(fallback, { interactive = true } = {}) {
   ${when('outline')} { --_v-edge: ${own.edge}; }
   ${when('solid')} { --_v-bg: var(--_i); --_v-fg: ${own.on}; --_v-bd: var(--_i); }
   ${!interactive ? '' : `${moved(':hover', HOVER_SHIFT, '--_i-hover', own.hover)}
-  ${moved(':active', ACTIVE_SHIFT, '--_i-active', own.active)}`}`;
+  ${moved(HELD, ACTIVE_SHIFT, '--_i-active', own.active)}`}`;
 }
 
 /* ── states and the color attribute ──────────────────────────────────── */

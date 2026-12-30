@@ -1440,6 +1440,10 @@
             {
               "name": "slot-default",
               "description": "Has a label."
+            },
+            {
+              "name": "held",
+              "description": "Space is down on it."
             }
           ]
         }
@@ -6784,7 +6788,12 @@
               "description": ""
             }
           ],
-          "cssStates": []
+          "cssStates": [
+            {
+              "name": "held",
+              "description": "Space is down on it."
+            }
+          ]
         }
       ],
       "exports": [
