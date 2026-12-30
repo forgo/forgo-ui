@@ -6,6 +6,7 @@ const POPUPS = {
   'forgo-popover': ['<forgo-popover label="P"><button>Open</button><p>Hi</p></forgo-popover>', '.panel'],
   'forgo-menu': ['<forgo-menu><button>Open</button><forgo-menu-item>Edit</forgo-menu-item></forgo-menu>', '.panel'],
   'forgo-tooltip': ['<forgo-tooltip text="Hint"></forgo-tooltip>', '.tip'],
+  'forgo-phone-input': ['<forgo-phone-input aria-label="P" country="GB"></forgo-phone-input>', '.forgo-combo-dropdown'],
   'forgo-select': ['<forgo-select aria-label="S"><option value=a>A</option><option value=b>B</option></forgo-select>', '.forgo-combo-dropdown'],
   'forgo-multiselect': ['<forgo-multiselect aria-label="M"><option value=a>A</option></forgo-multiselect>', '.forgo-combo-dropdown'],
   'forgo-tags': ['<forgo-tags aria-label="T"><option value=a>A</option></forgo-tags>', '.forgo-combo-dropdown'],
@@ -16,7 +17,7 @@ const POPUPS = {
   'forgo-datetime-picker': ['<forgo-datetime-picker aria-label="M"></forgo-datetime-picker>', '.dialog'],
   'forgo-color-swatch': ['<forgo-color-swatch label="Color"></forgo-color-swatch>', '.panel'],
 };
-const FIELDS = new Set(['forgo-select', 'forgo-multiselect', 'forgo-tags', 'forgo-creatable', 'forgo-combobox', 'forgo-date-picker', 'forgo-time-picker', 'forgo-datetime-picker']);
+const FIELDS = new Set(['forgo-select', 'forgo-multiselect', 'forgo-tags', 'forgo-creatable', 'forgo-combobox', 'forgo-phone-input', 'forgo-date-picker', 'forgo-time-picker', 'forgo-datetime-picker']);
 const rows = Object.entries(POPUPS).map(([tag, [html, panel]]) => ({ tag, html, panel }));
 const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -53,8 +54,8 @@ suite('shared/popup', ({ test, each }) => {
 
   each(rows, r => `${r.tag}: the gap is the theme's, then its own; built in, fields touch`, async ({ mount, expect }, { tag, html, panel }) => {
     const wrap = await place(mount, html);
-    const host = wrap.querySelector(tag), p = host.shadowRoot.querySelector(panel);
-    const at = async () => { host.show(); await frames(); const g = gapOf(host, p); host.hide(); return g; };
+    const host = wrap.querySelector(tag);
+    const at = async () => { host.show(); await frames(); const p = host.shadowRoot.querySelector(panel), g = gapOf(host, p); host.hide(); return g; };
     await expect(near(await at())).toBe(FIELDS.has(tag) ? -1 : tag === 'forgo-tooltip' ? 6 : 4);     // -1: the borders share a line
     wrap.style.setProperty('--forgo-popup-gap', '10px');
     await expect(near(await at())).toBe(10);

@@ -74,6 +74,7 @@ suite('theme', ({ test, each }) => {
     'forgo-empty': '<forgo-empty heading="Nothing" icon="folder">Words</forgo-empty>',
     'forgo-calendar': '<forgo-calendar aria-label="C" value="2026-03-10" locale="en-US"></forgo-calendar>',
     'forgo-kbd': '<forgo-kbd keys="mod+k"></forgo-kbd>',
+    'forgo-phone-input': '<forgo-phone-input aria-label="P" country="GB"></forgo-phone-input>',
     'forgo-pin-input': '<forgo-pin-input aria-label="P" value="12"></forgo-pin-input>',
     'forgo-date-picker': '<forgo-date-picker aria-label="D"></forgo-date-picker>',
     'forgo-time-picker': '<forgo-time-picker aria-label="T"></forgo-time-picker>',

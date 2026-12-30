@@ -15,6 +15,7 @@ const BOXES = size => {
     `<forgo-creatable ${s} aria-label="Creatable" width="120"></forgo-creatable>`,
     `<forgo-combobox ${s} aria-label="Combo" width="120"><option>Alpha</option></forgo-combobox>`,
     `<forgo-number-field ${s} aria-label="Number" width="100"></forgo-number-field>`,
+    `<forgo-phone-input ${s} aria-label="Phone" country="GB" width="200"></forgo-phone-input>`,
     `<forgo-pin-input ${s} aria-label="Pin" length="3"></forgo-pin-input>`,
     `<forgo-date-picker ${s} aria-label="Date" width="150"></forgo-date-picker>`,
     `<forgo-time-picker ${s} aria-label="Time" width="90"></forgo-time-picker>`,
@@ -75,7 +76,7 @@ suite('sizes', ({ test, each }) => {
   const words = el => {
     const seen = new Set(), walk = n => {
       if (n.nodeType === 3) { if (n.data.trim()) seen.add(px(n.assignedSlot ?? n.parentElement)); return; }
-      if (n.nodeType !== 1 || /^(style|script|option|datalist)$/.test(n.localName) || n.matches('.sr') || (n.localName !== 'slot' && !n.checkVisibility())) return;   // a slot has no box of its own
+      if (n.nodeType !== 1 || /^(style|script|option|datalist|svg)$/.test(n.localName) || n.matches('.sr') || (n.localName !== 'slot' && !n.checkVisibility())) return;   // a slot has no box of its own
       if (n.matches('input:not([type="checkbox"], [type="radio"], [type="color"]), textarea')) seen.add(px(n));
       for (const c of n.shadowRoot ? n.shadowRoot.childNodes : n.localName === 'slot' && n.assignedNodes().length ? n.assignedNodes() : n.childNodes) walk(c);
     };
@@ -86,6 +87,7 @@ suite('sizes', ({ test, each }) => {
   const WORDED = {
     button: s => `<forgo-button ${s}>Save</forgo-button>`, input: s => `<forgo-input ${s} aria-label="I" value="a"></forgo-input>`, textarea: s => `<forgo-textarea ${s} aria-label="T" value="a"></forgo-textarea>`,
     select: s => `<forgo-select ${s} aria-label="S" value="a"><option value="a">Alpha</option></forgo-select>`, combobox: s => `<forgo-combobox ${s} aria-label="C" value="Alpha"><option>Alpha</option></forgo-combobox>`,
+    'phone-input': s => `<forgo-phone-input ${s} aria-label="P" country="GB" value="+442079460958"></forgo-phone-input>`,
     'number-field': s => `<forgo-number-field ${s} aria-label="N" value="4"></forgo-number-field>`, segmented: s => `<forgo-segmented ${s} aria-label="Seg" values="A,B" value="A"></forgo-segmented>`,
     checkbox: s => `<forgo-checkbox ${s}>Check</forgo-checkbox>`, switch: s => `<forgo-switch ${s}>Switch</forgo-switch>`, 'radio-group': s => `<forgo-radio-group ${s} aria-label="R"><option>A</option></forgo-radio-group>`,
     'copy-button': s => `<forgo-copy-button ${s} value="x">Copy</forgo-copy-button>`, slider: s => `<forgo-slider ${s} aria-label="Sl" value="4" show-value></forgo-slider>`,

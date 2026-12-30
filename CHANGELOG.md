@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **New: `forgo-phone-input`**, a phone number from anywhere in one field. People write it their way, paste it or let the browser fill it in; the form gets
+  one clear text, `+442079460958`. A + finds its country, choosing another keeps the digits, and what's wrong shows only after leaving.
+  `shared/phone.js` reads and writes numbers without a field; `shared/phone-rules.js`, which you import yourself, knows every range in use and mobile from fixed.
+  The numbering plans are Google's (libphonenumber); keep `LICENSE-libphonenumber.txt` with them if you copy them.
 - **A size word means one text size everywhere.** `sm` is 13px, `md` 14 and `lg` 16, in a control, its label, a card and in `forgo-prose`; for text
   of your own there are `--forgo-text-xs`, `-sm`, `-md` and `-lg`. What you may notice:
   - `forgo-prose` is `md` unless you say otherwise: 14px, where it was 16. **For what it was, write `size="lg"`.** `sm` is 13px, where it was 14.

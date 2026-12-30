@@ -155,7 +155,7 @@ A name after "with" is a part that goes inside.
 | | |
 |---|---|
 | Press | `forgo-button` `forgo-icon-button` |
-| Type | `forgo-input` `forgo-textarea` `forgo-number-field` `forgo-pin-input` |
+| Type | `forgo-input` `forgo-textarea` `forgo-number-field` `forgo-phone-input` `forgo-pin-input` |
 | Choose | `forgo-checkbox` `forgo-switch` `forgo-radio-group` `forgo-segmented` `forgo-slider` |
 | Choose from a list | `forgo-select` `forgo-multiselect` `forgo-combobox` |
 | Collect several | `forgo-tags` `forgo-creatable` |

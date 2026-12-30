@@ -10,7 +10,7 @@ export const GROUPS = [
   ['Form', {
     button: 'Button', calendar: 'Calendar', checkbox: 'Checkbox', 'color-picker': 'Color picker', 'color-swatch': 'Color swatch', combobox: 'Combobox',
     creatable: 'Creatable', 'date-picker': 'Date picker', 'datetime-picker': 'Datetime picker', 'file-drop': 'File drop', 'form-field': 'Form field', input: 'Input',
-    multiselect: 'Multiselect', 'number-field': 'Number field', 'pin-input': 'PIN input', 'radio-group': 'Radio group', segmented: 'Segmented', select: 'Select',
+    multiselect: 'Multiselect', 'number-field': 'Number field', 'phone-input': 'Phone input', 'pin-input': 'PIN input', 'radio-group': 'Radio group', segmented: 'Segmented', select: 'Select',
     slider: 'Slider', switch: 'Switch', tags: 'Tags', textarea: 'Textarea', 'time-picker': 'Time picker',
   }],
   ['Display', {

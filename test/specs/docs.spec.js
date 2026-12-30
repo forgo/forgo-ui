@@ -483,7 +483,7 @@ suite('docs', ({ test, each }) => {
   });
 
   test('playgrounds: the snippet always shows the current value, however it changed', async ({ mount, expect }) => {
-    const NEXT = { 'forgo-calendar': '2026-11-05', 'forgo-date-picker': '2026-11-05', 'forgo-time-picker': '09:15', 'forgo-datetime-picker': '2026-11-05T10:00:00Z', 'forgo-select': 'kiwi', 'forgo-multiselect': 'basil', 'forgo-radio-group': 'free', 'forgo-segmented': 'Day', 'forgo-color-picker': '#ff0000', 'forgo-color-swatch': '#ff0000' };
+    const NEXT = { 'forgo-phone-input': '+33612345678', 'forgo-calendar': '2026-11-05', 'forgo-date-picker': '2026-11-05', 'forgo-time-picker': '09:15', 'forgo-datetime-picker': '2026-11-05T10:00:00Z', 'forgo-select': 'kiwi', 'forgo-multiselect': 'basil', 'forgo-radio-group': 'free', 'forgo-segmented': 'Day', 'forgo-color-picker': '#ff0000', 'forgo-color-swatch': '#ff0000' };
     const stale = [];
     let checked = 0;
     for (const name of COMPONENT_PAGES) {

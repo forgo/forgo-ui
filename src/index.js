@@ -57,6 +57,7 @@ import './components/empty/empty.js';
 import './components/calendar/calendar.js';
 import './components/textarea/textarea.js';
 import './components/number-field/number-field.js';
+import './components/phone-input/phone-input.js';
 import './components/pin-input/pin-input.js';
 import './components/select/select.js';
 import './components/multiselect/multiselect.js';
