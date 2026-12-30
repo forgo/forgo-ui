@@ -105,6 +105,19 @@ suite('shared/cut-text', ({ test, each }) => {
     await user.unhover();
   });
 
+  test('from one to the next inside one component, whichever the pointer enters by', async ({ mount, user, expect }) => {
+    const h = await mount(`<forgo-segmented aria-label="S" style="width:260px"><option>First</option><option>${LONG}</option><option>Other ${LONG}</option></forgo-segmented>`);
+    const b = i => () => h.shadowRoot.querySelectorAll('button')[i];
+    await user.hover(b(0));
+    await expect(shows).toBe('First');
+    await user.hover(b(1));
+    await expect(shows).toBe(LONG);
+    await user.hover(b(2));
+    await expect(shows).toBe(`Other ${LONG}`);
+    await user.unhover();
+    await expect(shows).toBe(null);
+  });
+
   test('keyboard: focus shows it, and a list shows the highlighted row; Escape closes the tip and the list', async ({ mount, user, expect }) => {
     await mount(`<button id=start>s</button><forgo-select aria-label="S" width="120"><option>One</option><option>${LONG}</option><option>Two</option></forgo-select>`);
     const el = document.querySelector('forgo-select');

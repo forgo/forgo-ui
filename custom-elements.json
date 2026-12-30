@@ -2664,6 +2664,14 @@
               "description": "A button that picks a color from the screen (Chrome, Edge); elsewhere it opens the system's color window, which has an eyedropper on a Mac."
             },
             {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The size of all of it: fields, text, and how much room there is to pick in."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -2766,12 +2774,12 @@
           "cssProperties": [
             {
               "name": "--forgo-color-picker-area-h",
-              "default": "150px",
+              "default": "round(var(--_size-h, 32px) * 4.7, 2px)",
               "description": ""
             },
             {
               "name": "--forgo-color-picker-width",
-              "default": "240px",
+              "default": "max(var(--_size-h, 32px) * 8, 18.2em)",
               "description": ""
             }
           ],
@@ -2837,7 +2845,7 @@
                 "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "Size on the shared control scale."
+              "description": "Size on the shared control scale; what it opens is as large."
             },
             {
               "name": "value",
@@ -11615,7 +11623,7 @@
                 "text": "'none'|'always'|'drag'|'focus'"
               },
               "default": "none",
-              "description": "When the value bubble shows."
+              "description": "When a tooltip with the value shows. One that's always there has room of its own; the others float over the page."
             },
             {
               "name": "tooltip-placement",
@@ -11623,7 +11631,7 @@
                 "text": "'top'|'bottom'|'left'|'right'"
               },
               "default": "top",
-              "description": "Bubble side."
+              "description": "Its side, or the opposite one where there's more room."
             },
             {
               "name": "show-value",
@@ -11752,6 +11760,14 @@
                 "text": "HTMLFormElement|null"
               },
               "description": "The owning form."
+            },
+            {
+              "kind": "field",
+              "name": "renderTooltip",
+              "type": {
+                "text": "function|null"
+              },
+              "description": "(value, { index, text }) → Node | string | null: what's in the tooltip; null is the text."
             }
           ],
           "events": [
@@ -11857,12 +11873,10 @@
             },
             {
               "name": "--forgo-slider-tooltip-bg",
-              "default": "--forgo-tip-bg",
               "description": ""
             },
             {
               "name": "--forgo-slider-tooltip-fg",
-              "default": "--forgo-tip-fg",
               "description": ""
             },
             {
@@ -11873,6 +11887,51 @@
             {
               "name": "--forgo-slider-track-h",
               "default": "4px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-bg",
+              "default": "--forgo-tip-bg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-border",
+              "default": "transparent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-fg",
+              "default": "--forgo-tip-fg",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-font-size",
+              "default": "--forgo-font-size-xs",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-max-width",
+              "default": "280px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-pad-x",
+              "default": "9px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-pad-y",
+              "default": "5px",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-radius",
+              "default": "--forgo-radius-box",
+              "description": ""
+            },
+            {
+              "name": "--forgo-tooltip-shadow",
+              "default": "--forgo-popup-shadow",
               "description": ""
             }
           ],

@@ -16,6 +16,7 @@
   - **Calendars, menus and file drops have sizes too.** A date picker's calendar and times are as large as its field; `forgo-calendar` and `forgo-file-drop` take
     `size`. A menu is as large as what opens it, unless it says a `size`, and gives that to a trigger without one; so a small button now opens a small menu.
     `forgo-context-menu` takes a `size` too; it's `md` without one.
+  - `forgo-color-picker` takes a `size`, and what a color swatch opens is as large as the swatch. At `md` its text is 14px, where it was 13, and it's 256px wide, where it was 240.
   - A file drop's title looks as a form field's label does. A theme sets both with `--forgo-field-label-weight` and `--forgo-field-label-fg`.
 - **Text no longer shrinks with the browser's own font size.** Set to 12px, as some people have it, every size came out at 12px in fields that kept their
   height. Now `sm`, `md` and `lg` are at least 13, 14 and 16px; a larger browser font still makes them larger.
@@ -30,6 +31,9 @@
   - Parts: `pill`, `pill-remove`, `pill-more`.
 - **Combobox:** the option under the pointer is highlighted, and is the one Enter takes, as in the other lists. What's chosen is marked when the list opens again.
 - **Buttons:** Space held on one looks as the mouse held on it does, in every theme. (`:state(held)`, on `forgo-button` and `forgo-icon-button`.)
+- **Slider:** a tooltip on `drag` or `focus` is no longer cut off by what's around the slider, and turns to the other side where there's no room. One that's
+  `always` there has room of its own. They look as `forgo-tooltip` does, and follow `--forgo-tooltip-*`; `renderTooltip` puts in what you like.
+- The tooltip on cut-off text follows the pointer from one option, tab or row to the next inside one component. It showed only for the first.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 

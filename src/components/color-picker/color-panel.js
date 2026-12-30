@@ -3,7 +3,7 @@
  * by <forgo-color-picker> and in the popup of <forgo-color-swatch> (like the
  * select family's listbox.js).
  *
- *   colorPanelStyles                         styles for the panel markup
+ *   colorPanelStyles                         styles for the panel markup, as large as the host's size
  *   new ColorPanel(container, { host, onInput(hex), onChange(hex) })   host: fires copy / copy-error
  *     .set(value)                            show a color (any CSS color)
  *     .configure({ alpha, palette, eyedropper, format, disabled })
@@ -36,12 +36,14 @@ import { radiusBox, space } from '../../shared/shape.js';
 export const colorPanelStyles = css`
   .cp {
     display: flex; flex-direction: column; gap: ${space(10)}; box-sizing: border-box;
-    width: var(--forgo-color-picker-width, 240px);
-    font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
+    /* everything in it follows the host's size: fields a step below a control's height, the rest in proportion */
+    --_row: round(var(--_size-h, 32px) * 0.875, 2px);
+    width: var(--forgo-color-picker-width, max(var(--_size-h, 32px) * 8, 18.2em));      /* four numbers of three digits fit, and two buttons */
+    font-size: var(--_size-text, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     --_checker: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 10px 10px;   /* lint-ok: transparency checker */
   }
   .area {
-    position: relative; height: var(--forgo-color-picker-area-h, 150px); outline: none; touch-action: none; cursor: crosshair;
+    position: relative; height: var(--forgo-color-picker-area-h, round(var(--_size-h, 32px) * 4.7, 2px)); outline: none; touch-action: none; cursor: crosshair;
     /* every corner is a color: no theme rounds it */
     background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(var(--_h) 100% 50%);   /* lint-ok: the HSV plane itself */
   }
@@ -58,7 +60,7 @@ export const colorPanelStyles = css`
   .eyedrop[hidden] + .native { display: none; }
   .row { display: flex; align-items: center; gap: ${space(10)}; }
   .preview {
-    flex-shrink: 0; width: var(--forgo-control-h-sm, 28px); height: var(--forgo-control-h-sm, 28px); border-radius: 50%;
+    flex-shrink: 0; width: var(--_row); height: var(--_row); border-radius: 50%;
     background: linear-gradient(var(--_c), var(--_c)), var(--_checker);
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
@@ -70,20 +72,20 @@ export const colorPanelStyles = css`
   .hue .thumb { background: hsl(var(--_h) 100% 50%); }   /* lint-ok: the hue itself */
   .alpha { background: linear-gradient(to right, transparent, var(--_opaque)), var(--_checker); }
   .cp:not(.with-alpha) .alpha, .cp:not(.with-alpha) .a-field { display: none; }
-  ${iconButtonStyles('.icon-btn')}
+  ${iconButtonStyles('.icon-btn', { size: 'var(--_row)', glyph: 'var(--_size-text, 0.875rem)' })}
   .inputs { display: flex; gap: ${space(4)}; align-items: flex-end; }
-  ${buttonStyles('.model')}
+  ${buttonStyles('.model', { height: 'var(--_row)', size: 'var(--_size-text, 0.875rem)' })}
   .model { min-width: calc(5ch + 2 * ${space(8)}); }
   .field { flex: 1; min-width: 0; }
   .field[hidden] { display: none; }
-  ${fieldStyles('.field-box', { size: 'var(--forgo-font-size-xs, max(0.8125rem, 13px))', pad: space(4), align: 'center' })}
+  ${fieldStyles('.field-box', { height: 'var(--_row)', size: 'var(--_size-text, 0.875rem)', pad: space(3), align: 'center' })}
   .field-box { font-variant-numeric: tabular-nums; }
   .field.hex { flex: 3; }
   .copy.done { color: ${text('success')}; }
   .palette { display: flex; flex-wrap: wrap; gap: ${space(6)}; }
   .palette:empty { display: none; }
   .swatch {
-    width: var(--forgo-control-h-xs, 22px); height: var(--forgo-control-h-xs, 22px); padding: 0; border: 0; border-radius: min(${radiusBox}, 6px); cursor: pointer;
+    width: round(var(--_size-h, 32px) * 0.7, 2px); height: round(var(--_size-h, 32px) * 0.7, 2px); padding: 0; border: 0; border-radius: min(${radiusBox}, 6px); cursor: pointer;
     background: linear-gradient(var(--_s), var(--_s)), var(--_checker); box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--forgo-surface-sunken, light-dark(#f9f9fb, #111113)), 0 0 0 4px var(--forgo-fg, light-dark(#18181b, #fafafa)); }

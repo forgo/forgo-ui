@@ -18,6 +18,7 @@
  * @attr {'hex'|'rgb'|'hsl'} [format=hex] - Which inputs show first.
  * @attr {string} palette - Comma list of colors (or use <option> children).
  * @attr {boolean} eyedropper - A button that picks a color from the screen (Chrome, Edge); elsewhere it opens the system's color window, which has an eyedropper on a Mac.
+ * @attr {'sm'|'md'|'lg'} [size=md] - The size of all of it: fields, text, and how much room there is to pick in.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {string} value - '#rrggbb' or '#rrggbbaa'.

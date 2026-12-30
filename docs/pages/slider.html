@@ -117,6 +117,18 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>What the tooltip says</h3>
+      <p><code>tooltip</code> shows one while dragging, on focus, or always. It looks as every tooltip does. <code>renderTooltip</code> puts in what you like.</p>
+      <template>
+<forgo-slider id="mood" aria-label="Mood" value="70" tooltip="always"></forgo-slider>
+<script type="module">
+  const moods = ['Asleep', 'Calm', 'Awake', 'Lively'];
+  document.getElementById('mood').renderTooltip = value =>
+    moods[Math.min(3, Math.floor(value / 25))];
+</script>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Your own track</h3>
       <p>Anything in the <code>track</code> slot is drawn behind the thumb.</p>
       <template>

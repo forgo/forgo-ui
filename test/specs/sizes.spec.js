@@ -158,6 +158,21 @@ suite('sizes', ({ test, each }) => {
     box.firstElementChild.hide();
   });
 
+  each(['sm', 'md', 'lg'].map(size => ({ size })), r => `size=${r.size}: a color picker, and what a swatch opens`, async ({ mount, expect }, { size }) => {
+    const box = await mount(`<div><forgo-color-picker size="${size}" aria-label="C" value="#7c3aed" palette="red, blue" format="rgb" alpha></forgo-color-picker><forgo-color-swatch size="${size}" label="S" value="#7c3aed" show-value></forgo-color-swatch></div>`);
+    box.lastElementChild.show();
+    const row = { sm: 24, md: 28, lg: 36 }[size], text = TEXT[size];
+    for (const h of box.children) {
+      const all = s => [...h.shadowRoot.querySelectorAll(s)].filter(n => n.checkVisibility());
+      await expect(() => [...new Set([...all('.field-box input'), ...all('.model')].map(px))]).toEqual([text]);
+      await expect(() => [...new Set([...all('.field-box'), ...all('.model'), ...all('.copy')].map(n => n.getBoundingClientRect().height))]).toEqual([row]);
+      /* four numbers and two buttons in a row: they fit */
+      await expect(() => { const i = all('.inputs')[0]; return i.scrollWidth <= i.clientWidth && all('.field-box input').every(n => n.scrollWidth <= n.clientWidth); }).toBe(true);
+    }
+    await expect(() => px(box.lastElementChild.shadowRoot.querySelector('.value'))).toBe(text);
+    box.lastElementChild.hide();
+  });
+
   test('a context menu is md, or what it says', async ({ mount, expect }) => {
     const seen = [];
     for (const size of ['', 'sm', 'md', 'lg']) {
