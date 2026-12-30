@@ -254,10 +254,49 @@ suite('forgo-tabs', api => {
     await expect(strip(host).scrollLeft).toBe(0);
   });
 
+  each(['line', 'box', 'folder'].map(style => ({ style })), r => `forgo-tabs-${r.style}: without a word about it, tabs that don't fit scroll, and those that do are left alone`, async ({ mount, expect }, { style }) => {
+    const make = n => mount(many('value="t0" aria-label="T"', n).replaceAll('forgo-tabs-line', `forgo-tabs-${style}`)), wrap = await make(14), host = wrap.firstElementChild;
+    await expect(() => [host.matches(':state(scrolls)'), wrap.scrollWidth <= wrap.clientWidth, strip(host).scrollWidth > strip(host).clientWidth]).toEqual([true, true, true]);
+    host.value = 't13';
+    const last = () => host.tabs.at(-1).getBoundingClientRect();
+    await expect(() => last().right <= wrap.getBoundingClientRect().right + 1).toBe(true);
+    wrap.style.width = '3000px';
+    await expect(() => host.matches(':state(scrolls)')).toBe(false);
+    wrap.style.width = '300px';
+    await expect(() => host.matches(':state(scrolls)')).toBe(true);
+    host.setAttribute('span', 'fill');                                   // they share the row, whatever there is of it
+    await expect(() => host.matches(':state(scrolls)')).toBe(false);
+  });
+
+  test('overflow="scroll-menu": the current tab is checked in the menu, and the button shows it is in there', async ({ mount, user, expect }) => {
+    const wrap = await mount(many('overflow="scroll-menu" value="t0" aria-label="T"')), host = wrap.firstElementChild, more = () => host.shadowRoot.querySelector('.overflow');
+    await expect(() => more().classList.contains('visible')).toBe(true);
+    await expect(more().classList.contains('current')).toBe(false);
+    strip(host).scrollLeft = 1e6;
+    await expect(() => more().classList.contains('current')).toBe(true);
+    await user.click(more);
+    const checked = () => [...host.shadowRoot.querySelectorAll('.forgo-menu-entry[aria-checked="true"]')];
+    await expect(() => checked().map(e => [e.textContent, e.getAttribute('role')])).toEqual([['Tab number 0', 'menuitemradio']]);
+    await expect(getComputedStyle(checked()[0], '::after').content.includes('✓')).toBe(true);
+    await expect(host).toHaveNoA11yViolations();
+  });
+
+  test('a tab wider than the row ends in "…", inside it', async ({ mount, expect }) => {
+    const wrap = await mount(`<div style="width:160px"><forgo-tabs-line value="a" aria-label="T"><forgo-tab value="a">${'Supercalifragilistic'.repeat(4)}</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line></div>`), first = wrap.querySelector('forgo-tab'), label = first.shadowRoot.querySelector('.label');
+    await expect(() => first.getBoundingClientRect().right <= wrap.getBoundingClientRect().right + 1 && label.scrollWidth > label.clientWidth).toBe(true);
+  });
+
+  test('overflow="menu": the tabs start where the row does', async ({ mount, expect }) => {
+    for (const style of ['line', 'box', 'folder']) {
+      const wrap = await mount(many('overflow="menu" value="t0" aria-label="T"').replaceAll('forgo-tabs-line', `forgo-tabs-${style}`)), host = wrap.firstElementChild;
+      await expect(() => host.tabs[0].getBoundingClientRect().left - host.getBoundingClientRect().left < 8).toBe(true);
+    }
+  });
+
   test('scrolling tabs still sit on the rule', async ({ mount, expect }) => {
     const bottoms = [];
-    for (const mode of ['', 'overflow="scroll"']) {
-      const wrap = await mount(many(`${mode} value="t0"`));
+    for (const n of [2, 14]) {
+      const wrap = await mount(many('value="t0"', n));
       const host = wrap.querySelector('forgo-tabs-line');
       bottoms.push(Math.round((host.shadowRoot.querySelector('.tablist').getBoundingClientRect().bottom - host.tabs[0].getBoundingClientRect().bottom) * 10) / 10);
     }

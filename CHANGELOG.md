@@ -47,6 +47,8 @@
   For components of your own that hold a field: `field.popupBox = element` says what its popup hangs from.
 - **Table, `edit="cell"`:** Tab reaches the calendar button of a date before it goes on to the next cell, and Enter there opens the calendar. Both left the cell.
 - **Table:** after an edit, numbers in the whole column line up at the decimal point again. Only the changed cell moved, and could keep a gap that nothing asked for.
+- **Tabs that don't fit scroll**, where they ran out of their box unless `overflow` was set. With `overflow="menu"` or `"scroll-menu"`, the current tab is checked in the "⋯" menu, the button
+  shows when it's in there, and the row starts at its start.
 - Keys (`forgo-kbd`) in a button are never higher than fits inside it, in dense themes too.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - **New: `forgo-indicator`**, a mark on the corner of anything: a dot, a count or a word on a button, a picture or a card. What's under it is cut out around it, so
