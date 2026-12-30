@@ -31,6 +31,8 @@
  * marker instead of by hard-coded class name.
  *
  * What every popup shares, so none can drift:
+ *   box        a host inside something that is the field to the eye (a table's cell) has its popup hang
+ *              from that: whoever put it there sets `host.popupBox = cell`
  *   gap        how far from the anchor: `offset` (one instance) wins, else the
  *              `gap` CSS value, e.g. 'var(--forgo-select-popup-gap, var(--forgo-popup-gap, 0px))'
  *   joining    while the gap is at most --forgo-popup-joined-distance (0px), the
@@ -103,6 +105,7 @@ export class FloatingController {
   }
 
   get isOpen() { return this._isOpen; }
+  get _edges() { return this.opts.host?.popupBox ?? this.anchor; }
 
   /* one instance's own say, by attribute; else what the component asked for */
   _own(name) {
@@ -125,7 +128,7 @@ export class FloatingController {
     /* held shorter than its content: its natural height is what it had before */
     const now = panel.getBoundingClientRect().height;
     const natural = this._held && now >= this._held ? Math.max(this._natural, now) : now;
-    const pos = position(anchor, panel, { placement: this._own('placement') || 'bottom', offset: gap - overlap, padding: opts.padding, height: natural });
+    const pos = position(this._edges, panel, { placement: this._own('placement') || 'bottom', offset: gap - overlap, padding: opts.padding, height: natural });
     this._natural = natural;
     this._held = natural > pos.room ? pos.room : 0;
     css.maxHeight = this._held ? `${this._held}px` : '';
@@ -146,7 +149,7 @@ export class FloatingController {
   /* the anchor's width is there for CSS to use, so a theme's value can build on it */
   _size(value) {
     const css = this.panel.style;
-    css.setProperty('--_anchor-w', `${this.anchor.getBoundingClientRect().width}px`);
+    css.setProperty('--_anchor-w', `${this._edges.getBoundingClientRect().width}px`);
     css.width = value;
     css.maxWidth = 'calc(100vw - 16px)';
     const content = value === 'max-content';
@@ -155,10 +158,10 @@ export class FloatingController {
 
   /* square the corners that face each other; `side` null undoes it */
   _join(side, pos) {
-    const box = this._box ??= this.anchor instanceof Element ? this.opts.box || controlOf(this.anchor) : null;
+    const box = this._box ??= this.opts.host?.popupBox ?? (this.anchor instanceof Element ? this.opts.box || controlOf(this.anchor) : null);
     for (const el of [this.panel, box]) if (el) for (const c of CORNERS) el.style[c] = '';
     this.panel.toggleAttribute('data-joined', !!side);
-    this.opts.box?.toggleAttribute('data-joined', !!side);
+    (this.opts.host?.popupBox ?? this.opts.box)?.toggleAttribute('data-joined', !!side);
     if (!side || !box) return;
     const a = box.getBoundingClientRect(), along = side === 'top' || side === 'bottom';
     const start = along ? pos.x : pos.y, end = start + (along ? this.panel.offsetWidth : this.panel.offsetHeight);
@@ -181,7 +184,7 @@ export class FloatingController {
     this.panel.classList.add(this._openClass);
     this.reposition();
     this.panel.style.visibility = '';
-    this._cleanup = autoUpdate(this.anchor, this.panel, () => this.reposition(), { onHide: this.opts.onHide || (() => this.close()) });
+    this._cleanup = autoUpdate(this._edges, this.panel, () => this.reposition(), { onHide: this.opts.onHide || (() => this.close()) });
     if (this.opts.host) (this._live ??= new MutationObserver(() => this.reposition())).observe(this.opts.host, { attributes: true, attributeFilter: ['placement', 'offset', 'popup-width'] });
     this._tell(true);
   }

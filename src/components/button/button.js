@@ -144,6 +144,8 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     pointer-events: none;
+    /* keys (forgo-kbd) are as high as fits inside, with a little air */
+    --_key-room: calc(var(--forgo-button-h, var(--_size-h, 32px)) - 2 * ${button.borderWidth} - 6px);
   }
   ${busyStyles}
   :host([loading]) ::slotted(*) { opacity: 0; }
