@@ -113,7 +113,7 @@ suite('forgo-pin-input', api => {
     await user.type('34');
     await expect(() => [h.matches(':state(invalid)'), h.checkValidity()]).toEqual([false, true]);
     h.setError('Expired');
-    await expect(() => [h.validationMessage, entry(h).getAttribute('aria-invalid'), h.shadowRoot.querySelector('.error').textContent]).toEqual(['Expired', 'true', 'Expired']);
+    await expect(() => [h.validationMessage, entry(h).getAttribute('aria-invalid'), h.shadowRoot.querySelector('.field-error').textContent]).toEqual(['Expired', 'true', 'Expired']);
     await user.type('9');
     await expect(() => [h.value, h.checkValidity(), h.validity.customError]).toEqual(['9', false, false]);
   });

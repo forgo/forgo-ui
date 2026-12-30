@@ -24,6 +24,9 @@
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @prop {string} value - '#rrggbb' or '#rrggbbaa'.
  * @attr {boolean} open - Open (set it, or use show() / hide()).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -36,6 +39,8 @@
  * @event copy-error - Copying failed (detail { text }).
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (doesn't bubble).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart trigger - The button.
  * @csspart chip - The color chip.
  * @csspart value - The hex text (show-value).
@@ -51,14 +56,15 @@
  * @csspart palette - The palette (radio group).
  * @csspart eyedropper - The eyedropper button.
  */
-import { FormControl, css, isDisabled, labelText } from '../base.js';
+import { css, isDisabled, labelText } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
 import { fromHost } from '../../shared/describe.js';
 import { onFocusLeave } from '../../shared/trigger.js';
-import { borderHover, focusRing, popupShadow } from '../../shared/look.js';
+import { borderHover, focusRing, popupShadow, rest } from '../../shared/look.js';
 import { panelPad, space, trim, within } from '../../shared/shape.js';
 import { popupApi, openAttribute, popupStyles } from '../../shared/popup.js';
 import { button, edge, popup } from '../../shared/kinds.js';
@@ -72,6 +78,7 @@ const styles = css`
     background: ${button.finish}, var(--forgo-color-swatch-bg, ${button.plainBg}); box-shadow: ${button.shadow}; color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
   :host([show-value]) .trigger { padding-inline-end: ${space(10)}; }
+  :host(:state(error)) .trigger { border-color: ${rest('danger')}; }
   .trigger:hover { border-color: ${borderHover}; }
   .trigger:focus-visible { ${focusRing()} }
   .chip {

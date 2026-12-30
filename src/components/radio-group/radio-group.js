@@ -19,17 +19,23 @@
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Needs a selection to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - The selected value.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Selected by the user.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart group - The radio group.
  * @csspart option - Each option.
  * @csspart dot - Each option's circle.
  * @csspart label - Each option's label.
  * @csspart description - Each option's description.
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { css, isDisabled, syncLabel } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
@@ -78,6 +84,9 @@ const styles = css`
     border-radius: 50%;
     background: var(--forgo-radio-group-checked, ${mark.bgChecked});
   }
+  /* what's chosen is what's wrong */
+  :host(:state(invalid)) .option[aria-checked="true"] .dot { border-color: ${rest('danger')}; }
+  :host(:state(invalid)) .option[aria-checked="true"] .dot::after { background: ${rest('danger')}; }
   .option:focus-visible .dot { ${focusRing()} }
   .text { display: flex; flex-direction: column; gap: 2px; }
   .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.875rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; ${trim('0.25em')} }
@@ -169,7 +178,7 @@ export class ForgoRadioGroup extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._sync(); }
-  formResetCallback() { this.value = this._default ?? ''; }
+  formResetCallback() { this.clearError(); this.value = this._default ?? ''; }
   formStateRestoreCallback(state) { if (typeof state === 'string') this.value = state; }
 
   _select(value, user) {

@@ -118,6 +118,18 @@
 </forgo-form-field>
       </template>
     </div>
+    <div class="recipe">
+      <h3>A form that never jumps</h3>
+      <p>A mistake needs room, so what’s below moves down for it. With <code>keep-room</code> a line is always free: the mistake takes it, or the hint’s place, and nothing moves.</p>
+      <template>
+<forgo-form-field label="Email" keep-room hint="For receipts, and nothing else.">
+  <forgo-input type="email" value="ada@"></forgo-input>
+</forgo-form-field>
+<forgo-form-field label="City" keep-room>
+  <forgo-input required></forgo-input>
+</forgo-form-field>
+      </template>
+    </div>
   </section>
 
   <section id="theming">

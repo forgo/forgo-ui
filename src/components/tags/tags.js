@@ -33,6 +33,9 @@
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -44,9 +47,12 @@
  * @event close - Closed (doesn't bubble).
  * @event change - Added or removed by the user.
  * @event search - Async mode: filter for detail.query.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  */
 import { enterMode, closeMode } from '../../shared/enter-pick.js';
-import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
 import { splitList } from '../../shared/options.js';
@@ -216,7 +222,7 @@ export class ForgoTags extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._syncState(); }
-  formResetCallback() { this._setValues(this._default || []); this._input.value = ''; }
+  formResetCallback() { this.clearError(); this._setValues(this._default || []); this._input.value = ''; }
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   get value() { return this._values ? this._values.join(',') : ''; }

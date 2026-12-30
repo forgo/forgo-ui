@@ -20,16 +20,22 @@
  * @attr {string} [value=on] - Submitted while checked.
  * @attr {boolean} required - Must be checked to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {boolean} checked - Checked.
  * @prop {boolean} indeterminate - Mixed state.
  * @method toggle() - Flip as a user would (fires change).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Toggled by the user.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @slot - The label (when there's no label attribute).
  * @csspart control - The box.
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { css, isDisabled, syncLabel } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { describedBy } from '../../shared/describe.js';
 import { slotHasText } from '../../shared/slots.js';
 import { focusRing, hover, on, rest } from '../../shared/look.js';
@@ -37,17 +43,15 @@ import { trim } from '../../shared/shape.js';
 import { mark } from '../../shared/kinds.js';
 
 const styles = css`
-  :host {
-    display: inline-flex;
+  :host { display: inline-flex; flex-direction: column; cursor: pointer; user-select: none; }
+  /* the box and its words: a message goes under both, and moves neither */
+  .row {
+    display: flex; justify-content: inherit;
     align-items: var(--forgo-checkbox-align, center);   /* start: level with the first line */
     gap: var(--forgo-space-2, 8px);
     min-height: var(--_size-h, 32px);
-    cursor: pointer;
-    user-select: none;
   }
-  :host([label-position="left"]) {
-    flex-direction: row-reverse;
-  }
+  :host([label-position="left"]) .row { flex-direction: row-reverse; }
 
   .control {
     display: flex;
@@ -112,6 +116,9 @@ const styles = css`
   :host([indeterminate]) .dash { display: block; }
   :host([indeterminate]) .check { display: none; }
 
+  /* what's chosen is what's wrong */
+  :host([checked]:state(invalid)) .control, :host([indeterminate]:state(invalid)) .control { background: ${rest('danger')}; border-color: ${rest('danger')}; color: ${on('danger')}; }
+
   .text:not(.has-content) { display: none; }
   :host { max-width: 100%; }
   .text {
@@ -166,7 +173,8 @@ export class ForgoCheckbox extends FormControl {
     this._desc.className = 'desc';
     this._desc.id = 'desc';
     this._text.append(this._label, this._desc);
-    root.append(this._btn, this._text);
+    const row = root.appendChild(Object.assign(document.createElement('div'), { className: 'row' }));
+    row.append(this._btn, this._text);
 
     this._slot.addEventListener('slotchange', () => this._syncText());
     this.addEventListener('click', e => this._onClick(e));
@@ -187,6 +195,7 @@ export class ForgoCheckbox extends FormControl {
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._sync(); }
   formResetCallback() {
+    this.clearError();
     this.toggleAttribute('checked', !!this._defaultChecked);
     this.removeAttribute('indeterminate');
   }

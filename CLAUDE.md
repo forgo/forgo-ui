@@ -19,7 +19,7 @@ custom properties.
    shared files and it works, and any part can be swapped for your own. Components that need each other meet through a **contract** in
    `src/shared` (a form field: `fields.js`; a button's command: `commands.js`). Only **starting points** (`src/index.js`, `src/fields.js`)
    name several components, and nothing in `components/` or `shared/` imports one. (Helpers that define no element may be shared: the icon
-   `registry.js`, `listbox.js` / `combo-helpers.js` / `pills.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
+   `registry.js`, `form-control.js`, `listbox.js` / `combo-helpers.js` / `pills.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet. Two exceptions: `forgo-prose` and `forgo-table` style your own HTML, which shadow DOM can't
@@ -85,7 +85,7 @@ custom properties.
 - Form controls implement `formDisabledCallback` (so `<fieldset disabled>`
   works) and submit nothing while disabled.
 
-**Form control** (`extends FormControl` from base.js — internals, `form`,
+**Form control** (`extends FormControl` from form-control.js — internals, `form`,
 `name`, `validity`, `checkValidity()`… come with it):
 - `setFormValue` on every value change; `setValidity` for `required` and
   constraint errors, anchored to the inner focusable (`_applyValidity`).
@@ -130,7 +130,8 @@ component works again when re-inserted or moved (`lifecycleContract`).
 ## Layout
 
 ```
-src/components/base.js     css``, esc, ForgoBase, FormControl, baseSheets (tokens, sizes,
+src/components/form-control.js  FormControl: internals, validity, `error` (shared/field-error.js)
+src/components/base.js     css``, esc, ForgoBase, baseSheets (tokens, sizes,
                            disabled, .sr utility, reduced motion), syncLabel/labelText, panelHost
 src/components/<name>/     one folder per component
 src/shared/                behaviour shared across components — each with a spec:

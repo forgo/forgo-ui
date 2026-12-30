@@ -26,6 +26,9 @@
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Must have a value to submit.
  * @attr {boolean} disabled - Only to look at (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - ISO ('' when nothing is chosen).
  * @prop {string[]} values - The days chosen, or a range's two ends.
  * @prop {string} month - The first month on show ("2026-10"); set it to go there.
@@ -33,6 +36,8 @@
  * @prop {function|null} disabledDate - (iso) → true for days that can't be chosen.
  * @event change - Something else was chosen.
  * @event month-change - Another month is on show (detail { month }): time to load its marks.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart calendar - The panel.
  * @csspart heading - The month and year; press it to jump by month, then by year.
  * @csspart prev - The previous-month button.
@@ -40,7 +45,8 @@
  * @csspart grid - A month (or the months, or years).
  * @csspart day - Each day (or month, or year).
  */
-import { FormControl, css, isDisabled, labelText } from '../base.js';
+import { css, isDisabled, labelText } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { CalendarPanel, calendarStyles, firstDayOf } from '../../shared/calendar-panel.js';
 import { liveRegion } from '../../shared/announce.js';
 import { fromHost } from '../../shared/describe.js';
@@ -116,7 +122,7 @@ export class ForgoCalendar extends FormControl {
   }
 
   formDisabledCallback() { if (this._built) this._draw(); }
-  formResetCallback() { this._set(this._default); this._committed = this.value; }
+  formResetCallback() { this.clearError(); this._set(this._default); this._committed = this.value; }
   formStateRestoreCallback(state) { if (typeof state === 'string') this._set(state); }
 
   _today() { return key(nowIn('local')); }

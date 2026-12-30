@@ -102,6 +102,7 @@ import './breadcrumbs.spec.js';
 import './pagination.spec.js';
 import './calendar.spec.js';
 import './shared-describe.spec.js';
+import './shared-field-error.spec.js';
 import './shared-reading.spec.js';
 import './legibility.spec.js';
 import './looks.spec.js';

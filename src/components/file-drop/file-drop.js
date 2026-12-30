@@ -28,12 +28,17 @@
  * @attr {boolean} required - Native: Needs a file to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {File[]} files - The chosen files (also value).
  * @method remove(file) - Remove one (also clear()).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - The list changed.
  * @event reject - A file was refused (detail { file, reason, message }; reason: type | size | empty | too-many | duplicate).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @slot - The prompt ("Drop files here or browse").
  * @slot hint - Under the prompt (default: from accept / max-size).
  * @csspart zone - The drop zone button.
@@ -48,7 +53,8 @@
  * @csspart remove - A file's remove button.
  * @csspart errors - Rejection messages.
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { css, isDisabled, syncLabel } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { renderIcon } from '../icon/registry.js';
 import { checkFile, parseSize } from '../../shared/file-type.js';
 import { units } from '../../shared/format.js';
@@ -163,7 +169,7 @@ export class ForgoFileDrop extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._sync(); }
-  formResetCallback() { this._files = []; this._render(); this._errors.textContent = ''; }
+  formResetCallback() { this.clearError(); this._files = []; this._render(); this._errors.textContent = ''; }
   formStateRestoreCallback(state) {
     if (state instanceof FormData) { this._files = state.getAll('files').filter(f => f instanceof File); this._render(); }
   }

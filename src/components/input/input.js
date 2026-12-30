@@ -31,15 +31,18 @@
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - The value.
- * @method setError(message) - Show an error and mark it invalid (also clearError()).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Committed (like a native input's change).
- * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
-import { describedBy, showInvalid } from '../../shared/describe.js';
+import { css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { rest, text } from '../../shared/look.js';
 import { fieldLine, fieldPad, onLine, space, trim } from '../../shared/shape.js';
 import { edge, field } from '../../shared/kinds.js';
@@ -50,9 +53,9 @@ const FWD = ['placeholder', 'value', 'required', 'pattern', 'maxlength',
 const RADIUS = `var(--forgo-input-radius, ${field.radius})`;
 const PAD = fieldPad('var(--forgo-input-h, var(--_size-h, 32px))', RADIUS);
 const styles = css`
-  :host {
-    position: relative; display: flex; align-items: center; width: 100%;
-    box-sizing: border-box;
+  :host { display: block; width: 100%; box-sizing: border-box; }
+  .control {
+    display: flex; align-items: center; box-sizing: border-box;
     /* all of it, borders included, however thick: what's inside takes what's left */
     height: var(--forgo-input-h, var(--_size-h, 32px));
     border: 0 solid var(--forgo-input-border, ${field.border}); ${edge(field)}
@@ -63,15 +66,15 @@ const styles = css`
     transition: border-color var(--forgo-transition, 150ms ease),
                 box-shadow var(--forgo-transition, 150ms ease);
   }
-  :host(:focus-within) {
+  .control:focus-within {
     border-color: var(--forgo-input-border-focus, ${field.borderFocus});
     box-shadow: var(--forgo-input-focus-ring, ${field.ring});
   }
-  :host(:state(invalid)) { border-color: ${rest('danger')}; box-shadow: ${field.shadowInvalid}; }
-  :host(:state(invalid):focus-within) {
+  :host(:state(invalid)) .control { border-color: ${rest('danger')}; box-shadow: ${field.shadowInvalid}; }
+  :host(:state(invalid)) .control:focus-within {
     box-shadow: var(--forgo-input-focus-ring-danger, ${field.ringInvalid});
   }
-  :host::before { ${fieldLine('0px')} font-size: var(--forgo-input-font-size, var(--_size-text, 0.875rem)); }
+  .control::before { ${fieldLine('0px')} font-size: var(--forgo-input-font-size, var(--_size-text, 0.875rem)); }
   .field {
     ${onLine} height: 100%;
     border: none; outline: none; background: transparent;
@@ -100,11 +103,6 @@ const styles = css`
   }
   .toggle:hover { color: var(--forgo-input-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .toggle.active { color: ${text('accent')}; }
-  .error {
-    position: absolute; top: 100%; left: 0; margin-top: ${space(4)};
-    color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); display: none;
-  }
-  :host(:state(invalid)) .error:not(:empty) { display: var(--_own-error, block); }
 `;
 
 export class ForgoInput extends FormControl {
@@ -126,13 +124,8 @@ export class ForgoInput extends FormControl {
     this._input.type = this.getAttribute('type') || 'text';
     this._input.className = 'field';
     for (const a of FWD) if (this.hasAttribute(a)) this._input.setAttribute(a, this.getAttribute(a));
-    root.appendChild(this._input);
-
-    this._error = document.createElement('span');
-    this._error.className = 'error';
-    this._error.id = 'error';
-    this._error.setAttribute('role', 'alert');
-    root.appendChild(this._error);
+    this._control = root.appendChild(Object.assign(document.createElement('div'), { className: 'control' }));
+    this._control.append(this._input);
 
     this._input.addEventListener('input', () => this._sync());
     /* the inner field isn't a form member, so do implicit submission ourselves */
@@ -197,7 +190,7 @@ export class ForgoInput extends FormControl {
       tog.textContent = vis ? 'Show' : 'Hide';
       tog.classList.toggle('active', !vis);
     };
-    this.shadowRoot.appendChild(tog);
+    this._control.append(tog);
   }
 
   _syncDisabled() {
@@ -207,35 +200,13 @@ export class ForgoInput extends FormControl {
   _sync() {
     if (!this._input) return;
     this._internals.setFormValue(this._input.value);
-    /* an author error (setError) holds until clearError(); else native validity */
-    if (this._customError) this._internals.setValidity({ customError: true }, this._customError, this._input);
-    else this._internals.setValidity(this._input.validity, this._input.validationMessage, this._input);
+    this._internals.setValidity(this._input.validity, this._input.validationMessage, this._input);
   }
 
   get value() { return this._input ? this._input.value : (this.getAttribute('value') || ''); }
   set value(v) { if (this._input) { this._input.value = v; this._sync(); } else this.setAttribute('value', v); }
   focus(opts) { if (this._input) this._input.focus(opts); }
 
-  setError(msg) {
-    if (!this._error) return;
-    this._customError = msg;
-    this._error.textContent = msg;
-    showInvalid(this, this._internals, this._input, true);
-    describedBy(this._input, 'error', true);
-    this._sync();
-    this._said(msg);
-  }
-
-  clearError() {
-    if (!this._error) return;
-    const had = !!this._customError;
-    this._customError = '';
-    this._error.textContent = '';
-    showInvalid(this, this._internals, this._input, false);
-    describedBy(this._input, 'error', false);
-    this._sync();
-    if (had) this._said('');
-  }
 }
 
 customElements.define('forgo-input', ForgoInput);

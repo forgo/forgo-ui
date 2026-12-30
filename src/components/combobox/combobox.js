@@ -51,6 +51,9 @@
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -60,6 +63,8 @@
  * @event input - Typing.
  * @event change - Committed: an option picked, or the text changed on blur.
  * @event search - async mode: filter for detail.query.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart control - The bordered box around the text input.
  * @csspart field - The text input.
  * @csspart list - The suggestion panel.
@@ -69,7 +74,8 @@
  */
 import { pressing } from '../../shared/commands.js';
 import { enterMode, closeMode, enterPick, canAdd, markRow, typedRow, enterStyles } from '../../shared/enter-pick.js';
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { uid } from '../../shared/ids.js';
@@ -265,7 +271,7 @@ export class ForgoCombobox extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._syncState(); }
-  formResetCallback() { this._setValue(this._default || ''); }
+  formResetCallback() { this.clearError(); this._setValue(this._default || ''); }
   formStateRestoreCallback(state) { if (typeof state === 'string') this._setValue(state); }
 
   /* ── public API ── */

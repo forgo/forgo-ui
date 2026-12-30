@@ -102,7 +102,7 @@ function tagsOf(text) {
 function familyModules(file, text, seen = new Set([file])) {
   const out = [];
   for (const p of relativeImports(file, text)) {
-    if (seen.has(p) || !fs.existsSync(p) || /[\\/](base|registry)\.js$/.test(p)) continue;
+    if (seen.has(p) || !fs.existsSync(p) || /[\\/](base|form-control|registry)\.js$/.test(p)) continue;
     if (!/src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p)) continue;
     seen.add(p);
     const t = read(p);
@@ -125,6 +125,8 @@ export function codeFacts(file) {
     ...[...code.matchAll(/part=\\?["']([a-z0-9 -]+)\\?["']/g)],
     ...[...code.matchAll(/setAttribute\(\s*'part'\s*,\s*'([a-z0-9 -]+)'\s*\)/g)],
   ].flatMap(m => m[1].split(/\s+/)).filter(Boolean));
+  /* every form control shows its error (components/form-control.js, shared/field-error.js); a button has none to show */
+  if (/\bFormControl\b|DateField/.test(own) && !/[\\/]button[\\/]/.test(file)) parts.push('error');
   /* observedAttributes, resolving spreads of local or imported const arrays */
   const arrays = constArrays(code);
   for (const imp of relativeImports(file, text)) if (fs.existsSync(imp)) Object.assign(arrays, { ...constArrays(blank(read(imp))), ...arrays });
@@ -149,7 +151,7 @@ function cssVarsFor(file, seen = new Set()) {
   const text = read(file);
   const own = parseVars(blank(text)).map(v => v.name);
   const fam = relativeImports(file, text)
-    .filter(p => /src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p))
+    .filter(p => /src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p) && !/[\\/](base|form-control|registry)\.js$/.test(p))
     .filter(p => !tagsOf(blank(read(p))).length)            // family modules, not other elements
     .flatMap(p => cssVarsFor(p, seen));
   return uniq([...own, ...fam]);
@@ -198,7 +200,7 @@ const familyFiles = (file, seen = new Set()) => {
   if (seen.has(file) || !fs.existsSync(file)) return seen;
   seen.add(file);
   for (const p of relativeImports(file, read(file))) {
-    if (/src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p) && !/[\\/](base|registry)\.js$/.test(p) && !tagsOf(blank(read(p))).length) familyFiles(p, seen);
+    if (/src[\\/](components|shared[\\/](menu-panel|tip|calendar-panel|spinner)\.js)/.test(p) && !/[\\/](base|form-control|registry)\.js$/.test(p) && !tagsOf(blank(read(p))).length) familyFiles(p, seen);
   }
   return seen;
 };

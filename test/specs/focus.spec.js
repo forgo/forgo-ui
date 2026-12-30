@@ -128,7 +128,7 @@ suite('focus', ({ test, each }) => {
       await expect([s.outlineColor, s.outlineWidth, s.outlineOffset]).toEqual(['rgb(1, 2, 3)', '5px', '7px']);
     }
     await user.press('Tab');
-    await expect(() => getComputedStyle(box.lastElementChild).borderTopColor).toBe('rgb(1, 2, 3)');
+    await expect(() => getComputedStyle(box.lastElementChild.shadowRoot.querySelector('.control')).borderTopColor).toBe('rgb(1, 2, 3)');
   });
 
   test('a search inside a list is a row of it: no box, no ring of its own', async ({ mount, user, expect }) => {

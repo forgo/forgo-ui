@@ -35,6 +35,7 @@
  * - Something that opens (modal, drawer) gets an Open button in the stage.
  * - Slots: a toggle per named slot inserts / removes demo content; text-only
  *   default content gets a text field.
+ * - A form control can be put in a forgo-form-field, with a label and a hint.
  * - Methods: a button per documented no-argument method (open(), dismiss()…);
  *   what it returns (or resolves to) goes to the event log.
  * - Two-way: documented events and mutations re-read the element into the
@@ -355,6 +356,26 @@ async function buildPlayground(root) {
     });
   }
 
+  /* a field as it usually stands: with a label, a hint, and its error shown by the form field around it */
+  const fieldRows = [];
+  let field = null;
+  if (tag !== 'forgo-form-field' && m.attributes.some(a => a.name === 'error')) {
+    const around = el('forgo-form-field', { label: 'Label', hint: 'A hint' }), id = uid(), name = target.getAttribute('aria-label');
+    const toggle = el('forgo-switch', { id, size: 'sm', 'data-attr': 'in-form-field' });
+    toggle.addEventListener('change', () => {
+      field = toggle.checked ? around : null;
+      if (field) { target.removeAttribute('aria-label'); target.replaceWith(field); field.append(target); } else { around.replaceWith(target); if (name) target.setAttribute('aria-label', name); }
+      refresh();
+    });
+    fieldRows.push(el('div', { class: 'pg-row' }, el('label', { for: id, text: 'on' }), toggle));
+    for (const spec of [{ attr: 'label', label: 'label', fallback: '', type: 'text' }, { attr: 'hint', label: 'hint', fallback: '', type: 'text' }]) {
+      const { row, read } = makeControl(spec, around, (c, v) => { apply(around, c, v); refresh(); });
+      row.querySelector('[data-attr]').dataset.attr = `field-${spec.attr}`;
+      fieldRows.push(row);
+      readers.push(() => { read(); row.hidden = !field; });
+    }
+  }
+
   const code = codeBlock('', { className: 'example-code pg-code', label: `${tag} markup` });
 
   /* event log: the documented events (+ input/change, which form controls fire) */
@@ -382,7 +403,13 @@ async function buildPlayground(root) {
       else if (now === false || now == null || String(now) === '') copy.removeAttribute(name);
       else copy.setAttribute(name, String(now));
     }
-    return formatSnippet(copy, { omit: (n, name) => n === copy && omit(target, name) });
+    let whole = copy;
+    if (field) {
+      for (const name of ['aria-label', 'aria-description', 'aria-invalid']) copy.removeAttribute(name);
+      whole = inert.importNode(field, false);
+      whole.append(copy);
+    }
+    return formatSnippet(whole, { omit: (n, name) => n === copy && omit(target, name) });
   };
   const refresh = frameThrottle(() => {
     for (const read of readers) read();
@@ -428,7 +455,7 @@ async function buildPlayground(root) {
     el('div', { class: 'pg-side' },
       el('div', { class: 'pg-controls' },
         ...(attrRows.length || popupRows.length || behaviorRows.length || slots.rows.length ? [] : [el('p', { class: 'pg-note', text: 'Configured by its children — edit them in the examples below.' })]),
-        ...group('Attributes', attrRows), ...grouped.flatMap(([title, rows]) => group(title, rows)), ...group('Popup', popupRows), ...group('Slots', slots.rows),
+        ...group('Attributes', attrRows), ...grouped.flatMap(([title, rows]) => group(title, rows)), ...group('Popup', popupRows), ...group('In a form field', fieldRows), ...group('Slots', slots.rows),
         ...(behaviorRows.length ? [el('forgo-accordion-item', { class: 'pg-behavior', heading: `Behavior (${behaviorRows.length})`, open: !attrRows.length && !popupRows.length && !slots.rows.length },
           el('div', { class: 'pg-group', role: 'group', 'aria-label': `${tag} behavior` }, ...behaviorRows))] : []),
         ...(methodRows.length ? group('Methods', [el('div', { class: 'pg-methods' }, ...methodRows)]) : [])),

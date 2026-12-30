@@ -1564,9 +1564,30 @@
                 "text": "boolean"
               },
               "description": "Only to look at (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -1616,10 +1637,18 @@
             {
               "name": "month-change",
               "description": "Another month is on show (detail { month }): time to load its marks."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "calendar",
               "description": "The panel."
@@ -2037,9 +2066,30 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "checked",
@@ -2081,6 +2131,10 @@
             {
               "name": "change",
               "description": "Toggled by the user."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [
@@ -2090,6 +2144,10 @@
             }
           ],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "control",
               "description": "The box."
@@ -2223,9 +2281,30 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -2311,10 +2390,18 @@
             {
               "name": "selectionchange",
               "description": "The cursors moved (detail { selections })."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "frame",
               "description": "The outer box."
@@ -2684,9 +2771,30 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -2726,10 +2834,18 @@
             {
               "name": "copy-error",
               "description": "Copying failed (detail { text })."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "picker",
               "description": "The picker panel."
@@ -2903,6 +3019,13 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
@@ -2913,6 +3036,20 @@
                 "text": "string"
               },
               "description": "'#rrggbb' or '#rrggbbaa'."
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
             },
             {
               "kind": "field",
@@ -2979,10 +3116,18 @@
             {
               "name": "close",
               "description": "Closed (doesn't bubble)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "trigger",
               "description": "The button."
@@ -3259,6 +3404,13 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
@@ -3324,6 +3476,20 @@
             },
             {
               "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
+            {
+              "kind": "field",
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -3369,10 +3535,18 @@
             {
               "name": "search",
               "description": "async mode: filter for detail.query."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "control",
               "description": "The bordered box around the text input."
@@ -4036,6 +4210,13 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
@@ -4091,6 +4272,20 @@
             },
             {
               "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
+            {
+              "kind": "field",
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -4132,6 +4327,10 @@
             {
               "name": "change",
               "description": "Values added or removed by the user."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
@@ -4147,6 +4346,10 @@
             {
               "name": "pill-more",
               "description": "The \"+3\" of one-line."
+            },
+            {
+              "name": "error",
+              "description": "The message."
             }
           ],
           "cssProperties": [
@@ -4387,9 +4590,30 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "open",
@@ -4495,10 +4719,18 @@
             {
               "name": "close",
               "description": "Closed (doesn't bubble)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "control",
               "description": "The field's box."
@@ -4841,9 +5073,30 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "open",
@@ -4949,10 +5202,18 @@
             {
               "name": "close",
               "description": "Closed (doesn't bubble)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "control",
               "description": "The field's box."
@@ -5280,9 +5541,30 @@
                 "text": "boolean"
               },
               "description": "Open (set it, or use show() / hide())."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "open",
@@ -5372,10 +5654,18 @@
             {
               "name": "close",
               "description": "Closed (doesn't bubble)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "control",
               "description": "The field's box."
@@ -6145,9 +6435,30 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "files",
@@ -6185,6 +6496,10 @@
             {
               "name": "reject",
               "description": "A file was refused (detail { file, reason, message }; reason: type | size | empty | too-many | duplicate)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [
@@ -6198,6 +6513,10 @@
             }
           ],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "zone",
               "description": "The drop zone button."
@@ -6377,6 +6696,13 @@
               "description": "A note after the label, for fields that may stay empty: \"optional\"."
             },
             {
+              "name": "keep-room",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Keeps room for a message of one line, so that nothing below moves when there is one. It takes the hint's place while it shows (screen readers hear both)."
+            },
+            {
               "name": "count",
               "type": {
                 "text": "boolean"
@@ -6475,7 +6801,6 @@
             },
             {
               "name": "--forgo-form-field-error-fg",
-              "default": "--forgo-danger-text",
               "description": ""
             },
             {
@@ -7042,9 +7367,30 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -7052,12 +7398,6 @@
                 "text": "string"
               },
               "description": "The value."
-            },
-            {
-              "kind": "method",
-              "name": "setError",
-              "signature": "setError(message)",
-              "description": "Show an error and mark it invalid (also clearError())."
             },
             {
               "kind": "field",
@@ -7081,11 +7421,16 @@
             },
             {
               "name": "error-change",
-              "description": "setError() or clearError() was called (bubbles; detail { message })."
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            }
+          ],
           "cssProperties": [
             {
               "name": "--forgo-input-bg",
@@ -8253,6 +8598,13 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
@@ -8318,6 +8670,20 @@
             },
             {
               "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
+            {
+              "kind": "field",
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -8359,6 +8725,10 @@
             {
               "name": "search",
               "description": "Async mode: filter for detail.query."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
@@ -8374,6 +8744,10 @@
             {
               "name": "pill-more",
               "description": "The \"+3\" of one-line."
+            },
+            {
+              "name": "error",
+              "description": "The message."
             }
           ],
           "cssProperties": [
@@ -8884,9 +9258,30 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -8932,10 +9327,18 @@
             {
               "name": "change",
               "description": "Committed (blur / Enter after typing, each step)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "field",
               "description": "The text field."
@@ -9341,9 +9744,30 @@
                 "text": "boolean"
               },
               "description": "The list of countries is open (set it, or use show() / hide())."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until people type, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -9428,12 +9852,6 @@
             },
             {
               "kind": "method",
-              "name": "setError",
-              "signature": "setError(message)",
-              "description": "Show an error of yours and mark it invalid, until people type (also clearError())."
-            },
-            {
-              "kind": "method",
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
@@ -9453,20 +9871,24 @@
               "description": "Another country, chosen or found in the number; detail { country, code }."
             },
             {
-              "name": "error-change",
-              "description": "setError() or clearError() was called (bubbles; detail { message })."
-            },
-            {
               "name": "open",
               "description": "The list opened (doesn't bubble)."
             },
             {
               "name": "close",
               "description": "The list closed (doesn't bubble)."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "country",
               "description": "The button with the flag."
@@ -9716,9 +10138,30 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script and select what's typed, so typing starts over, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -9745,12 +10188,6 @@
             },
             {
               "kind": "method",
-              "name": "setError",
-              "signature": "setError(message)",
-              "description": "Show an error and select what's typed, so typing starts over (also clearError())."
-            },
-            {
-              "kind": "method",
               "name": "checkValidity",
               "signature": "checkValidity()",
               "description": "Validity, like native controls (also reportValidity())."
@@ -9771,11 +10208,15 @@
             },
             {
               "name": "error-change",
-              "description": "setError() or clearError() was called (bubbles; detail { message })."
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "boxes",
               "description": "The row."
@@ -9783,10 +10224,6 @@
             {
               "name": "box",
               "description": "One box."
-            },
-            {
-              "name": "error",
-              "description": "The error message."
             }
           ],
           "cssProperties": [
@@ -10565,9 +11002,30 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -10595,10 +11053,18 @@
             {
               "name": "change",
               "description": "Selected by the user."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "group",
               "description": "The radio group."
@@ -10913,9 +11379,30 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -10943,10 +11430,18 @@
             {
               "name": "change",
               "description": "Selected by the user."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "group",
               "description": "The button group."
@@ -11143,6 +11638,13 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
@@ -11192,6 +11694,20 @@
             },
             {
               "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
+            {
+              "kind": "field",
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -11233,10 +11749,19 @@
             {
               "name": "search",
               "description": "Async mode: filter for detail.query."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            }
+          ],
           "cssProperties": [
             {
               "name": "--forgo-listbox-bg",
@@ -11726,9 +12251,30 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -11778,6 +12324,10 @@
             {
               "name": "change",
               "description": "The value was committed."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [
@@ -11787,6 +12337,10 @@
             }
           ],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "track",
               "description": "The track area."
@@ -12552,9 +13106,30 @@
                 "text": "boolean"
               },
               "description": "Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "checked",
@@ -12588,6 +13163,10 @@
             {
               "name": "change",
               "description": "Toggled by the user."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [
@@ -12597,6 +13176,10 @@
             }
           ],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "track",
               "description": "The track."
@@ -14546,6 +15129,13 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
@@ -14603,6 +15193,20 @@
             },
             {
               "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
+            {
+              "kind": "field",
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -14644,6 +15248,10 @@
             {
               "name": "search",
               "description": "Async mode: filter for detail.query."
+            },
+            {
+              "name": "error-change",
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
@@ -14659,6 +15267,10 @@
             {
               "name": "pill-more",
               "description": "The \"+3\" of one-line."
+            },
+            {
+              "name": "error",
+              "description": "The message."
             }
           ],
           "cssProperties": [
@@ -14891,9 +15503,30 @@
                 "text": "boolean"
               },
               "description": "Native: Disabled (also via <fieldset disabled>)."
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "What's wrong with it, when only you can know (\"That name is taken\"): shown under it, and it's invalid until you take it away."
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "description": "The message on show, from the attribute or setError()."
+            },
+            {
+              "kind": "method",
+              "name": "setError",
+              "signature": "setError(message)",
+              "description": "The same from a script, until clearError()."
+            },
             {
               "kind": "field",
               "name": "value",
@@ -14901,12 +15534,6 @@
                 "text": "string"
               },
               "description": "The value."
-            },
-            {
-              "kind": "method",
-              "name": "setError",
-              "signature": "setError(message)",
-              "description": "Show an error and mark it invalid (also clearError())."
             },
             {
               "kind": "field",
@@ -14930,11 +15557,15 @@
             },
             {
               "name": "error-change",
-              "description": "setError() or clearError() was called (bubbles; detail { message })."
+              "description": "What `error` says changed (bubbles; detail { message })."
             }
           ],
           "slots": [],
           "cssParts": [
+            {
+              "name": "error",
+              "description": "The message."
+            },
             {
               "name": "field",
               "description": "The <textarea>."
@@ -14942,10 +15573,6 @@
             {
               "name": "count",
               "description": "The counter."
-            },
-            {
-              "name": "error",
-              "description": "The error message."
             }
           ],
           "cssProperties": [
