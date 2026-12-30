@@ -49,7 +49,6 @@ openReel($('reel'), { theme: look.theme, onWear: theme => look.wear(theme),
 document.querySelectorAll('pre.lp-code').forEach(pre => {
   const language = pre.textContent.trim().startsWith('<') ? 'html' : 'js';
   const box = document.createElement('div'), about = document.createElement('forgo-prose');
-  about.setAttribute('size', 'sm');
   about.append(Object.assign(document.createElement('p'), { textContent: pre.dataset.label }));
   box.append(about, codeBlock(pre.textContent.trim(), { language, label: pre.dataset.label }));
   pre.replaceWith(box);

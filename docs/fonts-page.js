@@ -10,7 +10,7 @@ const card = (title, note, font) => {
   li.className = 'font-card';
   const card = document.createElement('forgo-card');
   putOn(li, themeVars({ ...PLAIN, font }));
-  card.innerHTML = `<div class="font-col"><forgo-prose size="sm"><h2></h2><p>The dough rests for 18 hours, <strong>untouched</strong>. Il gèle à Kraków, 0O 1lI, €12,480.50.</p></forgo-prose>
+  card.innerHTML = `<div class="font-col"><forgo-prose><h2></h2><p>The dough rests for 18 hours, <strong>untouched</strong>. Il gèle à Kraków, 0O 1lI, €12,480.50.</p></forgo-prose>
     <forgo-input aria-label="Email" value="ada@example.com"></forgo-input>
     <div><forgo-button variant="solid" intent="accent">Publish</forgo-button><forgo-button>Cancel</forgo-button><forgo-badge intent="success">Paid</forgo-badge></div>
     </div><small slot="footer"></small>`; // tenet-ok: a constant

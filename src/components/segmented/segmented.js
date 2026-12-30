@@ -38,11 +38,7 @@ const styles = css`
   :host {
     display: inline-flex;
     max-width: 100%;
-    /* labels run one step smaller than other controls' text */
-    --_seg-text: var(--forgo-font-size-xs, 0.8125rem);
   }
-  :host([size="xs"]), :host([size="sm"]) { --_seg-text: var(--forgo-font-size-2xs, 0.75rem); }
-  :host([size="lg"]) { --_seg-text: var(--forgo-font-size-sm, 0.875rem); }
   .wrap {
     display: inline-flex;
     box-shadow: var(--forgo-segmented-shadow, none);
@@ -64,7 +60,7 @@ const styles = css`
     background: transparent;
     color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     font-family: inherit;
-    font-size: var(--forgo-segmented-font-size, var(--_seg-text));
+    font-size: var(--forgo-segmented-font-size, var(--_size-text, 0.875rem));
     font-weight: var(--forgo-segmented-weight, var(--forgo-weight-strong, 600));
     letter-spacing: var(--forgo-segmented-tracking, 0.04em); text-transform: var(--forgo-segmented-case, none);
     cursor: pointer;

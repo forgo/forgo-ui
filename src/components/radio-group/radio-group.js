@@ -81,7 +81,7 @@ const styles = css`
   .option:focus-visible .dot { ${focusRing()} }
   .text { display: flex; flex-direction: column; gap: 2px; }
   .label { font-size: var(--forgo-radio-group-font-size, var(--_size-text, 0.875rem)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); line-height: 1.3; ${trim('0.25em')} }
-  .desc { font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); line-height: 1.4; }
+  .desc { font-size: var(--_size-note, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); line-height: 1.4; }
 `;
 
 export class ForgoRadioGroup extends FormControl {

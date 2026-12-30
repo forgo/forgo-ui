@@ -96,13 +96,13 @@ const styles = css`
   .toggle {
     all: unset; padding: 0 ${PAD};
     color: var(--forgo-input-placeholder, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
-    cursor: pointer; font-size: var(--forgo-font-size-xs, 0.8125rem); flex-shrink: 0; line-height: 1;
+    cursor: pointer; font-size: var(--_size-note, 0.8125rem); flex-shrink: 0; line-height: 1;
   }
   .toggle:hover { color: var(--forgo-input-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .toggle.active { color: ${text('accent')}; }
   .error {
     position: absolute; top: 100%; left: 0; margin-top: ${space(4)};
-    color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); display: none;
+    color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); display: none;
   }
   :host(:state(invalid)) .error:not(:empty) { display: var(--_own-error, block); }
 `;

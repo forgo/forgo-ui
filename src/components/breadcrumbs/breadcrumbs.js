@@ -38,7 +38,7 @@ const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))';
 const styles = css`
   :host { display: block; min-width: 0; font-size: var(--forgo-breadcrumbs-font-size, var(--_size-text, 0.875rem)); }
   :host { --_gap: ${space(6)}; --_row: var(--forgo-control-h-xs, 22px); }
-  :host([size="sm"]) { --_size-text: var(--forgo-font-size-2xs, 0.75rem); --_gap: ${space(3)}; }
+  :host([size="sm"]) { --_gap: ${space(3)}; }
   :host([size="lg"]) { --_gap: ${space(9)}; --_row: var(--forgo-control-h-sm, 28px); }
   :host([hidden]) { display: none; }
   ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; min-width: 0; min-height: var(--_row); white-space: nowrap; }

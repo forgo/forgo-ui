@@ -2,7 +2,7 @@
  * Shape — space, corners, headings and where text sits in its line, for every component.
  * (Colors and states are shared/look.js.)
  *
- *   space(6)        6px that follows the theme's spacing and density
+ *   space(6)        6px that follows the theme's spacing and density, in whole pixels
  *   radiusBox       the corner of anything taller than one line (a text area, a calendar day,
  *                   a list row, a tooltip): --forgo-radius-box, else the control corner, at
  *                   most 12px. --forgo-radius-control may be a pill; this never is
@@ -31,7 +31,7 @@ const STEPS = { 4: 1, 8: 2, 12: 3, 16: 4, 20: 5, 24: 6, 32: 8 };      // steps t
 
 export const space = px => {
   if (!(px >= 0)) throw new Error(`shape: space(${px})`);
-  return STEPS[px] ? `var(--forgo-space-${STEPS[px]}, ${px}px)` : `calc(${UNIT} * ${px / 4})`;
+  return STEPS[px] > 1 ? `var(--forgo-space-${STEPS[px]}, ${px}px)` : `round(${UNIT} * ${px / 4}, 1px)`;
 };
 
 export const radiusBox = 'var(--forgo-radius-box, min(var(--forgo-radius-control, 4px), 12px))';

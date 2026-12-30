@@ -86,7 +86,7 @@ const styles = css`
     position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: max(16px, 1em); cursor: text;
     direction: ltr; outline: none; background: none;
   }
-  .error { display: none; margin-top: ${space(6)}; color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
+  .error { display: none; margin-top: ${space(6)}; color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); }
   .error:not(:empty) { display: var(--_own-error, block); }
 `;
 

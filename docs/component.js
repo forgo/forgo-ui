@@ -74,7 +74,7 @@ function recipe(box) {
   const tpl = box.querySelector('template');
   const about = [...box.children].filter(n => n !== tpl);
   box.id = slug(box.querySelector('h3').textContent);              // search links here
-  box.replaceChildren(el('forgo-prose', { size: 'sm' }, ...about), el('div', { class: 'example' }, ...example(tpl)));
+  box.replaceChildren(el('forgo-prose', { size: 'md' }, ...about), el('div', { class: 'example' }, ...example(tpl)));
 }
 
 /* ── looks: the same component, dressed by CSS variables only ───────── */
@@ -165,7 +165,7 @@ async function build() {
   const name = pageName(), mine = ++turn;
   if (!document.querySelector('.showcase-nav').children.length) document.querySelector('.showcase-nav').append(...navLinks());
   if (!PAGES.includes(name)) {
-    main.append(el('forgo-prose', { lede: '' }, el('h1', { text: 'No such page' }), el('p', { text: 'Pick a component on the left.' })));
+    main.append(el('forgo-prose', { size: 'lg', lede: '' }, el('h1', { text: 'No such page' }), el('p', { text: 'Pick a component on the left.' })));
     return;
   }
   const html = await (await fetch(new URL(`./pages/${name}.html`, import.meta.url))).text();
@@ -176,7 +176,7 @@ async function build() {
   complete(article, tags, metas);
   /* everything above happened out of sight: the last page stays until this one is ready */
   main.querySelectorAll(':scope > forgo-prose').forEach(old => old.remove());
-  main.prepend(el('forgo-prose', {}, article));               // the examples' scripts run now
+  main.prepend(el('forgo-prose', { size: 'lg' }, article));               // the examples' scripts run now
   for (const nav of document.querySelectorAll('.showcase-nav')) for (const a of nav.links) if (a.search === `?name=${name}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   await Promise.all([
     initPlaygrounds(article),

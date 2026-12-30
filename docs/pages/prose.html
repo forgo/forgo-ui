@@ -57,8 +57,19 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>As large as the controls</h3>
+      <p>A size means the same text size here as in a control: <code>md</code> unless you say another, and <code>lg</code> for long reading. Headings follow, and so do controls inside that say no size.</p>
+      <template>
+<forgo-prose size="lg">
+  <h2>Your order</h2>
+  <p>We bake on Thursdays, and deliver the same afternoon.</p>
+  <forgo-input aria-label="Street" placeholder="Street and number"></forgo-input>
+</forgo-prose>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>Small print</h3>
-      <p><code>size="sm"</code> for text beside controls, and <code>measure</code> for the longest a line may be, in characters.</p>
+      <p><code>size="sm"</code>, and <code>measure</code> for the longest a line may be, in characters.</p>
       <template>
 <forgo-prose size="sm" measure="44">
   <p>We write once a month at most. <a href="#stop">Stop whenever you like</a>, and we’ll delete your address the same day.</p>

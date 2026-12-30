@@ -41,7 +41,7 @@ const itemStyles = css`
     padding: var(--forgo-accordion-heading-pad, ${space(9)} ${space(12)});
     border: 0; background: transparent; text-align: start; cursor: pointer;
     color: var(--forgo-accordion-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font: inherit; font-size: var(--forgo-accordion-font-size, var(--forgo-font-size-sm, 0.875rem)); font-weight: var(--forgo-accordion-weight, var(--forgo-weight-medium, 500)); line-height: 1.4;
+    font: inherit; font-size: var(--forgo-accordion-font-size, var(--_size-text, 0.875rem)); font-weight: var(--forgo-accordion-weight, var(--forgo-weight-medium, 500)); line-height: 1.4;
     border-radius: ${radiusBox};
   }
   .trigger:hover { background: var(--forgo-accordion-bg-hover, ${row.bgHighlighted}); }
@@ -63,7 +63,7 @@ const itemStyles = css`
   .content { overflow: hidden; }
   .inner {
     padding: var(--forgo-accordion-content-pad, 2px ${space(12)} ${space(12)});
-    color: var(--forgo-accordion-content-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-size: var(--forgo-font-size-sm, 0.875rem); line-height: 1.55;
+    color: var(--forgo-accordion-content-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-size: var(--_size-text, 0.875rem); line-height: var(--_size-line, 1.6);
   }
   @media (prefers-reduced-motion: reduce) { .panel, :host([open]) .panel, .icon { transition: none; } }
 `;
