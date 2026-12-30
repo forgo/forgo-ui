@@ -198,6 +198,11 @@ suite('forgo-pin-input', api => {
     }
   });
 
+  test('in a crowded row it stays on one line', async ({ mount, expect }) => {
+    const row = await mount(`<div style="display:flex;width:400px"><div style="flex:0 1 380px"></div>${markup('aria-label="Code"')}</div>`), h = row.lastElementChild;
+    await expect(() => new Set(boxes(h).map(b => Math.round(b.getBoundingClientRect().top))).size).toBe(1);
+  });
+
   test('divided another way while it is used: what is typed stays, and where you are', async ({ mount, user, expect }) => {
     const h = await mount(markup('aria-label="Code" group="3" value="1234"'));
     await press(user, h, 1);

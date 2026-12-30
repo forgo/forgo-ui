@@ -62,7 +62,8 @@ import { allowed, extractCode, readGroups, withSeparators } from '../../shared/o
 const H = 'var(--forgo-pin-input-h, var(--_size-h, 32px))';
 const GAP = `var(--forgo-pin-input-gap, ${space(6)})`;
 const styles = css`
-  :host { display: inline-block; vertical-align: middle; position: relative; max-width: 100%; }
+  /* beside other things in a row it keeps its line: only a place narrower than all of it makes it go on to another */
+  :host { display: inline-block; flex: none; vertical-align: middle; position: relative; max-width: 100%; }
   .row { position: relative; width: fit-content; max-width: 100%; }
   /* a code reads left to right in every language */
   .boxes { display: grid; gap: ${space(10)}; }
