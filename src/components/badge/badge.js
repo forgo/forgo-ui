@@ -34,6 +34,7 @@ import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
 import { intentStyles, own, syncLook, variantStyles } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
+import { centerInk, countOf, countSaid, countText } from '../../shared/count.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
 const styles = css`
@@ -59,6 +60,7 @@ const styles = css`
   }
   :host { max-width: 100%; }
   .badge { max-width: 100%; }
+  .count { font-variant-numeric: lining-nums tabular-nums; }
   .text, .count { ${trim('0.25em')} }
   .text { line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   ::slotted([slot="left"]), ::slotted([slot="right"]) { display: inline-flex; font-size: 1.1em; }
@@ -97,13 +99,10 @@ export class ForgoBadge extends ForgoBase {
 
   _sync() {
     syncLook(this, this._internals, LOOK);
-    const raw = this.getAttribute('count');
-    const n = raw == null ? NaN : Number(raw);
-    const max = Number(this.getAttribute('max'));
-    const shown = Number.isFinite(n) ? (Number.isFinite(max) && max > 0 && n > max ? `${max}+` : String(n)) : '';
-    this._count.textContent = this.hasAttribute('dot') ? '' : shown;
-    const label = this.getAttribute('label');
-    this._sr.textContent = label ? (Number.isFinite(n) ? `${n} ${label}` : label) : '';
+    const count = countOf(this.getAttribute('count')), label = this.getAttribute('label');
+    this._count.textContent = this.hasAttribute('dot') ? '' : countText(count, this.getAttribute('max'));
+    if (count != null) (this._center ??= centerInk(this._count))();
+    this._sr.textContent = label ? countSaid(count, label) : '';
   }
 }
 

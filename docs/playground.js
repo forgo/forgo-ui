@@ -392,7 +392,7 @@ async function buildPlayground(root) {
   /* the live value, where it has moved on from the attribute it started as */
   const started = {};
   /* what the component writes on what's in it isn't yours to copy */
-  const itself = () => (tag === 'forgo-form-field' ? ['aria-label', 'aria-description', 'aria-invalid'] : tag === 'forgo-nav' && target.hasAttribute('follow') ? ['aria-current'] : []);
+  const itself = () => (tag === 'forgo-form-field' ? ['aria-label', 'aria-description', 'aria-invalid'] : tag === 'forgo-indicator' ? ['aria-description'] : tag === 'forgo-nav' && target.hasAttribute('follow') ? ['aria-current'] : []);
   const snippet = () => {
     const copy = inert.importNode(target, true);
     for (const name of itself()) for (const n of copy.querySelectorAll(`[${name}]`)) n.removeAttribute(name);

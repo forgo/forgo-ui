@@ -108,7 +108,7 @@ export const CHARACTERS = {
         '--forgo-segmented-bg': wash, '--forgo-segmented-bg-selected': ink, '--forgo-segmented-fg-selected': paper, '--forgo-segmented-shadow-selected': 'none', '--forgo-segmented-tracking': '0',
         '--forgo-tab-indicator-size': '2px', '--forgo-tabs-line-indicator': ink,
         '--forgo-tab-track-bg': wash, '--forgo-tab-track-bg-selected': ink, '--forgo-tab-track-fg-selected': paper, '--forgo-tab-track-focus-selected': paper, '--forgo-tab-shadow-selected': 'none',
-        '--forgo-badge-radius': '0px', '--forgo-badge-soft-border': 'transparent',
+        '--forgo-badge-radius': '0px', '--forgo-indicator-radius': '0px', '--forgo-badge-soft-border': 'transparent',
         '--forgo-file-drop-bg': wash, '--forgo-file-drop-border': see('fg', 45), '--forgo-file-drop-border-width': '1px',
         '--forgo-date-picker-shadow-today': `inset 0 -2px 0 ${ink}`,
       };

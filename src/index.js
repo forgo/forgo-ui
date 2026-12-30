@@ -69,6 +69,7 @@ import './components/drawer/drawer.js';
 import './components/toast/toast.js';
 import './components/accordion/accordion.js';
 import './components/badge/badge.js';
+import './components/indicator/indicator.js';
 import './components/alert/alert.js';
 import './components/progress/progress.js';
 import './components/copy-button/copy-button.js';

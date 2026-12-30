@@ -7216,6 +7216,244 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/indicator/indicator.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ForgoIndicator",
+          "tagName": "forgo-indicator",
+          "customElement": true,
+          "summary": "A mark on the corner of something else: a dot for news, a count, or a word.",
+          "description": "<forgo-indicator count=\"3\" label=\"unread messages\">\n    <forgo-icon-button icon=\"mail\" label=\"Inbox\"></forgo-icon-button>\n  </forgo-indicator>\n  <forgo-indicator placement=\"bottom-end\" intent=\"success\" label=\"Online\">\n    <forgo-avatar name=\"Ada Lovelace\"></forgo-avatar>\n  </forgo-indicator>\n\nIt goes around anything and takes no room of its own, so nothing moves when the mark comes or goes.\nWhat's under it is cut out around it: whatever is behind shows through the gap, a picture too, and no\nbackground color has to be known. On a round corner, a picture's or a button's, the mark is on the curve.\nThe mark is above its neighbors, so leave some room between things that have one.\nA press on the mark is a press on what it's on.\n\nWith `label`, a screen reader hears it with the button or link it's on (\"Inbox, 3 unread messages\"),\nand beside anything else.",
+          "attributes": [
+            {
+              "name": "count",
+              "type": {
+                "text": "number"
+              },
+              "description": "A number instead of a dot. At 0 there's no mark."
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "The most it shows: 120 with max=\"99\" is \"99+\"."
+            },
+            {
+              "name": "dot",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Only a dot, also with a count: there while the count isn't 0."
+            },
+            {
+              "name": "show-zero",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a count of 0 too."
+            },
+            {
+              "name": "off",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "No mark; what it's on stays."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "What it means, for screen readers: \"unread messages\", \"Online\"."
+            },
+            {
+              "name": "announce",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Screen readers hear it when it changes."
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "'top-start'|'top'|'top-end'|'left'|'right'|'bottom-start'|'bottom'|'bottom-end'"
+              },
+              "default": "top-end",
+              "description": "The corner or side it's on."
+            },
+            {
+              "name": "offset",
+              "type": {
+                "text": "string"
+              },
+              "description": "How far out from there: \"6\" (px) or any CSS length; negative is further in, for an icon with no frame."
+            },
+            {
+              "name": "shape",
+              "type": {
+                "text": "'circle'|'square'"
+              },
+              "description": "The mark's own shape; the theme's, if you don't say."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "How large the mark is."
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'solid'|'soft'|'outline'|'ghost'"
+              },
+              "default": "solid",
+              "description": "How strong it looks."
+            },
+            {
+              "name": "intent",
+              "type": {
+                "text": "'neutral'|'accent'|'success'|'warn'|'danger'|string"
+              },
+              "default": "accent",
+              "description": "What it means; the theme picks the color. Any other word is an app's own intent."
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "string"
+              },
+              "description": "Any CSS color instead of an intent's; its text color is worked out from it."
+            },
+            {
+              "name": "pulse",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A slow wave around it, for something live. Still for those who want less motion."
+            },
+            {
+              "name": "no-cut",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Lies on what's under it, with no gap cut out."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "shown",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether there's a mark now. Read-only."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "What it's on: one element."
+            },
+            {
+              "name": "mark",
+              "description": "What the mark shows instead: a word, an icon."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "mark",
+              "description": "The mark."
+            },
+            {
+              "name": "label",
+              "description": "The words for screen readers."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--forgo-indicator-bg",
+              "default": "variant and intent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-indicator-border",
+              "default": "variant and intent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-indicator-fg",
+              "default": "variant and intent",
+              "description": ""
+            },
+            {
+              "name": "--forgo-indicator-font-size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-indicator-gap",
+              "default": "2px",
+              "description": "How wide the gap around the mark is."
+            },
+            {
+              "name": "--forgo-indicator-offset",
+              "default": "0px",
+              "description": "How far out from the corner it is, everywhere; negative is further in."
+            },
+            {
+              "name": "--forgo-indicator-pulse",
+              "default": "2s",
+              "description": ""
+            },
+            {
+              "name": "--forgo-indicator-radius",
+              "default": "999px",
+              "description": "The mark's corners, and the gap's: a length."
+            },
+            {
+              "name": "--forgo-indicator-weight",
+              "default": "--forgo-weight-strong",
+              "description": ""
+            },
+            {
+              "name": "--forgo-indicator-z",
+              "default": "1",
+              "description": "Its z-index: 1, so above whatever is beside it."
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "shown",
+              "description": "There's a mark."
+            },
+            {
+              "name": "slot-default",
+              "description": "There's something to mark."
+            },
+            {
+              "name": "slot-mark",
+              "description": "The mark is your own."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "forgo-indicator",
+          "declaration": {
+            "name": "ForgoIndicator",
+            "module": "src/components/indicator/indicator.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/input/input.js",
       "declarations": [
         {
