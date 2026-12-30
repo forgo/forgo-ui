@@ -46,7 +46,7 @@ import { ForgoBase, css, sizeInheritStyles } from '../base.js';
 import { renderIcon } from '../icon/registry.js';
 import { setState } from '../../shared/states.js';
 import { slotText, trackSlots } from '../../shared/slots.js';
-import { text } from '../../shared/look.js';
+import { fieldLabel, text } from '../../shared/look.js';
 import { space, trim } from '../../shared/shape.js';
 import { whenUpgraded } from '../../shared/trigger.js';
 
@@ -58,8 +58,8 @@ const styles = css`
   .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--forgo-form-field-gap, ${space(6)}) var(--forgo-form-field-column-gap, ${space(20)}); }
   .label {
     display: flex; align-items: baseline; gap: ${space(6)}; line-height: round(1.4em, 1px); min-height: round(up, 1.45em, 1px);
-    color: var(--forgo-form-field-label-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
-    font-size: var(--forgo-form-field-label-font-size, inherit); font-weight: var(--forgo-form-field-label-weight, var(--forgo-weight-medium, 500));
+    color: var(--forgo-form-field-label-fg, ${fieldLabel.fg});
+    font-size: var(--forgo-form-field-label-font-size, inherit); font-weight: var(--forgo-form-field-label-weight, ${fieldLabel.weight});
   }
   .name { ${trim()} min-width: 0; overflow-wrap: anywhere; cursor: default; }
   .required { color: ${text('danger')}; margin-inline-start: 0.2em; }

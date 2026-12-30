@@ -17,6 +17,7 @@
  *
  * @tag forgo-menu
  * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'|'left'|'right'} [placement=bottom-end] - Where the menu opens.
+ * @attr {'sm'|'md'|'lg'} size - Size of the entries, and of a trigger that says no size itself (default: the trigger's).
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
@@ -29,7 +30,7 @@
  * @csspart panel - The menu.
  * @csspart item - Each entry.
  */
-import { css, motionStyles } from '../base.js';
+import { css, motionStyles, sizeInheritStyles, sizeStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
@@ -53,7 +54,7 @@ export class ForgoMenu extends HTMLElement {
     this._internals = this.attachInternals();
     /* manual slotting: only the trigger renders; <forgo-menu-item>s are data */
     const root = this.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-    root.adoptedStyleSheets = [motionStyles, hostStyles, popupStyles, menuPanelStyles];
+    root.adoptedStyleSheets = [motionStyles, sizeStyles, sizeInheritStyles, hostStyles, popupStyles, menuPanelStyles];
     root.innerHTML = '<slot></slot><div class="panel" part="panel" role="menu"></div>';
     this._slot = root.querySelector('slot');
     this._panel = root.querySelector('.panel');
@@ -115,9 +116,19 @@ export class ForgoMenu extends HTMLElement {
 
   disconnectedCallback() { this.hide({ restoreFocus: false }); }
 
+  get size() { return this.getAttribute('size'); }
+  set size(v) { if (v == null || v === '') this.removeAttribute('size'); else this.setAttribute('size', v); }
+
+  /* no size of its own: as large as what opens it, wherever that got its size from (its attribute, a toolbar) */
+  _fit() {
+    const from = this.hasAttribute('size') ? null : getComputedStyle(this._trigger);
+    for (const name of ['--_size-h', '--_size-text']) this._panel.style.setProperty(name, from?.getPropertyValue(name) ?? '');
+  }
+
   /** @param {boolean} [focusLast] start on the last item instead of the first */
   show(focusLast) {
     if (!this._built || this.open) return;
+    this._fit();
     this._menu.build(entriesOf(this));
     this._floating.open();
     this._dismiss.enable();

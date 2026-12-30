@@ -21,6 +21,7 @@
  * @attr {number} [months=1] - How many months to show side by side, up to 3; fewer where there's no room.
  * @attr {number} first-day - First weekday, 0 = Sunday … 6 (default from the locale).
  * @attr {string} locale - Month and weekday names (default: page / browser).
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale: a day is as high as a control.
  * @attr {'outline'|'ghost'} [variant=outline] - In a panel, or without one: inside something that has its own.
  * @attr {string} name - Form field name.
  * @attr {boolean} required - Must have a value to submit.
@@ -52,7 +53,7 @@ import { panelPad, space } from '../../shared/shape.js';
 
 const RADIUS = 'var(--forgo-calendar-radius, var(--forgo-radius-panel, 4px))';
 const styles = css`
-  :host { display: block; width: fit-content; max-width: 100%; font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); }
+  :host { display: block; width: fit-content; max-width: 100%; font-size: var(--_size-text, 0.875rem); }
   :host([hidden]) { display: none; }
   .calendar {
     width: fit-content; max-width: 100%; box-sizing: border-box; padding: var(--forgo-calendar-pad, ${panelPad(space(12), RADIUS)});

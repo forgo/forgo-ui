@@ -17,6 +17,7 @@
  *
  * Keys: ↑ ↓ Home End (skip disabled), Enter/Space activate, typing jumps to a
  * label (shared/typeahead), Escape closes (focus back), Tab closes and moves on.
+ * As large as the host's size (base.js sizeStyles), and never less than sm: entries have to be hit.
  * Themed by --forgo-menu-* (one family of variables for every menu).
  */
 import { RovingFocus } from './roving-focus.js';
@@ -46,8 +47,8 @@ export const menuPanelStyles = sheet(`
   .panel.open { display: flex; }
   .forgo-menu-entry {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); flex-shrink: 0;
-    padding: 0 ${panelPad(space(12), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}; height: var(--forgo-menu-item-h, var(--forgo-control-h, 32px));
-    font-size: var(--forgo-menu-font-size, var(--forgo-font-size-sm, max(0.875rem, 14px)));
+    padding: 0 ${panelPad(space(12), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}; height: var(--forgo-menu-item-h, max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px)));
+    font-size: var(--forgo-menu-font-size, max(var(--forgo-font-size-xs, max(0.8125rem, 13px)), var(--_size-text, 0.875rem)));
     color: var(--forgo-menu-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     cursor: pointer; white-space: nowrap; outline: none;
   }
@@ -60,7 +61,7 @@ export const menuPanelStyles = sheet(`
   }
   .forgo-menu-entry-label { ${trim()} line-height: 1.4; min-width: 0; overflow: clip; text-overflow: ellipsis; }
   .forgo-menu-entry-icon { line-height: 0; flex-shrink: 0; }
-  .forgo-menu-entry-icon svg { width: 14px; height: 14px; }
+  .forgo-menu-entry-icon svg { width: 1em; height: 1em; }
   /* an entry with an intent or a color of its own */
   .forgo-menu-entry-colored, .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { color: light-dark(oklch(from var(--_entry) min(l, 0.47) c h), oklch(from var(--_entry) max(l, 0.72) c h)); }
   .forgo-menu-entry-colored:hover, .forgo-menu-entry-colored.active { background: color-mix(in srgb, var(--_entry) 14%, transparent); }

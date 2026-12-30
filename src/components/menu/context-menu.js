@@ -17,6 +17,7 @@
  * @attr {string} for - Id of the target (default: the parent element).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
  * @prop {boolean} open - Open.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size of the entries.
  * @method show(x, y) - Open at a viewport point (default: the target's corner).
  * @method hide() - Close.
  * @event open - Opened (detail { x, y, target }; doesn't bubble).
@@ -24,7 +25,7 @@
  * @csspart panel - The menu.
  * @csspart item - Each entry.
  */
-import { css, motionStyles } from '../base.js';
+import { css, motionStyles, sizeStyles } from '../base.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { virtualAnchor } from '../../shared/positioning.js';
@@ -42,11 +43,14 @@ const hostStyles = css`:host { display: contents; }`;
 export class ForgoContextMenu extends HTMLElement {
   static observedAttributes = ['for'];
 
+  get size() { return this.getAttribute('size'); }
+  set size(v) { if (v == null || v === '') this.removeAttribute('size'); else this.setAttribute('size', v); }
+
   constructor() {
     super();
     cutTextTooltips(this);
     const root = this.attachShadow({ mode: 'open' });
-    root.adoptedStyleSheets = [motionStyles, hostStyles, popupStyles, menuPanelStyles];
+    root.adoptedStyleSheets = [motionStyles, sizeStyles, hostStyles, popupStyles, menuPanelStyles];
     root.innerHTML = '<div class="panel" part="panel" role="menu"></div>';
     this._panel = root.querySelector('.panel');
     this._internals = this.attachInternals();

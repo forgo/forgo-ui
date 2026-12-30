@@ -13,6 +13,10 @@
   - Segmented, copy button and small breadcrumbs had text a step smaller than other controls of their size; now it's the same.
   - Pills in a multiselect and tags, options in a list, a slider's value, hints and errors grow and shrink with the control. So does the text of a card.
   - The type step `body` is 14px, and `small` 13.
+  - **Calendars, menus and file drops have sizes too.** A date picker's calendar and times are as large as its field; `forgo-calendar` and `forgo-file-drop` take
+    `size`. A menu is as large as what opens it, unless it says a `size`, and gives that to a trigger without one; so a small button now opens a small menu.
+    `forgo-context-menu` takes a `size` too; it's `md` without one.
+  - A file drop's title looks as a form field's label does. A theme sets both with `--forgo-field-label-weight` and `--forgo-field-label-fg`.
 - **Text no longer shrinks with the browser's own font size.** Set to 12px, as some people have it, every size came out at 12px in fields that kept their
   height. Now `sm`, `md` and `lg` are at least 13, 14 and 16px; a larger browser font still makes them larger.
 - **Whole pixels:** with any `--forgo-density` and `--forgo-text-scale`, text and spaces are whole pixels and controls an even number.
