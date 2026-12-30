@@ -10,10 +10,10 @@ suite('shared/options', ({ test }) => {
       <optgroup><option value="d"></option></optgroup>
     </div>`);
     await expect(() => readOptions(host).map(({ el, ...o }) => o)).toEqual([
-      { value: 'a', label: 'Apple pie', disabled: false, selected: false, description: '', keywords: '', intent: '', color: '', group: '' },
-      { value: 'b', label: 'Banana', disabled: false, selected: true, description: '', keywords: '', intent: '', color: '', group: '' },
-      { value: 'Cherry', label: 'Cherry', disabled: true, selected: false, description: 'Out of season', keywords: '', intent: '', color: '', group: '' },
-      { value: 'd', label: 'd', disabled: false, selected: false, description: '', keywords: '', intent: '', color: '', group: '' },
+      { value: 'a', label: 'Apple pie', disabled: false, selected: false, description: '', keywords: '', intent: '', color: '', icon: '', group: '' },
+      { value: 'b', label: 'Banana', disabled: false, selected: true, description: '', keywords: '', intent: '', color: '', icon: '', group: '' },
+      { value: 'Cherry', label: 'Cherry', disabled: true, selected: false, description: 'Out of season', keywords: '', intent: '', color: '', icon: '', group: '' },
+      { value: 'd', label: 'd', disabled: false, selected: false, description: '', keywords: '', intent: '', color: '', icon: '', group: '' },
     ]);
     await expect(() => readOptions(host, { direct: true }).length).toBe(3);
   });

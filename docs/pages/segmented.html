@@ -63,6 +63,40 @@
 </forgo-segmented>
       </template>
     </div>
+    <div class="recipe">
+      <h3>With icons</h3>
+      <p>
+        Give an <code>&lt;option&gt;</code> an <code>icon</code>. <code>icons="right"</code> puts it after the words, and <code>icons="only"</code> leaves them out
+        where there’s little room. The words are still the option’s name: rest on an icon to see it, and screen readers hear it.
+      </p>
+      <template>
+<style>
+  .views { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+</style>
+<div class="views">
+  <forgo-segmented aria-label="Show as" value="list">
+    <option value="list" icon="menu">List</option>
+    <option value="days" icon="calendar">Calendar</option>
+  </forgo-segmented>
+  <forgo-segmented icons="right" aria-label="Order" value="new">
+    <option value="new" icon="arrow-down">Newest</option>
+    <option value="old" icon="arrow-up">Oldest</option>
+  </forgo-segmented>
+  <forgo-segmented icons="only" aria-label="Light or dark" value="system">
+    <option value="light" icon="sun">Light</option>
+    <option value="dark" icon="moon">Dark</option>
+    <option value="system" icon="monitor">As your device</option>
+  </forgo-segmented>
+</div>
+<script type="module">
+  import 'forgo-ui/icons/arrow-down.js';
+  import 'forgo-ui/icons/arrow-up.js';
+  import 'forgo-ui/icons/sun.js';
+  import 'forgo-ui/icons/moon.js';
+  import 'forgo-ui/icons/monitor.js';
+</script>
+      </template>
+    </div>
   </section>
 
   <section id="theming">

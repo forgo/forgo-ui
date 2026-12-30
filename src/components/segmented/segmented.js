@@ -7,18 +7,24 @@
  *     <option value="m" selected>Medium</option>
  *     <option value="l" disabled>Large</option>
  *   </forgo-segmented>
+ *   <forgo-segmented icons="only" aria-label="View">
+ *     <option value="list" icon="menu">List</option>
+ *     <option value="days" icon="calendar">Calendar</option>
+ *   </forgo-segmented>
  *
  * One Tab stop (the checked option); arrows move *and* select, wrapping and
  * skipping disabled options (mirrored in RTL); Home/End jump. Options come from
- * <option> children or `values`, and stay live.
+ * <option> children or `values`, and stay live. An option can have an `icon`. With icons only,
+ * its words are still its name: a tooltip shows them, and screen readers hear them.
  *
  * @tag forgo-segmented
  * @attr {string} values - Options as a comma list (when there are no <option> children).
  * @attr {string} value - The selected value.
+ * @attr {'left'|'right'|'only'} [icons=left] - Where an option's `icon` is: before its words, after them, or instead of them.
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
- * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @attr {boolean} no-tooltip - No tooltip, neither when text is cut off nor on an icon by itself.
  * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
  * @prop {string} error - The message on show, from the attribute or setError().
  * @method setError(message) - The same from a script, until clearError().
@@ -30,6 +36,7 @@
  * @csspart error - The message.
  * @csspart group - The button group.
  * @csspart option - Each option.
+ * @csspart icon - An option's icon.
  */
 import { css, isDisabled, syncLabel } from '../base.js';
 import { FormControl } from '../form-control.js';
@@ -37,8 +44,9 @@ import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions, splitList } from '../../shared/options.js';
 import { focusRing, rest, shadow } from '../../shared/look.js';
-import { trim, within } from '../../shared/shape.js';
-import { cutTextTooltips } from '../../shared/cut-text.js';
+import { space, trim, within } from '../../shared/shape.js';
+import { cutTextTooltips, nameTooltip } from '../../shared/cut-text.js';
+import { drawIcon } from '../icon/draw.js';
 
 const styles = css`
   :host {
@@ -61,6 +69,7 @@ const styles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: var(--forgo-segmented-icon-gap, ${space(6)});
     padding: 0 var(--forgo-segmented-pad-x, var(--_size-pad, 12px));
     border: none;
     border-radius: ${within('2px', 'var(--forgo-segmented-radius, var(--forgo-radius-control, 4px))')};
@@ -77,6 +86,11 @@ const styles = css`
   }
   /* taller than the letters, or the tails of g, p, y are cut */
   .label { ${trim()} line-height: 1.4; min-width: 0; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+  .icon { display: inline-flex; flex: none; }
+  .icon svg { display: block; width: var(--_size-glyph, 16px); height: var(--_size-glyph, 16px); }
+  :host([icons="right"]) .icon { order: 1; }
+  /* a square, near enough, that's easy to hit */
+  button.bare { padding: 0; min-width: calc(var(--forgo-segmented-h, var(--_size-h, 32px)) - 2px); }
   button:hover {
     color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
   }
@@ -95,7 +109,7 @@ const styles = css`
 `;
 
 export class ForgoSegmented extends FormControl {
-  static observedAttributes = ['disabled', 'aria-label', 'value', 'values'];
+  static observedAttributes = ['disabled', 'aria-label', 'value', 'values', 'icons'];
 
   constructor() {
     super();
@@ -138,7 +152,18 @@ export class ForgoSegmented extends FormControl {
       btn.type = 'button';
       btn.setAttribute('role', 'radio');
       btn.setAttribute('part', 'option');
-      btn.append(Object.assign(document.createElement('span'), { className: 'label', textContent: opt.label }));
+      if (opt.icon) {
+        const icon = Object.assign(document.createElement('span'), { className: 'icon' });
+        icon.setAttribute('part', 'icon');
+        icon.setAttribute('aria-hidden', 'true');
+        drawIcon(icon, opt.icon);
+        btn.append(icon);
+      }
+      if (opt.icon && this.getAttribute('icons') === 'only') {
+        btn.classList.add('bare');
+        btn.setAttribute('aria-label', opt.label);
+        nameTooltip(btn, () => opt.label);
+      } else btn.append(Object.assign(document.createElement('span'), { className: 'label', textContent: opt.label }));
       btn.disabled = !!opt.disabled;
       btn.addEventListener('click', () => this._select(opt.value, true));
       this._wrap.appendChild(btn);
@@ -152,7 +177,7 @@ export class ForgoSegmented extends FormControl {
   attributeChangedCallback(name, _old, val) {
     if (!this._built) return;
     if (name === 'value') { this.value = val ?? ''; return; }
-    if (name === 'values') { this._renderOptions(); this._sync(); return; }
+    if (name === 'values' || name === 'icons') { this._renderOptions(); this._sync(); return; }
     this._sync();
   }
 

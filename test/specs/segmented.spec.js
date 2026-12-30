@@ -10,7 +10,7 @@ const markup = attrs => `<forgo-segmented ${attrs}></forgo-segmented>`;
 const SML = 'values="S,M,L" value="M"';
 
 suite('forgo-segmented', api => {
-  const { test } = api;
+  const { test, each } = api;
   upgradeContract(api, { cls: ForgoSegmented, props: { value: 'b' }, read: el => el.value, attrs: { 'aria-label': 'S' }, html: '<option value="a">A</option><option value="b">B</option>' });
 
   disabledContract(api, {
@@ -123,5 +123,37 @@ suite('forgo-segmented', api => {
     const host = await mount('<forgo-segmented aria-label="S" values="A,B" value="A"></forgo-segmented>');
     host.setAttribute('values', 'A,B,C');
     await expect(() => [...host.shadowRoot.querySelectorAll('[role=radio]')].map(b => b.textContent)).toEqual(['A', 'B', 'C']);
+  });
+
+  const ICONS = '<option value="a" icon="menu">List</option><option value="b" icon="calendar">Calendar</option><option value="c">Words</option>';
+  const buttons = h => [...h.shadowRoot.querySelectorAll('[role=radio]')];
+  test('icons: before the words, after them, or instead of them; live', async ({ mount, expect }) => {
+    const h = await mount(`<forgo-segmented aria-label="View" value="a">${ICONS}</forgo-segmented>`);
+    const side = () => { const [b] = buttons(h), i = b.querySelector('.icon').getBoundingClientRect(), l = b.querySelector('.label').getBoundingClientRect(); return i.right <= l.left ? 'left' : i.left >= l.right ? 'right' : 'over'; };
+    await expect(side).toBe('left');
+    h.setAttribute('icons', 'right');
+    await expect(side).toBe('right');
+    h.setAttribute('icons', 'only');
+    await expect(() => buttons(h).map(b => [b.textContent, b.getAttribute('aria-label'), !!b.querySelector('svg')])).toEqual([['', 'List', true], ['', 'Calendar', true], ['Words', null, false]]);
+    await expect(h).toHaveNoA11yViolations();
+    h.querySelector('option').setAttribute('icon', 'star');
+    await expect(() => buttons(h)[0].querySelector('svg').innerHTML.includes('m12 2.5')).toBe(true);
+    h.removeAttribute('icons');
+    await expect(() => buttons(h).map(b => b.textContent)).toEqual(['List', 'Calendar', 'Words']);
+  });
+
+  each(['sm', 'md', 'lg'].map(size => ({ size })), r => `icons only, ${r.size}: as high as with words, and about square`, async ({ mount, expect }, { size }) => {
+    const box = await mount(`<div><forgo-segmented size="${size}" aria-label="A" values="A,B"></forgo-segmented><forgo-segmented size="${size}" icons="only" aria-label="B">${ICONS}</forgo-segmented></div>`), [words, only] = box.children;
+    await expect(() => words.getBoundingClientRect().height).toBe(only.getBoundingClientRect().height);
+    const r = buttons(only)[0].getBoundingClientRect();
+    await expect(Math.abs(r.width - r.height) <= 4 && r.width >= 24).toBe(true);
+  });
+
+  test('icons only: a tooltip says which it is, for the pointer and the keyboard; no-tooltip takes it away', async ({ mount, user, expect }) => {
+    const h = await mount(`<forgo-segmented icons="only" aria-label="View" value="a">${ICONS}</forgo-segmented>`), tip = () => [...document.querySelectorAll('body > *')].map(n => n.shadowRoot?.querySelector('.tip.open')?.textContent).find(Boolean) ?? '';
+    await user.hover(() => buttons(h)[1]);
+    await expect(tip, { timeout: 3000 }).toBe('Calendar');
+    await user.press('Escape');
+    await expect(tip).toBe('');
   });
 });

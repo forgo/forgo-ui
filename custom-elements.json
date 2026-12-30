@@ -11589,7 +11589,7 @@
           "tagName": "forgo-segmented",
           "customElement": true,
           "summary": "A segmented button control (WAI-ARIA radio group).",
-          "description": "<forgo-segmented values=\"Public,Confidential\" value=\"Public\" aria-label=\"Visibility\"></forgo-segmented>\n  <forgo-segmented name=\"size\" aria-label=\"Size\">\n    <option value=\"s\">Small</option>\n    <option value=\"m\" selected>Medium</option>\n    <option value=\"l\" disabled>Large</option>\n  </forgo-segmented>\n\nOne Tab stop (the checked option); arrows move *and* select, wrapping and\nskipping disabled options (mirrored in RTL); Home/End jump. Options come from\n<option> children or `values`, and stay live.",
+          "description": "<forgo-segmented values=\"Public,Confidential\" value=\"Public\" aria-label=\"Visibility\"></forgo-segmented>\n  <forgo-segmented name=\"size\" aria-label=\"Size\">\n    <option value=\"s\">Small</option>\n    <option value=\"m\" selected>Medium</option>\n    <option value=\"l\" disabled>Large</option>\n  </forgo-segmented>\n  <forgo-segmented icons=\"only\" aria-label=\"View\">\n    <option value=\"list\" icon=\"menu\">List</option>\n    <option value=\"days\" icon=\"calendar\">Calendar</option>\n  </forgo-segmented>\n\nOne Tab stop (the checked option); arrows move *and* select, wrapping and\nskipping disabled options (mirrored in RTL); Home/End jump. Options come from\n<option> children or `values`, and stay live. An option can have an `icon`. With icons only,\nits words are still its name: a tooltip shows them, and screen readers hear them.",
           "attributes": [
             {
               "name": "values",
@@ -11604,6 +11604,14 @@
                 "text": "string"
               },
               "description": "The selected value."
+            },
+            {
+              "name": "icons",
+              "type": {
+                "text": "'left'|'right'|'only'"
+              },
+              "default": "left",
+              "description": "Where an option's `icon` is: before its words, after them, or instead of them."
             },
             {
               "name": "size",
@@ -11632,7 +11640,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "No tooltip when text is cut off."
+              "description": "No tooltip, neither when text is cut off nor on an icon by itself."
             },
             {
               "name": "error",
@@ -11703,6 +11711,10 @@
             {
               "name": "option",
               "description": "Each option."
+            },
+            {
+              "name": "icon",
+              "description": "An option's icon."
             }
           ],
           "cssProperties": [
@@ -11739,6 +11751,11 @@
             {
               "name": "--forgo-segmented-h",
               "default": "size",
+              "description": ""
+            },
+            {
+              "name": "--forgo-segmented-icon-gap",
+              "default": "6px",
               "description": ""
             },
             {
