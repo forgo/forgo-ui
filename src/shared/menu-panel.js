@@ -7,7 +7,7 @@
  *   new MenuPanel(panel, {
  *     onActivate(item),               an entry was chosen (item = the source element)
  *     onClose({ restoreFocus }),      Escape / Tab asked to close
- *     renderIcon(name),               optional: SVG markup for an item's `icon`
+ *     drawIcon(element, name),        optional: puts an item's `icon` in the element
  *   })
  *     .build(items)                  entries from source elements: text = label,
  *                                    [disabled], intent="danger", icon="…";
@@ -79,12 +79,12 @@ function entryColor(item) {
 const isDisabledEntry = el => el.getAttribute('aria-disabled') === 'true';
 
 export class MenuPanel {
-  constructor(panel, { onActivate, onClose, renderIcon } = {}) {
+  constructor(panel, { onActivate, onClose, drawIcon } = {}) {
     this.panel = panel;
     panel.tabIndex = -1;                 // long, it scrolls, and a box that scrolls would be a Tab stop of its own
     this.entries = [];
     this._onActivate = onActivate;
-    this._renderIcon = renderIcon;
+    this._drawIcon = drawIcon;
     this._ta = new Typeahead();
     this._roving = new RovingFocus({
       getItems: () => this.entries,
@@ -125,10 +125,10 @@ export class MenuPanel {
       const color = entryColor(item);
       if (color) { entry.classList.add('forgo-menu-entry-colored'); entry.style.setProperty('--_entry', color); }
       const iconName = item.getAttribute('icon');
-      if (iconName && this._renderIcon) {
+      if (iconName && this._drawIcon) {
         const icon = document.createElement('span');
         icon.className = 'forgo-menu-entry-icon';
-        icon.innerHTML = this._renderIcon(iconName); // tenet-ok: the owner's registry SVG
+        this._drawIcon(icon, iconName);
         entry.appendChild(icon);
       }
       const label = document.createElement('span');

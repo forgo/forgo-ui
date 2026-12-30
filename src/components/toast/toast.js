@@ -39,6 +39,7 @@
  * @csspart close - The × button.
  */
 import { ForgoBase, css } from '../base.js';
+import { drawIcon } from '../icon/draw.js';
 import { renderIcon } from '../icon/registry.js';
 import { acceptCommands } from '../../shared/commands.js';
 import { flatAncestors } from '../../shared/flat-tree.js';
@@ -123,7 +124,7 @@ class Message {
     if (said != null) this._text.textContent = said;
     this._heading.textContent = o.heading ?? '';
     this.element.className = `toast ${intent}`;
-    if (o.loading) this._icon.replaceChildren(Object.assign(document.createElement('span'), { className: 'ring' })); else this._icon.innerHTML = icon ? renderIcon(icon) : ''; // tenet-ok: registry SVG
+    if (o.loading) this._icon.replaceChildren(Object.assign(document.createElement('span'), { className: 'ring' })); else drawIcon(this._icon, icon);
     this._action.replaceChildren(Object.assign(document.createElement('span'), { textContent: o.action ?? '' }));
     this._action.hidden = !o.action;
     this.urgent = intent === 'danger' || intent === 'warn';

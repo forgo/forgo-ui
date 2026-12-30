@@ -65,6 +65,7 @@
  * @cssstate slot-footer - It has a footer.
  */
 import { ForgoBase, css } from '../base.js';
+import { drawIcon } from '../icon/draw.js';
 import { renderIcon } from '../icon/registry.js';
 import { popupApi, openAttribute, openOnConnect } from '../../shared/popup.js';
 import { readOptions, observeOptions } from '../../shared/options.js';
@@ -339,7 +340,7 @@ export class ForgoCommand extends ForgoBase {
     row.setAttribute('role', 'option');
     if (option.disabled) row.setAttribute('aria-disabled', 'true');
     const span = name => Object.assign(document.createElement('span'), { className: name });
-    if (this._icons) { const icon = span('icon'); icon.setAttribute('part', 'icon'); icon.setAttribute('aria-hidden', 'true'); if (option.icon) icon.innerHTML = renderIcon(option.icon); row.append(icon); } // tenet-ok: registry SVG
+    if (this._icons) { const icon = span('icon'); icon.setAttribute('part', 'icon'); icon.setAttribute('aria-hidden', 'true'); if (option.icon) drawIcon(icon, option.icon); row.append(icon); }
     row.append(matchContent(option.label, matchRange(option.label, query)));
     if (option.description) {
       const more = Object.assign(span('description'), { textContent: option.description });

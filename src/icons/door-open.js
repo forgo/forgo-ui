@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M10 21H2"/><path d="M10 3H7a2 2 0 0 0-2 2v16"/><path d="M14 12h.01"/><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z"/><path d="M22 21h-3"/>';
+addIcons({ 'door-open': drawing });
+export default drawing;

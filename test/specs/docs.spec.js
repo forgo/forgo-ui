@@ -435,6 +435,36 @@ suite('docs', ({ test, each }) => {
     await expect(win.scrollY).toBe(0);
   });
 
+  test('icon browser: finds one, gives its code, goes through them with the arrows, and its search stays in sight', async ({ mount, expect }) => {
+    const { doc, win } = await page(mount, 'icon-browser');
+    const grid = () => doc.querySelectorAll('.finder-grid forgo-button');
+    await expect(() => grid().length > 100, { timeout: 15000 }).toBe(true);
+    const search = doc.querySelector('[slot=main-header] forgo-input');
+    const top = search.getBoundingClientRect().top, scroller = doc.getElementById('shell').scrollerOf('main');
+    scroller.scrollTop = 900;
+    await expect([scroller.scrollTop, search.getBoundingClientRect().top]).toEqual([900, top]);
+    await expect(doc.querySelector('.doc-toc')).toBe(null);
+    search.value = 'rocket';
+    search.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await expect(() => grid()[0].dataset.name).toBe('rocket');
+    await expect(() => grid().length < 40).toBe(true);
+    grid()[0].click();
+    const sheet = doc.querySelector('.finder-sheet');
+    await expect(() => sheet.open).toBe(true);
+    await expect(sheet.querySelector('forgo-code').code).toContain("import 'forgo-ui/icons/rocket.js';");
+    await expect(grid()[0].variant).toBe('soft');
+    sheet.hide();
+    await expect(() => grid()[0].variant).toBe('ghost');
+    grid()[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    const stops = () => [...grid()].map((b, i) => [b.shadowRoot.querySelector('button').tabIndex, i]).filter(([t]) => t === 0).map(([, i]) => i);
+    await expect(stops).toEqual([grid().length - 1]);
+    search.value = 'qqqzz';
+    search.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await expect(() => doc.querySelector('#icon-finder forgo-empty').hidden).toBe(false);
+    [...doc.querySelectorAll('.showcase-nav a')].find(a => a.search === '?name=icons').click();
+    await expect(() => [doc.querySelectorAll('h1').length, !!doc.querySelector('[slot=main-header]'), doc.querySelectorAll('.doc-toc a').length]).toEqual([1, false, 2]);
+  });
+
   test('sizes page: has every control of the shared scale, and in each size they are all one height', async ({ mount, expect }) => {
     const { doc, win } = await page(mount, 'sizes');
     const all = [...doc.querySelectorAll('.line > *')], which = doc.getElementById('which');
@@ -504,10 +534,15 @@ suite('docs', ({ test, each }) => {
   });
 
   test('component page: an example’s script runs once', async ({ mount, expect }) => {
-    const { doc } = await page(mount, 'icon');
-    const names = () => [...doc.querySelectorAll('.icons button')].map(b => b.textContent);
-    await expect(() => names().length > 20).toBe(true);
-    await expect(() => names().length - new Set(names()).size).toBe(0);
+    const { doc } = await page(mount, 'icons');
+    const input = doc.getElementById('wanted'), box = doc.getElementById('found');
+    await expect(() => box.children.length).toBe(8);
+    let drawn = 0;
+    const seen = new (doc.defaultView.MutationObserver)(all => { drawn += all.length; });
+    seen.observe(box, { childList: true });
+    input.dispatchEvent(new doc.defaultView.Event('input'));
+    await expect(() => drawn).toBe(1);                 // one listener, so one script
+    seen.disconnect();
   });
 
   test('component page: the code shown is what runs (form, custom rows, server options), and looks swap their CSS', async ({ mount, expect }) => {

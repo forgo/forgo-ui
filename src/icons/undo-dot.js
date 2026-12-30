@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M21 17a9 9 0 0 0-15-6.7L3 13"/><path d="M3 7v6h6"/><circle cx="12" cy="17" r="1"/>';
+addIcons({ 'undo-dot': drawing });
+export default drawing;

@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M10 20v2"/><path d="M10 2v2"/><path d="M14 20v2"/><path d="M14 2v2"/><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>';
+addIcons({ 'bitcoin': drawing });
+export default drawing;

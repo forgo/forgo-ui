@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<circle cx="12" cy="12" r="10"/><path d="M10 16h.01"/><path d="M13 13h.01"/><path d="M14 17h.01"/><path d="M16 10h.01"/><path d="M17 14h.01"/>';
+addIcons({ 'golf-ball': drawing });
+export default drawing;

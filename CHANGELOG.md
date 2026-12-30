@@ -44,7 +44,13 @@
   - `forgo-input` draws its box inside itself now, as the other fields do. If you set a border, height or background **on the element** with CSS of your own,
     use `--forgo-input-border`, `-h` and `-bg`.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
-- Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
+- **Icons: all of Lucide's, more than two thousand.** Each is a file of its own, so a page loads only what it imports: `import 'forgo-ui/icons/rocket.js'`, and
+  `name="rocket"` or `icon="rocket"` works everywhere. The docs have an icon browser to find them, by name, category and what they're for.
+  - `icons/auto.js`: import it once, and any name loads its icon the first time it's shown.
+  - `addIcons({ sun: '…' })` adds your own, `loadIcons(name => …)` gets them from somewhere else. An icon that comes after the element
+    that wants it shows then, in the room that was kept for it. It never did before. An unknown name keeps that room too.
+  - `icons/find.js` searches them, for a picker of your own; `icons/all.js` has every drawing at once.
+  - Those built in keep their names. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 
 ## 0.4.0-rc.4
 

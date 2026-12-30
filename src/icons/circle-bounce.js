@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M2 13c2.5.5 5 4 5 8 0-2.16 1.813-7.536 6-11.293"/><circle cx="19" cy="6" r="3"/>';
+addIcons({ 'circle-bounce': drawing });
+export default drawing;

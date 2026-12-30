@@ -12,14 +12,14 @@ custom properties.
    platform APIs.
 2. **Buildless.** Files in `src/` are what ships. Imports are relative paths with
    a `.js` extension — never bare specifiers. No transpile, no generated code in
-   `src/`. Data alone may be written by a script (`shared/phone-plans.js`, `phone-rules.js`): the script is in `scripts/`, runs by hand and
+   `src/`. Data alone may be written by a script (`shared/phone-plans.js`, `phone-rules.js`, `icons/`): the script is in `scripts/`, runs by hand and
    rarely, the file says where the data is from, its license is beside it, and nothing is ever fetched at runtime.
 3. **Standalone components.** A component may import `src/components/base.js`, its own folder and `src/shared/*`, never a file of another
    component that defines an element, not even later with `import()`: import one and you get only that one, copy its folder with the
    shared files and it works, and any part can be swapped for your own. Components that need each other meet through a **contract** in
    `src/shared` (a form field: `fields.js`; a button's command: `commands.js`). Only **starting points** (`src/index.js`, `src/fields.js`)
    name several components, and nothing in `components/` or `shared/` imports one. (Helpers that define no element may be shared: the icon
-   `registry.js`, `form-control.js`, `listbox.js` / `combo-helpers.js` / `pills.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
+   `registry.js` / `draw.js`, `form-control.js`, `listbox.js` / `combo-helpers.js` / `pills.js`, `menu-item.js`, `links.js`, `color-panel.js` / `color-host.js`.)
 4. **Shadow DOM everywhere.** Every custom element uses `createShadow()` (or
    `attachShadow`); body-appended floating panels use `panelHost()`. No global
    component stylesheet. Two exceptions: `forgo-prose` and `forgo-table` style your own HTML, which shadow DOM can't
@@ -134,6 +134,7 @@ src/components/form-control.js  FormControl: internals, validity, `error` (share
 src/components/base.js     css``, esc, ForgoBase, baseSheets (tokens, sizes,
                            disabled, .sr utility, reduced motion), syncLabel/labelText, panelHost
 src/components/<name>/     one folder per component
+src/icons/                 Lucide's icons, a file each (written by scripts/build-icons.mjs), and by hand auto.js and find.js
 src/shared/                behaviour shared across components — each with a spec:
                            positioning, floating-/dismiss-controller, trigger, tabbables,
                            roving-focus, list-keys, radio-keys, key-owner, range-keys,
@@ -153,7 +154,7 @@ docs/                      (the top bar's look switch dresses every page in them
                            pages/<x>.html (list: nav.js; hooks: component.js) and runs the code it displays
 test/harness/              zero-dep test harness (runner, drivers, expect, a11y, conformance)
 test/specs/<name>.spec.js  one spec per component
-scripts/                   lint-tokens.mjs, check-tenets.mjs, check-size.mjs, build-manifest.mjs, build-looks.mjs
+scripts/                   lint-tokens.mjs, check-tenets.mjs, check-size.mjs, build-manifest.mjs, build-looks.mjs, build-icons.mjs
 custom-elements.json       the API (generated from the JSDoc headers; drives the docs)
 ```
 

@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M12 6v6l2.422 1.211"/><path d="m18 21-3-3"/><path d="m21 18-3 3v-6"/><path d="M21.83 13.849a10 10 0 1 0-8.565 8.073"/>';
+addIcons({ 'clock-arrow-down': drawing });
+export default drawing;

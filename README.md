@@ -173,7 +173,7 @@ A name after "with" is a part that goes inside.
 | Status | `forgo-alert` `forgo-badge` `forgo-empty` |
 | Waiting and measuring | `forgo-spinner` `forgo-skeleton` `forgo-progress` and `forgo-meter`, both with `forgo-level` |
 | Code | `forgo-code` `forgo-code-editor` `forgo-copy-button` |
-| Small things | `forgo-icon` `forgo-kbd` |
+| Small things | `forgo-icon` (over 2,000 icons, each loaded only if you use it) `forgo-kbd` |
 
 **Navigation**
 
@@ -222,4 +222,4 @@ Used by [forgo-auth](https://github.com/forgo/forgo/tree/main/products/auth), a 
 
 ## License
 
-[MIT](LICENSE). Two things come from others, with their open licenses beside them: the fonts in [`theme/fonts/`](theme/fonts), and most of the icons, which are [Lucide](https://lucide.dev)'s ([license](src/components/icon/LICENSE-lucide.txt)).
+[MIT](LICENSE). Two things come from others, with their open licenses beside them: the fonts in [`theme/fonts/`](theme/fonts), and the icons, most of them [Lucide](https://lucide.dev)'s ([license](src/icons/LICENSE-lucide.txt)).

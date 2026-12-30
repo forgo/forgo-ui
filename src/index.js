@@ -87,6 +87,7 @@ export { ForgoToast } from './components/toast/toast.js';
 export { ForgoTable } from './components/table/table.js';
 export { useFields } from './shared/fields.js';
 export { renderIcon } from './components/icon/registry.js';
+export { addIcons, loadIcons, drawIcon } from './components/icon/draw.js';
 export { cutTextTooltips } from './shared/cut-text.js';
 export { esc } from './shared/escape.js';
 export { position, autoUpdate, floatingParent, scrollParents } from './shared/positioning.js';

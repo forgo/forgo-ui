@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M16 4h2a2 2 0 0 1 2 2v2.512"/><path d="M17 15.5v1.7l1 .625"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.516"/><circle cx="17" cy="17" r="5"/><rect x="8" y="2" width="8" height="4" rx="1"/>';
+addIcons({ 'clipboard-clock': drawing });
+export default drawing;

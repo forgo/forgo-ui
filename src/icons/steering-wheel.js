@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M10.07 11.483 2.341 9.412"/><path d="M12 22v-8"/><path d="m13.933 11.483 7.728-2.071"/><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/>';
+addIcons({ 'steering-wheel': drawing });
+export default drawing;

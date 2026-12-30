@@ -40,7 +40,7 @@
  */
 import { ForgoBase, css } from '../base.js';
 import { syncLink } from '../../shared/link.js';
-import { renderIcon } from '../icon/registry.js';
+import { drawIcon } from '../icon/draw.js';
 import { INTENTS, focusRing, own, rest } from '../../shared/look.js';
 import { button } from '../../shared/kinds.js';
 import { commandProperties, invoker } from '../../shared/commands.js';
@@ -125,7 +125,7 @@ export class ForgoAvatar extends ForgoBase {
 
   _sync() {
     const name = (this.getAttribute('name') || '').trim(), icon = this.getAttribute('icon'), own = this.getAttribute('initials') ?? initials(name), status = this.getAttribute('status');
-    if (icon || !own) this._letters.innerHTML = renderIcon(icon || 'user'); else this._letters.textContent = own; // tenet-ok: registry SVG
+    if (icon || !own) drawIcon(this._letters, icon || 'user'); else this._letters.textContent = own;
     this._box.style.setProperty('--_hue', String(hueOf(name)));
     const color = this.getAttribute('color'), set = (k, v) => (v ? this._box.style.setProperty(k, v) : this._box.style.removeProperty(k)), ok = color && CSS.supports('color', color);
     set('--_own', ok ? color : '');

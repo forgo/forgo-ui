@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M11 10h8"/><path d="M11 14h8"/><path d="M17 20V10a6 6 0 0 0-12 0"/>';
+addIcons({ 'armenian-dram': drawing });
+export default drawing;

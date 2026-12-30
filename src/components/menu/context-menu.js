@@ -32,7 +32,7 @@ import { virtualAnchor } from '../../shared/positioning.js';
 import { focusIsWithin } from '../../shared/trigger.js';
 import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
 import { ensureMenuItem, chooseItem, entriesOf } from './menu-item.js';
-import { renderIcon } from '../icon/registry.js';
+import { drawIcon } from '../icon/draw.js';
 import { popupApi, popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -55,7 +55,7 @@ export class ForgoContextMenu extends HTMLElement {
     this._panel = root.querySelector('.panel');
     this._internals = this.attachInternals();
     this._menu = new MenuPanel(this._panel, {
-      renderIcon,
+      drawIcon,
       onActivate: item => {
         this.hide({ restoreFocus: true });
         chooseItem(item);

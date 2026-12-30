@@ -1,5 +1,5 @@
 /**
- * An SVG icon from the built-in registry.
+ * An icon by its name: one that's built in, one of Lucide's (icons/<name>.js, or icons/auto.js for all), or your own (addIcons).
  *
  *   <forgo-icon name="check"></forgo-icon>
  *   <forgo-icon name="pencil" size="lg"></forgo-icon>
@@ -10,14 +10,14 @@
  * `label` is set (then role="img" with that name, via ElementInternals).
  *
  * @tag forgo-icon
- * @attr {string} name - Registered icon name.
+ * @attr {string} name - Which icon. One that's added later shows then, and its place is kept.
  * @attr {'xs'|'sm'|'md'|'lg'} [size=md] - Glyph size.
  * @attr {'cover'|'contain'|'fill'} fit - Size to the parent's font (1em square).
  * @attr {boolean} filled - Its shapes filled with its color, for one that's on: a star, a folder.
  * @attr {string} label - Makes it meaningful: role="img" with this name.
  */
 import { ForgoBase, css } from '../base.js';
-import { renderIcon } from './registry.js';
+import { drawIcon } from './draw.js';
 
 const styles = css`
   :host {
@@ -74,7 +74,7 @@ export class ForgoIcon extends ForgoBase {
     const label = this.getAttribute('label');
     this._internals.role = label ? 'img' : 'presentation';
     this._internals.ariaLabel = label || null;
-    this.shadowRoot.innerHTML = renderIcon(this.getAttribute('name') || ''); // tenet-ok: registry SVG
+    drawIcon(this.shadowRoot, this.getAttribute('name'));
     if (this.hasAttribute('fit')) {
       const svg = this.shadowRoot.querySelector('svg');
       if (svg) {

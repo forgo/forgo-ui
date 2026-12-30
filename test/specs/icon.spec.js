@@ -15,9 +15,10 @@ suite('forgo-icon', ({ test }) => {
     await expect(() => [...wrap.querySelectorAll('forgo-icon')].map(i => Math.round(i.getBoundingClientRect().width))).toEqual([12, 14, 16, 20]);
   });
 
-  test('unknown names render nothing (no throw)', async ({ mount, expect }) => {
+  test('an unknown name keeps its room and draws nothing', async ({ mount, expect }) => {
     const host = await mount('<forgo-icon name="no-such-icon"></forgo-icon>');
-    await expect(() => svg(host)).toBe(null);
+    await expect(() => svg(host).childElementCount).toBe(0);
+    await expect(() => Math.round(host.getBoundingClientRect().width)).toBe(16);
   });
 
   test('decorative by default: hidden from assistive tech', async ({ mount, expect }) => {

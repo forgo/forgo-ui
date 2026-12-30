@@ -7149,7 +7149,7 @@
           "name": "ForgoIcon",
           "tagName": "forgo-icon",
           "customElement": true,
-          "summary": "An SVG icon from the built-in registry.",
+          "summary": "An icon by its name: one that's built in, one of Lucide's (icons/<name>.js, or icons/auto.js for all), or your own (addIcons).",
           "description": "<forgo-icon name=\"check\"></forgo-icon>\n  <forgo-icon name=\"pencil\" size=\"lg\"></forgo-icon>\n  <forgo-icon name=\"trash\" fit></forgo-icon>      (follows the parent's font size)\n\nSizes follow the glyph scale (xs 12 · sm 14 · md 16 · lg 20); inside a sized\nbutton or toolbar an unsized icon takes the container's size. Decorative unless\n`label` is set (then role=\"img\" with that name, via ElementInternals).",
           "attributes": [
             {
@@ -7157,7 +7157,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Registered icon name."
+              "description": "Which icon. One that's added later shows then, and its place is kept."
             },
             {
               "name": "size",

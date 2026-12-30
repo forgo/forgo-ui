@@ -18,7 +18,7 @@
  * @cssstate slot-heading - The heading is slotted.
  */
 import { ForgoBase, css } from '../base.js';
-import { renderIcon } from '../icon/registry.js';
+import { drawIcon } from '../icon/draw.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 import { setState } from '../../shared/states.js';
 import { trackSlots } from '../../shared/slots.js';
@@ -117,7 +117,7 @@ export class ForgoStep extends ForgoBase {
     step.classList.toggle('column', !row);
     this._name();
     const shows = error ? '!' : state === 'done' ? 'check' : icon || String(number);
-    if (shows === 'check' || (icon && !error && state !== 'done')) mark.innerHTML = renderIcon(shows); else mark.replaceChildren(Object.assign(document.createElement('span'), { textContent: shows })); // tenet-ok: registry SVG
+    if (shows === 'check' || (icon && !error && state !== 'done')) drawIcon(mark, shows); else mark.replaceChildren(Object.assign(document.createElement('span'), { textContent: shows }));
     said.textContent = error ? 'Needs another look: ' : SAID[state];
     const name = this.getAttribute('heading') || '';
     if (!slot.assignedNodes().length && slot.textContent !== name) slot.textContent = name;

@@ -1,34 +1,11 @@
-<article data-tags="forgo-icon" data-related="icon-button button">
+<article data-tags="forgo-icon" data-related="icon-browser icons icon-button button">
   <h1>Icon</h1>
-  <p class="doc-lede">A small set of icons that take the color and, if you like, the size of the text around them.</p>
+  <p class="doc-lede">An icon that takes the color and, if you like, the size of the text around it. <a href="./component.html?name=icon-browser">Find one</a> among more than two thousand.</p>
 
   <template class="hero">
-<style>
-  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 4px; width: 100%; }
-  .icons button {
-    display: grid; justify-items: center; gap: 8px; padding: 12px 4px; border: 0;
-    border-radius: var(--forgo-radius-control);
-    font: var(--forgo-text-xs) var(--forgo-font-mono); color: var(--forgo-fg-2); background: none; cursor: pointer;
-  }
-  .icons button:hover { background: var(--forgo-surface-raised); color: var(--forgo-fg); }
-</style>
-<div class="icons" aria-label="Every icon; click one to copy it" role="group"></div>
-<script type="module">
-  import { ForgoToast } from 'forgo-ui';
-  import { icons } from 'forgo-ui/components/icon/registry.js';
-  const grid = document.querySelector('.icons');
-  for (const name of Object.keys(icons).sort()) {
-    const button = document.createElement('button'), icon = document.createElement('forgo-icon');
-    icon.setAttribute('name', name);
-    icon.setAttribute('size', 'lg');
-    button.append(icon, name);
-    button.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(`<forgo-icon name="${name}"></forgo-icon>`);
-      ForgoToast.ok(`Copied ${name}`);
-    });
-    grid.append(button);
-  }
-</script>
+<div><forgo-icon name="calendar"></forgo-icon> Friday, 11 June</div>
+<div><forgo-icon name="clock"></forgo-icon> 19:00</div>
+<div><forgo-icon name="user"></forgo-icon> 5 guests</div>
   </template>
 
   <div class="playground" data-tag="forgo-icon" data-attrs='{"name":"calendar"}'
@@ -48,21 +25,6 @@
       <p>Icons are silent to screen readers. If one carries the meaning by itself, give it a <code>label</code>.</p>
       <template>
 <forgo-icon name="shield" label="Verified"></forgo-icon>
-      </template>
-    </div>
-    <div class="recipe">
-      <h3>Your own icons</h3>
-      <p>Add what goes inside a 24 × 24 outline SVG, before it’s used. Every component that takes an icon name can use it.</p>
-      <template>
-<div id="weather"></div>
-<script type="module">
-  import { icons } from 'forgo-ui/components/icon/registry.js';
-  icons.sun = () => '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>';
-  const button = document.createElement('forgo-icon-button');
-  button.setAttribute('icon', 'sun');
-  button.setAttribute('label', 'Weather');
-  document.getElementById('weather').append(button);
-</script>
       </template>
     </div>
   </section>

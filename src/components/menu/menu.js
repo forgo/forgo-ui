@@ -36,7 +36,7 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { controlOf, focusIsWithin, whenUpgraded } from '../../shared/trigger.js';
 import { menuPanelStyles, MenuPanel } from '../../shared/menu-panel.js';
 import { ensureMenuItem, chooseItem, entriesOf } from './menu-item.js';
-import { renderIcon } from '../icon/registry.js';
+import { drawIcon } from '../icon/draw.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -80,7 +80,7 @@ export class ForgoMenu extends HTMLElement {
       group: 'menu',
     });
     this._menu = new MenuPanel(this._panel, {
-      renderIcon,
+      drawIcon,
       onActivate: item => {
         this.hide({ restoreFocus: true });
         /* re-dispatch on the original item so data-action delegation works */

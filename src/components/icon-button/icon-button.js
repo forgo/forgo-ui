@@ -25,7 +25,7 @@
  * @cssstate held - Space is down on it.
  */
 import { ForgoBase, css, isDisabled, syncLabel } from '../base.js';
-import { renderIcon } from '../icon/registry.js';
+import { drawIcon } from '../icon/draw.js';
 import { focusRing, intentStyles, soft, syncLook, text, variantStyles } from '../../shared/look.js';
 import { heldByKey } from '../../shared/states.js';
 import { invoker, commandProperties } from '../../shared/commands.js';
@@ -141,7 +141,7 @@ export class ForgoIconButton extends ForgoBase {
 
   _sync(name) {
     if (name === 'variant' || name === 'intent' || name === 'color') syncLook(this, this._internals, LOOK);
-    else if (name === 'icon') { this._btn.innerHTML = renderIcon(this.getAttribute('icon') || ''); this._busy.sync(true); } // tenet-ok: registry SVG
+    else if (name === 'icon') { drawIcon(this._btn, this.getAttribute('icon')); this._busy.sync(true); }
     else if (name === 'label' || name === 'aria-label') syncLabel(this, null, this._btn, { attr: 'label' });
     else if (name === 'disabled') this._btn.disabled = isDisabled(this);
     else if (name === 'pressed' || name === 'toggle') {

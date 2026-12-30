@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M11 4h8a2 2 0 0 1 2 2v8"/><path d="M16 16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 1-1.742"/><path d="m2 2 20 20"/><path d="M2 20h18"/>';
+addIcons({ 'laptop-minimal-off': drawing });
+export default drawing;

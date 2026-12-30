@@ -1,0 +1,97 @@
+<article data-related="icon-browser icon icon-button">
+  <h1>Icons</h1>
+  <p class="doc-lede">
+    More than two thousand, from <a href="https://lucide.dev">Lucide</a>. Each is a small file of its own, so a page loads only those it shows.
+  </p>
+
+  <p>
+    <forgo-button href="./component.html?name=icon-browser" variant="solid" intent="accent"><forgo-icon slot="left" name="search"></forgo-icon>Find an icon</forgo-button>
+  </p>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>One at a time</h3>
+      <p>Import an icon, and every component that takes an icon’s name can use it. If it comes after the button, its place is kept.</p>
+      <template>
+<forgo-button><forgo-icon slot="left" name="rocket"></forgo-icon>Launch</forgo-button>
+<forgo-icon-button icon="telescope" label="Look closer"></forgo-icon-button>
+<script type="module">
+  import 'forgo-ui/icons/rocket.js';
+  import 'forgo-ui/icons/telescope.js';
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Any of them, by name</h3>
+      <p>
+        With <code>auto.js</code> there’s nothing else to import: an icon is loaded the first time something shows it. That suits names that come from data.
+      </p>
+      <template>
+<forgo-icon name="croissant" size="lg"></forgo-icon>
+<forgo-icon name="coffee" size="lg"></forgo-icon>
+<forgo-icon name="egg-fried" size="lg"></forgo-icon>
+<script type="module">
+  import 'forgo-ui/icons/auto.js';
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Your own</h3>
+      <p>Give what goes inside a 24 × 24 outline SVG. Only drawings of your own: they go into the page as they are.</p>
+      <template>
+<forgo-icon-button icon="half-moon" label="Night"></forgo-icon-button>
+<script type="module">
+  import { addIcons } from 'forgo-ui';
+  addIcons({ 'half-moon': '<path d="M12 3a9 9 0 0 0 0 18Z"/><circle cx="12" cy="12" r="9"/>' });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>From somewhere else</h3>
+      <p><code>loadIcons</code> is asked for each name nobody has added. Give its drawing, or a promise of it; nothing if you have none.</p>
+      <template>
+<forgo-icon name="shape-circle" size="lg"></forgo-icon>
+<forgo-icon name="shape-square" size="lg"></forgo-icon>
+<script type="module">
+  import { loadIcons } from 'forgo-ui';
+  const shapes = {
+    'shape-circle': '<circle cx="12" cy="12" r="9"/>',
+    'shape-square': '<rect x="3" y="3" width="18" height="18" rx="2"/>',
+  };
+  loadIcons(async name => shapes[name]);
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A picker of your own</h3>
+      <p><code>findIcons</code> knows every name, category and search word. It’s about 70 KB, so import it where people choose an icon and nowhere else.</p>
+      <template>
+<forgo-form-field label="Icon">
+  <forgo-input id="wanted" value="breakfast"></forgo-input>
+</forgo-form-field>
+<div id="found"></div>
+<script type="module">
+  import 'forgo-ui/icons/auto.js';
+  import { findIcons } from 'forgo-ui/icons/find.js';
+  const wanted = document.getElementById('wanted'), box = document.getElementById('found');
+  const show = () => box.replaceChildren(...findIcons(wanted.value).slice(0, 8).map(({ name }) => {
+    const button = document.createElement('forgo-icon-button');
+    button.setAttribute('icon', name);
+    button.setAttribute('label', name);
+    return button;
+  }));
+  wanted.addEventListener('input', show);
+  show();
+</script>
+      </template>
+    </div>
+  </section>
+
+  <section id="license">
+    <h2>License</h2>
+    <p>
+      Lucide’s icons are free to use for anything, under the ISC license. If you copy their files, keep <code>LICENSE-lucide.txt</code> with them.
+      There are no company logos among them.
+    </p>
+  </section>
+</article>
