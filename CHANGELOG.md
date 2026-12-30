@@ -47,6 +47,7 @@
   For components of your own that hold a field: `field.popupBox = element` says what its popup hangs from.
 - **Table, `edit="cell"`:** Tab reaches the calendar button of a date before it goes on to the next cell, and Enter there opens the calendar. Both left the cell.
 - **Table:** after an edit, numbers in the whole column line up at the decimal point again. Only the changed cell moved, and could keep a gap that nothing asked for.
+- **Time picker and datetime picker, `range`:** Start and End stand in a row of their own, on a line, as the search of other lists does. A time picker's list is at least as wide as its field.
 - Keys (`forgo-kbd`) in a button are never higher than fits inside it, in dense themes too.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - **New: `forgo-indicator`**, a mark on the corner of anything: a dot, a count or a word on a button, a picture or a card. What's under it is cut out around it, so

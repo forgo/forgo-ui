@@ -95,6 +95,7 @@ export class DateField extends FormControl {
     this._floating = new FloatingController(this._control, this._dialog, {
       host: this, box: this._control, topLayer: true, placement: 'bottom-start', restoreFocus: false,
       gap: 'var(--forgo-date-picker-popup-gap, var(--forgo-popup-gap, 0px))',
+      width: () => (this.constructor.kind === 'time' ? 'max-content' : ''),        // times: at least as wide as the field, as other lists are
       onHide: () => this.hide({ restoreFocus: false }),
     });
     this._dismiss = new DismissController({ isInside: t => t === this || root.contains(t), onDismiss: () => this.hide({ restoreFocus: false }), escape: false });
