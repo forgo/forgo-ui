@@ -23,6 +23,7 @@
  * @attr {string} max-size - "5MB", "500kB" or bytes.
  * @attr {boolean} no-sniff - Trust the browser's type instead of reading each file's first bytes.
  * @attr {string} label - A title above the prompt; also names the drop zone for assistive tech (aria-label names it without showing).
+ * @attr {'sm'|'md'|'lg'} [size=md] - The size of its text, and how high a file's row is (not the native size).
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs a file to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -56,8 +57,8 @@ import { setState } from '../../shared/states.js';
 import { slotHasText } from '../../shared/slots.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { splitList } from '../../shared/options.js';
-import { borderHover, focusRing, rest, soft, text } from '../../shared/look.js';
-import { headingFont, panelPad, radiusBox, space, trim } from '../../shared/shape.js';
+import { borderHover, fieldLabel, focusRing, rest, soft, text } from '../../shared/look.js';
+import { panelPad, radiusBox, space, trim } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 import { iconButtonStyles } from '../../shared/kinds.js';
 
@@ -82,24 +83,24 @@ const styles = css`
   }
   :host(:state(invalid)) .zone { border-color: var(--forgo-file-drop-error-fg, ${rest('danger')}); }
   .icon { line-height: 0; color: var(--forgo-file-drop-icon-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
-  .icon svg { width: 22px; height: 22px; }
-  .title { font-family: ${headingFont}; font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); font-weight: var(--forgo-weight-strong, 600); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .icon svg { width: calc(var(--_size-glyph, 16px) + 6px); height: calc(var(--_size-glyph, 16px) + 6px); }
+  .title { font-size: var(--_size-text, 0.875rem); font-weight: ${fieldLabel.weight}; color: ${fieldLabel.fg}; }
   .title:empty { display: none; }
-  .prompt { font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .hint { font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  .prompt { font-size: var(--_size-text, 0.875rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
+  .hint { font-size: var(--_size-note, 0.8125rem); color: var(--forgo-file-drop-hint-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not(:state(hint))) .hint { display: none; }
   .list { list-style: none; margin: ${space(8)} 0 0; padding: 0; display: flex; flex-direction: column; gap: ${space(4)}; }
   .list:empty { display: none; }
   .file {
-    display: flex; align-items: center; gap: ${space(8)}; min-height: var(--forgo-control-h, 32px); padding: 0 2px 0 ${space(10)};
+    display: flex; align-items: center; gap: ${space(8)}; min-height: var(--_size-h, 32px); padding: 0 2px 0 ${space(10)};
     border-radius: ${radiusBox};
     background: var(--forgo-file-drop-row-bg, var(--forgo-surface, light-dark(#f1f1f4, #1a1a1f)));
-    font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
+    font-size: var(--_size-text, 0.875rem); color: var(--forgo-fg, light-dark(#18181b, #fafafa));
   }
   .file-name { ${trim()} flex: 1; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
-  .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); font-variant-numeric: tabular-nums; }
+  .file-size { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-size: var(--_size-note, 0.8125rem); font-variant-numeric: tabular-nums; }
   ${iconButtonStyles('.remove', { color: 'var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))' })}
-  .errors { list-style: none; margin: ${space(6)} 0 0; padding: 0; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); color: var(--forgo-file-drop-error-fg, ${text('danger')}); }
+  .errors { list-style: none; margin: ${space(6)} 0 0; padding: 0; font-size: var(--_size-note, 0.8125rem); color: var(--forgo-file-drop-error-fg, ${text('danger')}); }
   .errors:empty { display: none; }
   input[type=file] { display: none; }
 `;

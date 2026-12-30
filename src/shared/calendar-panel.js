@@ -261,11 +261,11 @@ export class CalendarPanel {
 }
 
 const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); return s; };
-/* the names are the date picker's: a theme sets every calendar at once */
+/* the names are the date picker's: a theme sets every calendar at once. As large as the host's size says: days are a control high */
 export const calendarStyles = sheet(`
   .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: ${space(8)}; }
-  ${iconButtonStyles('.head :is(.prev, .next)', { size: 'var(--forgo-control-h, 32px)', glyph: '15px' })}
-  .head .jump { height: var(--forgo-control-h, 32px); border-radius: ${button.radius}; }
+  ${iconButtonStyles('.head :is(.prev, .next)', { size: 'var(--_size-h, 32px)', glyph: '15px' })}
+  .head .jump { height: var(--_size-h, 32px); border-radius: ${button.radius}; }
   .head .jump:focus-visible { ${focusRing()} }
   .head .jump:hover { background: ${iconButton.bgHover}; }
   .heading { margin: 0; font-size: inherit; font-family: ${headingFont}; font-weight: 600; }
@@ -273,16 +273,16 @@ export const calendarStyles = sheet(`
   .grids { display: flex; gap: ${space(20)}; }
   table { border-collapse: separate; border-spacing: 0 2px; }
   th {
-    width: max(2.7em, var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px))); height: var(--forgo-control-h-sm, 28px); padding: 0;
-    font-size: var(--forgo-font-size-2xs, max(0.75rem, 12px)); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
+    width: max(2.46em, var(--forgo-date-picker-day-size, var(--_size-h, 32px))); height: round(var(--_size-h, 32px) * 0.875, 2px); padding: 0;
+    font-size: var(--_size-note, 0.8125rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
   }
   td { padding: 0; }
   .day {
-    width: var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)); height: var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)); box-sizing: border-box;
+    width: var(--forgo-date-picker-day-size, var(--_size-h, 32px)); height: var(--forgo-date-picker-day-size, var(--_size-h, 32px)); box-sizing: border-box;
     border-radius: var(--forgo-date-picker-day-radius, ${radiusBox}); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; user-select: none; ${centerText}
   }
-  .wide .day { width: calc(var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)) * 7 / 3); height: calc(var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px)) * 1.35); }
+  .wide .day { width: calc(var(--forgo-date-picker-day-size, var(--_size-h, 32px)) * 7 / 3); height: calc(var(--forgo-date-picker-day-size, var(--_size-h, 32px)) * 1.35); }
   .day:hover { background: var(--forgo-date-picker-bg-hover, ${hoverBg}); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
   .day:active { background: var(--forgo-date-picker-bg-active, ${tint('accent', 'var(--forgo-active-shift, 24%)')}); }
   .day[aria-current="date"] { color: var(--forgo-date-picker-fg-today, ${text('accent')}); font-weight: 600; box-shadow: var(--forgo-date-picker-shadow-today, inset 0 0 0 1px var(--forgo-date-picker-border-today, ${line('accent')})); }

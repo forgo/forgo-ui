@@ -127,6 +127,60 @@ suite('sizes', ({ test, each }) => {
     } finally { page.style.fontSize = was; }
   });
 
+  /* what a sized field opens, and what else has a size: main text as elsewhere, the rest a step below */
+  each(['sm', 'md', 'lg'].map(size => ({ size })), r => `size=${r.size}: a calendar, a date picker's and a file drop's text and rows`, async ({ mount, expect }, { size }) => {
+    const text = TEXT[size], note = { sm: 12, md: 13, lg: 14 }[size], high = { sm: 28, md: 32, lg: 40 }[size];
+    const box = await mount(`<div><forgo-calendar size="${size}" aria-label="C" value="2027-01-05"></forgo-calendar><forgo-datetime-picker size="${size}" aria-label="D" value="2027-01-05T10:00"></forgo-datetime-picker><forgo-file-drop size="${size}" label="Receipts" accept=".pdf"></forgo-file-drop></div>`);
+    const [cal, date, drop] = box.children;
+    date.show();
+    const of = (h, sel) => h.shadowRoot.querySelector(sel);
+    await expect(() => [of(cal, '.day'), of(cal, '.heading'), of(date, '.day'), of(date, '.time'), of(drop, '.title'), of(drop, '.prompt')].map(px)).toEqual(Array(6).fill(text));
+    await expect(() => [of(cal, 'th'), of(date, 'th'), of(drop, '.hint')].map(px)).toEqual([note, note, note]);
+    await expect(() => [of(cal, '.day'), of(date, '.day')].map(n => n.getBoundingClientRect().height)).toEqual([high, high]);
+    await expect(() => of(date, '.time').getBoundingClientRect().height % 2).toBe(0);
+    date.hide();
+  });
+
+  test('a menu is as large as what opens it, its own size first, and never less than sm', async ({ mount, expect }) => {
+    const menu = (attrs, btn) => `<forgo-menu ${attrs}><forgo-button ${btn}>M</forgo-button><forgo-menu-item icon="pencil">Edit</forgo-menu-item></forgo-menu>`;
+    const box = await mount(`<div>${menu('', '')}${menu('', 'size="lg"')}${menu('', 'size="sm"')}${menu('', 'size="xs"')}${menu('size="lg"', '')}${menu('size="sm"', 'size="lg"')}<forgo-toolbar size="lg" aria-label="T">${menu('', '')}</forgo-toolbar></div>`);
+    const seen = [];
+    for (const m of box.querySelectorAll('forgo-menu')) {
+      m.show();
+      const e = m.shadowRoot.querySelector('.forgo-menu-entry');
+      seen.push(`${px(m.querySelector('forgo-button').shadowRoot.querySelector('button'))} ${px(e)} ${e.getBoundingClientRect().height}`);
+      m.hide();
+    }
+    await expect(seen).toEqual(['14 14 32', '16 16 40', '13 13 28', '12 13 28', '16 16 40', '16 13 28', '16 16 40']);
+    box.querySelector('forgo-button').size = 'lg';
+    box.firstElementChild.show();
+    await expect(() => px(box.firstElementChild.shadowRoot.querySelector('.forgo-menu-entry'))).toBe(16);
+    box.firstElementChild.hide();
+  });
+
+  test('a context menu is md, or what it says', async ({ mount, expect }) => {
+    const seen = [];
+    for (const size of ['', 'sm', 'md', 'lg']) {
+      const box = await mount(`<div style="width: 90px; height: 40px"><forgo-context-menu ${size && `size="${size}"`}><forgo-menu-item icon="pencil">Edit</forgo-menu-item></forgo-context-menu></div>`), m = box.firstElementChild;
+      m.show(20, 20);
+      const e = m.shadowRoot.querySelector('.forgo-menu-entry');
+      seen.push(`${px(e)} ${e.getBoundingClientRect().height} ${Math.round(e.querySelector('svg').getBoundingClientRect().width)}`);
+      m.hide();
+      m.size = 'lg';
+      m.show(20, 20);
+      seen.push(px(m.shadowRoot.querySelector('.forgo-menu-entry')));
+      m.hide();
+    }
+    await expect(seen).toEqual(['14 32 14', 16, '13 28 13', 16, '14 32 14', 16, '16 40 16', 16]);
+  });
+
+  test('a file drop\'s title looks as a form field\'s label does, whatever a theme says of labels', async ({ mount, expect }) => {
+    const box = await mount('<div style="--forgo-field-label-fg: rgb(9, 8, 7); --forgo-field-label-weight: 700"><forgo-file-drop label="A"></forgo-file-drop><forgo-form-field label="A"><forgo-input></forgo-input></forgo-form-field></div>');
+    const look = (h, sel) => ['color', 'font-weight', 'font-size', 'font-family'].map(p => getComputedStyle(h.shadowRoot.querySelector(sel)).getPropertyValue(p));
+    await expect(() => look(box.children[0], '.title')).toEqual(look(box.children[1], '.label'));
+    await expect(() => look(box.children[0], '.title').slice(0, 2)).toEqual(['rgb(9, 8, 7)', '700']);
+  });
+
   test('in the page, --forgo-text-lg is the size of a large control', async ({ mount, expect }) => {
     const box = await mount('<div style="--forgo-x: 0"><span style="font-size: var(--forgo-text-lg, 1rem)">a</span><forgo-input size="lg" aria-label="I" value="a"></forgo-input></div>');
     await expect(() => words(box.lastElementChild)).toEqual([px(box.firstElementChild)]);

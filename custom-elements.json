@@ -1042,12 +1042,11 @@
             },
             {
               "name": "--forgo-menu-font-size",
-              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
-              "default": "--forgo-control-h",
+              "default": "max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px))",
               "description": ""
             },
             {
@@ -1526,6 +1525,14 @@
               "description": "Month and weekday names (default: page / browser)."
             },
             {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size on the shared control scale: a day is as high as a control."
+            },
+            {
               "name": "variant",
               "type": {
                 "text": "'outline'|'ghost'"
@@ -1686,7 +1693,7 @@
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "--forgo-control-h",
+              "default": "size",
               "description": ""
             },
             {
@@ -4580,7 +4587,7 @@
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "--forgo-control-h",
+              "default": "size",
               "description": ""
             },
             {
@@ -5034,7 +5041,7 @@
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "--forgo-control-h",
+              "default": "size",
               "description": ""
             },
             {
@@ -5457,7 +5464,7 @@
             },
             {
               "name": "--forgo-date-picker-day-size",
-              "default": "--forgo-control-h",
+              "default": "size",
               "description": ""
             },
             {
@@ -6092,6 +6099,14 @@
               "description": "A title above the prompt; also names the drop zone for assistive tech (aria-label names it without showing)."
             },
             {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "The size of its text, and how high a file's row is (not the native size)."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -6462,7 +6477,6 @@
             },
             {
               "name": "--forgo-form-field-label-fg",
-              "default": "--forgo-fg",
               "description": ""
             },
             {
@@ -6472,7 +6486,6 @@
             },
             {
               "name": "--forgo-form-field-label-weight",
-              "default": "--forgo-weight-medium",
               "description": ""
             },
             {
@@ -7554,6 +7567,14 @@
                 "text": "boolean"
               },
               "description": "No tooltip when text is cut off."
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "default": "md",
+              "description": "Size of the entries."
             }
           ],
           "members": [
@@ -7627,12 +7648,11 @@
             },
             {
               "name": "--forgo-menu-font-size",
-              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
-              "default": "--forgo-control-h",
+              "default": "max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px))",
               "description": ""
             },
             {
@@ -7801,6 +7821,13 @@
               "description": "Where the menu opens."
             },
             {
+              "name": "size",
+              "type": {
+                "text": "'sm'|'md'|'lg'"
+              },
+              "description": "Size of the entries, and of a trigger that says no size itself (default: the trigger's)."
+            },
+            {
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -7897,12 +7924,11 @@
             },
             {
               "name": "--forgo-menu-font-size",
-              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
-              "default": "--forgo-control-h",
+              "default": "max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px))",
               "description": ""
             },
             {
@@ -13720,12 +13746,11 @@
             },
             {
               "name": "--forgo-menu-font-size",
-              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
-              "default": "--forgo-control-h",
+              "default": "max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px))",
               "description": ""
             },
             {
@@ -13993,12 +14018,11 @@
             },
             {
               "name": "--forgo-menu-font-size",
-              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
-              "default": "--forgo-control-h",
+              "default": "max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px))",
               "description": ""
             },
             {
@@ -14242,12 +14266,11 @@
             },
             {
               "name": "--forgo-menu-font-size",
-              "default": "--forgo-font-size-sm",
               "description": ""
             },
             {
               "name": "--forgo-menu-item-h",
-              "default": "--forgo-control-h",
+              "default": "max(var(--forgo-control-h-sm, 28px), var(--_size-h, 32px))",
               "description": ""
             },
             {

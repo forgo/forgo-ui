@@ -32,7 +32,7 @@ export const dateStyles = css`
   .box::after { content: attr(data-reserve); white-space: pre; height: 0; overflow: hidden; visibility: hidden; padding-inline-end: ${space(4)}; }
   .field { width: 100%; min-width: 0; height: 100%; ${onLine} border: 0; outline: none; background: transparent; color: inherit; }
   .field::placeholder { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
-  .zone { ${trim()} flex: none; padding: 0 ${space(4)}; font-size: var(--forgo-font-size-2xs, max(0.75rem, 12px)); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); white-space: nowrap; }
+  .zone { ${trim()} flex: none; padding: 0 ${space(4)}; font-size: var(--_size-note, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); white-space: nowrap; }
   .zone:empty { display: none; }
 
   button {
@@ -49,18 +49,19 @@ export const dateStyles = css`
   .preview {
     display: none; padding: ${space(4)} ${space(9)}; border: 0; white-space: nowrap; pointer-events: none;
     background: ${tip.bg}; color: ${tip.fg};
-    border-radius: ${radiusBox}; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px));
+    border-radius: ${radiusBox}; font-size: var(--_size-note, 0.8125rem);
   }
   .preview.open { display: block; }
   .preview::after { content: '↵'; margin-inline-start: ${space(8)}; opacity: 0.6; }
 
   .dialog {
+    --_row: round(var(--_size-h, 32px) * 0.875, 2px);      /* a time, a preset */
     display: none; z-index: var(--forgo-z-dropdown, 10000);
     background: var(--forgo-date-picker-panel-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
     border: 0 solid var(--forgo-date-picker-panel-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-radius-panel, 4px);
     box-shadow: var(--forgo-date-picker-panel-shadow, ${popupShadow});
-    color: var(--forgo-fg, light-dark(#18181b, #fafafa)); font-size: var(--forgo-font-size-sm, max(0.875rem, 14px));
+    color: var(--forgo-fg, light-dark(#18181b, #fafafa)); font-size: var(--_size-text, 0.875rem);
     max-width: calc(100vw - 16px);
   }
   .dialog.open { display: flex; }
@@ -68,7 +69,7 @@ export const dateStyles = css`
   .main[hidden], .presets[hidden], .times[hidden], .foot[hidden] { display: none; }
 
   .presets { display: flex; flex-direction: column; gap: 1px; padding: ${panelPad(space(8))}; border-inline-end: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
-  .presets button { display: block; text-align: start; ${centerText} height: var(--forgo-control-h-sm, 28px); padding: 0 ${space(10)}; white-space: nowrap; }
+  .presets button { display: block; text-align: start; ${centerText} height: var(--_row); padding: 0 ${space(10)}; white-space: nowrap; }
   .presets button:hover { background: var(--forgo-date-picker-bg-hover, ${row.bgHighlighted}); }
 
   .time:focus-visible { ${focusRing()} position: relative; z-index: 1; }
@@ -76,11 +77,11 @@ export const dateStyles = css`
 
   .times { display: flex; align-items: stretch; }
   .times:not(:first-child, [hidden] + *) { border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
-  .times > div { display: flex; flex-direction: column; min-width: calc(var(--forgo-control-h, 32px) * 2.7); }
-  .times h3 { margin: 0; padding: ${space(8)} ${space(12)} ${space(4)}; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
-  .list { flex: 1 1 0; min-height: calc(var(--forgo-control-h-sm, 28px) * 7.5); overflow-y: auto; overscroll-behavior: contain; padding: ${panelPad(space(6))}; scrollbar-width: thin; }
+  .times > div { display: flex; flex-direction: column; min-width: calc(var(--_size-h, 32px) * 2.7); }
+  .times h3 { margin: 0; padding: ${space(8)} ${space(12)} ${space(4)}; font-size: var(--_size-note, 0.8125rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .list { flex: 1 1 0; min-height: calc(var(--_row) * 7.5); overflow-y: auto; overscroll-behavior: contain; padding: ${panelPad(space(6))}; scrollbar-width: thin; }
   .time {
-    --_h: var(--forgo-control-h-sm, 28px); height: var(--_h); box-sizing: border-box; ${centerText} padding: 0 ${space(8)}; border-radius: ${radiusBox}; cursor: pointer; white-space: nowrap;
+    height: var(--_row); box-sizing: border-box; ${centerText} padding: 0 ${space(8)}; border-radius: ${radiusBox}; cursor: pointer; white-space: nowrap;
     color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums;
   }
   .time:hover { background: var(--forgo-date-picker-bg-hover, ${row.bgHighlighted}); color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
