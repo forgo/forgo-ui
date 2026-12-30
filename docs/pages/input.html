@@ -6,15 +6,16 @@
 
   <template class="hero">
 <style>
-  .signup { display: grid; gap: 14px; width: min(100%, 320px); }
-  .signup label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--forgo-fg-2); }
+  .signup { display: grid; gap: 16px; width: min(100%, 320px); }
 </style>
 <form class="signup" id="signup">
-  <label>Address<forgo-input size="lg" name="site" prefix="forgo.shop/" aria-label="Address"
-    placeholder="your-name" required pattern="[a-z0-9\-]+" title="Lowercase letters, digits and dashes"></forgo-input></label>
-  <label>Password<forgo-input size="lg" name="password" type="password" aria-label="Password"
-    autocomplete="new-password" required minlength="8"></forgo-input></label>
-  <forgo-button size="lg" full-width variant="solid" intent="accent">Create your shop</forgo-button>
+  <forgo-form-field label="Address" invalid-message="Lowercase letters, digits and dashes">
+    <forgo-input name="site" prefix="forgo.shop/" placeholder="your-name" required pattern="[a-z0-9\-]+"></forgo-input>
+  </forgo-form-field>
+  <forgo-form-field label="Password" hint="At least 8 characters">
+    <forgo-input name="password" type="password" autocomplete="new-password" required minlength="8"></forgo-input>
+  </forgo-form-field>
+  <forgo-button full-width variant="solid" intent="accent">Create your shop</forgo-button>
 </form>
 <script type="module">
   import { ForgoToast } from 'forgo-ui';

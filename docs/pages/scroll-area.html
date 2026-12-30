@@ -9,7 +9,8 @@
   .shelf { width: min(100%, 480px); }
   .shelf div {
     flex: none; display: grid; place-items: end start; width: 112px; height: 140px; padding: 10px;
-    box-sizing: border-box; border-radius: 8px; color: #fff; font-size: 0.8rem; font-weight: 600;
+    box-sizing: border-box; border-radius: var(--forgo-radius-panel);
+    color: #fff; font-size: var(--forgo-text-sm); font-weight: 600;
   }
 </style>
 <forgo-scroll-area class="shelf" orientation="horizontal" buttons label="Records">

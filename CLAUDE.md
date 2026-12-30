@@ -256,6 +256,9 @@ fix lowers a count, tighten with `node scripts/check-tenets.mjs --update-baselin
 - [ ] `npm run check` passes
 - [ ] JSDoc header complete (`npm run manifest`); `docs/standalone.html` updated
 - [ ] Its page, `docs/pages/<name>.html` (listed in `docs/nav.js`; format in `docs/component.js`):
+      the opening demo is a small, real use where the component is the point, with **nothing but defaults**:
+      its CSS puts things in place and restyles nothing of ours, words use `--forgo-text-*`, and fields are
+      labelled by `forgo-form-field` (`docs.spec.js` checks). Customizing goes in Theming or a later example;
       what it's for in one or two plain sentences, a real opening demo, playground, examples whose
       code runs, theming, keys. Parts that only work together share a page; anything else has its own
 - [ ] Registered in `src/index.js`; README component list updated

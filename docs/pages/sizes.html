@@ -6,7 +6,7 @@
 
   <template class="hero">
 <style>
-  .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .line { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 </style>
 <forgo-segmented id="which" aria-label="Size" value="md">
   <option value="sm">Small</option><option value="md">Medium</option><option value="lg">Large</option>
@@ -14,13 +14,29 @@
 <div class="line">
   <forgo-button variant="solid" intent="accent">Save</forgo-button>
   <forgo-icon-button variant="outline" icon="pencil" label="Edit"></forgo-icon-button>
-  <forgo-input aria-label="Name" value="Ada" width="110"></forgo-input>
-  <forgo-select aria-label="Plan" width="110" value="pro">
+  <forgo-copy-button value="forgo">Copy</forgo-copy-button>
+  <forgo-segmented aria-label="Period" values="Day,Week" value="Day"></forgo-segmented>
+  <forgo-color-swatch label="Accent" value="#6d9cff"></forgo-color-swatch>
+  <forgo-checkbox checked>Gift</forgo-checkbox>
+  <forgo-switch checked>Live</forgo-switch>
+</div>
+<div class="line">
+  <forgo-input aria-label="Name" value="Ada" width="130"></forgo-input>
+  <forgo-number-field aria-label="Seats" value="3" width="130"></forgo-number-field>
+  <forgo-select aria-label="Plan" width="130" value="pro">
     <option value="free">Free</option><option value="pro">Pro</option>
   </forgo-select>
-  <forgo-number-field aria-label="Seats" value="3" width="100"></forgo-number-field>
-  <forgo-color-swatch label="Accent" value="#6d9cff"></forgo-color-swatch>
-  <forgo-switch checked>Live</forgo-switch>
+  <forgo-combobox aria-label="City" width="130" value="Paris"><option>Paris</option><option>Tokyo</option></forgo-combobox>
+  <forgo-pin-input aria-label="Code" length="4" value="12"></forgo-pin-input>
+  <forgo-multiselect aria-label="Breads" width="190" value="Rye,Spelt">
+    <option>Rye</option><option>Spelt</option><option>Oat</option>
+  </forgo-multiselect>
+  <forgo-tags aria-label="Tags" width="190" value="new"></forgo-tags>
+  <forgo-creatable aria-label="Domains" width="190" value="acme.com"></forgo-creatable>
+  <forgo-phone-input aria-label="Phone" width="190" country="GB" value="+442079460958"></forgo-phone-input>
+  <forgo-date-picker aria-label="Day" width="190" value="2027-03-05"></forgo-date-picker>
+  <forgo-time-picker aria-label="Time" width="190" value="10:30"></forgo-time-picker>
+  <forgo-datetime-picker aria-label="Moment" width="240" value="2027-03-05T10:30"></forgo-datetime-picker>
 </div>
 <script type="module">
   const which = document.getElementById('which');

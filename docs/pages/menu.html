@@ -4,13 +4,13 @@
 
   <template class="hero">
 <style>
-  .doc-row { display: flex; align-items: center; gap: 12px; width: min(100%, 380px); padding: 12px 14px; }
-  .doc-row { border: 1px solid var(--forgo-border); border-radius: 8px; background: var(--forgo-bg); }
-  .doc-row span { flex: 1; font-size: 0.95rem; }
+  .file { width: min(100%, 380px); }
+  .doc-row { display: flex; align-items: center; gap: 12px; }
+  .doc-row span { flex: 1; }
   .doc-row small { display: block; color: var(--forgo-fg-muted); }
 </style>
-<div class="doc-row">
-  <forgo-icon name="file" size="lg"></forgo-icon>
+<forgo-card class="file"><div class="doc-row">
+  <forgo-icon name="file"></forgo-icon>
   <span>Budget 2027<small id="last">Edited yesterday</small></span>
   <forgo-menu id="actions">
     <forgo-icon-button icon="dots-vertical" label="Budget 2027 actions"></forgo-icon-button>
@@ -20,7 +20,7 @@
     <hr>
     <forgo-menu-item icon="trash" intent="danger">Delete</forgo-menu-item>
   </forgo-menu>
-</div>
+</div></forgo-card>
 <script type="module">
   document.getElementById('actions').addEventListener('click', event => {
     const item = event.target.closest('forgo-menu-item');

@@ -6,12 +6,12 @@
 
   <template class="hero">
 <style>
-  .order { display: flex; align-items: center; gap: 20px; font-size: 1.05rem; }
-  .order b { min-width: 5ch; text-align: end; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  .order { display: grid; gap: 12px; width: 180px; }
 </style>
 <div class="order">
-  <span>Sourdough, €4.50</span>
-  <forgo-number-field id="loaves" size="lg" aria-label="Loaves" value="2" min="1" max="12" width="120"></forgo-number-field>
+  <forgo-form-field label="Loaves" hint="€4.50 each">
+    <forgo-number-field id="loaves" value="2" min="1" max="12"></forgo-number-field>
+  </forgo-form-field>
   <b id="price"></b>
 </div>
 <script type="module">

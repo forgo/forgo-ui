@@ -8,8 +8,10 @@
   .reply forgo-button { justify-self: end; }
 </style>
 <div class="reply">
-  <forgo-textarea aria-label="Reply" autogrow rows="2" max-rows="8" maxlength="280" show-count
-    value="Thanks, this works well for us. Two small things before we sign off:"></forgo-textarea>
+  <forgo-form-field label="Your reply">
+    <forgo-textarea autogrow rows="2" max-rows="8" maxlength="280" show-count
+      value="Thanks, this works well for us. Two small things before we sign off:"></forgo-textarea>
+  </forgo-form-field>
   <forgo-button id="send" variant="solid" intent="accent">Reply</forgo-button>
 </div>
 <script type="module">

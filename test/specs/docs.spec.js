@@ -421,6 +421,41 @@ suite('docs', ({ test, each }) => {
     await expect(win.scrollY).toBe(0);
   });
 
+  test('sizes page: has every control of the shared scale, and in each size they are all one height', async ({ mount, expect }) => {
+    const { doc, win } = await page(mount, 'sizes');
+    const all = [...doc.querySelectorAll('.line > *')], which = doc.getElementById('which');
+    const sized = ['button', 'icon-button', 'copy-button', 'segmented', 'color-swatch', 'checkbox', 'switch', 'input', 'number-field', 'select', 'combobox', 'pin-input', 'multiselect', 'tags', 'creatable', 'phone-input', 'date-picker', 'time-picker', 'datetime-picker'];
+    await expect(sized.filter(t => !all.some(c => c.localName === `forgo-${t}`))).toEqual([]);
+    for (const [size, height] of [['sm', 28], ['md', 32], ['lg', 40]]) {
+      which.value = size;
+      which.dispatchEvent(new win.Event('change'));
+      await expect(() => all.map(c => `${c.localName} ${c.getBoundingClientRect().height}`).filter(h => !h.endsWith(` ${height}`))).toEqual([]);
+    }
+  });
+
+  /* The first thing on a page is what you get without writing any styles. Its CSS puts things in place; customizing is for Theming and the examples */
+  const ART = { 'color-swatch': /^\.paper$/ };            // what someone made with it, not the look of anything of ours
+  each(COMPONENT_PAGES.map(name => ({ name })), r => `component page ${r.name}: the opening demo has only defaults, and fields are labelled by forgo-form-field`, async ({ expect }, { name }) => {
+    const html = new DOMParser().parseFromString(await (await fetch(`/docs/pages/${name}.html`)).text(), 'text/html'), wrong = [];
+    const hero = html.querySelector('template.hero')?.content;
+    if (hero) {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync([...hero.querySelectorAll('style')].map(s => s.textContent).join('\n'));
+      const rules = [...sheet.cssRules].map(r => [r.selectorText, r.style]);
+      for (const el of hero.querySelectorAll('[style]')) rules.push([el.localName, el.style]);
+      for (const [where, style] of rules) {
+        const set = [...style], ours = /(^|[\s>+~,])forgo-[\w-]+[^\s>+~]*$/.test(where);
+        for (const p of set) if (p.startsWith('--forgo-')) wrong.push(`${where} sets ${p}`);
+        if (where.includes('::part')) wrong.push(`${where} restyles a part`);
+        if (ours) for (const p of set) if (/^(background|color|border|box-shadow|font|padding|line-height|letter-spacing)/.test(p)) wrong.push(`${where} sets ${p}`);
+        const size = style.getPropertyValue('font-size') || style.getPropertyValue('font');
+        if (size && !size.includes('var(--forgo-') && !ART[name]?.test(where)) wrong.push(`${where} has a font size of its own: ${size}`);
+      }
+    }
+    for (const tpl of html.querySelectorAll('template')) for (const label of tpl.content.querySelectorAll('label')) if ([...label.querySelectorAll('*')].some(n => n.localName.startsWith('forgo-'))) wrong.push(`<label> around <${[...label.querySelectorAll('*')].find(n => n.localName.startsWith('forgo-')).localName}>: use forgo-form-field`);
+    await expect(wrong).toEqual([]);
+  });
+
   /* one line per page: what its demos should do */
   const DEMOS = {
     'pin-input': async ($, fire, doc) => { const c = doc.querySelector('.verify forgo-pin-input'); c.value = '000000'; doc.querySelector('.verify').requestSubmit(); await new Promise(r => setTimeout(r, 900)); return c.validationMessage.startsWith('That code'); },
@@ -430,7 +465,7 @@ suite('docs', ({ test, each }) => {
     segmented: async ($, fire) => { $('#period').value = 'Day'; fire($('#period'), 'change'); return $('#count').textContent === '109 visits' && $('.bars').children.length === 12; },
     multiselect: async ($, fire) => { $('#guests').value = 'ada'; fire($('#guests'), 'change'); return $('#table').textContent.startsWith('A table for 2'); },
     'date-picker': async ($, fire) => { $('#stay').value = '2026-10-02/2026-10-09'; fire($('#stay'), 'change'); return $('#nights').textContent === '7 nights'; },
-    'datetime-picker': async ($, fire) => { const z = $('.zone'); z.value = '2026-10-02T15:00:00Z'; fire(z, 'change'); return $('[aria-label="Tokyo"]').value.startsWith('2026-10-02T15:00'); },
+    'datetime-picker': async ($, fire) => { const z = $('.zone'); z.value = '2026-10-02T15:00:00Z'; fire(z, 'change'); return $('[label="Tokyo"] .zone').value.startsWith('2026-10-02T15:00'); },
     'color-picker': async ($, fire) => { $('#brand').value = '#00ff00'; fire($('#brand'), 'input'); return $('#sample').style.getPropertyValue('--forgo-accent') === '#00ff00'; },
     slider: async ($, fire) => { const was = $('.tone path').getAttribute('d'); $('#pitch').value = '8000'; fire($('#pitch'), 'input'); return $('.tone path').getAttribute('d') !== was; },
     meter: async ($, fire) => { $('#secret').value = 'a much longer one'; fire($('#secret'), 'input'); await new Promise(r => setTimeout(r, 50)); return $('#verdict').textContent === 'Strong'; },
@@ -464,9 +499,9 @@ suite('docs', ({ test, each }) => {
   test('component page: the code shown is what runs (form, custom rows, server options), and looks swap their CSS', async ({ mount, expect }) => {
     const { doc, win } = await page(mount, 'select');
     const $ = s => doc.querySelector(s);
-    $('#branch').value = 'fix/tax-rounding';
-    $('#branch').dispatchEvent(new win.Event('change', { bubbles: true }));
-    await expect(() => $('#command').textContent).toBe('$ deploy fix/tax-rounding --env production --region paris');
+    $('#zone').value = 'Asia/Tokyo';
+    $('#zone').dispatchEvent(new win.Event('change', { bubbles: true }));
+    await expect(() => /Saturday, March 6, 2027.*12:00/.test($('#sample').textContent)).toBe(true);
     $('#invite forgo-select').value = 'editor';
     $('#invite').requestSubmit();
     await expect(() => $('#invite output').textContent).toBe('role=editor');
