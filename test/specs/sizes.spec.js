@@ -115,6 +115,17 @@ suite('sizes', ({ test, each }) => {
       await expect(off).toEqual([]);
     });
 
+  /* a browser's own font size, which people set: larger is theirs to have, smaller would leave every size at 12px in boxes that don't shrink */
+  each([[12, [13, 14, 16]], [16, [13, 14, 16]], [24, [20, 21, 24]]].map(([root, sizes]) => ({ root, sizes })), r => `in a browser set to ${r.root}px, text is ${r.sizes.join(', ')}`, async ({ mount, expect }, { root, sizes }) => {
+    const page = document.documentElement, was = page.style.fontSize;
+    page.style.fontSize = `${root}px`;
+    try {
+      const box = await mount(`<div>${Object.keys(WORDED).flatMap(tag => ['sm', 'md', 'lg'].map(s => WORDED[tag](`size="${s}"`))).join('')}</div>`);
+      const wrong = () => [...box.children].flatMap((el, i) => (String(words(el)) === String(sizes[i % 3]) ? [] : [`${el.localName} ${el.getAttribute('size')}: ${words(el)}`]));
+      await expect(wrong).toEqual([]);
+    } finally { page.style.fontSize = was; }
+  });
+
   test('in the page, --forgo-text-lg is the size of a large control', async ({ mount, expect }) => {
     const box = await mount('<div style="--forgo-x: 0"><span style="font-size: var(--forgo-text-lg, 1rem)">a</span><forgo-input size="lg" aria-label="I" value="a"></forgo-input></div>');
     await expect(() => words(box.lastElementChild)).toEqual([px(box.firstElementChild)]);

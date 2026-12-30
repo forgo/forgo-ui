@@ -47,7 +47,7 @@ export const menuPanelStyles = sheet(`
   .forgo-menu-entry {
     display: flex; align-items: center; gap: var(--forgo-space-2, 8px); flex-shrink: 0;
     padding: 0 ${panelPad(space(12), 'var(--forgo-menu-radius, var(--forgo-radius-panel, 4px))')}; height: var(--forgo-menu-item-h, var(--forgo-control-h, 32px));
-    font-size: var(--forgo-menu-font-size, var(--forgo-font-size-sm, 0.875rem));
+    font-size: var(--forgo-menu-font-size, var(--forgo-font-size-sm, max(0.875rem, 14px)));
     color: var(--forgo-menu-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
     cursor: pointer; white-space: nowrap; outline: none;
   }

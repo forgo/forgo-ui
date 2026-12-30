@@ -40,7 +40,7 @@ const itemStyles = css`
     padding: 0 var(--forgo-tree-pad-x, ${space(4)});
     border-radius: var(--forgo-tree-radius, ${row.boxRadius});
     color: var(--forgo-tree-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)));
-    font-size: var(--forgo-tree-font-size, var(--forgo-font-size-sm, 0.875rem));
+    font-size: var(--forgo-tree-font-size, var(--forgo-font-size-sm, max(0.875rem, 14px)));
     cursor: pointer; user-select: none;
   }
   .row:hover {
@@ -80,7 +80,7 @@ const itemStyles = css`
     display: none; min-height: var(--forgo-tree-row-h, var(--forgo-control-h-sm, 28px)); align-items: center;
     padding-inline-start: calc(var(--forgo-tree-pad-x, ${space(4)}) + ${space(22)});
     color: var(--forgo-tree-toggle-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)));
-    font-size: var(--forgo-font-size-xs, 0.8125rem);
+    font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px));
   }
   :host(:state(loading)) .loading { display: flex; }
   @media (prefers-reduced-motion: reduce) { .toggle { transition: none; } }

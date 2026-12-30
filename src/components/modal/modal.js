@@ -47,12 +47,12 @@ const styles = css`
   }
   dialog::backdrop { background: ${overlay}; }
   h3 { margin: 0 0 ${space(6)}; ${type('subheading')} overflow-wrap: anywhere; color: var(--forgo-fg, light-dark(#18181b, #fafafa)); }
-  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, 0.875rem); line-height: 1.6; margin-bottom: var(--forgo-space-5, 20px); overflow-wrap: anywhere; }
+  .body { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); line-height: 1.6; margin-bottom: var(--forgo-space-5, 20px); overflow-wrap: anywhere; }
   .body p { margin: 0; }
   ${fieldStyles('.field', { height: 'var(--forgo-control-h, 32px)' })}
   .field { margin-bottom: ${space(12)}; }
   .actions { display: flex; gap: var(--forgo-space-2, 8px); justify-content: flex-end; }
-  ${buttonStyles('.btn', { height: 'var(--forgo-control-h, 32px)', size: 'var(--forgo-font-size-sm, 0.875rem)', pad: space(12) })}
+  ${buttonStyles('.btn', { height: 'var(--forgo-control-h, 32px)', size: 'var(--forgo-font-size-sm, max(0.875rem, 14px))', pad: space(12) })}
   ${INTENTS.map(n => `
   .btn-${n} { background: ${button.finish}, ${rest(n)}; color: ${on(n)}; border-color: ${rest(n)}; }
   .btn-${n}:hover:not(:disabled) { background: ${button.finish}, ${hover(n)}; border-color: ${hover(n)}; }

@@ -39,7 +39,7 @@ export const tokens = css`
        Fallbacks match the dark theme defaults. */
     color: var(--forgo-fg, light-dark(#18181b, #fafafa));
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-font-size-sm, 0.875rem);
+    font-size: var(--forgo-font-size-sm, max(0.875rem, 14px));
     letter-spacing: var(--forgo-tracking, normal);
     line-height: var(--_size-line, 1.6);
     -webkit-font-smoothing: antialiased;
@@ -94,32 +94,32 @@ export const sizeStyles = css`
   :host {
     --_size-h: var(--forgo-control-h, 32px);
     --_size-pad: var(--forgo-space-3, 12px);
-    --_size-text: var(--forgo-text-md, var(--forgo-font-size-sm, 0.875rem));
-    --_size-note: var(--forgo-font-size-xs, 0.8125rem);
+    --_size-text: var(--forgo-text-md, var(--forgo-font-size-sm, max(0.875rem, 14px)));
+    --_size-note: var(--forgo-font-size-xs, max(0.8125rem, 13px));
     --_size-line: calc(22 / 14);
     --_size-glyph: var(--forgo-glyph-md, 16px);
   }
   :host([size="xs"]) {
     --_size-h: var(--forgo-control-h-xs, 22px);
     --_size-pad: var(--forgo-space-1, 4px);
-    --_size-text: var(--forgo-text-xs, var(--forgo-font-size-2xs, 0.75rem));
+    --_size-text: var(--forgo-text-xs, var(--forgo-font-size-2xs, max(0.75rem, 12px)));
     --_size-line: calc(19 / 12);
-    --_size-note: var(--forgo-font-size-2xs, 0.75rem);
+    --_size-note: var(--forgo-font-size-2xs, max(0.75rem, 12px));
     --_size-glyph: var(--forgo-glyph-xs, 12px);
   }
   :host([size="sm"]) {
     --_size-h: var(--forgo-control-h-sm, 28px);
     --_size-pad: var(--forgo-space-2, 8px);
-    --_size-text: var(--forgo-text-sm, var(--forgo-font-size-xs, 0.8125rem));
+    --_size-text: var(--forgo-text-sm, var(--forgo-font-size-xs, max(0.8125rem, 13px)));
     --_size-line: calc(21 / 13);
-    --_size-note: var(--forgo-font-size-2xs, 0.75rem);
+    --_size-note: var(--forgo-font-size-2xs, max(0.75rem, 12px));
     --_size-glyph: var(--forgo-glyph-sm, 14px);
   }
   :host([size="lg"]) {
     --_size-h: var(--forgo-control-h-lg, 40px);
     --_size-pad: var(--forgo-space-4, 16px);
-    --_size-text: var(--forgo-text-lg, var(--forgo-font-size-base, 1rem));
-    --_size-note: var(--forgo-font-size-sm, 0.875rem);
+    --_size-text: var(--forgo-text-lg, var(--forgo-font-size-base, max(1rem, 16px)));
+    --_size-note: var(--forgo-font-size-sm, max(0.875rem, 14px));
     --_size-line: calc(26 / 16);
     --_size-glyph: var(--forgo-glyph-lg, 20px);
   }

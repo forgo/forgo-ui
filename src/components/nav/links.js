@@ -12,7 +12,7 @@ export const linkStyles = css`
     display: flex !important; align-items: center; gap: ${space(8)}; box-sizing: border-box; min-width: 0; min-height: var(--forgo-nav-link-h, var(--_nav-h, 30px));
     padding: ${space(4)} var(--forgo-nav-link-pad, ${space(10)}) !important; padding-inline-start: calc(var(--forgo-nav-link-pad, ${space(10)}) + var(--_nav-in, 0px)) !important;
     margin: 0 ${row.inset} !important; border-radius: var(--forgo-nav-link-radius, ${row.boxRadius}); box-shadow: ${row.shadow};
-    color: var(--forgo-nav-link-fg, ${FG2}) !important; text-decoration: none !important; font-size: var(--forgo-nav-font-size, var(--_nav-text, var(--forgo-font-size-sm, 0.875rem))); line-height: 1.35;
+    color: var(--forgo-nav-link-fg, ${FG2}) !important; text-decoration: none !important; font-size: var(--forgo-nav-font-size, var(--_nav-text, var(--forgo-font-size-sm, max(0.875rem, 14px)))); line-height: 1.35;
     overflow-wrap: anywhere; transition: background-color var(--forgo-transition, 150ms ease), color var(--forgo-transition, 150ms ease);
   }
   /* nothing but words: the letters themselves are centered */

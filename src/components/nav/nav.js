@@ -44,8 +44,8 @@ import { linkStyles } from './links.js';
 const styles = css`
   :host { display: block; min-width: 0; }
   :host([hidden]) { display: none; }
-  :host([size="sm"]) { --_nav-h: 26px; --_nav-text: var(--forgo-font-size-xs, 0.8125rem); }
-  :host([size="lg"]) { --_nav-h: 36px; --_nav-text: var(--forgo-font-size-base, 1rem); }
+  :host([size="sm"]) { --_nav-h: 26px; --_nav-text: var(--forgo-font-size-xs, max(0.8125rem, 13px)); }
+  :host([size="lg"]) { --_nav-h: 36px; --_nav-text: var(--forgo-font-size-base, max(1rem, 16px)); }
   :host([variant="ghost"]) { --_nav-hover: transparent; --_nav-hover-fg: var(--forgo-fg, light-dark(#18181b, #fafafa)); --_nav-chosen: transparent; --_nav-chosen-shadow: none; --_nav-chosen-fg: ${text('accent')}; }
   nav { display: flex; flex-direction: column; gap: var(--forgo-nav-gap, 1px); }
   :host([orientation="horizontal"]) nav { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--forgo-nav-gap, ${space(4)}); }

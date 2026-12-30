@@ -12,9 +12,9 @@
 import { headingFont } from './shape.js';
 
 const SANS = 'var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif)';
-const XL = 'var(--forgo-font-size-xl, 1.75rem)', LG = 'var(--forgo-font-size-lg, 1.25rem)', BASE = 'var(--forgo-font-size-base, 1rem)';
-const MD = 'var(--forgo-text-md, var(--forgo-font-size-sm, 0.875rem))';
-const XS = 'var(--forgo-font-size-xs, 0.8125rem)', XXS = 'var(--forgo-font-size-2xs, 0.75rem)';
+const XL = 'var(--forgo-font-size-xl, max(1.75rem, 28px))', LG = 'var(--forgo-font-size-lg, max(1.25rem, 20px))', BASE = 'var(--forgo-font-size-base, max(1rem, 16px))';
+const MD = 'var(--forgo-text-md, var(--forgo-font-size-sm, max(0.875rem, 14px)))';
+const XS = 'var(--forgo-font-size-xs, max(0.8125rem, 13px))', XXS = 'var(--forgo-font-size-2xs, max(0.75rem, 12px))';
 
 /* size, weight, line height, letter spacing, case */
 const TYPE = {

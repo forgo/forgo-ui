@@ -55,11 +55,11 @@ const styles = css`
     box-shadow: ${panel.shadow};
   }
   .header { display: flex; align-items: center; justify-content: space-between; min-height: var(--forgo-control-h, 32px); padding: 0 ${panelPad(space(4))} 0 ${panelPad(space(12))}; border-bottom: var(--forgo-border-width, 1px) solid var(--_edge, var(--forgo-code-border, var(--forgo-border, light-dark(#e0e0e4, #27272a)))); }
-  .lang { font-size: var(--forgo-font-size-2xs, 0.75rem); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
+  .lang { font-size: var(--forgo-font-size-2xs, max(0.75rem, 12px)); font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--_dim, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host(:not([language])) .header:not(.copyable) { display: none; }
   ${iconButtonStyles('.copy')}
   .copy {
-    width: auto; gap: ${space(4)}; padding: 0 ${space(6)}; line-height: 1; color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, 0.8125rem);
+    width: auto; gap: ${space(4)}; padding: 0 ${space(6)}; line-height: 1; color: var(--_dim, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif); font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px));
   }
   .copy:hover:not(:disabled) { background: var(--_edge, ${iconButton.bgHover}); color: var(--_fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .copy span:last-child { ${trim()} line-height: 1.4; }
@@ -68,7 +68,7 @@ const styles = css`
   pre {
     display: grid; grid-template-columns: auto 1fr; margin: 0; padding: ${space(12)} ${space(14)}; overflow: auto;
     max-height: var(--forgo-code-max-h, none); tab-size: 2;
-    font-size: var(--forgo-code-font-size, var(--forgo-font-size-xs, 0.8125rem)); line-height: 1.6;
+    font-size: var(--forgo-code-font-size, var(--forgo-font-size-xs, max(0.8125rem, 13px))); line-height: 1.6;
     font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace);
     color: var(--_fg, var(--forgo-code-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
   }

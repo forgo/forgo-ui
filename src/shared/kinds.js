@@ -132,7 +132,7 @@ export const scaled = size => `max(12px, ${size} * var(--forgo-button-text-scale
 const SM = 'var(--forgo-control-h-sm, 28px)';
 const states = (sel, name) => `${sel}:${name}:not(:disabled)`;
 
-export const buttonStyles = (sel, { height = SM, size = 'var(--forgo-font-size-xs, 0.8125rem)', pad = space(8) } = {}) => `
+export const buttonStyles = (sel, { height = SM, size = 'var(--forgo-font-size-xs, max(0.8125rem, 13px))', pad = space(8) } = {}) => `
   ${sel} {
     display: inline-flex; align-items: center; justify-content: center; gap: ${space(6)}; flex: none; box-sizing: border-box; min-height: ${height}; padding: 0 ${pad}; margin: 0;
     border: 0 solid ${button.plainBorder}; border-width: ${button.borderWidth}; border-radius: ${button.radius};
@@ -160,7 +160,7 @@ export const iconButtonStyles = (sel, { size = SM, glyph = '14px', color = FG2 }
   ${sel} svg { width: ${glyph}; height: ${glyph}; }`;
 
 /* ── fields ──────────────────────────────────────────────────────────── */
-export const fieldStyles = (sel, { height = SM, size = 'var(--forgo-font-size-sm, 0.875rem)', pad = space(8), align = 'start', plain = false } = {}) => `
+export const fieldStyles = (sel, { height = SM, size = 'var(--forgo-font-size-sm, max(0.875rem, 14px))', pad = space(8), align = 'start', plain = false } = {}) => `
   ${sel} {
     display: flex; box-sizing: border-box; min-width: 0; height: ${height}; font-size: ${size}; cursor: text;
     ${plain ? `color: ${FG};` : `border: 0 solid ${field.border}; border-width: ${field.borderWidth}; border-radius: ${lineCorner(field.radius, height)};

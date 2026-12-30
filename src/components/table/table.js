@@ -185,7 +185,7 @@ const styles = css`
   :host(:state(more)) .more-that-way { opacity: 1; }
   .end-of-rows { height: 1px; margin-block-start: -1px; }
   .drop { position: absolute; inset-block: 0; z-index: 5; width: 3px; margin-inline-start: -1.5px; background: ${focusColor}; pointer-events: none; }
-  .note, .foot { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(6)} ${space(10)}; padding-block-start: ${space(10)}; font-size: var(--forgo-font-size-xs, 0.8125rem); color: ${MUTED}; font-variant-numeric: tabular-nums; }
+  .note, .foot { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(6)} ${space(10)}; padding-block-start: ${space(10)}; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); color: ${MUTED}; font-variant-numeric: tabular-nums; }
   .foot .pages { display: flex; align-items: center; gap: ${space(4)}; margin-inline-start: auto; }
   :is(.icon, .btn)[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); }
   .pages svg:dir(rtl) { scale: -1 1; }
@@ -198,19 +198,19 @@ const styles = css`
   /* what to do with the chosen ones: at the bottom of the table, or of the window while that's further down */
   .chosen {
     position: sticky; inset-block-end: ${space(12)}; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; align-self: center; max-width: 100%; box-sizing: border-box; margin-block-start: ${space(12)};
-    padding: ${panelPad(space(8))} ${panelPad(space(12))}; font-size: var(--forgo-font-size-sm, 0.875rem); color: ${FG};
+    padding: ${panelPad(space(8))} ${panelPad(space(12))}; font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); color: ${FG};
     background: ${popup.bg}; backdrop-filter: ${popup.backdrop}; border: 0 solid ${popup.border}; ${edge(popup)} border-radius: ${popup.radius}; box-shadow: ${popupShadow};
   }
   .chosen > span { margin-inline-end: ${space(8)}; font-weight: var(--forgo-weight-medium, 500); }
   .panel {
-    display: none; min-width: 200px; max-width: min(320px, 100vw - 16px); max-height: min(420px, 70vh); overflow: auto; padding: ${panelPad(space(10))}; font-size: var(--forgo-font-size-sm, 0.875rem); color: ${FG};
+    display: none; min-width: 200px; max-width: min(320px, 100vw - 16px); max-height: min(420px, 70vh); overflow: auto; padding: ${panelPad(space(10))}; font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); color: ${FG};
     background: ${popup.bg}; backdrop-filter: ${popup.backdrop}; border: 0 solid ${popup.border}; ${edge(popup)} border-radius: ${popup.radius}; box-shadow: ${popupShadow};
   }
   .panel.open { display: flex; flex-direction: column; gap: ${space(10)}; }
   .choices { display: flex; flex-direction: column; gap: ${space(2)}; min-height: 0; overflow: auto; }
   .choice { display: flex; align-items: center; gap: ${space(8)}; min-height: var(--forgo-control-h-sm, 28px); padding-inline: ${space(4)}; cursor: pointer; }
   .choice > span, .grow > span { min-width: 0; overflow-wrap: anywhere; }
-  .choice .count { margin-inline-start: auto; color: ${MUTED}; font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums; }
+  .choice .count { margin-inline-start: auto; color: ${MUTED}; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); font-variant-numeric: tabular-nums; }
   .grow { flex: 1; display: flex; align-items: center; gap: ${space(8)}; min-width: 0; cursor: pointer; }
   .end { display: flex; align-items: center; gap: ${space(8)}; }
   .end > span { min-width: 2.6em; color: ${MUTED}; }

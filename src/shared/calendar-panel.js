@@ -274,7 +274,7 @@ export const calendarStyles = sheet(`
   table { border-collapse: separate; border-spacing: 0 2px; }
   th {
     width: max(2.7em, var(--forgo-date-picker-day-size, var(--forgo-control-h, 32px))); height: var(--forgo-control-h-sm, 28px); padding: 0;
-    font-size: var(--forgo-font-size-2xs, 0.75rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
+    font-size: var(--forgo-font-size-2xs, max(0.75rem, 12px)); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
   }
   td { padding: 0; }
   .day {

@@ -71,7 +71,7 @@ const styles = css`
     padding: ${panelPad(space(10), RADIUS)} ${panelPad(space(12), RADIUS)}; border-radius: ${RADIUS};
     border: 0 solid var(--forgo-toast-border, var(--_line, ${popup.border})); ${edge(popup)}
     background: var(--forgo-toast-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop}; box-shadow: var(--forgo-toast-shadow, ${shadow.lg});
-    color: var(--forgo-toast-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); font-size: var(--forgo-toast-font-size, var(--forgo-font-size-sm, 0.875rem)); line-height: 1.45;
+    color: var(--forgo-toast-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); font-size: var(--forgo-toast-font-size, var(--forgo-font-size-sm, max(0.875rem, 14px))); line-height: 1.45;
     transition: opacity var(--forgo-transition, 150ms ease), translate var(--forgo-transition, 150ms ease);
   }
   @starting-style { .toast { opacity: 0; translate: 0 var(--_from); } }

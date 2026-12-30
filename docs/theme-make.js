@@ -196,7 +196,7 @@ const TEXTS = { '2xs': 0.75, xs: 0.8125, sm: 0.875, base: 1, lg: 1.25, xl: 1.75 
 function sizeVars(theme) {
   const text = theme.text * (TYPES[theme.font].text ?? 1), out = {};
   if (theme.density !== 1) for (const [name, px] of Object.entries(SPACES)) out[`--forgo-${name}`] = name === 'space-1' ? `calc(${px}px * var(--forgo-density, 1))` : `round(${px}px * var(--forgo-density, 1), ${name.startsWith('control') ? 2 : 1}px)`;
-  if (text !== 1) for (const [name, rem] of Object.entries(TEXTS)) out[`--forgo-font-size-${name}`] = `max(12px, round(${rem}rem * var(--forgo-text-scale, 1), 1px))`;
+  if (text !== 1) for (const [name, rem] of Object.entries(TEXTS)) out[`--forgo-font-size-${name}`] = `max(12px, round(max(${rem}rem, ${rem * 16}px) * var(--forgo-text-scale, 1), 1px))`;
   return out;
 }
 const line = ([name, value]) => `  ${name}: ${value};`;

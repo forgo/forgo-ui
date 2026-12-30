@@ -45,7 +45,7 @@ const styles = css`
   /* one you can press is a row like the links under it */
   button.heading {
     min-height: var(--forgo-nav-link-h, var(--_nav-h, 30px)); cursor: pointer; border-radius: var(--forgo-nav-link-radius, ${row.boxRadius});
-    ${type('small')} font-size: var(--forgo-nav-font-size, var(--_nav-text, var(--forgo-font-size-sm, 0.875rem))); line-height: 1.35; font-weight: var(--forgo-weight-medium, 500);
+    ${type('small')} font-size: var(--forgo-nav-font-size, var(--_nav-text, var(--forgo-font-size-sm, max(0.875rem, 14px)))); line-height: 1.35; font-weight: var(--forgo-weight-medium, 500);
     color: var(--forgo-nav-heading-fg, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   button.heading:hover { background: var(--forgo-nav-link-bg-hover, ${row.bgHighlighted}); color: ${row.fgHighlighted}; }

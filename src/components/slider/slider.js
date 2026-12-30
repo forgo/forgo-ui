@@ -86,12 +86,12 @@ const styles = css`
     --_thumb: var(--forgo-slider-thumb-size, 16px);
     --_track: var(--forgo-slider-track-h, 4px);
     --_accent: var(--forgo-slider-fill-bg, var(--_i));
-    --_tick: var(--forgo-font-size-2xs, 0.75rem);
+    --_tick: var(--forgo-font-size-2xs, max(0.75rem, 12px));
     display: flex; align-items: center; gap: var(--forgo-space-3, 12px);
     width: 100%; min-width: 120px; box-sizing: border-box; touch-action: none;
   }
   :host([size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
-  :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); --_tick: var(--forgo-font-size-xs, 0.8125rem); }
+  :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); --_tick: var(--forgo-font-size-xs, max(0.8125rem, 13px)); }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 

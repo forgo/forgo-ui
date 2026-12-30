@@ -46,7 +46,7 @@ const ALERTS = { note: 'accent', tip: 'success', important: 'accent', warning: '
 const GAP = 'var(--_gap, 1.15em)';
 /* its text, the step below, and how much of their full size headings have: they're drawn for lg */
 const TEXT = 'var(--_size-text, 0.875rem)', NOTE = 'var(--_size-note, 0.8125rem)', K = 'var(--_k, 0.875)';
-const XL = 'var(--forgo-font-size-xl, 1.75rem)', LG = 'var(--forgo-font-size-lg, 1.25rem)';
+const XL = 'var(--forgo-font-size-xl, max(1.75rem, 28px))', LG = 'var(--forgo-font-size-lg, max(1.25rem, 20px))';
 /* Selectors no stronger than an element's name, so any class of yours wins. The space between blocks is set from
    outside the scope: components stand off from the text too, also on a page that resets every margin */
 const OURS = STOPS.join(', ');

@@ -131,7 +131,7 @@ const styles = css`
     box-shadow: ${field.shadow};
     color: var(--_fg, var(--forgo-code-editor-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))));
     font-family: var(--forgo-code-editor-font, var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace));
-    font-size: var(--forgo-code-editor-font-size, var(--forgo-font-size-sm, 0.875rem));
+    font-size: var(--forgo-code-editor-font-size, var(--forgo-font-size-sm, max(0.875rem, 14px)));
     line-height: var(--forgo-code-editor-line-height, 1.5);
   }
   /* a width of its own where the parent has none to give (as a textarea has its columns) */

@@ -44,7 +44,7 @@ const styles = css`
     color: var(--forgo-fg, light-dark(#18181b, #fafafa)); border: 0 solid ${popup.border}; ${edge(popup)} border-radius: var(--forgo-radius-panel, 4px); box-shadow: ${popupShadow};
   }
   .panel.open { display: grid; gap: ${space(8)}; }
-  .person { display: flex; align-items: center; gap: ${space(10)}; min-width: 0; font-size: var(--forgo-font-size-sm, 0.875rem); line-height: 1.4; }
+  .person { display: flex; align-items: center; gap: ${space(10)}; min-width: 0; font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); line-height: 1.4; }
   .person > span { min-width: 0; overflow-wrap: anywhere; }
   .person:has(.does) { cursor: pointer; }
   .more[hidden] { display: none; }

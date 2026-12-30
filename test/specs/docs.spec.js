@@ -46,6 +46,7 @@ suite('docs', ({ test, each }) => {
     const loaded = await load(mount, `component.html?name=${name}`, hash);
     const mod = await loaded.win.eval("import('/docs/component.js')");
     await mod.ready;
+    await mod.examplesRan();
     return loaded;
   }
 

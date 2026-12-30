@@ -52,7 +52,7 @@ import { panelPad, space } from '../../shared/shape.js';
 
 const RADIUS = 'var(--forgo-calendar-radius, var(--forgo-radius-panel, 4px))';
 const styles = css`
-  :host { display: block; width: fit-content; max-width: 100%; font-size: var(--forgo-font-size-sm, 0.875rem); }
+  :host { display: block; width: fit-content; max-width: 100%; font-size: var(--forgo-font-size-sm, max(0.875rem, 14px)); }
   :host([hidden]) { display: none; }
   .calendar {
     width: fit-content; max-width: 100%; box-sizing: border-box; padding: var(--forgo-calendar-pad, ${panelPad(space(12), RADIUS)});
