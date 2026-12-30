@@ -55,9 +55,13 @@ const SHARED = {
 
 /* Whether a <script> that was parsed elsewhere and copied here runs is up to the
    browser (Chrome: yes, Firefox: no). One made here runs, once, everywhere. */
+const ran = [];
 const freshScript = old => {
   const script = el('script', { type: 'module' });
-  script.textContent = old.textContent;
+  /* browsers say nothing when a script written in the page has run, so it says so itself */
+  const said = `example-${ran.length}`;
+  ran.push(new Promise(done => addEventListener(said, done, { once: true })));
+  script.textContent = `${old.textContent}\ndispatchEvent(new Event('${said}'));`;
   old.replaceWith(script);
 };
 
@@ -235,4 +239,6 @@ addEventListener('click', e => {
 let shown = location.search;
 addEventListener('popstate', () => { if (location.search !== shown) build(); shown = location.search; });
 
+/* the examples work from here on (at the latest three seconds later: one may be broken). For tests */
+export const examplesRan = () => Promise.race([Promise.all(ran), new Promise(done => setTimeout(done, 3000))]);
 export const ready = customElements.whenDefined('forgo-layout').then(build).then(fit).finally(window.forgoTheme.ready);

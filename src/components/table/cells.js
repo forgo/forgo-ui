@@ -60,9 +60,9 @@ const dress = pageSheet(`
   ${BODY} > .forgo-doing > .forgo-save:hover { background: color-mix(in oklab, black 12%, ${rest('accent')}); color: ${on('accent')}; }
 `);
 const inside = css`
-  .oops { display: none; max-width: min(280px, 100vw - 16px); padding: ${space(6)} ${space(10)}; font-size: var(--forgo-font-size-xs, 0.8125rem); line-height: 1.4; color: ${rest('danger')}; background: ${popup.bg}; border: 0 solid ${rest('danger')}; ${edge(popup)} border-radius: ${popup.radius}; box-shadow: ${popupShadow}; pointer-events: none; }
+  .oops { display: none; max-width: min(280px, 100vw - 16px); padding: ${space(6)} ${space(10)}; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); line-height: 1.4; color: ${rest('danger')}; background: ${popup.bg}; border: 0 solid ${rest('danger')}; ${edge(popup)} border-radius: ${popup.radius}; box-shadow: ${popupShadow}; pointer-events: none; }
   .oops.open { display: block; }
-  .sums { padding-block-start: ${space(8)}; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
+  .sums { padding-block-start: ${space(8)}; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
   .sums:empty { display: none; }
 `;
 const CONTROL = 'a[href], button, input, select, textarea, [tabindex], [contenteditable]';

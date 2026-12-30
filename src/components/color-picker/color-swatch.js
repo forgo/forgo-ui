@@ -81,7 +81,7 @@ const styles = css`
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   :host([shape="circle"]) .trigger, :host([shape="circle"]) .chip { border-radius: 999px; }
-  .value { ${trim()} display: none; font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
+  .value { ${trim()} display: none; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
   :host([show-value]) .value { display: block; }
   .panel {
     display: none; color: inherit;

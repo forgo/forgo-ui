@@ -37,7 +37,7 @@ export const colorPanelStyles = css`
   .cp {
     display: flex; flex-direction: column; gap: ${space(10)}; box-sizing: border-box;
     width: var(--forgo-color-picker-width, 240px);
-    font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
+    font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa));
     --_checker: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 10px 10px;   /* lint-ok: transparency checker */
   }
   .area {
@@ -76,7 +76,7 @@ export const colorPanelStyles = css`
   .model { min-width: calc(5ch + 2 * ${space(8)}); }
   .field { flex: 1; min-width: 0; }
   .field[hidden] { display: none; }
-  ${fieldStyles('.field-box', { size: 'var(--forgo-font-size-xs, 0.8125rem)', pad: space(4), align: 'center' })}
+  ${fieldStyles('.field-box', { size: 'var(--forgo-font-size-xs, max(0.8125rem, 13px))', pad: space(4), align: 'center' })}
   .field-box { font-variant-numeric: tabular-nums; }
   .field.hex { flex: 3; }
   .copy.done { color: ${text('success')}; }

@@ -20,7 +20,7 @@ tipStyles.replaceSync(`
     border-radius: var(--forgo-tooltip-radius, ${radiusBox});
     box-shadow: var(--forgo-tooltip-shadow, ${popupShadow});
     font-family: var(--forgo-font-sans, "Inter", system-ui, -apple-system, sans-serif);
-    font-size: var(--forgo-tooltip-font-size, var(--forgo-font-size-xs, 0.8125rem));
+    font-size: var(--forgo-tooltip-font-size, var(--forgo-font-size-xs, max(0.8125rem, 13px)));
     color: var(--forgo-tooltip-fg, ${tip.fg});
     line-height: 1.5; overflow-wrap: anywhere;
   }

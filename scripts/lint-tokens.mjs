@@ -151,7 +151,7 @@ export function readTokens(css) {
     let v = raw.get(name);
     /* density and text scale are 1 unless a theme sets them */
     v = v.replace(/(?:calc|round)\(([\d.]+px) \* var\(--forgo-density, 1\)(?:, \dpx)?\)/g, '$1')
-      .replace(/max\(12px, round\(([\d.]+rem) \* var\(--forgo-text-scale, 1\), 1px\)\)/g, '$1');
+      .replace(/max\(12px, round\((max\([\d.]+rem, \d+px\)) \* var\(--forgo-text-scale, 1\), 1px\)\)/g, '$1');
     const inner = /^var\(\s*(--forgo-[a-z0-9-]+)\s*(?:,\s*([\s\S]*))?\)$/.exec(v);
     if (inner) v = resolve(inner[1], seen) ?? (inner[2] || '').trim();
     resolved.set(name, v);

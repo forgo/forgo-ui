@@ -13,6 +13,8 @@
   - Segmented, copy button and small breadcrumbs had text a step smaller than other controls of their size; now it's the same.
   - Chips in a multiselect and tags, options in a list, a slider's value, hints and errors grow and shrink with the control. So does the text of a card.
   - The type step `body` is 14px, and `small` 13.
+- **Text no longer shrinks with the browser's own font size.** Set to 12px, as some people have it, every size came out at 12px in fields that kept their
+  height. Now `sm`, `md` and `lg` are at least 13, 14 and 16px; a larger browser font still makes them larger.
 - **Whole pixels:** with any `--forgo-density` and `--forgo-text-scale`, text and spaces are whole pixels and controls an even number.
 - Pills in a multiselect, tags and creatable have as much room above as below, in any theme, and no longer make the field a little taller in some.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.

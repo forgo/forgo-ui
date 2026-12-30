@@ -73,16 +73,17 @@
 
 /* ── two dials ─────────────────────────────────────────────────────────
    --forgo-density scales control heights and spacing, --forgo-text-scale all
-   text (never below 12px). Set them on :root or on any [data-theme] element.
+   text (never below 12px). Text grows with the browser's own font size, and never shrinks
+   with it: heights don't, and every step would end at 12px. Set them on :root or on any [data-theme] element.
    Whatever they say, text and spaces are whole pixels, and controls an even number,
    so an icon has a middle; --forgo-space-1 is what small gaps are multiples of, and stays exact. */
 :root, [data-theme] {
-  --forgo-font-size-2xs:  max(12px, round(0.75rem * var(--forgo-text-scale, 1), 1px));     /* badges */
-  --forgo-font-size-xs:   max(12px, round(0.8125rem * var(--forgo-text-scale, 1), 1px));   /* hints, small controls */
-  --forgo-font-size-sm:   max(12px, round(0.875rem * var(--forgo-text-scale, 1), 1px));    /* controls */
-  --forgo-font-size-base: max(12px, round(1rem * var(--forgo-text-scale, 1), 1px));        /* reading, large controls */
-  --forgo-font-size-lg:   max(12px, round(1.25rem * var(--forgo-text-scale, 1), 1px));
-  --forgo-font-size-xl:   max(12px, round(1.75rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-2xs:  max(12px, round(max(0.75rem, 12px) * var(--forgo-text-scale, 1), 1px));     /* badges */
+  --forgo-font-size-xs:   max(12px, round(max(0.8125rem, 13px) * var(--forgo-text-scale, 1), 1px));   /* hints, small controls */
+  --forgo-font-size-sm:   max(12px, round(max(0.875rem, 14px) * var(--forgo-text-scale, 1), 1px));    /* controls */
+  --forgo-font-size-base: max(12px, round(max(1rem, 16px) * var(--forgo-text-scale, 1), 1px));        /* reading, large controls */
+  --forgo-font-size-lg:   max(12px, round(max(1.25rem, 20px) * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-xl:   max(12px, round(max(1.75rem, 28px) * var(--forgo-text-scale, 1), 1px));
   /* text by its size word: size="lg" on a control, and var(--forgo-text-lg) in the page, are the same size */
   --forgo-text-xs: var(--forgo-font-size-2xs);
   --forgo-text-sm: var(--forgo-font-size-xs);
