@@ -170,7 +170,7 @@ A name after "with" is a part that goes inside.
 |---|---|
 | Data | `forgo-table` with `forgo-column` |
 | Content | `forgo-card` `forgo-prose` `forgo-avatar` with `forgo-avatar-group` |
-| Status | `forgo-alert` `forgo-badge` `forgo-empty` |
+| Status | `forgo-alert` `forgo-badge` `forgo-indicator` `forgo-empty` |
 | Waiting and measuring | `forgo-spinner` `forgo-skeleton` `forgo-progress` and `forgo-meter`, both with `forgo-level` |
 | Code | `forgo-code` `forgo-code-editor` `forgo-copy-button` |
 | Small things | `forgo-icon` (over 2,000 icons, each loaded only if you use it) `forgo-kbd` |

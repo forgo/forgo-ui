@@ -22,6 +22,7 @@
   "form-field": 26.4,
   "icon": 11.4,
   "icon-button": 27.1,
+  "indicator": 25.1,
   "input": 25.5,
   "kbd": 20.1,
   "layout": 30.8,
@@ -54,5 +55,5 @@
   "toolbar": 26.7,
   "tooltip": 36.2,
   "tree": 42.8,
-  "(everything)": 464.1
+  "(everything)": 488
 }

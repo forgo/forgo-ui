@@ -143,7 +143,7 @@ src/shared/                behaviour shared across components — each with a sp
                            insets, flat-tree, option-query, virtual-list, scroll-lock,
                            css-length, content, range-query, color-scale, readout, numeric,
                            scale, series, format, color, look, match, popup, hover-intent,
-                           overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape,
+                           overflow-items, cut-text, tip, shape, kinds, type, one-time-code, commands, shortcut, file-type, text, escape, count (as shown and as said), corner (how round something is drawn),
                            link (an <a> inside a component, as its host's href says), describe (aria-description / aria-invalid from the host), page-sheet (styles for HTML that stays in the page), cell-values (what a table's column holds), offsets (where rows of a very long list start), delimited (CSV and what spreadsheets copy), reading (the section being read),
                            fields (the contract between what needs a value and the form fields that give one),
                            calendar-panel (the calendar of forgo-calendar and the date pickers), spinner (+ `loading` on a button), page-window, initials

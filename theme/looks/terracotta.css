@@ -38,6 +38,7 @@
   --forgo-panel-bg: light-dark(#fffaf6, var(--forgo-surface-sunken));
   --forgo-panel-shadow: 0 2px 0 light-dark(rgb(110 50 20 / 0.16), rgb(0 0 0 / 0.4));
   --forgo-badge-radius: 6px;
+  --forgo-indicator-radius: 6px;
   --forgo-tab-indicator-size: 3px;
   --forgo-alert-edge-width: 5px;
   --forgo-row-radius: 4px;

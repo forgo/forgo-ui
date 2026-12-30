@@ -58,6 +58,7 @@
   --forgo-popup-border: color-mix(in srgb, var(--forgo-accent) 70%, transparent);
   --forgo-mark-border: var(--forgo-accent);
   --forgo-badge-radius: 0px;
+  --forgo-indicator-radius: 0px;
   --forgo-badge-case: uppercase;
   --forgo-badge-tracking: 0.05em;
   --forgo-switch-radius: 0px;

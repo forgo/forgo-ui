@@ -31,6 +31,7 @@ const CASES = {
   'button lg': ['<forgo-button size="lg" variant="solid">Copy page</forgo-button>'],
   'button sm': ['<forgo-button size="sm">Copy page</forgo-button>'],
   badge: ['<forgo-badge>Shipping</forgo-badge>'],
+  indicator: ['<forgo-indicator count="12"><forgo-button>Inbox</forgo-button></forgo-indicator>'],
   'badge xs': ['<forgo-badge size="xs">Shipping</forgo-badge>'],
   'badge count': ['<forgo-badge count="12" size="sm"></forgo-badge>'],
   input: ['<forgo-input aria-label="I" value="Typography"></forgo-input>'],
@@ -117,12 +118,13 @@ function texts(root) {
     }
     for (const n of el.childNodes) {
       if (n.nodeType !== 3 || !n.data.trim()) continue;
-      const m = metrics(el), range = document.createRange();
+      /* a count is centered by its own digits, which some fonts let hang below the line */
+      const m = metrics(el), range = document.createRange(), digits = el.matches('.count') && pen.measureText(n.data.trim().replace(/\D/g, ''));
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) {
         if (r.width < 1 || r.height < 1) continue;
         const base = r.top + (r.height - m.ascent - m.descent) / 2 + m.ascent;
-        out.push({ el, text: n.data.trim(), size: m.size, left: r.left, right: r.right, top: base - m.cap, bottom: base, low: base + m.tail });
+        out.push({ el, text: n.data.trim(), size: m.size, left: r.left, right: r.right, top: base - (digits ? digits.actualBoundingBoxAscent : m.cap), bottom: base + (digits ? digits.actualBoundingBoxDescent : 0), low: base + m.tail });
       }
     }
   }
@@ -183,7 +185,7 @@ function underCorners(root) {
 /* ── labels that belong in the middle of a box ───────────────────────── */
 const inner = sel => h => h.shadowRoot.querySelector(sel);
 const CENTERED = {
-  button: inner('button'), 'button lg': inner('button'), 'button sm': inner('button'), badge: inner('.badge'), 'badge xs': inner('.badge'), 'badge count': inner('.badge'),
+  button: inner('button'), 'button lg': inner('button'), 'button sm': inner('button'), badge: inner('.badge'), indicator: inner('.mark'), 'badge xs': inner('.badge'), 'badge count': inner('.badge'),
   input: h => h, number: inner('.control'), phone: inner('.control'), pin: inner('.box'), combobox: inner('.control'), 'date field': inner('.control'), segmented: inner('.wrap'), select: h => h, multiselect: inner('.forgo-combo-pill'), tags: inner('.forgo-combo-pill'), tabs: h => h.querySelector('forgo-tab'),
   'tabs box': h => h.querySelector('forgo-tab'), switch: h => h, tree: h => h.querySelector('forgo-tree-item').shadowRoot.querySelector('.row'),
   swatch: inner('.trigger'), 'slider value': h => h, progress: h => h, 'copy button': inner('button'), menu: inner('.forgo-menu-entry'), command: inner('.option'), date: inner('.day'), time: inner('.time'), presets: inner('.presets button'), 'date heading': inner('.jump'), 'color format': inner('.model'), code: inner('.copy'),
