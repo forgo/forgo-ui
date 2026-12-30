@@ -83,6 +83,7 @@ suite('theme', ({ test, each }) => {
     'forgo-tabs-line': '<forgo-tabs-line value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-line>',
     'forgo-tabs-box': '<forgo-tabs-box value="a"><forgo-tab value="a">A</forgo-tab><forgo-tab value="b">B</forgo-tab></forgo-tabs-box>',
     'forgo-accordion': '<forgo-accordion><forgo-accordion-item heading="H" open>Body</forgo-accordion-item></forgo-accordion>',
+    'forgo-indicator': '<forgo-indicator count="3"><span>Inbox</span></forgo-indicator>',
     'forgo-badge': '<forgo-badge intent="accent">B</forgo-badge>',
     'forgo-alert': '<forgo-alert heading="H">Body</forgo-alert>',
     'forgo-progress': '<forgo-progress aria-label="P" value="40"></forgo-progress>',

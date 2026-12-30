@@ -31,6 +31,7 @@
   --forgo-track-radius: 0px;
   --forgo-slider-thumb-radius: 0px;
   --forgo-badge-radius: 0px;
+  --forgo-indicator-radius: 0px;
   --forgo-avatar-radius: 0px;
   --forgo-step-mark-radius: 0px;
   --forgo-segmented-bg-selected: var(--forgo-fg);

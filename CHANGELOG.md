@@ -49,6 +49,8 @@
 - **Table:** after an edit, numbers in the whole column line up at the decimal point again. Only the changed cell moved, and could keep a gap that nothing asked for.
 - Keys (`forgo-kbd`) in a button are never higher than fits inside it, in dense themes too.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
+- **New: `forgo-indicator`**, a mark on the corner of anything: a dot, a count or a word on a button, a picture or a card. What's under it is cut out around it, so
+  whatever is behind shows through, a photo too, and no background color has to be known. Its `label` is heard with the button it's on.
 - **Icons: all of Lucide's, more than two thousand.** Each is a file of its own, so a page loads only what it imports: `import 'forgo-ui/icons/rocket.js'`, and
   `name="rocket"` or `icon="rocket"` works everywhere. The docs have an icon browser to find them, by name, category and what they're for.
   - `icons/auto.js`: import it once, and any name loads its icon the first time it's shown.

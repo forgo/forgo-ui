@@ -1,0 +1,184 @@
+<article data-tags="forgo-indicator" data-related="badge avatar icon-button">
+  <h1>Indicator</h1>
+  <p class="doc-lede">A mark on the corner of something else: there’s news, how much, or who’s here.</p>
+
+  <template class="hero">
+<style>
+  .bar { display: flex; align-items: center; gap: 24px; }
+</style>
+<div class="bar">
+  <forgo-indicator label="New comments">
+    <forgo-button>Activity</forgo-button>
+  </forgo-indicator>
+  <forgo-indicator count="3" label="unread messages">
+    <forgo-button>Inbox</forgo-button>
+  </forgo-indicator>
+  <forgo-indicator placement="bottom-end" intent="success" label="Online">
+    <forgo-avatar name="Ada Lovelace" size="lg"></forgo-avatar>
+  </forgo-indicator>
+</div>
+  </template>
+
+  <div class="playground" data-tag="forgo-indicator" data-attrs='{"count":"3","max":"99","label":"unread messages"}' data-slots='{"mark":"<span slot=\"mark\">New</span>"}' data-content='<forgo-button>Inbox</forgo-button>'></div>
+
+  <section id="examples">
+    <div class="recipe">
+      <h3>On anything</h3>
+      <p>The gap around the mark is cut out of what’s under it. So it’s right on a photo or a gradient, and nobody has to know what’s behind.</p>
+      <template>
+<style>
+  .sunset {
+    display: flex; gap: 28px; padding: 24px 32px; border-radius: 12px;
+    background: linear-gradient(100deg, #f97316, #db2777, #4f46e5);
+  }
+</style>
+<div class="sunset">
+  <forgo-indicator count="12" intent="danger" label="alerts"><forgo-button>Alerts</forgo-button></forgo-indicator>
+  <forgo-indicator placement="bottom-end" intent="success" label="Online"><forgo-avatar name="Grace Hopper"></forgo-avatar></forgo-indicator>
+  <forgo-indicator intent="warn" label="Unsaved"><forgo-badge variant="solid">draft.txt</forgo-badge></forgo-indicator>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Not only buttons</h3>
+      <p>
+        It goes around whatever you have: a card, a heading, a drawing. The mark can be anything too: a time that’s running, an emoji without a background,
+        or the letters left in a field.
+      </p>
+      <template>
+<style>
+  .kitchen { display: flex; flex-wrap: wrap; align-items: center; gap: 40px; }
+  .plant { font-size: 3.5rem; line-height: 1; }
+  .thirsty { --forgo-indicator-bg: none; --forgo-indicator-border: none; }
+  .thirsty > [slot="mark"] { font-size: 1.5rem; }
+</style>
+<div class="kitchen">
+  <forgo-indicator id="oven" intent="warn" size="lg" label="until the rye is done">
+    <forgo-card>Oven 2<br><strong>230 °C</strong></forgo-card>
+    <span slot="mark">0:42</span>
+  </forgo-indicator>
+  <forgo-indicator class="thirsty" no-cut offset="-10" label="Needs water">
+    <span class="plant" role="img" aria-label="Basil">🪴</span><span slot="mark">💧</span>
+  </forgo-indicator>
+  <forgo-indicator intent="success" offset="8">
+    <forgo-prose><h3>Cardamom knots</h3></forgo-prose><span slot="mark">New</span>
+  </forgo-indicator>
+  <forgo-indicator id="left" placement="bottom-end" offset="-16" variant="soft" count="21" label="letters left">
+    <forgo-textarea aria-label="Note" maxlength="40" value="Too much flour here"></forgo-textarea>
+  </forgo-indicator>
+</div>
+<script type="module">
+  const oven = document.querySelector('#oven > [slot=mark]');
+  let seconds = 42;
+  setInterval(() => {
+    seconds = seconds ? seconds - 1 : 59;
+    oven.textContent = `0:${String(seconds).padStart(2, '0')}`;
+  }, 1000);
+  const left = document.getElementById('left');
+  left.addEventListener('input', event => {
+    const letters = 40 - event.target.value.length;
+    left.setAttribute('count', letters);
+    left.setAttribute('intent', letters < 6 ? 'danger' : 'accent');
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Counts</h3>
+      <p>At 0 the mark goes, and nothing around it moves. <code>max</code> keeps big ones short, and <code>dot</code> shows only that there are some.</p>
+      <template>
+<style>
+  .counts { display: flex; gap: 24px; }
+</style>
+<div class="counts">
+<forgo-number-field id="unread" aria-label="Unread" value="98" min="0" width="130"></forgo-number-field>
+<forgo-indicator class="unread" count="98" max="99" label="unread"><forgo-button>Inbox</forgo-button></forgo-indicator>
+<forgo-indicator class="unread" count="98" dot label="unread"><forgo-button>Inbox</forgo-button></forgo-indicator>
+</div>
+<script type="module">
+  const unread = document.getElementById('unread');
+  unread.addEventListener('change', () => {
+    document.querySelectorAll('.unread').forEach(mark => mark.setAttribute('count', unread.value));
+  });
+</script>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Where it sits</h3>
+      <p>
+        Any corner or side; on a round corner it’s on the curve. <code>offset</code> moves it further out, or in if it’s negative:
+        an icon without a frame is smaller than its button, so its mark looks better closer.
+      </p>
+      <template>
+<style>
+  .places { display: flex; flex-wrap: wrap; gap: 24px; }
+</style>
+<div class="places">
+<forgo-indicator offset="-7" label="New"><forgo-icon-button icon="mail" label="Inbox"></forgo-icon-button></forgo-indicator>
+<forgo-indicator placement="bottom-start"><forgo-button>Bottom start</forgo-button></forgo-indicator>
+<forgo-indicator placement="right"><forgo-button>Right</forgo-button></forgo-indicator>
+<forgo-indicator offset="4"><forgo-button>Further out</forgo-button></forgo-indicator>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Round or square</h3>
+      <p>The mark has the shape your theme gives it. <code>shape</code> decides for one.</p>
+      <template>
+<style>
+  .shapes { display: flex; gap: 24px; }
+</style>
+<div class="shapes">
+<forgo-indicator shape="circle" count="3"><forgo-button>Circle</forgo-button></forgo-indicator>
+<forgo-indicator shape="square" count="3"><forgo-button>Square</forgo-button></forgo-indicator>
+<forgo-indicator shape="square"><forgo-button>Square dot</forgo-button></forgo-indicator>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A word or an icon</h3>
+      <p>Whatever is in the <code>mark</code> slot takes the place of the number. A mark is above its neighbors, so leave room for a long one.</p>
+      <template>
+<style>
+  .marks { display: flex; align-items: center; gap: 32px; }
+</style>
+<div class="marks">
+<forgo-indicator><forgo-button>Reports</forgo-button><span slot="mark">New</span></forgo-indicator>
+<forgo-indicator placement="bottom-end" size="lg" intent="success" label="Verified">
+  <forgo-avatar name="Ada Lovelace" size="lg"></forgo-avatar><forgo-icon slot="mark" name="check"></forgo-icon>
+</forgo-indicator>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>Live</h3>
+      <p><code>pulse</code> draws the eye to something that’s going on. It stays still for people who asked their device for less motion.</p>
+      <template>
+<forgo-indicator pulse intent="danger" label="Live now"><forgo-button>Watch</forgo-button></forgo-indicator>
+      </template>
+    </div>
+  </section>
+
+  <section id="theming">
+    <template>
+<div style="display: flex; gap: 20px">
+  <forgo-indicator count="3"><forgo-button>Inbox</forgo-button></forgo-indicator>
+  <forgo-indicator intent="success"><forgo-button>Live</forgo-button></forgo-indicator>
+</div>
+    </template>
+    <style data-look="Poster">
+      --forgo-indicator-border: #111111;
+      --forgo-indicator-gap: 0px;
+    </style>
+    <style data-look="Terminal">--forgo-indicator-radius: 0px;</style>
+  </section>
+
+  <section id="reading">
+    <h2>For screen readers</h2>
+    <p>
+      Give it a <code>label</code>: color and place alone say nothing to some people. On a button or a link it’s heard as part of it, “Inbox, 3 unread messages”,
+      through its <code>aria-description</code>; one you wrote yourself stays. Beside anything else the words are there to be read.
+      With <code>announce</code>, a change is read out when it happens. Keep that for what can’t wait.
+    </p>
+  </section>
+</article>

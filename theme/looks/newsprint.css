@@ -88,6 +88,7 @@
   --forgo-tab-track-focus-selected: var(--forgo-bg);
   --forgo-tab-shadow-selected: none;
   --forgo-badge-radius: 0px;
+  --forgo-indicator-radius: 0px;
   --forgo-badge-soft-border: transparent;
   --forgo-file-drop-bg: color-mix(in srgb, var(--forgo-fg) 5%, transparent);
   --forgo-file-drop-border: color-mix(in srgb, var(--forgo-fg) 45%, transparent);

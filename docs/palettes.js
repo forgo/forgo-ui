@@ -106,7 +106,7 @@ export const READY = {
   /* black on white and nothing else: what's on is solid, and nothing is round */
   ink: ready('Ink', 'System', 'square', 'regular', 'bold', 'Plain', {
     'button-weight': '600', 'button-tracking': '0.01em', 'row-bg-selected': INK, 'row-fg-selected': PAPER, 'row-focus-selected': PAPER, 'row-bg-selected-highlighted': wash('fg', 84),
-    'mark-border': INK, 'switch-radius': '0px', 'switch-thumb-radius': '0px', 'track-radius': '0px', 'slider-thumb-radius': '0px', 'badge-radius': '0px', 'avatar-radius': '0px', 'step-mark-radius': '0px',
+    'mark-border': INK, 'switch-radius': '0px', 'switch-thumb-radius': '0px', 'track-radius': '0px', 'slider-thumb-radius': '0px', 'badge-radius': '0px', 'indicator-radius': '0px', 'avatar-radius': '0px', 'step-mark-radius': '0px',
     'segmented-bg-selected': INK, 'segmented-fg-selected': PAPER, 'tab-track-bg-selected': INK, 'tab-track-fg-selected': PAPER, 'tab-track-focus-selected': PAPER, 'tab-indicator-size': '3px',
   }),
   porcelain: ready('Porcelain', 'Humanist', 'soft', 'regular', 'balanced', 'Flat'),
@@ -114,7 +114,7 @@ export const READY = {
   linen: ready('Linen', 'Editorial', 'soft', 'regular', 'balanced', 'Plain', {
     'type-title-weight': '500', 'type-heading-weight': '500', 'type-subheading-weight': '600', 'button-weight': '600',
     'field-bg': 'light-dark(#fffdf9, color-mix(in oklab, black 22%, var(--forgo-bg)))', 'panel-bg': 'light-dark(#fffdf9, var(--forgo-surface-sunken))', 'panel-shadow': '0 1px 2px light-dark(rgb(80 50 20 / 0.08), rgb(0 0 0 / 0.3))',
-    'badge-radius': '4px', 'badge-soft-border': 'transparent', 'row-radius': '4px', 'row-inset': '4px', 'alert-soft-border': 'transparent',
+    'badge-radius': '4px', 'indicator-radius': '4px', 'badge-soft-border': 'transparent', 'row-radius': '4px', 'row-inset': '4px', 'alert-soft-border': 'transparent',
   }),
   newsprint: ready('Newsprint', 'Book', 'square', 'regular', 'balanced', 'Print'),
   /* the last light through a window */
@@ -137,13 +137,13 @@ export const READY = {
   terracotta: ready('Terracotta', 'Slab', 'soft', 'regular', 'balanced', 'Plain', {
     'button-weight': '600', 'button-shadow': 'inset 0 -3px 0 rgb(0 0 0 / 0.18)', 'button-shadow-hover': 'inset 0 -3px 0 rgb(0 0 0 / 0.24)', 'button-shadow-active': 'inset 0 0 0 rgb(0 0 0 / 0.18)', 'button-press': 'translateY(1px)',
     'field-bg': 'light-dark(#fffaf6, color-mix(in oklab, black 25%, var(--forgo-bg)))', 'field-shadow': 'inset 0 2px 0 light-dark(rgb(110 50 20 / 0.08), rgb(0 0 0 / 0.3))', 'panel-bg': 'light-dark(#fffaf6, var(--forgo-surface-sunken))', 'panel-shadow': '0 2px 0 light-dark(rgb(110 50 20 / 0.16), rgb(0 0 0 / 0.4))',
-    'badge-radius': '6px', 'tab-indicator-size': '3px', 'alert-edge-width': '5px', 'row-radius': '4px', 'row-inset': '4px', 'track-shadow': 'inset 0 1px 1px rgb(0 0 0 / 0.2)',
+    'badge-radius': '6px', 'indicator-radius': '6px', 'tab-indicator-size': '3px', 'alert-edge-width': '5px', 'row-radius': '4px', 'row-inset': '4px', 'track-shadow': 'inset 0 1px 1px rgb(0 0 0 / 0.2)',
   }),
   /* a screen in the dark: capitals, brackets of light, the chosen line reversed */
   terminal: ready('Terminal', 'Mono', 'square', 'compact', 'balanced', 'Plain', {
     'button-case': 'uppercase', 'button-tracking': '0.06em', 'button-text-scale': '0.92', 'button-weight': '600', 'button-plain-bg': 'transparent', 'button-plain-border': wash('accent', 60), 'button-plain-border-hover': 'var(--forgo-accent)', 'button-plain-bg-hover': wash('accent', 16),
     'field-bg': 'transparent', 'field-border': wash('accent', 45), 'row-bg-selected': 'var(--forgo-accent)', 'row-fg-selected': PAPER, 'row-focus-selected': PAPER, 'row-bg-selected-highlighted': 'color-mix(in oklab, var(--forgo-fg) 20%, var(--forgo-accent))', 'row-bg-highlighted': wash('accent', 16),
-    'panel-border': wash('accent', 35), 'popup-border': wash('accent', 70), 'mark-border': 'var(--forgo-accent)', 'badge-radius': '0px', 'badge-case': 'uppercase', 'badge-tracking': '0.05em', 'switch-radius': '0px', 'switch-thumb-radius': '0px', 'track-radius': '0px', 'slider-thumb-radius': '0px', 'avatar-radius': '0px',
+    'panel-border': wash('accent', 35), 'popup-border': wash('accent', 70), 'mark-border': 'var(--forgo-accent)', 'badge-radius': '0px', 'indicator-radius': '0px', 'badge-case': 'uppercase', 'badge-tracking': '0.05em', 'switch-radius': '0px', 'switch-thumb-radius': '0px', 'track-radius': '0px', 'slider-thumb-radius': '0px', 'avatar-radius': '0px',
     'segmented-bg-selected': 'var(--forgo-accent)', 'segmented-fg-selected': PAPER, 'match-bg': 'transparent', 'match-decoration': 'underline', 'match-weight': '700',
   }),
   /* a swimming pool at noon: flat, saturated, sure of itself */
