@@ -35,7 +35,7 @@ const styles = css`
     display: inline-flex; align-items: center; justify-content: center; gap: ${space(6)};
     min-width: var(--forgo-copy-button-size, var(--_size-h, 32px)); height: var(--forgo-copy-button-size, var(--_size-h, 32px)); padding: 0 ${space(6)};
     border: 0; border-radius: ${iconButton.radius}; background: transparent; cursor: pointer;
-    color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--forgo-font-size-xs, 0.8125rem);
+    color: var(--forgo-copy-button-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); font: inherit; font-size: var(--_size-text, 0.875rem);
   }
   button:hover { color: var(--forgo-copy-button-fg-hover, var(--forgo-fg, light-dark(#18181b, #fafafa))); background: var(--forgo-copy-button-bg-hover, ${iconButton.bgHover}); }
   button:focus-visible { ${focusRing()} }

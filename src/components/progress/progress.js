@@ -54,7 +54,7 @@ const styles = css`
     :host(:state(indeterminate)) .fill { animation: none; left: 0; width: 100%; opacity: 0.5; }
     .fill { transition: none; }
   }
-  .value { font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .value { font-size: var(--_size-text, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums; white-space: nowrap; }
   :host(:not([show-value])) .value { display: none; }
 `;
 

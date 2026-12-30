@@ -86,11 +86,12 @@ const styles = css`
     --_thumb: var(--forgo-slider-thumb-size, 16px);
     --_track: var(--forgo-slider-track-h, 4px);
     --_accent: var(--forgo-slider-fill-bg, var(--_i));
+    --_tick: var(--forgo-font-size-2xs, 0.75rem);
     display: flex; align-items: center; gap: var(--forgo-space-3, 12px);
     width: 100%; min-width: 120px; box-sizing: border-box; touch-action: none;
   }
   :host([size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
-  :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); }
+  :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); --_tick: var(--forgo-font-size-xs, 0.8125rem); }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 
@@ -129,7 +130,7 @@ const styles = css`
   .tip {
     position: absolute; display: none; white-space: nowrap; pointer-events: none;
     padding: 2px ${space(6)}; line-height: 1.5; border-radius: ${radiusBox};
-    font-size: var(--forgo-font-size-xs, 0.8125rem); font-variant-numeric: tabular-nums;
+    font-size: var(--_size-note, 0.8125rem); font-variant-numeric: tabular-nums;
     background: var(--forgo-slider-tooltip-bg, ${tip.bg});
     color: var(--forgo-slider-tooltip-fg, ${tip.fg});
     bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
@@ -149,17 +150,17 @@ const styles = css`
   .mark { display: block; width: 1px; height: 5px; margin: 0 auto; background: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); }
   :host([vertical]) .mark { width: 5px; height: 1px; margin: 0; }
   .tick.active .mark { background: var(--_accent); }
-  .tick-label { display: block; margin-top: 2px; line-height: 1.3; font-size: var(--forgo-font-size-2xs, 0.75rem); color: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); white-space: nowrap; text-align: center; }
+  .tick-label { display: block; margin-top: 2px; line-height: 1.3; font-size: var(--_tick); color: var(--forgo-slider-tick-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); white-space: nowrap; text-align: center; }
   :host([vertical]) .tick-label { margin: 0 0 0 ${space(4)}; }
   /* room below the track for tick marks / labels */
   :host(:state(ticks):not([vertical])) .track { padding-bottom: 10px; }
-  :host(:state(tick-labels):not([vertical])) .track { padding-bottom: calc(10px + var(--forgo-font-size-2xs, 0.75rem) * 1.3); }
-  :host(:state(tick-labels)[vertical]) .track { margin-right: calc(var(--forgo-font-size-2xs, 0.75rem) * 3.4); }
+  :host(:state(tick-labels):not([vertical])) .track { padding-bottom: calc(10px + var(--_tick) * 1.3); }
+  :host(:state(tick-labels)[vertical]) .track { margin-right: calc(var(--_tick) * 3.4); }
 
-  .value { font-size: var(--forgo-font-size-sm, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .value { font-size: var(--_size-text, 0.875rem); color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* beside the track, the text is level with the rail, whatever hangs below it */
   :host([show-value]:not([vertical], [value-position="top"], [value-position="bottom"])) {
-    align-items: flex-start; --_line: max(var(--_thumb), var(--forgo-font-size-sm, 0.875rem) * 1.4);
+    align-items: flex-start; --_line: max(var(--_thumb), round(var(--_size-text, 0.875rem) * 1.4, 1px));
     .value { display: inline-grid; align-content: center; height: var(--_line); }
     .track { margin-top: calc((var(--_line) - var(--_thumb)) / 2); }
   }

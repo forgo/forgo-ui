@@ -55,9 +55,9 @@ const RADIUS = 'var(--forgo-card-radius, var(--forgo-radius-panel, 4px))';
 const MEANT = ':is([color], [intent]:not([intent=""], [intent="neutral"]))';
 const look = css`${intentStyles()}`;
 const styles = css`
-  :host { display: flex; min-width: 0; box-sizing: border-box; font-size: var(--forgo-card-font-size, var(--forgo-font-size-sm, 0.875rem)); --_pad: ${space(16)}; }
-  :host([size="sm"]) { --_pad: ${space(12)}; }
-  :host([size="lg"]) { --_pad: ${space(24)}; }
+  :host { display: flex; min-width: 0; box-sizing: border-box; font-size: var(--forgo-card-font-size, var(--_size-text, 0.875rem)); --_pad: ${space(16)}; --_head: calc(22 / 16); }
+  :host([size="sm"]) { --_pad: ${space(12)}; --_head: 1.4; }
+  :host([size="lg"]) { --_pad: ${space(24)}; --_head: calc(25 / 18); }
   :host([hidden]) { display: none; }
   .card {
     flex: 1; min-width: 0; display: flex; flex-wrap: wrap; box-sizing: border-box; overflow: clip;
@@ -85,12 +85,12 @@ const styles = css`
   :host(:is([media-position="end"], [media-position="bottom"])) .media { order: 1; }
   /* what doesn't fit beside a heading goes under it: words are never broken to make room */
   .header { display: flex; flex-wrap: wrap; align-items: first baseline; gap: ${space(6)} ${space(12)}; }
-  .heading { flex: 1 1 7rem; min-width: 0; overflow-wrap: break-word; ${type('subheading')} color: var(--forgo-card-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
+  .heading { flex: 1 1 7rem; min-width: 0; overflow-wrap: break-word; ${type('subheading', 'round(var(--_size-text, 0.875rem) * 1.143, 1px)', 'var(--_head)')} color: var(--forgo-card-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); }
   .heading ::slotted(:is(h1, h2, h3, h4, h5, h6)) { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
   .heading ::slotted(a) { color: inherit !important; text-decoration: none !important; }
   .heading ::slotted(a:focus-visible) { outline: none !important; }
   .actions { flex: 0 1 auto; min-width: 0; display: flex; align-items: first baseline; gap: ${space(4)}; margin-block: calc(-1 * ${space(3)}); }
-  .body { flex: 1 1 auto; min-width: 0; color: var(--forgo-card-body-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); line-height: 1.6; overflow-wrap: break-word; }
+  .body { flex: 1 1 auto; min-width: 0; color: var(--forgo-card-body-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); line-height: var(--_size-line, 1.6); overflow-wrap: break-word; }
   .footer { display: flex; flex-wrap: wrap; align-items: center; gap: ${space(8)}; padding-block-start: ${space(4)}; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   :host([variant="soft"]${MEANT}) .footer { color: var(--forgo-fg-2, light-dark(#52525b, #a1a1aa)); }      /* the muted one is too faint on a tint */
   :host(:not(:state(slot-media))) .media, :host(:not(:state(slot-default))) .body, :host(:not(:state(slot-footer))) .footer, :host(:not(:state(slot-actions))) .actions { display: none; }

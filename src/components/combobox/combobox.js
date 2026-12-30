@@ -126,14 +126,14 @@ const styles = css`
   }
   .list.open { display: flex; flex-direction: column; }
   .listbox { min-height: 0; max-height: var(--forgo-combobox-list-max-h, calc(var(--forgo-control-h-sm, 28px) * 8.5)); overflow-y: auto; overscroll-behavior: contain; }
-  .message { padding: ${space(4)} var(--forgo-space-2, 8px); font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .message { padding: ${space(4)} var(--forgo-space-2, 8px); font-size: var(--_size-note, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .message:empty { display: none; }
   .listbox:empty + .message { padding-block: ${space(6)}; }
   .option {
     display: flex; align-items: center; min-height: var(--forgo-control-h-sm, 28px); box-sizing: border-box;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     padding: 0 ${panelPad(space(8), 'var(--forgo-combobox-list-radius, var(--forgo-radius-panel, 4px))')};
-    font-size: var(--forgo-font-size-sm, 0.875rem);
+    font-size: var(--_size-text, 0.875rem);
     cursor: pointer;
   }
   ${rowStyles('.option', { highlighted: '.option[aria-selected="true"]', selected: '.option[aria-current]', hover: false })}

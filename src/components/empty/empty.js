@@ -54,7 +54,7 @@ const styles = css`
   .icon:not(.has) { display: none; }
   .heading { margin: 0; ${type('subheading')} color: var(--forgo-empty-fg, var(--forgo-fg, light-dark(#18181b, #fafafa))); text-wrap: balance; overflow-wrap: anywhere; }
   :host([size="lg"]) .heading { ${type('heading')} }
-  .body { max-width: var(--forgo-empty-max-width, 44ch); ${type('small')} color: var(--forgo-empty-body-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); text-wrap: balance; overflow-wrap: anywhere; }
+  .body { max-width: var(--forgo-empty-max-width, 44ch); ${type('small', 'var(--_size-text, 0.875rem)')} color: var(--forgo-empty-body-fg, var(--forgo-fg-2, light-dark(#52525b, #a1a1aa))); text-wrap: balance; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: ${space(8)}; margin-block-start: ${space(10)}; }
   .heading:empty, :host(:not(:state(slot-default))) .body, :host(:not(:state(slot-actions))) .actions { display: none; }
 `;

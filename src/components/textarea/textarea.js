@@ -78,9 +78,9 @@ const styles = css`
   :host(:state(invalid)) .field:not(:focus-visible) { box-shadow: ${field.shadowInvalid}; }
   .meta { display: flex; justify-content: space-between; gap: ${space(8)}; margin-top: ${space(4)}; min-height: 0; }
   .meta:empty { display: none; }
-  .error { display: var(--_own-error, inline); color: ${text('danger')}; font-size: var(--forgo-font-size-xs, 0.8125rem); }
+  .error { display: var(--_own-error, inline); color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); }
   .error:empty { display: none; }
-  .count { margin-left: auto; font-size: var(--forgo-font-size-xs, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
+  .count { margin-left: auto; font-size: var(--_size-note, 0.8125rem); color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-variant-numeric: tabular-nums; }
   .count.near { color: ${text('warn')}; }
   .count.over { color: ${text('danger')}; }
 `;

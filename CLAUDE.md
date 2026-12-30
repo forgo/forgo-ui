@@ -64,7 +64,10 @@ custom properties.
    `--forgo-text-scale`. `legibility.spec.js` runs every component at the extremes: add yours to its list.
    **Sizes:** every inline control honours `size="sm" | (md) | "lg"` via
    base.js `sizeStyles` (read `--_size-h/-pad/-text/-glyph` *behind* your tier-3
-   name); `"xs"` is only for things inside controls (icons, badges). Rows of
+   name). **A size word means one text size** in every component and in the page
+   (`--forgo-text-sm/-md/-lg`); what's secondary (hints, errors, chips) reads
+   `--_size-note`, the step below, never a fixed font size. Sizes are whole pixels,
+   control heights even, at any density or text scale; line heights are ratios. `"xs"` is only for things inside controls (icons, badges). Rows of
    analogous controls at one size must line up (`test/specs/sizes.spec.js`).
 6. **Safe markup.** Never interpolate caller-supplied strings into `innerHTML`
    without `esc()` (`src/shared/escape.js`). Prefer `textContent`.

@@ -22,22 +22,22 @@
   --forgo-font-sans: "Nunito", "Nunito stand-in", system-ui, sans-serif;
   --forgo-tracking: 0.01em;
   --forgo-space-1: calc(4px * var(--forgo-density, 1));
-  --forgo-space-2: calc(8px * var(--forgo-density, 1));
-  --forgo-space-3: calc(12px * var(--forgo-density, 1));
-  --forgo-space-4: calc(16px * var(--forgo-density, 1));
-  --forgo-space-5: calc(20px * var(--forgo-density, 1));
-  --forgo-space-6: calc(24px * var(--forgo-density, 1));
-  --forgo-space-8: calc(32px * var(--forgo-density, 1));
-  --forgo-control-h-xs: calc(22px * var(--forgo-density, 1));
-  --forgo-control-h-sm: calc(28px * var(--forgo-density, 1));
-  --forgo-control-h: calc(32px * var(--forgo-density, 1));
-  --forgo-control-h-lg: calc(40px * var(--forgo-density, 1));
-  --forgo-font-size-2xs: max(12px, calc(0.75rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-xs: max(12px, calc(0.8125rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-sm: max(12px, calc(0.875rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-base: max(12px, calc(1rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-lg: max(12px, calc(1.25rem * var(--forgo-text-scale, 1)));
-  --forgo-font-size-xl: max(12px, calc(1.75rem * var(--forgo-text-scale, 1)));
+  --forgo-space-2: round(8px * var(--forgo-density, 1), 1px);
+  --forgo-space-3: round(12px * var(--forgo-density, 1), 1px);
+  --forgo-space-4: round(16px * var(--forgo-density, 1), 1px);
+  --forgo-space-5: round(20px * var(--forgo-density, 1), 1px);
+  --forgo-space-6: round(24px * var(--forgo-density, 1), 1px);
+  --forgo-space-8: round(32px * var(--forgo-density, 1), 1px);
+  --forgo-control-h-xs: round(22px * var(--forgo-density, 1), 2px);
+  --forgo-control-h-sm: round(28px * var(--forgo-density, 1), 2px);
+  --forgo-control-h: round(32px * var(--forgo-density, 1), 2px);
+  --forgo-control-h-lg: round(40px * var(--forgo-density, 1), 2px);
+  --forgo-font-size-2xs: max(12px, round(0.75rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-xs: max(12px, round(0.8125rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-sm: max(12px, round(0.875rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-base: max(12px, round(1rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-lg: max(12px, round(1.25rem * var(--forgo-text-scale, 1), 1px));
+  --forgo-font-size-xl: max(12px, round(1.75rem * var(--forgo-text-scale, 1), 1px));
 
   /* and these, one by one */
   --forgo-button-weight: 700;

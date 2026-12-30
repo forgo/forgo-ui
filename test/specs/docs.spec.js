@@ -692,7 +692,7 @@ suite('docs', ({ test, each }) => {
     await until(() => height() === 28);                    // it fades there
     pick.value = 'roomy';
     pick.dispatchEvent(new win.Event('change'));
-    await until(() => height() > 36 && size() > was);
+    await until(() => height() === 36 && size() > was);
   }, { timeout: 12000 });
 
   test('component pages change without loading again; Back returns', async ({ mount, expect }) => {

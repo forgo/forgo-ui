@@ -43,7 +43,7 @@ const styles = css`
   .mark svg { display: block; width: calc(${MARK} * 0.54); height: calc(${MARK} * 0.54); stroke-width: 2.5; }
   .heading { grid-area: 1 / 2; align-self: center; font-size: var(--forgo-step-font-size, var(--_size-text, 0.875rem)); font-weight: var(--forgo-weight-medium, 500); line-height: 1.35; color: var(--forgo-step-fg, ${MUTED}); overflow-wrap: break-word; }
   .name { ${trim()} display: block; }
-  .body { grid-area: 2 / 2 / auto / -1; min-width: 0; font-size: var(--forgo-font-size-xs, 0.8125rem); line-height: 1.5; color: ${MUTED}; padding-block-start: ${space(2)}; }
+  .body { grid-area: 2 / 2 / auto / -1; min-width: 0; font-size: var(--_size-note, 0.8125rem); line-height: 1.5; color: ${MUTED}; padding-block-start: ${space(2)}; }
   :host(:not(:state(slot-default))) .body { display: none; }
   .line { grid-area: 1 / 3; align-self: center; height: ${LINE}; background: var(--forgo-step-line, ${BORDER}); }
   :host(:last-child) .step:not(.column) { grid-template-columns: auto minmax(0, auto); }

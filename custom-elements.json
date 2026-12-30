@@ -192,7 +192,7 @@
             },
             {
               "name": "--forgo-accordion-font-size",
-              "default": "--forgo-font-size-sm",
+              "default": "size",
               "description": ""
             },
             {
@@ -379,7 +379,7 @@
             },
             {
               "name": "--forgo-alert-font-size",
-              "default": "--forgo-font-size-sm",
+              "default": "size",
               "description": ""
             },
             {
@@ -1865,7 +1865,7 @@
             },
             {
               "name": "--forgo-card-font-size",
-              "default": "--forgo-font-size-sm",
+              "default": "size",
               "description": ""
             },
             {
@@ -6456,7 +6456,7 @@
             },
             {
               "name": "--forgo-form-field-note-font-size",
-              "default": "--forgo-font-size-xs",
+              "default": "size",
               "description": ""
             }
           ],
@@ -9938,10 +9938,10 @@
             {
               "name": "size",
               "type": {
-                "text": "'sm'|'md'"
+                "text": "'sm'|'md'|'lg'"
               },
               "default": "md",
-              "description": "sm: small print, and text beside controls."
+              "description": "The size of its text, the same as a control's of that size. lg is right for long reading. Headings, and controls inside that say no size, follow it."
             },
             {
               "name": "measure",

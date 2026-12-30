@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A size word means one text size everywhere.** `sm` is 13px, `md` 14 and `lg` 16, in a control, its label, a card and in `forgo-prose`; for text
+  of your own there are `--forgo-text-xs`, `-sm`, `-md` and `-lg`. What you may notice:
+  - `forgo-prose` is `md` unless you say otherwise: 14px, where it was 16. **For what it was, write `size="lg"`.** `sm` is 13px, where it was 14.
+    Its headings keep their proportion to the text, and controls inside it that say no size take its.
+  - Segmented, copy button and small breadcrumbs had text a step smaller than other controls of their size; now it's the same.
+  - Chips in a multiselect and tags, options in a list, a slider's value, hints and errors grow and shrink with the control. So does the text of a card.
+  - The type step `body` is 14px, and `small` 13.
+- **Whole pixels:** with any `--forgo-density` and `--forgo-text-scale`, text and spaces are whole pixels and controls an even number.
+- Pills in a multiselect, tags and creatable have as much room above as below, in any theme, and no longer make the field a little taller in some.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 

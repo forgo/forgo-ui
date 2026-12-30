@@ -128,7 +128,7 @@ const styles = css`
   }
   .label:empty:not(.slotted), .desc:empty { display: none; }
   .desc {
-    font-size: var(--forgo-font-size-xs, 0.8125rem);
+    font-size: var(--_size-note, 0.8125rem);
     color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94));
     line-height: 1.4;
   }
