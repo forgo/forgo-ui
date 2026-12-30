@@ -11,8 +11,9 @@
   .text-me p { margin: 0; color: var(--forgo-fg-2); }
 </style>
 <form class="text-me">
-  <strong>Where can we text you?</strong>
-  <forgo-phone-input name="phone" country="US" preferred="US CA GB" example required aria-label="Phone number"></forgo-phone-input>
+  <forgo-form-field label="Where can we text you?">
+    <forgo-phone-input name="phone" country="US" preferred="US CA GB" example required></forgo-phone-input>
+  </forgo-form-field>
   <forgo-button type="submit" variant="solid" intent="accent">Send the code</forgo-button>
   <p id="sent">Try pasting +44 20 7946 0958.</p>
 </form>

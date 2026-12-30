@@ -7,14 +7,13 @@
 
   <template class="hero">
 <style>
-  .token { display: grid; gap: 6px; width: min(100%, 300px); font-size: 0.95rem; }
-  .token span { display: flex; align-items: center; gap: 6px; }
+  .token { width: min(100%, 300px); }
 </style>
-<div class="token">
-  <span>API key
+<forgo-form-field class="token">
+  <span slot="label">API key
     <forgo-tooltip text="Anyone with this key can read your orders. You can replace it at any time."></forgo-tooltip></span>
-  <forgo-input size="lg" type="password" aria-label="API key" value="fk_live_7f3k2a91" readonly></forgo-input>
-</div>
+  <forgo-input type="password" aria-label="API key" value="fk_live_7f3k2a91" readonly></forgo-input>
+</forgo-form-field>
   </template>
 
   <div class="playground" data-tag="forgo-tooltip" data-attrs='{"text":"Used to authenticate requests."}'></div>

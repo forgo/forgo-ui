@@ -8,16 +8,16 @@
   <template class="hero">
 <style>
   .shipping { width: min(100%, 320px); }
-  .shipping h3 { margin: 0 0 12px; font-size: 1.05rem; }
   .shipping p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--forgo-border); }
 </style>
 <div class="shipping">
-  <h3>How should we send it?</h3>
-  <forgo-radio-group id="shipping" aria-label="How should we send it?" value="4" size="lg">
+  <forgo-form-field label="How should we send it?">
+  <forgo-radio-group id="shipping" value="4">
     <option value="0" description="5 to 7 days">Slow boat, free</option>
     <option value="4" description="Tomorrow or the day after">Standard, €4</option>
     <option value="12" description="Before noon tomorrow">Express, €12</option>
   </forgo-radio-group>
+  </forgo-form-field>
   <p id="total"></p>
 </div>
 <script type="module">

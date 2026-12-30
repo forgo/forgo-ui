@@ -8,13 +8,13 @@
   <template class="hero">
 <style>
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
-  .bar p { flex-basis: 100%; margin: 0 0 6px; text-align: center; font-size: 1.1rem; color: var(--forgo-fg); }
+  .bar p { flex-basis: 100%; margin: 0 0 6px; text-align: center; }
 </style>
 <div class="bar">
   <p id="status" aria-live="polite">Publish “Autumn collection” to 3 shops?</p>
-  <forgo-button size="lg" variant="ghost" intent="danger">Discard draft</forgo-button>
-  <forgo-button size="lg">Save for later</forgo-button>
-  <forgo-button size="lg" variant="solid" intent="accent">
+  <forgo-button variant="ghost" intent="danger">Discard draft</forgo-button>
+  <forgo-button>Save for later</forgo-button>
+  <forgo-button variant="solid" intent="accent">
     <forgo-icon slot="left" name="upload"></forgo-icon>Publish
   </forgo-button>
 </div>

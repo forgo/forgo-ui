@@ -7,13 +7,13 @@
 
   <template class="hero">
 <style>
-  .stay { display: grid; justify-items: center; gap: 16px; font-size: 1.2rem; }
+  .stay { display: grid; gap: 12px; width: min(100%, 280px); }
   .stay p { margin: 0; }
 </style>
 <div class="stay">
-  <span>When are you staying?</span>
-  <forgo-date-picker id="stay" size="lg" range aria-label="Stay" format="EEE d MMM"
-    value="2026-10-02/2026-10-05"></forgo-date-picker>
+  <forgo-form-field label="When are you staying?">
+    <forgo-date-picker id="stay" range format="EEE d MMM" value="2026-10-02/2026-10-05"></forgo-date-picker>
+  </forgo-form-field>
   <p id="nights" aria-live="polite"></p>
 </div>
 <script type="module">

@@ -7,13 +7,11 @@
 
   <template class="hero">
 <style>
-  .allow { display: grid; gap: 8px; width: min(100%, 420px); font-size: 0.95rem; }
+  .allow { width: min(100%, 420px); }
 </style>
-<div class="allow">
-  <span id="who">Who can sign in?</span>
-  <forgo-creatable id="domains" size="lg" aria-label="Allowed domains" value="acme.com,acme.dev"
-    placeholder="Add a domain…"></forgo-creatable>
-</div>
+<forgo-form-field class="allow" label="Who can sign in?" hint="Anyone with an address at one of these domains.">
+  <forgo-creatable id="domains" value="acme.com,acme.dev" placeholder="Add a domain…"></forgo-creatable>
+</forgo-form-field>
 <script type="module">
   const looksRight = /^([a-z0-9-]+\.)+[a-z]{2,}$/i;
   document.getElementById('domains').setValidate(text =>

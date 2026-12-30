@@ -7,8 +7,10 @@
 
   <template class="hero">
 <style>
-  .frame { width: 100%; height: 380px; border: 1px solid var(--forgo-border); border-radius: 8px; overflow: hidden; }
-  .frame { --forgo-layout-shadow-scrolled: 0 6px 16px rgb(0 0 0 / 0.18); }
+  .frame {
+    width: 100%; height: 380px; overflow: hidden;
+    border: 1px solid var(--forgo-border); border-radius: var(--forgo-radius-panel);
+  }
   .frame [slot$="header"] { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
   .frame :is(nav, main, aside) { padding: 10px 12px; }
   .frame main p { margin: 0 0 14px; }

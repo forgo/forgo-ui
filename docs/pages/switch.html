@@ -6,20 +6,16 @@
 
   <template class="hero">
 <style>
-  .alerts { width: min(100%, 340px); }
-  .alerts label { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
-  .alerts label + label { border-top: 1px solid var(--forgo-border); }
-  .alerts span { flex: 1; font-size: 0.95rem; }
-  .alerts small { display: block; color: var(--forgo-fg-muted); }
+  .alerts { width: min(100%, 320px); }
+  .alerts > div { display: grid; gap: 4px; }
 </style>
-<div class="alerts">
-  <label><span>Someone replies<small>Push and email</small></span>
-    <forgo-switch checked aria-label="Someone replies"></forgo-switch></label>
-  <label><span>Weekly summary<small>Mondays at 9:00</small></span>
-    <forgo-switch checked aria-label="Weekly summary"></forgo-switch></label>
-  <label><span>Product news<small>About once a month</small></span>
-    <forgo-switch aria-label="Product news"></forgo-switch></label>
-</div>
+<forgo-form-field class="alerts" label="Write to me when" hint="You can change this at any time.">
+  <div>
+    <forgo-switch checked>Someone replies</forgo-switch>
+    <forgo-switch checked>A week is over, with a summary</forgo-switch>
+    <forgo-switch>There’s product news</forgo-switch>
+  </div>
+</forgo-form-field>
   </template>
 
   <div class="playground" data-tag="forgo-switch" data-attrs='{"checked":true}' data-content='Email alerts'></div>

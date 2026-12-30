@@ -6,15 +6,18 @@
 
   <template class="hero">
 <style>
-  .call { display: grid; grid-template-columns: auto auto; align-items: center; gap: 12px 20px; font-size: 1.05rem; }
+  .call { display: grid; gap: 12px; width: min(100%, 420px); }
 </style>
 <div class="call">
-  <span>San Francisco</span>
-  <forgo-datetime-picker class="zone" aria-label="San Francisco" time-zone="America/Los_Angeles"></forgo-datetime-picker>
-  <span>Amsterdam</span>
-  <forgo-datetime-picker class="zone" aria-label="Amsterdam" time-zone="Europe/Amsterdam"></forgo-datetime-picker>
-  <span>Tokyo</span>
-  <forgo-datetime-picker class="zone" aria-label="Tokyo" time-zone="Asia/Tokyo"></forgo-datetime-picker>
+  <forgo-form-field label="San Francisco" label-position="start">
+    <forgo-datetime-picker class="zone" time-zone="America/Los_Angeles"></forgo-datetime-picker>
+  </forgo-form-field>
+  <forgo-form-field label="Amsterdam" label-position="start">
+    <forgo-datetime-picker class="zone" time-zone="Europe/Amsterdam"></forgo-datetime-picker>
+  </forgo-form-field>
+  <forgo-form-field label="Tokyo" label-position="start">
+    <forgo-datetime-picker class="zone" time-zone="Asia/Tokyo"></forgo-datetime-picker>
+  </forgo-form-field>
 </div>
 <script type="module">
   const zones = [...document.querySelectorAll('.zone')];

@@ -11,12 +11,14 @@
   .invite p { margin: 0; min-height: 1.6em; }
 </style>
 <div class="invite">
-  <forgo-multiselect id="guests" size="lg" aria-label="Invite" placeholder="Who’s coming?" value="ada,radia">
+  <forgo-form-field label="Who’s coming?">
+  <forgo-multiselect id="guests" placeholder="Nobody yet" value="ada,radia">
     <optgroup label="Design"><option value="ada">Ada</option><option value="ines">Inès</option></optgroup>
     <optgroup label="Engineering">
       <option value="grace">Grace</option><option value="linus">Linus</option><option value="radia">Radia</option>
     </optgroup>
   </forgo-multiselect>
+  </forgo-form-field>
   <p id="table" aria-live="polite"></p>
 </div>
 <script type="module">

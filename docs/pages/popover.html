@@ -8,13 +8,13 @@
   <template class="hero">
 <style>
   .filter { display: grid; gap: 14px; width: 230px; padding: 14px; }
-  .filter strong { font-size: 0.9rem; }
 </style>
 <forgo-popover label="Filter shoes" placement="bottom">
-  <forgo-button size="lg"><forgo-icon slot="left" name="filter"></forgo-icon>Filter</forgo-button>
+  <forgo-button><forgo-icon slot="left" name="filter"></forgo-icon>Filter</forgo-button>
   <div class="filter">
-    <strong>Size</strong>
-    <forgo-slider aria-label="Size" range min="35" max="48" value="39,43" show-value value-position="top"></forgo-slider>
+    <forgo-form-field label="Size">
+      <forgo-slider range min="35" max="48" value="39,43" show-value value-position="top"></forgo-slider>
+    </forgo-form-field>
     <forgo-checkbox checked>In stock only</forgo-checkbox>
     <forgo-checkbox>On sale</forgo-checkbox>
   </div>

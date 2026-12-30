@@ -11,7 +11,7 @@
 </style>
 <div class="disk">
   <forgo-meter id="used" aria-label="Storage" max="256" value="148" show-value value-position="top"
-    value-align="start" value-text="{value} of 256 GB used" style="--forgo-progress-h: 12px">
+    value-align="start" value-text="{value} of 256 GB used">
     <forgo-level when="percent < 75" intent="success"></forgo-level>
     <forgo-level when="75 <= percent < 90" intent="warn" label="Filling up"></forgo-level>
     <forgo-level when="percent >= 90" intent="danger" label="Nearly full"></forgo-level>

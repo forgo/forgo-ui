@@ -6,7 +6,8 @@
  *   <article data-tags="forgo-tabs-line, forgo-tab"      the elements it documents (none: a page of prose)
  *            data-related="segmented accordion">         pages worth knowing about too
  *     <h1>, <p class="doc-lede">
- *     <template class="hero">                            the opening demo; its code is folded
+ *     <template class="hero">                            the opening demo: a small, real use, with nothing but defaults
+ *                                                        (docs.spec.js holds it to that); its code is folded
  *     <div class="playground" …>                         one or more, see playground.js
  *     <section id="examples"> <div class="recipe"><h3>, <p>, <template>
  *     <section id="theming"> <template>                  shown in every look (looks.js);
@@ -71,7 +72,8 @@ function example(tpl, { fold = false } = {}) {
   content.querySelectorAll('script').forEach(freshScript);      // before it's in the page
   preview.append(content);
   const code = codeBlock(formatSnippet(tpl.content, { width: 80 }));
-  return [el('forgo-card', {}, preview), fold ? el('forgo-accordion-item', { class: 'example-fold', heading: 'Code' }, code) : code];
+  /* md: an example's words are as large as its controls, whatever the page around it */
+  return [el('forgo-card', { size: 'md' }, preview), fold ? el('forgo-accordion-item', { class: 'example-fold', heading: 'Code' }, code) : code];
 }
 
 function recipe(box) {
@@ -121,7 +123,7 @@ function complete(article, tags, metas) {
     (article.querySelector('.doc-related') || lede).after(codeBlock(lines, { language: 'js', className: 'section-import', label: 'Import' }));
   }
   const hero = article.querySelector(':scope > template.hero');
-  if (hero) hero.replaceWith(el('div', { class: 'doc-hero example' }, ...example(hero, { fold: true })));
+  if (hero) hero.replaceWith(el('div', { class: 'doc-hero example' }, el('forgo-badge', { class: 'doc-cap', size: 'xs', text: 'In use' }), ...example(hero, { fold: true })));
 
   const grounds = [...article.querySelectorAll(':scope > .playground, :scope > .variant-grid')];
   if (grounds.length) {

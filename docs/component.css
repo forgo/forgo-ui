@@ -18,6 +18,8 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 #shell { --forgo-layout-side-bg: var(--forgo-bg); }
 
 /* the opening demo */
+.doc-hero { position: relative; }
+.doc-hero > .doc-cap { position: absolute; z-index: 1; inset: 12px auto auto 12px; pointer-events: none; }
 .doc-hero .example-preview { align-items: center; justify-content: center; min-height: 160px; gap: 28px; }
 .doc-hero > forgo-card {
   --forgo-card-pad: 40px 24px;
@@ -30,7 +32,8 @@ h2:hover > .doc-anchor, .doc-anchor:focus-visible { opacity: 1; }
 .recipe { scroll-margin-top: 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; border-top: 1px solid var(--forgo-border); }
 .recipe forgo-prose p { margin-top: 4px; }
 .recipe .example > forgo-card { --forgo-card-pad: 20px; }
-.example-preview { color: var(--forgo-fg); }
+/* a card in an example is as we make them, not as the box around the example */
+.example-preview { color: var(--forgo-fg); --forgo-card-pad: initial; --forgo-card-bg: initial; }
 .recipe .example-preview > :is(forgo-select, forgo-multiselect, forgo-tags, forgo-creatable, forgo-combobox, forgo-input):not([width]) { max-width: 280px; }
 .recipe .example-preview > :is(forgo-textarea, forgo-file-drop) { width: min(100%, 420px); }
 .recipe .example-preview > :is(forgo-slider, forgo-progress, forgo-meter):not([vertical], [width]) { width: min(100%, 420px); }

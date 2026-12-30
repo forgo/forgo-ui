@@ -6,13 +6,15 @@
 
   <template class="hero">
 <style>
-  .hours { display: grid; grid-template-columns: auto auto; align-items: center; gap: 12px 24px; font-size: 1.05rem; }
+  .hours { display: grid; gap: 12px; width: min(100%, 360px); }
 </style>
 <div class="hours">
-  <span>Monday to Friday</span>
-  <forgo-time-picker size="lg" range aria-label="Monday to Friday" value="09:00/17:30"></forgo-time-picker>
-  <span>Saturday</span>
-  <forgo-time-picker size="lg" range aria-label="Saturday" value="10:00/14:00"></forgo-time-picker>
+  <forgo-form-field label="Monday to Friday" label-position="start">
+    <forgo-time-picker range value="09:00/17:30"></forgo-time-picker>
+  </forgo-form-field>
+  <forgo-form-field label="Saturday" label-position="start">
+    <forgo-time-picker range value="10:00/14:00"></forgo-time-picker>
+  </forgo-form-field>
 </div>
   </template>
 

@@ -5,13 +5,13 @@
   <template class="hero">
 <style>
   .player { display: flex; align-items: center; gap: 6px; }
-  .player span { min-width: 150px; font-size: 0.95rem; }
+  .player span { min-width: 150px; }
 </style>
 <div class="player">
   <span id="track">Goldberg Variations</span>
-  <forgo-icon-button size="lg" toggle icon="check" label="In your library" pressed></forgo-icon-button>
-  <forgo-icon-button size="lg" icon="copy" id="link" label="Copy link"></forgo-icon-button>
-  <forgo-icon-button size="lg" icon="trash" id="remove" label="Remove" intent="danger"></forgo-icon-button>
+  <forgo-icon-button toggle icon="check" label="In your library" pressed></forgo-icon-button>
+  <forgo-icon-button icon="copy" id="link" label="Copy link"></forgo-icon-button>
+  <forgo-icon-button icon="trash" id="remove" label="Remove" intent="danger"></forgo-icon-button>
 </div>
 <script type="module">
   import { ForgoToast } from 'forgo-ui';

@@ -4,16 +4,15 @@
 
   <template class="hero">
 <style>
-  .orders { width: min(100%, 420px); border-collapse: collapse; font-size: 0.95rem; }
-  .orders td { padding: 11px 4px; border-bottom: 1px solid var(--forgo-border); }
-  .orders td:last-child { text-align: end; }
+  .orders { width: min(100%, 420px); }
 </style>
-<table class="orders">
+<forgo-table class="orders"><table>
+  <tr><th>Order<th>Customer<th>Status
   <tr><td>#1043<td>Ada<td><forgo-badge intent="success"><forgo-icon slot="left" name="check"></forgo-icon>Paid</forgo-badge>
   <tr><td>#1042<td>Linus<td><forgo-badge intent="warn">Awaiting payment</forgo-badge>
   <tr><td>#1041<td>Grace<td><forgo-badge>Shipped</forgo-badge>
   <tr><td>#1040<td>Radia<td><forgo-badge intent="danger">Refunded</forgo-badge>
-</table>
+</table></forgo-table>
   </template>
 
   <div class="playground" data-tag="forgo-badge" data-attrs='{"intent":"accent"}' data-content='Beta'></div>

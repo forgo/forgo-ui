@@ -4,8 +4,8 @@
 
   <template class="hero">
 <style>
-  .compare { width: min(100%, 520px); height: 240px; border-radius: 8px; overflow: hidden; }
-  .compare div { height: 100%; display: grid; place-items: center; font-size: 0.9rem; font-weight: 600; }
+  .compare { width: min(100%, 520px); height: 240px; border-radius: var(--forgo-radius-panel); overflow: hidden; }
+  .compare div { height: 100%; display: grid; place-items: center; font-weight: 600; }
   .compare [slot="start"] { background: linear-gradient(#fce7c8, #f3a76a); color: #4a2511; }
   .compare [slot="end"] { background: linear-gradient(#1a2a4f, #0c1022); color: #dbe6ff; }
 </style>

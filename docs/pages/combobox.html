@@ -7,14 +7,18 @@
 
   <template class="hero">
 <style>
-  .trip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font-size: 1.35rem; }
-  .trip forgo-combobox { --forgo-combobox-font-size: 1.1rem; }
+  .trip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;
+    width: min(100%, 440px);
+  }
 </style>
 <div class="trip">
-  Fly from
-  <forgo-combobox size="lg" class="airport" aria-label="From" value="Amsterdam" width="190"></forgo-combobox>
-  to
-  <forgo-combobox size="lg" class="airport" aria-label="To" placeholder="Anywhere" width="190"></forgo-combobox>
+  <forgo-form-field label="From">
+    <forgo-combobox class="airport" value="Amsterdam"></forgo-combobox>
+  </forgo-form-field>
+  <forgo-form-field label="To">
+    <forgo-combobox class="airport" placeholder="Anywhere"></forgo-combobox>
+  </forgo-form-field>
 </div>
 <script type="module">
   const cities = ['Amsterdam', 'Athens', 'Barcelona', 'Bogotá', 'Cape Town', 'Kraków', 'Lisbon', 'Málaga',
