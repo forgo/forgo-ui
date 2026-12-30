@@ -33,8 +33,8 @@
  * @attr {string} thumb-labels - Names for range thumbs ("Minimum,Maximum").
  * @attr {boolean} vertical - Vertical layout.
  * @attr {boolean} reverse - Runs max → min.
- * @attr {'none'|'always'|'drag'|'focus'} [tooltip=none] - When the value bubble shows.
- * @attr {'top'|'bottom'|'left'|'right'} [tooltip-placement=top] - Bubble side.
+ * @attr {'none'|'always'|'drag'|'focus'} [tooltip=none] - When a tooltip with the value shows. One that's always there has room of its own; the others float over the page.
+ * @attr {'top'|'bottom'|'left'|'right'} [tooltip-placement=top] - Its side, or the opposite one where there's more room.
  * @attr {boolean} show-value - Show the value beside the track.
  * @attr {string} value-text - Template for the shown / announced value ("{value}%").
  * @attr {number} decimals - Always show this many ("99.50"); by default trailing zeros are dropped.
@@ -61,6 +61,7 @@
  * @csspart thumb - Each thumb.
  * @csspart tick - Each tick.
  * @csspart tick-label - Each tick label.
+ * @prop {function|null} renderTooltip - (value, { index, text }) → Node | string | null: what's in the tooltip; null is the text.
  * @csspart tooltip - The value bubble.
  * @csspart value - The shown value.
  * @cssstate ticks - Has ticks.
@@ -77,9 +78,14 @@ import { fromHost } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
-import { focusRing, intentStyles, own, shadow, syncLook, tip } from '../../shared/look.js';
+import { focusRing, intentStyles, own, shadow, syncLook } from '../../shared/look.js';
 import { radiusBox, space } from '../../shared/shape.js';
 import { track } from '../../shared/kinds.js';
+import { autoUpdate, position } from '../../shared/positioning.js';
+import { setContent } from '../../shared/content.js';
+import { tipColors, tipHeight, tipStyles } from '../../shared/tip.js';
+
+const GAP = 6;            // px between a thumb and its tooltip
 
 const styles = css`
   :host {
@@ -127,21 +133,20 @@ const styles = css`
   .thumb:focus-visible { ${focusRing()} z-index: 3; }
   .dragging .thumb { cursor: grabbing; }
 
+  /* looks as forgo-tooltip does (shared/tip.js). It comes and goes in the browser's top layer, so nothing around the slider cuts it off */
   .tip {
-    position: absolute; display: none; white-space: nowrap; pointer-events: none;
-    padding: 2px ${space(6)}; line-height: 1.5; border-radius: ${radiusBox};
-    font-size: var(--_size-note, 0.8125rem); font-variant-numeric: tabular-nums;
-    background: var(--forgo-slider-tooltip-bg, ${tip.bg});
-    color: var(--forgo-slider-tooltip-fg, ${tip.fg});
-    bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    position: fixed; inset: auto; margin: 0; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums;
+    background: var(--forgo-slider-tooltip-bg, ${tipColors.bg}); color: var(--forgo-slider-tooltip-fg, ${tipColors.fg});
   }
-  :host([tooltip="always"]) .tip,
-  :host([tooltip="drag"]) .dragging .thumb.active .tip,
-  :host([tooltip="focus"]) .thumb:focus-visible .tip,
-  :host([tooltip="focus"]) .dragging .thumb.active .tip { display: block; }
-  :host([tooltip-placement="bottom"]) .tip { top: calc(100% + 6px); bottom: auto; }
-  :host([tooltip-placement="right"]) .tip { left: calc(100% + 6px); top: 50%; bottom: auto; transform: translateY(-50%); }
-  :host([tooltip-placement="left"]) .tip { right: calc(100% + 6px); left: auto; top: 50%; bottom: auto; transform: translateY(-50%); }
+  /* one that's always there is part of the page: it scrolls with it, and has room of its own. At the ends it keeps within the track */
+  :host([tooltip="always"]) .tip { display: block; position: absolute; bottom: calc(100% + ${GAP}px); left: calc(var(--p, 0) * 100%); translate: calc(var(--p, 0) * -100%); box-shadow: none; }
+  :host([tooltip="always"]) { --_tip: calc(${tipHeight} + ${GAP}px); }
+  :host([tooltip="always"]:not([tooltip-placement="bottom"], [vertical])) { padding-block-start: var(--_tip); }
+  :host([tooltip="always"][tooltip-placement="bottom"]:not([vertical])) { padding-block-end: var(--_tip); }
+  :host([tooltip="always"][tooltip-placement="bottom"]) .tip { top: calc(100% + ${GAP}px); bottom: auto; }
+  :host([tooltip="always"][vertical]) .tip { left: 50%; translate: -50%; }
+  :host([tooltip="always"][tooltip-placement="right"]) .tip { left: calc(100% + ${GAP}px); top: 50%; bottom: auto; translate: 0 -50%; }
+  :host([tooltip="always"][tooltip-placement="left"]) .tip { right: calc(100% + ${GAP}px); left: auto; top: 50%; bottom: auto; translate: 0 -50%; }
 
   .ticks { position: absolute; inset: 0; pointer-events: none; }
   .tick { position: absolute; pointer-events: auto; cursor: pointer; }
@@ -180,7 +185,7 @@ export class ForgoSlider extends FormControl {
 
   constructor() {
     super();
-    const root = this.createShadow([look, readoutStyles, styles]);
+    const root = this.createShadow([look, readoutStyles, tipStyles, styles]);
     root.innerHTML =
       '<div class="track" part="track"><div class="rail" part="rail"><slot name="track"></slot><div class="fill" part="fill"></div></div>' +
       '<div class="ticks" aria-hidden="true"></div></div>' +
@@ -204,6 +209,7 @@ export class ForgoSlider extends FormControl {
   connectedCallback() {
     syncLook(this, this._internals, LOOK);
     if (this._default === undefined) this._default = this.getAttribute('value');
+    this._syncTips();
     this._mo.observe(this, { childList: true, subtree: true, characterData: true });
     this._config = null;
     if (!this._values) this._values = this._parseValues(this._default);
@@ -211,7 +217,7 @@ export class ForgoSlider extends FormControl {
     this._ro.observe(this._track);
   }
 
-  disconnectedCallback() { this._mo.disconnect(); this._ro.disconnect(); this._drag?.cancel(); }
+  disconnectedCallback() { this._mo.disconnect(); this._ro.disconnect(); this._drag?.cancel(); this._thumbs.forEach(t => this._hideTip(t)); }
 
   attributeChangedCallback(name, _old, val) {
     if (name === 'width') { syncWidth(this); return; }
@@ -221,7 +227,7 @@ export class ForgoSlider extends FormControl {
     /* toggling `range` changes the thumb count: re-parse (one value → [v, max]; two → the first) */
     else if (name === 'range' && this._values) this._values = this._parseValues(this._values.join(','));
     else if (this._values) this._values = this._normalize(this._values);
-    if (this.isConnected) this._render();
+    if (this.isConnected) { this._render(); this._syncTips(); }
   }
 
   /* ── form-associated lifecycle ── */
@@ -240,6 +246,8 @@ export class ForgoSlider extends FormControl {
   get valueAsNumber() { return this.values[0]; }
   get formatter() { return this._formatter; }
   set formatter(fn) { this._formatter = typeof fn === 'function' ? fn : null; this._render(); }
+  get renderTooltip() { return this._renderTooltip ?? null; }
+  set renderTooltip(fn) { this._renderTooltip = typeof fn === 'function' ? fn : null; this._render(); }
   focus(opts) { this._thumbs[0]?.focus(opts); }
 
   /* ── configuration (recomputed only when attributes / children change) ── */
@@ -418,6 +426,7 @@ export class ForgoSlider extends FormControl {
     tip.setAttribute('part', 'tooltip');
     tip.setAttribute('aria-hidden', 'true');
     t.appendChild(tip);
+    for (const type of ['focus', 'blur']) t.addEventListener(type, () => this._syncTips());
     t.addEventListener('keydown', e => this._onKey(e, i));
     t.addEventListener('pointerdown', e => this._onThumbDown(e, i));
     this._track.appendChild(t);
@@ -448,7 +457,9 @@ export class ForgoSlider extends FormControl {
       t.setAttribute('aria-orientation', this.hasAttribute('vertical') ? 'vertical' : 'horizontal');
       t.tabIndex = disabled ? -1 : 0;
       if (disabled) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
-      t.firstChild.textContent = this._text(v);
+      const tip = t.firstChild, own = this._renderTooltip?.(v, { index: i, text: this._text(v) });
+      if (!setContent(tip, own)) tip.textContent = this._text(v);
+      t.follow?.();
       if (vals.length === 2) {
         const own = DEFAULT_THUMB_LABELS[i];
         t.setAttribute('aria-label', c.labels[i] || (hostLabel ? `${hostLabel} ${own.toLowerCase()}` : own));
@@ -461,6 +472,39 @@ export class ForgoSlider extends FormControl {
       const tv = Number(el.dataset.value);
       el.classList.toggle('active', vals.length === 2 ? tv >= vals[0] && tv <= vals[1] : tv <= vals[0]);
     }
+  }
+
+  /* ── the tooltip ── */
+  _syncTips() {
+    const mode = this.getAttribute('tooltip'), dragging = this._track.classList.contains('dragging');
+    for (const t of this._thumbs) {
+      const held = dragging && t.classList.contains('active');
+      if ((mode === 'drag' && held) || (mode === 'focus' && (held || t.matches(':focus-visible')))) this._showTip(t); else this._hideTip(t);
+    }
+  }
+
+  _showTip(t) {
+    if (t.follow) return;
+    const tip = t.firstChild;
+    if (tip.showPopover) { tip.setAttribute('popover', 'manual'); tip.showPopover(); }
+    tip.classList.add('open');
+    t.follow = () => {
+      const at = position(t, tip, { placement: this.getAttribute('tooltip-placement') || 'top', offset: GAP });
+      tip.style.left = `${at.x}px`;
+      tip.style.top = `${at.y}px`;
+    };
+    t.follow();
+    t.unfollow = autoUpdate(t, tip, t.follow, { onHide: () => this._hideTip(t) });
+  }
+
+  _hideTip(t) {
+    if (!t.follow) return;
+    const tip = t.firstChild;
+    t.unfollow();
+    t.follow = t.unfollow = null;
+    tip.classList.remove('open');
+    if (tip.hasAttribute('popover')) { if (tip.matches(':popover-open')) tip.hidePopover(); tip.removeAttribute('popover'); }
+    tip.style.left = tip.style.top = '';
   }
 
   /* ticks are laid out only when the configuration changes */
@@ -563,6 +607,7 @@ export class ForgoSlider extends FormControl {
   _setDragClass(i, on) {
     this._track.classList.toggle('dragging', on);
     this._thumbs.forEach((t, k) => t.classList.toggle('active', on && k === i));
+    this._syncTips();
   }
 
   _canInteract(e) { return !isDisabled(this) && !this._cfg.error && e.button === 0; }

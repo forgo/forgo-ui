@@ -290,6 +290,59 @@ suite('forgo-slider', api => {
     await expect(() => host.shadowRoot.querySelector('.tip')).not.toBeVisible();
   });
 
+  const CUT = attrs => `<div style="overflow: clip; width: 220px; padding: 2px; margin-top: 60px"><forgo-slider aria-label="T" value="100" ${attrs}></forgo-slider></div>`;
+  const tipOf = h => h.shadowRoot.querySelector('.tip');
+  const seen = tip => { const r = tip.getBoundingClientRect(); return tip.matches(':popover-open') && r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0; };
+
+  test('a tooltip on drag is not cut off by what is around the slider; it follows, and goes', async ({ mount, user, expect }) => {
+    const box = await mount(CUT('tooltip="drag"')), h = box.firstElementChild;
+    let during, moved;
+    await user.drag(() => thumb(h), { x: -80, y: 0 }, { beforeRelease: async () => {
+      during = seen(tipOf(h));
+      const t = tipOf(h).getBoundingClientRect(), b = thumb(h).getBoundingClientRect();
+      moved = [Math.abs((t.left + t.right) / 2 - (b.left + b.right) / 2) < 2, Math.round(b.top - t.bottom), t.top < box.getBoundingClientRect().top];
+    } });
+    await expect(during).toBe(true);
+    await expect(moved).toEqual([true, 6, true]);
+    await expect(() => tipOf(h).matches(':popover-open')).toBe(false);
+  });
+
+  test('a tooltip on focus shows with the keyboard, with its value, and goes with the focus', async ({ mount, user, expect }) => {
+    const box = await mount(`<div><button>a</button>${CUT('tooltip="focus"')}</div>`), h = box.querySelector('forgo-slider');
+    box.firstElementChild.focus();
+    await user.press('Tab');
+    await expect(() => seen(tipOf(h))).toBe(true);
+    await user.press('ArrowLeft');
+    await expect(() => tipOf(h).textContent).toBe('99');
+    await user.press('Shift+Tab');
+    await expect(() => tipOf(h).matches(':popover-open')).toBe(false);
+    /* gone from the page while shown: nothing stays behind */
+    await user.press('Tab');
+    h.remove();
+    await expect(() => document.querySelectorAll(':popover-open').length).toBe(0);
+  });
+
+  test('a tooltip that is always there has room of its own, at both ends too', async ({ mount, expect }) => {
+    for (const place of ['top', 'bottom']) for (const value of [0, 50, 100]) {
+      const box = await mount(CUT(`tooltip="always" tooltip-placement="${place}" value-text="{value} percent"`)), h = box.firstElementChild;
+      h.value = value;
+      const o = box.getBoundingClientRect(), t = tipOf(h).getBoundingClientRect();
+      await expect([t.top >= o.top, t.bottom <= o.bottom, t.left >= o.left, t.right <= o.right, t.width > 0]).toEqual([true, true, true, true, true]);
+    }
+  });
+
+  test('its tooltip looks as forgo-tooltip does; its own colors win; renderTooltip puts something in', async ({ mount, expect }) => {
+    const box = await mount('<div style="--forgo-tooltip-bg: rgb(1, 2, 3); --forgo-tooltip-radius: 9px"><forgo-tooltip text="x" open></forgo-tooltip><forgo-slider aria-label="T" value="30" tooltip="always"></forgo-slider></div>');
+    const [a, h] = box.children, look = el => ['background-color', 'color', 'font-size', 'border-top-left-radius', 'padding-left'].map(p => getComputedStyle(el).getPropertyValue(p));
+    await expect(() => look(tipOf(h))).toEqual(look(a.shadowRoot.querySelector('.tip')));
+    h.style.setProperty('--forgo-slider-tooltip-bg', 'rgb(7, 8, 9)');
+    await expect(() => look(tipOf(h))[0]).toBe('rgb(7, 8, 9)');
+    h.renderTooltip = (v, { text }) => [Object.assign(document.createElement('b'), { textContent: text }), '<i>'];
+    await expect(() => tipOf(h).innerHTML).toBe('<b>30</b>&lt;i&gt;');
+    h.renderTooltip = null;
+    await expect(() => tipOf(h).innerHTML).toBe('30');
+  });
+
   test('invalid config (log with min 0): disabled, marked, warned', async ({ mount, expect }) => {
     const warn = console.warn; const warned = [];
     console.warn = m => warned.push(m);

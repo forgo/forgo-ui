@@ -69,6 +69,11 @@ $('type').append(...Object.keys(TYPES).map(name => make('option', { value: name 
 $('type').renderOption = option => { const s = make('span', {}, option.label); const font = TYPES[option.value].heading ?? TYPES[option.value].sans;
   s.style.fontFamily = FONTS[font] ? fontStack(font) : font; return s; };
 for (const [id, all] of [['shape', SHAPES], ['density', DENSITIES], ['contrast', CONTRASTS], ['character', CHARACTERS]]) $(id).append(...Object.keys(all).map(key => make('option', { value: key }, capital(key))));
+$('character').renderOption = option => {
+  const box = make('span', { style: 'display: grid; padding-block: 5px; white-space: normal' }, option.label);
+  box.append(make('small', {}, CHARACTERS[option.value].say));
+  return box;
+};
 for (const part of ['type', 'shape', 'density', 'contrast', 'character']) $(part).addEventListener('change', () => choose(part, $(part).value));
 
 /* ── fine-tuning ────────────────────────────────────────────────────── */

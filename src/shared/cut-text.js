@@ -169,9 +169,12 @@ function want(what) {
 }
 
 /* ── what the page does ──────────────────────────────────────────────── */
+let over = null;          // what the pointer was last on, however deep
 function onOver(e) {
   if (e.pointerType === 'touch' || e.buttons) return;
   const path = e.composedPath();
+  if (e.type === 'pointermove' && path[0] === over) return;
+  over = path[0];
   if (tip && path.includes(tip.holder)) { clearTimeout(timer); return; }
   const what = path[0] instanceof Element ? find(path[0]) : null;
   if (pressed && what?.anchor === pressed) return;       // it was pressed: enough, until the pointer goes elsewhere
@@ -196,6 +199,8 @@ function onKey(e) {
 if (typeof document !== 'undefined') {
   const on = (type, fn) => document.addEventListener(type, fn, { capture: true, passive: true });
   on('pointerover', onOver);
+  /* from one option to the next inside one component, the page hears of no pointerover: only of moves */
+  on('pointermove', onOver);
   on('pointerout', e => { if (!e.relatedTarget && e.pointerType !== 'touch') want(null); });   // out of the window
   on('pointerdown', () => { pressed = shown?.anchor ?? next?.anchor ?? null; close(); });
   on('keydown', onKey);

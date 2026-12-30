@@ -14,7 +14,7 @@
  * @attr {boolean} show-value - Show the hex next to the chip.
  * @attr {'square'|'circle'} [shape=square] - Chip shape.
  * @attr {'bottom-start'|'bottom'|'bottom-end'|'top-start'|'top'|'top-end'} [placement=bottom-start] - Popup placement.
- * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale.
+ * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale; what it opens is as large.
  * @attr {string} value - Any CSS color; also the reset default.
  * @attr {boolean} alpha - Adds the opacity channel (value may be #rrggbbaa).
  * @attr {'hex'|'rgb'|'hsl'} [format=hex] - Which inputs show first.
@@ -81,7 +81,7 @@ const styles = css`
     box-shadow: inset 0 0 0 1px #8885;   /* lint-ok: hairline on any color */
   }
   :host([shape="circle"]) .trigger, :host([shape="circle"]) .chip { border-radius: 999px; }
-  .value { ${trim()} display: none; font-size: var(--forgo-font-size-xs, max(0.8125rem, 13px)); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
+  .value { ${trim()} display: none; font-size: var(--_size-text, 0.875rem); font-variant-numeric: tabular-nums; font-family: var(--forgo-font-mono, "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace); }
   :host([show-value]) .value { display: block; }
   .panel {
     display: none; color: inherit;
