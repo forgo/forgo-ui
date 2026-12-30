@@ -28,6 +28,8 @@
   - An option's `intent` or `color` is its pill's (multiselect, tags).
   - `renderPill` draws what's in one; `one-line` keeps the field one line high and counts what doesn't fit.
   - Parts: `pill`, `pill-remove`, `pill-more`.
+- **Combobox:** the option under the pointer is highlighted, and is the one Enter takes, as in the other lists. What's chosen is marked when the list opens again.
+- **Buttons:** Space held on one looks as the mouse held on it does, in every theme. (`:state(held)`, on `forgo-button` and `forgo-icon-button`.)
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 
