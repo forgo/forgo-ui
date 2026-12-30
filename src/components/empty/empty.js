@@ -30,7 +30,7 @@
  * @cssstate slot-actions - There are buttons.
  */
 import { ForgoBase, css } from '../base.js';
-import { renderIcon } from '../icon/registry.js';
+import { drawIcon } from '../icon/draw.js';
 import { trackSlots } from '../../shared/slots.js';
 import { announce, liveRegion } from '../../shared/announce.js';
 import { panel } from '../../shared/kinds.js';
@@ -90,7 +90,7 @@ export class ForgoEmpty extends ForgoBase {
 
   _sync() {
     const { icon, glyph, heading, media } = this._els, name = this.getAttribute('icon'), own = media.assignedNodes().length > 0, level = this.getAttribute('heading-level');
-    glyph.innerHTML = name && !own ? renderIcon(name) : ''; // tenet-ok: registry SVG
+    drawIcon(glyph, own ? '' : name);
     icon.classList.toggle('has', own || !!name);
     heading.textContent = this.getAttribute('heading') || '';
     heading.setAttribute('aria-level', /^[1-6]$/.test(level) ? level : '3');

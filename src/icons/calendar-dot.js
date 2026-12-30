@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M16 5V2"/><path d="M21 11.675V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6.675"/><path d="M3 9h18"/><path d="M8 2v3"/><circle cx="18" cy="18" r="3"/>';
+addIcons({ 'calendar-dot': drawing });
+export default drawing;

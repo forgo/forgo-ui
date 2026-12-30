@@ -88,3 +88,35 @@ section > h2 + p + .doc-tag { margin-top: 0; }
 .playground .pg-presets + .pg-theme { margin-inline-start: auto; }
 
 .type-step { margin: 0; padding: 10px 0; color: var(--forgo-fg); border-block-end: 1px solid var(--forgo-border); }
+
+/* a page that's a tool: all of the width, and its header pinned above it */
+.doc.tool { max-width: none; padding: 16px 24px 48px; }
+.doc-bar header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 12px 24px; }
+.doc-bar h1 { margin: 0; }
+
+/* icon-browser.html */
+#icon-search { display: grid; grid-template-columns: minmax(0, 1fr) 220px 80px; align-items: center; gap: 12px; flex: 1 1 420px; }
+.finder-count { color: var(--forgo-fg-2); white-space: nowrap; text-align: end; }
+.finder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-items: start; gap: 4px; }
+/* a button with its icon above the name, which goes on to a second line */
+.finder-grid forgo-button {
+  --forgo-button-pad-x: 6px; --forgo-button-font-size: var(--forgo-text-xs); --forgo-button-weight: 400; --forgo-button-case: none; --forgo-button-tracking: normal;
+  scroll-margin-block: 12px calc(var(--sheet, 0px) + 12px);
+}
+.finder-grid forgo-button > span { display: grid; justify-items: center; gap: 8px; min-height: 68px; margin-block: 12px; align-content: start; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+.finder-grid forgo-icon { --forgo-icon-size: 24px; }
+#icon-finder { padding-bottom: var(--sheet, 0); }
+.finder-more { height: 1px; }
+.finder-sheet { --forgo-drawer-size: auto; }
+.finder-one { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; }
+.finder-big { --forgo-icon-size: 96px; }
+.finder-about { display: grid; gap: 12px; }
+.finder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 720px) {
+  .doc.tool { padding: 8px 12px 48px; }
+  .doc-bar header { padding: 10px 16px; }
+  #icon-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .finder-count { display: none; }
+  .finder-one { grid-template-columns: minmax(0, 1fr); }
+  .finder-big { display: none; }
+}

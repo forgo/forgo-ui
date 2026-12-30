@@ -6,7 +6,7 @@
  *   navLinks() → a <forgo-nav>'s groups of links
  */
 export const GROUPS = [
-  ['Foundations', { theme: 'Theme', sizes: 'Sizes', popups: 'Popups' }],
+  ['Foundations', { theme: 'Theme', sizes: 'Sizes', popups: 'Popups', icons: 'Icons', 'icon-browser': 'Icon browser' }],
   ['Form', {
     button: 'Button', calendar: 'Calendar', checkbox: 'Checkbox', 'color-picker': 'Color picker', 'color-swatch': 'Color swatch', combobox: 'Combobox',
     creatable: 'Creatable', 'date-picker': 'Date picker', 'datetime-picker': 'Datetime picker', 'file-drop': 'File drop', 'form-field': 'Form field', input: 'Input',

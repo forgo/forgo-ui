@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M12 2v8"/><path d="m14.5 15 7 4"/><path d="m14.5 19 7-4"/><path d="M18 13v8"/><path d="m2.5 15 7 4"/><path d="m2.5 19 7-4"/><path d="M6 13v8"/><path d="m8.5 4 7 4"/><path d="m8.5 8 7-4"/>';
+addIcons({ 'asterism': drawing });
+export default drawing;

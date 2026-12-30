@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M17.055 4.533a24 24 0 0 0-10.11 0"/><path d="M19.467 17.055a24 24 0 0 0 0-10.11"/><path d="M4.533 6.945a24 24 0 0 0 0 10.11"/><path d="M6.945 19.467a24 24 0 0 0 10.11 0"/><circle cx="19" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="5" cy="5" r="2"/>';
+addIcons({ 'vector-square': drawing });
+export default drawing;

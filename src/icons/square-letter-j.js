@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M14 8v5.5a1 1 0 0 1-5 0V13"/><rect width="18" height="18" x="3" y="3" rx="2"/>';
+addIcons({ 'square-letter-j': drawing });
+export default drawing;

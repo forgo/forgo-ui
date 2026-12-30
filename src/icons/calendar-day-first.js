@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><circle cx="7.5" cy="13.5" r=".5"/><rect width="18" height="18" x="3" y="3" rx="2"/>';
+addIcons({ 'calendar-day-first': drawing });
+export default drawing;

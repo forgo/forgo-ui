@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M12 2v14"/><path d="M16 9h.01"/><path d="M20 16H4"/><path d="M20 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M4 20h16"/><path d="M8 9h.01"/>';
+addIcons({ 'wardrobe': drawing });
+export default drawing;

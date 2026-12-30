@@ -15,6 +15,8 @@
  *     <section id="keyboard"> <table class="keys">       rows of key, what it does
  *     <section id="anything-else"> <h2> …
  *     (the API is added at the end)
+ *     <header>                                           instead of the lede and all that: a page that's a tool, over the full width,
+ *                                                        with this pinned above it (icon-browser.html)
  *
  * An example's <script type="module"> is the code that runs: what you read
  * can't differ from what you see. It imports "forgo-ui" as an app would (the
@@ -149,6 +151,9 @@ function complete(article, tags, metas) {
     types.append(el('table', {}, el('thead', {}, el('tr', {}, ...['Type', 'Holds', 'Filter', 'Changed with'].map(text => el('th', { scope: 'col', text })))),
       el('tbody', {}, ...ForgoTable.types.filter(t => t.about).map(t => el('tr', {}, el('td', {}, code(t.name)), el('td', { text: t.about }), el('td', { text: WORDS[t.filter] ?? '' }), el('td', { text: FIELD[t.field] }))))));
   }
+  /* every icon, to search: only that page loads them */
+  const finder = article.querySelector('#icon-finder'), search = article.querySelector('#icon-search');
+  if (finder) import('./icon-finder.js').then(({ iconFinder }) => iconFinder(finder, search));
   article.querySelectorAll('.recipe').forEach(recipe);
   article.querySelectorAll('#theming').forEach(looks);
   for (const table of article.querySelectorAll('table')) {
@@ -162,7 +167,7 @@ function complete(article, tags, metas) {
 
 /* ── the page ───────────────────────────────────────────────────────── */
 
-const main = document.getElementById('doc');
+const main = document.getElementById('doc'), shell = document.getElementById('shell'), toc = document.querySelector('.doc-toc');
 
 const pageName = () => new URLSearchParams(location.search).get('name') || PAGES[0];
 let turn = 0;
@@ -182,6 +187,10 @@ async function build() {
   complete(article, tags, metas);
   /* everything above happened out of sight: the last page stays until this one is ready */
   main.querySelectorAll(':scope > forgo-prose').forEach(old => old.remove());
+  shell.querySelector(':scope > [slot=main-header]')?.remove();
+  const bar = article.querySelector(':scope > header');
+  main.classList.toggle('tool', !!bar);
+  if (bar) shell.append(el('forgo-prose', { slot: 'main-header', class: 'doc-bar', size: 'sm' }, bar));
   main.prepend(el('forgo-prose', { size: 'lg' }, article));               // the examples' scripts run now
   for (const nav of document.querySelectorAll('.showcase-nav')) for (const a of nav.links) if (a.search === `?name=${name}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   await Promise.all([
@@ -193,7 +202,6 @@ async function build() {
 
 /* On this page: the nav marks the section being read */
 function contents(article) {
-  const toc = document.querySelector('.doc-toc');
   const sections = [...article.querySelectorAll(':scope > section[id]')];
   const links = sections.map(s => {
     const h = s.querySelector('h2'), title = h.textContent.trim();
@@ -202,13 +210,14 @@ function contents(article) {
   });
   const group = el('forgo-nav-group', { heading: 'On this page' }, ...links);
   toc.replaceChildren(group);
+  if (sections.length) shell.append(toc); else toc.remove();          // nothing to list, no column
   const at = document.getElementById(location.hash.slice(1));
-  if (at) at.scrollIntoView(); else document.getElementById('shell').scrollerOf('main').scrollTop = 0;
+  if (at) at.scrollIntoView(); else shell.scrollerOf('main').scrollTop = 0;
 }
 
 /* narrow windows: the contents go first, then the nav moves into a drawer */
 function fit() {
-  const shell = document.getElementById('shell'), nav = document.querySelector('.showcase-nav');
+  const nav = document.querySelector('.showcase-nav');
   const drawer = el('forgo-drawer', { id: 'nav-drawer', side: 'left', within: '' }, el('span', { slot: 'header', text: 'Components' }));
   const copy = nav.cloneNode(true);
   copy.removeAttribute('slot');

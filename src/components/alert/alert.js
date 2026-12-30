@@ -38,6 +38,7 @@
 import { acceptCommands } from '../../shared/commands.js';
 import { ForgoBase, css } from '../base.js';
 import { trackSlots } from '../../shared/slots.js';
+import { drawIcon } from '../icon/draw.js';
 import { renderIcon } from '../icon/registry.js';
 import { neighborTabbable } from '../../shared/tabbables.js';
 import { focusIsWithin } from '../../shared/trigger.js';
@@ -132,7 +133,7 @@ export class ForgoAlert extends ForgoBase {
     syncLook(this, this._internals, LOOK);
     const intent = this.getAttribute('intent') || 'neutral';
     const icon = this.getAttribute('icon');
-    this._icon.innerHTML = icon === 'none' ? '' : renderIcon(icon || ICONS[intent] || 'info'); // tenet-ok: registry SVG
+    drawIcon(this._icon, icon === 'none' ? '' : icon || ICONS[intent] || 'info');
     const heading = this.getAttribute('heading');
     if (heading != null && !this._headingSlot.assignedNodes().length && this._headingSlot.textContent !== heading)
       this._headingSlot.textContent = heading;

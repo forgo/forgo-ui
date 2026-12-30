@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M11 7v6h6"/><path d="m20 4-9 9"/><path d="M21 8.67V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10.33"/>';
+addIcons({ 'square-arrow-down-left-enter': drawing });
+export default drawing;

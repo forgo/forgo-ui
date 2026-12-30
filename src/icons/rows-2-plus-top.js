@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M12 2v6"/><path d="M18.464 3H19a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h.535"/><path d="M21 12H3"/><path d="M9 5h6"/>';
+addIcons({ 'rows-2-plus-top': drawing });
+export default drawing;

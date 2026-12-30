@@ -1,7 +1,7 @@
 /**
  * SVG icon registry — 24x24 stroke icons, most of them Lucide's (https://lucide.dev), some redrawn.
  * Their license has to stay with them: LICENSE-lucide.txt.
- * Each entry is a function returning the inner SVG content.
+ * Each entry is a function returning the inner SVG content. Add your own, or more of Lucide's, with draw.js.
  */
 export const icons = {
   'search': () => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.6-4.6"/>',
@@ -42,6 +42,9 @@ export const icons = {
 
 const SVG_WRAP_START = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 
+/** The <svg> around a drawing. */
+export const wrapIcon = drawing => SVG_WRAP_START + drawing + '</svg>';
+
 /**
  * Render an icon by name. Returns SVG string or empty string if not found.
  */
@@ -50,5 +53,5 @@ const missing = new Set();
 export function renderIcon(name) {
   const fn = icons[name];
   if (!fn && name && !missing.has(name)) { missing.add(name); console.warn(`forgo-ui: no icon named "${name}"`); }
-  return fn ? SVG_WRAP_START + fn() + '</svg>' : '';
+  return fn ? wrapIcon(fn()) : '';
 }

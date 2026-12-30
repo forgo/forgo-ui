@@ -21,6 +21,7 @@
     "./looks/*": "./theme/looks/*",
     "./fonts/*": "./theme/fonts/*",
     "./components/*": "./src/components/*",
+    "./icons/*": "./src/icons/*",
     "./shared/*": "./src/shared/*"
   },
   "keywords": [

@@ -26,6 +26,7 @@ import './drawer.spec.js';
 import './file-drop.spec.js';
 import './icon-button.spec.js';
 import './icon.spec.js';
+import './icons.spec.js';
 import './input.spec.js';
 import './menu.spec.js';
 import './modal.spec.js';

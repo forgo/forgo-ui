@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="m11 21-.578-1.734A26.6 26.6 0 0 0 8 14a26.6 26.6 0 0 0-2.422 5.266L5 21"/><path d="M21 12h-4"/><path d="M21 16h-2"/><path d="M21 20h-4"/><path d="M21 4h-4"/><path d="M21 8h-2"/><path d="M3 13s2.415-5 5-5 5 5 5 5"/><path d="M8 8v6"/><circle cx="8" cy="4" r="1" fill="currentColor"/>';
+addIcons({ 'person-height': drawing });
+export default drawing;

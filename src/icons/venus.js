@@ -1,0 +1,5 @@
+/* Lucide, ISC license: LICENSE-lucide.txt */
+import { addIcons } from '../components/icon/draw.js';
+const drawing = '<path d="M12 15v7"/><path d="M9 19h6"/><circle cx="12" cy="9" r="6"/>';
+addIcons({ 'venus': drawing });
+export default drawing;
