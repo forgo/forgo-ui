@@ -11,6 +11,7 @@
  *   })
  *     .build(items)                  entries from source elements: text = label,
  *                                    [disabled], intent="danger", icon="…";
+ *                                    [selected]: the current one, checked
  *                                    <hr> → separator
  *     .start(focusLast)              keyboard on; focus the first/last enabled entry
  *     .stop()                        keyboard off
@@ -54,6 +55,7 @@ export const menuPanelStyles = sheet(`
   }
   ${rowStyles('.forgo-menu-entry', { highlighted: '.forgo-menu-entry.active', selected: '.forgo-menu-entry[aria-checked="true"]' })}
   .forgo-menu-entry:hover, .forgo-menu-entry.active { background: var(--forgo-menu-bg-hover, ${row.bgHighlighted}); color: var(--forgo-menu-fg-hover, ${row.fgHighlighted}); }
+  .forgo-menu-entry[aria-checked="true"]::after { content: '✓'; content: '✓' / ''; margin-inline-start: auto; padding-inline-start: ${space(12)}; }
   .forgo-menu-entry[aria-disabled="true"] {
     opacity: var(--forgo-disabled-opacity, 0.5);
     cursor: var(--forgo-disabled-cursor, not-allowed);
@@ -121,6 +123,7 @@ export class MenuPanel {
       entry.setAttribute('role', 'menuitem');
       entry.setAttribute('part', 'item');
       entry.tabIndex = -1;
+      if (item.hasAttribute('selected')) { entry.setAttribute('role', 'menuitemradio'); entry.setAttribute('aria-checked', 'true'); }
       if (item.hasAttribute('disabled')) entry.setAttribute('aria-disabled', 'true');
       const color = entryColor(item);
       if (color) { entry.classList.add('forgo-menu-entry-colored'); entry.style.setProperty('--_entry', color); }

@@ -14553,9 +14553,10 @@
             {
               "name": "overflow",
               "type": {
-                "text": "'menu'|'scroll'|'scroll-menu'"
+                "text": "'scroll'|'menu'|'scroll-menu'"
               },
-              "description": "In a row, when the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
+              "default": "scroll",
+              "description": "In a row, when the tabs don't fit: scroll the strip, move them into a \"⋯\" menu (also with no value), or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -14709,6 +14710,11 @@
               "description": ""
             },
             {
+              "name": "--forgo-tab-indicator",
+              "default": "--forgo-accent-text",
+              "description": ""
+            },
+            {
               "name": "--forgo-tab-pad-x",
               "default": "size",
               "description": ""
@@ -14811,9 +14817,10 @@
             {
               "name": "overflow",
               "type": {
-                "text": "'menu'|'scroll'|'scroll-menu'"
+                "text": "'scroll'|'menu'|'scroll-menu'"
               },
-              "description": "In a row, when the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
+              "default": "scroll",
+              "description": "In a row, when the tabs don't fit: scroll the strip, move them into a \"⋯\" menu (also with no value), or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",
@@ -14981,6 +14988,11 @@
               "description": ""
             },
             {
+              "name": "--forgo-tab-indicator",
+              "default": "--forgo-accent-text",
+              "description": ""
+            },
+            {
               "name": "--forgo-tab-pad-x",
               "default": "size",
               "description": ""
@@ -15059,9 +15071,10 @@
             {
               "name": "overflow",
               "type": {
-                "text": "'menu'|'scroll'|'scroll-menu'"
+                "text": "'scroll'|'menu'|'scroll-menu'"
               },
-              "description": "In a row, when the tabs don't fit: move them into a \"⋯\" menu (also with no value), scroll the strip, or scroll with a \"⋯\" menu of what's out of view."
+              "default": "scroll",
+              "description": "In a row, when the tabs don't fit: scroll the strip, move them into a \"⋯\" menu (also with no value), or scroll with a \"⋯\" menu of what's out of view."
             },
             {
               "name": "intent",

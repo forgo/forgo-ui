@@ -16,8 +16,8 @@
  *     activation), respecting `orientation` and skipping disabled tabs.
  *   - Selection state + a bubbling `change` event (detail.value).
  *   - Overflow (horizontal strips), when the tabs don't fit:
+ *       (nothing), overflow="scroll" the strip scrolls (wheel, touch, keys; edges fade)
  *       overflow / overflow="menu"   the ones that don't fit move into a "⋯" menu
- *       overflow="scroll"            the strip scrolls (wheel, touch, keys; edges fade)
  *       overflow="scroll-menu"       it scrolls, and "⋯" lists what's out of view right now
  *     What's in view comes from shared/overflow-items, as in forgo-scroll-area.
  *
@@ -36,7 +36,7 @@ import { wheelAcross } from '../../shared/scroll.js';
 import { setState } from '../../shared/states.js';
 import { nextIndex } from '../../shared/list-keys.js';
 import { isRtl } from '../../shared/dir.js';
-import { focusInside, intentStyles, syncLook } from '../../shared/look.js';
+import { focusInside, intentStyles, syncLook, text } from '../../shared/look.js';
 import { popupStyles } from '../../shared/popup.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -77,7 +77,7 @@ const baseStyles = css`
 
   /* the tabs' own row: only a box of its own when it scrolls */
   .strip { display: contents; }
-  :host(:state(scrolls)) .tablist { justify-content: flex-start; }
+  :host(:state(scrolls)) .tablist { justify-content: flex-start; contain: layout; }      /* the strip's room for focus rings sticks out, and scrolls nothing */
   :host(:state(scrolls)) .strip {
     display: flex; align-items: inherit; gap: inherit; justify-content: safe center;
     flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -90,7 +90,7 @@ const baseStyles = css`
   }
   :host(:state(scrolls)[justify="left"]) .strip { justify-content: flex-start; }
   :host(:state(scrolls)[justify="right"]) .strip { justify-content: safe flex-end; }
-  :host(:state(scrolls)) ::slotted(forgo-tab) { margin: 0 !important; flex: none; }
+  :host(:state(scrolls)) ::slotted(forgo-tab) { margin: 0 !important; flex: none; max-width: calc(100% - 2 * var(--_ring, 3px)); }      /* one that's wider than the row ends in "…" */
   :host(:state(scrolls):state(fade-left)) .strip { --_fs: 24px; }
   :host(:state(scrolls):state(fade-right)) .strip { --_fe: 24px; }
 
@@ -115,6 +115,10 @@ const baseStyles = css`
     color: var(--forgo-tab-fg-selected, var(--forgo-fg, light-dark(#18181b, #fafafa)));
   }
   .overflow.visible { display: inline-flex; }
+  /* the current tab is in there */
+  .overflow.current { color: var(--forgo-tab-indicator, ${text('accent')}); }
+  /* what's left of the row is at its end */
+  .tablist:has(> .overflow.visible) { justify-content: flex-start; }
   .overflow:focus-visible {
     ${focusInside()}
   }
@@ -332,9 +336,10 @@ export class ForgoTabsBase extends HTMLElement {
 
   /* ── overflow handling ───────────────────────────────────────────── */
 
-  /* '' | 'menu' | 'scroll' | 'scroll-menu' */
+  /* '' | 'menu' | 'scroll' | 'scroll-menu'. Unless it's said they scroll, but only once they don't fit; tabs that share the row always do */
   get _overflowMode() {
-    if (!this.hasAttribute('overflow') || this.getAttribute('orientation') === 'vertical') return '';
+    if (this.getAttribute('orientation') === 'vertical') return '';
+    if (!this.hasAttribute('overflow')) return this.getAttribute('span') !== 'fill' && !this._fit(this.tabs) ? 'scroll' : '';
     const mode = this.getAttribute('overflow');
     return mode === 'scroll' || mode === 'scroll-menu' ? mode : 'menu';
   }
@@ -350,11 +355,16 @@ export class ForgoTabsBase extends HTMLElement {
     this._offerMenu(hidden);
   }
 
+  _fit(tabs) {
+    const gap = parseFloat(getComputedStyle(this._tablist).columnGap) || 0;
+    return tabs.reduce((sum, t) => sum + t.getBoundingClientRect().width + gap, -gap) <= this._tablist.clientWidth + 0.5;
+  }
+
   /* the tabs to move into the menu: the selected one always stays, then as many as fit, in order */
   _doesNotFit(tabs) {
     const room = this._tablist.clientWidth, gap = parseFloat(getComputedStyle(this._tablist).columnGap) || 0;
     const width = new Map(tabs.map(t => [t, t.getBoundingClientRect().width]));
-    if (tabs.reduce((sum, t) => sum + width.get(t) + gap, -gap) <= room + 0.5) return [];
+    if (this._fit(tabs)) return [];
     this._overflowBtn.classList.add('visible');
     let left = room - this._overflowBtn.getBoundingClientRect().width;
     const selected = tabs.find(t => t.hasAttribute('selected'));
@@ -370,6 +380,7 @@ export class ForgoTabsBase extends HTMLElement {
   _offerMenu(hidden) {
     this._hiddenTabs = hidden;
     this._overflowBtn.classList.toggle('visible', hidden.length > 0);
+    this._overflowBtn.classList.toggle('current', hidden.some(t => t.hasAttribute('selected')));
     if (!hidden.length) this._closeOverflow();
     else if (this._panelOpen) this._menu.build(hidden);
   }
