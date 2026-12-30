@@ -3977,6 +3977,13 @@
               "description": "The list's width: \"match\" the field (default), \"content\" (as wide as its options, at least the field), or a length (\"320\", \"20rem\")."
             },
             {
+              "name": "one-line",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Never grows taller: pills that don't fit wait behind a \"+3\", which shows them."
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -4043,6 +4050,14 @@
             },
             {
               "kind": "field",
+              "name": "renderPill",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: what's in one pill, before its ×; ctx { remove() }. The field keeps its size, its × and the keyboard. It renders in the shadow root, so style it inline or give it part names. null = the label."
+            },
+            {
+              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement|null"
@@ -4101,7 +4116,20 @@
             }
           ],
           "slots": [],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "pill",
+              "description": "One of what's chosen."
+            },
+            {
+              "name": "pill-remove",
+              "description": "Its ×."
+            },
+            {
+              "name": "pill-more",
+              "description": "The \"+3\" of one-line."
+            }
+          ],
           "cssProperties": [
             {
               "name": "--forgo-creatable-bg",
@@ -4140,12 +4168,10 @@
             },
             {
               "name": "--forgo-creatable-pill-bg",
-              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-creatable-pill-fg",
-              "default": "--forgo-accent-text",
               "description": ""
             },
             {
@@ -8089,7 +8115,7 @@
           "tagName": "forgo-multiselect",
           "customElement": true,
           "summary": "A multiple-choice select: chosen options show as removable pills.",
-          "description": "<forgo-multiselect name=\"roles\" placeholder=\"Select roles\">\n    <option value=\"admin\">Admin</option>\n    <option value=\"user\" selected>User</option>\n  </forgo-multiselect>\n\nEach selected value submits as its own FormData entry under `name`.\nBackspace on the trigger, or in the empty search box, removes the last pill. <option> children stay live.",
+          "description": "<forgo-multiselect name=\"roles\" placeholder=\"Select roles\">\n    <option value=\"admin\">Admin</option>\n    <option value=\"user\" selected>User</option>\n  </forgo-multiselect>\n\nEach selected value submits as its own FormData entry under `name`.\nBackspace on the trigger, or in the empty search box, removes the last pill. <option> children stay live.\nThe arrow key goes from the field into the pills, and Delete takes away the one it's on.\nAn option's `intent` or `color` is its pill's.",
           "attributes": [
             {
               "name": "value",
@@ -8142,6 +8168,13 @@
               },
               "default": "done",
               "description": "When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside)."
+            },
+            {
+              "name": "one-line",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Never grows taller: pills that don't fit wait behind a \"+3\", which shows them."
             },
             {
               "name": "name",
@@ -8220,6 +8253,14 @@
             },
             {
               "kind": "field",
+              "name": "renderPill",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: what's in one pill, before its ×; ctx { remove() }. The field keeps its size, its × and the keyboard. It renders in the shadow root, so style it inline or give it part names. null = the label."
+            },
+            {
+              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement|null"
@@ -8278,7 +8319,20 @@
             }
           ],
           "slots": [],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "pill",
+              "description": "One of what's chosen."
+            },
+            {
+              "name": "pill-remove",
+              "description": "Its ×."
+            },
+            {
+              "name": "pill-more",
+              "description": "The \"+3\" of one-line."
+            }
+          ],
           "cssProperties": [
             {
               "name": "--forgo-listbox-bg",
@@ -8337,12 +8391,10 @@
             },
             {
               "name": "--forgo-multiselect-pill-bg",
-              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-multiselect-pill-fg",
-              "default": "--forgo-accent-text",
               "description": ""
             },
             {
@@ -11200,12 +11252,10 @@
             },
             {
               "name": "--forgo-select-pill-bg",
-              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-select-pill-fg",
-              "default": "--forgo-accent-text",
               "description": ""
             },
             {
@@ -14310,7 +14360,7 @@
           "tagName": "forgo-tags",
           "customElement": true,
           "summary": "A free-form tag field with optional suggestions.",
-          "description": "<forgo-tags name=\"tags\" placeholder=\"Add tag\">\n    <option value=\"bug\">bug</option>\n    <option value=\"feature\">feature</option>\n  </forgo-tags>\n\nThe text field is the control: Enter adds, Backspace on an empty field removes\nthe last tag, arrows move through suggestions. Each tag submits as its own\nFormData entry. Suggestion <option>s stay live.",
+          "description": "<forgo-tags name=\"tags\" placeholder=\"Add tag\">\n    <option value=\"bug\">bug</option>\n    <option value=\"feature\">feature</option>\n  </forgo-tags>\n\nThe text field is the control: Enter adds, Backspace on an empty field removes\nthe last tag, arrows move through suggestions. Each tag submits as its own\nFormData entry. Suggestion <option>s stay live.\nThe arrow key goes from the field into the pills, and Delete takes away the one it's on.\nA tag that's also a suggestion takes that option's `intent` or `color`.",
           "attributes": [
             {
               "name": "value",
@@ -14363,6 +14413,13 @@
               },
               "default": "done",
               "description": "When the list closes by itself: once nothing is left to choose, after every pick, or never (Escape, Tab or a click outside)."
+            },
+            {
+              "name": "one-line",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Never grows taller: pills that don't fit wait behind a \"+3\", which shows them."
             },
             {
               "name": "name",
@@ -14433,6 +14490,14 @@
             },
             {
               "kind": "field",
+              "name": "renderPill",
+              "type": {
+                "text": "Function|null"
+              },
+              "description": "(option, ctx) → Node | string | null: what's in one pill, before its ×; ctx { remove() }. The field keeps its size, its × and the keyboard. It renders in the shadow root, so style it inline or give it part names. null = the label."
+            },
+            {
+              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement|null"
@@ -14491,7 +14556,20 @@
             }
           ],
           "slots": [],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "pill",
+              "description": "One of what's chosen."
+            },
+            {
+              "name": "pill-remove",
+              "description": "Its ×."
+            },
+            {
+              "name": "pill-more",
+              "description": "The \"+3\" of one-line."
+            }
+          ],
           "cssProperties": [
             {
               "name": "--forgo-listbox-bg",
@@ -14550,12 +14628,10 @@
             },
             {
               "name": "--forgo-tags-pill-bg",
-              "default": "--forgo-accent-soft",
               "description": ""
             },
             {
               "name": "--forgo-tags-pill-fg",
-              "default": "--forgo-accent-text",
               "description": ""
             },
             {

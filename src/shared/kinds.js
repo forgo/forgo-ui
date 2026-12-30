@@ -14,6 +14,7 @@
  *   row      one of a list: options, menu entries, tree items (rowStyles(…) for all of it)
  *   mark     checkbox, radio, switch
  *   track    slider, progress, meter
+ *   pill     one of the things chosen in a field: multiselect, tags, creatable (select/pills.js)
  *   button   the framed ones, wherever they are; its names are forgo-button's own
  *
  *   edge(kind)               the border's width and style; the color is yours to add
@@ -26,8 +27,8 @@
  * A finish is a see-through layer over whatever color is there (a gloss, a grain), so one line
  * suits every variant and meaning.
  */
-import { borderHover, hover, focusColor, focusInside, focusRing, hoverBg, popupShadow, rest, soft } from './look.js';
-import { fieldLine, lineCorner, onLine, radiusBox, space, trim } from './shape.js';
+import { borderHover, hover, focusColor, focusInside, focusRing, hoverBg, popupShadow, rest, soft, text } from './look.js';
+import { fieldLine, lineCorner, onLine, radiusBox, space, trim, within } from './shape.js';
 
 const BG = 'var(--forgo-bg, light-dark(#ffffff, #09090b))';
 const FG = 'var(--forgo-fg, light-dark(#18181b, #fafafa))';
@@ -103,6 +104,15 @@ export const track = {
   radius: 'var(--forgo-track-radius, 999px)',
   shadow: 'var(--forgo-track-shadow, none)',
   finish: 'var(--forgo-track-finish, none)',
+};
+
+export const pill = {
+  bg: `var(--forgo-pill-bg, ${soft('accent')})`,
+  fg: `var(--forgo-pill-fg, ${text('accent')})`,
+  border: 'var(--forgo-pill-border, transparent)',
+  borderWidth: 'var(--forgo-pill-border-width, 0px)',
+  radius: `var(--forgo-pill-radius, ${within('1px', `var(--_combo-radius, ${field.radius})`)})`,          // parallel to its field's corner
+  weight: 'var(--forgo-pill-weight, var(--forgo-weight-medium, 500))',
 };
 
 /* ── buttons ─────────────────────────────────────────────────────────── */

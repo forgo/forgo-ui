@@ -11,12 +11,19 @@
   - `forgo-prose` is `md` unless you say otherwise: 14px, where it was 16. **For what it was, write `size="lg"`.** `sm` is 13px, where it was 14.
     Its headings keep their proportion to the text, and controls inside it that say no size take its.
   - Segmented, copy button and small breadcrumbs had text a step smaller than other controls of their size; now it's the same.
-  - Chips in a multiselect and tags, options in a list, a slider's value, hints and errors grow and shrink with the control. So does the text of a card.
+  - Pills in a multiselect and tags, options in a list, a slider's value, hints and errors grow and shrink with the control. So does the text of a card.
   - The type step `body` is 14px, and `small` 13.
 - **Text no longer shrinks with the browser's own font size.** Set to 12px, as some people have it, every size came out at 12px in fields that kept their
   height. Now `sm`, `md` and `lg` are at least 13, 14 and 16px; a larger browser font still makes them larger.
 - **Whole pixels:** with any `--forgo-density` and `--forgo-text-scale`, text and spaces are whole pixels and controls an even number.
 - Pills in a multiselect, tags and creatable have as much room above as below, in any theme, and no longer make the field a little taller in some.
+- **Pills can be reached with the keyboard** in a multiselect, tags and creatable. The arrow goes from the field into them and along; Delete takes
+  one away and goes on to the next, Backspace to the one before. The field is still one Tab stop, and what went is read out.
+- Pills, for all three: as large as the field's text, in the theme's own font where it was monospace, a × that's easier to hit, and one set of variables, `--forgo-pill-bg`, `-fg`, `-radius`,
+  `-weight`, `-border` and `-border-width`. A field's own `--forgo-tags-pill-bg` and the like still win.
+  - An option's `intent` or `color` is its pill's (multiselect, tags).
+  - `renderPill` draws what's in one; `one-line` keeps the field one line high and counts what doesn't fit.
+  - Parts: `pill`, `pill-remove`, `pill-more`.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 

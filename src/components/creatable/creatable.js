@@ -15,6 +15,7 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - Size on the shared control scale (not the native size).
  * @attr {string} width - Fixed width ("200" = px, or any CSS length); fields fill their container by default (not the native width).
  * @attr {string} popup-width - The list's width: "match" the field (default), "content" (as wide as its options, at least the field), or a length ("320", "20rem").
+ * @attr {boolean} one-line - Never grows taller: pills that don't fit wait behind a "+3", which shows them.
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Needs at least one value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
@@ -22,6 +23,7 @@
  * @prop {string[]} selectedValues - The values.
  * @method setValidate(fn, opts) - Validate entries (sync or async; returns an error message).
  * @method clear() - Remove every value.
+ * @prop {Function|null} renderPill - (option, ctx) → Node | string | null: what's in one pill, before its ×; ctx { remove() }. The field keeps its size, its × and the keyboard. It renders in the shadow root, so style it inline or give it part names. null = the label.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The pending text changed.
@@ -31,6 +33,9 @@
  * @method show() - Open.
  * @method hide() - Close.
  * @method toggle(force?) - Open or close.
+ * @csspart pill - One of what's chosen.
+ * @csspart pill-remove - Its ×.
+ * @csspart pill-more - The "+3" of one-line.
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (doesn't bubble).
  * @event change - Values added or removed by the user.
@@ -42,7 +47,8 @@ import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
 import { readText } from '../../shared/clipboard.js';
 import { popupApi, openAttribute, openOnConnect, popupStyles } from '../../shared/popup.js';
-import { _comboMkPill, _comboChevron, _comboFormSync, _comboParseState,
+import { Pills, pillStyles } from '../select/pills.js';
+import { _comboChevron, _comboFormSync, _comboParseState,
   comboTriggerStyles, comboDropdownStyles, _comboSyncTrigger } from '../select/combo-helpers.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -64,19 +70,19 @@ const vars = css`
 `;
 
 export class ForgoCreatable extends FormControl {
-  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open'];
+  static observedAttributes = ['disabled', 'required', 'aria-label', 'width', 'placeholder', 'open', 'one-line'];
 
   constructor() {
     super();
     cutTextTooltips(this);
-    this.createShadow(comboTriggerStyles);
+    this.createShadow([comboTriggerStyles, pillStyles]);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, vars];
   }
 
   connectedCallback() {
     syncWidth(this);
     openOnConnect(this);
-    if (this._built) { this._syncState(); return; }
+    if (this._built) { this._pills.start(); this._syncState(); return; }
     this._built = true;
     this._values = [];
     this._validateFn = null;
@@ -107,6 +113,9 @@ export class ForgoCreatable extends FormControl {
     this._ghost.setAttribute('aria-hidden', 'true');
     this._ghost.append(Object.assign(document.createElement('span'), { className: 'forgo-combo-pill-text' }));      // built like a real pill, so it sits like one
     this._pillArea.appendChild(this._ghost);
+    this._pills = new Pills({ host: this, area: this._pillArea, before: this._ghost, home: () => this._trigger.focus(), remove: v => this._remove(v) });      // it says what went itself
+    this._pills.renderPill = this._renderPillFn || null;
+    this._pills.start();
 
     this._phEl = document.createElement('span');
     this._phEl.className = 'forgo-combo-value forgo-combo-placeholder';
@@ -164,10 +173,10 @@ export class ForgoCreatable extends FormControl {
 
     /* -- Open/close logic ------------------------------------------ */
     this._trigger.addEventListener('click', e => {
-      if (e.target.closest('.forgo-combo-pill-x')) return;
       this.toggle();
     });
     this._trigger.addEventListener('keydown', e => {
+      if (!this.open && this._pills.enter(e)) return;
       if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (!this.open) this.show();
@@ -279,6 +288,7 @@ export class ForgoCreatable extends FormControl {
     if (name === 'width') { syncWidth(this); return; }
     if (!this._built || openAttribute(this, name)) return;
     if (name === 'placeholder') { this._ph = this._phEl.textContent = this._input.placeholder = this.getAttribute('placeholder') || ''; return; }
+    if (name === 'one-line') { this._pills.fit(); return; }
     this._syncState();
   }
 
@@ -295,14 +305,9 @@ export class ForgoCreatable extends FormControl {
   /* Programmatic: replace all values (no change event). */
   _setValues(values) {
     if (!this._built) return;
-    this._values = [];
-    this._pillArea.querySelectorAll('.forgo-combo-pill:not(.forgo-creatable-ghost)').forEach(p => p.remove());
-    for (let i = 0; i < values.length; i++) {
-      if (this._values.includes(values[i])) continue;
-      this._values.push(values[i]);
-      this._pillArea.insertBefore(this._mkPill(values[i]), this._ghost);
-    }
+    this._values = [...new Set(values)];
     this._syncPlaceholder();
+    this._renderPills();
   }
 
   /* Disabled + name; form value/validity live in _syncPlaceholder. */
@@ -317,7 +322,7 @@ export class ForgoCreatable extends FormControl {
   }
 
   /* the panel lives in our shadow root: just close it (moving the element keeps it working) */
-  disconnectedCallback() { if (this._built) this._closeQuiet(); }
+  disconnectedCallback() { this._pills?.stop(); if (this._built) this._closeQuiet(); }
 
   /* -- Open/close -------------------------------------------------- */
 
@@ -387,11 +392,11 @@ export class ForgoCreatable extends FormControl {
   _addPill(text) {
     if (this._values.includes(text)) return;
     this._values.push(text);
-    this._pillArea.insertBefore(this._mkPill(text), this._ghost);
     this._input.value = '';
     this._syncGhost();
     this._syncFeedback();
     this._syncPlaceholder();
+    this._renderPills();
     this.dispatchEvent(new Event('change', { bubbles: true }));
     this._announce(text + ' added. ' + this._values.length + ' total.');
   }
@@ -421,7 +426,6 @@ export class ForgoCreatable extends FormControl {
           errors.push('\u201c' + results[i].part + '\u201d \u2014 ' + results[i].err);
         } else if (!this._values.includes(results[i].part)) {
           this._values.push(results[i].part);
-          this._pillArea.insertBefore(this._mkPill(results[i].part), this._ghost);
           added++;
         }
       }
@@ -429,6 +433,7 @@ export class ForgoCreatable extends FormControl {
       this._syncGhost();
       this._syncFeedback();
       this._syncPlaceholder();
+      this._renderPills();
       if (added) this.dispatchEvent(new Event('change', { bubbles: true }));
       if (errors.length) this._showError(errors.join('; '));
       if (added) this._announce(added + ' added. ' + this._values.length + ' total.');
@@ -439,9 +444,8 @@ export class ForgoCreatable extends FormControl {
     let idx = this._values.indexOf(val);
     if (idx === -1 || isDisabled(this)) return;
     this._values.splice(idx, 1);
-    let pill = this._pillArea.querySelector('.forgo-combo-pill[data-value="' + CSS.escape(val) + '"]');
-    if (pill) pill.remove();
     this._syncPlaceholder();
+    this._renderPills();
     this.dispatchEvent(new Event('change', { bubbles: true }));
     this._announce(val + ' removed. ' + this._values.length + ' remaining.');
     /* keep focus where the user is: the entry while open, else the trigger
@@ -452,9 +456,10 @@ export class ForgoCreatable extends FormControl {
 
   /* -- Pill DOM ---------------------------------------------------- */
 
-  _mkPill(val) {
-    return _comboMkPill(val, v => this._remove(v));
-  }
+  get renderPill() { return this._renderPillFn || null; }
+  set renderPill(fn) { this._renderPillFn = typeof fn === 'function' ? fn : null; if (this._pills) { this._pills.renderPill = this._renderPillFn; this._renderPills(); } }
+
+  _renderPills() { this._pills.render(this._values.map(value => ({ value, label: value }))); }
 
   /* -- Helpers ----------------------------------------------------- */
 

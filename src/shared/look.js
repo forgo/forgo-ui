@@ -10,6 +10,7 @@
  *     text(name)  the color as text: light enough on dark, dark enough on light
  *   each can be set exactly: --forgo-<name>-hover | -active | -soft | -border | -fg | -text
  *
+ *   madeFrom(color)  { soft, text } of any color
  *   tint(name, '30%')   hoverBg  borderHover  overlay  shadow.sm|md|lg
  *   focusRing()    declarations for :focus-visible: a line around it, a little way off
  *   focusInside()  the same just inside its edge, for rows and whatever a scrolling box would cut
@@ -58,6 +59,9 @@ const readable = c => `lab(from ${c} calc((49.4 - l) * 99999) 0 0 / 1)`;
 /* a see-through color is judged over the page: near white or near black */
 const readableOver = c => `light-dark(lab(from ${c} calc((49.4 - (l * alpha + 100 * (1 - alpha))) * 99999) 0 0 / 1), lab(from ${c} calc((49.4 - l * alpha) * 99999) 0 0 / 1))`;
 const asText = c => `light-dark(oklch(from ${c} min(l, 0.47) c h), oklch(from ${c} max(l, 0.72) c h))`;
+
+/** The same from any color, as CSS text: a tint of it, and it as readable text. */
+export const madeFrom = c => ({ soft: see(c, SOFT), text: asText(c) });
 
 /* ── fixed intents ───────────────────────────────────────────────────── */
 const known = name => { if (!REST[name]) throw new Error(`look: unknown intent "${name}"`); return REST[name]; };

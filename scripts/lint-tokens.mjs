@@ -36,7 +36,7 @@ const TOKENS_CSS = path.join(ROOT, 'theme', 'tokens.css');
 export const RESERVED = new Set([
   'space', 'font', 'weight', 'control', 'glyph', 'radius', 'density', 'shadow', 'soft', 'transition',
   'z', 'bg', 'surface', 'border', 'fg', 'neutral', 'accent', 'danger', 'success', 'warn', 'intent', 'focus', 'disabled',
-  'hover', 'active', 'overlay', 'tracking', 'field', 'panel', 'row', 'mark', 'track', 'type', 'syntax', 'tip', 'match', 'popup',
+  'hover', 'active', 'overlay', 'tracking', 'field', 'panel', 'row', 'mark', 'track', 'type', 'syntax', 'tip', 'match', 'popup', 'pill',
   /* retired in v0.4: reserved so an old name is reported, not taken for a component's */
   'color', 'text', 'confidential', 'focus',
 ]);
@@ -51,7 +51,7 @@ export const DERIVED = [
   /^--forgo-tip-(bg|fg)$/,
   /^--forgo-popup-(gap|width|shadow|joined-(radius|distance))$/,
   /^--forgo-match-(bg|fg|radius|shadow|decoration|weight)$/,
-  /^--forgo-(field|panel|popup|row|mark|track)-[a-z-]+$/,      // the kinds: shared/kinds.js
+  /^--forgo-(field|panel|popup|row|mark|track|pill)-[a-z-]+$/,      // the kinds: shared/kinds.js
   /^--forgo-type-(display|title|heading|subheading|lede|body|small|label)-(size|weight|leading|tracking|case)$/,      // shared/type.js
   /^--forgo-(radius-box|font-heading|tracking)$/,      // shared/shape.js (tracking: base.js)
   /^--forgo-syntax-(keyword|fn|type|tag|attr|property|string|number|entity|comment|punct)$/,
