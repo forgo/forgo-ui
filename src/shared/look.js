@@ -93,6 +93,8 @@ export const overlay = 'var(--forgo-overlay-bg, light-dark(rgb(24 24 27 / 0.35),
 /* a tooltip inverts the page, so it stands out from whatever it's shown over */
 /* what names a field, wherever it stands: forgo-form-field's label, a file drop's title */
 export const fieldLabel = { fg: `var(--forgo-field-label-fg, ${FG})`, weight: 'var(--forgo-field-label-weight, var(--forgo-weight-medium, 500))' };
+/* and what's wrong with it */
+export const fieldError = `var(--forgo-field-error-fg, ${text('danger')})`;
 export const tip = { bg: `var(--forgo-tip-bg, ${FG})`, fg: `var(--forgo-tip-fg, ${BG})` };
 const shade = (box, light, dark) => `${box} light-dark(rgb(24 24 27 / calc(var(--forgo-shadow-strength, 1) * ${light})), rgb(0 0 0 / calc(var(--forgo-shadow-strength, 1) * ${dark})))`;
 export const shadow = {

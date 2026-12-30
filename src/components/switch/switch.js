@@ -16,35 +16,40 @@
  * @attr {string} [value=on] - Submitted while on.
  * @attr {boolean} required - Must be on to submit.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {boolean} checked - On.
  * @method toggle() - Flip as a user would (fires change).
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Toggled by the user.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @slot - The label.
  * @csspart track - The track.
  * @csspart thumb - The thumb.
  * @csspart label - The label.
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { css, isDisabled, syncLabel } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { slotHasText } from '../../shared/slots.js';
-import { focusRing, knob } from '../../shared/look.js';
+import { focusRing, knob, rest } from '../../shared/look.js';
 import { trim } from '../../shared/shape.js';
 import { mark } from '../../shared/kinds.js';
 
 const styles = css`
   :host {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--forgo-switch-gap, var(--forgo-space-2, 8px));
-    min-height: var(--_size-h, 32px);
+    display: inline-flex; flex-direction: column;
     /* the track scales with the control height: 20px at md */
     --_track-h: var(--forgo-switch-h, calc(var(--_size-h, 32px) * 0.64));
     --_track-w: var(--forgo-switch-w, calc(var(--_track-h) * 1.78));
     cursor: pointer;
     user-select: none;
   }
-  :host([label-position="left"]) { flex-direction: row-reverse; }
+  /* the track and its words: a message goes under both, and moves neither */
+  .row { display: flex; align-items: center; justify-content: inherit; gap: var(--forgo-switch-gap, var(--forgo-space-2, 8px)); min-height: var(--_size-h, 32px); }
+  :host([label-position="left"]) .row { flex-direction: row-reverse; }
   .track {
     position: relative;
     flex-shrink: 0;
@@ -81,6 +86,10 @@ const styles = css`
     left: calc(100% - var(--_track-h) + 4px);
     background: var(--forgo-switch-thumb-finish, none), var(--forgo-switch-thumb-checked, ${knob('accent')});
   }
+  /* what's on is what's wrong */
+  :host(:state(invalid)) .track { border-color: ${rest('danger')}; }
+  :host([checked]:state(invalid)) .track { background: ${rest('danger')}; }
+  :host([checked]:state(invalid)) .thumb { background: var(--forgo-switch-thumb-finish, none), ${knob('danger')}; }
   .track:focus-visible {
     ${focusRing()}
   }
@@ -120,7 +129,8 @@ export class ForgoSwitch extends FormControl {
     this._label.setAttribute('part', 'label');
     const slot = document.createElement('slot');
     this._label.appendChild(slot);
-    root.append(this._track, this._label);
+    const row = root.appendChild(Object.assign(document.createElement('div'), { className: 'row' }));
+    row.append(this._track, this._label);
 
     slot.addEventListener('slotchange', () => this._syncName());
     this.addEventListener('click', e => { if (!e.target.closest?.('a')) this.toggle(); });
@@ -144,7 +154,7 @@ export class ForgoSwitch extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._sync(); }
-  formResetCallback() { this.toggleAttribute('checked', !!this._default); }
+  formResetCallback() { this.clearError(); this.toggleAttribute('checked', !!this._default); }
   formStateRestoreCallback(state) { this.toggleAttribute('checked', state === 'on'); }
 
   /** User toggle: flips checked and fires change. */

@@ -21,6 +21,9 @@
  * @attr {'sm'|'md'|'lg'} [size=md] - The size of all of it: fields, text, and how much room there is to pick in.
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - '#rrggbb' or '#rrggbbaa'.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
@@ -28,6 +31,8 @@
  * @event change - The color was committed.
  * @event copy - The color was copied (detail { text }).
  * @event copy-error - Copying failed (detail { text }).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart picker - The picker panel.
  * @csspart area - The saturation / brightness area (a 2D slider).
  * @csspart hue - The hue slider.
@@ -39,7 +44,8 @@
  * @csspart palette - The palette (radio group).
  * @csspart eyedropper - The eyedropper button.
  */
-import { FormControl, css } from '../base.js';
+import { css } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { colorPanelStyles } from './color-panel.js';
 import { ColorHost, COLOR_ATTRS } from './color-host.js';
 

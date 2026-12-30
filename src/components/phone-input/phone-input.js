@@ -37,6 +37,9 @@
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
  * @attr {boolean} open - The list of countries is open (set it, or use show() / hide()).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until people type, until clearError().
  * @prop {string} value - The number as +442079460958; '' while it isn't one. Set it in any form.
  * @prop {string} text - What's in the field, as written.
  * @prop {string|null} country - The country chosen or found, in two letters.
@@ -48,23 +51,24 @@
  * @method show() - Open the list of countries.
  * @method hide() - Close it.
  * @method toggle(force?) - Open or close it.
- * @method setError(message) - Show an error of yours and mark it invalid, until people type (also clearError()).
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - Typing, or a country chosen.
  * @event change - Committed (leaving the field, Enter, a country chosen).
  * @event country-change - Another country, chosen or found in the number; detail { country, code }.
- * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
  * @event open - The list opened (doesn't bubble).
  * @event close - The list closed (doesn't bubble).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @internal-event search
  * @csspart country - The button with the flag.
  * @csspart field - The text field.
  */
-import { FormControl, css, implicitSubmit, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { css, implicitSubmit, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { ForgoListbox } from '../select/listbox.js';
 import { renderIcon } from '../icon/registry.js';
 import { setContent } from '../../shared/content.js';
-import { describedBy, showInvalid } from '../../shared/describe.js';
+import { showInvalid } from '../../shared/describe.js';
 import { flagMark, flagsShow, flagStyles } from '../../shared/flag.js';
 import { popupWidth } from '../../shared/floating-controller.js';
 import { edge, field } from '../../shared/kinds.js';
@@ -121,8 +125,6 @@ const styles = css`
   .row { flex: 1; min-width: 0; display: flex; align-items: center; gap: ${space(8)}; }
   .row .name { ${trim()} min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   .row .code { ${trim()} flex: none; direction: ltr; color: inherit; opacity: 0.75; font-variant-numeric: tabular-nums; }
-  .error { position: absolute; top: 100%; inset-inline-start: 0; margin-top: ${space(4)}; color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); display: none; }
-  :host(:state(invalid)) .error:not(:empty) { display: var(--_own-error, block); }
 `;
 
 const GLOBE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>';
@@ -160,11 +162,10 @@ export class ForgoPhoneInput extends FormControl {
       '<div class="control">' +
         '<button class="country" part="country" type="button" aria-haspopup="listbox" aria-expanded="false"></button>' +
         '<input class="field" part="field" type="tel" inputmode="tel">' +
-      '</div><span class="error" id="error" role="alert"></span>';
+      '</div>';
     this._control = root.querySelector('.control');
     this._button = root.querySelector('.country');
     this._field = root.querySelector('.field');
-    this._error = root.querySelector('.error');
     this._country = null;
     this._past = [];
     this._ahead = [];
@@ -313,7 +314,7 @@ export class ForgoPhoneInput extends FormControl {
     if (this._past.length > 100) this._past.shift();
     this._ahead = [];
     this._lastType = e.inputType; this._lastAt = e.timeStamp;
-    if (this._customError) this.clearError();
+    if (this.error) this.clearError();
     this._found(this._read());
     this._group();
     this._last = this._now();
@@ -466,31 +467,15 @@ export class ForgoPhoneInput extends FormControl {
 
     const wrong = this._wrong(), said = this.messages[wrong], words = typeof said === 'function' ? said(this.phone) : said ?? SAYS[wrong];
     this._internals.setFormValue(this.value, `${this._country ?? ''}|${f.value}`);
-    if (this._customError) this._internals.setValidity({ customError: true }, this._customError, f);
-    else if (wrong && (wrong !== 'empty' || this.required)) this._internals.setValidity({ [FLAGS[wrong]]: true }, words, f);
+    if (wrong && (wrong !== 'empty' || this.required)) this._internals.setValidity({ [FLAGS[wrong]]: true }, words, f);
     else { this._internals.setValidity({}); this._left = false; }
-    showInvalid(this, this._internals, f, !!this._customError || (!!wrong && wrong !== 'empty' && !!this._left));
+    showInvalid(this, this._internals, f, !!wrong && wrong !== 'empty' && !!this._left);
   }
   _sample() {
     const how = this.getAttribute('format'), c = this._country;
     return how === 'split' ? examplePhone(c, 'international').replace(`+${callingCode(c)} `, '') : examplePhone(c, how === 'international' ? how : 'national');
   }
 
-  setError(message) {
-    this._customError = message;
-    this._error.textContent = message;
-    describedBy(this._field, 'error', true);
-    this._sync();
-    this._said(message);
-  }
-  clearError() {
-    if (!this._customError) return;
-    this._customError = '';
-    this._error.textContent = '';
-    describedBy(this._field, 'error', false);
-    this._sync();
-    this._said('');
-  }
   focus(opts) { this._field.focus(opts); }
 }
 

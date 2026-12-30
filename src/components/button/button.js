@@ -47,7 +47,8 @@
  * @cssstate slot-default - Has a label.
  * @cssstate held - Space is down on it.
  */
-import { FormControl, css, isDisabled, submitAs, syncLabel, sizeInheritStyles } from '../base.js';
+import { css, isDisabled, submitAs, syncLabel, sizeInheritStyles } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { trackSlots } from '../../shared/slots.js';
 import { focusRing, HELD, intentStyles, syncLook, variantStyles } from '../../shared/look.js';
 import { heldByKey } from '../../shared/states.js';

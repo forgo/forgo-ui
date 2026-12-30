@@ -47,8 +47,8 @@
     </div>
     <div class="recipe">
       <h3>Your own errors</h3>
-      <p>Native checks run by themselves. For something only your server knows, call <code>setError</code>; it holds the form back until
-        <code>clearError</code>.</p>
+      <p>Native checks run by themselves. For something only your server knows, write it in <code>error</code>, or call <code>setError</code>.
+        It has room of its own under the field, and holds the form back until it’s gone. Every form component has it.</p>
       <template>
 <forgo-input id="user" aria-label="Username" value="admin"></forgo-input>
 <script type="module">

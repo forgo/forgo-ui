@@ -11,7 +11,8 @@
  * Enter or leaving the field accepts it. ↑ / ↓ change the part under the caret; ← / → go from part
  * to part once one is selected, as it is after ↑ / ↓ and on tabbing in.
  */
-import { FormControl, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { renderIcon } from '../icon/registry.js';
 import { FloatingController } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
@@ -140,7 +141,7 @@ export class DateField extends FormControl {
   }
 
   formDisabledCallback() { this._syncConfig(); }
-  formResetCallback() { this._setValue(this._default || ''); this._committed = this.value; }
+  formResetCallback() { this.clearError(); this._setValue(this._default || ''); this._committed = this.value; }
   formStateRestoreCallback(state) { if (typeof state === 'string') this._setValue(state); }
 
   /* ── configuration, read once per change ── */

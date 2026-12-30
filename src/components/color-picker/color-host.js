@@ -52,7 +52,7 @@ export const ColorHost = Base => class extends Base {
   }
 
   formDisabledCallback() { this._configure(); }
-  formResetCallback() { this._touched = false; this._panel.set(this._defaultColor()); this._render(); }
+  formResetCallback() { this.clearError(); this._touched = false; this._panel.set(this._defaultColor()); this._render(); }
   formStateRestoreCallback(state) { if (state && this._panel.set(state)) this._render(); }
 
   get value() { return this._panel.hex; }

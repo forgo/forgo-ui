@@ -352,6 +352,20 @@ suite('docs', ({ test, each }) => {
     await expect(over.filter(Boolean)).toEqual([]);
   });
 
+  test('playground: a field shows its error, and can stand in a form field, in the code too', async ({ mount, expect }) => {
+    const { doc, win } = await page(mount, 'select');
+    const pg = doc.querySelector('.playground'), $ = a => pg.querySelector(`[data-attr="${a}"]`), code = () => pg.querySelector('.pg-code').getAttribute('code');
+    const target = pg.querySelector('.pg-stage > forgo-select'), set = (el, prop, v) => { el[prop] = v; el.dispatchEvent(new win.Event('change', { bubbles: true })); };
+    set($('error'), 'value', 'Taken');
+    await expect(() => [target.shadowRoot.querySelector('.field-error')?.textContent, code().includes('error="Taken"')]).toEqual(['Taken', true]);
+    set($('in-form-field'), 'checked', true);
+    await expect(() => [target.parentElement.localName, target.parentElement.shown, target.getAttribute('aria-label')]).toEqual(['forgo-form-field', 'Taken', 'Label']);
+    set($('field-label'), 'value', 'Plan');
+    await expect(() => [/^<forgo-form-field\s+label="Plan"\s+hint="A hint"\s*>\s*<forgo-select/.test(code()), code().includes('aria-')]).toEqual([true, false]);
+    set($('in-form-field'), 'checked', false);
+    await expect(() => [target.parentElement.className, code().startsWith('<forgo-select')]).toEqual(['pg-stage', true]);
+  });
+
   test('playgrounds: what a component writes on its content is not in the code to copy', async ({ mount, expect }) => {
     for (const name of ['form-field', 'nav']) {
       const { doc } = await page(mount, name);
@@ -667,7 +681,7 @@ suite('docs', ({ test, each }) => {
     const { doc, win } = await load(mount, 'studio.html', '#look=graphite-system-soft-regular-balanced-plain');
     const $ = id => doc.getElementById(id), css = () => $('css').getAttribute('code'), fire = (el, type) => el.dispatchEvent(new win.Event(type, { bubbles: true }));
     const press = el => { for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) el.dispatchEvent(new win.MouseEvent(type, { bubbles: true, composed: true, cancelable: true })); };
-    const row = name => doc.querySelector(`.tn-row[data-name="${name}"]`), radius = sel => win.getComputedStyle(doc.querySelector(sel)).borderTopLeftRadius;
+    const row = name => doc.querySelector(`.tn-row[data-name="${name}"]`), radius = sel => win.getComputedStyle(doc.querySelector(sel).shadowRoot.querySelector('.control')).borderTopLeftRadius;
     $('tuning').checked = true;
     fire($('tuning'), 'change');
     const input = doc.querySelector('#stage forgo-input'), select = doc.querySelector('#stage forgo-select');

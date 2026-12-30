@@ -48,12 +48,17 @@
  * @attr {string} color - Any CSS color for the fill instead of an intent's.
  * @attr {string} name - Form field name (range submits two entries).
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {number|number[]} value - The value ([a, b] with range).
  * @prop {number[]} values - Always an array.
  * @prop {Function} formatter - value → string for the shown and announced value.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @event input - The value is changing.
  * @event change - The value was committed.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @slot track - Custom track content (e.g. a gradient) behind the thumbs.
  * @csspart track - The track area.
  * @csspart rail - The rail.
@@ -67,7 +72,8 @@
  * @cssstate ticks - Has ticks.
  * @cssstate tick-labels - Ticks have labels.
  */
-import { FormControl, css, isDisabled, syncLabel, labelText, syncWidth } from '../base.js';
+import { css, isDisabled, syncLabel, labelText, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { readoutStyles, syncReadout, widestTexts } from '../../shared/readout.js';
 import { clamp, quantize, snapEnds, snapToNearest, nearestIndex, sortedStops, nearlyEqual, decimalsOf, clean } from '../../shared/numeric.js';
 import { linearScale, logScale, validateRange } from '../../shared/scale.js';
@@ -78,7 +84,7 @@ import { fromHost } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, splitList } from '../../shared/options.js';
-import { focusRing, intentStyles, own, shadow, syncLook } from '../../shared/look.js';
+import { focusRing, intentStyles, own, rest, shadow, syncLook } from '../../shared/look.js';
 import { radiusBox, space } from '../../shared/shape.js';
 import { track } from '../../shared/kinds.js';
 import { autoUpdate, position } from '../../shared/positioning.js';
@@ -98,6 +104,10 @@ const styles = css`
   }
   :host([size="sm"]) { --_thumb: var(--forgo-slider-thumb-size, 12px); --_track: var(--forgo-slider-track-h, 3px); }
   :host([size="lg"]) { --_thumb: var(--forgo-slider-thumb-size, 22px); --_track: var(--forgo-slider-track-h, 6px); --_tick: var(--forgo-font-size-xs, max(0.8125rem, 13px)); }
+  :host(:state(error)) { row-gap: 0; }
+  :host(:state(invalid)) { --_accent: ${rest('danger')}; }
+  :host([vertical]) .field-error { order: -1; flex: none; }
+  :host([vertical]:state(error)) { flex-wrap: nowrap; }
   :host([vertical]) { width: auto; min-width: 0; flex-direction: column-reverse; height: var(--forgo-slider-length, 200px); }
   :host([data-invalid]) { opacity: var(--forgo-disabled-opacity, 0.5); }
 
@@ -232,7 +242,7 @@ export class ForgoSlider extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._render(); }
-  formResetCallback() { this._values = this._parseValues(this._default); this._lastEmit = null; this._render(); }
+  formResetCallback() { this.clearError(); this._values = this._parseValues(this._default); this._lastEmit = null; this._render(); }
   formStateRestoreCallback(state) { this._values = this._parseValues(state); this._render(); }
 
   /* ── public API ── */

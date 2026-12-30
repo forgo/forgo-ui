@@ -98,8 +98,8 @@ for (const file of srcFiles) {
       report('shadow', f, `<${tag}> (${cls}) never attaches a shadow root`);
   }
 
-  /* form controls: `extends FormControl` (base.js), or a hand-declared formAssociated */
-  const formControl = /extends\s+FormControl\b/.test(text) || (/static\s+formAssociated\s*=\s*true/.test(text) && !f.endsWith('components/base.js'));
+  /* form controls: `extends FormControl` (form-control.js), or a hand-declared formAssociated */
+  const formControl = /extends\s+FormControl\b/.test(text) || (/static\s+formAssociated\s*=\s*true/.test(text) && !f.endsWith('components/form-control.js'));
   if (formControl) {
     for (const cb of ['formDisabledCallback', 'formResetCallback'])
       if (!new RegExp(`\\b${cb}\\s*\\(`).test(text)) report('form-contract', f, `missing ${cb}`);

@@ -30,23 +30,26 @@
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must be filled in to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script and select what's typed, so typing starts over, until clearError().
  * @prop {string} value - What's typed so far.
  * @prop {boolean} complete - Is every box filled?
  * @prop {HTMLFormElement|null} form - The owning form.
- * @method setError(message) - Show an error and select what's typed, so typing starts over (also clearError()).
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - The value changed.
  * @event change - Committed: filled in completely, or left.
  * @event complete - The last box was filled (detail { value }). preventDefault() stops auto-submit.
- * @event error-change - setError() or clearError() was called (bubbles; detail { message }).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart boxes - The row.
  * @csspart box - One box.
- * @csspart error - The error message.
  * @cssstate complete - Every box is filled.
  * @cssstate invalid - It has an error.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
-import { describedBy, showInvalid } from '../../shared/describe.js';
+import { css, isDisabled, syncLabel, implicitSubmit } from '../base.js';
+import { FormControl } from '../form-control.js';
+import { showInvalid } from '../../shared/describe.js';
 import { setState } from '../../shared/states.js';
 import { rest, text } from '../../shared/look.js';
 import { centerText, lineCorner, space } from '../../shared/shape.js';
@@ -86,8 +89,6 @@ const styles = css`
     position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: max(16px, 1em); cursor: text;
     direction: ltr; outline: none; background: none;
   }
-  .error { display: none; margin-top: ${space(6)}; color: ${text('danger')}; font-size: var(--_size-note, 0.8125rem); }
-  .error:not(:empty) { display: var(--_own-error, block); }
 `;
 
 export class ForgoPinInput extends FormControl {
@@ -96,10 +97,9 @@ export class ForgoPinInput extends FormControl {
   constructor() {
     super();
     const root = this.createShadow(styles);
-    root.innerHTML = '<div class="row"><div class="boxes" part="boxes" aria-hidden="true"></div><input class="entry" type="text" spellcheck="false" autocapitalize="off" autocorrect="off"></div><div class="error" part="error" id="error" role="alert"></div>';
+    root.innerHTML = '<div class="row"><div class="boxes" part="boxes" aria-hidden="true"></div><input class="entry" type="text" spellcheck="false" autocapitalize="off" autocorrect="off"></div>';
     this._boxes = root.querySelector('.boxes');
     this._input = root.querySelector('.entry');
-    this._errorEl = root.querySelector('.error');
     this._wasComplete = false;
     this._followCaret = () => { if (this.shadowRoot.activeElement === this._input) this._settle(); };
 
@@ -178,22 +178,11 @@ export class ForgoPinInput extends FormControl {
   get complete() { return this.value.length === this._length; }
   focus(opts) { this._input.focus(opts); }
 
+  /* it was refused: typing starts over */
   setError(message) {
-    this._error = String(message || '');
-    this._errorEl.textContent = this._error;
-    describedBy(this._input, 'error', !!this._error);
-    this._validate();
-    if (this.shadowRoot.activeElement === this._input) this._input.select();
+    super.setError(message);
+    if (this.error && this.shadowRoot.activeElement === this._input) this._input.select();
     this._render();
-    this._said(this._error);
-  }
-  clearError() {
-    const had = !!this._error;
-    this._error = '';
-    this._errorEl.textContent = '';
-    describedBy(this._input, 'error', false);
-    this._validate();
-    if (had) this._said('');
   }
 
   /* ── what's in it ── */
@@ -216,7 +205,7 @@ export class ForgoPinInput extends FormControl {
 
   /* someone changed it (not a script) */
   _emit() {
-    if (this._error) this.clearError();
+    if (this.error) this.clearError();
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     const now = this.complete;
     if (now && !this._wasComplete) {
@@ -282,11 +271,11 @@ export class ForgoPinInput extends FormControl {
 
   _validate() {
     const { value } = this._input, short = value && !this.complete;
-    const flags = this._error ? { customError: true } : !value && this.required ? { valueMissing: true } : short ? { tooShort: true } : {};
-    const message = this._error || (flags.valueMissing ? 'Please fill out this field.' : short ? `Please fill in all ${this._length} characters.` : '');
+    const flags = !value && this.required ? { valueMissing: true } : short ? { tooShort: true } : {};
+    const message = (flags.valueMissing ? 'Please fill out this field.' : short ? `Please fill in all ${this._length} characters.` : '');
     this._internals.setValidity(message ? flags : {}, message, this._input);
     /* half a code isn't wrong while you're typing it: only once you leave */
-    const shows = !!this._error || (short && this._left && this.shadowRoot.activeElement !== this._input);
+    const shows = (short && this._left && this.shadowRoot.activeElement !== this._input);
     showInvalid(this, this._internals, this._input, !!shows);
   }
 }

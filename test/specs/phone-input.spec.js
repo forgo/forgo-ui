@@ -190,7 +190,7 @@ suite('forgo-phone-input', api => {
   test('setError holds until people type', async ({ mount, user, expect }) => {
     const h = await mount(named('value="+442079460958"'));
     h.setError('We couldn’t reach that number.');
-    await expect(() => [h.validationMessage, invalid(h), h.shadowRoot.querySelector('.error').textContent]).toEqual(['We couldn’t reach that number.', true, 'We couldn’t reach that number.']);
+    await expect(() => [h.validationMessage, invalid(h), h.shadowRoot.querySelector('.field-error').textContent]).toEqual(['We couldn’t reach that number.', true, 'We couldn’t reach that number.']);
     await user.click(entry(h));
     await user.press('End');
     await user.press('Backspace');

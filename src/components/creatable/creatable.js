@@ -29,6 +29,9 @@
  * @event input - The pending text changed.
  * @attr {boolean} open - Open (set it, or use show() / hide()).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {boolean} open - Open.
  * @method show() - Open.
  * @method hide() - Close.
@@ -39,9 +42,12 @@
  * @event open - Opened (doesn't bubble).
  * @event close - Closed (doesn't bubble).
  * @event change - Values added or removed by the user.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  */
 import { esc } from '../../shared/escape.js';
-import { FormControl, css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { css, isDisabled, syncLabel, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { FloatingController, popupWidth } from '../../shared/floating-controller.js';
 import { DismissController } from '../../shared/dismiss-controller.js';
 import { liveRegion, announce } from '../../shared/announce.js';
@@ -294,7 +300,7 @@ export class ForgoCreatable extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._syncState(); }
-  formResetCallback() { this._setValues(this._default || []); this._input.value = ''; this._clearError(); }
+  formResetCallback() { this.clearError(); this._setValues(this._default || []); this._input.value = ''; this._clearError(); }
   formStateRestoreCallback(state) { this._setValues(_comboParseState(state)); }
 
   _split(text) {

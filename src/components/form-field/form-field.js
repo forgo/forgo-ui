@@ -23,6 +23,7 @@
  * @attr {string} error - Something wrong right now that only you can know ("That name is taken"). Shows at once, until you remove it.
  * @attr {string} invalid-message - Better words for when the control finds the value wrong. Shows only then; an empty required field keeps its own words.
  * @attr {string} optional - A note after the label, for fields that may stay empty: "optional".
+ * @attr {boolean} keep-room - Keeps room for a message of one line, so that nothing below moves when there is one. It takes the hint's place while it shows (screen readers hear both).
  * @attr {boolean} count - Shows how many characters there are, out of the control's maxlength if it has one.
  * @attr {'top'|'start'|'hidden'} [label-position=top] - top: above the control. start: beside it, for settings (above again where there's no room). hidden: only for screen readers.
  * @attr {'sm'|'md'|'lg'} [size=md] - The size of the label, and of a control that says no size itself.
@@ -43,10 +44,10 @@
  * @cssstate slot-hint - A hint is slotted.
  */
 import { ForgoBase, css, sizeInheritStyles } from '../base.js';
-import { renderIcon } from '../icon/registry.js';
 import { setState } from '../../shared/states.js';
 import { slotText, trackSlots } from '../../shared/slots.js';
-import { fieldLabel, text } from '../../shared/look.js';
+import { fieldError, fieldLabel, text } from '../../shared/look.js';
+import { errorIcon, errorLook, writeError } from '../../shared/field-error.js';
 import { space, trim } from '../../shared/shape.js';
 import { whenUpgraded } from '../../shared/trigger.js';
 
@@ -76,12 +77,15 @@ const styles = css`
   .notes { display: flex; align-items: baseline; gap: ${space(12)}; font-size: var(--forgo-form-field-note-font-size, var(--_size-note, 0.8125rem)); line-height: calc(20 / 13); }
   :host(:is([size="sm"], [size="lg"])) .notes { line-height: 1.5; }
   .notes:not(.on) { display: none; }
+  /* room for one line, always: a message takes the hint's place, and nothing below moves */
+  :host([keep-room]) .notes { display: flex; min-height: round(1.55em, 1px); }
+  :host([keep-room]:state(invalid)) .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .notes { margin-block-start: var(--forgo-form-field-gap, ${space(6)}); }
-  .words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .words { position: relative; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .hint { color: var(--forgo-form-field-hint-fg, ${MUTED}); }
-  .error { display: flex; gap: 0.4em; color: var(--forgo-form-field-error-fg, ${text('danger')}); }
+  .error { display: flex; ${errorLook} font-size: inherit; line-height: inherit; color: var(--forgo-form-field-error-fg, ${fieldError}); }
   .error:empty { display: none; }
-  .error svg { flex: none; width: 1.1em; height: 1.1em; margin-block-start: 0.2em; }
+  ${errorIcon('.error')}
   .count { flex: none; color: ${MUTED}; font-variant-numeric: tabular-nums; }
   .count.near { color: ${text('warn')}; }
   .count.over { color: ${text('danger')}; }
@@ -115,7 +119,7 @@ export class ForgoFormField extends ForgoBase {
     this.addEventListener('change', () => this._edited());
     this.addEventListener('focusout', e => { if (!this.contains(e.relatedTarget)) this._leave(); });
     this.addEventListener('invalid', e => this._refused(e), true);        // it doesn't bubble
-    this.addEventListener('error-change', e => { if (this._controls.includes(e.target)) { this._said = e.detail.message; this._show(); } });
+    this.addEventListener('error-change', e => { if (this._controls.includes(e.target)) this._show(); });
     this._controls = [];
     trackSlots(this, this._internals);
     for (const slot of [this._labelSlot, this._hintSlot]) slot.addEventListener('slotchange', () => this._sync());
@@ -190,7 +194,7 @@ export class ForgoFormField extends ForgoBase {
   /* ── when a mistake shows ── */
   _edited() { this._changed = true; this._show(); }
   _leave() { if (this._changed) this._left = true; this._show(); }
-  _fresh() { this._changed = this._left = false; this._said = ''; setTimeout(() => { if (this.isConnected) this._show(); }); }
+  _fresh() { this._changed = this._left = false; setTimeout(() => { if (this.isConnected) this._show(); }); }
 
   _refused(e) {
     if (!this._controls.includes(e.target)) return;
@@ -206,11 +210,12 @@ export class ForgoFormField extends ForgoBase {
     const { error, notes, hint, count } = this._els;
     const bad = this._left ? this._controls.filter(c => c.willValidate && !c.validity.valid) : [];
     const told = this.getAttribute('error') || '', own = bad.length ? this._explain(bad[0]) : '';
+    /* one of ours says what the page told it */
+    this._said = this._controls.map(c => (inform(c) && typeof c.error === 'string' ? c.error : '')).find(Boolean) || '';
     const message = told || this._said || own;
     if (message !== this._message) {
       this._message = message;
-      error.textContent = '';
-      if (message) { error.innerHTML = renderIcon('alert-triangle'); error.append(Object.assign(document.createElement('span'), { textContent: message })); } // tenet-ok: registry SVG
+      writeError(error, message);
     }
     setState(this._internals, 'invalid', !!message);
     this._number(count);

@@ -23,6 +23,9 @@
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - The value ('' when empty).
  * @prop {number} valueAsNumber - The value (NaN when empty).
  * @method stepUp(n) - Step up n steps (also stepDown(n)).
@@ -30,11 +33,14 @@
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event input - Typing or stepping.
  * @event change - Committed (blur / Enter after typing, each step).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart field - The text field.
  * @csspart decrement - The − button.
  * @csspart increment - The + button.
  */
-import { FormControl, css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { css, isDisabled, syncLabel, implicitSubmit, syncWidth } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { renderIcon } from '../icon/registry.js';
 import { clean, quantize, decimalsOf, isStepMismatch } from '../../shared/numeric.js';
 import { rest } from '../../shared/look.js';
@@ -126,7 +132,7 @@ export class ForgoNumberField extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._sync(); }
-  formResetCallback() { this._field.value = this._default || ''; this._committed = this._field.value; this._sync(); }
+  formResetCallback() { this.clearError(); this._field.value = this._default || ''; this._committed = this._field.value; this._sync(); }
   formStateRestoreCallback(state) { if (typeof state === 'string') { this._field.value = state; this._sync(); } }
 
   /* ── number helpers ── */

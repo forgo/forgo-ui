@@ -97,16 +97,16 @@ suite('forgo-form-field', api => {
   });
 
   each(['forgo-input', 'forgo-textarea', 'forgo-pin-input'].map(tag => ({ tag })), r => `${r.tag}: setError() shows here, once`, async ({ mount, expect }, { tag }) => {
-    const h = await mount(F(`<${tag}></${tag}>`)), own = h.control.shadowRoot.querySelector('.error');
+    const h = await mount(F(`<${tag}></${tag}>`)), own = () => (h.control ?? document.body.lastElementChild).shadowRoot.querySelector('.field-error');
     h.control.setError('Taken');
-    await expect(() => [h.shown, getComputedStyle(own).display]).toEqual(['Taken', 'none']);
+    await expect(() => [h.shown, getComputedStyle(own()).display]).toEqual(['Taken', 'none']);
     await expect(h.control.hasAttribute('aria-description')).toBe(false);          // it says so itself
     h.control.clearError();
     await expect(() => h.shown).toBe('');
     document.body.append(h.control);
     const loose = document.body.lastElementChild;
     loose.setError('Taken');
-    await expect(() => getComputedStyle(own).display !== 'none').toBe(true);
+    await expect(() => getComputedStyle(own()).display !== 'none').toBe(true);
     loose.remove();
   });
 

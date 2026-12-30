@@ -34,6 +34,15 @@
 - **Slider:** a tooltip on `drag` or `focus` is no longer cut off by what's around the slider, and turns to the other side where there's no room. One that's
   `always` there has room of its own. They look as `forgo-tooltip` does, and follow `--forgo-tooltip-*`; `renderTooltip` puts in what you like.
 - The tooltip on cut-off text follows the pointer from one option, tab or row to the next inside one component. It showed only for the first.
+- **Every form component can say what's wrong with it:** `error="That name is taken"`, or `setError()` and `clearError()` from a script. Only four could, and
+  two of those let the message float where it could be cut off or cover what's below. Now it has room of its own under the field and looks as in
+  `forgo-form-field`, which shows it instead when there's one around. The field is invalid, and holds its form back, until the message goes.
+  - A field stays where and as large as it is. The message goes on past a narrow one as far as nothing's in the way, and wraps there.
+  - `keep-room` on `forgo-form-field` keeps a line free for it, so nothing below moves either.
+  - A radio, checkbox or switch that's on is red while it's wrong; so is a slider. Pills keep their colors.
+  - `--forgo-field-error-fg` colors all of them; `:state(error)` and `::part(error)` are there for the rest.
+  - `forgo-input` draws its box inside itself now, as the other fields do. If you set a border, height or background **on the element** with CSS of your own,
+    use `--forgo-input-border`, `-h` and `-bg`.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
 - Icons: most of them are Lucide's, and its license is now beside them. Keep `LICENSE-lucide.txt` with the icons if you copy them.
 

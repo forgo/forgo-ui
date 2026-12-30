@@ -6,7 +6,7 @@ import { suite } from '../harness/core.js';
 const OPT = '<option value="a">Alpha</option><option value="b">Beta</option>';
 const inner = sel => h => h.shadowRoot.querySelector(sel);
 const FIELDS = {
-  input: ['<forgo-input aria-label="F"></forgo-input>', h => h],
+  input: ['<forgo-input aria-label="F"></forgo-input>', inner('.control')],
   textarea: ['<forgo-textarea aria-label="F"></forgo-textarea>', inner('.field')],
   combobox: [`<forgo-combobox aria-label="F">${OPT}</forgo-combobox>`, inner('.control')],
   'number-field': ['<forgo-number-field aria-label="F"></forgo-number-field>', inner('.control')],

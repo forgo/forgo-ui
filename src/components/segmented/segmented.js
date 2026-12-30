@@ -19,18 +19,24 @@
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - Disabled (also via <fieldset disabled>).
  * @attr {boolean} no-tooltip - No tooltip when text is cut off.
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - The selected value.
  * @prop {HTMLFormElement|null} form - The owning form.
  * @method checkValidity() - Validity, like native controls (also reportValidity()).
  * @event change - Selected by the user.
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart group - The button group.
  * @csspart option - Each option.
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { css, isDisabled, syncLabel } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { nextRadio } from '../../shared/radio-keys.js';
 import { isRtl } from '../../shared/dir.js';
 import { readOptions, observeOptions, splitList } from '../../shared/options.js';
-import { focusRing, shadow } from '../../shared/look.js';
+import { focusRing, rest, shadow } from '../../shared/look.js';
 import { trim, within } from '../../shared/shape.js';
 import { cutTextTooltips } from '../../shared/cut-text.js';
 
@@ -39,6 +45,7 @@ const styles = css`
     display: inline-flex;
     max-width: 100%;
   }
+  :host(:state(error)) .wrap { outline: 1px solid ${rest('danger')}; }
   .wrap {
     display: inline-flex;
     box-shadow: var(--forgo-segmented-shadow, none);
@@ -151,7 +158,7 @@ export class ForgoSegmented extends FormControl {
 
   /* ── form-associated lifecycle ── */
   formDisabledCallback() { this._sync(); }
-  formResetCallback() { this.value = this._default ?? ''; }
+  formResetCallback() { this.clearError(); this.value = this._default ?? ''; }
   formStateRestoreCallback(state) { if (typeof state === 'string') this.value = state; }
 
   _firstEnabled() { return this._options.find(o => !o.disabled); }

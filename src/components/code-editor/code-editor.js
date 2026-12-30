@@ -43,6 +43,9 @@
  * @attr {string} name - Native: Form field name.
  * @attr {boolean} required - Native: Must have a value to submit.
  * @attr {boolean} disabled - Native: Disabled (also via <fieldset disabled>).
+ * @attr {string} error - What's wrong with it, when only you can know ("That name is taken"): shown under it, and it's invalid until you take it away.
+ * @prop {string} error - The message on show, from the attribute or setError().
+ * @method setError(message) - The same from a script, until clearError().
  * @prop {string} value - The text.
  * @prop {object} engine - What holds the text and runs the commands; null for the editor's own.
  * @prop {object[]} selections - `[{ anchor, head }]`, the primary first; places are `{ line, column }`, from 0, columns in UTF-16 code units.
@@ -56,12 +59,15 @@
  * @event input - The text changed (detail { edits: [{ from, to, text }] }, each in the text as it was just before).
  * @event change - Committed: focus left after the text changed.
  * @event selectionchange - The cursors moved (detail { selections }).
+ * @event error-change - What `error` says changed (bubbles; detail { message }).
+ * @csspart error - The message.
  * @csspart frame - The outer box.
  * @csspart gutter - The line numbers and fold marks.
  * @csspart sticky - The pinned lines.
  * @csspart input - The <textarea> that takes the keys (not visible).
  */
-import { FormControl, css, isDisabled, syncLabel } from '../base.js';
+import { css, isDisabled, syncLabel } from '../base.js';
+import { FormControl } from '../form-control.js';
 import { dedent } from '../../shared/text.js';
 import { keymap } from './keymap.js';
 import { PlainEngine } from './plain-engine.js';
@@ -140,6 +146,9 @@ const styles = css`
     border-color: var(--forgo-code-editor-border-focus, ${field.borderFocus});
     box-shadow: var(--forgo-code-editor-focus-ring, ${field.ring});
   }
+  /* its height is the editor's: a message has room under it */
+  :host(:state(error)) { height: auto; }
+  :host(:state(error)) .frame { height: var(--forgo-code-editor-h, 240px); }
   :host([disabled]) .frame, :host(:disabled) .frame { cursor: inherit; }
   .scroller { position: absolute; inset: 0; overflow: auto; background: inherit; }
   .sizer { position: relative; display: flex; min-width: 100%; min-height: 100%; background: inherit; }
@@ -304,7 +313,7 @@ export class ForgoCodeEditor extends FormControl {
   /* ── form-associated lifecycle ── */
   formAssociatedCallback() { if (this._built) this._validate(); }
   formDisabledCallback() { this._syncDisabled(); }
-  formResetCallback() { this.value = this._default(); this._dirty = false; }
+  formResetCallback() { this.clearError(); this.value = this._default(); this._dirty = false; }
   formStateRestoreCallback(state) { if (typeof state === 'string') this.value = state; }
 
   _default() {
