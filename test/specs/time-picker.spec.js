@@ -71,6 +71,18 @@ suite('forgo-time-picker', api => {
     await ctx.expect(() => [h.value, field(h).value, h.checkValidity()]).toEqual(['', '', true]);
   });
 
+  test('a range: Start and End stand on a line from edge to edge, over their own times; the popup is as wide as the field', async ({ mount, expect }) => {
+    const h = await mount('<forgo-time-picker range value="09:00/17:30" width="240" aria-label="Open" style="--forgo-border-width:1px"></forgo-time-picker>');
+    h.show();
+    const $$ = s => [...h.shadowRoot.querySelectorAll(s)], box = el => el.getBoundingClientRect(), dialog = $$('.dialog')[0], heads = $$('.times h3');
+    await expect(() => heads.map(x => x.textContent)).toEqual(['Start', 'End']);
+    await expect(() => Math.abs(box(dialog).width - 240) <= 1).toBe(true);
+    await expect(heads.map(x => getComputedStyle(x).borderBottomWidth)).toEqual(['1px', '1px']);
+    await expect([box(heads[0]).left - box(dialog).left, box(dialog).right - box(heads[1]).right, box(heads[1]).left - box(heads[0]).right].every(gap => gap >= 0 && gap <= 1.5)).toBe(true);
+    const starts = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; };
+    for (const [i, list] of $$('.times .list').entries()) await expect([Math.abs(starts(heads[i]) - starts(list.firstElementChild)) <= 1, Math.abs(box(list).top - box(heads[i]).bottom) <= 1]).toEqual([true, true]);
+  });
+
   test('the list: type a time to go to it, pages, and no wandering off', async ctx => {
     const h = await ctx.mount(markup('aria-label="T" value="01:00"')), at = t => ctx.expect(() => active(h)).toBe(t);
     await open(ctx, h);

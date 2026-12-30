@@ -4881,7 +4881,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "12px",
+              "default": "16px",
               "description": ""
             },
             {
@@ -5364,7 +5364,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "12px",
+              "default": "16px",
               "description": ""
             },
             {
@@ -5816,7 +5816,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "12px",
+              "default": "16px",
               "description": ""
             },
             {
