@@ -56,6 +56,49 @@
       </template>
     </div>
     <div class="recipe">
+      <h3>Any way a code is divided</h3>
+      <p>
+        Write <code>group</code> as the code looks. The numbers are how many boxes, and what stands between them is shown there: a space, a dash, a slash.
+        It starts over until <code>length</code> is reached; without one, the numbers say how long the code is.
+      </p>
+      <template>
+<style>
+  .codes { display: grid; gap: 20px; width: 100%; }
+</style>
+<div class="codes">
+  <forgo-form-field label="Sort code"><forgo-pin-input group="2-2-2" value="204"></forgo-pin-input></forgo-form-field>
+  <forgo-form-field label="License key">
+    <forgo-pin-input length="12" group="4-" characters="any" uppercase></forgo-pin-input>
+  </forgo-form-field>
+  <forgo-form-field label="Expires"><forgo-pin-input group="2/2"></forgo-pin-input></forgo-form-field>
+  <forgo-form-field label="Card number"><forgo-pin-input length="16" group="4 4\n" autocomplete="cc-number"></forgo-pin-input></forgo-form-field>
+</div>
+      </template>
+    </div>
+    <div class="recipe">
+      <h3>A UUID</h3>
+      <p>
+        <code>characters="hex"</code> takes 0–9 and A–F. Paste one, with dashes or without.
+        With <code>keep-separators</code> the dashes are in the value and in what the form sends. A line break in <code>group</code>, or <code>\n</code>, is one here too;
+        without, boxes go on to the next line where there’s no more room.
+      </p>
+      <template>
+<form id="device">
+  <forgo-form-field label="Device ID">
+    <forgo-pin-input name="device" group="8-4-\n4-4-\n12" characters="hex" size="sm" keep-separators
+      value="550e8400-e29b-41d4-a716-446655440000"></forgo-pin-input>
+  </forgo-form-field>
+  <output></output>
+</form>
+<script type="module">
+  const device = document.getElementById('device'), sent = device.querySelector('output');
+  const show = () => { sent.textContent = `device=${new FormData(device).get('device')}`; };
+  device.addEventListener('input', show);
+  show();
+</script>
+      </template>
+    </div>
+    <div class="recipe">
       <h3>When it’s wrong</h3>
       <p><code>setError()</code> says why and selects the code, so typing starts over. The message goes as soon as they do.</p>
       <template>

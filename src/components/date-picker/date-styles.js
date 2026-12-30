@@ -56,7 +56,7 @@ export const dateStyles = css`
 
   .dialog {
     --_row: round(var(--_size-h, 32px) * 0.875, 2px);      /* a time, a preset */
-    display: none; z-index: var(--forgo-z-dropdown, 10000);
+    display: none; padding: 0; z-index: var(--forgo-z-dropdown, 10000);         /* the browser gives a popover some */
     background: var(--forgo-date-picker-panel-bg, ${popup.bg}); backdrop-filter: ${popup.backdrop};
     border: 0 solid var(--forgo-date-picker-panel-border, ${popup.border}); ${edge(popup)}
     border-radius: var(--forgo-radius-panel, 4px);
@@ -65,20 +65,22 @@ export const dateStyles = css`
     max-width: calc(100vw - 16px);
   }
   .dialog.open { display: flex; }
-  .main { padding: var(--forgo-date-picker-panel-pad, ${panelPad(space(12))}); }
+  .main { padding: var(--forgo-date-picker-panel-pad, ${panelPad(space(16))}); }
   .main[hidden], .presets[hidden], .times[hidden], .foot[hidden] { display: none; }
 
-  .presets { display: flex; flex-direction: column; gap: 1px; padding: ${panelPad(space(8))}; border-inline-end: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
+  .presets { display: flex; flex-direction: column; gap: 1px; padding: ${panelPad(space(12))}; border-inline-end: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
   .presets button { display: block; text-align: start; ${centerText} height: var(--_row); padding: 0 ${space(10)}; white-space: nowrap; }
   .presets button:hover { background: var(--forgo-date-picker-bg-hover, ${row.bgHighlighted}); }
 
   .time:focus-visible { ${focusRing()} position: relative; z-index: 1; }
   .time[aria-disabled="true"] { opacity: var(--forgo-disabled-opacity, 0.5); cursor: var(--forgo-disabled-cursor, not-allowed); background: none; }
 
-  .times { display: flex; align-items: stretch; }
+  .times { display: flex; align-items: stretch; flex: 1 0 auto; }
   .times:not(:first-child, [hidden] + *) { border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
-  .times > div { display: flex; flex-direction: column; min-width: calc(var(--_size-h, 32px) * 2.7); }
-  .times h3 { margin: 0; padding: ${space(8)} ${space(12)} ${space(4)}; font-size: var(--_size-note, 0.8125rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
+  .times > div { display: flex; flex-direction: column; flex: 1; min-width: calc(var(--_size-h, 32px) * 2.7); }
+  .times > div + div { border-inline-start: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); }
+  /* a row of its own over what scrolls, as a list's search is */
+  .times h3 { flex: none; margin: 0; height: calc(var(--_row) + ${space(4)}); box-sizing: border-box; ${centerText} padding: 0 calc(${panelPad(space(6))} + ${space(8)}); border-bottom: var(--forgo-border-width, 1px) solid var(--forgo-border, light-dark(#e0e0e4, #27272a)); font-size: var(--_size-note, 0.8125rem); font-weight: 500; color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); }
   .list { flex: 1 1 0; min-height: calc(var(--_row) * 7.5); overflow-y: auto; overscroll-behavior: contain; padding: ${panelPad(space(6))}; scrollbar-width: thin; }
   .time {
     height: var(--_row); box-sizing: border-box; ${centerText} padding: 0 ${space(8)}; border-radius: ${radiusBox}; cursor: pointer; white-space: nowrap;

@@ -49,8 +49,12 @@
 - **Table:** after an edit, numbers in the whole column line up at the decimal point again. Only the changed cell moved, and could keep a gap that nothing asked for.
 - **Tabs that don't fit scroll**, where they ran out of their box unless `overflow` was set. With `overflow="menu"` or `"scroll-menu"`, the current tab is checked in the "⋯" menu, the button
   shows when it's in there, and the row starts at its start.
+- **Time picker and datetime picker, `range`:** Start and End stand in a row of their own, on a line, as the search of other lists does. A time picker's list is at least as wide as its field.
 - Keys (`forgo-kbd`) in a button are never higher than fits inside it, in dense themes too.
 - `trapFocus` is gone. Nothing here used it; the browser's own `<dialog>` with `showModal()` does what it did.
+- **PIN input: codes of any shape.** `group` is written as the code looks: `8-4-4-4-12` is a UUID with its dashes, `2/2` an expiry date, `5-` a dash after every five; `3` is a wider
+  space, as before. Several numbers say how long the code is. `characters="hex"` takes 0–9 and A–F, `keep-separators` puts what's between into the value too, and a line break
+  in `group`, or `\n`, is one between the boxes. Boxes are all as wide as each other, and go on to the next line where they shrank before. Theme what's between with `--forgo-pin-input-separator-fg` or `::part(separator)`.
 - **New: `forgo-indicator`**, a mark on the corner of anything: a dot, a count or a word on a button, a picture or a card. What's under it is cut out around it, so
   whatever is behind shows through, a photo too, and no background color has to be known. Its `label` is heard with the button it's on.
 - **Icons: all of Lucide's, more than two thousand.** Each is a file of its own, so a page loads only what it imports: `import 'forgo-ui/icons/rocket.js'`, and

@@ -4881,7 +4881,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "12px",
+              "default": "16px",
               "description": ""
             },
             {
@@ -5364,7 +5364,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "12px",
+              "default": "16px",
               "description": ""
             },
             {
@@ -5816,7 +5816,7 @@
             },
             {
               "name": "--forgo-date-picker-panel-pad",
-              "default": "12px",
+              "default": "16px",
               "description": ""
             },
             {
@@ -10266,7 +10266,7 @@
           "tagName": "forgo-pin-input",
           "customElement": true,
           "summary": "A field for a short code, one box per character: a one-time code from a text, an email, an authenticator app or a security key, or a PIN.",
-          "description": "<forgo-pin-input name=\"code\" aria-label=\"Code from your email\"></forgo-pin-input>\n  <forgo-pin-input length=\"4\" mask aria-label=\"PIN\"></forgo-pin-input>\n  <forgo-pin-input length=\"8\" group=\"4\" characters=\"any\" uppercase aria-label=\"Recovery code\"></forgo-pin-input>\n\nIt's one real text field drawn as boxes, so everything that fills in a code works: the\nphone's \"from Messages\" suggestion, password managers, a security key that types, and\npaste. Paste a code, or the whole message it came in, with any box active: a full code\nfills every box from the first. Typing over a character replaces it.\n\nKeyboard: ← → Home End move between boxes; Backspace deletes; Enter submits the form.",
+          "description": "<forgo-pin-input name=\"code\" aria-label=\"Code from your email\"></forgo-pin-input>\n  <forgo-pin-input length=\"4\" mask aria-label=\"PIN\"></forgo-pin-input>\n  <forgo-pin-input length=\"8\" group=\"4\" characters=\"any\" uppercase aria-label=\"Recovery code\"></forgo-pin-input>\n  <forgo-pin-input group=\"8-4-4-4-12\" characters=\"hex\" keep-separators aria-label=\"Device ID\"></forgo-pin-input>\n\nIt's one real text field drawn as boxes, so everything that fills in a code works: the\nphone's \"from Messages\" suggestion, password managers, a security key that types, and\npaste. Paste a code, or the whole message it came in, with any box active: a full code\nfills every box from the first. Typing over a character replaces it.\n\nKeyboard: ← → Home End move between boxes; Backspace deletes; Enter submits the form.",
           "attributes": [
             {
               "name": "length",
@@ -10274,15 +10274,15 @@
                 "text": "number"
               },
               "default": "6",
-              "description": "How many characters."
+              "description": "How many characters. With several numbers in `group`, all of them together."
             },
             {
               "name": "characters",
               "type": {
-                "text": "'digits'|'letters'|'any'"
+                "text": "'digits'|'letters'|'any'|'hex'"
               },
               "default": "digits",
-              "description": "What may be typed (any: letters and digits). Digits bring up the number pad on phones."
+              "description": "What may be typed (any: letters and digits; hex: 0–9 and A–F). Digits bring up the number pad on phones."
             },
             {
               "name": "uppercase",
@@ -10294,9 +10294,16 @@
             {
               "name": "group",
               "type": {
-                "text": "number"
+                "text": "string"
               },
-              "description": "A wider space after every so many boxes: 3 shows 123 456."
+              "description": "How it's divided, written as it looks: \"3\" leaves a wider space after every 3, \"3-\" puts a dash there, and \"8-4-4-4-12\" is a UUID. Whatever stands between the numbers is shown between the boxes. A line break in it, or \\n, starts a new line there; otherwise boxes go on to the next line where there's no more room."
+            },
+            {
+              "name": "keep-separators",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The value has the separators in it too, \"12-34-56\". Without, only what's typed: \"123456\". Either can be set or pasted."
             },
             {
               "name": "mask",
@@ -10462,6 +10469,10 @@
             {
               "name": "box",
               "description": "One box."
+            },
+            {
+              "name": "separator",
+              "description": "What stands between two groups."
             }
           ],
           "cssProperties": [
@@ -10508,6 +10519,11 @@
             {
               "name": "--forgo-pin-input-radius",
               "default": "--forgo-field-radius",
+              "description": ""
+            },
+            {
+              "name": "--forgo-pin-input-separator-fg",
+              "default": "--forgo-fg-muted",
               "description": ""
             },
             {
