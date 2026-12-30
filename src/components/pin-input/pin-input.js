@@ -5,6 +5,7 @@
  *   <forgo-pin-input name="code" aria-label="Code from your email"></forgo-pin-input>
  *   <forgo-pin-input length="4" mask aria-label="PIN"></forgo-pin-input>
  *   <forgo-pin-input length="8" group="4" characters="any" uppercase aria-label="Recovery code"></forgo-pin-input>
+ *   <forgo-pin-input group="8-4-4-4-12" characters="hex" keep-separators aria-label="Device ID"></forgo-pin-input>
  *
  * It's one real text field drawn as boxes, so everything that fills in a code works: the
  * phone's "from Messages" suggestion, password managers, a security key that types, and
@@ -15,10 +16,11 @@
  *
  * @tag forgo-pin-input
  * @wraps input
- * @attr {number} [length=6] - How many characters.
- * @attr {'digits'|'letters'|'any'} [characters=digits] - What may be typed (any: letters and digits). Digits bring up the number pad on phones.
+ * @attr {number} [length=6] - How many characters. With several numbers in `group`, all of them together.
+ * @attr {'digits'|'letters'|'any'|'hex'} [characters=digits] - What may be typed (any: letters and digits; hex: 0–9 and A–F). Digits bring up the number pad on phones.
  * @attr {boolean} uppercase - Letters become capitals.
- * @attr {number} group - A wider space after every so many boxes: 3 shows 123 456.
+ * @attr {string} group - How it's divided, written as it looks: "3" leaves a wider space after every 3, "3-" puts a dash there, and "8-4-4-4-12" is a UUID. Whatever stands between the numbers is shown between the boxes. A line break in it, or \n, starts a new line there; otherwise boxes go on to the next line where there's no more room.
+ * @attr {boolean} keep-separators - The value has the separators in it too, "12-34-56". Without, only what's typed: "123456". Either can be set or pasted.
  * @attr {boolean} mask - Show dots instead of the characters.
  * @attr {boolean} auto-submit - Submit the form as soon as the last box is filled.
  * @attr {string} value - Native: The value; also the reset default.
@@ -44,6 +46,7 @@
  * @csspart error - The message.
  * @csspart boxes - The row.
  * @csspart box - One box.
+ * @csspart separator - What stands between two groups.
  * @cssstate complete - Every box is filled.
  * @cssstate invalid - It has an error.
  */
@@ -54,16 +57,23 @@ import { setState } from '../../shared/states.js';
 import { rest, text } from '../../shared/look.js';
 import { centerText, lineCorner, space } from '../../shared/shape.js';
 import { edge, field } from '../../shared/kinds.js';
-import { allowed, extractCode } from '../../shared/one-time-code.js';
+import { allowed, extractCode, readGroups, withSeparators } from '../../shared/one-time-code.js';
 
 const H = 'var(--forgo-pin-input-h, var(--_size-h, 32px))';
+const GAP = `var(--forgo-pin-input-gap, ${space(6)})`;
 const styles = css`
   :host { display: inline-block; vertical-align: middle; position: relative; max-width: 100%; }
   .row { position: relative; width: fit-content; max-width: 100%; }
   /* a code reads left to right in every language */
-  .boxes { display: flex; direction: ltr; gap: var(--forgo-pin-input-gap, ${space(6)}); }
+  .boxes { display: grid; gap: ${space(10)}; }
+  /* boxes are all as wide as each other, and go on to the next line as letters do */
+  .line { display: flex; flex-wrap: wrap; direction: ltr; gap: ${space(10)} ${GAP}; }
+  /* what stands after a box is never alone at the start of a line */
+  .end { display: flex; align-items: center; gap: ${GAP}; }
+  .apart { margin-inline-end: var(--forgo-pin-input-group-gap, ${space(12)}); }
+  .separator { flex: none; color: var(--forgo-pin-input-separator-fg, var(--forgo-fg-muted, light-dark(#66666f, #8a8a94))); font-size: var(--forgo-pin-input-font-size, calc(var(--_size-text, 0.875rem) * 1.15)); user-select: none; }
   .box {
-    position: relative; flex: 0 1 auto; width: var(--forgo-pin-input-w, calc(${H} * 0.92)); min-width: 0; height: ${H}; box-sizing: border-box; text-align: center;
+    position: relative; flex: none; width: var(--forgo-pin-input-w, calc(${H} * 0.92)); height: ${H}; box-sizing: border-box; text-align: center;
     border: 0 solid var(--forgo-pin-input-border, ${field.border}); ${edge(field)}
     border-radius: ${lineCorner(`var(--forgo-pin-input-radius, ${field.radius})`, H)};
     background: var(--forgo-pin-input-bg, ${field.bg}); box-shadow: ${field.shadow};
@@ -72,7 +82,6 @@ const styles = css`
     ${centerText}
     transition: border-color var(--forgo-transition, 150ms ease), box-shadow var(--forgo-transition, 150ms ease);
   }
-  .box.last { margin-inline-end: var(--forgo-pin-input-group-gap, ${space(12)}); }
   .box.hint { color: var(--forgo-fg-muted, light-dark(#66666f, #8a8a94)); font-weight: 400; }
   .box.on { border-color: ${field.borderFocus}; box-shadow: var(--forgo-pin-input-focus-ring, ${field.ring}); z-index: 1; }
   .box.picked { background: color-mix(in srgb, ${rest('accent')} 18%, transparent); }
@@ -92,7 +101,7 @@ const styles = css`
 `;
 
 export class ForgoPinInput extends FormControl {
-  static observedAttributes = ['length', 'characters', 'uppercase', 'group', 'mask', 'value', 'placeholder', 'autocomplete', 'readonly', 'required', 'disabled', 'aria-label'];
+  static observedAttributes = ['length', 'characters', 'uppercase', 'group', 'keep-separators', 'mask', 'value', 'placeholder', 'autocomplete', 'readonly', 'required', 'disabled', 'aria-label'];
 
   constructor() {
     super();
@@ -120,17 +129,26 @@ export class ForgoPinInput extends FormControl {
       if (said == null) return;
       e.preventDefault();
       if (input.readOnly || isDisabled(this)) return;
-      const code = extractCode(said, { length: this._length, ...this._rules });
+      const code = extractCode(said, { length: this._length, separators: this._between, ...this._rules });
       if (!code) return;
       /* a whole code starts at the first box, whichever is active; a piece of one goes where you are */
       if (code.length >= this._length) this._write(code, code.length);
       else { const at = input.selectionStart; this._write((input.value.slice(0, at) + code + input.value.slice(at + code.length)).slice(0, this._length), at + code.length); }
       this._emit();
     });
+    /* all of it is copied as it looks */
+    input.addEventListener('copy', e => {
+      const { value, selectionStart: a, selectionEnd: b } = input;
+      if (value.length < 2 || a > 0 || b < value.length || !this._between || this.hasAttribute('mask')) return;
+      e.preventDefault();
+      e.clipboardData.setData('text/plain', withSeparators(value, this._layout.groups));
+    });
     input.addEventListener('keydown', e => this._onKey(e));
     input.addEventListener('pointerdown', e => {
-      const boxes = this._cells, at = boxes.findIndex(b => e.clientX <= b.getBoundingClientRect().right);
-      requestAnimationFrame(() => this._place(at < 0 ? boxes.length : at));
+      /* the line it's on, then the box there, or the one before the space it's in */
+      const boxes = this._cells, all = boxes.map(b => b.getBoundingClientRect()), low = Math.min(...all.filter(r => e.clientY <= r.bottom).map(r => r.bottom), all.at(-1).bottom);
+      const line = all.map((r, i) => ({ r, i })).filter(({ r }) => Math.abs(r.bottom - low) < 2), at = (line.find(({ r }) => e.clientX <= r.right) ?? line.at(-1)).i;
+      requestAnimationFrame(() => this._place(at));
     });
     for (const type of ['keyup', 'pointerup']) input.addEventListener(type, () => this._settle());
     input.addEventListener('focus', () => {
@@ -142,7 +160,7 @@ export class ForgoPinInput extends FormControl {
       this._left = true;
       this._render();
       this._validate();
-      this._commitChange(input.value);
+      this._commitChange(this.value);
     });
   }
 
@@ -151,7 +169,7 @@ export class ForgoPinInput extends FormControl {
       this._built = true;
       this._value(this.getAttribute('value'));
       this._replayEarly();
-      this._committed = this._input.value;
+      this._committed = this.value;
       if (this.hasAttribute('autofocus')) requestAnimationFrame(() => this._input.focus());
     }
     this._sync();
@@ -166,16 +184,28 @@ export class ForgoPinInput extends FormControl {
   }
 
   formDisabledCallback() { this._sync(); }
-  formResetCallback() { this.clearError(); this._left = false; this._value(this.getAttribute('value')); this._committed = this._input.value; }
+  formResetCallback() { this.clearError(); this._left = false; this._value(this.getAttribute('value')); this._committed = this.value; }
   formStateRestoreCallback(state) { if (typeof state === 'string') this._value(state); }
 
-  get _length() { return Math.min(64, Math.max(1, Math.round(Number(this.getAttribute('length'))) || 6)); }
-  get _rules() { const c = this.getAttribute('characters'); return { characters: c === 'letters' || c === 'any' ? c : 'digits', uppercase: this.hasAttribute('uppercase') }; }
-  get _cells() { return [...this._boxes.children]; }
+  get _length() { return this._layout.length; }
+  get _between() { return this._layout.groups.map(g => g.after).join(''); }
+  /* how it's divided; read again only when it changes */
+  get _layout() {
+    const group = this.getAttribute('group'), length = Math.round(Number(this.getAttribute('length'))) || 0, key = `${length} ${group}`;
+    if (this._laid?.key !== key) {
+      let read = readGroups(group, length && Math.min(64, Math.max(1, length)));
+      if (read.length > 64) read = readGroups(group, 64);
+      this._laid = { key, ...read };
+    }
+    return this._laid;
+  }
+  get _rules() { const c = this.getAttribute('characters'); return { characters: c === 'letters' || c === 'any' || c === 'hex' ? c : 'digits', uppercase: this.hasAttribute('uppercase') }; }
+  get _cells() { return [...this._boxes.querySelectorAll('.box')]; }
 
-  get value() { return this._built ? this._input.value : allowed(this.getAttribute('value') || '', this._rules); }
+  get value() { const code = this._code; return this.hasAttribute('keep-separators') ? withSeparators(code, this._layout.groups) : code; }
+  get _code() { return this._built ? this._input.value : allowed(this.getAttribute('value') || '', this._rules).slice(0, this._length); }
   set value(v) { if (this._early('value', v)) return; this._value(v); }
-  get complete() { return this.value.length === this._length; }
+  get complete() { return this._code.length === this._length; }
   focus(opts) { this._input.focus(opts); }
 
   /* it was refused: typing starts over */
@@ -189,7 +219,7 @@ export class ForgoPinInput extends FormControl {
   _value(v) { this._take(allowed(v ?? '', this._rules)); this._wasComplete = this.complete; }
 
   _take(said) {
-    const code = extractCode(said, { length: this._length, ...this._rules }) || allowed(said, this._rules).slice(0, this._length), at = this._input.selectionStart;
+    const code = extractCode(said, { length: this._length, separators: this._between, ...this._rules }) || allowed(said, this._rules).slice(0, this._length), at = this._input.selectionStart;
     if (this._input.value !== code) this._write(code, Math.min(at, code.length)); else this._settle();
     this._changed();
   }
@@ -197,7 +227,7 @@ export class ForgoPinInput extends FormControl {
   _write(code, at) { this._input.value = code; this._changed(); if (this.shadowRoot.activeElement === this._input) this._place(at); }
 
   _changed() {
-    this._internals.setFormValue(this._input.value);
+    this._internals.setFormValue(this.value);
     setState(this._internals, 'complete', this.complete);
     this._render();
     this._validate();
@@ -240,10 +270,8 @@ export class ForgoPinInput extends FormControl {
 
   /* ── drawing ── */
   _sync() {
-    const n = this._length, group = Math.round(Number(this.getAttribute('group'))) || 0, input = this._input;
-    while (this._boxes.children.length > n) this._boxes.lastChild.remove();
-    while (this._boxes.children.length < n) { const b = document.createElement('span'); b.className = 'box'; b.setAttribute('part', 'box'); this._boxes.append(b); }
-    this._cells.forEach((b, i) => b.classList.toggle('last', group > 0 && (i + 1) % group === 0 && i < n - 1));
+    const n = this._length, input = this._input;
+    if (this._shown !== this._layout) this._divide(this._shown = this._layout);
     input.maxLength = 256;                                  // room for a pasted or autofilled message; _take keeps the code
     input.inputMode = this._rules.characters === 'digits' ? 'numeric' : 'text';
     input.setAttribute('autocomplete', this.getAttribute('autocomplete') || 'one-time-code');      // as text: Firefox's property doesn't know the word
@@ -253,6 +281,27 @@ export class ForgoPinInput extends FormControl {
     this._syncRequired(input);
     if (input.value.length > n) input.value = input.value.slice(0, n);
     this._changed();
+  }
+
+  _divide({ groups }) {
+    const make = name => Object.assign(document.createElement('span'), { className: name }), cells = this._cells;
+    const box = () => { const b = make('box'); b.setAttribute('part', 'box'); return b; };
+    const lines = [make('line')];
+    for (const { size, after, line } of groups) {
+      const some = Array.from({ length: size }, () => cells.shift() ?? box()), last = some.at(-1);
+      some.forEach(b => b.classList.remove('apart'));
+      lines.at(-1).append(...some);
+      if (after) {
+        const end = make('end'), between = make('separator');
+        between.setAttribute('part', 'separator');
+        between.textContent = after;
+        last.replaceWith(end);
+        end.append(last, between);
+      } else if (!line) last.classList.add('apart');
+      if (line) lines.push(make('line'));
+    }
+    lines.at(-1).querySelector('.apart:last-child')?.classList.remove('apart');
+    this._boxes.replaceChildren(...lines);
   }
 
   _render() {
